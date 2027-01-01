@@ -93,7 +93,7 @@ constant, and the size of the mucin pool relative to the dose.
 |---|---|---|---|
 | Virus-cell association constant `Ka` | `kaff_host_cell` | 1.0e13 /M (1.0e10 /M for the low-affinity virus) | Tables 2 and 4, `Ka (M-1)` row; range swept in Figures 2 and 3; measured values in Table 3, Approach 1 |
 | Virus-mucin association constant `Kmucin` | `kaff_mucin` | 1.0e9 /M | Tables 2 and 4, `Kmucin (M-1)` row; range swept in Figure 1 |
-| Free mucin concentration `[Mucfree]` | `conc_mucin_free` | 4.25e-9 M | Tables 2 and 4, `[Mucfree] (M)` row; derivation in Results, "Demonstration of the potential application of the model" |
+| Free mucin concentration `[Mucfree]` | `conc_mucin_unbound` | 4.25e-9 M | Tables 2 and 4, `[Mucfree] (M)` row; derivation in Results, "Demonstration of the potential application of the model" |
 | Total mucin molecules `Muctotal` | `n_mucin` | 4.15e9 molecules (10:1 against the Figure 1 dose) | Table 1; swept 1.0e3 to 4.15e12 in Methods, "Modelling how FV varies with ratio of mucin to virus" |
 | Epithelial cells `Ctotal` | `n_host_cell` | 4.15e8 cells | Methods, "The concentration of host cells in the model intestine"; Tables 2 and 4, `Ctotal` row |
 | Luminal volume | `v_intestine` | 0.314 L (the paper's 0.314 dm^3) | Methods, "The concentration of host cells in the model intestine" |
@@ -157,15 +157,15 @@ solve_dr <- function(model, dose, per_id = NULL, ...) {
 Figures 2 and 3 plot the fraction of cells with bound virus against the dose
 that has **already crossed** the mucin barrier, so those replications switch the
 barrier off: `n_mucin = 0` leaves nothing for the virus to bind in the
-equilibrium model, and `conc_mucin_free = 0` does the same in the approximation,
+equilibrium model, and `conc_mucin_unbound = 0` does the same in the approximation,
 both of which make the surviving fraction exactly one.
 
 ```{r barrier-off-check}
 no_barrier_eq <- solve_dr(mod_eq, 1e6, n_mucin = 0)
-no_barrier_ap <- solve_dr(mod_ap, 1e6, conc_mucin_free = 0)
+no_barrier_ap <- solve_dr(mod_ap, 1e6, conc_mucin_unbound = 0)
 stopifnot(
-  no_barrier_eq$fraction_virus_free == 1,
-  no_barrier_ap$fraction_virus_free == 1
+  no_barrier_eq$fraction_virus_unbound == 1,
+  no_barrier_ap$fraction_virus_unbound == 1
 )
 ```
 
@@ -190,7 +190,7 @@ table2 <- scenarios |>
   ) |>
   ungroup() |>
   mutate(
-    Fv = vapply(out, function(x) x$fraction_virus_free, numeric(1)),
+    Fv = vapply(out, function(x) x$fraction_virus_unbound, numeric(1)),
     Vintestine = vapply(out, function(x) x$n_virus_intestine, numeric(1)),
     Fc = vapply(out, function(x) x$fraction_cells_bound, numeric(1)),
     CV = vapply(out, function(x) x$n_cells_bound, numeric(1)),
@@ -428,24 +428,24 @@ fv_exact <- lapply(kmucin_exact, function(km) {
     kaff_mucin = km
   )
   tibble::tibble(
-    ratio = mucin_ratio, Fv = out$fraction_virus_free,
+    ratio = mucin_ratio, Fv = out$fraction_virus_unbound,
     kmucin = km, route = "equilibrium (finite mucin pool)"
   )
 }) |>
   bind_rows()
 
 # Eq 11 needs the TOTAL mucin concentration, so the approximation model is given
-# conc_mucin_free = Muctotal / (lumen * L) at each ratio.
+# conc_mucin_unbound = Muctotal / (lumen * L) at each ratio.
 fv_approx <- lapply(kmucin_approx, function(km) {
   out <- solve_dr(
     mod_ap, dose_fig1,
     per_id = data.frame(
-      conc_mucin_free = mucin_ratio * dose_fig1 / (lumen * avogadro)
+      conc_mucin_unbound = mucin_ratio * dose_fig1 / (lumen * avogadro)
     ),
     kaff_mucin = km
   )
   tibble::tibble(
-    ratio = mucin_ratio, Fv = out$fraction_virus_free,
+    ratio = mucin_ratio, Fv = out$fraction_virus_unbound,
     kmucin = km, route = "Eq 11 (no depletion)"
   )
 }) |>
@@ -492,12 +492,12 @@ arrow_ratio <- 1e-4
 arrow_approx <- solve_dr(
   mod_ap, dose_fig1,
   kaff_mucin = 1e20,
-  conc_mucin_free = arrow_ratio * dose_fig1 / (lumen * avogadro)
-)$fraction_virus_free
+  conc_mucin_unbound = arrow_ratio * dose_fig1 / (lumen * avogadro)
+)$fraction_virus_unbound
 arrow_exact <- solve_dr(
   mod_eq, dose_fig1,
   kaff_mucin = 1e20, n_mucin = arrow_ratio * dose_fig1
-)$fraction_virus_free
+)$fraction_virus_unbound
 stopifnot(
   abs(arrow_approx - 0.044) < 0.005,
   arrow_exact > 1 - 2 * arrow_ratio
@@ -696,7 +696,7 @@ reports more cells carrying a bound virion than there are virions in the dose.
 boundary <- lapply(c(1e10, 1e13, 1e15, 1e18, 1e20), function(k) {
   d <- 1e3
   ex <- solve_dr(mod_eq, d, n_mucin = 0, kaff_host_cell = k)$fraction_cells_bound
-  ap <- solve_dr(mod_ap, d, conc_mucin_free = 0, kaff_host_cell = k)$fraction_cells_bound
+  ap <- solve_dr(mod_ap, d, conc_mucin_unbound = 0, kaff_host_cell = k)$fraction_cells_bound
   tibble::tibble(ka = k, Fc_equilibrium = ex, Fc_approximation = ap, ratio = ap / ex)
 }) |>
   bind_rows()
@@ -735,7 +735,7 @@ there over six decades of dose, which is the paper's "irrespective of dose".
 ```{r approximation-dose-boundary}
 dose_boundary <- vapply(10^seq(2, 8, by = 1), function(d) {
   ex <- solve_dr(mod_eq, d, n_mucin = 0, kaff_host_cell = 1e13)$n_cells_bound
-  ap <- solve_dr(mod_ap, d, conc_mucin_free = 0, kaff_host_cell = 1e13)$n_cells_bound
+  ap <- solve_dr(mod_ap, d, conc_mucin_unbound = 0, kaff_host_cell = 1e13)$n_cells_bound
   ap / ex
 }, numeric(1))
 stopifnot(
@@ -822,7 +822,7 @@ stopifnot(
 * **The two files' mucin defaults are not the same barrier.** Each default is
   taken from the panel that file generated: the equilibrium model defaults
   `n_mucin` to 4.15e9 molecules, the 10:1 mucin:virus ratio of Figure 1 at that
-  figure's fixed dose, while the approximation defaults `conc_mucin_free` to the
+  figure's fixed dose, while the approximation defaults `conc_mucin_unbound` to the
   4.25e-9 M of Tables 2 and 4, which is 8.0e14 molecules in the same lumen. A
   user who solves both out of the box therefore sees a surviving fraction of
   essentially 1 from the first and 0.1904 from the second, a difference driven
@@ -831,7 +831,7 @@ stopifnot(
   this article does, before reading anything into a difference between them.
 * **Figures 2 and 3 switch the mucin barrier off.** Their x-axis is the dose
   that has already crossed it, so the replications set `n_mucin = 0`
-  (equilibrium) or `conc_mucin_free = 0` (approximation). With a barrier in
+  (equilibrium) or `conc_mucin_unbound = 0` (approximation). With a barrier in
   place every curve would shift left by the surviving fraction.
 * **The host is generic.** The paper fits no single virus; it motivates the
   model with norovirus, Ebola virus, MERS-CoV and influenza A, and sweeps the

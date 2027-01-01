@@ -87,5 +87,9 @@ former_names:
   now: pow_drug_effect_indirect
   models: 1
   step: short-names
+- name: gammaD
+  now: pow_drug_effect
+  models: 1
+  step: incoming-models
 gloss: canonical exponent of a power-function drug effect
 section: Paper-named mechanistic parameters

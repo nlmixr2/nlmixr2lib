@@ -141,83 +141,74 @@ Rude_2025_naphthalene <- function() {
     "metabolized"
   )
   paper_specific_parameters <- c(
-    "cm0",
-    "hpf0",
+    "conc_nominal_media",
+    "age_embryo_exposure_start",
     "vmedia",
-    "rw",
-    "ksol",
-    "dmso",
-    "kem",
-    "abs10c",
-    "abs20c",
-    "kd1",
-    "kd2",
-    "kon",
-    "ky",
-    "le0",
+    "radius_well",
+    "kdissolution",
+    "f_dmso_media",
+    "k_media_headspace",
     "hpf50liv",
     "livfrac",
-    "pazf",
-    "pzfm",
-    "clc",
-    "solw",
-    "kow"
+    "permeability_media_embryo",
+    "solubility_water",
+    "log10_kp_octanol_water"
   )
 
   ini({
     # =====================================================================
     # Exposure / well geometry (experimental setup; CSL INITIAL block).
     # =====================================================================
-    cm0 <- fixed(2.63)
+    conc_nominal_media <- fixed(2.63)
     label("Nominal exposure concentration in the media (uM)") # Table S5, naphthalene cm0 = 2.63
-    hpf0 <- fixed(8)
+    age_embryo_exposure_start <- fixed(8)
     label("Hours post fertilisation at exposure start (h)") # Methods 'Exposures', 8 hpf (75% epiboly); CSL driver hpf0 = 8
     vmedia <- fixed(0.1)
     label("Media volume per well (mL)") # CSL, VM = 0.1
-    rw <- fixed(0.318)
+    radius_well <- fixed(0.318)
     label("Radius of the 96-well plate well (cm)") # CSL, RW = 0.318
-    ksol <- fixed(100000)
+    kdissolution <- fixed(100000)
     label("First-order dissolution rate of undissolved compound (1/h)") # CSL, KSOL = 1e5 (very fast)
-    dmso <- fixed(0.01)
+    f_dmso_media <- fixed(0.01)
     label("Fractional volume of DMSO vehicle in the media (unitless)") # CSL, DMSO = 0.01 (1%)
 
     # =====================================================================
     # Well-wall binding (two Langmuir sites; Eqs 2-5).
     # =====================================================================
-    abs10c <- fixed(1000)
+    bmax_wall_low_affinity <- fixed(1000)
     label("Scaled Bmax of wall binding site 1, low-affinity/high-capacity (nmol/cm^2)") # Methods, set to 1000 for every compound
-    abs20c <- fixed(0.0164)
+    bmax_wall_high_affinity <- fixed(0.0164)
     label("Scaled Bmax of wall binding site 2, high-affinity/low-capacity (nmol/cm^2)") # Table S5, naphthalene abs20c = 0.0164
-    kd1 <- fixed(50000)
+    kd_wall_low_affinity <- fixed(50000)
     label("Equilibrium dissociation constant, wall binding site 1 (uM)") # Table S5, naphthalene kd1
-    kd2 <- fixed(1e-4)
+    kd_wall_high_affinity <- fixed(1e-4)
     label("Equilibrium dissociation constant, wall binding site 2 (uM)") # Table S5, naphthalene kd2
-    kon <- fixed(3600)
+    kon_wall <- fixed(3600)
     label("Second-order on-rate of wall binding (mL/nmol/h)") # CSL, KON = 3600
 
     # =====================================================================
     # Compound-specific volatilisation, permeability, partitioning, clearance,
     # and physchem (Table S5).
     # =====================================================================
-    kem <- fixed(3.3855639336546299)
+    k_media_headspace <- fixed(3.3855639336546299)
     label("First-order volatilisation rate from the media to the headspace (1/h)") # Table S5, naphthalene kem
-    pazf <- fixed(0.143735627814253)
+    permeability_media_embryo <- fixed(0.143735627814253)
     label("Media-to-embryo permeability (cm/h)") # Table S5, naphthalene pazf
-    pzfm <- fixed(2093.6932409481501)
+    kp_embryo_media <- fixed(2093.6932409481501)
     label("Embryo:media partition coefficient (unitless)") # Table S5, naphthalene pzfm
-    clc <- fixed(3327.5938765273299)
+    cl_metabolic_liver <- fixed(3327.5938765273299)
     label("Metabolic clearance scaled per kg liver (mL/h/kg)") # Table S5, naphthalene clc
-    solw <- fixed(247)
+    solubility_water <- fixed(247)
     label("Water solubility (uM)") # Table S5, naphthalene solw
-    kow <- fixed(3.3)
+    log10_kp_octanol_water <- fixed(3.3)
     label("Log octanol-water partition coefficient (unitless)") # Table S5, naphthalene kow
 
     # =====================================================================
     # Embryo growth / liver ontogeny (shared across PAHs; Eq 8, CSL).
     # =====================================================================
-    ky <- fixed(-0.0188)
+    kdecay_yolk_volume <- fixed(-0.0188)
     label("First-order rate of yolk volume disappearance (1/h)") # CSL, KY = -0.0188 (Simeon 2020)
-    le0 <- fixed(0.075)
+    rbase_length_embryo <- fixed(0.075)
     label("Embryo length at 0 hpf (cm)") # CSL, LE0 = 0.075 (Simeon 2020)
     hpf50liv <- fixed(97.193)
     label("Developmental time at 50% of the maximum fractional liver volume (h)") # CSL, HPF50LIV = 97.193
@@ -227,23 +218,23 @@ Rude_2025_naphthalene <- function() {
 
   model({
     # ---- clock: exposure time t (h) maps to hours post fertilisation --------
-    hpf <- hpf0 + t
+    hpf <- age_embryo_exposure_start + t
 
     # ---- well geometry (constant): submerged wall surface area (cm^2) -------
-    dm <- vmedia / (rw^2 * pi) # depth of media, cm
-    saw <- rw^2 * pi + 2 * pi * rw * dm # submerged well surface area, cm^2
+    dm <- vmedia / (radius_well^2 * pi) # depth of media, cm
+    saw <- radius_well^2 * pi + 2 * pi * radius_well * dm # submerged well surface area, cm^2
 
     # ---- media solubility with 1% DMSO cosolvency (Eq 1, Kwon and Kwon 2012)-
-    osol <- 4.78 * kow - 13.86 # DMSO cosolvency power extrapolated from log Kow
-    solm <- 10^(log10(solw) + dmso * osol) # solubility in the media, uM
+    osol <- 4.78 * log10_kp_octanol_water - 13.86 # DMSO cosolvency power extrapolated from log Kow
+    solm <- 10^(log10(solubility_water) + f_dmso_media * osol) # solubility in the media, uM
 
     # ---- embryo geometry: yolk sphere + body cylinder (CSL DYNAMIC) ---------
     vy0 <- pi * (4 / 3) * 0.0351^3 # yolk volume at 0 hpf (radius 0.0351 cm), mL
-    vy <- vy0 * exp(ky * hpf) # yolk volume, mL
+    vy <- vy0 * exp(kdecay_yolk_volume * hpf) # yolk volume, mL
     ry <- (0.75 * (1 / pi) * vy)^(1 / 3) # yolk radius, cm
     say <- 4 * pi * ry^2 # yolk surface area, cm^2
     if (hpf < 38.68) {
-      le <- le0 + 0.26 * hpf^4.397 / (hpf^4.397 + 26.95^4.397) # embryo length, cm
+      le <- rbase_length_embryo + 0.26 * hpf^4.397 / (hpf^4.397 + 26.95^4.397) # embryo length, cm
     } else {
       le <- 0.0008 * hpf + 0.26 # embryo length (linear phase), cm
     }
@@ -275,23 +266,23 @@ Rude_2025_naphthalene <- function() {
 
     # ---- media concentrations and wall-binding rates (Eqs 4-5) --------------
     cm <- media / vmedia # dissolved media concentration, uM
-    koff1 <- kon * kd1 # off-rate site 1, 1/h
-    koff2 <- kon * kd2 # off-rate site 2, 1/h
+    koff1 <- kon_wall * kd_wall_low_affinity # off-rate site 1, 1/h
+    koff2 <- kon_wall * kd_wall_high_affinity # off-rate site 2, 1/h
     cbs1 <- site1free / vmedia # free-site-1 concentration, uM
     cb1 <- wall1 / vmedia # bound-site-1 concentration, uM
     cbs2 <- site2free / vmedia # free-site-2 concentration, uM
     cb2 <- wall2 / vmedia # bound-site-2 concentration, uM
-    rab1 <- (cm * cbs1 * kon - cb1 * koff1) * vmedia # net binding rate site 1, nmol/h
-    rab2 <- (cm * cbs2 * kon - cb2 * koff2) * vmedia # net binding rate site 2, nmol/h
+    rab1 <- (cm * cbs1 * kon_wall - cb1 * koff1) * vmedia # net binding rate site 1, nmol/h
+    rab2 <- (cm * cbs2 * kon_wall - cb2 * koff2) * vmedia # net binding rate site 2, nmol/h
 
     # ---- embryo uptake (Eq 6) and metabolism (Eq 7) -------------------------
     czf <- fish / vzf # whole-embryo concentration, uM
-    rzfi <- pazf * sazf * (cm - czf / pzfm) # diffusion-limited uptake, nmol/h
-    rzfm <- clc * vl / 1000 * czf # liver-scaled metabolism (vl mL -> kg via /1000), nmol/h
+    rzfi <- permeability_media_embryo * sazf * (cm - czf / kp_embryo_media) # diffusion-limited uptake, nmol/h
+    rzfm <- cl_metabolic_liver * vl / 1000 * czf # liver-scaled metabolism (vl mL -> kg via /1000), nmol/h
 
     # ---- media losses -------------------------------------------------------
-    rem <- kem * media # volatilisation to the headspace, nmol/h
-    raudis <- -ksol * undissolved * (1 - cm / solm) # redissolution of undissolved, nmol/h
+    rem <- k_media_headspace * media # volatilisation to the headspace, nmol/h
+    raudis <- -kdissolution * undissolved * (1 - cm / solm) # redissolution of undissolved, nmol/h
 
     # ---- ODEs (amounts in nmol; CSL DERIVATIVE block) -----------------------
     d/dt(media) <- -rzfi - rab1 - rab2 - rem - raudis
@@ -305,15 +296,15 @@ Rude_2025_naphthalene <- function() {
     d/dt(metabolized) <- rzfm
 
     # ---- initial conditions: solubility-limited split of the nominal dose ---
-    a0 <- cm0 * vmedia # total amount added, nmol
+    a0 <- conc_nominal_media * vmedia # total amount added, nmol
     am0 <- solm * vmedia # dissolved amount at the solubility limit, nmol
     if (am0 > a0) {
       am0 <- a0 # not solubility-limited
     }
     media(0) <- am0
     undissolved(0) <- a0 - am0
-    site1free(0) <- abs10c * saw # Bmax of site 1, nmol
-    site2free(0) <- abs20c * saw # Bmax of site 2, nmol
+    site1free(0) <- bmax_wall_low_affinity * saw # Bmax of site 1, nmol
+    site2free(0) <- bmax_wall_high_affinity * saw # Bmax of site 2, nmol
 
     # ---- outputs ------------------------------------------------------------
     wallbound <- wall1 + wall2 # total plate-bound amount, nmol

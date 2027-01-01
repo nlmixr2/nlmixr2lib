@@ -51,12 +51,8 @@ Jamieson_2025_legionella_withinhost <- function() {
   paper_specific_parameters <- c(
     "burst_size",
     "fdeposition",
-    "kphag_kill",
-    "kphag_survive",
     "lburst_size",
     "lfdeposition",
-    "lkphag_kill",
-    "lkphag_survive",
     "lthresh_illness",
     "t_incub_lowdose",
     "thresh_illness"
@@ -106,7 +102,7 @@ Jamieson_2025_legionella_withinhost <- function() {
 
   ini({
     # ---- Within-host rates (Table 3; full precision from the authors' code) ----
-    ldelta <- fixed(log(0.04050593))
+    lkdeath_infected <- fixed(log(0.04050593))
     label("Rupture rate of an infected macrophage lambda (1/h)") # Table 3 lambda = 0.041 (0.039, 0.042) 1/h; code 'CTMC Gillespie constant simulation.R' params lambda = 0.04050593
     lkphag_survive <- fixed(log(0.08944449))
     label("Rate at which an extracellular Legionella is phagocytosed and survives, infecting the macrophage, alpha (1/h)") # Table 3 alpha = 0.089 (0.009, 0.242) 1/h; code params alpha = 0.08944449
@@ -125,7 +121,7 @@ Jamieson_2025_legionella_withinhost <- function() {
   })
 
   model({
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
     kphag_survive <- exp(lkphag_survive)
     kphag_kill <- exp(lkphag_kill)
     burst_size <- exp(lburst_size)
@@ -134,9 +130,9 @@ Jamieson_2025_legionella_withinhost <- function() {
 
     # Eq. 2.1. The infinite-macrophage assumption makes both phagocytosis
     # terms first-order in the extracellular count.
-    d/dt(bacteria_extracellular) <- delta * burst_size * infected -
+    d/dt(bacteria_extracellular) <- kdeath_infected * burst_size * infected -
       (kphag_survive + kphag_kill) * bacteria_extracellular
-    d/dt(infected) <- kphag_survive * bacteria_extracellular - delta * infected
+    d/dt(infected) <- kphag_survive * bacteria_extracellular - kdeath_infected * infected
 
     # The dose is the inhaled number of Legionella; only the fdeposition
     # fraction reaches the lung, so the state starts at the deposited dose
@@ -149,15 +145,15 @@ Jamieson_2025_legionella_withinhost <- function() {
     # dose-dependent time to symptom onset as
     # t_T = t_incub_lowdose - log(inhaled dose) / x1, which the vignette
     # checks against the time the integrated state crosses thresh_illness.
-    kappa <- sqrt((delta - kphag_survive - kphag_kill)^2 +
-      4 * delta * kphag_survive * burst_size)
-    x1 <- 0.5 * (-delta - kphag_survive - kphag_kill + kappa)
-    x2 <- 0.5 * (-delta - kphag_survive - kphag_kill - kappa)
+    kappa <- sqrt((kdeath_infected - kphag_survive - kphag_kill)^2 +
+      4 * kdeath_infected * kphag_survive * burst_size)
+    x1 <- 0.5 * (-kdeath_infected - kphag_survive - kphag_kill + kappa)
+    x2 <- 0.5 * (-kdeath_infected - kphag_survive - kphag_kill - kappa)
 
     # Eq. 2.4 rearranged for the threshold, the step the authors' code takes
     # to turn the guinea-pig incubation period into T_L. Reported so the
     # round trip against lthresh_illness can be checked.
-    thresh_illness_from_eta <- fdeposition * (x1 + delta) *
+    thresh_illness_from_eta <- fdeposition * (x1 + kdeath_infected) *
       exp(t_incub_lowdose * x1) / kappa
 
     # Symptom onset in the deterministic model is the first time this reaches 1.

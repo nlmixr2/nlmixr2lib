@@ -164,7 +164,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "k_insulin_binding",
     "k_plasma_slow_tissue",
     "k_renal_extraction",
-    "k_sec",
+    "responsivity_glucose_rate",
     "k_slow_tissue_plasma",
     "kglut",
     "kglutdeg",
@@ -491,7 +491,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     slope_egp_insulin_portal <- fixed(0.0618); label("Amplitude of portal insulin action on the liver (mg/min/pmol)") # Table S3 Topiramate column (Herrgardh 2021) kp4 0.0618
     kdelay_insulin_action <- fixed(0.0079); label("Delay rate between insulin signal and insulin action (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ki 0.0079
     k_insulin_action_adipose <- fixed(0.0331); label("Rate of insulin action on adipose tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) p2U 0.0331
-    k_sec <- fixed(2.3); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 Topiramate column (Herrgardh 2021) K 2.3
+    responsivity_glucose_rate <- fixed(2.3); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 Topiramate column (Herrgardh 2021) K 2.3
     kout_provision <- fixed(0.05); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 Topiramate column (Herrgardh 2021) alpha 0.05
     responsivity_static_glucose <- fixed(0.11); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 Topiramate column (Herrgardh 2021) beta 0.11
     k_portal_liver <- fixed(0.5); label("Transfer rate between portal vein and liver (1/min)") # Table S3 Topiramate column (Herrgardh 2021) gamma 0.5
@@ -659,7 +659,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     k_empt <- k_gastric_emptying_min + (k_gastric_emptying_max - k_gastric_emptying_min) / 2 *
       (tanh(aa * (qsto - b_empt * dmeal)) - tanh(cc_empt * (qsto - d_empt * dmeal)) + 2)
     bfe_f <- bradykinin * (rbase_blood_flow_adipose + slope_blood_flow_insulin * (ins_f + ins_offset))
-    s_po <- ysec + k_sec * (egp + ra - renal - uptake_glucose_insulin_independent - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) / vc_glucose + insulin_secretion_basal
+    s_po <- ysec + responsivity_glucose_rate * (egp + ra - renal - uptake_glucose_insulin_independent - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) / vc_glucose + insulin_secretion_basal
     v_mmax <- vmax_muscle_uptake_basal + slope_vmax_muscle_uptake_insulin * insx
     v_lmax <- vmax_liver_uptake_basal + slope_vmax_liver_uptake_insulin * insx
     ins_fe <- sf_adipocyte_tissue_uptake * (k_transport_glut4 * glut4m / sf_divisor_glucose_transport_adipose + glut1 / sf_divisor_glucose_transport_adipose + bfe_f)

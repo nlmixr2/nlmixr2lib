@@ -46,7 +46,7 @@ entirely by the two measured blood forcing functions.
 |---|---|---|
 | `CP_GADOXETATE_MM` (covariate) | `ca(t)` | Arterial (aorta ROI) whole-blood gadoxetate concentration (mmol/L) |
 | `CPORTAL_GADOXETATE_MM` (covariate) | `cv(t)` | Hepatic portal-vein whole-blood gadoxetate concentration (mmol/L) |
-| `fha` | `fa` | Hepatic arterial supply fraction of the dual input |
+| `f_hepatic_artery` | `fa` | Hepatic arterial supply fraction of the dual input |
 | `hct` | `Hct` | Assumed haematocrit (0.45) converting blood to plasma |
 | `cp_in` | `cp(t)` | Plasma input, `(fa*ca + (1-fa)*cv)/(1-Hct)` (mmol/L) |
 | `fp_liver` | `Fp` | Total plasma flow per mL liver (mL/min/mL) |
@@ -98,7 +98,7 @@ The governing equations are derived in Supplemental Digital Content 1 (Eqs. 1-15
 | `few_liver` (`vecs`) | 0.20 | mL/mL | Table 1 |
 | `ki_liver` (`ki`) | 0.22 | 1/min | Table 1 |
 | `kef_liver` (`kef`) | 0.017 | 1/min | Table 1 |
-| `fha` (`fa`) | 0.17 | fraction | Table 1 |
+| `f_hepatic_artery` (`fa`) | 0.17 | fraction | Table 1 |
 | `hct` (`Hct`) | 0.45 | fraction | Methods, Tracer Kinetic Model |
 | `addSd` | 0 (not reported; least-squares fit) | mmol/L | Data Analysis |
 
@@ -144,7 +144,7 @@ expected <- c(
   few_liver = 0.20,
   ki_liver = 0.22,
   kef_liver = 0.017,
-  fha = 0.17,
+  f_hepatic_artery = 0.17,
   hct = 0.45,
   addSd = 0
 )

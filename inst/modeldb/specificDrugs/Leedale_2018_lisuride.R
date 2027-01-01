@@ -101,6 +101,8 @@ Leedale_2018_lisuride <- function() {
     )
   )
 
+  paper_specific_compartments <- c("receptor_response")
+
   ini({
     # ================================================================
     # Lisuride H1-receptor sigmoid Emax dose-response (CHO reference)

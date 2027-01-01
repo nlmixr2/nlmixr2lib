@@ -81,6 +81,8 @@ Kempsford_2014_vilanterol_peak_qtcf <- function() {
     notes = "PK population of 82 subjects (Results, Demographics). Demographics from Table 1 are for all 85 randomised subjects. Each subject contributes one maximal QTcF per inhaled period: placebo (Cmax = 0), 200/25 ug and 800/100 ug."
   )
 
+  paper_specific_compartments <- c("peak_qtcf")
+
   ini({
     # Kempsford 2014 Table 5, 'Maximal QTcF' column (NONMEM 7, FOCEI).
     le0 <- log(74.6); label("Intercept of the maximal-QTcF model (ms)") # Table 5 'Intercept' = 74.6 ms [40.1, 109.0], precision 23.6 CV%

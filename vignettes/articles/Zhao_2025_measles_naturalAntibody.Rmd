@@ -26,10 +26,10 @@ were described with a mechanistic catalytic model, and that model is what is
 packaged here.
 
 An individual who is still uninfected (`s_uninfected`, starting at 1 at
-birth) becomes infected at the constant force of infection `foi` under a
+birth) becomes infected at the constant force of infection `force_infection` under a
 catalytic structure, so the probability of infection at age `t` is
-`foi * exp(-foi * t)`. Each infection deposits a peak antibody level `peak`,
-which then decays first-order at rate `kdec`. Integrating over the age of
+`force_infection * exp(-force_infection * t)`. Each infection deposits a peak antibody level `peak_antibody`,
+which then decays first-order at rate `kdecay_antibody`. Integrating over the age of
 infection (Zhao 2025 Equations 3-4) gives the population-mean antibody level
 at age `a`,
 
@@ -77,9 +77,9 @@ collected here.
 |---|---|---|
 | Catalytic ODEs `dS/dt = -foi S`, `dA/dt = peak foi S - kdec A` | -- | Methods, Equations 3-4 |
 | Closed form `A(a)` | -- | Methods, Equation 4 (checked below) |
-| `lfoi` (force of infection) | `log(0.30)` /year | Table S4 lambda, posterior median 0.30 (95% CrI 0.21-0.39) |
-| `lkdec` (antibody decay rate) | `log(2.30e-05)` /year | Table S4 gamma, posterior median 2.30e-05 (95% CrI 1.33e-05-3.29e-05); main text Section 3.3 |
-| `lpeak` (peak antibody, log scale) | `6.82` (915.99 mIU/mL) | Table S4 A0,t modal cohort posterior median; full set below |
+| `lforce_infection` (force of infection) | `log(0.30)` /year | Table S4 lambda, posterior median 0.30 (95% CrI 0.21-0.39) |
+| `lkdecay_antibody` (antibody decay rate) | `log(2.30e-05)` /year | Table S4 gamma, posterior median 2.30e-05 (95% CrI 1.33e-05-3.29e-05); main text Section 3.3 |
+| `lpeak_antibody` (peak antibody, log scale) | `6.82` (915.99 mIU/mL) | Table S4 A0,t modal cohort posterior median; full set below |
 | `expSd` (log-scale residual SD) | `0.79` | Table S4 sigma_obs, posterior median 0.79 (95% CrI 0.72-0.87) |
 
 The peak antibody level was estimated per birth cohort. The ten posterior
@@ -87,7 +87,7 @@ medians (Table S4), on the model's log scale and back-transformed, are:
 
 ```{r cohort-table}
 cohorts <- tibble::tribble(
-  ~cohort, ~infection_age, ~lpeak, ~peak_mIUmL,
+  ~cohort, ~infection_age, ~lpeak_antibody, ~peak_mIUmL,
   1L,  "0-3 years",   6.90,  992.27,
   2L,  "4-6 years",   6.82,  915.99,
   3L,  "7-9 years",   7.05, 1152.86,
@@ -108,9 +108,9 @@ Units of every ODE term:
 |---|---|
 | `s_uninfected` (S) | fraction (unitless) |
 | `antibody` (A) | mIU/mL |
-| `foi * s_uninfected` | fraction per year |
-| `peak * foi * s_uninfected` | mIU/mL per year |
-| `kdec * antibody` | mIU/mL per year |
+| `force_infection * s_uninfected` | fraction per year |
+| `peak_antibody * force_infection * s_uninfected` | mIU/mL per year |
+| `kdecay_antibody * antibody` | mIU/mL per year |
 
 # Load the model
 
@@ -134,14 +134,14 @@ ev <- data.frame(time = ages, evid = 0, cmt = "antibody")
 
 sim <- as.data.frame(rxode2::rxSolve(mod, ev))
 
-foi <- 0.30
-kdec <- 2.30e-05
-peak <- exp(6.82)
+force_infection <- 0.30
+kdecay_antibody <- 2.30e-05
+peak_antibody <- exp(6.82)
 
 sim <- sim |>
   mutate(
-    closed_form = peak * foi / (foi - kdec) *
-      (exp(-kdec * time) - exp(-foi * time)),
+    closed_form = peak_antibody * force_infection / (force_infection - kdecay_antibody) *
+      (exp(-kdecay_antibody * time) - exp(-force_infection * time)),
     rel_diff = ifelse(closed_form > 0,
       abs(antibody - closed_form) / closed_form, abs(antibody - closed_form))
   )
@@ -155,14 +155,14 @@ max(sim$rel_diff[sim$time > 1])
 # Antibody trajectory: rise to plateau and lifelong persistence
 
 With the force of infection at 0.30/year, essentially the whole cohort is
-infected by about age 15 (time constant `1 / foi` ~ 3.3 years), so the
+infected by about age 15 (time constant `1 / force_infection` ~ 3.3 years), so the
 population-mean antibody rises to a plateau at the peak level and then barely
 declines over the rest of life, because the decay rate is near zero.
 
 ```{r trajectory, fig.width = 7, fig.height = 4.5}
 ggplot(sim, aes(time, antibody)) +
   geom_line(linewidth = 1) +
-  geom_hline(yintercept = peak, linetype = "dashed", colour = "grey50") +
+  geom_hline(yintercept = peak_antibody, linetype = "dashed", colour = "grey50") +
   annotate("rect", xmin = 54, xmax = 84, ymin = -Inf, ymax = Inf,
     alpha = 0.08, fill = "steelblue") +
   labs(
@@ -177,14 +177,14 @@ Structural checks on the trajectory:
 ```{r trajectory-checks}
 # The cohort is essentially fully infected by age 15 (>= 95% of plateau).
 a15 <- approx(sim$time, sim$antibody, xout = 15)$y
-stopifnot(a15 / peak > 0.95)
+stopifnot(a15 / peak_antibody > 0.95)
 
 # Lifelong persistence: the mean antibody declines by less than 1% across the
 # sampled adult age range (54 to 84 years).
 a54 <- approx(sim$time, sim$antibody, xout = 54)$y
 a84 <- approx(sim$time, sim$antibody, xout = 84)$y
 stopifnot(abs(a84 - a54) / a54 < 0.01)
-c(frac_of_peak_at_15 = a15 / peak, rel_decline_54_to_84 = (a54 - a84) / a54)
+c(frac_of_peak_at_15 = a15 / peak_antibody, rel_decline_54_to_84 = (a54 - a84) / a54)
 ```
 
 # Reproducing the per-cohort peak antibody levels (Figure 4A / Table S4)
@@ -201,14 +201,14 @@ plateau_at_70 <- function(lpeak_value) {
   s <- as.data.frame(rxode2::rxSolve(
     mod,
     data.frame(time = c(0, 70), evid = 0, cmt = "antibody"),
-    params = c(lpeak = lpeak_value)
+    params = c(lpeak_antibody = lpeak_value)
   ))
   s$antibody[s$time == 70]
 }
 
 cohort_check <- cohorts |>
   mutate(
-    model_at_70 = vapply(lpeak, plateau_at_70, numeric(1)),
+    model_at_70 = vapply(lpeak_antibody, plateau_at_70, numeric(1)),
     rel_diff = abs(model_at_70 - peak_mIUmL) / peak_mIUmL
   )
 
@@ -216,7 +216,7 @@ knitr::kable(
   cohort_check |>
     dplyr::rename(
       "Cohort" = cohort, "Infection age" = infection_age,
-      "log peak" = lpeak, "Table S4 peak (mIU/mL)" = peak_mIUmL,
+      "log peak" = lpeak_antibody, "Table S4 peak (mIU/mL)" = peak_mIUmL,
       "Model at age 70 (mIU/mL)" = model_at_70, "Rel. diff" = rel_diff
     ),
   digits = c(0, 0, 2, 1, 1, 5)
@@ -246,7 +246,7 @@ stopifnot(median(cohort_check$model_at_70) > 850,
   the authors' reporting convention. The behaviour (near-zero decay, lifelong
   persistence) is the same under either reading.
 * **Typical peak antibody.** The peak antibody level was estimated for ten
-  3-year birth cohorts (Table S4). The packaged typical value `lpeak = 6.82`
+  3-year birth cohorts (Table S4). The packaged typical value `lpeak_antibody = 6.82`
   (915.99 mIU/mL) is the modal cohort estimate; all ten cohort values are
   reproduced above and used in the Figure 4A check.
 * **No between-subject variability.** The mechanistic model is a

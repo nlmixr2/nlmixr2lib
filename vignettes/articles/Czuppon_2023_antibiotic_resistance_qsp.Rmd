@@ -80,7 +80,7 @@ resistant cell is present (`x_R(0) = 1 / K`).
 | `kcomp_sensitive`, `kcomp_resistant` (`gamma_S`, `gamma_R`) | 1 /day | S1 Table B (`gamma = 1.0`); Fig 3 caption |
 | `mic` (`mic_S`) | 0.017 | S1 Table B; Fig 3 caption |
 | `mic_fold_resistant` (`mic_R / mic_S`) | 10 | Fig 3 middle column; S1 Figs F-G column headers (5, 10, 20) |
-| `psimin` (`psi_min`) | -156 x log(10) /day | S1 Table B; Fig 2 caption; code `log(10)*(-6.5)*24` |
+| `kgrow_net_min` (`psi_min`) | -156 x log(10) /day | S1 Table B; Fig 2 caption; code `log(10)*(-6.5)*24` |
 | `hill` (`kappa`) | 1.1 | S1 Table B |
 | `popscale` (`K`) | 1000 | S1 Table B |
 | `n_resistant0` (`X_R(0)`) | 1 | S1 Table B |
@@ -104,7 +104,7 @@ scenarios <- c(
 )
 mods <- lapply(scenarios, function(nm) rxode2::rxode2(readModelDb(nm)))
 theta <- setNames(mods$birth_biocidal$iniDf$est, mods$birth_biocidal$iniDf$name)
-theta[c("kbirth_sensitive", "kbirth_resistant", "kdeath_sensitive", "mic", "psimin", "hill")]
+theta[c("kbirth_sensitive", "kbirth_resistant", "kdeath_sensitive", "mic", "kgrow_net_min", "hill")]
 ```
 
 The event-table helper doses `c` into `central` at time 0, observes `central`, and
@@ -140,9 +140,9 @@ solve_at <- function(mod, conc, obs_times, params = NULL, end_treat = NA) {
 }
 
 # Main-text Eq. (2), written out to check the model's kdrug_* outputs
-alpha_eq2 <- function(conc, psimax, mic, psimin, hill) {
+alpha_eq2 <- function(conc, psimax, mic, kgrow_net_min, hill) {
   r <- (conc / mic)^hill
-  (psimax - psimin) * r / (r - psimin / psimax)
+  (psimax - kgrow_net_min) * r / (r - kgrow_net_min / psimax)
 }
 ```
 
@@ -156,12 +156,12 @@ psimax_r <- theta[["kbirth_resistant"]] - theta[["kdeath_resistant"]]
 mic_r <- theta[["mic"]] * theta[["mic_fold_resistant"]]
 stopifnot(
   # The packaged response curve is Eq. (2) exactly
-  max(abs(sim0$kdrug_sensitive - alpha_eq2(sim0$conc, psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]]))) < 1e-9,
-  max(abs(sim0$kdrug_resistant - alpha_eq2(sim0$conc, psimax_r, mic_r, theta[["psimin"]], theta[["hill"]]))) < 1e-9,
+  max(abs(sim0$kdrug_sensitive - alpha_eq2(sim0$conc, psimax_s, theta[["mic"]], theta[["kgrow_net_min"]], theta[["hill"]]))) < 1e-9,
+  max(abs(sim0$kdrug_resistant - alpha_eq2(sim0$conc, psimax_r, mic_r, theta[["kgrow_net_min"]], theta[["hill"]]))) < 1e-9,
   # Eq. (2) identities: zero at c = 0, psi_max at the MIC, psi_max - psi_min as c -> Inf
-  abs(alpha_eq2(0, psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]])) < 1e-12,
-  abs(alpha_eq2(theta[["mic"]], psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]]) - psimax_s) < 1e-12,
-  abs(alpha_eq2(1e9, psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]]) / (psimax_s - theta[["psimin"]]) - 1) < 1e-6
+  abs(alpha_eq2(0, psimax_s, theta[["mic"]], theta[["kgrow_net_min"]], theta[["hill"]])) < 1e-12,
+  abs(alpha_eq2(theta[["mic"]], psimax_s, theta[["mic"]], theta[["kgrow_net_min"]], theta[["hill"]]) - psimax_s) < 1e-12,
+  abs(alpha_eq2(1e9, psimax_s, theta[["mic"]], theta[["kgrow_net_min"]], theta[["hill"]]) / (psimax_s - theta[["kgrow_net_min"]]) - 1) < 1e-6
 )
 
 fig2 <- bind_rows(
@@ -316,10 +316,10 @@ is very large. The ODE encoding of Eq. (B.3) must then agree to solver precision
 
 ```{r closed_forms}
 p <- as.list(theta)
-rho_s_cidal <- function(cc) p$kbirth_sensitive - p$kdeath_sensitive - alpha_eq2(cc, psimax_s, p$mic, p$psimin, p$hill)
-rho_r_cidal <- function(cc) p$kbirth_resistant - p$kdeath_resistant - alpha_eq2(cc, psimax_r, mic_r, p$psimin, p$hill)
-alpha_r <- function(cc) alpha_eq2(cc, psimax_r, mic_r, p$psimin, p$hill)
-alpha_s <- function(cc) alpha_eq2(cc, psimax_s, p$mic, p$psimin, p$hill)
+rho_s_cidal <- function(cc) p$kbirth_sensitive - p$kdeath_sensitive - alpha_eq2(cc, psimax_s, p$mic, p$kgrow_net_min, p$hill)
+rho_r_cidal <- function(cc) p$kbirth_resistant - p$kdeath_resistant - alpha_eq2(cc, psimax_r, mic_r, p$kgrow_net_min, p$hill)
+alpha_r <- function(cc) alpha_eq2(cc, psimax_r, mic_r, p$kgrow_net_min, p$hill)
+alpha_s <- function(cc) alpha_eq2(cc, psimax_s, p$mic, p$kgrow_net_min, p$hill)
 
 # Birth competition, biocidal (S1 Section B.3.2; Eq. 3 as tau -> Inf)
 phi_birth_biocidal <- function(cc, tau) {
@@ -473,7 +473,7 @@ that root.
 ```{r eq4}
 dalpha <- function(cc, psimax, mic) {
   r <- (cc / mic)^p$hill
-  (psimax - p$psimin) * (-p$psimin / psimax) * p$hill * r / cc / (r - p$psimin / psimax)^2
+  (psimax - p$kgrow_net_min) * (-p$kgrow_net_min / psimax) * p$hill * r / cc / (r - p$kgrow_net_min / psimax)^2
 }
 eq4_gap <- function(cc) {
   rs <- rho_s_cidal(cc)

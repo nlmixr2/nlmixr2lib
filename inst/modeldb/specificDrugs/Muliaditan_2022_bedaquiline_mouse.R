@@ -20,13 +20,6 @@ Muliaditan_2022_bedaquiline_mouse <- function() {
     sep = " "
   )
   vignette <- "Muliaditan_2022_rifampicin_bedaquiline_mouse"
-  paper_specific_parameters <- c(
-    "lknet_fast",
-    "lknet_slow",
-    "lf0",
-    "lec50_fast",
-    "lec50_slow"
-  )
   units <- list(
     time = "h",
     dosing = "ug",
@@ -140,7 +133,7 @@ Muliaditan_2022_bedaquiline_mouse <- function() {
     lbmax <- fixed(log(10^6.41))
     label("Bacterial carrying capacity per lung in Gupta 2015 experiment (CFU)") # Table 1 (un-transposed from Inoculum row; verified against Figure 5 and Figure S7): BMAX = 6.41 log10 CFU/lung
 
-    lf0 <- fixed(log(10^1.36))
+    lrbase_fbugs <- fixed(log(10^1.36))
     label("Initial fast-growing bacterial inoculum per lung in Gupta 2015 experiment (CFU)") # Table 1 (un-transposed from BMAX row; verified against Figure 5 and Figure S7): Inoculum = 1.36 log10 CFU/lung
 
     # ---- Bedaquiline drug effects (Table 1; pooled Gupta 2015 + Tasneen 2015, HDA) ----
@@ -182,7 +175,7 @@ Muliaditan_2022_bedaquiline_mouse <- function() {
     knet_fast <- exp(lknet_fast)
     knet_slow <- exp(lknet_slow)
     bmax <- exp(lbmax)
-    f0 <- exp(lf0)
+    rbase_fbugs <- exp(lrbase_fbugs)
 
     # 3. Bedaquiline potency (Table 1, HDA infection route)
     emax <- exp(lemax)
@@ -200,7 +193,7 @@ Muliaditan_2022_bedaquiline_mouse <- function() {
     kill_fast <- emax * CSS_BEDAQUILINE / (ec50_fast + CSS_BEDAQUILINE)
     kill_slow <- emax * CSS_BEDAQUILINE / (ec50_slow + CSS_BEDAQUILINE)
 
-    fbugs(0) <- f0
+    fbugs(0) <- rbase_fbugs
     sbugs(0) <- 0
 
     d/dt(fbugs) <- (knet_fast * growth - kill_fast) * fbugs - kfs * fbugs + ksf * sbugs

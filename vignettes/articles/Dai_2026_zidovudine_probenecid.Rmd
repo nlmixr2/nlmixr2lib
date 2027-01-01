@@ -57,12 +57,12 @@ Key entries:
 | 15-state ODE system | n/a | Supplementary Text, "Construction of the in vitro and PBPK models" (dY1-dY13, dYadipose, dYmuscle) |
 | Inhibition functions Eqs. (1)-(3) | n/a | Main text Methods |
 | `lvc_zdv`, `lvc_gzdv` (VB1, VB2) | 6.96, 5.06 L | Table 1, bottom-up IVIVE fit |
-| `kgi`, `lcl_other`, `ivive_scale` (KGI, CLother, SF) | 11.05 /h, 23.63 L/h, 31.25 | Table 1, bottom-up IVIVE fit |
+| `k_gut_zdv_eh_zdv`, `lcl_other`, `ivive_scale` (KGI, CLother, SF) | 11.05 /h, 23.63 L/h, 31.25 | Table 1, bottom-up IVIVE fit |
 | `psdif_zdv`, `psact_zdv`, `psdif_gzdv` | 1.42, 0.54, 53.76 L/h | Table 1, IVIVE-extrapolated |
 | `vmax_oat2_zdv`, `vmax_oat2_gzdv`, `vmax_ugt` | 2.60e6, 2.07e8, 3.84e6 nmol/h | Table 1, IVIVE-extrapolated |
 | `lka_prob`, `clint_h`, `lvc_prob` (ka2, CLint,h, VB3) | 0.20 /h, 9.44 L/h, 4.19 L | Table 1, PROB fit |
-| `ki_pm_zdv`, `foat2_pm`, `lambda_er_zdv`, `fm_er` | 1.05e4 nM, 0.98, 2.34, 1.00 | Table 1, four-site post-PROB-CLR fit |
-| `lambda_er_gzdv`, `lambda_ugt`, `fm_ugt` | 2.29e3, 9.47, 0.78 | Table 1, four-site post-PROB-CLR fit |
+| `ki_pm_zdv`, `foat2_pm`, `sf_ki_er_zdv`, `fm_er` | 1.05e4 nM, 0.98, 2.34, 1.00 | Table 1, four-site post-PROB-CLR fit |
+| `sf_ki_er_gzdv`, `sf_ki_ugt`, `fm_ugt` | 2.29e3, 9.47, 0.78 | Table 1, four-site post-PROB-CLR fit |
 | `ki_oat2_zdv`, `ki_oat2_gzdv`, `ki_u_ugt` | 3.25e3, 1.51e5, 6.08e3 nM | Table S1 (fixed in vitro Ki) |
 | `km_oat2_zdv`, `km_oat2_gzdv`, `km_ugt` | 87.9e3, 75.0e3, 76.7e3 nM | Table S3 (fixed Km) |
 | `bpr`, `fu_zdv`, `fu_gzdv`, `fu_prob` | 0.86, 0.75, 0.9, 0.12 | Table S1 (fixed physiology) |

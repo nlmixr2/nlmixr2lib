@@ -114,8 +114,8 @@ FDA_2010_olmesartan <- function() {
     etalvc ~ 0.3110196 # Table 3 IIV V1 60.4 %CV (RSE 206%); Table 2 p. 8 prints 19.6 for the same row
 
     # Residual error: exponential (additive on the log scale) = proportional
-    propSd <- 0.821
-    label("Proportional (log-scale additive) residual error SD (fraction)") # Table 3 'Residual error (proportional) 0.821 (24)'; p. 18 exponential error model
+    expSd <- 0.821
+    label("Log-scale additive (exponential) residual error SD (unitless)") # Table 3 'Residual error (proportional) 0.821 (24)'; p. 18 exponential error model
   })
 
   model({
@@ -137,6 +137,6 @@ FDA_2010_olmesartan <- function() {
 
     # Dose in mg, volume in L: mg/L * 1000 = ng/mL
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

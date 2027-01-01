@@ -63,6 +63,8 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
   # declared paper-specific rather than registered as canonical vocabulary.
   paper_specific_parameters <- c("lnadir_leukocyte_count_ref")
 
+  paper_specific_compartments <- c("nadir_leukocyte_count")
+
   ini({
     # Ohune 1995, Pharmacodynamics (p.496): stepwise multiple linear
     # regression of the natural log of the leukocyte nadir on free-platinum

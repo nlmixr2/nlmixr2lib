@@ -145,19 +145,8 @@ Cao_2024_vivax_pvldh_invivo <- function() {
     "ldeath",
     "lpvldh_decay",
     "ldeadcell_clear",
-    "lkmax",
-    "lec50",
-    "hill",
-    "inoc",
     "n_grid",
-    "ka_cq",
-    "cl_cq",
-    "vc_cq",
-    "q_cq",
-    "vp_cq",
-    "keo_cq",
-    "expSd_parasitemia",
-    "expSd_pvldh"
+    "keo_cq"
   )
 
   population <- list(
@@ -207,7 +196,7 @@ Cao_2024_vivax_pvldh_invivo <- function() {
     label("In vivo plasma PvLDH decay rate lambda (1/h)") # thetaPop median lambda = 0.03161 /h (t1/2 = 21.9 h)
     ldeadcell_clear <- log(0.765633)
     label("Clearance rate of dead pRBC from circulation r (1/h)") # thetaPop median r = 0.7656 /h
-    lkmax <- log(0.208845)
+    lkkill_max <- log(0.208845)
     label("Maximum chloroquine parasite killing rate kmax (1/h)") # thetaPop median kmax = 0.2088 /h
     lec50 <- log(14.67)
     label("Chloroquine half-maximal effective concentration EC50 (ng/mL)") # thetaPop median EC50 = 14.67 ng/mL
@@ -221,13 +210,13 @@ Cao_2024_vivax_pvldh_invivo <- function() {
     etaldeath ~ 0.4007^2 # 'delta' between-volunteer log-SD 0.4007
     etalpvldh_decay ~ 0.2012^2 # 'lambda' between-volunteer log-SD 0.2012
     etaldeadcell_clear ~ 1.1111^2 # 'r' between-volunteer log-SD 1.1111
-    etalkmax ~ 0.2712^2 # 'kmax' between-volunteer log-SD 0.2712
+    etalkkill_max ~ 0.2712^2 # 'kmax' between-volunteer log-SD 0.2712
     etalec50 ~ 0.3970^2 # 'EC50' between-volunteer log-SD 0.3970
 
     # Fixed structural constants (Table 2, 'Fixed' rows, and inoculum size).
     hill <- fixed(2.5)
     label("Hill coefficient of the chloroquine dose-response gamma (unitless)") # Table 2, fixed at 2.5
-    inoc <- fixed(564)
+    inoculum <- fixed(564)
     label("Inoculated viable pRBC at t = 0 Pc0 (parasites)") # Methods, fixed at 564
     n_grid <- fixed(192)
     label("Number of age-grid cells over the life cycle (unitless)") # raise for a sharper synchronous pulse
@@ -273,7 +262,7 @@ Cao_2024_vivax_pvldh_invivo <- function() {
     death <- exp(ldeath + etaldeath)
     pvldh_decay <- exp(lpvldh_decay + etalpvldh_decay)
     deadcell_clear <- exp(ldeadcell_clear + etaldeadcell_clear)
-    kmax <- exp(lkmax + etalkmax)
+    kkill_max <- exp(lkkill_max + etalkkill_max)
     ec50 <- exp(lec50 + etalec50)
 
     # Chloroquine PK (Abd Rahman 2020), the effect-site forcing function.
@@ -286,7 +275,7 @@ Cao_2024_vivax_pvldh_invivo <- function() {
     # killing rate kd (Eq. 13). kd(t) replaces the paper's hour-averaged kd-bar;
     # the continuous instantaneous rate is its exact continuous-time counterpart.
     cq_eff_ngml <- cq_effect * 1000
-    kd <- kmax * cq_eff_ngml^hill / (ec50^hill + cq_eff_ngml^hill)
+    kd <- kkill_max * cq_eff_ngml^hill / (ec50^hill + cq_eff_ngml^hill)
 
     # Age-structured parasite dynamics on [0, aL]. da() is unit-velocity age
     # advection; the mature-schizont rupture flux at a = aL seeds expansion*flux
@@ -298,7 +287,7 @@ Cao_2024_vivax_pvldh_invivo <- function() {
     grid(a, from = 0, to = 48, n = n_grid)
     cc[a] <- pvldh_max * a^2 / (a^2 + pvldh_age50^2)
     cc_aL <- pvldh_max * 48^2 / (48^2 + pvldh_age50^2)
-    parasite[a](0) <- inoc * dnorm(a, age_mean, age_sd) /
+    parasite[a](0) <- inoculum * dnorm(a, age_mean, age_sd) /
       (pnorm(48, age_mean, age_sd) - pnorm(0, age_mean, age_sd))
     deadcell[a](0) <- 0
     plasma_pvldh(0) <- 0

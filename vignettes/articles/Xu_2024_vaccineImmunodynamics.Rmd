@@ -86,7 +86,7 @@ cmp_row <- function(figure, feature, digitised, simulated, tol) {
 }
 
 # The as-run value shared by Figures 2, 4, 5 and 10.
-as_run <- c(k4 = 0.001)
+as_run <- c(k_igm_igg = 0.001)
 ```
 
 The three vaccine classes differ only in the dose and in $k_{14}$ (Methods,
@@ -130,21 +130,21 @@ constants are per day (binding constants per molecule per day).
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `k1`, `k8` (IgM/IgG-antigen binding) | 1e-5 | Table 2, k1 / k8 |
-| `km1`, `km8` (dissociation) | 1e-14 | Table 2, k-1 / k-8 |
-| `k2`, `k6`, `k9`, `k12` (complex clearance) | 1 | Table 2, k2 / k6 / k9 / k12 |
-| `k3`, `k7`, `k10`, `k13` (regeneration feedback) | 2 | Table 2, k3 / k7 / k10 / k13 |
-| `k4` (IgM to IgG switch) | 0.005 | Table 2, k4 (figures run with 0.001) |
-| `k5`, `k11` (self-antigen binding) | 1e-8 | Table 2, k5 / k11 |
-| `km5`, `km11` (dissociation) | 1e-14 | Table 2, k-5 / k-11 |
-| `k14` (antigen replication) | 0 (0.3 attenuated) | Table 2, k14 (Figure 5 run with 0.2) |
-| `k15` (IgM degradation) | 0.1 | Table 2, k15 |
-| `k16` (IgG degradation) | 0.02 | Table 2, k16 |
-| `k17` (antigen degradation) | 0.02 | Table 2, k17 |
-| `k18` (mRNA translation) | 0.1 | Table 2, k18 (Figure 4 run with 0.05) |
-| `k19` (mRNA degradation) | 0.1 | Table 2, k19 (Figure 4 run with 0.05) |
-| `igm0` (IgM initial) | 100 | Table 3, x1 |
-| `sa0` (self-antigen, constant) | 1e6 | Table 3, x6 |
+| `kon_igm_antigen`, `kon_igg_antigen` (IgM/IgG-antigen binding) | 1e-5 | Table 2, k1 / k8 |
+| `koff_igm_antigen`, `koff_igg_antigen` (dissociation) | 1e-14 | Table 2, k-1 / k-8 |
+| `kel_igm_antigen`, `kel_igm_self`, `kel_igg_antigen`, `kel_igg_self` (complex clearance) | 1 | Table 2, k2 / k6 / k9 / k12 |
+| `kprod_igm_per_igm_antigen`, `kprod_igm_per_igm_self`, `kprod_igg_per_igg_antigen`, `kprod_igg_per_igg_self` (regeneration feedback) | 2 | Table 2, k3 / k7 / k10 / k13 |
+| `k_igm_igg` (IgM to IgG switch) | 0.005 | Table 2, k4 (figures run with 0.001) |
+| `kon_igm_self_antigen`, `kon_igg_self_antigen` (self-antigen binding) | 1e-8 | Table 2, k5 / k11 |
+| `koff_igm_self_antigen`, `koff_igg_self_antigen` (dissociation) | 1e-14 | Table 2, k-5 / k-11 |
+| `kgrow_antigen` (antigen replication) | 0 (0.3 attenuated) | Table 2, k14 (Figure 5 run with 0.2) |
+| `kdeg_igm` (IgM degradation) | 0.1 | Table 2, k15 |
+| `kdeg_igg` (IgG degradation) | 0.02 | Table 2, k16 |
+| `kdeg_antigen` (antigen degradation) | 0.02 | Table 2, k17 |
+| `kprod_antigen_per_mrna` (mRNA translation) | 0.1 | Table 2, k18 (Figure 4 run with 0.05) |
+| `kdeg_mrna` (mRNA degradation) | 0.1 | Table 2, k19 (Figure 4 run with 0.05) |
+| `rbase_igm` (IgM initial) | 100 | Table 3, x1 |
+| `rbase_self_antigen` (self-antigen, constant) | 1e6 | Table 3, x6 |
 | ODEs `d/dt(igm)` ... `d/dt(mrna)` | n/a | Equations 1-9 |
 
 
@@ -152,14 +152,14 @@ constants are per day (binding constants per molecule per day).
 # The packaged ini() values reproduce Table 2 / Table 3 exactly.
 getv <- function(nm) ini_tbl$est[match(nm, ini_tbl$name)]
 stopifnot(
-  isTRUE(all.equal(getv("k1"), 1e-5)),
-  isTRUE(all.equal(getv("k4"), 0.005)),
-  isTRUE(all.equal(getv("k14"), 0)),
-  isTRUE(all.equal(getv("k16"), 0.02)),
-  isTRUE(all.equal(getv("k18"), 0.1)),
-  isTRUE(all.equal(getv("k19"), 0.1)),
-  isTRUE(all.equal(getv("igm0"), 100)),
-  isTRUE(all.equal(getv("sa0"), 1e6))
+  isTRUE(all.equal(getv("kon_igm_antigen"), 1e-5)),
+  isTRUE(all.equal(getv("k_igm_igg"), 0.005)),
+  isTRUE(all.equal(getv("kgrow_antigen"), 0)),
+  isTRUE(all.equal(getv("kdeg_igg"), 0.02)),
+  isTRUE(all.equal(getv("kprod_antigen_per_mrna"), 0.1)),
+  isTRUE(all.equal(getv("kdeg_mrna"), 0.1)),
+  isTRUE(all.equal(getv("rbase_igm"), 100)),
+  isTRUE(all.equal(getv("rbase_self_antigen"), 1e6))
 )
 ```
 
@@ -200,7 +200,7 @@ stopifnot(
   # The as-run value reproduces every digitised Figure 2 feature.
   all(abs(asrun2$ratio - 1) < asrun2$tol),
   # The printed value overshoots the second-dose IgG peak by more than 2-fold;
-  # this goes red if k4 in the packaged model is changed.
+  # this goes red if k_igm_igg in the packaged model is changed.
   printed2$ratio[printed2$feature == "IgG peak, dose 2"] > 2,
   # Text claims that hold for both values: second-dose IgG "> 2e5", and the
   # first-dose IgM-antigen complex peak exceeds 2e5.
@@ -234,8 +234,8 @@ larger pre-existing IgG pool captures most of the antigen.
 "The presence of self-antigenic moieties impedes a simple exponential
 relationship governing antibody decay, leading to extended protective periods."
 Figure 10 repeats the two-dose inactivated schedule for three cases: Case 1 is
-the original with self-antigen `sa0` = 1e5, Case 2 raises it to 1e6, and Case 3
-raises the self-antigen binding constants `k5` and `k11` from 1e-8 to 5e-8.
+the original with self-antigen `rbase_self_antigen` = 1e5, Case 2 raises it to 1e6, and Case 3
+raises the self-antigen binding constants `kon_igm_self_antigen` and `kon_igg_self_antigen` from 1e-8 to 5e-8.
 Fifteen IgG values were digitised from the published figure by pixel
 measurement.
 
@@ -243,9 +243,9 @@ measurement.
 ev_fig10 <- rxode2::et(amt = 1e6, cmt = "antigen", time = c(0, 50)) |>
   rxode2::et(seq(0, 500, by = 1))
 cases <- list(
-  "Case 1 (original)" = c(sa0 = 1e5),
-  "Case 2 (more self-antigen)" = c(sa0 = 1e6),
-  "Case 3 (higher affinity)" = c(sa0 = 1e5, k5 = 5e-8, k11 = 5e-8)
+  "Case 1 (original)" = c(rbase_self_antigen = 1e5),
+  "Case 2 (more self-antigen)" = c(rbase_self_antigen = 1e6),
+  "Case 3 (higher affinity)" = c(rbase_self_antigen = 1e5, kon_igm_self_antigen = 5e-8, kon_igg_self_antigen = 5e-8)
 )
 fig10_times <- c(58, 100, 150, 200, 250)
 fig10_digitised <- list(
@@ -310,7 +310,7 @@ then reproduce with $k_{18} = 0.05$ as well.
 ```{r fig4-mrna}
 ev_mrna <- rxode2::et(amt = 1e6, cmt = "mrna", time = c(0, 50)) |>
   rxode2::et(seq(0, 100, by = 0.05))
-s_mrna <- solve_xu(ev_mrna, c(as_run, k18 = 0.05, k19 = 0.05))
+s_mrna <- solve_xu(ev_mrna, c(as_run, kprod_antigen_per_mrna = 0.05, kdeg_mrna = 0.05))
 s_mrna_printed <- solve_xu(ev_mrna)
 
 fig4 <- rbind(
@@ -358,8 +358,8 @@ $k_{14} = 0.2$ reproduces together with every antibody curve. The text's
 ```{r fig5-attenuated}
 ev_atten <- rxode2::et(amt = 1, cmt = "antigen", time = 0) |>
   rxode2::et(seq(0, 100, by = 0.05))
-s_atten <- solve_xu(ev_atten, c(as_run, k14 = 0.2))
-s_atten_printed <- solve_xu(ev_atten, c(k14 = 0.3))
+s_atten <- solve_xu(ev_atten, c(as_run, kgrow_antigen = 0.2))
+s_atten_printed <- solve_xu(ev_atten, c(kgrow_antigen = 0.3))
 
 fig5 <- rbind(
   cmp_row("as-run", "virus peak", 8.3e5, peak(s_atten, "antigen")[["value"]], 0.05),
@@ -409,9 +409,9 @@ digitised from the figure.
 ```{r fig3-adenovirus}
 ev_adeno <- rxode2::et(amt = 1e6, cmt = "antigen", time = c(0, 28)) |>
   rxode2::et(seq(0, 75, by = 0.05))
-shared <- function(k1, k2, k3, k16) {
-  c(k1 = k1, k8 = k1, k2 = k2, k6 = k2, k9 = k2, k12 = k2,
-    k3 = k3, k7 = k3, k10 = k3, k13 = k3, k16 = k16)
+shared <- function(kon_igm_antigen, kel_igm_antigen, kprod_igm_per_igm_antigen, kdeg_igg) {
+  c(kon_igm_antigen = kon_igm_antigen, kon_igg_antigen = kon_igm_antigen, kel_igm_antigen = kel_igm_antigen, kel_igm_self = kel_igm_antigen, kel_igg_antigen = kel_igm_antigen, kel_igg_self = kel_igm_antigen,
+    kprod_igm_per_igm_antigen = kprod_igm_per_igm_antigen, kprod_igm_per_igm_self = kprod_igm_per_igm_antigen, kprod_igg_per_igg_antigen = kprod_igm_per_igm_antigen, kprod_igg_per_igg_self = kprod_igm_per_igm_antigen, kdeg_igg = kdeg_igg)
 }
 groups <- list(
   "18-55" = shared(6.95e-6, 0.44, 0.66, 0.030),
@@ -427,15 +427,15 @@ clinical <- data.frame(
 adeno <- list()
 for (g in names(groups)) {
   for (k4v in c(0.005, 0.001)) {
-    s <- solve_xu(ev_adeno, c(groups[[g]], k4 = k4v))
-    adeno[[paste(g, k4v)]] <- transform(s, group = g, k4 = paste("k4 =", k4v))
+    s <- solve_xu(ev_adeno, c(groups[[g]], k_igm_igg = k4v))
+    adeno[[paste(g, k4v)]] <- transform(s, group = g, k_igm_igg = paste("k4 =", k4v))
   }
 }
 adeno <- bind_rows(adeno)
 # Day 28 is read just before the second dose.
-fit_vs_data <- do.call(rbind, lapply(split(adeno, list(adeno$group, adeno$k4), drop = TRUE), function(s) {
+fit_vs_data <- do.call(rbind, lapply(split(adeno, list(adeno$group, adeno$k_igm_igg), drop = TRUE), function(s) {
   d <- clinical[clinical$group == s$group[1], ]
-  d$k4 <- s$k4[1]
+  d$k_igm_igg <- s$k_igm_igg[1]
   d$log10_sim <- log10(vapply(ifelse(d$day == 28, 27.95, d$day),
                               function(t) value_at(s, "igg", t), numeric(1)))
   d
@@ -451,7 +451,7 @@ stopifnot(
   all(fit_vs_data$log10_sim[fit_vs_data$day == 28] < fit_vs_data$log10_igg[fit_vs_data$day == 28] - 1.5)
 )
 
-ggplot(adeno, aes(time, log10(pmax(igg, 1e-3)), colour = k4)) +
+ggplot(adeno, aes(time, log10(pmax(igg, 1e-3)), colour = k_igm_igg)) +
   geom_line(linewidth = 0.7) +
   geom_point(data = clinical, aes(day, log10_igg), inherit.aes = FALSE, shape = 8, size = 2.5) +
   geom_vline(xintercept = 28, linetype = "dashed", colour = "grey60") +
@@ -490,7 +490,7 @@ reproducible model output.
 * **Self-antigen held constant.** The sixth ODE is set to zero in the source
   ("the concentration of self-antigen-like substances is considered
   constant"); `self_antigen` is a state with `d/dt = 0` initialised to
-  `sa0 = 1e6` (Table 3). Figure 10's "original" Case 1 uses 1e5.
+  `rbase_self_antigen = 1e6` (Table 3). Figure 10's "original" Case 1 uses 1e5.
 * **Dosing vs. initial conditions.** The paper sets the antigen or mRNA
   inoculum as the state's initial value (Table 3). Here it is delivered as a
   bolus into the `antigen` or `mrna` compartment at the dose time, which is
@@ -499,8 +499,8 @@ reproducible model output.
   figure's second-dose curves continue from the first-dose state.
 * **Vaccine class via parameters, not separate models.** One structural model
   represents all three classes; the class is selected by which compartment is
-  dosed and by `k14` (0 for inactivated/mRNA, 0.3 for attenuated in Table 2).
-  `k14` defaults to 0 in the packaged model.
+  dosed and by `kgrow_antigen` (0 for inactivated/mRNA, 0.3 for attenuated in Table 2).
+  `kgrow_antigen` defaults to 0 in the packaged model.
 * **Arbitrary units.** Antigen, mRNA and antibody amounts are molecule counts
   in arbitrary units, as in the source.
 * **Digitisation.** Figure values were read from the published PNG figures:

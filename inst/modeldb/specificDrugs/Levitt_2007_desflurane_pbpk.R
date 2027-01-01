@@ -43,17 +43,11 @@ Levitt_2007_desflurane_pbpk <- function() {
   paper_specific_compartments <- c("adipose1", "adipose2", "adipose3")
   paper_specific_compartment_pattern <- "^lung_v[1-4]q[1-4]$"
   paper_specific_parameters <- c(
-    "pc_blood_air",
-    "pc_water_air",
-    "pc_oil_air",
     "fperkg_adipose1",
     "fperkg_adipose2",
     "fperkg_adipose3",
     "fperkg_muscle_p3",
-    "v_alveolar_ref",
-    "q_alveolar_p1",
-    "q_alveolar_p3_ratio",
-    "sigma_vq_p1",
+    "sf_sd_ventilation_perfusion_anesthetized",
     "fshunt_p1",
     "fshunt_p23",
     "t_inhale",
@@ -62,20 +56,20 @@ Levitt_2007_desflurane_pbpk <- function() {
   )
 
   compartmentData <- list(
-    venous    = list(analyte = "desflurane", units = "L*P_insp", specimen = "whole blood", verified = TRUE),
-    arterial  = list(analyte = "desflurane", units = "L*P_insp", specimen = "whole blood", verified = TRUE),
-    liver     = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    portal    = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    muscle    = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    kidney    = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    brain     = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    heart     = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    skin      = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    tendon    = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    other     = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    adipose1  = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    adipose2  = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
-    adipose3  = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    venous = list(analyte = "desflurane", units = "L*P_insp", specimen = "whole blood", verified = TRUE),
+    arterial = list(analyte = "desflurane", units = "L*P_insp", specimen = "whole blood", verified = TRUE),
+    liver = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    portal = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    muscle = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    kidney = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    brain = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    heart = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    skin = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    tendon = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    other = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    adipose1 = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    adipose2 = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
+    adipose3 = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
     lung_v1q1 = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
     lung_v1q2 = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
     lung_v1q3 = list(analyte = "desflurane", units = "L*P_insp", specimen = "tissue", verified = TRUE),
@@ -160,7 +154,7 @@ Levitt_2007_desflurane_pbpk <- function() {
     v_alveolar_ref      <- fixed(3.0);  label("Standard-human alveolar gas volume at 70 kg, 20% fat (L)")       # PKQuest Manual Sec 7.2: alveolar volume = 3 liters
     q_alveolar_p1       <- fixed(3.9);  label("Anesthetized alveolar ventilation in Periods 1-2 (L/min)")       # Results: '3.9 liters/min for the desflurane study'
     q_alveolar_p3_ratio <- fixed(1.35); label("Ambulatory-to-anesthetized alveolar ventilation ratio V3/V1 (unitless)") # Results: 'V3 is 1.35 (the optimal value for the N = 3 model) times V1'
-    sigma_vq_p1         <- fixed(3.0);  label("Anesthetized lung V/Q mismatch multiplier in Period 1 (unitless)") # Results: optimal sigma = 3 (normal ambulatory = 1; Period 2 = sigma/2)
+    sf_sd_ventilation_perfusion_anesthetized         <- fixed(3.0);  label("Anesthetized lung V/Q mismatch multiplier in Period 1 (unitless)") # Results: optimal sigma = 3 (normal ambulatory = 1; Period 2 = sigma/2)
     fshunt_p1           <- fixed(0.08); label("Venous-arterial shunt fraction during anesthetized Period 1 (fraction)") # Methods: '8% during the first (anesthetized) period'
     fshunt_p23          <- fixed(0.02); label("Venous-arterial shunt fraction during Periods 2-3 (fraction)")   # Methods: 'reduced to the normal value of 2% during the second two periods'
 
@@ -270,7 +264,7 @@ Levitt_2007_desflurane_pbpk <- function() {
 
     q_alveolar <- q_alveolar_p1 * (is_p1 + is_p2 + q_alveolar_p3_ratio * is_p3)
     fshunt     <- fshunt_p1 * is_p1 + fshunt_p23 * (is_p2 + is_p3)
-    sigma_mult <- sigma_vq_p1 * is_p1 + (sigma_vq_p1 / 2) * is_p2 + 1.0 * is_p3
+    sigma_mult <- sf_sd_ventilation_perfusion_anesthetized * is_p1 + (sf_sd_ventilation_perfusion_anesthetized / 2) * is_p2 + 1.0 * is_p3
 
     # ================= 5. Individual blood flows (L/min, Table 3) =================
     q_liver    <- v_liver  * 0.25

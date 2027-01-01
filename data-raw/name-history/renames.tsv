@@ -21916,3 +21916,1492 @@ net-growth		Lee_2023_streptomycin	parameter	psimax	kgrow_net_max	maximum net bac
 net-growth		Lee_2023_streptomycin	parameter	psimin	kgrow_net_min	minimum net bacterial growth rate; psi is a Greek letter
 net-growth		Lee_2023_tobramycin	parameter	psimax	kgrow_net_max	maximum net bacterial growth rate; psi is a Greek letter
 net-growth		Lee_2023_tobramycin	parameter	psimin	kgrow_net_min	minimum net bacterial growth rate; psi is a Greek letter
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c1	kon_pcna_lesion	PCNA engagement at DNA lesion, association rate constant
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c10	koff_rad18_dimer_pcna_mono_ub	Rad18 dimer release from mono-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c11	kon_ubc13_ub_mms2	ubiquitin loading of Ubc13:Mms2
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c12	kon_rad5_pcna_mono_ub	Rad5 binding to mono-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c13	koff_rad5_pcna_mono_ub	Rad5 release from mono-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c14	kon_ubc13_ub_mms2_rad5_pcna_mono_ub	Ubc13:U:Mms2 binding to Rad5:PCNA mono-ub
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c15	koff_ubc13_ub_mms2_rad5_pcna_mono_ub	Ubc13:U:Mms2 release from Rad5:PCNA mono-ub
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c16	kcat_pcna_di_ub	catalytic PCNA di-ubiquitylation rate constant
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c17	koff_rad5_pcna_di_ub	Rad5 release from di-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c18	kon_rad5_pcna_di_ub	Rad5 binding to di-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c19	kon_ubc13_ub_mms2_rad5_pcna_di_ub	Ubc13:U:Mms2 binding to Rad5:PCNA di-ub
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c2	kon_rad18_dimer	Rad18 dimerisation association rate constant
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c20	koff_ubc13_ub_mms2_rad5_pcna_di_ub	Ubc13:U:Mms2 release from Rad5:PCNA di-ub
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c21	kcat_pcna_tri_ub	catalytic PCNA tri-ubiquitylation rate constant
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c22	koff_rad5_pcna_tri_ub	Rad5 release from tri-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c23	k_pcna_mono_ub_pcna_off	switch-off rate of mono-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c24	k_pcna_di_ub_pcna_off	switch-off rate of di-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c25	k_pcna_tri_ub_pcna_off	switch-off rate of tri-ubiquitylated PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c3	koff_rad18_dimer	Rad18 dimer dissociation rate constant
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c4	kon_rad6_ub	ubiquitin loading of Rad6, association rate constant
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c5	kon_rad18_dimer_pcna_on	Rad18 dimer binding to stalled PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c6	koff_rad18_dimer_pcna_on	Rad18 dimer release from stalled PCNA
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c7	kon_rad18_dimer_pcna_on_rad6_ub	Rad6:U binding to Rad18 dimer:PCNAon
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c8	koff_rad18_dimer_pcna_on_rad6_ub	Rad6:U release from Rad18 dimer:PCNAon
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	c9	kcat_pcna_mono_ub	catalytic PCNA mono-ubiquitylation rate constant
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	rad18_0	rbase_rad18	initial Rad18 monomers per cell
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	rad5_0	rbase_rad5	initial Rad5 per cell
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	rad6_0	rbase_rad6	initial nuclear Rad6 per cell
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	ub_0	rbase_ub	initial free nuclear ubiquitin per cell
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	ubc13_mms2_0	rbase_ubc13_mms2	initial nuclear Ubc13:Mms2 per cell
+incoming-models		Amara_2013_pcna_ubiquitylation	parameter	pcna_0	rbase_pcna	sibling of a renamed name in the same model
+incoming-models		Anderson_2023_glioblastoma_qsp	parameter	alpha_mdsc	vmax_mdsc_expansion	maximum saturable MDSC expansion rate
+incoming-models		Anderson_2023_glioblastoma_qsp	parameter	cmax	popmax_glioma	glioma cell carrying capacity
+incoming-models		Anderson_2023_glioblastoma_qsp	parameter	epsilon_c	ratio_pdl1_glioma_tcell	PD-L1 expression ratio, glioma cells to T cells
+incoming-models		Anderson_2023_glioblastoma_qsp	parameter	lambda_c	kgrow_glioma	logistic glioma growth rate constant
+incoming-models		Anderson_2023_glioblastoma_qsp	parameter	rho_pd	slope_inhibition_pdl1_pd1	T cell inhibition per PD-L1-PD-1 complex term
+incoming-models		Ankomah_2012_amikacin	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate
+incoming-models		Ankomah_2012_amikacin	parameter	psimin	kgrow_net_min	net growth rate at saturating drug concentration
+incoming-models		Ankomah_2012_amikacin	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, concentration of zero net growth
+incoming-models		Ankomah_2012_clarithromycin	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate
+incoming-models		Ankomah_2012_clarithromycin	parameter	psimin	kgrow_net_min	net growth rate at saturating drug concentration
+incoming-models		Ankomah_2012_clarithromycin	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, concentration of zero net growth
+incoming-models		Ankomah_2012_moxifloxacin	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate
+incoming-models		Ankomah_2012_moxifloxacin	parameter	psimin	kgrow_net_min	net growth rate at saturating drug concentration
+incoming-models		Ankomah_2012_moxifloxacin	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, concentration of zero net growth
+incoming-models		Ankomah_2012_rifampin	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate
+incoming-models		Ankomah_2012_rifampin	parameter	psimin	kgrow_net_min	net growth rate at saturating drug concentration
+incoming-models		Ankomah_2012_rifampin	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, concentration of zero net growth
+incoming-models		Ankomah_2012_streptomycin	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate
+incoming-models		Ankomah_2012_streptomycin	parameter	psimin	kgrow_net_min	net growth rate at saturating drug concentration
+incoming-models		Ankomah_2012_streptomycin	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, concentration of zero net growth
+incoming-models		Ankomah_2013_ampicillin_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ampicillin_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ampicillin_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ampicillin_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ampicillin_tetracycline_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ampicillin_tetracycline_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ampicillin_tetracycline_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ampicillin_tetracycline_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ampicillin_tobramycin_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ampicillin_tobramycin_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ampicillin_tobramycin_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ampicillin_tobramycin_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_ampicillin_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_ampicillin_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_ampicillin_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_ampicillin_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_gentamicin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_gentamicin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_gentamicin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_gentamicin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_oxacillin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_oxacillin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_oxacillin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_oxacillin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_tetracycline_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_tetracycline_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_tetracycline_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_tetracycline_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_tobramycin_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_tobramycin_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_tobramycin_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_tobramycin_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_ciprofloxacin_vancomycin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_ciprofloxacin_vancomycin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_ciprofloxacin_vancomycin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_ciprofloxacin_vancomycin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_gentamicin_oxacillin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_gentamicin_oxacillin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_gentamicin_oxacillin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_gentamicin_oxacillin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_gentamicin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_gentamicin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_gentamicin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_gentamicin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_gentamicin_vancomycin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_gentamicin_vancomycin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_gentamicin_vancomycin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_gentamicin_vancomycin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_oxacillin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_oxacillin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_oxacillin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_oxacillin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_oxacillin_vancomycin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_oxacillin_vancomycin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_oxacillin_vancomycin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_oxacillin_vancomycin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_tetracycline_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_tetracycline_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_tetracycline_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_tetracycline_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_tetracycline_tobramycin_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_tetracycline_tobramycin_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_tetracycline_tobramycin_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_tetracycline_tobramycin_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_tobramycin_ecoli	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_tobramycin_ecoli	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_tobramycin_ecoli	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_tobramycin_ecoli	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Ankomah_2013_vancomycin_saureus	parameter	psimax	kgrow_net_max	drug-free net bacterial growth rate (Regoes)
+incoming-models		Ankomah_2013_vancomycin_saureus	parameter	psimin	kgrow_net_min	net growth rate at saturating drug (negative)
+incoming-models		Ankomah_2013_vancomycin_saureus	parameter	zmic	mic_pharmacodynamic	pharmacodynamic MIC, zero net growth (xMIC multiples)
+incoming-models		Ankomah_2013_vancomycin_saureus	model variable	psi	kgrow_net	sibling of a renamed name in the same model
+incoming-models		Arora_2009_tipranavir_n2_qsp	parameter	mu_mut	f_mutation_site	point mutation probability per site per replication
+incoming-models		Arora_2009_tipranavir_n2_qsp	parameter	rho_recomb	f_recombination_site	crossover probability per nucleotide per replication
+incoming-models		Arora_2009_tipranavir_n3_qsp	parameter	mu_mut	f_mutation_site	point mutation probability per site per replication
+incoming-models		Arora_2009_tipranavir_n3_qsp	parameter	rho_recomb	f_recombination_site	crossover probability per nucleotide per replication
+incoming-models		Arora_2009_tipranavir_n4_qsp	parameter	mu_mut	f_mutation_site	point mutation probability per site per replication
+incoming-models		Arora_2009_tipranavir_n4_qsp	parameter	rho_recomb	f_recombination_site	crossover probability per nucleotide per replication
+incoming-models		Arora_2009_tipranavir_n5_qsp	parameter	mu_mut	f_mutation_site	point mutation probability per site per replication
+incoming-models		Arora_2009_tipranavir_n5_qsp	parameter	rho_recomb	f_recombination_site	crossover probability per nucleotide per replication
+incoming-models		Baral_2018_hepatitisC_patient1_qsp	parameter	beta_inf	kinfect	viral infectivity rate constant, beta*target*virus
+incoming-models		Baral_2018_hepatitisC_patient1_qsp	parameter	eps	efficacy	DAA efficacy blocking virion production
+incoming-models		Baral_2018_hepatitisC_patient1_qsp	parameter	lambda_ctl	kprod_ctl	constant recruitment (production) rate of effector cells
+incoming-models		Baral_2018_hepatitisC_patient1_qsp	parameter	ldelta	lkdeath_infected	total baseline death rate of infected cells
+incoming-models		Baral_2018_hepatitisC_patient1_qsp	parameter	mu_ctl	kdeath_ctl	death rate constant of effector cells
+incoming-models		Baral_2018_hepatitisC_patient1_qsp	parameter	omega_inf	kdeath_infected_ctl_independent	CTL-independent death rate of infected cells
+incoming-models		Baral_2018_hepatitisC_patient1_qsp	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Baral_2018_hepatitisC_patient2_qsp	parameter	beta_inf	kinfect	viral infectivity rate constant, beta*target*virus
+incoming-models		Baral_2018_hepatitisC_patient2_qsp	parameter	eps	efficacy	DAA efficacy blocking virion production
+incoming-models		Baral_2018_hepatitisC_patient2_qsp	parameter	lambda_ctl	kprod_ctl	constant recruitment (production) rate of effector cells
+incoming-models		Baral_2018_hepatitisC_patient2_qsp	parameter	ldelta	lkdeath_infected	total baseline death rate of infected cells
+incoming-models		Baral_2018_hepatitisC_patient2_qsp	parameter	mu_ctl	kdeath_ctl	death rate constant of effector cells
+incoming-models		Baral_2018_hepatitisC_patient2_qsp	parameter	omega_inf	kdeath_infected_ctl_independent	CTL-independent death rate of infected cells
+incoming-models		Baral_2018_hepatitisC_patient2_qsp	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	KBon	kon_ca_buffer	Calcium-cytosolic buffer association rate constant
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	KiCa	ic50_ca_ip3r	Calcium concentration half-inhibiting the IP3 receptor
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	freeSphK1	sphk1_unbound	Unphosphorylated SphK1 without bound CIB1 (s14)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	freeip3cyto	cytosol_ip3_unbound	Unbound cytosolic IP3 (s148)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	freepip2	pip2_unbound	Unbound PIP2 (s5)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	freeraf	raf_mek_unbound	Raf with unoccupied MEK-binding site (s19+s35+s59+s94)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	frees1p	s1p_unbound	Unbound S1P (s16)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	freesphingosin	sphingosine_unbound	Unbound sphingosine (s15)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	gtpfreeras	rasgtp_unbound	RasGTP not bound to Raf (s18)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	kcRR	kon_vegfr_vegfr	Ligand-independent receptor-receptor coupling association rate constant
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	kcVR	kon_vegfr_complex_vegfr	Association of VEGF-VEGFR complex with second VEGFR
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	kdRR	koff_vegfr_vegfr	Ligand-independent receptor-receptor coupling dissociation rate constant
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	kdpi	kdephos_y1175_internalized	Y1175 dephosphorylation rate constant, internalized receptors
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	kdps	kdephos_y1175_surface	Y1175 dephosphorylation rate constant, plasma-membrane receptors
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	nDAG	hill_pip2_hydrolysis	Hill coefficient of PIP2 hydrolysis to IP3 and DAG
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	tau_stim	time_constant_crac_activation	Time constant of CRAC current activation
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	model variable	vegffrees	vegf_unbound	Unbound extracellular VEGF (2*s1)
+incoming-models		Bazzazi_2017_vegfr2Erk_qsp	parameter	KBoff	koff_ca_buffer	sibling of a renamed name in the same model
+incoming-models		Brekkan_2019_copd_hmm	parameter	rho_fev1_pro_exacerbation	corr_fev1_pro_exacerbation	Correlation of FEV1 and PRO residuals in exacerbation
+incoming-models		Brekkan_2019_copd_hmm	parameter	rho_fev1_pro_remission	corr_fev1_pro_remission	Correlation of FEV1 and PRO residuals in remission
+incoming-models		Brekkan_2019_copd_hmm	model variable	rho_fev1_pro	corr_fev1_pro	sibling of a renamed name in the same model
+incoming-models		Cao_2024_vivax_pvldh_exvivo	parameter	inoc	inoculum	Initial parasite number
+incoming-models		Cao_2024_vivax_pvldh_invivo	parameter	inoc	inoculum	Initial parasite number
+incoming-models		Cao_2024_vivax_pvldh_invivo	parameter	lkmax	lkkill_max	Maximum chloroquine parasite-killing rate constant
+incoming-models		Cao_2024_vivax_pvldh_invivo	model variable	kmax	kkill_max	sibling of a renamed name in the same model
+incoming-models		Cao_2024_vivax_pvldh_invivo	random effect	etalkmax	etalkkill_max	sibling of a renamed name in the same model
+incoming-models		Chae_2022_phage_adsorption_invitro	output	P_free	phage_unbound	unadsorbed (unbound) phage, observed output
+incoming-models		Chae_2022_phage_adsorption_invitro	parameter	lb0_cfu	linoculum	constant bacterial density in adsorption assay (CFU/mL)
+incoming-models		Chae_2022_phage_adsorption_invitro	model variable	b0_cfu	inoculum	sibling of a renamed name in the same model
+incoming-models		Chae_2022_phage_infection_invitro	parameter	f_b2	f_susceptible_high_capacity	initial fraction in high-capacity susceptible subpopulation
+incoming-models		Chae_2022_phage_infection_invitro	parameter	lb0_exp1	linoculum_high_density	initial density, higher-inoculum experiment (OD600 0.017)
+incoming-models		Chae_2022_phage_infection_invitro	parameter	lb0_exp2	linoculum_low_density	initial density, lower-inoculum experiment (OD600 0.008)
+incoming-models		Chae_2022_phage_infection_invitro	parameter	lklys	lklysis_infected	lysis rate constant of infected bacteria
+incoming-models		Chae_2022_phage_infection_invitro	parameter	lkrep	lk_infected_lysing	transfer rate, infected to lysing stage (phage replication)
+incoming-models		Chae_2022_phage_infection_invitro	parameter	lbmax_1	lpopmax_susceptible_low_capacity	sibling of a renamed name in the same model
+incoming-models		Chae_2022_phage_infection_invitro	parameter	lbmax_2	lpopmax_susceptible_high_capacity	sibling of a renamed name in the same model
+incoming-models		Chae_2022_phage_infection_invitro	model variable	klys	klysis_infected	sibling of a renamed name in the same model
+incoming-models		Checkley_2015_ceralasertib_qsp	parameter	atr0	rbase_atr_unbound	Initial unbound ATR level
+incoming-models		Checkley_2015_ceralasertib_qsp	parameter	zpan	sf_gh2ax_pan_invitro	In vitro scaling factor for pan-nuclear gamma-H2AX readout
+incoming-models		Checkley_2015_ceralasertib_qsp	state	atr_free	atr_unbound	sibling of a renamed name in the same model
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	beta_inf	kinfect	influenza infection rate constant
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	delta_inf	kdeath_infected	death rate of infected cells
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	gamma_ma	kkill_macrophage	bacterial phagocytosis rate constant per macrophage
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	kbv	ic50_phagocytosis_virus	virus titer for half-maximal phagocytosis suppression
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	mu_death	kkill_infected_by_bacteria	bacteria-driven death rate of infected cells, per CFU/mL
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	phi_phago	imax_phagocytosis_virus	maximum virus-driven fractional loss of phagocytosis
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	psi_cap	slope_popmax_virus	virus-driven fractional increase in bacterial carrying capacity per titer
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	t0	target0	initial uninfected epithelial target cells
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	v0	virus0	initial influenza virus titer
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	ma_ss	macrophage_steady_state	sibling of a renamed name in the same model
+incoming-models		Cheng_2017_influenza_pneumococcus_coinfection_qsp	parameter	cap_bact	popmax_bacteria	sibling of a renamed name in the same model
+incoming-models		Cho_2025_trastuzumab_mouse_qsp	model variable	Ctumor_free	Ctumor_unbound	free antibody concentration in tumour interstitium, per whole tumour volume
+incoming-models		Cho_2025_trastuzumab_mouse_qsp	parameter	k1	kon_antibody_her2	antibody-HER2 association rate constant (1/(nM*h))
+incoming-models		Cho_2025_trastuzumab_mouse_qsp	parameter	k2	koff_antibody_her2	antibody-HER2 dissociation rate constant (1/h)
+incoming-models		Chow_2024_proteinBoundUremicToxins	parameter	qdia	q_dialysate	counter-current dialysate inlet flow
+incoming-models		Chow_2024_proteinBoundUremicToxins	parameter	qpfr	q_fluid_removal	total ultrafiltration flow
+incoming-models		Chow_2024_proteinBoundUremicToxins	parameter	safilter	area_filter	dialyzer membrane surface area
+incoming-models		Chow_2024_urea	parameter	qdia	q_dialysate	counter-current dialysate inlet flow
+incoming-models		Chow_2024_urea	parameter	qpfr	q_fluid_removal	total ultrafiltration flow
+incoming-models		Chow_2024_urea	parameter	safilter	area_filter	dialyzer membrane surface area
+incoming-models		Clapham_2014_dengue_primary_df_qsp	parameter	lalpha_immune	lkkill_immune	immune-mediated killing rate constant of infected cells
+incoming-models		Clapham_2014_dengue_primary_df_qsp	parameter	lbeta_infect	lkinfect	viral infectivity rate constant
+incoming-models		Clapham_2014_dengue_primary_df_qsp	parameter	lphi_immune	lkgrow_immune	immune effector proliferation rate constant
+incoming-models		Clapham_2014_dengue_primary_df_qsp	model variable	alpha_immune	kkill_immune	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_primary_df_qsp	model variable	beta_infect	kinfect	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_primary_df_qsp	model variable	phi_immune	kgrow_immune	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_secondary_df_qsp	parameter	lalpha_immune	lkkill_immune	immune-mediated killing rate constant of infected cells
+incoming-models		Clapham_2014_dengue_secondary_df_qsp	parameter	lbeta_infect	lkinfect	viral infectivity rate constant
+incoming-models		Clapham_2014_dengue_secondary_df_qsp	parameter	lphi_immune	lkgrow_immune	immune effector proliferation rate constant
+incoming-models		Clapham_2014_dengue_secondary_df_qsp	model variable	alpha_immune	kkill_immune	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_secondary_df_qsp	model variable	beta_infect	kinfect	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_secondary_df_qsp	model variable	phi_immune	kgrow_immune	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_secondary_dhf_qsp	parameter	lalpha_immune	lkkill_immune	immune-mediated killing rate constant of infected cells
+incoming-models		Clapham_2014_dengue_secondary_dhf_qsp	parameter	lbeta_infect	lkinfect	viral infectivity rate constant
+incoming-models		Clapham_2014_dengue_secondary_dhf_qsp	parameter	lphi_immune	lkgrow_immune	immune effector proliferation rate constant
+incoming-models		Clapham_2014_dengue_secondary_dhf_qsp	model variable	alpha_immune	kkill_immune	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_secondary_dhf_qsp	model variable	beta_infect	kinfect	sibling of a renamed name in the same model
+incoming-models		Clapham_2014_dengue_secondary_dhf_qsp	model variable	phi_immune	kgrow_immune	sibling of a renamed name in the same model
+incoming-models		Clegg_2017_vegf_plgf_qsp	parameter	gamma_body	recruitment_factor_body	endothelial surface recruitment factor, main body mass
+incoming-models		Clegg_2017_vegf_plgf_qsp	parameter	gamma_calf	recruitment_factor_calf	endothelial surface recruitment factor, calf muscle
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kbm	k_blood_met_body	formation transfer of blood parent to body metabolite
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kbs	k_blood_storage	transfer rate, blood to storage tissue
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kmdm	k_met_skin_met_body	transfer rate, skin metabolite to body metabolite
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kmf	k_met_body_feces	transfer rate, body metabolite to feces
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kmu	k_met_body_urine	transfer rate, body metabolite to urine
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	ksb	k_storage_blood	transfer rate, storage tissue to blood
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kbm_no	k_blood_met_nonmon	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kddin	k_skin_surface_skin_internal	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kdinb	k_skin_internal_blood	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kdin_md	k_skin_internal_met_skin	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_3pba_tk	parameter	kdin_mno	k_skin_internal_met_nonmon	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kbm	k_blood_met_body	formation transfer of blood parent to body metabolite
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kbs	k_blood_storage	transfer rate, blood to storage tissue
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kmdm	k_met_skin_met_body	transfer rate, skin metabolite to body metabolite
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kmf	k_met_body_feces	transfer rate, body metabolite to feces
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kmu	k_met_body_urine	transfer rate, body metabolite to urine
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	ksb	k_storage_blood	transfer rate, storage tissue to blood
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kbm_no	k_blood_met_nonmon	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kddin	k_skin_surface_skin_internal	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kdinb	k_skin_internal_blood	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kdin_md	k_skin_internal_met_skin	sibling of a renamed name in the same model
+incoming-models		Cote_2024_lambdacyhalothrin_cfmp_tk	parameter	kdin_mno	k_skin_internal_met_nonmon	sibling of a renamed name in the same model
+incoming-models		Czuppon_2023_antibiotic_resistance_birth_biocidal_qsp	parameter	psimin	kgrow_net_min	saturating minimal net growth rate under antibiotic
+incoming-models		Czuppon_2023_antibiotic_resistance_birth_biocidal_qsp	model variable	psimax_resistant	kgrow_net_max_resistant	net growth rate, as the ini name
+incoming-models		Czuppon_2023_antibiotic_resistance_birth_biocidal_qsp	model variable	psimax_sensitive	kgrow_net_max_sensitive	net growth rate, as the ini name
+incoming-models		Czuppon_2023_antibiotic_resistance_birth_biostatic_qsp	parameter	psimin	kgrow_net_min	saturating minimal net growth rate under antibiotic
+incoming-models		Czuppon_2023_antibiotic_resistance_birth_biostatic_qsp	model variable	psimax_resistant	kgrow_net_max_resistant	net growth rate, as the ini name
+incoming-models		Czuppon_2023_antibiotic_resistance_birth_biostatic_qsp	model variable	psimax_sensitive	kgrow_net_max_sensitive	net growth rate, as the ini name
+incoming-models		Czuppon_2023_antibiotic_resistance_death_biocidal_qsp	parameter	psimin	kgrow_net_min	saturating minimal net growth rate under antibiotic
+incoming-models		Czuppon_2023_antibiotic_resistance_death_biocidal_qsp	model variable	psimax_resistant	kgrow_net_max_resistant	net growth rate, as the ini name
+incoming-models		Czuppon_2023_antibiotic_resistance_death_biocidal_qsp	model variable	psimax_sensitive	kgrow_net_max_sensitive	net growth rate, as the ini name
+incoming-models		Czuppon_2023_antibiotic_resistance_death_biostatic_qsp	parameter	psimin	kgrow_net_min	saturating minimal net growth rate under antibiotic
+incoming-models		Czuppon_2023_antibiotic_resistance_death_biostatic_qsp	model variable	psimax_resistant	kgrow_net_max_resistant	net growth rate, as the ini name
+incoming-models		Czuppon_2023_antibiotic_resistance_death_biostatic_qsp	model variable	psimax_sensitive	kgrow_net_max_sensitive	net growth rate, as the ini name
+incoming-models		Dai_2026_zidovudine_probenecid_pbpk	model variable	freeprob	liver_prob_unbound	unbound hepatic probenecid concentration
+incoming-models		Dai_2026_zidovudine_probenecid_pbpk	parameter	kgi	k_gut_zdv_eh_zdv	ZDV transfer rate, gut to hepatic extracellular
+incoming-models		Dai_2026_zidovudine_probenecid_pbpk	parameter	lambda_er_gzdv	sf_ki_er_gzdv	scaling factor on ER GZDV inhibition constant
+incoming-models		Dai_2026_zidovudine_probenecid_pbpk	parameter	lambda_er_zdv	sf_ki_er_zdv	scaling factor on ER ZDV inhibition constant
+incoming-models		Dai_2026_zidovudine_probenecid_pbpk	parameter	lambda_ugt	sf_ki_ugt	scaling factor on UGT inhibition constant
+incoming-models		Dai_2026_zidovudine_probenecid_pbpk	parameter	lka_zdv	lk_gastric_emptying_zdv	ZDV gastric emptying rate constant
+incoming-models		Dai_2026_zidovudine_probenecid_pbpk	model variable	ka_zdv	k_gastric_emptying_zdv	sibling of a renamed name in the same model
+incoming-models		Daryaee_2017_CC292_rat	model variable	conc_free	Cc_unbound_nm	unbound plasma CC-292 concentration in nM
+incoming-models		DeVos_2025_TB_mbl	parameter	b50_pos	ec50_culture_pos	bacterial load giving half-maximal culture positivity probability
+incoming-models		DeVos_2025_TB_mbl	parameter	lhl	lthalf_mbl	half-life of mycobacterial load decline
+incoming-models		DeVos_2025_TB_mbl	parameter	lmbl0	lrbase_mbl	baseline mycobacterial load
+incoming-models		DeVos_2025_TB_mbl	model variable	hl	thalf_mbl	sibling of a renamed name in the same model
+incoming-models		DeVos_2025_TB_mbl	model variable	mbl0	rbase_mbl	sibling of a renamed name in the same model
+incoming-models		De_2025_radiotherapy_icca_qsp	parameter	alpha_rad	pow_fvasc_tumor	exponent of tumor blood volume fraction on radiation D50
+incoming-models		Duke_2021_cmv_dynamics	parameter	lrv	lkgrow_virus	net viral growth (turnover) rate
+incoming-models		Duke_2021_cmv_dynamics	parameter	lv0	lvirus0	viral load at episode start
+incoming-models		Duke_2021_cmv_dynamics	model variable	rv	kgrow_virus	sibling of a renamed name in the same model
+incoming-models		Duke_2021_cmv_dynamics	model variable	V0	virus0	sibling of a renamed name in the same model
+incoming-models		Duke_2021_cmv_dynamics	parameter	cov_cmv_viremic_bl_v0	cov_cmv_viremic_bl_virus0	sibling of a renamed name in the same model
+incoming-models		Dvorak_2025_melphalan_agvhd_grade2to4	parameter	cauc_cut	auc_cut	cumulative melphalan AUC cut point
+incoming-models		Dvorak_2025_melphalan_agvhd_grade3to4	parameter	cauc_cut	auc_cut	cumulative melphalan AUC cut point
+incoming-models		Dvorak_2025_melphalan_cgvhd	parameter	cauc_cut	auc_cut	cumulative melphalan AUC cut point
+incoming-models		Dvorak_2025_melphalan_es	parameter	cauc_cut	auc_cut	cumulative melphalan AUC cut point
+incoming-models		Dvorak_2025_melphalan_grfs	parameter	cauc_cut	auc_cut	cumulative melphalan AUC cut point
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	ct50_apop	ec50_apoptosis	half-maximal AR:ligand concentration, low-androgen apoptosis
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	ct50_prolif	ec50_proliferation	half-maximal AR:ligand concentration, high-androgen proliferation
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	ct50_ros_high	ec50_ros_high	half-maximal AR:ligand concentration, high-androgen ROS
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	ct50_ros_low	ec50_ros_low	half-maximal AR:ligand concentration, low-androgen ROS
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	ka_dar	kon_dht_ar	DHT to androgen receptor association rate constant
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	ka_tar	kon_testo_ar	testosterone to androgen receptor association rate constant
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	red5a_conc	conc_srd5a	5-alpha-reductase enzyme concentration
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	s50_death	ec50_death	half-maximal oxidative stress level for ROS-induced death
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	kd_dar	koff_dht_ar	sibling of a renamed name in the same model
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	kd_tar	koff_testo_ar	sibling of a renamed name in the same model
+incoming-models		Eikenberry_2010_prostate_qsp	parameter	km_red5a	km_srd5a	sibling of a renamed name in the same model
+incoming-models		FDA_2010_olmesartan	parameter	propSd	expSd	log-scale additive residual SD
+incoming-models		FDA_2017_cinacalcet	parameter	f_ionized_ca	f_calcium_ionized	fraction of corrected calcium that is ionized
+incoming-models		FDA_2017_cinacalcet	parameter	lambda_ro_hv	pow_ro_hv	exponent on receptor-occupancy ratio driving PTH
+incoming-models		FDA_2017_cinacalcet	parameter	lambda_ro_patient	pow_ro_patient	exponent on receptor-occupancy ratio driving PTH
+incoming-models		FDA_2017_cinacalcet	parameter	lgamma_pth_hv	lpow_pth_hv	exponent on PTH ratio driving calcium production
+incoming-models		FDA_2017_cinacalcet	parameter	lgamma_pth_patient	lpow_pth_patient	exponent on PTH ratio driving calcium production
+incoming-models		FDA_2017_cinacalcet	parameter	lratio_hv	lratio_cooperativity_ki_hv	allosteric cooperativity factor divided by Ki
+incoming-models		FDA_2017_cinacalcet	parameter	lratio_patient	lratio_cooperativity_ki_patient	allosteric cooperativity factor divided by Ki
+incoming-models		FDA_2017_cinacalcet	model variable	lambda_ro	pow_ro	sibling of a renamed name in the same model
+incoming-models		FDA_2017_cinacalcet	random effect	etalambda_ro	etapow_ro	sibling of a renamed name in the same model
+incoming-models		FDA_2017_cinacalcet	model variable	gamma_pth	pow_pth	sibling of a renamed name in the same model
+incoming-models		FDA_2017_cinacalcet	random effect	etalgamma_pth	etalpow_pth	sibling of a renamed name in the same model
+incoming-models		Fiandaca_2026_trail_qsp	parameter	alpha0_c8	kact_c8_disc	caspase-8 activation rate from DISC (dimensionless time)
+incoming-models		Fiandaca_2026_trail_qsp	parameter	alpha1_c8	kact_c8_disc_flip	caspase-8 activation rate from FLIP-modified DISC
+incoming-models		Fiandaca_2026_trail_qsp	parameter	alpha2_fret	kcleave_fret	FRET reporter cleavage rate by caspase-8 (dimensionless time)
+incoming-models		Fiandaca_2026_trail_qsp	parameter	alpha_c8	km_deg_c8	half-saturation count of caspase-8 degradation
+incoming-models		Fiandaca_2026_trail_qsp	parameter	alpha_r	ec50_receptor_binding_cubed	receptor count cubed at half-maximal TRAIL binding
+incoming-models		Fiandaca_2026_trail_qsp	parameter	c80	rbase_c8	initial active caspase-8 count
+incoming-models		Fiandaca_2026_trail_qsp	parameter	k1_hat	kd_trail_receptor	TRAIL-receptor dissociation ratio (off over on)
+incoming-models		Fiandaca_2026_trail_qsp	parameter	k1_scale	kon_trail_receptor	TRAIL-receptor binding constant K1, also time rescaling (1/min)
+incoming-models		Fiandaca_2026_trail_qsp	parameter	k2_hat	kd_pc8_disc	dissociation constant of procaspase-8 recruitment (DISC)
+incoming-models		Fiandaca_2026_trail_qsp	parameter	k3_hat	kd_flip_receptor	dissociation constant of FLIP sequestering TRAIL-receptor complex
+incoming-models		Fiandaca_2026_trail_qsp	parameter	k4_hat	ratio_kon_pc8_trail	procaspase-8 recruitment on-rate relative to TRAIL binding
+incoming-models		Fiandaca_2026_trail_qsp	parameter	k5_hat	ratio_kon_flip_trail	FLIP sequestration on-rate relative to TRAIL binding
+incoming-models		Fiandaca_2026_trail_qsp	parameter	pc80	rbase_pc8	initial procaspase-8 count
+incoming-models		Fiandaca_2026_trail_qsp	parameter	receptor0	rbase_receptor	sibling of a renamed name in the same model
+incoming-models		Fiandaca_2026_trail_qsp	parameter	flip0	rbase_flip	sibling of a renamed name in the same model
+incoming-models		Gale_2018_virus_infection_binding_approximation	model variable	conc_virus_free	conc_virus_unbound	molar concentration of virus not bound to cells
+incoming-models		Gale_2018_virus_infection_binding_approximation	model variable	fraction_virus_free	fraction_virus_unbound	fraction of dose not bound to mucin
+incoming-models		Gale_2018_virus_infection_binding_approximation	parameter	conc_mucin_free	conc_mucin_unbound	sibling of a renamed name in the same model
+incoming-models		Gale_2018_virus_infection_binding_equilibrium	model variable	fraction_virus_free	fraction_virus_unbound	fraction of dose not bound to mucin
+incoming-models		GarciaGarcia_2016_interferonAlfa2b	parameter	logitfr_zo	logitf_zero_order	fraction of dose absorbed zero-order
+incoming-models		GarciaGarcia_2016_interferonAlfa2b	parameter	ltk0	ld1	duration of zero-order absorption
+incoming-models		GarciaGarcia_2016_interferonAlfa2b	model variable	fr_zo	f_zero_order	sibling of a renamed name in the same model
+incoming-models		GarciaGarcia_2016_interferonAlfa2b	random effect	etalogitfr_zo	etalogitf_zero_order	sibling of a renamed name in the same model
+incoming-models		GarciaGarcia_2016_interferonAlfa2b	model variable	tk0	d1	sibling of a renamed name in the same model
+incoming-models		GarciaGarcia_2016_interferonAlfa2b	random effect	etaltk0	etald1	sibling of a renamed name in the same model
+incoming-models		GarciaGarcia_2016_interferonGamma	parameter	logitfr_zo	logitf_zero_order	fraction of dose absorbed zero-order
+incoming-models		GarciaGarcia_2016_interferonGamma	parameter	ltk0	ld1	duration of zero-order absorption
+incoming-models		GarciaGarcia_2016_interferonGamma	model variable	fr_zo	f_zero_order	sibling of a renamed name in the same model
+incoming-models		GarciaGarcia_2016_interferonGamma	random effect	etalogitfr_zo	etalogitf_zero_order	sibling of a renamed name in the same model
+incoming-models		GarciaGarcia_2016_interferonGamma	model variable	tk0	d1	sibling of a renamed name in the same model
+incoming-models		GarciaGarcia_2016_interferonGamma	random effect	etaltk0	etald1	sibling of a renamed name in the same model
+incoming-models		Garcia_2018_benzalkonium	parameter	linoc	linoculum	initial viable E. coli density
+incoming-models		Georgiou_2017_gadoxetate	parameter	fha	f_hepatic_artery	hepatic arterial fraction of dual blood input
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	c2	kel_stm	soluble thrombomodulin plasma elimination rate constant
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	ictm	rbase_tm	pre-dose cellular thrombomodulin concentration
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	imax	ksyn_tmr_max	maximal TM mRNA transcription rate
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	kd1	kd_retinoic_acid_receptor	retinoic acid - receptor dissociation constant
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	kd2	kd_dna_transcription_factor	DNA - transcription factor complex dissociation constant
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	kdm	kdeg_tmr	TM mRNA degradation rate constant
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	kdp	kdeg_tm	cellular thrombomodulin degradation rate constant
+incoming-models		Ghaffari_2019_tretinoin_qsp	model variable	ra_free	Cc_unbound	unbound plasma retinoic acid concentration
+incoming-models		Ghaffari_2019_tretinoin_qsp	model variable	ra_free_phys	conc_retinoic_acid_physiological_unbound	unbound plasma retinoic acid at physiological baseline
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	rec1t	conc_transcription_factor_total	total transcription-factor concentration
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	stm0	rbase_stm	physiological soluble thrombomodulin concentration
+incoming-models		Ghaffari_2019_tretinoin_qsp	parameter	ictmr	rbase_tmr	sibling of a renamed name in the same model
+incoming-models		Gibiansky_2021_igg_turnover_qsp	model variable	ffree	f_fcrn_unbound	fraction of FcRn receptors unoccupied
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k1	kon_resting_monoliganded	agonist binding forming monoliganded resting receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k2	kon_resting_diliganded	agonist binding forming diliganded resting receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k3	kon_resting_triliganded	agonist binding forming triliganded resting receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k4	kopen_channel	channel opening rate, A3R to A3Ro
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k4_mbcd	kopen_channel_mbcd	channel opening rate after MbCD
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_d1	kdesensitization_unliganded	desensitization rate of unliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_d2	kdesensitization_monoliganded	desensitization rate of monoliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_d3	kdesensitization_diliganded	desensitization rate of diliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_d4	kdesensitization_triliganded	desensitization rate of triliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_d5	kdesensitization_open	desensitization rate of open receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_r1	kresensitization_unliganded	resensitization rate to unliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_r2	kresensitization_monoliganded	resensitization rate to monoliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_r3	kresensitization_diliganded	resensitization rate to diliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_r4	kresensitization_triliganded	resensitization rate to triliganded receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_r5	kresensitization_open	resensitization rate to open receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	l1	koff_resting_monoliganded	agonist unbinding from monoliganded resting receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	l2	koff_resting_diliganded	agonist unbinding from diliganded resting receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	l3	koff_resting_triliganded	agonist unbinding from triliganded resting receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	l4	kclose_channel	channel closing rate, A3Ro to A3R
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	m1	kon_desensitized_monoliganded	agonist binding forming monoliganded desensitized receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	m2	kon_desensitized_diliganded	agonist binding forming diliganded desensitized receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	m3	kon_desensitized_triliganded	agonist binding forming triliganded desensitized receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	m4	k_desensitized_slow_fast	transfer, slowly to rapidly desensitized state (A3D to A3Df)
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n1	koff_desensitized_monoliganded	agonist unbinding from monoliganded desensitized receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n1_mbcd	koff_desensitized_monoliganded_mbcd	same unbinding after MbCD
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n2	koff_desensitized_diliganded	agonist unbinding from diliganded desensitized receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n2_mbcd	koff_desensitized_diliganded_mbcd	same unbinding after MbCD
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n3	koff_desensitized_triliganded	agonist unbinding from triliganded desensitized receptor
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n3_mbcd	koff_desensitized_triliganded_mbcd	same unbinding after MbCD
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n4	k_desensitized_fast_slow	transfer, rapidly to slowly desensitized state (A3Df to A3D)
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	n4_mbcd	k_desensitized_fast_slow_mbcd	same transfer after MbCD
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	model variable	k4_i	kopen_channel_i	sibling of a renamed name in the same model
+incoming-models		Gnanasekaran_2011_p2x3_mouse_qsp	parameter	k_d5_mbcd	kdesensitization_open_mbcd	sibling of a renamed name in the same model
+incoming-models		Grisic_2022_avelumab	parameter	llambda	lkdecay_drug_effect	decay rate of tumour-kill effect at zero concentration
+incoming-models		Grisic_2022_avelumab_dropout	parameter	logitp_dropout	logitprob_dropout	logit of reference per-visit dropout probability
+incoming-models		Hadjichrysanthou_2016_influenza_tv_gsk1	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_gsk2	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_gsk3	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_gsk4	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_gsk5	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_gsk6	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_roche1	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_roche2	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_roche3	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_roche4	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_roche5	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Hadjichrysanthou_2016_influenza_tv_roche6	parameter	lbeta	lkinfect	Log viral infection rate constant
+incoming-models		Haghnegahdar_2019_xenon_pbpk	parameter	av	ventilation_alveolar	alveolar ventilation
+incoming-models		Haghnegahdar_2019_xenon_pbpk	parameter	rgas	gas_constant	universal gas constant
+incoming-models		Haghnegahdar_2019_xenon_pbpk	parameter	tau_exp	tperiod_exposure	exposure cycle period
+incoming-models		Haghnegahdar_2019_xenon_pbpk	parameter	temp	temp_k	absolute airway/body temperature
+incoming-models		Hass_2017_reelin_complex_qsp	parameter	dab1_0	rbase_dab1	initial receptor-bound unphosphorylated Dab1
+incoming-models		Hass_2017_reelin_complex_qsp	parameter	dab1_sfk_0	rbase_dab1_sfk	initial receptor-bound pDab1/SFK complex
+incoming-models		Helfer_2021_ceftaroline	model variable	Cu	Cc_unbound	unbound plasma concentration central/vc
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	beta_nlom	coef_sorption_nlom	NLOM sorption adjustment coefficient on KNLOM/w
+incoming-models		Hu_2026_pfaa_fish_pbtk	model variable	d_free	diffusivity_aqueous_unbound	aqueous diffusivity of freely dissolved PFAA (cm^2/s)
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	fw	rbase_weight_fish	initial fish body weight (g)
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	lkfpw	log10_kp_protein_functional_water	log10 functional-protein-water partition coefficient
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	lkoc	log10_kp_organic_carbon_water	log10 DOC/organic-carbon-water partition coefficient
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	lkow	log10_kp_octanol_water	log10 neutral-lipid (octanol)-water partition coefficient
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	lkplw	log10_kp_phospholipid_water	log10 phospholipid-water partition coefficient
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	lkspw	log10_kp_protein_structural_water	log10 structural-protein-water partition coefficient
+incoming-models		Hu_2026_pfaa_fish_pbtk	model variable	m_colloids_free	m_desorption_colloids	mass flux desorbing from colloids into unbound blood water (ug/s)
+incoming-models		Hu_2026_pfaa_fish_pbtk	parameter	t0_day	time_offset_growth	simulation day at t=0 (growth-curve offset)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	KAcl	kel_abt737	ABT-737 clearance rate from plasma
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	KC	kel_carboplatin	carboplatin clearance rate from plasma
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	KCPA	k_intracellular_plasma_abt737	ABT-737 leakage intracellular -> plasma
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	KPCA	k_plasma_intracellular_abt737	ABT-737 entry plasma -> intracellular
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	KPCT	k_plasma_tissue_carboplatin	carboplatin transfer plasma -> tissue
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	KTCP	k_tissue_plasma_carboplatin	carboplatin transfer tissue -> plasma
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	Kcap	popmax_tumor	tumour carrying capacity (1e6 cells)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	VCA	v_intracellular_abt737	relative ABT-737 intracellular volume (unitless ratio)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	VPA	v_plasma_abt737	relative ABT-737 plasma volume (unitless ratio)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	VPC	v_plasma_carboplatin	carboplatin plasma volume of distribution (L)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	ar	time_arrest_recovery	maximum arrest age / recovery time of arrested cells (day)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	kaA	kon_bclxl_abt737	Bcl-xL + ABT-737 association rate
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	kaX	kon_bclxl_bax	Bcl-xL + Bax association rate
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	kdA	koff_bclxl_abt737	Bcl-xL-ABT-737 complex dissociation rate
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	kdX	koff_bclxl_bax	Bcl-xL-Bax complex dissociation rate
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	lamN	kgrow_tumor	proliferation rate of IGROV-1 tumour cells
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	muA	k_peritoneum_plasma_abt737	ABT-737 extravasation peritoneum -> plasma
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	muC	k_peritoneum_plasma_carboplatin	carboplatin extravasation peritoneum -> plasma
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	na	n_grid_arrest_age	number of arrest-age grid cells (count)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	rC	kmax_arrest_carboplatin	maximal carboplatin-induced arrest rate
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	rX	slope_kdeath_bax	Bax-dependent death rate per nM free Bax
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	rhoC	slope_kdeath_arrested_carboplatin	carboplatin-dependent arrested-cell death rate per uM
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	rhoS	coef_bax_sensitivity_arrested	arrested-cell sensitivity to Bax per carboplatin (1/uM)
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	VperitA	v_peritoneum_abt737	sibling of a renamed name in the same model
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	VperitC	v_peritoneum_carboplatin	sibling of a renamed name in the same model
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	achar	time_arrest_apoptosis_initiation	sibling of a renamed name in the same model
+incoming-models		Jain_2014_carboplatin_abt737_mouse	parameter	Kcarb	ec50_arrest_carboplatin	sibling of a renamed name in the same model
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_betapoisson_fixedburst	shape_betapoisson_first_fixedburst	Exact beta-Poisson first beta-distribution shape (alpha_b)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_betapoisson_hetero	shape_betapoisson_first_hetero	Exact beta-Poisson first beta-distribution shape (alpha_b)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_betapoisson_nbburst	shape_betapoisson_first_nbburst	Exact beta-Poisson first beta-distribution shape (alpha_b)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_burr1_fixedburst	pow_threshold_burr1_fixedburst	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_burr1_hetero	pow_threshold_burr1_hetero	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_burr1_nbburst	pow_threshold_burr1_nbburst	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_burr2_fixedburst	pow_threshold_burr2_fixedburst	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_burr2_hetero	pow_threshold_burr2_hetero	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_burr2_nbburst	pow_threshold_burr2_nbburst	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_hill_fixedburst	hill_dose_response_fixedburst	Hill slope (sigmoidicity) of the dose-response curve
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_hill_hetero	hill_dose_response_hetero	Hill slope (sigmoidicity) of the dose-response curve
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	alpha_hill_nbburst	hill_dose_response_nbburst	Hill slope (sigmoidicity) of the dose-response curve
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_betapoisson_fixedburst	shape_betapoisson_second_fixedburst	Exact beta-Poisson second beta-distribution shape (beta_b)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_betapoisson_hetero	shape_betapoisson_second_hetero	Exact beta-Poisson second beta-distribution shape (beta_b)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_betapoisson_nbburst	shape_betapoisson_second_nbburst	Exact beta-Poisson second beta-distribution shape (beta_b)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_burr1_fixedburst	rate_single_hit_burr1_fixedburst	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_burr1_hetero	rate_single_hit_burr1_hetero	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_burr1_nbburst	rate_single_hit_burr1_nbburst	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_burr2_fixedburst	rate_single_hit_burr2_fixedburst	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_burr2_hetero	rate_single_hit_burr2_hetero	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	beta_burr2_nbburst	rate_single_hit_burr2_nbburst	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_burr1_fixedburst	ed50_burr1_fixedburst	ID50 (deposited organisms) of the burr1 dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_burr1_hetero	ed50_burr1_hetero	ID50 (deposited organisms) of the burr1 dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_burr1_nbburst	ed50_burr1_nbburst	ID50 (deposited organisms) of the burr1 dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_burr2_fixedburst	ed50_burr2_fixedburst	ID50 (deposited organisms) of the burr2 dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_burr2_hetero	ed50_burr2_hetero	ID50 (deposited organisms) of the burr2 dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_burr2_nbburst	ed50_burr2_nbburst	ID50 (deposited organisms) of the burr2 dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_exponential_fixedburst	ed50_exponential_fixedburst	ID50 (deposited organisms) of the exponential dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_exponential_hetero	ed50_exponential_hetero	ID50 (deposited organisms) of the exponential dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_exponential_nbburst	ed50_exponential_nbburst	ID50 (deposited organisms) of the exponential dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_hill_fixedburst	ed50_hill_fixedburst	ID50 (deposited organisms) of the hill dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_hill_hetero	ed50_hill_hetero	ID50 (deposited organisms) of the hill dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	d50_hill_nbburst	ed50_hill_nbburst	ID50 (deposited organisms) of the hill dose-response form
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	gamma_burr2_fixedburst	coef_exponential_limit_burr2_fixedburst	Burr 2 parameter adding the exponential as limiting case (1/organism)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	gamma_burr2_hetero	coef_exponential_limit_burr2_hetero	Burr 2 parameter adding the exponential as limiting case (1/organism)
+incoming-models		Jamieson_2025_legionella_doseresponse	parameter	gamma_burr2_nbburst	coef_exponential_limit_burr2_nbburst	Burr 2 parameter adding the exponential as limiting case (1/organism)
+incoming-models		Jamieson_2025_legionella_intracellular	parameter	ldelta	lkdeath_infected	Rupture (loss) rate of an infected macrophage
+incoming-models		Jamieson_2025_legionella_intracellular	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_lt_fixedburst	shape_betapoisson_time_linear_fixedburst	Approximate beta-Poisson alpha with linear time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_lt_hetero	shape_betapoisson_time_linear_hetero	Approximate beta-Poisson alpha with linear time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_lt_nbburst	shape_betapoisson_time_linear_nbburst	Approximate beta-Poisson alpha with linear time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_pt_fixedburst	shape_betapoisson_time_power_fixedburst	Approximate beta-Poisson alpha with power time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_pt_hetero	shape_betapoisson_time_power_hetero	Approximate beta-Poisson alpha with power time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_pt_nbburst	shape_betapoisson_time_power_nbburst	Approximate beta-Poisson alpha with power time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_rt_fixedburst	shape_betapoisson_time_reciprocal_fixedburst	Approximate beta-Poisson alpha with reciprocal time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_rt_hetero	shape_betapoisson_time_reciprocal_hetero	Approximate beta-Poisson alpha with reciprocal time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_bp_rt_nbburst	shape_betapoisson_time_reciprocal_nbburst	Approximate beta-Poisson alpha with reciprocal time dependence
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_burr2_fixedburst	pow_threshold_burr2_fixedburst	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_burr2_hetero	pow_threshold_burr2_hetero	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_burr2_nbburst	pow_threshold_burr2_nbburst	Burr threshold-hypothesis exponent (d50/d)^alpha
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_incub_fixedburst	shape_incubation_fixedburst	Shape of derived-Burr incubation-period distribution
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_incub_hetero	shape_incubation_hetero	Shape of derived-Burr incubation-period distribution
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	alpha_incub_nbburst	shape_incubation_nbburst	Shape of derived-Burr incubation-period distribution
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	beta_burr2_fixedburst	rate_single_hit_burr2_fixedburst	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	beta_burr2_hetero	rate_single_hit_burr2_hetero	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	beta_burr2_nbburst	rate_single_hit_burr2_nbburst	Burr single-hit-hypothesis rate, per deposited organism
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	beta_incub_fixedburst	scale_incubation_fixedburst	Scale (h) of derived-Burr incubation-period distribution
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	beta_incub_hetero	scale_incubation_hetero	Scale (h) of derived-Burr incubation-period distribution
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	beta_incub_nbburst	scale_incubation_nbburst	Scale (h) of derived-Burr incubation-period distribution
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	d50_burr2_fixedburst	ed50_burr2_fixedburst	ID50 (deposited organisms) of the burr2 dose-response form
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	d50_burr2_hetero	ed50_burr2_hetero	ID50 (deposited organisms) of the burr2 dose-response form
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	d50_burr2_nbburst	ed50_burr2_nbburst	ID50 (deposited organisms) of the burr2 dose-response form
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	gamma_burr2_fixedburst	coef_exponential_limit_burr2_fixedburst	Burr 2 parameter adding the exponential as limiting case (1/organism)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	gamma_burr2_hetero	coef_exponential_limit_burr2_hetero	Burr 2 parameter adding the exponential as limiting case (1/organism)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	gamma_burr2_nbburst	coef_exponential_limit_burr2_nbburst	Burr 2 parameter adding the exponential as limiting case (1/organism)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_lt_fixedburst	coef_time_linear_betapoisson_fixedburst	Time coefficient of beta-Poisson form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_lt_hetero	coef_time_linear_betapoisson_hetero	Time coefficient of beta-Poisson form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_lt_nbburst	coef_time_linear_betapoisson_nbburst	Time coefficient of beta-Poisson form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_pt_fixedburst	coef_time_power_betapoisson_fixedburst	Time coefficient of beta-Poisson form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_pt_hetero	coef_time_power_betapoisson_hetero	Time coefficient of beta-Poisson form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_pt_nbburst	coef_time_power_betapoisson_nbburst	Time coefficient of beta-Poisson form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_rt_fixedburst	coef_time_reciprocal_betapoisson_fixedburst	Time coefficient of beta-Poisson form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_rt_hetero	coef_time_reciprocal_betapoisson_hetero	Time coefficient of beta-Poisson form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j0_bp_rt_nbburst	coef_time_reciprocal_betapoisson_nbburst	Time coefficient of beta-Poisson form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_lt_fixedburst	coef_intercept_time_linear_betapoisson_fixedburst	Intercept of beta-Poisson form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_lt_hetero	coef_intercept_time_linear_betapoisson_hetero	Intercept of beta-Poisson form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_lt_nbburst	coef_intercept_time_linear_betapoisson_nbburst	Intercept of beta-Poisson form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_pt_fixedburst	coef_intercept_time_power_betapoisson_fixedburst	Intercept of beta-Poisson form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_pt_hetero	coef_intercept_time_power_betapoisson_hetero	Intercept of beta-Poisson form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_pt_nbburst	coef_intercept_time_power_betapoisson_nbburst	Intercept of beta-Poisson form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_rt_fixedburst	coef_intercept_time_reciprocal_betapoisson_fixedburst	Intercept of beta-Poisson form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_rt_hetero	coef_intercept_time_reciprocal_betapoisson_hetero	Intercept of beta-Poisson form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j1_bp_rt_nbburst	coef_intercept_time_reciprocal_betapoisson_nbburst	Intercept of beta-Poisson form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j2_bp_pt_fixedburst	pow_time_power_betapoisson_fixedburst	Time exponent of beta-Poisson form with power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j2_bp_pt_hetero	pow_time_power_betapoisson_hetero	Time exponent of beta-Poisson form with power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	j2_bp_pt_nbburst	pow_time_power_betapoisson_nbburst	Time exponent of beta-Poisson form with power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_lt_fixedburst	coef_time_linear_exponential_fixedburst	Time coefficient of exponential form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_lt_hetero	coef_time_linear_exponential_hetero	Time coefficient of exponential form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_lt_nbburst	coef_time_linear_exponential_nbburst	Time coefficient of exponential form, linear time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_pt_fixedburst	coef_time_power_exponential_fixedburst	Time coefficient of exponential form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_pt_hetero	coef_time_power_exponential_hetero	Time coefficient of exponential form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_pt_nbburst	coef_time_power_exponential_nbburst	Time coefficient of exponential form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_rt_fixedburst	coef_time_reciprocal_exponential_fixedburst	Time coefficient of exponential form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_rt_hetero	coef_time_reciprocal_exponential_hetero	Time coefficient of exponential form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k0_exp_rt_nbburst	coef_time_reciprocal_exponential_nbburst	Time coefficient of exponential form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k1_exp_pt_fixedburst	coef_intercept_time_power_exponential_fixedburst	Intercept of exponential form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k1_exp_pt_hetero	coef_intercept_time_power_exponential_hetero	Intercept of exponential form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k1_exp_pt_nbburst	coef_intercept_time_power_exponential_nbburst	Intercept of exponential form, power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k1_exp_rt_fixedburst	coef_intercept_time_reciprocal_exponential_fixedburst	Intercept of exponential form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k1_exp_rt_hetero	coef_intercept_time_reciprocal_exponential_hetero	Intercept of exponential form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k1_exp_rt_nbburst	coef_intercept_time_reciprocal_exponential_nbburst	Intercept of exponential form, reciprocal time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k2_exp_pt_fixedburst	pow_time_power_exponential_fixedburst	Time exponent of exponential form with power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k2_exp_pt_hetero	pow_time_power_exponential_hetero	Time exponent of exponential form with power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	k2_exp_pt_nbburst	pow_time_power_exponential_nbburst	Time exponent of exponential form with power time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau1_incub_fixedburst	coef_median_incubation_fixedburst	Coefficient of dose-dependent median incubation time (h)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau1_incub_hetero	coef_median_incubation_hetero	Coefficient of dose-dependent median incubation time (h)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau1_incub_nbburst	coef_median_incubation_nbburst	Coefficient of dose-dependent median incubation time (h)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau2_incub_fixedburst	pow_dose_median_incubation_fixedburst	Dose exponent of median incubation time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau2_incub_hetero	pow_dose_median_incubation_hetero	Dose exponent of median incubation time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau2_incub_nbburst	pow_dose_median_incubation_nbburst	Dose exponent of median incubation time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau3_incub_fixedburst	time_offset_median_incubation_fixedburst	Offset (h) of dose-dependent median incubation time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau3_incub_hetero	time_offset_median_incubation_hetero	Offset (h) of dose-dependent median incubation time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau3_incub_nbburst	time_offset_median_incubation_nbburst	Offset (h) of dose-dependent median incubation time
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau_exp_lt_fixedburst	time_offset_linear_exponential_fixedburst	Time offset of exponential form with linear time (h)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau_exp_lt_hetero	time_offset_linear_exponential_hetero	Time offset of exponential form with linear time (h)
+incoming-models		Jamieson_2025_legionella_timedoseresponse	parameter	tau_exp_lt_nbburst	time_offset_linear_exponential_nbburst	Time offset of exponential form with linear time (h)
+incoming-models		Jamieson_2025_legionella_withinhost	parameter	ldelta	lkdeath_infected	Rupture (loss) rate of an infected macrophage
+incoming-models		Jamieson_2025_legionella_withinhost	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Jeon_2016_rocuronium_cisatracurium_minto_t1	parameter	beta2_u50	interaction_rocuronium_cisatracurium	Minto potency interaction coefficient
+incoming-models		Jeon_2016_rocuronium_cisatracurium_minto_tof	parameter	beta2_u50	interaction_rocuronium_cisatracurium	Minto potency interaction coefficient
+incoming-models		Johnston_2014_lumefantrine	parameter	alpha_mult_hi	fold_increase_max_alpha	maximum fold increase of the alpha multiplier
+incoming-models		Johnston_2014_lumefantrine	parameter	alpha_mult_lo	fold_decrease_max_alpha	maximum fold decrease of the alpha multiplier
+incoming-models		Johnston_2014_lumefantrine	parameter	ka_mult_hi	fold_increase_max_ka	maximum fold increase of the ka multiplier
+incoming-models		Johnston_2014_lumefantrine	parameter	ka_mult_lo	fold_decrease_max_ka	maximum fold decrease of the ka multiplier
+incoming-models		Kareva_2024_checkpointInhibitor_antigen_qsp	parameter	xi_cytotoxic	sf_ratio_kill_cytotoxic	tumour-burden scaling in ratio-dependent kill, cytotoxic T cells
+incoming-models		Kareva_2024_checkpointInhibitor_antigen_qsp	parameter	xi_terminal	sf_ratio_kill_terminal	tumour-burden scaling in ratio-dependent kill, terminally exhausted T cells
+incoming-models		Kareva_2024_checkpointInhibitor_qsp	parameter	xi_cytotoxic	sf_ratio_kill_cytotoxic	tumour-burden scaling in ratio-dependent kill, cytotoxic T cells
+incoming-models		Kareva_2024_checkpointInhibitor_qsp	parameter	xi_terminal	sf_ratio_kill_terminal	tumour-burden scaling in ratio-dependent kill, terminally exhausted T cells
+incoming-models		Katona_2023_ibuprofen	parameter	lgam1_freeacid	lshape_weibull_freeacid	Weibull dissolution shape, free-acid tablet
+incoming-models		Katona_2023_ibuprofen	parameter	lgam1_lysinate	lshape_weibull_lysinate	Weibull dissolution shape, lysinate tablet
+incoming-models		Katona_2023_ibuprofen	parameter	lgam1_sodium	lshape_weibull_sodium	Weibull dissolution shape, sodium tablet
+incoming-models		Katona_2023_ibuprofen	parameter	lgam1_softgel	lshape_weibull_softgel	Weibull dissolution shape, soft-gelatin capsule
+incoming-models		Katona_2023_ibuprofen	parameter	lra_freeacid	lrate_weibull_freeacid	sibling of a renamed name in the same model
+incoming-models		Katona_2023_ibuprofen	model variable	gam1	shape_weibull	sibling of a renamed name in the same model
+incoming-models		Katona_2023_ibuprofen	parameter	lra_lysinate	lrate_weibull_lysinate	sibling of a renamed name in the same model
+incoming-models		Katona_2023_ibuprofen	parameter	lra_sodium	lrate_weibull_sodium	sibling of a renamed name in the same model
+incoming-models		Katona_2023_ibuprofen	parameter	lra_softgel	lrate_weibull_softgel	sibling of a renamed name in the same model
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	km1	k_semiquinone_quinone	R1 reverse: semiquinone to quinone, first order
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	km2	k_quinone_semiquinone_superoxide	R2 reverse: superoxide-driven quinone to semiquinone
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	km4	k_hydroquinone_semiquinone	R4 reverse: hydroquinone to semiquinone
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	ko2	conc_oxygen	constant molecular oxygen concentration
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	kp1	k_quinone_semiquinone	R1 forward: quinone to semiquinone, first order
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	kp2	k_semiquinone_quinone_oxygen	R2 forward: oxygen-driven semiquinone to quinone
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	kp3	k_superoxide_peroxide	R3 superoxide dismutation rate constant
+incoming-models		Kelly_2019_doxorubicin_redox_qsp	parameter	kp4	k_semiquinone_hydroquinone	R4 forward: semiquinone to hydroquinone
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	Dpsi	kdecay_osteoblast_loss	first-order decay rate of delayed osteoblast/osteoclast chemotherapy loss
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	TDel	time_constant_tpo_effect	time constant of delayed TPO effect on megakaryocytes
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	TPL	mtt_platelet	total platelet transit time (lifespan) over age compartments
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	TPP	mtt_proplatelet	transit time of the proplatelet compartment
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	TTPO	time_constant_tpo_elimination_nonspecific	time constant of unspecific TPO elimination
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	g1	f_circulating_platelet_youngest	circulating (non-spleen) fraction of youngest-age platelets
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	hs	km_platelet_consumption	platelet count at half-maximal quasi-constant consumption
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	ks	vmax_platelet_consumption	maximum quasi-constant platelet consumption rate
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	p1_nor	prob_proplatelet_formation_normal	proplatelet formation probability of 8N-32N megakaryocytes at normal TPO
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	p2	prob_ploidy_transition	probability of megakaryocyte transition to next ploidy
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	qTPO	ka_pegylated_tpo	absorption rate constant of subcutaneous pegylated TPO
+incoming-models		Kheifetz_2019_thrombopoiesis	parameter	TDel32	time_constant_tpo_effect_ploidy32	sibling of a renamed name in the same model
+incoming-models		Kloosterman_2017_radiation_plaque_scenario1_mouse	parameter	lkappa_vol	lratio_v_plaque_lipid	plaque volume per amount of internalised lipid
+incoming-models		Kloosterman_2017_radiation_plaque_scenario1_mouse	parameter	lrho_response	lkrecruit_macrophage_cytokine	cytokine-driven macrophage capacity recruitment rate constant
+incoming-models		Kloosterman_2017_radiation_plaque_scenario1_mouse	parameter	lrho_uptake	lkuptake_ldl_mod	modified-LDL uptake rate constant per macrophage capacity
+incoming-models		Kloosterman_2017_radiation_plaque_scenario1_mouse	parameter	lrecruit_ldl	lkrecruit_ldl	sibling of a renamed name in the same model
+incoming-models		Kloosterman_2017_radiation_plaque_scenario2_mouse	parameter	lkappa_vol	lratio_v_plaque_lipid	plaque volume per amount of internalised lipid
+incoming-models		Kloosterman_2017_radiation_plaque_scenario2_mouse	parameter	lrho_response	lkrecruit_macrophage_cytokine	cytokine-driven macrophage capacity recruitment rate constant
+incoming-models		Kloosterman_2017_radiation_plaque_scenario2_mouse	parameter	lrho_uptake	lkuptake_ldl_mod	modified-LDL uptake rate constant per macrophage capacity
+incoming-models		Kloosterman_2017_radiation_plaque_scenario2_mouse	parameter	lrecruit_ldl	lkrecruit_ldl	sibling of a renamed name in the same model
+incoming-models		Kong_2022_piperacillin	parameter	lfdbs	lratio_dried_blood_spot_plasma	dried-blood-spot to plasma concentration ratio
+incoming-models		Kong_2022_piperacillin	model variable	fdbs	ratio_dried_blood_spot_plasma	sibling of a renamed name in the same model
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	D0	kdeath_rbc	baseline RBC death rate without ribavirin
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	Hb0	rbase_hb	baseline hemoglobin
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	c50	conc_doubling_kdeath_rbc	RXP concentration doubling the RBC death rate
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	gammaD	pow_drug_effect	exponent of power-function RXP effect on RBC death
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	kd	kel_ribavirin_phosphate	loss rate of phosphorylated ribavirin in RBCs
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	kp	k_phosphorylation_ribavirin	intracellular ribavirin phosphorylation rate constant
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	ta	time_constant_accumulation_ribavirin	time constant of plasma ribavirin accumulation
+incoming-models		Krishnan_2011_ribavirin_anemia_qsp	parameter	bProd	hill_production_rbc	sibling of a renamed name in the same model
+incoming-models		Kroemer_2022_ceftazidime_fosfomycin_tkc	parameter	hillint_caz_fof_r	hill_interaction_caz_fof_r	Hill factor of ceftazidime interaction on fosfomycin EC50
+incoming-models		Kroemer_2022_ceftazidime_fosfomycin_tkc	parameter	lec50int_caz_fof_r	lec50_interaction_caz_fof_r	ceftazidime concentration for half-maximal fosfomycin EC50 shift
+incoming-models		Kroemer_2022_ceftazidime_fosfomycin_tkc	parameter	lint_caz_fof_r	linteraction_caz_fof_r	log(1 + maximum fractional change of fosfomycin EC50)
+incoming-models		Kroemer_2022_ceftazidime_fosfomycin_tkc	model variable	int_caz_fof_r	interaction_caz_fof_r	sibling of a renamed name in the same model
+incoming-models		Kumar_2026_atazanavir_bilirubin_qsp	model variable	bdg_liver_free	bdg_liver_unbound	unbound bilirubin diglucuronide concentration in liver
+incoming-models		Kumar_2026_atazanavir_bilirubin_qsp	model variable	bdg_plasma_free	bdg_plasma_unbound	unbound bilirubin diglucuronide concentration in plasma
+incoming-models		Kumar_2026_atazanavir_bilirubin_qsp	model variable	bmg_liver_free	bmg_liver_unbound	unbound bilirubin monoglucuronide concentration in liver
+incoming-models		Kumar_2026_atazanavir_bilirubin_qsp	model variable	bmg_plasma_free	bmg_plasma_unbound	unbound bilirubin monoglucuronide concentration in plasma
+incoming-models		Kumar_2026_atazanavir_bilirubin_qsp	model variable	c_drug_free	c_liver_unbound	unbound perpetrator drug concentration in liver
+incoming-models		Kumar_2026_atazanavir_bilirubin_qsp	parameter	kp_liver_free	kp_liver_unbound	sibling of a renamed name in the same model
+incoming-models		Kumar_2026_bilirubin_qsp	model variable	bdg_liver_free	bdg_liver_unbound	unbound bilirubin diglucuronide concentration in liver
+incoming-models		Kumar_2026_bilirubin_qsp	model variable	bdg_plasma_free	bdg_plasma_unbound	unbound bilirubin diglucuronide concentration in plasma
+incoming-models		Kumar_2026_bilirubin_qsp	model variable	bmg_liver_free	bmg_liver_unbound	unbound bilirubin monoglucuronide concentration in liver
+incoming-models		Kumar_2026_bilirubin_qsp	model variable	bmg_plasma_free	bmg_plasma_unbound	unbound bilirubin monoglucuronide concentration in plasma
+incoming-models		Kumar_2026_fasiglifam_bilirubin_qsp	model variable	bdg_liver_free	bdg_liver_unbound	unbound bilirubin diglucuronide concentration in liver
+incoming-models		Kumar_2026_fasiglifam_bilirubin_qsp	model variable	bdg_plasma_free	bdg_plasma_unbound	unbound bilirubin diglucuronide concentration in plasma
+incoming-models		Kumar_2026_fasiglifam_bilirubin_qsp	model variable	bmg_liver_free	bmg_liver_unbound	unbound bilirubin monoglucuronide concentration in liver
+incoming-models		Kumar_2026_fasiglifam_bilirubin_qsp	model variable	bmg_plasma_free	bmg_plasma_unbound	unbound bilirubin monoglucuronide concentration in plasma
+incoming-models		Kumar_2026_fasiglifam_bilirubin_qsp	model variable	c_drug_free	c_liver_unbound	unbound perpetrator drug concentration in liver
+incoming-models		Kumar_2026_fasiglifam_bilirubin_qsp	parameter	kp_liver_free	kp_liver_unbound	sibling of a renamed name in the same model
+incoming-models		Kumar_2026_nelfinavir_bilirubin_qsp	model variable	bdg_liver_free	bdg_liver_unbound	unbound bilirubin diglucuronide concentration in liver
+incoming-models		Kumar_2026_nelfinavir_bilirubin_qsp	model variable	bdg_plasma_free	bdg_plasma_unbound	unbound bilirubin diglucuronide concentration in plasma
+incoming-models		Kumar_2026_nelfinavir_bilirubin_qsp	model variable	bmg_liver_free	bmg_liver_unbound	unbound bilirubin monoglucuronide concentration in liver
+incoming-models		Kumar_2026_nelfinavir_bilirubin_qsp	model variable	bmg_plasma_free	bmg_plasma_unbound	unbound bilirubin monoglucuronide concentration in plasma
+incoming-models		Kumar_2026_nelfinavir_bilirubin_qsp	model variable	c_drug_free	c_liver_unbound	unbound perpetrator drug concentration in liver
+incoming-models		Kumar_2026_nelfinavir_bilirubin_qsp	parameter	kp_liver_free	kp_liver_unbound	sibling of a renamed name in the same model
+incoming-models		Kumar_2026_nilotinib_bilirubin_qsp	model variable	bdg_liver_free	bdg_liver_unbound	unbound bilirubin diglucuronide concentration in liver
+incoming-models		Kumar_2026_nilotinib_bilirubin_qsp	model variable	bdg_plasma_free	bdg_plasma_unbound	unbound bilirubin diglucuronide concentration in plasma
+incoming-models		Kumar_2026_nilotinib_bilirubin_qsp	model variable	bmg_liver_free	bmg_liver_unbound	unbound bilirubin monoglucuronide concentration in liver
+incoming-models		Kumar_2026_nilotinib_bilirubin_qsp	model variable	bmg_plasma_free	bmg_plasma_unbound	unbound bilirubin monoglucuronide concentration in plasma
+incoming-models		Kumar_2026_nilotinib_bilirubin_qsp	model variable	c_drug_free	c_liver_unbound	unbound perpetrator drug concentration in liver
+incoming-models		Kumar_2026_nilotinib_bilirubin_qsp	parameter	kp_liver_free	kp_liver_unbound	sibling of a renamed name in the same model
+incoming-models		Kurian_2026_fentanyl	parameter	theta_cl	cov_q_total_cl	linear cardiac-output effect on clearance
+incoming-models		Kurian_2026_fentanyl	parameter	theta_q	cov_q_total_q	linear cardiac-output effect on intercompartmental clearance
+incoming-models		Kurian_2026_fentanyl	parameter	theta_vc	cov_q_total_vc	linear cardiac-output effect on central volume
+incoming-models		Kurian_2026_fentanyl	parameter	theta_vp	cov_q_total_vp	linear cardiac-output effect on peripheral volume
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp	parameter	alpha_radiosens_init	radiosensitivity_linear_init	initial (maximum) linear radiosensitivity
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp	parameter	alpha_radiosens_min	radiosensitivity_linear_min	minimum linear radiosensitivity
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp	model variable	f_free_damaged	f_receptor_damaged_unbound	unbound CD38 receptor fraction on damaged cells
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp	parameter	lambda_phy	kdecay_physical	225Ac physical decay rate constant
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp	state	f_free_viable	f_receptor_viable_unbound	sibling of a renamed name in the same model
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp	state	d_free_damaged	d_receptor_damaged_unbound	sibling of a renamed name in the same model
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp	parameter	alpha_radiosens	radiosensitivity_linear	linear radiosensitivity of cancer cells
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp	model variable	f_free_damaged	f_receptor_damaged_unbound	unbound CD38 receptor fraction on damaged cells
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp	parameter	lambda_phy	kdecay_physical	225Ac physical decay rate constant
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp	state	f_free_viable	f_receptor_viable_unbound	sibling of a renamed name in the same model
+incoming-models		Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp	state	d_free_damaged	d_receptor_damaged_unbound	sibling of a renamed name in the same model
+incoming-models		Lacy_2024_trastuzumab_mouse	parameter	eps_cancer	efficacy_cancer	Trastuzumab fractional fitness reduction of original cancer clone
+incoming-models		Lacy_2024_trastuzumab_mouse	parameter	eps_mutant	efficacy_mutant	Trastuzumab fractional fitness reduction of mutant clone
+incoming-models		Lacy_2024_trastuzumab_mouse	parameter	ltdiv	ltime_cell_division	Log mean time per cell division
+incoming-models		Lacy_2024_trastuzumab_mouse	model variable	tdiv	time_cell_division	sibling of a renamed name in the same model
+incoming-models		Lacy_2024_trastuzumab_nomutation_mouse	parameter	eps_cancer	efficacy_cancer	Trastuzumab fractional fitness reduction of original cancer clone
+incoming-models		Lacy_2024_trastuzumab_nomutation_mouse	parameter	ltdiv	ltime_cell_division	Log mean time per cell division
+incoming-models		Lacy_2024_trastuzumab_nomutation_mouse	model variable	tdiv	time_cell_division	sibling of a renamed name in the same model
+incoming-models		Laffont_2022_buprenorphine_dropout	parameter	lkhaz_drug	lkdecay_haz_drug	Log rate constant of exponential hazard decline, BUP-XR
+incoming-models		Laffont_2022_buprenorphine_dropout	parameter	lkhaz_placebo	lkdecay_haz_placebo	Log rate constant of exponential hazard decline, placebo
+incoming-models		Laffont_2022_buprenorphine_dropout	model variable	khaz	kdecay_haz	sibling of a renamed name in the same model
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kappa	ratio_kdeg_translation	lumped kdp*kdr/ksp: degradation rates over translation rate
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_1	kd_er_dimer	ER dimerisation dissociation constant
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_2	kd_estradiol_er2	first estradiol on ER dimer Kd
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_3	kd_estradiol_er2h	second estradiol on ER dimer Kd
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_4	kd_estradiol_er	estradiol-ER monomer Kd
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_7	kd_tamoxifen_er2	first tamoxifen on ER dimer Kd
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_8	kd_tamoxifen_er2i	second tamoxifen on ER dimer Kd
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_9	kd_tamoxifen_er	tamoxifen-ER monomer Kd
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	tiny	offset_log_total	numerical offset guarding log of a zero total
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_13	kd_estradiol_er2i	sibling of a renamed name in the same model
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_15	kd_ere_er2	sibling of a renamed name in the same model
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_16	kd_ere_er2h	sibling of a renamed name in the same model
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_17	kd_ere_er2h2	sibling of a renamed name in the same model
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_18	kd_ere_er2i	sibling of a renamed name in the same model
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_19	kd_ere_er2i2	sibling of a renamed name in the same model
+incoming-models		Lebedeva_2012_tamoxifen_qsp	parameter	kd_20	kd_ere_er2hi	sibling of a renamed name in the same model
+incoming-models		Leung_2014_telbivudine	parameter	eps	efficacy_production	efficacy blocking virion production
+incoming-models		Leung_2014_telbivudine	parameter	eps_infect	efficacy_infection	efficacy blocking de novo infection
+incoming-models		Leung_2014_telbivudine	parameter	ldelta	lkdeath_infected	loss rate of productively infected cells
+incoming-models		Leung_2014_telbivudine	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Leung_2014_telbivudine_tenofovir	parameter	eps	efficacy_production	efficacy blocking virion production
+incoming-models		Leung_2014_telbivudine_tenofovir	parameter	eps_infect	efficacy_infection	efficacy blocking de novo infection
+incoming-models		Leung_2014_telbivudine_tenofovir	parameter	ldelta	lkdeath_infected	loss rate of productively infected cells
+incoming-models		Leung_2014_telbivudine_tenofovir	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Leung_2014_tenofovir	parameter	eps	efficacy_production	efficacy blocking virion production
+incoming-models		Leung_2014_tenofovir	parameter	eps_infect	efficacy_infection	efficacy blocking de novo infection
+incoming-models		Leung_2014_tenofovir	parameter	ldelta	lkdeath_infected	loss rate of productively infected cells
+incoming-models		Leung_2014_tenofovir	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Levitt_2007_desflurane_pbpk	parameter	sigma_vq_p1	sf_sd_ventilation_perfusion_anesthetized	multiplier on lung V/Q log-SD while anesthetized (period 1)
+incoming-models		Levitt_2007_isoflurane_pbpk	parameter	sigma_vq_p1	sf_sd_ventilation_perfusion_anesthetized	multiplier on lung V/Q log-SD while anesthetized (period 1)
+incoming-models		Levitt_2007_sevoflurane_pbpk	parameter	sigma_vq_p1	sf_sd_ventilation_perfusion_anesthetized	multiplier on lung V/Q log-SD while anesthetized (period 1)
+incoming-models		Lewis_2023_daptomycin	parameter	lsc_hemodialysis	lsieving_hemodialysis	dialyser saturation (sieving) coefficient
+incoming-models		Lewis_2023_daptomycin	parameter	cov_dfr_sc	cov_dfr_sieving_hemodialysis	sibling of a renamed name in the same model
+incoming-models		Lewis_2023_vancomycin	parameter	lsc_hemodialysis	lsieving_hemodialysis	dialyser saturation (sieving) coefficient
+incoming-models		Lewis_2023_vancomycin	parameter	cov_dfr_sc	cov_dfr_sieving_hemodialysis	sibling of a renamed name in the same model
+incoming-models		Lu_2015_RG7232_qsp	parameter	lgamma	lstoichiometry_fc_apoa1	free cholesterol per ApoA-I in nascent HDL
+incoming-models		Lu_2015_RG7232_qsp	parameter	lk_vl	lk_vldl_ldl	VLDL to LDL lipolysis rate constant
+incoming-models		Lu_2015_RG7232_qsp	parameter	lr_in	lksyn_apoa1	synthesis rate of lipid-poor ApoA-I
+incoming-models		Lu_2015_RG7232_qsp	parameter	v_ce	molecular_volume_cholesteryl_ester	molecular volume of cholesteryl ester
+incoming-models		Lu_2015_RG7232_qsp	parameter	v_tg	molecular_volume_triglyceride	molecular volume of triglyceride
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	model variable	cfree_is	cc_is_unbound	unbound plasma indoxyl sulfate concentration
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	model variable	cfree_pcs	cc_pcs_unbound	unbound plasma p-cresyl sulfate concentration
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	dh	diameter_dialyzer_housing	dialyzer housing diameter
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	gis	ksyn_indoxylsulfate	indoxyl sulfate generation rate
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	gpcs	ksyn_pcresylsulfate	p-cresyl sulfate generation rate
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	ka_disp	keq_albumin_displacer	displacer-albumin equilibrium association constant
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	ka_is	keq_albumin_indoxylsulfate	indoxyl sulfate-albumin equilibrium association constant
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	ka_pcs	keq_albumin_pcresylsulfate	p-cresyl sulfate-albumin equilibrium association constant
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	kic	q_intracellular_interstitial	intracellular-interstitial free-solute mass-transfer coefficient
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	kip	q_interstitial_plasma	interstitial-plasma free-solute mass-transfer coefficient
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	ltube	length_arterial_bloodline	bloodline length from infusion site to dialyzer
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	mads	flag_membrane_adsorption	ideal membrane-adsorption switch
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	nfib	n_fiber	number of dialyzer hollow fibres
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	qdi	q_dialysate	dialysate inlet flow rate
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	qpi	q_plasma_circuit	plasma flow into the extracorporeal circuit
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	qrep	q_replacement_fluid	replacement-fluid or displacer infusion flow
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	rf	radius_fiber	hollow fibre inner radius
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	vic	v_intracellular	intracellular toxin distribution volume
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	vis0	v_interstitial	initial interstitial fluid volume
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	vpl0	v_plasma	initial plasma volume
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	rtube	radius_arterial_bloodline	sibling of a renamed name in the same model
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	len_fib	length_fiber	sibling of a renamed name in the same model
+incoming-models		Maheshwari_2019_uremicToxins_dialysis_qsp	parameter	wall_fib	thickness_fiber_wall	sibling of a renamed name in the same model
+incoming-models		McCormack_2023_mosnodenvir_denv2_16681	parameter	lomega	lkprod_vrna	intracellular viral RNA production rate per infected cell
+incoming-models		McCormack_2023_mosnodenvir_denv2_16681	parameter	lkinfect	lkdeath_infected	additional mortality of infected cells, not the infection rate
+incoming-models		McCormack_2023_mosnodenvir_denv2_16681	parameter	lktarget	lkdeath_target	mortality of target cells
+incoming-models		McCormack_2023_mosnodenvir_denv2_rl	parameter	lomega	lkprod_vrna	intracellular viral RNA production rate per infected cell
+incoming-models		McCormack_2023_mosnodenvir_denv2_rl	parameter	lkinfect	lkdeath_infected	additional mortality of infected cells, not the infection rate
+incoming-models		McCormack_2023_mosnodenvir_denv2_rl	parameter	lktarget	lkdeath_target	mortality of target cells
+incoming-models		Mochizuki_2022_coproporphyrin_I_cyclosporine	parameter	lki	lki_oatp1b_cyclosporine	Log apparent cyclosporine inhibition constant for OATP1B
+incoming-models		Mochizuki_2022_coproporphyrin_I_cyclosporine	model variable	ki	ki_oatp1b_cyclosporine	sibling of a renamed name in the same model
+incoming-models		Mochizuki_2022_pitavastatin_cyclosporine	parameter	lki	lki_oatp1b_cyclosporine	Log apparent cyclosporine inhibition constant for OATP1B
+incoming-models		Mochizuki_2022_pitavastatin_cyclosporine	model variable	ki	ki_oatp1b_cyclosporine	sibling of a renamed name in the same model
+incoming-models		Muliaditan_2022_bedaquiline_mouse	parameter	lf0	lrbase_fbugs	initial fast-growing bacteria per lung
+incoming-models		Muliaditan_2022_bedaquiline_mouse	model variable	f0	rbase_fbugs	sibling of a renamed name in the same model
+incoming-models		Muliaditan_2022_mab_tmdd_qss	model variable	cfree	Cc_unbound	unbound mAb plasma concentration
+incoming-models		Muliaditan_2022_mab_tmdd_qss	model variable	tfree	target_unbound	unbound target concentration
+incoming-models		Muliaditan_2022_rifampicin_mouse	parameter	lf0	lrbase_fbugs	initial fast-growing bacteria per lung
+incoming-models		Muliaditan_2022_rifampicin_mouse	model variable	f0	rbase_fbugs	sibling of a renamed name in the same model
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	GFR0	gfr	total glomerular filtration rate
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	RPF	q_renal_plasma	renal plasma flow
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	R_DT	hydraulic_conductivity_distal_tubule	water conductivity of distal tubule
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	R_PT	hydraulic_conductivity_proximal_tubule	water conductivity of proximal tubule
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	fper	f_plasma_flow_peritubular	fraction of post-glomerular plasma flow to peritubular capillaries
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	ka_AHLom	cl_active_sodium_henle_ascending_outer_medulla	active sodium transport clearance, ascending Henle limb, outer medulla
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	ka_DT	cl_active_sodium_distal_tubule	active sodium transport clearance, distal tubule
+incoming-models		Niederalt_2012_kidney_physiology_rat	parameter	ka_PT	cl_active_sodium_proximal_tubule	active sodium transport clearance, proximal tubule
+incoming-models		Noecker_2015_siv_eclipse_qsp	parameter	lbeta_t_prod	lk_virus_eclipse	first-order rate of free virus entering eclipse-phase cells
+incoming-models		Noecker_2015_siv_eclipse_qsp	parameter	ldelta	lkdeath_infected	death rate of virus-producing cells
+incoming-models		Noecker_2015_siv_eclipse_qsp	model variable	delta	kdeath_infected	sibling of a renamed name in the same model
+incoming-models		Noecker_2015_siv_infection_competition	parameter	lalpha_inf	lsf_virion_per_particle	initial effective virions per challenge particle
+incoming-models		Noecker_2015_siv_infection_competition	parameter	llambda_comp	lkdecay_competition	exponential decay of per-virion infection probability per virion
+incoming-models		Noecker_2015_siv_infection_competition	model variable	alpha_inf	sf_virion_per_particle	sibling of a renamed name in the same model
+incoming-models		Noecker_2015_siv_infection_gamma	parameter	llambda_mean	lmean_susceptibility	mean of gamma-distributed host susceptibility
+incoming-models		Noecker_2015_siv_infection_gamma	parameter	lsigma_susc	lsd_susceptibility	standard deviation of host susceptibility
+incoming-models		Noecker_2015_siv_infection_gamma	model variable	lambda_mean	mean_susceptibility	sibling of a renamed name in the same model
+incoming-models		Noecker_2015_siv_infection_gamma	model variable	sigma_susc	sd_susceptibility	sibling of a renamed name in the same model
+incoming-models		Noecker_2015_siv_infection_gamma	model variable	sigma2	var_susceptibility	sibling of a renamed name in the same model
+incoming-models		Noecker_2015_siv_infection_powerlaw	parameter	llambda_inf	lcoef_infection_dose	coefficient of power-law dose term in infection hazard
+incoming-models		Noecker_2015_siv_infection_powerlaw	parameter	n_dose	pow_dose	sibling of a renamed name in the same model
+incoming-models		Padmanabhan_2015_hcv_synergy_qsp	parameter	beta_inf	kinfect	second-order infection rate constant
+incoming-models		Padmanabhan_2015_hcv_synergy_qsp	parameter	cA	conc_normalized_partner	partner-drug concentration normalised to its IC50
+incoming-models		Padmanabhan_2015_hcv_synergy_qsp	parameter	cE	conc_normalized_entry_inhibitor	entry-inhibitor concentration normalised to receptor-low IC50
+incoming-models		Padmanabhan_2015_hcv_synergy_qsp	parameter	mu_t	kdeath_target	death rate of uninfected target cells
+incoming-models		Padmanabhan_2015_hcv_synergy_qsp	parameter	t0_cell	rbase_target	initial total target-cell density
+incoming-models		Padmanabhan_2015_hcv_synergy_qsp	parameter	v0_vir	rbase_virus	initial free-virus inoculum
+incoming-models		Pourzanjani_2024_cabazitaxel_docetaxel_tgi	parameter	lp	lkgrow	typical tumor growth rate constant before regularization
+incoming-models		Pourzanjani_2024_cabazitaxel_docetaxel_tgi	parameter	p_max	kgrow_max	upper bound of the regularized growth rate
+incoming-models		Pourzanjani_2024_cabazitaxel_docetaxel_tgi	random effect	etalp	etalkgrow	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_cabazitaxel_docetaxel_tgi	model variable	p	kgrow	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_cabazitaxel_docetaxel_tgi	model variable	p_lognormal	kgrow_unbounded	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_enzalutamide_tgi	parameter	lp	lkgrow	typical tumor growth rate constant before regularization
+incoming-models		Pourzanjani_2024_enzalutamide_tgi	parameter	p_max	kgrow_max	upper bound of the regularized growth rate
+incoming-models		Pourzanjani_2024_enzalutamide_tgi	random effect	etalp	etalkgrow	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_enzalutamide_tgi	model variable	p	kgrow	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_enzalutamide_tgi	model variable	p_lognormal	kgrow_unbounded	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_lu177psma617_tgi	parameter	lp	lkgrow	typical tumor growth rate constant before regularization
+incoming-models		Pourzanjani_2024_lu177psma617_tgi	parameter	p_max	kgrow_max	upper bound of the regularized growth rate
+incoming-models		Pourzanjani_2024_lu177psma617_tgi	random effect	etalp	etalkgrow	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_lu177psma617_tgi	model variable	p	kgrow	sibling of a renamed name in the same model
+incoming-models		Pourzanjani_2024_lu177psma617_tgi	model variable	p_lognormal	kgrow_unbounded	sibling of a renamed name in the same model
+incoming-models		Prokopiou_2015_radiation_nsclc	parameter	lp	lkgrow	intrinsic logistic tumor growth rate
+incoming-models		Prokopiou_2015_radiation_nsclc	model variable	p	kgrow	sibling of a renamed name in the same model
+incoming-models		Puszynski_2014_nutlin_qsp	model variable	nutlin_medium_free	nutlin_medium_unbound	unbound Nutlin in the medium (M)
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	L0	rbase_latent	initial total latent reservoir size
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	alpha_cm	kgrow_latent_central_memory	central-memory latent cell proliferation rate
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	alpha_em	kgrow_latent_effector_memory	effector-memory latent cell proliferation rate
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	alpha_n	kgrow_latent_naive	naive and stem-cell-like latent cell proliferation rate
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	eps_ap	fold_antiproliferative	fold decrease in proliferation under anti-proliferative therapy
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	eps_lra	fold_latency_reversal	fold increase in activation under latency reversal
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	phi_wane	kdecay_antiproliferative	waning rate of anti-proliferative potency
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	theta_l	kgrow_net_latent	net latent reservoir growth rate (negative on ART)
+incoming-models		Reeves_2017_hiv_reservoir_qsp	parameter	xi	k_latent_infected	latent to active activation rate
+incoming-models		Reeves_2017_hiv_reservoir_qsp	model variable	delta_cm	kdeath_latent_central_memory	sibling of a renamed name in the same model
+incoming-models		Reeves_2017_hiv_reservoir_qsp	model variable	alpha_cm_eff	kgrow_latent_central_memory_eff	sibling of a renamed name in the same model
+incoming-models		Reeves_2017_hiv_reservoir_qsp	model variable	xi_eff	k_latent_infected_eff	sibling of a renamed name in the same model
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	alpha_a	kgrow_infected	actively infected cell proliferation rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	alpha_l	kgrow_latent	latent cell proliferation rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	alpha_s	kprod_target	susceptible CD4+ T-cell production rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	beta_inf	kinfect	viral infectivity rate constant off ART
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	delta_a	kdeath_infected	actively infected cell death rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	delta_l	kdeath_infected_latent	latent cell death rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	delta_s	kdeath_target	susceptible cell death rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	eps_ap	fold_antiproliferative	fold decrease in proliferation under anti-proliferative therapy
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	eps_art	efficacy_art	ART efficacy blocking infection
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	eps_lra	fold_latency_reversal	fold increase in activation under latency reversal
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	gamma_clear	kel_virus	free-virus clearance rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	xi	k_latent_infected	latent to active activation rate
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	model variable	alpha_l_eff	kgrow_latent_eff	sibling of a renamed name in the same model
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	model variable	beta_eps	kinfect_art	sibling of a renamed name in the same model
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	parameter	pi_prod	prod_virus	sibling of a renamed name in the same model
+incoming-models		Reeves_2017_hiv_viraldynamics_qsp	model variable	xi_eff	k_latent_infected_eff	sibling of a renamed name in the same model
+incoming-models		Rude_2025_acenaphthylene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_acenaphthylene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_acenaphthylene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_acenaphthylene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_acenaphthylene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_acenaphthylene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_acenaphthylene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_acenaphthylene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_acenaphthylene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_acenaphthylene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_acenaphthylene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_acenaphthylene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_acenaphthylene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_acenaphthylene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_acenaphthylene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_acenaphthylene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_acenaphthylene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_acenaphthylene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_benzaanthracene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_benzaanthracene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_benzaanthracene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_benzaanthracene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_benzaanthracene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_benzaanthracene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_benzaanthracene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_benzaanthracene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_benzaanthracene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_benzaanthracene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_benzaanthracene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_benzaanthracene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_benzaanthracene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_benzaanthracene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_benzaanthracene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_benzaanthracene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_benzaanthracene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_benzaanthracene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_chrysene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_chrysene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_chrysene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_chrysene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_chrysene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_chrysene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_chrysene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_chrysene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_chrysene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_chrysene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_chrysene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_chrysene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_chrysene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_chrysene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_chrysene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_chrysene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_chrysene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_chrysene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_fluoranthene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_fluoranthene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_fluoranthene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_fluoranthene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_fluoranthene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_fluoranthene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_fluoranthene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_fluoranthene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_fluoranthene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_fluoranthene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_fluoranthene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_fluoranthene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_fluoranthene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_fluoranthene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_fluoranthene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_fluoranthene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_fluoranthene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_fluoranthene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_fluorene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_fluorene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_fluorene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_fluorene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_fluorene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_fluorene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_fluorene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_fluorene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_fluorene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_fluorene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_fluorene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_fluorene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_fluorene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_fluorene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_fluorene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_fluorene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_fluorene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_fluorene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_naphthalene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_naphthalene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_naphthalene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_naphthalene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_naphthalene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_naphthalene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_naphthalene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_naphthalene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_naphthalene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_naphthalene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_naphthalene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_naphthalene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_naphthalene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_naphthalene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_naphthalene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_naphthalene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_naphthalene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_naphthalene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_phenanthrene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_phenanthrene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_phenanthrene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_phenanthrene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_phenanthrene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_phenanthrene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_phenanthrene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_phenanthrene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_phenanthrene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_phenanthrene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_phenanthrene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_phenanthrene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_phenanthrene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_phenanthrene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_phenanthrene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_phenanthrene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_phenanthrene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_phenanthrene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_pyrene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_pyrene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_pyrene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_pyrene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_pyrene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_pyrene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_pyrene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_pyrene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_pyrene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_pyrene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_pyrene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_pyrene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_pyrene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_pyrene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_pyrene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_pyrene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_pyrene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_pyrene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Rude_2025_retene	parameter	abs10c	bmax_wall_low_affinity	scaled Bmax of low-affinity/high-capacity wall site
+incoming-models		Rude_2025_retene	parameter	abs20c	bmax_wall_high_affinity	scaled Bmax of high-affinity/low-capacity wall site
+incoming-models		Rude_2025_retene	parameter	clc	cl_metabolic_liver	metabolic clearance scaled per kg liver
+incoming-models		Rude_2025_retene	parameter	cm0	conc_nominal_media	nominal exposure concentration in media
+incoming-models		Rude_2025_retene	parameter	dmso	f_dmso_media	volume fraction of DMSO in media
+incoming-models		Rude_2025_retene	parameter	hpf0	age_embryo_exposure_start	embryo age (hpf) at exposure start
+incoming-models		Rude_2025_retene	parameter	kd1	kd_wall_low_affinity	dissociation constant of low-affinity wall site
+incoming-models		Rude_2025_retene	parameter	kd2	kd_wall_high_affinity	dissociation constant of high-affinity wall site
+incoming-models		Rude_2025_retene	parameter	kem	k_media_headspace	first-order volatilisation media -> headspace
+incoming-models		Rude_2025_retene	parameter	kon	kon_wall	second-order on-rate of wall binding
+incoming-models		Rude_2025_retene	parameter	kow	log10_kp_octanol_water	log octanol-water partition coefficient
+incoming-models		Rude_2025_retene	parameter	ksol	kdissolution	first-order dissolution rate of undissolved compound
+incoming-models		Rude_2025_retene	parameter	ky	kdecay_yolk_volume	first-order rate of yolk volume change
+incoming-models		Rude_2025_retene	parameter	le0	rbase_length_embryo	embryo length at 0 hpf
+incoming-models		Rude_2025_retene	parameter	pazf	permeability_media_embryo	media-to-embryo permeability
+incoming-models		Rude_2025_retene	parameter	pzfm	kp_embryo_media	embryo:media partition coefficient
+incoming-models		Rude_2025_retene	parameter	rw	radius_well	radius of the 96-well plate well
+incoming-models		Rude_2025_retene	parameter	solw	solubility_water	water solubility (uM)
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	alpha_dc	ec50_dc_maturation	Tumour-cell death rate giving half-maximal DC maturation
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	delta_lysis	kdeath_infected	Lytic-burst death rate constant of infected tumour cells
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	h_e	ec50_teff	CD8+ T-cell count giving half-maximal cytotoxic kill
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	h_m	ec50_mac2	M2 count half-saturating macrophage-mediated responses
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	h_u	ec50_tumor_polarization	Tumour-cell count giving half-maximal M1-to-M2 polarisation
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	k_dc	emax_dc_maturation_mgmcsf	Fold increase (minus 1) in DC-maturation potency from mGMCSF
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	p_e	kprod_teff	Maximum CD8+ T-cell influx rate via mature dendritic cells
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	p_m1	kgrow_mac1	M1-like macrophage proliferation rate constant
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	p_m2	kgrow_mac2	M2-like macrophage proliferation rate constant
+incoming-models		Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp	parameter	p_u	kgrow_tumor	Tumour-cell proliferation rate constant
+incoming-models		Schuh_2024_covid19_reinfection_qsp	parameter	lbeta	lkinfect	viral infectivity rate constant beta0
+incoming-models		Schuh_2024_covid19_reinfection_qsp	parameter	ldelta	lkdeath_infected	virus-induced death rate of infected cells
+incoming-models		Schuh_2024_covid19_reinfection_qsp	parameter	lp_immune	lkact_immune	immune-capacity activation rate constant
+incoming-models		Schuh_2024_covid19_reinfection_qsp	parameter	lp_virus	lprod_virus	viral production rate per infected cell
+incoming-models		Schuh_2024_covid19_reinfection_qsp	model variable	etalp_immune	etalkact_immune	sibling of a renamed name in the same model
+incoming-models		Schuh_2024_covid19_reinfection_qsp	model variable	etalp_virus	etalprod_virus	sibling of a renamed name in the same model
+incoming-models		See_2024_headNeckSarcoma_os	parameter	lalfa_haz	lhaz_shape	log-logistic hazard shape
+incoming-models		See_2024_headNeckSarcoma_os	parameter	llam_haz	lhaz_rate	log-logistic hazard scale as a rate (1/year)
+incoming-models		See_2024_headNeckSarcoma_os	model variable	alfa_haz	haz_shape	sibling of a renamed name in the same model
+incoming-models		See_2024_headNeckSarcoma_os	model variable	lam_haz	haz_rate	sibling of a renamed name in the same model
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	ce	popmax_effector	Effector (CAR-T plus T cell) carrying capacity
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	ct	popmax_tumor	Tumour-cell carrying capacity
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	kc	kkill_cart	Maximum CAR-T cytolysis rate constant
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	kd	kdeath_tcell	Basal death rate constant of CAR-T and untransduced T cells
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	kmp	ec50_cytolysis	Cytolysis rate giving half-maximal CAR-T proliferation
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	kmr	ec50_effector_tumor_ratio	CAR-T:tumour ratio giving half-maximal cytolysis
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	kp1	kgrow_tumor	Tumour-cell logistic growth rate constant
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	kp2	kgrow_cart	Maximum CAR-T proliferation rate constant
+incoming-models		Shah_2026_lv2019cart_invitro	parameter	ncoop	hill	sibling of a renamed name in the same model
+incoming-models		Shetty_2026_covid19_tcle_macaque	parameter	lbeta	lkinfect	viral infectivity rate constant
+incoming-models		Shetty_2026_covid19_tcle_macaque	parameter	ldelta	lkdeath_infected	death rate of productively infected cells
+incoming-models		Shetty_2026_covid19_tcle_macaque	parameter	lrho	lprod_virus	virus production rate per infected cell
+incoming-models		Shetty_2026_covid19_tcle_macaque	parameter	lv0	lvirus0	initial free virus concentration
+incoming-models		Shetty_2026_covid19_tcle_macaque	random effect	etalbeta	etalkinfect	sibling of a renamed name in the same model
+incoming-models		Shetty_2026_covid19_tcle_macaque	model variable	beta	kinfect	sibling of a renamed name in the same model
+incoming-models		Shetty_2026_covid19_tcle_macaque	model variable	V0	virus0	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km1	km_phosphorylation_egfr	Michaelis constant of EGFR phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km10	km_dephosphorylation_pyk2	Michaelis constant of PYK2 dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km11	km_phosphorylation_stat3	Michaelis constant of STAT3 phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km12	km_dephosphorylation_stat3	Michaelis constant of STAT3 dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km13	km_transcription_cmet	Michaelis constant of pSTAT3-driven c-Met transcription
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km15	km_translation_cmet	Michaelis constant of c-Met translation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km16	km_degradation_cmet	Michaelis constant of c-Met degradation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km17	km_phosphorylation_cmet	Michaelis constant of c-Met phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km18	km_dephosphorylation_cmet	Michaelis constant of c-Met dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km19	km_activation_cbl	Michaelis constant of Cbl activation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km2	km_dephosphorylation_egfr	Michaelis constant of pEGFR dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km20	km_deactivation_cbl	Michaelis constant of Cbl deactivation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km21	km_activation_ptp	Michaelis constant of PTP activation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km22	km_deactivation_ptp	Michaelis constant of PTP deactivation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km23	km_phosphorylation_erk	Michaelis constant of ERK phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km24	km_dephosphorylation_erk	Michaelis constant of ERK dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km3	km_ubiquitination_egfr	Michaelis constant of EGFR ubiquitination
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km4	km_deubiquitination_egfr	Michaelis constant of EGFR deubiquitination
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km5	km_transcription_pyk2	Michaelis constant of pSTAT3-driven PYK2 transcription
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km7	km_translation_pyk2	Michaelis constant of PYK2 translation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Km9	km_phosphorylation_pyk2	Michaelis constant of PYK2 phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Vs13	ksyn_cmet_mrna_basal	basal zero-order c-Met mRNA synthesis rate
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	Vs5	ksyn_pyk2_mrna_basal	basal zero-order PYK2 mRNA synthesis rate
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc1	kcat_phosphorylation_egfr_by_egf	catalytic rate constant of EGF-driven EGFR phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc10	kcat_dephosphorylation_pyk2_by_ptp	catalytic rate constant of PTP-driven PYK2 dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc11	kcat_phosphorylation_stat3_by_pyk2	catalytic rate constant of PYK2-driven STAT3 phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc12	kcat_dephosphorylation_stat3_by_ptp	catalytic rate constant of PTP-driven STAT3 dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc16	kcat_degradation_cmet_by_cbl	catalytic rate constant of Cbl-driven c-Met degradation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc17	kcat_phosphorylation_cmet_by_hgf	catalytic rate constant of HGF-driven c-Met phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc19	kcat_activation_cbl_by_egfr	catalytic rate constant of pEGFR-driven Cbl activation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc2	kcat_dephosphorylation_egfr_by_ptp	catalytic rate constant of PTP-driven pEGFR dephosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc20	kcat_deactivation_cbl_by_ptp	catalytic rate constant of PTP-driven Cbl deactivation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc21	kcat_activation_ptp_by_egfr	catalytic rate constant of pEGFR-driven PTP activation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc23a	kcat_phosphorylation_erk_by_cmet	catalytic rate constant of pc-Met-driven ERK phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc23b	kcat_phosphorylation_erk_by_egfr	catalytic rate constant of pEGFR-driven ERK phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc3	kcat_ubiquitination_egfr_by_cbl	catalytic rate constant of Cbl-driven EGFR ubiquitination
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc9a	kcat_phosphorylation_pyk2_by_egfr	catalytic rate constant of pEGFR-driven PYK2 phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kc9b	kcat_phosphorylation_pyk2_by_cmet	catalytic rate constant of pc-Met-driven PYK2 phosphorylation
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	ki_v1	ki_gefitinib	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v10	vmax_dephosphorylation_pyk2	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v12	vmax_dephosphorylation_stat3	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v13	vmax_transcription_cmet	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kdeg14	kdeg_cmet_mrna	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v15	vmax_translation_cmet	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kdeg16	kcat_degradation_cmet_basal	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v18	vmax_dephosphorylation_cmet	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v2	vmax_dephosphorylation_egfr	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v20	vmax_deactivation_cbl	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v22	vmax_deactivation_ptp	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	ki_v23	ki_tepotinib_phosphorylation_erk	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v24	vmax_dephosphorylation_erk	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v3	vmax_ubiquitination_egfr	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	ki_v3a	ki_ubiquitination_egfr_pyk2	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	ki_v3b	ki_pf431396_pyk2	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v4	vmax_deubiquitination_egfr	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v5	vmax_transcription_pyk2	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kdeg6	kdeg_pyk2_mrna	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	vmax_v7	vmax_translation_pyk2	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	kdeg8	kdeg_pyk2	sibling of a renamed name in the same model
+incoming-models		Shin_2018_egfr_pyk2_cmet_qsp	parameter	ki_v9	ki_tepotinib_phosphorylation_pyk2	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb1	k_ester_upg_ester_liver	rate constant: ester upper proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb10	k_bhb_udg_bhb_portal	rate constant: BHB upper distal gut to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb12	k_ester_ldg_ester_liver	rate constant: ester colon to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb13	k_bdiol_ldg_bdiol_liver	rate constant: butanediol colon to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb14	k_bhb_ldg_bhb_portal	rate constant: BHB colon to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb17	k_ester_liver_ester_blood	rate constant: ester liver to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb18	k_bdiol_liver_bdiol_blood	rate constant: butanediol liver to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb2	k_bdiol_upg_bdiol_liver	rate constant: butanediol upper proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb21	k_acetone_liver_acetone_blood	rate constant: acetone liver to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb27	k_ester_tissue_ester_blood	rate constant: ester tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb28	k_bdiol_tissue_bdiol_blood	rate constant: butanediol tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb3	k_bhb_upg_bhb_portal	rate constant: BHB upper proximal gut to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb31	k_acetone_tissue_acetone_blood	rate constant: acetone tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb4	k_ester_lpg_ester_liver	rate constant: ester lower proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb5	k_bdiol_lpg_bdiol_liver	rate constant: butanediol lower proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb6	k_bhb_lpg_bhb_portal	rate constant: BHB lower proximal gut to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb8	k_ester_udg_ester_liver	rate constant: ester upper distal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb9	k_bdiol_udg_bdiol_liver	rate constant: butanediol upper distal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo12	k_ester_ldg_ester_faeces	rate constant: ester colon to faeces
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo13	k_bdiol_ldg_bdiol_faeces	rate constant: butanediol colon to faeces
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo14	k_bhb_ldg_bhb_faeces	rate constant: BHB colon to faeces
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo27	k_ester_tissue_ester_urine	rate constant: ester tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo28	k_bdiol_tissue_bdiol_urine	rate constant: butanediol tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo29	k_bhb_tissue_bhb_urine	rate constant: BHB tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo30	k_acac_tissue_acac_urine	rate constant: AcAc tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jo31	k_acetone_tissue_acetone_breath	rate constant: acetone tissue to breath
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr1	khydrolysis_ester_upg	rate constant: hydrolysis of ester upper proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr12	khydrolysis_ester_ldg	rate constant: hydrolysis of ester colon
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr17	khydrolysis_ester_liver	rate constant: hydrolysis of ester liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr18	k_bdiol_liver_bhb_liver	rate constant: butanediol liver to BHB liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr19	k_bhb_liver_acac_liver	rate constant: BHB liver to AcAc liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr22	khydrolysis_ester_blood	rate constant: hydrolysis of ester blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr23	k_bdiol_blood_bhb_blood	rate constant: butanediol blood to BHB blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr25	k_acac_blood_acetone_blood	rate constant: AcAc blood to acetone blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr29	k_bhb_tissue_acac_tissue	rate constant: BHB tissue to AcAc tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr4	khydrolysis_ester_lpg	rate constant: hydrolysis of ester lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr8	khydrolysis_ester_udg	rate constant: hydrolysis of ester upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw1	k_ester_upg_ester_lpg	rate constant: ester upper proximal gut to lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw2	k_bdiol_upg_bdiol_lpg	rate constant: butanediol upper proximal gut to lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw3	k_bhb_upg_bhb_lpg	rate constant: BHB upper proximal gut to lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw4	k_ester_lpg_ester_udg	rate constant: ester lower proximal gut to upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw5	k_bdiol_lpg_bdiol_udg	rate constant: butanediol lower proximal gut to upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw6b	k_bhb_lpg_bhb_udg	rate constant: BHB lower proximal gut to upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw8	k_ester_udg_ester_ldg	rate constant: ester upper distal gut to colon
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw9	k_bdiol_udg_bdiol_ldg	rate constant: butanediol upper distal gut to colon
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f10a	sf_bhb_udg_bhb_udg_ent	scaling factor on flux: BHB upper distal gut to upper distal enterocyte
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f10b	f_bhb_udg_bhb_portal	fraction of state split: BHB upper distal gut to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f10c	f_bhb_udg_bhb_ldg	fraction of state split: BHB upper distal gut to colon
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f12a	f_hydrolysis_ester_ldg	fraction of state split: hydrolysis of ester colon
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f12b	f_ester_ldg_ester_liver	fraction of state split: ester colon to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f12c	f_ester_ldg_ester_faeces	fraction of state split: ester colon to faeces
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f13a	f_bdiol_ldg_bdiol_liver	fraction of state split: butanediol colon to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f13b	f_bdiol_ldg_bdiol_faeces	fraction of state split: butanediol colon to faeces
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f14a	f_bhb_ldg_bhb_ldg_ent	fraction of state split: BHB colon to colon enterocyte
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f14b	f_bhb_ldg_bhb_portal	fraction of state split: BHB colon to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f17a	f_hydrolysis_ester_liver	fraction of state split: hydrolysis of ester liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f17b	f_ester_liver_ester_blood	fraction of state split: ester liver to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f18a	f_bdiol_liver_bdiol_blood	fraction of state split: butanediol liver to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f18b	f_bdiol_liver_bhb_liver	fraction of state split: butanediol liver to BHB liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f19a	f_bhb_liver_bhb_blood	fraction of state split: BHB liver to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f19b	f_bhb_liver_acac_liver	fraction of state split: BHB liver to AcAc liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f1a	f_hydrolysis_ester_upg	fraction of state split: hydrolysis of ester upper proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f1b	f_ester_upg_ester_liver	fraction of state split: ester upper proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f1c	f_ester_upg_ester_lpg	fraction of state split: ester upper proximal gut to lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f20a	f_acac_liver_bhb_liver	fraction of state split: AcAc liver to BHB liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f20b	f_acac_liver_acetone_liver	fraction of state split: AcAc liver to acetone liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f20c	f_acac_liver_acac_blood	fraction of state split: AcAc liver to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f22a	f_ester_blood_ester_tissue	fraction of state split: ester blood to tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f22b	f_ester_blood_ester_liver	fraction of state split: ester blood to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f22c	f_hydrolysis_ester_blood	fraction of state split: hydrolysis of ester blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f23a	f_bdiol_blood_bdiol_tissue	fraction of state split: butanediol blood to tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f23b	f_bdiol_blood_bdiol_liver	fraction of state split: butanediol blood to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f23c	f_bdiol_blood_bhb_blood	fraction of state split: butanediol blood to BHB blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f24a	f_bhb_blood_bhb_tissue	fraction of state split: BHB blood to tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f24b	f_bhb_blood_bhb_liver	fraction of state split: BHB blood to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f25a	sf_acac_blood_acac_tissue	scaling factor on flux: AcAc blood to tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f25b	f_acac_blood_acac_liver	fraction of state split: AcAc blood to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f25c	f_acac_blood_acetone_blood	fraction of state split: AcAc blood to acetone blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f26a	f_acetone_blood_acetone_tissue	fraction of state split: acetone blood to tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f26b	f_acetone_blood_acetone_liver	fraction of state split: acetone blood to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f27a	f_ester_tissue_ester_blood	fraction of state split: ester tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f27b	f_ester_tissue_ester_urine	fraction of state split: ester tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f28a	f_bdiol_tissue_bdiol_blood	fraction of state split: butanediol tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f28b	f_bdiol_tissue_bdiol_urine	fraction of state split: butanediol tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f29a	f_bhb_tissue_acac_tissue	fraction of state split: BHB tissue to AcAc tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f29b	f_bhb_tissue_bhb_blood	fraction of state split: BHB tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f29c	f_bhb_tissue_bhb_urine	fraction of state split: BHB tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f2a	f_bdiol_upg_bdiol_liver	fraction of state split: butanediol upper proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f2b	f_bdiol_upg_bdiol_lpg	fraction of state split: butanediol upper proximal gut to lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f30a	f_acac_tissue_bhb_tissue	fraction of state split: AcAc tissue to BHB tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f30b	f_utilization_acac_tissue	fraction of state split: energy (Krebs) use of AcAc tissue
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f30c	sf_acac_tissue_acac_blood	scaling factor on flux: AcAc tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f30d	f_acac_tissue_acac_urine	fraction of state split: AcAc tissue to urine
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f31a	f_acetone_tissue_acetone_blood	fraction of state split: acetone tissue to blood
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f31b	f_acetone_tissue_acetone_breath	fraction of state split: acetone tissue to breath
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f3a	f_bhb_upg_bhb_portal	fraction of state split: BHB upper proximal gut to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f3b	f_bhb_upg_bhb_lpg	fraction of state split: BHB upper proximal gut to lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f4a	f_hydrolysis_ester_lpg	fraction of state split: hydrolysis of ester lower proximal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f4b	f_ester_lpg_ester_liver	fraction of state split: ester lower proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f4c	f_ester_lpg_ester_udg	fraction of state split: ester lower proximal gut to upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f5a	f_bdiol_lpg_bdiol_liver	fraction of state split: butanediol lower proximal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f5b	f_bdiol_lpg_bdiol_udg	fraction of state split: butanediol lower proximal gut to upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f6a	f_bhb_lpg_bhb_lpg_ent	fraction of state split: BHB lower proximal gut to lower proximal enterocyte
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f6b	f_bhb_lpg_bhb_portal	fraction of state split: BHB lower proximal gut to portal
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f6c	f_bhb_lpg_bhb_udg	fraction of state split: BHB lower proximal gut to upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f8a	f_hydrolysis_ester_udg	fraction of state split: hydrolysis of ester upper distal gut
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f8b	f_ester_udg_ester_liver	fraction of state split: ester upper distal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f8c	f_ester_udg_ester_ldg	fraction of state split: ester upper distal gut to colon
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f9a	f_bdiol_udg_bdiol_liver	fraction of state split: butanediol upper distal gut to liver
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f9b	f_bdiol_udg_bdiol_ldg	fraction of state split: butanediol upper distal gut to colon
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jw10b	k_bhb_udg_bhb_ldg	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	f14cc	f_bhb_ldg_bhb_faeces	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr20a	k_acac_liver_bhb_liver	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr20b	k_acac_liver_acetone_liver	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb22a	k_ester_blood_ester_tissue	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb22b	k_ester_blood_ester_liver	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb23a	k_bdiol_blood_bdiol_tissue	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb23b	k_bdiol_blood_bdiol_liver	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb26a	k_acetone_blood_acetone_tissue	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jb26b	k_acetone_blood_acetone_liver	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr30a	k_acac_tissue_bhb_tissue	sibling of a renamed name in the same model
+incoming-models		Shivva_2016_ketoneMonoester_qsp	parameter	Jr30b	kutilization_acac_tissue	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c1	ksyn_a20_mrna	maximal NF-kB-induced A20 mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c1a	emax_nfkb_transcription	fold-induction of transcription by nuclear NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c2	ktranslation_a20	A20 translation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c2a	ktranslation_ikba	IkBa translation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c3	kdeg_a20_mrna	A20 mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c3a	kdeg_ikba_mrna	IkBa mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c4	kdeg_a20	A20 protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c4a	kdeg_ikba	free IkBa protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c5a	kdeg_ikba_nfkb	degradation of NF-kB-bound IkBa releasing NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	c6a	kdeg_competitor_mrna	competitor mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	h2	hill_nfkb_dna	Hill coefficient, cooperative NF-kB DNA binding
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	h3	hill_chromatin_opening	Hill coefficient, chromatin opening by bound NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	h_tx	hill_nfkb_transcription	Hill coefficient of NF-kB-induced transcription
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	k2	ic50_competitor_a20_transcription	competitor level repressing A20 transcription
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	k4	ic50_competitor_autorepression	competitor level repressing its own transcription
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	k_tx	ec50_nfkb_transcription	nuclear NF-kB at half-maximal induced transcription
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	ka1a	kon_ikba_nfkb	cytoplasmic IkBa:NF-kB association rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	ka1d	vmax_nfkb_dna_binding	maximal NF-kB DNA binding rate (uM/s)
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	ka2a	kon_ikba_nfkb_dna	nuclear IkBa stripping of DNA-bound NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	ka_ikk	kact_ikk	IKK activation rate per NEMO punctum
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kc1a	kphos_ikba	IKK phosphorylation rate constant of free ikba
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kc2a	kphos_ikba_nfkb	IKK phosphorylation rate constant of NF-kB-bound ikba
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kd1a	koff_ikba_nfkb	cytoplasmic IkBa:NF-kB dissociation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kd1d	koff_nfkb_dna	basal NF-kB dissociation rate from DNA
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kdP	ec50_chromatin_opening	DNA-bound NF-kB at half-maximal chromatin opening
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kt1a	kdeg_pikba	degradation of phosphorylated free ikba
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kt2a	kdeg_pikba_nfkb	degradation of phosphorylated ikba:NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kv	ratio_v_cytoplasm_nucleus	cytoplasm-to-nucleus volume ratio
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	ps	emax_chromatin_opening	maximal chromatin opening above basal
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	rs_a	ksyn_ikba_mrna	basal IkBa mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kex_ikba	k_ikba_nuc_ikba_cyt	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kdNFKB	ec50_nfkb_dna	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	kin_ikba	k_ikba_cyt_ikba_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	model variable	ka1a_nuc	kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	f_ka1a	sf_kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	model variable	kd1a_nuc	koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc2_qsp	parameter	f_kd1a	sf_koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c1	ksyn_a20_mrna	maximal NF-kB-induced A20 mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c1a	emax_nfkb_transcription	fold-induction of transcription by nuclear NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c2	ktranslation_a20	A20 translation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c2a	ktranslation_ikba	IkBa translation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c3	kdeg_a20_mrna	A20 mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c3a	kdeg_ikba_mrna	IkBa mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c4	kdeg_a20	A20 protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c4a	kdeg_ikba	free IkBa protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c5a	kdeg_ikba_nfkb	degradation of NF-kB-bound IkBa releasing NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	c6a	kdeg_competitor_mrna	competitor mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	h_tx	hill_nfkb_transcription	Hill coefficient of NF-kB-induced transcription
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	k2	ic50_competitor_a20_transcription	competitor level repressing A20 transcription
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	k4	ic50_competitor_autorepression	competitor level repressing its own transcription
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	k_tx	ec50_nfkb_transcription	nuclear NF-kB at half-maximal induced transcription
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	ka1a	kon_ikba_nfkb	cytoplasmic IkBa:NF-kB association rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	ka_ikk	kact_ikk	IKK activation rate per NEMO punctum
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kc1a	kphos_ikba	IKK phosphorylation rate constant of free ikba
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kc2a	kphos_ikba_nfkb	IKK phosphorylation rate constant of NF-kB-bound ikba
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kd1a	koff_ikba_nfkb	cytoplasmic IkBa:NF-kB dissociation rate constant
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kt1a	kdeg_pikba	degradation of phosphorylated free ikba
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kt2a	kdeg_pikba_nfkb	degradation of phosphorylated ikba:NF-kB
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kv	ratio_v_cytoplasm_nucleus	cytoplasm-to-nucleus volume ratio
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	rs_a	ksyn_ikba_mrna	basal IkBa mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kex_ikba	k_ikba_nuc_ikba_cyt	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	kin_ikba	k_ikba_cyt_ikba_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	model variable	ka1a_nuc	kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	f_ka1a	sf_kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	model variable	kd1a_nuc	koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_d2fc_qsp	parameter	f_kd1a	sf_koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c1	ksyn_a20_mrna	maximal NF-kB-induced A20 mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c1a	emax_nfkb_transcription	fold-induction of transcription by nuclear NF-kB
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c2	ktranslation_a20	A20 translation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c2a	ktranslation_ikba	IkBa translation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c3	kdeg_a20_mrna	A20 mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c3a	kdeg_ikba_mrna	IkBa mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c4	kdeg_a20	A20 protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c4a	kdeg_ikba	free IkBa protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c5a	kdeg_ikba_nfkb	degradation of NF-kB-bound IkBa releasing NF-kB
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	c6a	kdeg_competitor_mrna	competitor mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	ex_b	k_ikbb_nuc_ikbb_cyt	ikbb nuclear export rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	h_tx	hill_nfkb_transcription	Hill coefficient of NF-kB-induced transcription
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	in_b	k_ikbb_cyt_ikbb_nuc	ikbb nuclear import rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	k2	ic50_competitor_a20_transcription	competitor level repressing A20 transcription
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	k4	ic50_competitor_autorepression	competitor level repressing its own transcription
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	k_tx	ec50_nfkb_transcription	nuclear NF-kB at half-maximal induced transcription
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	ka1a	kon_ikba_nfkb	cytoplasmic IkBa:NF-kB association rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	ka_ikk	kact_ikk	IKK activation rate per NEMO punctum
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kc1a	kphos_ikba	IKK phosphorylation rate constant of free ikba
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kc1b	kphos_ikbb	IKK phosphorylation rate constant of free ikbb
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kc2a	kphos_ikba_nfkb	IKK phosphorylation rate constant of NF-kB-bound ikba
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kc2b	kphos_ikbb_nfkb	IKK phosphorylation rate constant of NF-kB-bound ikbb
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kd1a	koff_ikba_nfkb	cytoplasmic IkBa:NF-kB dissociation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kt1a	kdeg_pikba	degradation of phosphorylated free ikba
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kt1b	kdeg_pikbb	degradation of phosphorylated free ikbb
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kt2a	kdeg_pikba_nfkb	degradation of phosphorylated ikba:NF-kB
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kt2b	kdeg_pikbb_nfkb	degradation of phosphorylated ikbb:NF-kB
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kv	ratio_v_cytoplasm_nucleus	cytoplasm-to-nucleus volume ratio
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	rd_b	kdeg_ikbb_mrna	ikbb mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	rs_a	ksyn_ikba_mrna	basal IkBa mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	rs_b	ksyn_ikbb_mrna	constitutive IkBb mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	ps_c_b	ktranslation_ikbb	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	pd_n_b	kdeg_ikbb	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	pd_c_2bn	kdeg_ikbb_nfkb	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kex_ikba	k_ikba_nuc_ikba_cyt	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	ex_2bn	k_ikbb_nfkb_nuc_ikbb_nfkb_cyt	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	kin_ikba	k_ikba_cyt_ikba_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	model variable	ka1a_nuc	kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	f_ka1a	sf_kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	a_c_bn	kon_ikbb_nfkb	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	model variable	kd1a_nuc	koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	f_kd1a	sf_koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbb_qsp	parameter	d_c_bn	koff_ikbb_nfkb	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c1	ksyn_a20_mrna	maximal NF-kB-induced A20 mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c1a	emax_nfkb_transcription	fold-induction of transcription by nuclear NF-kB
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c2	ktranslation_a20	A20 translation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c2a	ktranslation_ikba	IkBa translation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c3	kdeg_a20_mrna	A20 mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c3a	kdeg_ikba_mrna	IkBa mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c4	kdeg_a20	A20 protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c4a	kdeg_ikba	free IkBa protein degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c5a	kdeg_ikba_nfkb	degradation of NF-kB-bound IkBa releasing NF-kB
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	c6a	kdeg_competitor_mrna	competitor mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	ex_e	k_ikbe_nuc_ikbe_cyt	ikbe nuclear export rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	h_tx	hill_nfkb_transcription	Hill coefficient of NF-kB-induced transcription
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	in_e	k_ikbe_cyt_ikbe_nuc	ikbe nuclear import rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	k2	ic50_competitor_a20_transcription	competitor level repressing A20 transcription
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	k4	ic50_competitor_autorepression	competitor level repressing its own transcription
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	k_tx	ec50_nfkb_transcription	nuclear NF-kB at half-maximal induced transcription
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	ka1a	kon_ikba_nfkb	cytoplasmic IkBa:NF-kB association rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	ka_ikk	kact_ikk	IKK activation rate per NEMO punctum
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kc1a	kphos_ikba	IKK phosphorylation rate constant of free ikba
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kc1e	kphos_ikbe	IKK phosphorylation rate constant of free ikbe
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kc2a	kphos_ikba_nfkb	IKK phosphorylation rate constant of NF-kB-bound ikba
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kc2e	kphos_ikbe_nfkb	IKK phosphorylation rate constant of NF-kB-bound ikbe
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kd1a	koff_ikba_nfkb	cytoplasmic IkBa:NF-kB dissociation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kt1a	kdeg_pikba	degradation of phosphorylated free ikba
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kt1e	kdeg_pikbe	degradation of phosphorylated free ikbe
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kt2a	kdeg_pikba_nfkb	degradation of phosphorylated ikba:NF-kB
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kt2e	kdeg_pikbe_nfkb	degradation of phosphorylated ikbe:NF-kB
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kv	ratio_v_cytoplasm_nucleus	cytoplasm-to-nucleus volume ratio
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	rd_e	kdeg_ikbe_mrna	ikbe mRNA degradation rate constant
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	rs_a	ksyn_ikba_mrna	basal IkBa mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	rs_e	ksyn_ikbe_mrna	maximal IkBe mRNA synthesis rate
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	ps_c_e	ktranslation_ikbe	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	pd_n_e	kdeg_ikbe	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	pd_c_2en	kdeg_ikbe_nfkb	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kex_ikba	k_ikba_nuc_ikba_cyt	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	ex_2en	k_ikbe_nfkb_nuc_ikbe_nfkb_cyt	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	kin_ikba	k_ikba_cyt_ikba_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	model variable	ka1a_nuc	kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	f_ka1a	sf_kon_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	a_c_en	kon_ikbe_nfkb	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	model variable	kd1a_nuc	koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	f_kd1a	sf_koff_ikba_nfkb_nuc	sibling of a renamed name in the same model
+incoming-models		Smeal_2025_nfkb_ikbe_qsp	parameter	d_c_en	koff_ikbe_nfkb	sibling of a renamed name in the same model
+incoming-models		Stein_2017_bevacizumab_tmdd	model variable	cfree	Cc_unbound	unbound drug serum concentration
+incoming-models		Stein_2017_bevacizumab_tmdd	model variable	tfree	target_unbound	unbound target concentration
+incoming-models		Stein_2017_bevacizumab_tmdd	model variable	tfree_ratio	target_baseline_ratio_unbound	unbound target relative to its baseline
+incoming-models		Stein_2017_bevacizumab_tmdd	model variable	ttot	target_total	sibling of a renamed name in the same model
+incoming-models		Stein_2017_omalizumab_tmdd	model variable	cfree	Cc_unbound	unbound drug serum concentration
+incoming-models		Stein_2017_omalizumab_tmdd	model variable	tfree	target_unbound	unbound target concentration
+incoming-models		Stein_2017_omalizumab_tmdd	model variable	tfree_ratio	target_baseline_ratio_unbound	unbound target relative to its baseline
+incoming-models		Stein_2017_omalizumab_tmdd	model variable	ttot	target_total	sibling of a renamed name in the same model
+incoming-models		Stein_2017_siltuximab_tmdd	model variable	cfree	Cc_unbound	unbound drug serum concentration
+incoming-models		Stein_2017_siltuximab_tmdd	model variable	tfree	target_unbound	unbound target concentration
+incoming-models		Stein_2017_siltuximab_tmdd	model variable	tfree_ratio	target_baseline_ratio_unbound	unbound target relative to its baseline
+incoming-models		Stein_2017_siltuximab_tmdd	model variable	ttot	target_total	sibling of a renamed name in the same model
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	beta_t	kinfect_tcell	HIV infection rate constant of CD4+ T cells
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	delta_t	kdeath_tcell_uninfected	death rate of uninfected CD4+ T cells
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	delta_t_inf	kdeath_infected_tcell	death rate of infected CD4+ T cells
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	lambda_t	kprod_tcell_uninfected	supply rate of CD4+ T cells from precursors
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	n_t	prod_virus_tcell	virions produced per infected CD4+ cell per day
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	tau50_b	et50_lifespan_extension_pre_resistance	efficacy-weighted HAART years for half-maximal lifespan extension
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	tau_max	emax_lifespan_extension	maximum lifespan extension on HAART (year)
+incoming-models		Sun_2016_hiv_haart_qsp	parameter	r_tau50	ratio_et50_post_pre_resistance	sibling of a renamed name in the same model
+incoming-models		SzafranskaLeczycka_2025_cart_glioblastoma_delay	parameter	lp	lkgrow_tumor	tumour net growth rate
+incoming-models		SzafranskaLeczycka_2025_cart_glioblastoma_delay	model variable	p	kgrow_tumor	sibling of a renamed name in the same model
+incoming-models		SzafranskaLeczycka_2025_cart_glioblastoma_resistance	parameter	lp	lkgrow_tumor	tumour net growth rate
+incoming-models		SzafranskaLeczycka_2025_cart_glioblastoma_resistance	model variable	p	kgrow_tumor	sibling of a renamed name in the same model
+incoming-models		Thuy_2026_azithromycin_accumulation	parameter	lkacc	lcoef_accumulation_concentration	exponential coefficient per extracellular concentration (L/mg)
+incoming-models		Thuy_2026_azithromycin_accumulation	parameter	lymax	lemax_accumulation	maximum intracellular azithromycin concentration
+incoming-models		Thuy_2026_azithromycin_accumulation	model variable	ymax	emax_accumulation	sibling of a renamed name in the same model
+incoming-models		Usansky_2026_brensocatib_exac_rate	parameter	larr0	lrbase_arr	log baseline annualized exacerbation rate
+incoming-models		Verner_2013_pop_breastfeeding	parameter	SEXF	sexf_infant	Child sex held as a model constant, 1 = female
+incoming-models		Verner_2013_pop_breastfeeding	parameter	dose	dose_pop_daily	Daily maternal oral intake of the pollutant per kg
+incoming-models		Whaler_2025_anthrax_guineapig	parameter	phi_deposit	prob_deposition_lung	probability an inhaled spore deposits in lungs
+incoming-models		Whaler_2025_anthrax_guineapig	parameter	phi_rupture	prob_rupture_lnode	probability a deposited spore yields a phagocyte rupturing in lymph nodes
+incoming-models		Whaler_2025_anthrax_rabbit	parameter	phi_deposit	prob_deposition_lung	probability an inhaled spore deposits in lungs
+incoming-models		Whaler_2025_anthrax_rabbit	parameter	phi_rupture	prob_rupture_lnode	probability a deposited spore yields a phagocyte rupturing in lymph nodes
+incoming-models		White_2018_falciparum_png	parameter	lfoi	lforce_of_infection	force of infection of a parasite genotype
+incoming-models		White_2018_falciparum_png	model variable	foi	force_of_infection	sibling of a renamed name in the same model
+incoming-models		White_2018_falciparum_thailand	parameter	lfoi	lforce_of_infection	force of infection of a parasite genotype
+incoming-models		White_2018_falciparum_thailand	model variable	foi	force_of_infection	sibling of a renamed name in the same model
+incoming-models		White_2018_vivax_png	parameter	lfoi	lforce_of_infection	force of infection of a parasite genotype
+incoming-models		White_2018_vivax_png	model variable	foi	force_of_infection	sibling of a renamed name in the same model
+incoming-models		White_2018_vivax_thailand	parameter	lfoi	lforce_of_infection	force of infection of a parasite genotype
+incoming-models		White_2018_vivax_thailand	model variable	foi	force_of_infection	sibling of a renamed name in the same model
+incoming-models		Xia_2025_atovaquone_radiation_human	parameter	lv0	lrbase_tumor_volume	tumour volume at treatment start
+incoming-models		Xia_2025_atovaquone_radiation_human	model variable	v0	rbase_tumor_volume	sibling of a renamed name in the same model
+incoming-models		Xia_2025_atovaquone_radiation_mouse	parameter	lv0	lrbase_tumor_volume	tumour volume at treatment start
+incoming-models		Xia_2025_atovaquone_radiation_mouse	model variable	v0	rbase_tumor_volume	sibling of a renamed name in the same model
+incoming-models		Xu_2023_sarscov2_antibody_clones	parameter	igg0_ab1	rbase_igg_ab1	Initial amount of antibody clone 1
+incoming-models		Xu_2023_sarscov2_antibody_clones	parameter	igg0_ab2	rbase_igg_ab2	Initial amount of antibody clone 2
+incoming-models		Xu_2023_sarscov2_antibody_clones	parameter	igg0_ab3	rbase_igg_ab3	Initial amount of antibody clone 3
+incoming-models		Xu_2023_sarscov2_antibody_clones	parameter	igg0_ab4	rbase_igg_ab4	Initial amount of antibody clone 4
+incoming-models		Xu_2023_sarscov2_antibody_clones	parameter	igg0_ab5	rbase_igg_ab5	Initial amount of antibody clone 5
+incoming-models		Xu_2023_sarscov2_antibody_clones	parameter	lkstim	lkprod_igg	Log antibody production rate constant per immune complex
+incoming-models		Xu_2023_sarscov2_antibody_clones	model variable	kstim	kprod_igg	sibling of a renamed name in the same model
+incoming-models		Xu_2023_sarscov2_antibody_envantigen	parameter	igg0	rbase_igg	Initial antibody amount
+incoming-models		Xu_2023_sarscov2_antibody_envantigen	parameter	lkstim	lkprod_igg	Log antibody production rate constant per immune complex
+incoming-models		Xu_2023_sarscov2_antibody_envantigen	model variable	kstim	kprod_igg	sibling of a renamed name in the same model
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	igm0	rbase_igm	Initial IgM level
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k1	kon_igm_antigen	IgM-antigen association rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k10	kprod_igg_per_igg_antigen	IgG production rate constant per igg-antigen complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k11	kon_igg_self_antigen	IgG-self-antigen association rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k12	kel_igg_self	Clearance rate constant of the igg-self complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k13	kprod_igg_per_igg_self	IgG production rate constant per igg-self complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k14	kgrow_antigen	Replication rate constant of viral antigen
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k15	kdeg_igm	IgM degradation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k16	kdeg_igg	IgG degradation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k17	kdeg_antigen	Antigen degradation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k18	kprod_antigen_per_mrna	Antigen translation rate constant per mRNA
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k19	kdeg_mrna	Vaccine mRNA degradation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k2	kel_igm_antigen	Clearance rate constant of the igm-antigen complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k3	kprod_igm_per_igm_antigen	IgM production rate constant per igm-antigen complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k4	k_igm_igg	IgM-to-IgG class-switch transfer rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k5	kon_igm_self_antigen	IgM-self-antigen association rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k6	kel_igm_self	Clearance rate constant of the igm-self complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k7	kprod_igm_per_igm_self	IgM production rate constant per igm-self complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k8	kon_igg_antigen	IgG-antigen association rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	k9	kel_igg_antigen	Clearance rate constant of the igg-antigen complex
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	km1	koff_igm_antigen	IgM-antigen complex dissociation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	km11	koff_igg_self_antigen	IgG-self-antigen complex dissociation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	km5	koff_igm_self_antigen	IgM-self-antigen complex dissociation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	km8	koff_igg_antigen	IgG-antigen complex dissociation rate constant
+incoming-models		Xu_2024_vaccineImmunodynamics	parameter	sa0	rbase_self_antigen	Self-antigen level, held constant
+incoming-models		Zhao_2025_measles_naturalAntibody	parameter	lfoi	lforce_infection	force of infection (per-year infection rate)
+incoming-models		Zhao_2025_measles_naturalAntibody	parameter	lkdec	lkdecay_antibody	first-order waning rate of natural antibody
+incoming-models		Zhao_2025_measles_naturalAntibody	parameter	lpeak	lpeak_antibody	peak antibody level after infection
+incoming-models		Zhao_2025_measles_naturalAntibody	model variable	foi	force_infection	sibling of a renamed name in the same model
+incoming-models		Zhao_2025_measles_naturalAntibody	model variable	kdec	kdecay_antibody	sibling of a renamed name in the same model
+incoming-models		Zhao_2025_measles_naturalAntibody	model variable	peak	peak_antibody	sibling of a renamed name in the same model
+incoming-models		Zheng_2018_durvalumab_tk	parameter	lp	lkgrow	tumour growth rate constant
+incoming-models		Zheng_2018_durvalumab_tk	model variable	p	kgrow	sibling of a renamed name in the same model
+incoming-models		Zheng_2018_durvalumab_tk	model variable	etalp	etalkgrow	sibling of a renamed name in the same model
+incoming-models		Zheng_2018_durvalumab_tk	model variable	phi_lp	phi_lkgrow	sibling of a renamed name in the same model
+incoming-models		Zheng_2018_durvalumab_tk	parameter	boxcox_lp	boxcox_lkgrow	sibling of a renamed name in the same model
+incoming-models		Zheng_2018_durvalumab_tk	parameter	cov_lmet_p	cov_lmet_kgrow	sibling of a renamed name in the same model
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	Kd1	ec50_TF_kdeg_mHIF1a	HypoxiaTF EC50 on HIF1A mRNA decay
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	Kd2	ec50_TF_kdeg_mHIF2a	HypoxiaTF EC50 on EPAS1 mRNA decay
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	Kh1	ec50_TF_ktransc_mHIF1a	HypoxiaTF EC50 on HIF1A mRNA transcription
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	Kh2	ec50_TF_ktransc_mHIF2a	HypoxiaTF EC50 on EPAS1 mRNA transcription
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	Ko2	ic50_o2_TF	oxygen IC50 on HypoxiaTF formation
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	Kr1	ic50_rep_ktransc_mHIF1a	repressor IC50 on HIF1A mRNA transcription
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	Kr2	ic50_reg_ktransc_mHIF2a	regulator IC50 on EPAS1 mRNA transcription
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	delta_ox12	kcat_phd2_hif1	maximal PHD2 turnover of HIF1alpha
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	delta_ox22	kcat_phd2_hif2	maximal PHD2 turnover of HIF2alpha
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	delta_ox23	kcat_phd3_hif2	maximal PHD3 turnover of HIF2alpha
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	delta_p2	kdeg_phd2	PHD2 degradation rate constant
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	delta_p3	kdeg_phd3	PHD3 degradation rate constant
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	kdim	kon_hif_dimer	HIFalpha:HIF1beta association rate constant
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	kox12	km_o2_phd2_hif1	oxygen Km, PHD2-HIF1alpha reaction
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	kox22	km_o2_phd2_hif2	oxygen Km, PHD2-HIF2alpha reaction
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	kox23	km_o2_phd3_hif2	oxygen Km, PHD3-HIF2alpha reaction
+incoming-models		deMeloOliveira_2026_hif_signaling_qsp	parameter	kr_dim	koff_hif_dimer	sibling of a renamed name in the same model
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	day8_bl_adrenocorticotropic_hormone	cov_day8_rbase_adrenocorticotropic_hormone	day-8 multiplicative effect on ACTH baseline
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	day8_bl_prolactin	cov_day8_rbase_prolactin	day-8 dose-slope effect on prolactin baseline
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	day8_bl_tsh	cov_day8_rbase_tsh	day-8 multiplicative effect on TSH baseline
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	day8_ec50_tsh	cov_day8_ec50_tsh	day-8 dose-slope effect on TSH EC50
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	day8_krel_adrenocorticotropic_hormone	cov_day8_krel_adrenocorticotropic_hormone	day-8 dose-slope effect on ACTH release rate
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	day8_placebo_extent_prolactin	cov_day8_placebo_extent_prolactin	day-8 multiplicative effect on prolactin placebo extent
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	lqin	lcl_brain_influx	plasma-to-brain ECF distribution clearance
+incoming-models		vandenBrink_2018_quinpirole_rat	parameter	lqout	lcl_brain_efflux	brain ECF-to-plasma distribution clearance
+incoming-models		vandenBrink_2018_quinpirole_rat	model variable	qin	cl_brain_influx	sibling of a renamed name in the same model
+incoming-models		vandenBrink_2018_quinpirole_rat	model variable	qout	cl_brain_efflux	sibling of a renamed name in the same model
+incoming-models		Herrgardh_2023_insulinResistance_qsp	parameter	k_sec	responsivity_glucose_rate	pancreatic responsivity to the rate of glucose change; k_sec read as the registered ksec
+incoming-models		Herrgardh_2023_topiramate_qsp	parameter	k_sec	responsivity_glucose_rate	pancreatic responsivity to the rate of glucose change; k_sec read as the registered ksec

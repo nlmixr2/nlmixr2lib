@@ -127,8 +127,8 @@ parameters in one place.
 | Full hazard `hazard` | `haz0 * exp(lhr)` | 1/year | Supplementary Material Equation S1 |
 | Cumulative hazard `d/dt(cumhaz)` | `hazard`, `cumhaz(0) = 0` | unitless | Supplementary Material Equation S6 text ("integral of h(t)") |
 | Survival probability `sur` | `exp(-cumhaz)` | unitless | Supplementary Material Equation S6 (minus sign restored; see Errata) |
-| `llam_haz` (`lambda`) | `log(0.342)` (RSE 0.329) | 1/year | Table 2, row `Baseline hazard` (`lambda`) |
-| `lalfa_haz` (`gamma`) | `log(1.61)` (RSE 0.067) | unitless | Table 2, row `Baseline hazard` (`gamma`) |
+| `lhaz_rate` (`lambda`) | `log(0.342)` (RSE 0.329) | 1/year | Table 2, row `Baseline hazard` (`lambda`) |
+| `lhaz_shape` (`gamma`) | `log(1.61)` (RSE 0.067) | unitless | Table 2, row `Baseline hazard` (`gamma`) |
 | `cov_age_haz` | `0.016` (RSE 0.160; HR 1.02) | 1/year | Table 2, row `Age`; centred at median 58 years (Table 1; Eq. S1) |
 | `cov_dis_rt_induced_haz` | `0.786` (RSE 0.561; HR 2.19) | unitless | Table 2, row `Radiotherapy-associated: Yes` |
 | `cov_trt_resection_r0_haz` | `-0.680` (RSE 0.138; HR 0.51) | unitless | Table 2, row `Resection margins: R0 resection` |

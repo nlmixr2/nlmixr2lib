@@ -27,6 +27,10 @@ former_names:
   now: logitf_zero_order
   models: 2
   step: short-stems
+- name: logitfr_zo
+  now: logitf_zero_order
+  models: 2
+  step: incoming-models
 gloss: canonical logit-transformed fraction of absorbed dose entering by zero-order
   absorption
 section: Paper-named mechanistic parameters

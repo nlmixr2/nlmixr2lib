@@ -60,6 +60,8 @@ Muliaditan_2022_mab_tmdd_qss <- function() {
     notes = "A translational / early-discovery simulation framework rather than a fit to patient data. Body weight enters only through the per-kg dosing and per-kg PK parameters."
   )
 
+  paper_specific_parameters <- c("base_ppm", "maxdv_ppm", "ppm50")
+
   ini({
     # ----- Sigmoidal ppm-to-molarity calibration (Eq. 2; Table 1 'Sigmoidal model') -----
     # log10(nM) = (Base + MaxDV) * ppm^hill / (ppm50^hill + ppm^hill) - Base.
@@ -140,15 +142,15 @@ Muliaditan_2022_mab_tmdd_qss <- function() {
     ltot <- total_target
     qss_disc <- (ctot - ltot)^2 + 2 * (ctot + ltot) * kss + kss^2
     complex <- ((ctot + ltot + kss) - sqrt(qss_disc)) / 2
-    cfree <- ctot - complex
-    tfree <- ltot - complex
+    Cc_unbound <- ctot - complex
+    target_unbound <- ltot - complex
 
     # ----- ODEs (Eqs. S1-S3, S7-S8), drug states as amounts per kg -----
     # Eq. S1 / S8: total mAb loses free drug by kel and k12 and complex by kint.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - (kel + k12) * cfree * vc - kint * complex * vc + k21 * peripheral1
+    d/dt(central) <- ka * depot - (kel + k12) * Cc_unbound * vc - kint * complex * vc + k21 * peripheral1
     # Eq. S2
-    d/dt(peripheral1) <- k12 * cfree * vc - k21 * peripheral1
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
     # Eq. S3: dLtot/dt = ksyn - kdeg * Ltot - (kint - kdeg) * LC
     d/dt(total_target) <- ksyn - kdeg * ltot - (kint - kdeg) * complex
     total_target(0) <- ltot_base
@@ -159,7 +161,7 @@ Muliaditan_2022_mab_tmdd_qss <- function() {
     f(central) <- 1e6 / mw
 
     # ----- Outputs -----
-    Cc <- cfree
+    Cc <- Cc_unbound
     total_target ~ lnorm(expSd_total_target)
   })
 }

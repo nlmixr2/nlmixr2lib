@@ -45,20 +45,7 @@ Reeves_2017_hiv_reservoir_qsp <- function() {
 
   paper_specific_compartments <- c("latent_cm", "latent_em", "latent_n")
 
-  paper_specific_parameters <- c(
-    "alpha_cm",
-    "alpha_em",
-    "alpha_n",
-    "xi",
-    "theta_l",
-    "eps_ap",
-    "eps_lra",
-    "phi_wane",
-    "L0",
-    "frac_cm",
-    "frac_em",
-    "frac_n"
-  )
+  paper_specific_parameters <- c("k_latent_infected", "fold_antiproliferative", "fold_latency_reversal")
 
   covariateData <- list()
 
@@ -104,24 +91,24 @@ Reeves_2017_hiv_reservoir_qsp <- function() {
 
   ini({
     # ---- Subset proliferation rates (Table 1; Supplementary 2.1) -----------
-    alpha_cm <- fixed(0.015); label("Central-memory (Tcm) proliferation rate alpha_cm (1/day)") # Table 1, alpha_cm = 0.015
-    alpha_em <- fixed(0.047); label("Effector-memory (Tem) proliferation rate alpha_em (1/day)") # Table 1, alpha_em = 0.047
-    alpha_n <- fixed(0.002); label("Naive/stem-cell-like (Tn + Tscm) proliferation rate alpha_n (1/day)") # Table 1, alpha_n = 0.002
+    kgrow_latent_central_memory <- fixed(0.015); label("Central-memory (Tcm) proliferation rate alpha_cm (1/day)") # Table 1, alpha_cm = 0.015
+    kgrow_latent_effector_memory <- fixed(0.047); label("Effector-memory (Tem) proliferation rate alpha_em (1/day)") # Table 1, alpha_em = 0.047
+    kgrow_latent_naive <- fixed(0.002); label("Naive/stem-cell-like (Tn + Tscm) proliferation rate alpha_n (1/day)") # Table 1, alpha_n = 0.002
 
     # ---- Shared activation and net clearance (Table 1) ---------------------
-    xi <- fixed(5.7e-5); label("Latent-to-active activation rate xi (1/day)") # Table 1, xi = 5.7e-5
-    theta_l <- fixed(-5.2e-4); label("Net latent clearance rate theta_L on ART (1/day)") # Table 1, theta_L = -5.2e-4 (44-month half-life)
+    k_latent_infected <- fixed(5.7e-5); label("Latent-to-active activation rate xi (1/day)") # Table 1, xi = 5.7e-5
+    kgrow_net_latent <- fixed(-5.2e-4); label("Net latent clearance rate theta_L on ART (1/day)") # Table 1, theta_L = -5.2e-4 (44-month half-life)
 
     # ---- Intervention levers (defaults = no therapy) -----------------------
-    eps_ap <- fixed(1); label("Anti-proliferative potency; fold decrease in proliferation, 1 = no therapy (unitless)") # Fig. 2/3 legend, eps_AP
-    eps_lra <- fixed(1); label("Latency-reversal potency; fold increase in activation, 1 = no therapy (unitless)") # Fig. 2 legend, eps_LRA
+    fold_antiproliferative <- fixed(1); label("Anti-proliferative potency; fold decrease in proliferation, 1 = no therapy (unitless)") # Fig. 2/3 legend, eps_AP
+    fold_latency_reversal <- fixed(1); label("Latency-reversal potency; fold increase in activation, 1 = no therapy (unitless)") # Fig. 2 legend, eps_LRA
     # Waning rate of the anti-proliferative effect (Fig. 5). The paper gives it
     # as 0-20% per month; converted to a per-day exponential rate (5%/month =
     # -log(0.95)/30.44 ~ 0.001685/day). 0 = no waning (sustained potency).
-    phi_wane <- fixed(0); label("Waning rate of anti-proliferative potency phi (1/day)") # Methods (Fig. 5), phi in 0-20%/month
+    kdecay_antiproliferative <- fixed(0); label("Waning rate of anti-proliferative potency phi (1/day)") # Methods (Fig. 5), phi in 0-20%/month
 
     # ---- Initial reservoir size and composition (Supplementary Table S5) ---
-    L0 <- fixed(1e6); label("Initial total latent reservoir size L0 (cells)") # Table S5, L0 = 10^6
+    rbase_latent <- fixed(1e6); label("Initial total latent reservoir size L0 (cells)") # Table S5, L0 = 10^6
     frac_cm <- fixed(0.6); label("Initial fraction of reservoir that is Tcm (fraction)") # Table S5, Lcm(0) = 0.6 L0
     frac_em <- fixed(0.4); label("Initial fraction of reservoir that is Tem (fraction)") # Table S5, Lem(0) = 0.4 L0
     frac_n <- fixed(0.02); label("Initial fraction of reservoir that is Tn + Tscm (fraction)") # Table S5, Ln(0) = 0.02 L0
@@ -131,9 +118,9 @@ Reeves_2017_hiv_reservoir_qsp <- function() {
     # Death rates back-calculated from the measured net clearance (Table 1
     # footnote: delta_i = alpha_i - xi - theta_L), so each untreated subset
     # decays at exactly theta_L.
-    delta_cm <- alpha_cm - xi - theta_l
-    delta_em <- alpha_em - xi - theta_l
-    delta_n <- alpha_n - xi - theta_l
+    kdeath_latent_central_memory <- kgrow_latent_central_memory - k_latent_infected - kgrow_net_latent
+    delta_em <- kgrow_latent_effector_memory - k_latent_infected - kgrow_net_latent
+    delta_n <- kgrow_latent_naive - k_latent_infected - kgrow_net_latent
 
     # Waning anti-proliferative potency (Methods, Fig. 5). The treated
     # proliferation rate is alpha_i divided by a potency factor that starts at
@@ -143,24 +130,24 @@ Reeves_2017_hiv_reservoir_qsp <- function() {
     # (The paper's printed inline equation shows this factor as multiplicative;
     # the described behaviour - an initial eps_ap-fold DECREASE waning back to
     # the natural rate - requires the reciprocal form used here; see Errata.)
-    pot <- 1 + (eps_ap - 1) * exp(-phi_wane * t)
-    alpha_cm_eff <- alpha_cm / pot
-    alpha_em_eff <- alpha_em / pot
-    alpha_n_eff <- alpha_n / pot
-    xi_eff <- xi * eps_lra
+    pot <- 1 + (fold_antiproliferative - 1) * exp(-kdecay_antiproliferative * t)
+    kgrow_latent_central_memory_eff <- kgrow_latent_central_memory / pot
+    alpha_em_eff <- kgrow_latent_effector_memory / pot
+    alpha_n_eff <- kgrow_latent_naive / pot
+    k_latent_infected_eff <- k_latent_infected * fold_latency_reversal
 
-    latent_cm(0) <- frac_cm * L0
-    latent_em(0) <- frac_em * L0
-    latent_n(0) <- frac_n * L0
+    latent_cm(0) <- frac_cm * rbase_latent
+    latent_em(0) <- frac_em * rbase_latent
+    latent_n(0) <- frac_n * rbase_latent
 
     # Equation (5): each subset decays (or grows) at its net rate theta_i
-    d/dt(latent_cm) <- (alpha_cm_eff - delta_cm - xi_eff) * latent_cm
-    d/dt(latent_em) <- (alpha_em_eff - delta_em - xi_eff) * latent_em
-    d/dt(latent_n) <- (alpha_n_eff - delta_n - xi_eff) * latent_n
+    d/dt(latent_cm) <- (kgrow_latent_central_memory_eff - kdeath_latent_central_memory - k_latent_infected_eff) * latent_cm
+    d/dt(latent_em) <- (alpha_em_eff - delta_em - k_latent_infected_eff) * latent_em
+    d/dt(latent_n) <- (alpha_n_eff - delta_n - k_latent_infected_eff) * latent_n
 
     # Observations: total reservoir (Eq. 6), its log10, and fold reduction
     latent_total <- latent_cm + latent_em + latent_n
     log10_latent <- log10(latent_total)
-    fold_reduction <- L0 / latent_total
+    fold_reduction <- rbase_latent / latent_total
   })
 }

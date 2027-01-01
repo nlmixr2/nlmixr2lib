@@ -36,7 +36,7 @@ Thuy_2026_azithromycin_accumulation <- function() {
 
   # Ymax and k parameterise this paper's own THP-1 accumulation curve and
   # are used by no other model, so they are declared paper-specific.
-  paper_specific_parameters <- c("lymax", "lkacc")
+  paper_specific_parameters <- c("lcoef_accumulation_concentration")
 
   covariateData <- list(
     CONC_AZITHROMYCIN_MGL = list(
@@ -92,9 +92,9 @@ Thuy_2026_azithromycin_accumulation <- function() {
     # the vignette against the printed intracellular EC50i of Tables 2-3
     # and Supplementary Table 2 (reproduced within about 6%). Both are
     # positive and carried as logs.
-    lymax <- log(4090)
+    lemax_accumulation <- log(4090)
     label("Log maximal intracellular azithromycin concentration at saturating extracellular drug Ymax (mg/L)") # Thuy 2026 Figure 1D (maintainer refit of Table 1, 24 h): Ymax = 4090 mg/L
-    lkacc <- log(0.004867)
+    lcoef_accumulation_concentration <- log(0.004867)
     label("Log accumulation rate constant k of the exponential-association curve (L/mg)") # Thuy 2026 Figure 1D (maintainer refit of Table 1, 24 h): k = 0.004867 L/mg
 
     # Table 1 reports replicate SDs, not a residual SD for the fitted
@@ -105,8 +105,8 @@ Thuy_2026_azithromycin_accumulation <- function() {
   })
 
   model({
-    ymax <- exp(lymax)
-    k <- exp(lkacc)
+    emax_accumulation <- exp(lemax_accumulation)
+    k <- exp(lcoef_accumulation_concentration)
 
     # Extracellular (initial medium) azithromycin concentration in mg/L.
     conc <- CONC_AZITHROMYCIN_MGL
@@ -114,7 +114,7 @@ Thuy_2026_azithromycin_accumulation <- function() {
     # One-phase exponential association (Methods): the 24 h intracellular
     # azithromycin concentration rises from 0 at zero extracellular drug
     # toward Ymax at saturating extracellular drug.
-    Cc <- ymax * (1 - exp(-k * conc))
+    Cc <- emax_accumulation * (1 - exp(-k * conc))
     Cc ~ add(addSd)
   })
 }

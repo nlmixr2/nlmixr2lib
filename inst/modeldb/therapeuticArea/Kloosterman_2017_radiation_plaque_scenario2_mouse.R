@@ -59,10 +59,10 @@ Kloosterman_2017_radiation_plaque_scenario2_mouse <- function() {
     "influx_ldl_mod",
     "uptake_sat",
     "feedback_tcell",
-    "lrho_uptake",
-    "lrho_response",
-    "lrecruit_ldl",
-    "lkappa_vol"
+    "lkuptake_ldl_mod",
+    "lkrecruit_macrophage_cytokine",
+    "lkrecruit_ldl",
+    "lratio_v_plaque_lipid"
   )
 
   dosing <- c("radiation", "plaque_onset")
@@ -142,24 +142,24 @@ Kloosterman_2017_radiation_plaque_scenario2_mouse <- function() {
     influx_ldl_mod <- fixed(4e-13); label("Influx of modified LDL into the intima F0 (M/s)") # Table 1 fixed parameter F0 = 4e-13 M s^-1 (Methods: 3.84e-5 uM/s reduced 100-fold)
     uptake_sat <- fixed(3e-4); label("Uptake threshold of modified LDL by macrophages l_th (M)") # Table 1 fixed parameter l_th = 3e-4 M (0.3 mM, concentration of pure LDL)
     feedback_tcell <- fixed(1e-5); label("T-cell down-regulation feedback constant epsilon (unitless)") # Table 1, Scenario 2: epsilon = 1e-5
-    lrho_uptake <- log(0.3e-3); label("Modified-LDL uptake parameter rho1 (1/(M*day))") # Table 1, Scenario 2: rho1 = 0.3e-3 M^-1 d^-1
-    lrho_response <- log(1.9); label("Cytokine response parameter rho2 (1/(M*day))") # Table 1, Scenario 2: rho2 = 1.9 M^-1 d^-1
-    lrecruit_ldl <- log(5.2e-3); label("Modified-LDL-driven macrophage capacity recruitment Fm (1/s)") # Table 1, Scenario 2: Fm = 5.2e-3 s^-1
-    lkappa_vol <- log(4.0); label("Plaque volume per unit internalised lipid kappa (L/M)") # Table 1, Scenario 2: kappa = 4.0 l M^-1
+    lkuptake_ldl_mod <- log(0.3e-3); label("Modified-LDL uptake parameter rho1 (1/(M*day))") # Table 1, Scenario 2: rho1 = 0.3e-3 M^-1 d^-1
+    lkrecruit_macrophage_cytokine <- log(1.9); label("Cytokine response parameter rho2 (1/(M*day))") # Table 1, Scenario 2: rho2 = 1.9 M^-1 d^-1
+    lkrecruit_ldl <- log(5.2e-3); label("Modified-LDL-driven macrophage capacity recruitment Fm (1/s)") # Table 1, Scenario 2: Fm = 5.2e-3 s^-1
+    lratio_v_plaque_lipid <- log(4.0); label("Plaque volume per unit internalised lipid kappa (L/M)") # Table 1, Scenario 2: kappa = 4.0 l M^-1
   })
 
   model({
     haz_base <- exp(lhaz_base)
-    rho_uptake <- exp(lrho_uptake)
-    rho_response <- exp(lrho_response)
-    recruit_ldl <- exp(lrecruit_ldl)
-    kappa_vol <- exp(lkappa_vol)
+    kuptake_ldl_mod <- exp(lkuptake_ldl_mod)
+    krecruit_macrophage_cytokine <- exp(lkrecruit_macrophage_cytokine)
+    krecruit_ldl <- exp(lkrecruit_ldl)
+    ratio_v_plaque_lipid <- exp(lratio_v_plaque_lipid)
 
     # Table 1 prints F0 and Fm per second and rho1, rho2 and lambda0 per day;
     # the model clock is days, so the per-second rates are multiplied by
     # 86400 s/day.
     influx_ldl_mod_d <- influx_ldl_mod * 86400
-    recruit_ldl_d <- recruit_ldl * 86400
+    recruit_ldl_d <- krecruit_ldl * 86400
 
     # Plaque initiation, Eq. 2: the rate is elevated by alpha * D for tau days
     # after irradiation with D Gy (Heaviside window H(t - tirr) - H(t - tirr - tau)).
@@ -192,12 +192,12 @@ Kloosterman_2017_radiation_plaque_scenario2_mouse <- function() {
     if (ldl_mod > 0) {
       resp <- 1 / (1 + feedback_tcell * (macrophage_capacity / ldl_mod)^2)
     }
-    flux_uptake <- rho_uptake * uptake * macrophage_capacity
+    flux_uptake <- kuptake_ldl_mod * uptake * macrophage_capacity
     d/dt(ldl_mod) <- growing * (influx_ldl_mod_d - flux_uptake)
-    d/dt(macrophage_capacity) <- growing * (recruit_ldl_d * ldl_mod + rho_response * resp * ldl_mod * macrophage_capacity - flux_uptake)
+    d/dt(macrophage_capacity) <- growing * (recruit_ldl_d * ldl_mod + krecruit_macrophage_cytokine * resp * ldl_mod * macrophage_capacity - flux_uptake)
     d/dt(lipid_internalized) <- growing * flux_uptake
 
     # V(s) = kappa * n(s) in litres; 1 L = 1e6 mm^3 (Fig. 3 plots V in mm^3)
-    plaque_vol <- kappa_vol * lipid_internalized * 1e6
+    plaque_vol <- ratio_v_plaque_lipid * lipid_internalized * 1e6
   })
 }

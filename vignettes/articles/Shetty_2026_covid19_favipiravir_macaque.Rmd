@@ -65,12 +65,12 @@ groups (also Table 4) and the paper's primary **individual-fit medians**
 
 | Parameter (unit) | `ini()` name | Control (Table 4) | 100 mg/kg (Table 4) | 150 mg/kg (Table 4) | 180 mg/kg (Table 4) |
 |---|---|---|---|---|---|
-| Infection rate beta (mL copies^-1 d^-1) | `lbeta` | 1.94e-6 | 2.72e-6 | 5.57e-6 | 4.74e-6 |
+| Infection rate beta (mL copies^-1 d^-1) | `lkinfect` | 1.94e-6 | 2.72e-6 | 5.57e-6 | 4.74e-6 |
 | Eclipse transition k (1/day) | `lktr_eclipse` | 3.82 | 2.29 | 1.94 | 1.74 |
-| Infected-cell death delta (1/day) | `ldelta` | 3.82 | 1.45 | 0.74 | 0.65 |
-| Viral production p (copies mL^-1 cell^-1 d^-1) | `lrho` | 2.77e8 | 1.63e8 | 1.87e8 | 2.09e8 |
+| Infected-cell death delta (1/day) | `lkdeath_infected` | 3.82 | 1.45 | 0.74 | 0.65 |
+| Viral production p (copies mL^-1 cell^-1 d^-1) | `lprod_virus` | 2.77e8 | 1.63e8 | 1.87e8 | 2.09e8 |
 | Viral clearance c (1/day) | `lkel_virus` | 0.93 | 2.20 | 2.63 | 2.11 |
-| Day-0 viral load V(0) (copies/mL) | `lv0` | 10^2.4 | 10^2.5 | 10^2.4 | 10^2.4 |
+| Day-0 viral load V(0) (copies/mL) | `lvirus0` | 10^2.4 | 10^2.5 | 10^2.4 | 10^2.4 |
 
 The individual-fit medians (Table 2) are given for reference; they are the
 **median across each group's per-animal fits**, not a single coherent
@@ -105,7 +105,7 @@ a steep rise from the day-0 load to a peak near 7.5 log10 copies/mL around days
 
 ```{r figure7}
 group_pars <- tibble::tribble(
-  ~group,       ~lbeta,          ~lktr_eclipse, ~ldelta,     ~lrho,          ~lkel_virus, ~lv0,
+  ~group,       ~lkinfect,          ~lktr_eclipse, ~lkdeath_infected,     ~lprod_virus,          ~lkel_virus, ~lvirus0,
   "Control",    log(1.94e-6),    log(3.82),     log(3.82),   log(2.77e8),    log(0.93),   log(10^2.4),
   "100 mg/kg",  log(2.72e-6),    log(2.29),     log(1.45),   log(1.63e8),    log(2.20),   log(10^2.5),
   "150 mg/kg",  log(5.57e-6),    log(1.94),     log(0.74),   log(1.87e8),    log(2.63),   log(10^2.4),
@@ -190,15 +190,15 @@ between-animal variability rather than to a genuine drug effect.
 ```{r pvalues}
 pvals <- tibble::tribble(
   ~parameter, ~comparison,  ~p_individual, ~p_averaged,
-  "beta", "100 mg/kg", 0.768, 0.105,
-  "beta", "150 mg/kg", 0.186, 0.413,
-  "beta", "180 mg/kg", 0.310, 0.061,
+  "kinfect", "100 mg/kg", 0.768, 0.105,
+  "kinfect", "150 mg/kg", 0.186, 0.413,
+  "kinfect", "180 mg/kg", 0.310, 0.061,
   "k",    "100 mg/kg", 0.513, 0.146,
   "k",    "150 mg/kg", 0.064, 0.336,
   "k",    "180 mg/kg", 0.099, 0.155,
-  "delta","100 mg/kg", 0.768, 0.012,
-  "delta","150 mg/kg", 0.678, 0.034,
-  "delta","180 mg/kg", 0.371, 0.546,
+  "kdeath_infected","100 mg/kg", 0.768, 0.012,
+  "kdeath_infected","150 mg/kg", 0.678, 0.034,
+  "kdeath_infected","180 mg/kg", 0.371, 0.546,
   "p",    "100 mg/kg", 0.513, 0.003,
   "p",    "150 mg/kg", 0.571, 0.003,
   "p",    "180 mg/kg", 0.310, 0.068,
@@ -247,7 +247,7 @@ metrics. Validation relies on the Figure 7 trajectory reproduction above.
 - **V(0) digitised from Figure 7.** V(0) is set per animal to the measured day-0
   viral load (Section 2.3) and is not tabulated. The day-0 geometric-mean values
   used here were read from the Figure 7 panels (all near 10^2.4-10^2.5
-  copies/mL). V(0) is a model input, not a fitted parameter; override `lv0` with
+  copies/mL). V(0) is a model input, not a fitted parameter; override `lvirus0` with
   an animal's own day-0 load.
 - **Relative cell counts.** The authors used a relative target-cell count with
   T(0) = 1, so `target`, `eclipse` and `infected` carry relative counts and the

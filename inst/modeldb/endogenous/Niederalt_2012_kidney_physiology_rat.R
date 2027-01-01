@@ -107,9 +107,7 @@ Niederalt_2012_kidney_physiology_rat <- function() {
   paper_specific_parameters <- c(
     "na_sys",
     "ur_sys",
-    "GFR0",
-    "RPF",
-    "fper",
+    "f_plasma_flow_peritubular",
     "flong",
     "Pperitub",
     "PkDVR",
@@ -121,18 +119,15 @@ Niederalt_2012_kidney_physiology_rat <- function() {
     "RD_im2",
     "cellna_other",
     "cellna_im2",
-    "R_PT",
+    "hydraulic_conductivity_proximal_tubule",
     "R_DHLom",
     "R_DHLim1",
     "R_DHLim2",
-    "R_DT",
+    "hydraulic_conductivity_distal_tubule",
     "R_CDc",
     "R_CDom",
     "R_CDim1",
     "R_CDim2",
-    "ka_PT",
-    "ka_AHLom",
-    "ka_DT",
     "kpna_AHLim1",
     "kpna_AHLim2",
     "kpUr_PT",
@@ -187,9 +182,9 @@ Niederalt_2012_kidney_physiology_rat <- function() {
     # ---- Predefined physiology (Table 2) ----
     na_sys <- fixed(150); label("Systemic plasma sodium concentration (mmol/L)") # Table 2 = 150 mmol/L (Atherton 1970)
     ur_sys <- fixed(6); label("Systemic plasma urea concentration (mmol/L)") # Table 2 = 6 mmol/L (Atherton 1970)
-    GFR0 <- fixed(1.31 / 1000); label("Total glomerular filtration rate at steady state (L/min)") # Table 2 GFR0 = 1.31 mL/min (Davies and Morris 1993)
-    RPF <- fixed(5.06 / 1000); label("Renal plasma flow (L/min)") # Table 2 RPF = 5.06 mL/min
-    fper <- fixed(0.85); label("Fraction of post-glomerular plasma flow entering peritubular capillaries (fraction)") # Table 2 fperitub = 85% (Navar 2008)
+    gfr <- fixed(1.31 / 1000); label("Total glomerular filtration rate at steady state (L/min)") # Table 2 GFR0 = 1.31 mL/min (Davies and Morris 1993)
+    q_renal_plasma <- fixed(5.06 / 1000); label("Renal plasma flow (L/min)") # Table 2 RPF = 5.06 mL/min
+    f_plasma_flow_peritubular <- fixed(0.85); label("Fraction of post-glomerular plasma flow entering peritubular capillaries (fraction)") # Table 2 fperitub = 85% (Navar 2008)
     flong <- fixed(0.30); label("Fraction of long-loop nephrons (fraction)") # Table 2 = 30% (Jamison 1987)
 
     # ---- Capillary permeabilities and surfaces (Table 2) ----
@@ -207,20 +202,20 @@ Niederalt_2012_kidney_physiology_rat <- function() {
     cellna_im2 <- fixed(25); label("Cellular sodium concentration in inner medulla II (mmol/L)") # text (Beck 1988)
 
     # ---- Identified water conductivities, LONG loop (Table 4) [L2/(min umol)] ----
-    R_PT <- fixed(1.2e-7); label("Water conductivity, proximal tubule (L^2/(min*umol))") # Table 4
+    hydraulic_conductivity_proximal_tubule <- fixed(1.2e-7); label("Water conductivity, proximal tubule (L^2/(min*umol))") # Table 4
     R_DHLom <- fixed(2.7e-11); label("Water conductivity, descending Henle limb, outer medulla (L^2/(min*umol))") # Table 4
     R_DHLim1 <- fixed(2.35e-10); label("Water conductivity, descending Henle limb, inner medulla I (L^2/(min*umol))") # Table 4
     R_DHLim2 <- fixed(1.0e-12); label("Water conductivity, descending Henle limb, inner medulla II (L^2/(min*umol))") # Table 4
-    R_DT <- fixed(6.77e-8); label("Water conductivity, distal tubule (L^2/(min*umol))") # Table 4
+    hydraulic_conductivity_distal_tubule <- fixed(6.77e-8); label("Water conductivity, distal tubule (L^2/(min*umol))") # Table 4
     R_CDc <- fixed(7.406e-9); label("Water conductivity, collecting duct, cortex (L^2/(min*umol))") # Table 4
     R_CDom <- fixed(5.078e-9); label("Water conductivity, collecting duct, outer medulla (L^2/(min*umol))") # Table 4
     R_CDim1 <- fixed(1.164e-9); label("Water conductivity, collecting duct, inner medulla I (L^2/(min*umol))") # Table 4
     R_CDim2 <- fixed(4.443e-11); label("Water conductivity, collecting duct, inner medulla II (L^2/(min*umol))") # Table 4
 
     # ---- Identified sodium transport rate constants, LONG loop (Table 4) [L/min] ----
-    ka_PT <- fixed(2.48e-4); label("Active sodium transport rate constant, proximal tubule (L/min)") # Table 4
-    ka_AHLom <- fixed(7.87e-4); label("Active sodium transport rate constant, ascending Henle limb, outer medulla (L/min)") # Table 4
-    ka_DT <- fixed(5.11e-4); label("Active sodium transport rate constant, distal tubule (L/min)") # Table 4
+    cl_active_sodium_proximal_tubule <- fixed(2.48e-4); label("Active sodium transport rate constant, proximal tubule (L/min)") # Table 4
+    cl_active_sodium_henle_ascending_outer_medulla <- fixed(7.87e-4); label("Active sodium transport rate constant, ascending Henle limb, outer medulla (L/min)") # Table 4
+    cl_active_sodium_distal_tubule <- fixed(5.11e-4); label("Active sodium transport rate constant, distal tubule (L/min)") # Table 4
     kpna_AHLim1 <- fixed(2.5e-3); label("Passive sodium diffusion rate constant, ascending Henle limb, inner medulla I (L/min)") # Table 4
     kpna_AHLim2 <- fixed(2.5e-3); label("Passive sodium diffusion rate constant, ascending Henle limb, inner medulla II (L/min)") # Table 4
 
@@ -271,29 +266,29 @@ Niederalt_2012_kidney_physiology_rat <- function() {
     sf <- (1 - flong) / flong # short/long nephron-number ratio; scales long-loop values to short-loop compartments (Table 4 footnote)
 
     # plasma flows (Eqs 9, 10; vasa recta receives the non-peritubular fraction)
-    GFR_s <- (1 - flong) * GFR0
-    GFR_l <- flong * GFR0
-    postglom <- RPF - GFR0
-    uin_per <- fper * postglom
-    uin_DVRom <- (1 - fper) * postglom
+    GFR_s <- (1 - flong) * gfr
+    GFR_l <- flong * gfr
+    postglom <- q_renal_plasma - gfr
+    uin_per <- f_plasma_flow_peritubular * postglom
+    uin_DVRom <- (1 - f_plasma_flow_peritubular) * postglom
 
     # short-loop water conductivities and rate constants = long-loop * sf
-    R_PTs <- R_PT * sf
-    R_PTl <- R_PT
+    R_PTs <- hydraulic_conductivity_proximal_tubule * sf
+    R_PTl <- hydraulic_conductivity_proximal_tubule
     R_DHLs <- R_DHLom * sf
     R_DHLl <- R_DHLom
     R_DHL1 <- R_DHLim1
     R_DHL2 <- R_DHLim2
-    R_DTs <- R_DT * sf
-    R_DTl <- R_DT
+    R_DTs <- hydraulic_conductivity_distal_tubule * sf
+    R_DTl <- hydraulic_conductivity_distal_tubule
     R_CD1 <- R_CDim1
     R_CD2 <- R_CDim2
-    ka_PTs <- ka_PT * sf
-    ka_PTl <- ka_PT
-    ka_AHLs <- ka_AHLom * sf
-    ka_AHLl <- ka_AHLom
-    ka_DTs <- ka_DT * sf
-    ka_DTl <- ka_DT
+    ka_PTs <- cl_active_sodium_proximal_tubule * sf
+    ka_PTl <- cl_active_sodium_proximal_tubule
+    ka_AHLs <- cl_active_sodium_henle_ascending_outer_medulla * sf
+    ka_AHLl <- cl_active_sodium_henle_ascending_outer_medulla
+    ka_DTs <- cl_active_sodium_distal_tubule * sf
+    ka_DTl <- cl_active_sodium_distal_tubule
     kpna_AHL1 <- kpna_AHLim1
     kpna_AHL2 <- kpna_AHLim2
     kpUr_PTs <- kpUr_PT * sf
@@ -544,9 +539,9 @@ Niederalt_2012_kidney_physiology_rat <- function() {
     urine_flow <- qout_CD2 * 1e6 # urine flow (uL/min); Fig 5B / text (5.6 uL/min)
 
     # fractional tubular fluid reabsorption, % of filtered load GFR0 (Fig 5A)
-    reabs_PT <- (qr_PTs + qr_PTl) / GFR0 * 100 # proximal convolution
-    reabs_LoH <- (qr_DHLs + qr_DHLl + qr_DHL1 + qr_DHL2) / GFR0 * 100 # loop of Henle (descending limbs)
-    reabs_DTCD <- (qr_DTs + qr_DTl + qr_CDc + qr_CDom + qr_CD1 + qr_CD2) / GFR0 * 100 # distal + collecting duct
+    reabs_PT <- (qr_PTs + qr_PTl) / gfr * 100 # proximal convolution
+    reabs_LoH <- (qr_DHLs + qr_DHLl + qr_DHL1 + qr_DHL2) / gfr * 100 # loop of Henle (descending limbs)
+    reabs_DTCD <- (qr_DTs + qr_DTl + qr_CDc + qr_CDom + qr_CD1 + qr_CD2) / gfr * 100 # distal + collecting duct
 
     # tissue (volume-weighted mean) Na & urea per region (Fig 4). Weights are the
     # Table-1 compartment volumes (mL; the ratio cancels units). Cellular Na is

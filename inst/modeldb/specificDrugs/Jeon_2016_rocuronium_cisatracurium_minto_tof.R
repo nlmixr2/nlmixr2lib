@@ -111,7 +111,7 @@ Jeon_2016_rocuronium_cisatracurium_minto_tof <- function() {
     label("Cisatracurium effect-site concentration for 50% of maximal effect, Ce50,c (ng/mL)") # Table 2 Minto TOF: Ce50,c = 420 ng/mL (RSE 5.1%)
     le0 <- log(95.9)
     label("Baseline TOF ratio with no drug, U0 on the T4/T1 x100 scale (unitless)") # Table 2 Minto TOF: U0 = 95.9 (RSE 0.7%)
-    beta2_u50 <- 0.715
+    interaction_rocuronium_cisatracurium <- 0.715
     label("Minto interaction coefficient beta on normalised potency U50; > 0 denotes synergy (unitless)") # Table 2 Minto TOF: beta = 0.715 (RSE 23.4%), 95% CI (0.387, 1.04)
     hill <- 5.76
     label("Steepness delta of the concentration-effect relationship (unitless)") # Table 2 Minto TOF: delta = 5.76 (RSE 6.4%)
@@ -142,7 +142,7 @@ Jeon_2016_rocuronium_cisatracurium_minto_tof <- function() {
 
     # Ray potency U50(theta) and combined normalised concentration U
     # (Jeon 2016 eqs 6, 8).
-    u50 <- 1 - beta2_u50 * theta + beta2_u50 * theta^2
+    u50 <- 1 - interaction_rocuronium_cisatracurium * theta + interaction_rocuronium_cisatracurium * theta^2
     u_combined <- (u_rocuronium + u_cisatracurium) / u50
 
     # Inhibitory full sigmoid Emax with Emax fixed to 0 (Jeon 2016 eq 7):

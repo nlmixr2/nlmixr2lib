@@ -74,7 +74,7 @@ AR-binding rate constants are from Wilson and French; the free-AR degradation
 half-life is from Gregory et al. (LNCaP cells); and the 5-alpha-reductase
 `kcat`, `K_M` and the finasteride `K_I` are from the enzyme literature
 (Table 1). The testosterone influx `U(T_S)`, the 5-alpha-reductase
-concentration `red5a_conc` and the DHT degradation rate `kdeg_dht` were
+concentration `conc_srd5a` and the DHT degradation rate `kdeg_dht` were
 estimated against the castrated-rat intraprostatic T and DHT data of Wright et
 al. (Figures 1-3) with total AR fixed at `R_t = 45` nM. The growth-model shape
 parameters (Table 2) are an ad hoc first approximation chosen to reproduce
@@ -92,16 +92,16 @@ them for review.
 
 | Element | Value | Source location |
 |---------|-------|-----------------|
-| `ka_tar`, `kd_tar` | 0.14 /nM/h, 0.069 /h | Table 1 (Wilson & French) |
-| `ka_dar`, `kd_dar` | 0.053 /nM/h, 0.018 /h | Table 1 (Wilson & French) |
+| `kon_testo_ar`, `koff_testo_ar` | 0.14 /nM/h, 0.069 /h | Table 1 (Wilson & French) |
+| `kon_dht_ar`, `koff_dht_ar` | 0.053 /nM/h, 0.018 /h | Table 1 (Wilson & French) |
 | `kdeg_ar`, `kdeg_testo` | ln(2)/3 /h | Table 1 (free AR, free T degradation) |
 | `kdeg_dht` | ln(2)/9 /h | Table 1 (estimated vs Wright et al.) |
-| `red5a_conc` | 5.0 mg/L | Table 1 / text (estimated vs Wright et al.) |
-| `kcat`, `km_red5a`, `ki_finast` | 18 nmol/h/mg, 75 nM, 0.46 nM | Table 1 |
+| `conc_srd5a` | 5.0 mg/L | Table 1 / text (estimated vs Wright et al.) |
+| `kcat`, `km_srd5a`, `ki_finast` | 18 nmol/h/mg, 75 nM, 0.46 nM | Table 1 |
 | `ar_set` (`R_t`) | 45 nM | Text / Figures 2-3 (best fit) |
 | `ct50_ros_low/high`, `ros_base`, `hill_ros_low/high` | 30, 225 nM, 0.05, 4, 4 | Table 2 (Eq 12) |
-| `ct50_prolif`, `ct50_apop` | 110, 40 nM | Table 2 (Eqs 13-14) |
-| `ros_prolif_k`, `s50_death`, `hill_death` | 4, 1, 8 | Table 2 |
+| `ec50_proliferation`, `ec50_apoptosis` | 110, 40 nM | Table 2 (Eqs 13-14) |
+| `ros_prolif_k`, `ec50_death`, `hill_death` | 4, 1, 8 | Table 2 |
 | `crowd_k`, `death_base` | 1.5e-10 /cell/h, 0.004 /h | Table 2 |
 | `prolif_max`, `death_max` | ln(2)/24 /h | Table 2 |
 | `U(T_S)` piecewise cubic | n/a | Equation 18 |

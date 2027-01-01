@@ -186,6 +186,8 @@ Niebecker_2019_afatinib <- function() {
     )
   )
 
+  paper_specific_compartments <- c("days_on_treatment_cum", "effect_diarrhea", "effect_rash1", "effect_rash2")
+
   ini({
     # ========================================================================
     # Final parameter estimates from Niebecker 2019 Table S1 (Supplement 5).

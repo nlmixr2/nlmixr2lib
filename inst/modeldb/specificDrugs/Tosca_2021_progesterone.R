@@ -95,6 +95,10 @@ Tosca_2021_progesterone <- function() {
     )
   )
 
+  paper_specific_compartments <- c("a_released")
+
+  paper_specific_parameters <- c("ivivc_inhibition_c0", "ivivc_inhibition_c1", "ivivc_inhibition_c2")
+
   ini({
     # In vitro release, Eq. 1: Pvitro(t) = P0 + A(1 - exp(-alpha t)) + B(1 - exp(-beta t)),
     # B = DOSE - P0 - A. One fixed set per charged dose (batch); Section 2.2.3

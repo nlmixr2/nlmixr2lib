@@ -68,7 +68,7 @@ Smeal_2025_nfkb_ikbb_qsp <- function() {
   })
   paper_specific_compartments <- names(compartmentData)
   paper_specific_parameters <- c(
-    "kv",
+    "ratio_v_cytoplasm_nucleus",
     "nfkb_total_0",
     "ikk_total_0",
     "t_stim",
@@ -84,54 +84,26 @@ Smeal_2025_nfkb_ikbb_qsp <- function() {
     "ikk_a4",
     "ikk_b4",
     "ikk_c4",
-    "ka1a",
-    "kd1a",
-    "kin_nfkb",
     "kex_nfkb",
-    "f_ka1a",
-    "f_kd1a",
-    "c4a",
+    "sf_kon_ikba_nfkb_nuc",
+    "sf_koff_ikba_nfkb_nuc",
     "kex_ikba_nfkb",
-    "kin_ikba",
-    "kex_ikba",
-    "c5a",
-    "ka_ikk",
+    "k_ikba_cyt_ikba_nuc",
+    "k_ikba_nuc_ikba_cyt",
     "ki_ikk",
-    "kp_ikk",
     "kbA20",
-    "c1a",
-    "h_tx",
-    "k_tx",
-    "rs_a",
-    "c3a",
-    "c2a",
-    "k4",
-    "c6a",
-    "c1",
-    "k2",
-    "c3",
-    "c2",
-    "c4",
-    "kc1a",
-    "kt1a",
-    "kc2a",
-    "kt2a",
-    "rs_b",
-    "rd_b",
-    "ps_c_b",
-    "pd_n_b",
-    "in_b",
-    "ex_b",
-    "a_c_bn",
-    "d_c_bn",
+    "ktranslation_ikba",
+    "ktranslation_a20",
+    "kphos_ikba",
+    "kphos_ikba_nfkb",
+    "ktranslation_ikbb",
+    "k_ikbb_cyt_ikbb_nuc",
+    "k_ikbb_nuc_ikbb_cyt",
     "f_a_n_bn",
     "f_d_n_bn",
-    "pd_c_2bn",
-    "ex_2bn",
-    "kc1b",
-    "kt1b",
-    "kc2b",
-    "kt2b"
+    "k_ikbb_nfkb_nuc_ikbb_nfkb_cyt",
+    "kphos_ikbb",
+    "kphos_ikbb_nfkb"
   )
 
   population <- list(
@@ -144,7 +116,7 @@ Smeal_2025_nfkb_ikbb_qsp <- function() {
   )
 
   ini({
-    kv <- fixed(3.3); label("Cytoplasm-to-nucleus volume ratio applied to transport between compartments (unitless)") # Supp Table 1 legend 'kv ... value = 3.3'; parameters_d2fc.m kv
+    ratio_v_cytoplasm_nucleus <- fixed(3.3); label("Cytoplasm-to-nucleus volume ratio applied to transport between compartments (unitless)") # Supp Table 1 legend 'kv ... value = 3.3'; parameters_d2fc.m kv
     nfkb_total_0 <- fixed(0.3); label("Initial cytoplasmic IkBa:NF-kB before pre-equilibration (uM)") # D2FCSquared.m AddSpecies(Cytoplasm, IkBaNFkB, 0.3)
     ikk_total_0 <- fixed(0.8); label("Initial neutral IKK before pre-equilibration (uM)") # D2FCSquared.m AddSpecies(Cytoplasm, IKKn, 0.8)
     t_stim <- fixed(864000); label("Start of IKK-spot stimulation, after the 10-day unstimulated pre-equilibration (s)") # SimulateModel.m duration = 10 days; Methods Model simulations
@@ -164,56 +136,56 @@ Smeal_2025_nfkb_ikbb_qsp <- function() {
     ikk_c4 <- fixed(1382.303589); label("Width of Gaussian 4 of the IKK-spot input (s)") # Data/MeanIKKTrajectories.csv row '1X6 min'; Methods eq 5
 
     # D2FC kinetic parameters, re-fitted with the alternative inhibitor
-    ka1a <- 1.83987; label("Cytoplasmic IkBa + NF-kB association (1/(uM*s))") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 16 'ka1a'
-    kd1a <- fixed(0.05); label("Cytoplasmic IkBa:NF-kB dissociation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 17 'kd1a'
+    kon_ikba_nfkb <- 1.83987; label("Cytoplasmic IkBa + NF-kB association (1/(uM*s))") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 16 'ka1a'
+    koff_ikba_nfkb <- fixed(0.05); label("Cytoplasmic IkBa:NF-kB dissociation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 17 'kd1a'
     kin_nfkb <- 0.00886731; label("NF-kB nuclear import (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 18 'ki1'
     kex_nfkb <- 5.73979e-06; label("NF-kB nuclear export (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 19 'ke1'
-    f_ka1a <- 0.010166; label("Nuclear multiplier on IkBa + NF-kB association (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 20 'f_ka1a'
-    f_kd1a <- 0.010011; label("Nuclear multiplier on IkBa:NF-kB dissociation (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 21 'f_kd1a'
-    c4a <- fixed(5e-04); label("Free IkBa (and competitor protein) degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 24 'c4a'
+    sf_kon_ikba_nfkb_nuc <- 0.010166; label("Nuclear multiplier on IkBa + NF-kB association (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 20 'f_ka1a'
+    sf_koff_ikba_nfkb_nuc <- 0.010011; label("Nuclear multiplier on IkBa:NF-kB dissociation (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 21 'f_kd1a'
+    kdeg_ikba <- fixed(5e-04); label("Free IkBa (and competitor protein) degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 24 'c4a'
     kex_ikba_nfkb <- 0.00101396; label("IkBa:NF-kB nuclear export (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 25 'ke2a'
-    kin_ikba <- 6.83228e-05; label("IkBa nuclear import (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 26 'ki3a'
-    kex_ikba <- 0.00319064; label("IkBa nuclear export (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 27 'ke3a'
-    c5a <- fixed(2.2e-05); label("Degradation of NF-kB-bound cytoplasmic IkBa, releasing NF-kB (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 28 'c5a'
-    ka_ikk <- 1.4543e-05; label("IKK activation from the neutral state per NEMO spot (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 29 'ka'
+    k_ikba_cyt_ikba_nuc <- 6.83228e-05; label("IkBa nuclear import (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 26 'ki3a'
+    k_ikba_nuc_ikba_cyt <- 0.00319064; label("IkBa nuclear export (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 27 'ke3a'
+    kdeg_ikba_nfkb <- fixed(2.2e-05); label("Degradation of NF-kB-bound cytoplasmic IkBa, releasing NF-kB (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 28 'c5a'
+    kact_ikk <- 1.4543e-05; label("IKK activation from the neutral state per NEMO spot (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 29 'ka'
     ki_ikk <- 0.00103141; label("Active IKK inactivation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 30 'ki'
     kp_ikk <- 0.0115438; label("Inactive IKK recycling to neutral IKK in the absence of A20 (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 31 'kp'
     kbA20 <- fixed(0.0018); label("A20 concentration at half-maximal inhibition of IKK recycling (uM)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 32 'kbA20'
-    c1a <- 24.9994; label("Fold-induction of IkBa transcription by nuclear NF-kB (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 33 'c1a'
-    h_tx <- fixed(2); label("Hill coefficient of NF-kB-induced transcription (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 34 'h'
-    k_tx <- 0.0650253; label("Nuclear free NF-kB at half-maximal induced transcription (uM)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 35 'k'
-    rs_a <- 7.07492e-08; label("Basal IkBa mRNA synthesis (uM/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 36 'rs_a'
-    c3a <- fixed(3e-04); label("IkBa mRNA degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 37 'c3a'
-    c2a <- fixed(0.5); label("IkBa and competitor translation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 38 'c2a'
-    k4 <- 0.981326; label("Competitor protein repressing its own transcription (uM)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 39 'k4'
-    c6a <- fixed(4.29e-05); label("Competitor mRNA degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 40 'c6a'
-    c1 <- fixed(2e-07); label("Maximal NF-kB-induced A20 mRNA synthesis (uM/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 41 'c1'
-    k2 <- 0.0378362; label("Competitor protein repressing A20 transcription (uM)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 42 'k2'
-    c3 <- fixed(4e-04); label("A20 mRNA degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 43 'c3'
-    c2 <- fixed(0.5); label("A20 translation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 44 'c2'
-    c4 <- fixed(0.0045); label("A20 protein degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 45 'c4'
-    kc1a <- 0.499893; label("IKK-catalysed phosphorylation of free cytoplasmic IkBa (1/(uM*s))") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 46 'kc1a'
-    kt1a <- 0.00575516; label("Degradation of phosphorylated free IkBa (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 47 'kt1a'
-    kc2a <- 0.499921; label("IKK-catalysed phosphorylation of NF-kB-bound IkBa (1/(uM*s))") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 48 'kc2a'
-    kt2a <- 3.97053e-04; label("Degradation of phosphorylated IkBa:NF-kB, releasing NF-kB (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 49 'kt2a'
+    emax_nfkb_transcription <- 24.9994; label("Fold-induction of IkBa transcription by nuclear NF-kB (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 33 'c1a'
+    hill_nfkb_transcription <- fixed(2); label("Hill coefficient of NF-kB-induced transcription (unitless)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 34 'h'
+    ec50_nfkb_transcription <- 0.0650253; label("Nuclear free NF-kB at half-maximal induced transcription (uM)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 35 'k'
+    ksyn_ikba_mrna <- 7.07492e-08; label("Basal IkBa mRNA synthesis (uM/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 36 'rs_a'
+    kdeg_ikba_mrna <- fixed(3e-04); label("IkBa mRNA degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 37 'c3a'
+    ktranslation_ikba <- fixed(0.5); label("IkBa and competitor translation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 38 'c2a'
+    ic50_competitor_autorepression <- 0.981326; label("Competitor protein repressing its own transcription (uM)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 39 'k4'
+    kdeg_competitor_mrna <- fixed(4.29e-05); label("Competitor mRNA degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 40 'c6a'
+    ksyn_a20_mrna <- fixed(2e-07); label("Maximal NF-kB-induced A20 mRNA synthesis (uM/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 41 'c1'
+    ic50_competitor_a20_transcription <- 0.0378362; label("Competitor protein repressing A20 transcription (uM)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 42 'k2'
+    kdeg_a20_mrna <- fixed(4e-04); label("A20 mRNA degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 43 'c3'
+    ktranslation_a20 <- fixed(0.5); label("A20 translation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 44 'c2'
+    kdeg_a20 <- fixed(0.0045); label("A20 protein degradation (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 45 'c4'
+    kphos_ikba <- 0.499893; label("IKK-catalysed phosphorylation of free cytoplasmic IkBa (1/(uM*s))") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 46 'kc1a'
+    kdeg_pikba <- 0.00575516; label("Degradation of phosphorylated free IkBa (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 47 'kt1a'
+    kphos_ikba_nfkb <- 0.499921; label("IKK-catalysed phosphorylation of NF-kB-bound IkBa (1/(uM*s))") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 48 'kc2a'
+    kdeg_pikba_nfkb <- 3.97053e-04; label("Degradation of phosphorylated IkBa:NF-kB, releasing NF-kB (1/s)") # ModelParameters.xlsx 'SupplmentaryModel_IkBb' col 'BestParamSet' row 49 'kt2a'
 
     # IkBb module (Supp Table 7 bounds; equal bounds = fixed)
-    rs_b <- 5.26233e-08; label("Constitutive IkBb mRNA synthesis (uM/s)") # ModelParameters.xlsx row 50 'rs_b'; Supp Table 7 'rs_b'
-    rd_b <- fixed(3e-04); label("IkBb mRNA degradation (1/s)") # ModelParameters.xlsx row 51 'rd_b'; Supp Table 7 'c3b'
-    ps_c_b <- fixed(0.5); label("IkBb translation (1/s)") # ModelParameters.xlsx row 52 'ps_c_b'; Supp Table 7 'c2b'
-    pd_n_b <- fixed(5e-04); label("Free cytoplasmic IkBb degradation (1/s)") # ModelParameters.xlsx row 53 'pd_n_b'; Supp Table 7 'c4b'
-    in_b <- 0.00293307; label("IkBb nuclear import (1/s)") # ModelParameters.xlsx row 54 'in_b'; Supp Table 7 'ki3b'
-    ex_b <- 6.36506e-05; label("IkBb nuclear export (1/s)") # ModelParameters.xlsx row 55 'ex_b'; Supp Table 7 'ke3b'
-    a_c_bn <- 0.0105872; label("Cytoplasmic IkBb + NF-kB association (1/(uM*s))") # ModelParameters.xlsx row 56 'a_c_bn'; Supp Table 7 'ka1b'
-    d_c_bn <- fixed(0.05); label("Cytoplasmic IkBb:NF-kB dissociation (1/s)") # ModelParameters.xlsx row 57 'd_c_bn'; Supp Table 7 'kd1b'
+    ksyn_ikbb_mrna <- 5.26233e-08; label("Constitutive IkBb mRNA synthesis (uM/s)") # ModelParameters.xlsx row 50 'rs_b'; Supp Table 7 'rs_b'
+    kdeg_ikbb_mrna <- fixed(3e-04); label("IkBb mRNA degradation (1/s)") # ModelParameters.xlsx row 51 'rd_b'; Supp Table 7 'c3b'
+    ktranslation_ikbb <- fixed(0.5); label("IkBb translation (1/s)") # ModelParameters.xlsx row 52 'ps_c_b'; Supp Table 7 'c2b'
+    kdeg_ikbb <- fixed(5e-04); label("Free cytoplasmic IkBb degradation (1/s)") # ModelParameters.xlsx row 53 'pd_n_b'; Supp Table 7 'c4b'
+    k_ikbb_cyt_ikbb_nuc <- 0.00293307; label("IkBb nuclear import (1/s)") # ModelParameters.xlsx row 54 'in_b'; Supp Table 7 'ki3b'
+    k_ikbb_nuc_ikbb_cyt <- 6.36506e-05; label("IkBb nuclear export (1/s)") # ModelParameters.xlsx row 55 'ex_b'; Supp Table 7 'ke3b'
+    kon_ikbb_nfkb <- 0.0105872; label("Cytoplasmic IkBb + NF-kB association (1/(uM*s))") # ModelParameters.xlsx row 56 'a_c_bn'; Supp Table 7 'ka1b'
+    koff_ikbb_nfkb <- fixed(0.05); label("Cytoplasmic IkBb:NF-kB dissociation (1/s)") # ModelParameters.xlsx row 57 'd_c_bn'; Supp Table 7 'kd1b'
     f_a_n_bn <- 0.047837; label("Nuclear multiplier on IkBb + NF-kB association (unitless)") # ModelParameters.xlsx row 60 'f_a_n_bn'; Supp Table 7 'f_ka1b'
     f_d_n_bn <- 0.0105612; label("Nuclear multiplier on IkBb:NF-kB dissociation (unitless)") # ModelParameters.xlsx row 61 'f_d_n_bn'; Supp Table 7 'f_kd1b'
-    pd_c_2bn <- fixed(2.2e-05); label("Degradation of NF-kB-bound cytoplasmic IkBb, releasing NF-kB (1/s)") # ModelParameters.xlsx row 62 'pd_c_2bn'; Supp Table 7 'c5b'
-    ex_2bn <- 0.00209015; label("IkBb:NF-kB nuclear export (1/s)") # ModelParameters.xlsx row 63 'ex_2bn'; Supp Table 7 'ke2b'
-    kc1b <- 0.369252; label("IKK-catalysed phosphorylation of free cytoplasmic IkBb (1/(uM*s))") # ModelParameters.xlsx row 64 'kc1b'; Supp Table 7 'kc1b'
-    kt1b <- 2.40843e-06; label("Degradation of phosphorylated free IkBb (1/s)") # ModelParameters.xlsx row 65 'kt1b'; Supp Table 7 'kt1b'
-    kc2b <- 0.0142288; label("IKK-catalysed phosphorylation of NF-kB-bound IkBb (1/(uM*s))") # ModelParameters.xlsx row 66 'kc2b'; Supp Table 7 'kc2b'
-    kt2b <- 0.00599525; label("Degradation of phosphorylated IkBb:NF-kB, releasing NF-kB (1/s)") # ModelParameters.xlsx row 67 'kt2b'; Supp Table 7 'kt2b'
+    kdeg_ikbb_nfkb <- fixed(2.2e-05); label("Degradation of NF-kB-bound cytoplasmic IkBb, releasing NF-kB (1/s)") # ModelParameters.xlsx row 62 'pd_c_2bn'; Supp Table 7 'c5b'
+    k_ikbb_nfkb_nuc_ikbb_nfkb_cyt <- 0.00209015; label("IkBb:NF-kB nuclear export (1/s)") # ModelParameters.xlsx row 63 'ex_2bn'; Supp Table 7 'ke2b'
+    kphos_ikbb <- 0.369252; label("IKK-catalysed phosphorylation of free cytoplasmic IkBb (1/(uM*s))") # ModelParameters.xlsx row 64 'kc1b'; Supp Table 7 'kc1b'
+    kdeg_pikbb <- 2.40843e-06; label("Degradation of phosphorylated free IkBb (1/s)") # ModelParameters.xlsx row 65 'kt1b'; Supp Table 7 'kt1b'
+    kphos_ikbb_nfkb <- 0.0142288; label("IKK-catalysed phosphorylation of NF-kB-bound IkBb (1/(uM*s))") # ModelParameters.xlsx row 66 'kc2b'; Supp Table 7 'kc2b'
+    kdeg_pikbb_nfkb <- 0.00599525; label("Degradation of phosphorylated IkBb:NF-kB, releasing NF-kB (1/s)") # ModelParameters.xlsx row 67 'kt2b'; Supp Table 7 'kt2b'
   })
   model({
     # IKK-spot input: sum of four Gaussians fitted to an EGFP-NEMO punctum
@@ -229,69 +201,69 @@ Smeal_2025_nfkb_ikbb_qsp <- function() {
 
     # Rates (Supp Tables 1-2). States are concentrations (uM) in their own
     # compartment; kv scales transport so that amount is conserved.
-    ka1a_nuc <- f_ka1a * ka1a
-    kd1a_nuc <- f_kd1a * kd1a
-    hill_tx <- (nfkb_nuc / k_tx)^h_tx
-    hill_tx1 <- (nfkb_nuc / k_tx)^(h_tx + 1)
+    kon_ikba_nfkb_nuc <- sf_kon_ikba_nfkb_nuc * kon_ikba_nfkb
+    koff_ikba_nfkb_nuc <- sf_koff_ikba_nfkb_nuc * koff_ikba_nfkb
+    hill_tx <- (nfkb_nuc / ec50_nfkb_transcription)^hill_nfkb_transcription
+    hill_tx1 <- (nfkb_nuc / ec50_nfkb_transcription)^(hill_nfkb_transcription + 1)
     a20_inhibition <- kbA20 / (kbA20 + a20)
-    ikk_activation <- stim * ikk_spots * ka_ikk * ikk_n
+    ikk_activation <- stim * ikk_spots * kact_ikk * ikk_n
 
     # IkBb module (Methods, Alternative model architecture; Supp Table 5;
     # D2FC_BetaAddition.m): constitutive transcription, IkBa-like binding,
     # shuttling and IKK-dependent degradation.
-    a_n_bn <- f_a_n_bn * a_c_bn
-    d_n_bn <- f_d_n_bn * d_c_bn
+    a_n_bn <- f_a_n_bn * kon_ikbb_nfkb
+    d_n_bn <- f_d_n_bn * koff_ikbb_nfkb
 
-    d/dt(nfkb_cyt) <- -ka1a * ikba_cyt * nfkb_cyt + kd1a * ikba_nfkb_cyt -
-      kin_nfkb * nfkb_cyt + kex_nfkb * nfkb_nuc + c5a * ikba_nfkb_cyt + kt2a * pikba_nfkb_cyt -
-      a_c_bn * ikbb_cyt * nfkb_cyt + d_c_bn * ikbb_nfkb_cyt +
-      pd_c_2bn * ikbb_nfkb_cyt + kt2b * pikbb_nfkb_cyt
-    d/dt(ikba_cyt) <- -ka1a * ikba_cyt * nfkb_cyt + kd1a * ikba_nfkb_cyt -
-      c4a * ikba_cyt - kin_ikba * ikba_cyt + kex_ikba * ikba_nuc + c2a * tikba -
-      kc1a * ikk * ikba_cyt
-    d/dt(ikba_nfkb_cyt) <- ka1a * ikba_cyt * nfkb_cyt - kd1a * ikba_nfkb_cyt +
-      kex_ikba_nfkb * ikba_nfkb_nuc - c5a * ikba_nfkb_cyt - kc2a * ikk * ikba_nfkb_cyt
-    d/dt(nfkb_nuc) <- kv * kin_nfkb * nfkb_cyt - kv * kex_nfkb * nfkb_nuc -
-      ka1a_nuc * ikba_nuc * nfkb_nuc + kd1a_nuc * ikba_nfkb_nuc -
+    d/dt(nfkb_cyt) <- -kon_ikba_nfkb * ikba_cyt * nfkb_cyt + koff_ikba_nfkb * ikba_nfkb_cyt -
+      kin_nfkb * nfkb_cyt + kex_nfkb * nfkb_nuc + kdeg_ikba_nfkb * ikba_nfkb_cyt + kdeg_pikba_nfkb * pikba_nfkb_cyt -
+      kon_ikbb_nfkb * ikbb_cyt * nfkb_cyt + koff_ikbb_nfkb * ikbb_nfkb_cyt +
+      kdeg_ikbb_nfkb * ikbb_nfkb_cyt + kdeg_pikbb_nfkb * pikbb_nfkb_cyt
+    d/dt(ikba_cyt) <- -kon_ikba_nfkb * ikba_cyt * nfkb_cyt + koff_ikba_nfkb * ikba_nfkb_cyt -
+      kdeg_ikba * ikba_cyt - k_ikba_cyt_ikba_nuc * ikba_cyt + k_ikba_nuc_ikba_cyt * ikba_nuc + ktranslation_ikba * tikba -
+      kphos_ikba * ikk * ikba_cyt
+    d/dt(ikba_nfkb_cyt) <- kon_ikba_nfkb * ikba_cyt * nfkb_cyt - koff_ikba_nfkb * ikba_nfkb_cyt +
+      kex_ikba_nfkb * ikba_nfkb_nuc - kdeg_ikba_nfkb * ikba_nfkb_cyt - kphos_ikba_nfkb * ikk * ikba_nfkb_cyt
+    d/dt(nfkb_nuc) <- ratio_v_cytoplasm_nucleus * kin_nfkb * nfkb_cyt - ratio_v_cytoplasm_nucleus * kex_nfkb * nfkb_nuc -
+      kon_ikba_nfkb_nuc * ikba_nuc * nfkb_nuc + koff_ikba_nfkb_nuc * ikba_nfkb_nuc -
       a_n_bn * ikbb_nuc * nfkb_nuc + d_n_bn * ikbb_nfkb_nuc
-    d/dt(ikba_nuc) <- -ka1a_nuc * ikba_nuc * nfkb_nuc + kd1a_nuc * ikba_nfkb_nuc -
-      c4a * ikba_nuc + kv * kin_ikba * ikba_cyt - kv * kex_ikba * ikba_nuc
-    d/dt(ikba_nfkb_nuc) <- ka1a_nuc * ikba_nuc * nfkb_nuc - kd1a_nuc * ikba_nfkb_nuc -
-      kv * kex_ikba_nfkb * ikba_nfkb_nuc
-    d/dt(pikba_cyt) <- kc1a * ikk * ikba_cyt - kt1a * pikba_cyt
-    d/dt(pikba_nfkb_cyt) <- kc2a * ikk * ikba_nfkb_cyt - kt2a * pikba_nfkb_cyt
+    d/dt(ikba_nuc) <- -kon_ikba_nfkb_nuc * ikba_nuc * nfkb_nuc + koff_ikba_nfkb_nuc * ikba_nfkb_nuc -
+      kdeg_ikba * ikba_nuc + ratio_v_cytoplasm_nucleus * k_ikba_cyt_ikba_nuc * ikba_cyt - ratio_v_cytoplasm_nucleus * k_ikba_nuc_ikba_cyt * ikba_nuc
+    d/dt(ikba_nfkb_nuc) <- kon_ikba_nfkb_nuc * ikba_nuc * nfkb_nuc - koff_ikba_nfkb_nuc * ikba_nfkb_nuc -
+      ratio_v_cytoplasm_nucleus * kex_ikba_nfkb * ikba_nfkb_nuc
+    d/dt(pikba_cyt) <- kphos_ikba * ikk * ikba_cyt - kdeg_pikba * pikba_cyt
+    d/dt(pikba_nfkb_cyt) <- kphos_ikba_nfkb * ikk * ikba_nfkb_cyt - kdeg_pikba_nfkb * pikba_nfkb_cyt
     d/dt(ikk) <- ikk_activation - ki_ikk * ikk
     d/dt(ikk_i) <- ki_ikk * ikk - kp_ikk * ikk_i * a20_inhibition
     d/dt(ikk_n) <- -ikk_activation + kp_ikk * ikk_i * a20_inhibition
-    d/dt(tikba) <- rs_a * (1 + c1a * hill_tx / (hill_tx + 1)) - c3a * tikba
-    d/dt(tcompetitor) <- rs_a * c1a * hill_tx1 /
-      (hill_tx1 + (competitor / k4)^(h_tx + 1) + 1) - c6a * tcompetitor
-    d/dt(competitor) <- c2a * tcompetitor - c4a * competitor
-    d/dt(ta20) <- c1 * hill_tx1 / (hill_tx1 + (competitor / k2)^(h_tx + 1) + 1) -
-      c3 * ta20
-    d/dt(a20) <- c2 * ta20 - c4 * a20
+    d/dt(tikba) <- ksyn_ikba_mrna * (1 + emax_nfkb_transcription * hill_tx / (hill_tx + 1)) - kdeg_ikba_mrna * tikba
+    d/dt(tcompetitor) <- ksyn_ikba_mrna * emax_nfkb_transcription * hill_tx1 /
+      (hill_tx1 + (competitor / ic50_competitor_autorepression)^(hill_nfkb_transcription + 1) + 1) - kdeg_competitor_mrna * tcompetitor
+    d/dt(competitor) <- ktranslation_ikba * tcompetitor - kdeg_ikba * competitor
+    d/dt(ta20) <- ksyn_a20_mrna * hill_tx1 / (hill_tx1 + (competitor / ic50_competitor_a20_transcription)^(hill_nfkb_transcription + 1) + 1) -
+      kdeg_a20_mrna * ta20
+    d/dt(a20) <- ktranslation_a20 * ta20 - kdeg_a20 * a20
 
     ikba_nfkb_cyt(0) <- nfkb_total_0
     ikk_n(0) <- ikk_total_0
 
-    d/dt(tikbb) <- rs_b - rd_b * tikbb
-    d/dt(ikbb_cyt) <- ps_c_b * tikbb - pd_n_b * ikbb_cyt - in_b * ikbb_cyt +
-      ex_b * ikbb_nuc - a_c_bn * ikbb_cyt * nfkb_cyt + d_c_bn * ikbb_nfkb_cyt -
-      kc1b * ikk * ikbb_cyt
-    d/dt(ikbb_nuc) <- kv * in_b * ikbb_cyt - kv * ex_b * ikbb_nuc -
+    d/dt(tikbb) <- ksyn_ikbb_mrna - kdeg_ikbb_mrna * tikbb
+    d/dt(ikbb_cyt) <- ktranslation_ikbb * tikbb - kdeg_ikbb * ikbb_cyt - k_ikbb_cyt_ikbb_nuc * ikbb_cyt +
+      k_ikbb_nuc_ikbb_cyt * ikbb_nuc - kon_ikbb_nfkb * ikbb_cyt * nfkb_cyt + koff_ikbb_nfkb * ikbb_nfkb_cyt -
+      kphos_ikbb * ikk * ikbb_cyt
+    d/dt(ikbb_nuc) <- ratio_v_cytoplasm_nucleus * k_ikbb_cyt_ikbb_nuc * ikbb_cyt - ratio_v_cytoplasm_nucleus * k_ikbb_nuc_ikbb_cyt * ikbb_nuc -
       a_n_bn * ikbb_nuc * nfkb_nuc + d_n_bn * ikbb_nfkb_nuc
     d/dt(ikbb_nfkb_nuc) <- a_n_bn * ikbb_nuc * nfkb_nuc - d_n_bn * ikbb_nfkb_nuc -
-      kv * ex_2bn * ikbb_nfkb_nuc
-    d/dt(ikbb_nfkb_cyt) <- a_c_bn * ikbb_cyt * nfkb_cyt - d_c_bn * ikbb_nfkb_cyt -
-      pd_c_2bn * ikbb_nfkb_cyt + ex_2bn * ikbb_nfkb_nuc - kc2b * ikk * ikbb_nfkb_cyt
-    d/dt(pikbb_cyt) <- kc1b * ikk * ikbb_cyt - kt1b * pikbb_cyt
-    d/dt(pikbb_nfkb_cyt) <- kc2b * ikk * ikbb_nfkb_cyt - kt2b * pikbb_nfkb_cyt
+      ratio_v_cytoplasm_nucleus * k_ikbb_nfkb_nuc_ikbb_nfkb_cyt * ikbb_nfkb_nuc
+    d/dt(ikbb_nfkb_cyt) <- kon_ikbb_nfkb * ikbb_cyt * nfkb_cyt - koff_ikbb_nfkb * ikbb_nfkb_cyt -
+      kdeg_ikbb_nfkb * ikbb_nfkb_cyt + k_ikbb_nfkb_nuc_ikbb_nfkb_cyt * ikbb_nfkb_nuc - kphos_ikbb_nfkb * ikk * ikbb_nfkb_cyt
+    d/dt(pikbb_cyt) <- kphos_ikbb * ikk * ikbb_cyt - kdeg_pikbb * pikbb_cyt
+    d/dt(pikbb_nfkb_cyt) <- kphos_ikbb_nfkb * ikk * ikbb_nfkb_cyt - kdeg_pikbb_nfkb * pikbb_nfkb_cyt
 
     # Outputs (Supp Table 2; D2FCSquared.m observables). The nuclear NF-kB
     # fold change of Supp Table 2 is nfkb_nuc_total divided by its value at
     # t_stim; divide in the event-table output (see the vignette).
     nfkb_nuc_total <- nfkb_nuc + ikba_nfkb_nuc + ikbb_nfkb_nuc
     nfkb_cyt_total <- nfkb_cyt + ikba_nfkb_cyt + pikba_nfkb_cyt + ikbb_nfkb_cyt + pikbb_nfkb_cyt
-    nfkb_nuc_cyt_ratio <- (nfkb_nuc_total / kv) / nfkb_cyt_total
+    nfkb_nuc_cyt_ratio <- (nfkb_nuc_total / ratio_v_cytoplasm_nucleus) / nfkb_cyt_total
   })
 }

@@ -61,8 +61,8 @@ The same information is available programmatically through `readModelDb("Johnsto
 | Dosing times | 0, 8, 24, 32, 48, 56 h | Text S1 II.a parameter table (`L`, Coartem dosing card) |
 | `fdepot_mult_hi` / `fdepot_mult_lo` | 1.5 / 3 | Text S1 III.a; Dataset S1 `upper_lim` / `lower_lim` |
 | `vc_mult_hi` / `vc_mult_lo` | 1.5 / 1.5 | Text S1 III.a; Dataset S1 |
-| `ka_mult_hi` / `ka_mult_lo` | 1.5 / 1.5 | Text S1 III.a; Dataset S1 |
-| `alpha_mult_hi` / `alpha_mult_lo` | 1.1 / 2 | Text S1 III.a; Dataset S1 |
+| `fold_increase_max_ka` / `fold_decrease_max_ka` | 1.5 / 1.5 | Text S1 III.a; Dataset S1 |
+| `fold_increase_max_alpha` / `fold_decrease_max_alpha` | 1.1 / 2 | Text S1 III.a; Dataset S1 |
 | Multiplier distribution (probability 0.5 each side, uniform) | -- | Dataset S1 "Stochastic PK" block |
 | Concentration equation (bi-exponential with absorption, A, B) | -- | Text S1 II.a; Dataset S1 `C1`...`C6` |
 | `lec50` (EC50) | 350 x 66 / 170 = 135.9 ng/mL | Text S1 IV; Dataset S1 `C_50_lum` |

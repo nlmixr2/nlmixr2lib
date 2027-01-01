@@ -24,13 +24,13 @@ reservoir. It contributes two model files to `nlmixr2lib`:
 * `Reeves_2017_hiv_viraldynamics_qsp` - the complete four-state within-host
   model (Eq. 1): susceptible CD4+ T cells, latently infected cells, actively
   (productively) infected cells and free virus, with antiretroviral therapy
-  (ART) entering through an efficacy `eps_art`.
+  (ART) entering through an efficacy `efficacy_art`.
 * `Reeves_2017_hiv_reservoir_qsp` - the decoupled, heterogeneous latent-reservoir
   model (Eq. 5-6) used for every therapeutic prediction: three CD4+ memory
   subsets (central-memory, effector-memory, and naive plus stem-cell-like
   memory) each decay exponentially on suppressive ART, with anti-proliferative
-  (`eps_ap`) and latency-reversal (`eps_lra`) therapy as the intervention levers
-  and an optional waning of the anti-proliferative effect (`phi_wane`).
+  (`fold_antiproliferative`) and latency-reversal (`fold_latency_reversal`) therapy as the intervention levers
+  and an optional waning of the anti-proliferative effect (`kdecay_antiproliferative`).
 
 ```{r citation}
 reservoir <- readModelDb("Reeves_2017_hiv_reservoir_qsp")
@@ -55,9 +55,9 @@ human studies:
 
 * latent-cell proliferation rates from Macallan deuterated-glucose turnover
   (central memory 1.5%/day, effector memory 4.7%/day, naive 0.2%/day);
-* the net latent clearance rate `theta_l` = -5.2e-4/day (a 44-month reservoir
+* the net latent clearance rate `kgrow_net_latent` = -5.2e-4/day (a 44-month reservoir
   half-life) from Siliciano quantitative-viral-outgrowth measurements;
-* the activation rate `xi` = 5.7e-5/day from Hill/Luo treatment-interruption
+* the activation rate `k_latent_infected` = 5.7e-5/day from Hill/Luo treatment-interruption
   analyses;
 * susceptible-cell and viral parameters from Perelson/Luo/Huang viral-dynamics
   studies.
@@ -77,29 +77,29 @@ the tables below collect them for review.
 
 | Parameter | Value | Source |
 |-----------|-------|--------|
-| `alpha_s` | 300 cells/uL/day | Table 1, alpha_S |
-| `delta_s` | 0.2 /day | Table 1, delta_S |
-| `alpha_l` | 0.015 /day | Table 1, alpha_L |
-| `delta_l` | 0.0155 /day | Table 1, delta_L (= alpha_L - xi - theta_L) |
-| `xi` | 5.7e-5 /day | Table 1, xi |
-| `alpha_a` | 0 /day | Table 1, alpha_A |
-| `delta_a` | 1.0 /day | Table 1, delta_A |
+| `kprod_target` | 300 cells/uL/day | Table 1, alpha_S |
+| `kdeath_target` | 0.2 /day | Table 1, delta_S |
+| `kgrow_latent` | 0.015 /day | Table 1, alpha_L |
+| `kdeath_infected_latent` | 0.0155 /day | Table 1, delta_L (= alpha_L - xi - theta_L) |
+| `k_latent_infected` | 5.7e-5 /day | Table 1, xi |
+| `kgrow_infected` | 0 /day | Table 1, alpha_A |
+| `kdeath_infected` | 1.0 /day | Table 1, delta_A |
 | `frac_latency` (tau) | 1e-4 | Table 1, tau |
-| `beta_inf` (beta) | 1e-4 uL/virion/day | Table 1, beta |
-| `pi_prod` (pi) | 1e3 virions/cell/day | Table 1, pi |
-| `gamma_clear` (gamma) | 23 /day | Table 1, gamma |
+| `kinfect` (beta) | 1e-4 uL/virion/day | Table 1, beta |
+| `prod_virus` (pi) | 1e3 virions/cell/day | Table 1, pi |
+| `kel_virus` (gamma) | 23 /day | Table 1, gamma |
 | ODE system | n/a | Methods Eq. (1) |
 
 ## Heterogeneous latent-reservoir model (Eq. 5-6; Tables 1 & S5)
 
 | Parameter | Value | Source |
 |-----------|-------|--------|
-| `alpha_cm` | 0.015 /day | Table 1, alpha_cm |
-| `alpha_em` | 0.047 /day | Table 1, alpha_em |
-| `alpha_n` | 0.002 /day | Table 1, alpha_n |
-| `xi` | 5.7e-5 /day | Table 1, xi |
-| `theta_l` | -5.2e-4 /day | Table 1, theta_L (44-month half-life) |
-| `L0` | 1e6 cells | Table S5, L0 |
+| `kgrow_latent_central_memory` | 0.015 /day | Table 1, alpha_cm |
+| `kgrow_latent_effector_memory` | 0.047 /day | Table 1, alpha_em |
+| `kgrow_latent_naive` | 0.002 /day | Table 1, alpha_n |
+| `k_latent_infected` | 5.7e-5 /day | Table 1, xi |
+| `kgrow_net_latent` | -5.2e-4 /day | Table 1, theta_L (44-month half-life) |
+| `rbase_latent` | 1e6 cells | Table S5, L0 |
 | `frac_cm` | 0.6 | Table S5, Lcm(0) = 0.6 L0 |
 | `frac_em` | 0.4 | Table S5, Lem(0) = 0.4 L0 |
 | `frac_n` | 0.02 | Table S5, Ln(0) = 0.02 L0 |
@@ -107,14 +107,17 @@ the tables below collect them for review.
 | ODE system | n/a | Methods Eq. (5-6) |
 
 Because each subset's death rate is back-calculated so that `delta_i = alpha_i -
-xi - theta_l`, every untreated subset has the same net rate `theta_i = theta_l`.
-Anti-proliferative therapy reduces proliferation (`alpha_i -> alpha_i / eps_ap`)
-and latency-reversal therapy increases activation (`xi -> xi * eps_lra`).
+k_latent_infected - kgrow_net_latent`, every untreated subset has the same net rate
+`theta_i = kgrow_net_latent`.
+Anti-proliferative therapy reduces proliferation (`alpha_i -> alpha_i / fold_antiproliferative`)
+and latency-reversal therapy increases activation
+(`k_latent_infected -> k_latent_infected * fold_latency_reversal`).
 
 # Validation 1: natural reservoir half-life (44 months)
 
-Without therapy (`eps_ap = eps_lra = 1`, `phi_wane = 0`) the reservoir should
-decay exponentially at `theta_l`, giving the measured 44-month half-life.
+Without therapy (`fold_antiproliferative = fold_latency_reversal = 1`,
+`kdecay_antiproliferative = 0`) the reservoir should
+decay exponentially at `kgrow_net_latent`, giving the measured 44-month half-life.
 
 ```{r halflife}
 grid <- rxode2::et(seq(0, 4000, by = 5))
@@ -126,7 +129,7 @@ L_init <- base$latent_total[base$time == 0]
 t_half_days <- approx(base$latent_total / L_init, base$time, xout = 0.5)$y
 t_half_months <- t_half_days / 30.44
 t_half_months
-# Paper: average latent cell half-life of 44 months (theta_l = -5.2e-4/day).
+# Paper: average latent cell half-life of 44 months (kgrow_net_latent = -5.2e-4/day).
 stopifnot(abs(t_half_months - 44) < 1.5)
 ```
 
@@ -148,7 +151,7 @@ that state at two ART efficacies that bracket `eps_c`.
 ```{r critical}
 grid2 <- rxode2::et(seq(0, 400, by = 1))
 
-off <- rxode2::rxSolve(full, grid2, params = c(eps_art = 0), returnType = "data.frame")
+off <- rxode2::rxSolve(full, grid2, params = c(efficacy_art = 0), returnType = "data.frame")
 stopifnot(!anyNA(off$virus))
 setpoint_V <- tail(off$virus, 1)
 setpoint_V            # nonzero viral set point off ART (copies/uL)
@@ -158,9 +161,9 @@ sp <- tail(off, 1)
 inits <- c(target = sp$target, latent = sp$latent,
            infected = sp$infected, virus = sp$virus)
 
-hi <- rxode2::rxSolve(full, grid2, params = c(eps_art = 0.9), inits = inits,
+hi <- rxode2::rxSolve(full, grid2, params = c(efficacy_art = 0.9), inits = inits,
                       returnType = "data.frame")
-lo <- rxode2::rxSolve(full, grid2, params = c(eps_art = 0.5), inits = inits,
+lo <- rxode2::rxSolve(full, grid2, params = c(efficacy_art = 0.5), inits = inits,
                       returnType = "data.frame")
 stopifnot(!anyNA(hi$virus), !anyNA(lo$virus))
 
@@ -188,7 +191,7 @@ ggplot(vl, aes(time, virus, colour = phase)) +
 # Validation 3: anti-proliferative potency landmarks (Fig. 2d)
 
 For an all-central-memory reservoir, a 10-fold anti-proliferative potency
-(`eps_ap = 10`) reaches the Pinkevych 1-year, Hill 1-year and Hill cure
+(`fold_antiproliferative = 10`) reaches the Pinkevych 1-year, Hill 1-year and Hill cure
 thresholds at the times the paper reports (0.8, 1.6 and 1.8 years). The
 thresholds are fold-reductions of the reservoir relative to its initial size
 (Pinkevych 1-yr ~ 50-fold; Hill 1-yr ~ 2,000-fold; Hill cure ~ 10,000-fold).
@@ -197,7 +200,7 @@ thresholds are fold-reductions of the reservoir relative to its initial size
 # All-Tcm reservoir, 10-fold anti-proliferative potency.
 tcm <- rxode2::rxSolve(
   reservoir, grid,
-  params = c(eps_ap = 10, frac_cm = 1, frac_em = 0, frac_n = 0),
+  params = c(fold_antiproliferative = 10, frac_cm = 1, frac_em = 0, frac_n = 0),
   returnType = "data.frame"
 )
 stopifnot(!anyNA(tcm$latent_total))
@@ -217,18 +220,18 @@ stopifnot(abs(res$model_years - res$paper_years) < 0.2)
 ```{r potency-fig}
 pot_grid <- lapply(c(1, 2, 3, 5, 10), function(e) {
   s <- rxode2::rxSolve(reservoir, grid,
-                       params = c(eps_ap = e, frac_cm = 1, frac_em = 0, frac_n = 0),
+                       params = c(fold_antiproliferative = e, frac_cm = 1, frac_em = 0, frac_n = 0),
                        returnType = "data.frame")
   data.frame(time = s$time, fold = s$latent_total[s$time == 0] / s$latent_total,
-             eps_ap = factor(e))
+             fold_antiproliferative = factor(e))
 })
 pot <- bind_rows(pot_grid)
-ggplot(pot, aes(time / 365.25, fold, colour = eps_ap)) +
+ggplot(pot, aes(time / 365.25, fold, colour = fold_antiproliferative)) +
   geom_line(linewidth = 0.8) +
   scale_y_log10() +
   geom_hline(yintercept = c(50, 2000, 10000), linetype = "dashed", colour = "grey50") +
   labs(x = "Years of anti-proliferative therapy", y = "Reservoir fold-reduction",
-       colour = "eps_ap", title = "Sustained anti-proliferative therapy (all-Tcm reservoir)")
+       colour = "fold_antiproliferative", title = "Sustained anti-proliferative therapy (all-Tcm reservoir)")
 ```
 
 # Validation 4: reservoir heterogeneity (Fig. 3)
@@ -242,7 +245,7 @@ naive-dominant within ~2 years of therapy (Fig. 3d,e).
 compose <- function(fn, fem) {
   fcm <- 1 - fn - fem
   s <- rxode2::rxSolve(reservoir, grid,
-                       params = c(eps_ap = 10, frac_cm = fcm, frac_em = fem, frac_n = fn),
+                       params = c(fold_antiproliferative = 10, frac_cm = fcm, frac_em = fem, frac_n = fn),
                        returnType = "data.frame")
   L0c <- s$latent_total[s$time == 0]
   data.frame(time = s$time, fold = L0c / s$latent_total,
@@ -267,7 +270,7 @@ ggplot(het, aes(time / 365.25, fold, colour = naive)) +
   geom_line(linewidth = 0.8) +
   scale_y_log10() +
   geom_hline(yintercept = 2000, linetype = "dashed", colour = "grey50") +
-  labs(x = "Years of anti-proliferative therapy (eps_ap = 10)",
+  labs(x = "Years of anti-proliferative therapy (fold_antiproliferative = 10)",
        y = "Reservoir fold-reduction", colour = NULL,
        title = "Reservoir heterogeneity controls time to cure")
 ```
@@ -277,15 +280,15 @@ The reservoir shifts toward naive/stem-cell-like dominance under therapy:
 ```{r naive-dominance-fig}
 ggplot(het, aes(time / 365.25, frac_n_pct, colour = naive)) +
   geom_line(linewidth = 0.8) +
-  labs(x = "Years of anti-proliferative therapy (eps_ap = 10)",
+  labs(x = "Years of anti-proliferative therapy (fold_antiproliferative = 10)",
        y = "Naive/stem-cell-like share of reservoir (%)", colour = NULL,
        title = "Reservoir becomes naive-dominant within ~2 years")
 ```
 
 # Validation 5: waning anti-proliferative potency (Fig. 5)
 
-If the anti-proliferative effect wanes over time (`phi_wane > 0`), cure is still
-achievable provided the waning is slow. The paper reports that at `eps_ap = 5`
+If the anti-proliferative effect wanes over time (`kdecay_antiproliferative > 0`), cure is still
+achievable provided the waning is slow. The paper reports that at `fold_antiproliferative = 5`
 with 1% naive cells, cure thresholds are still met within 10 years if potency
 wanes by less than 5%/month, while the fastest waning (20%/month) returns the
 reservoir to its natural clearance rate within ~2 years.
@@ -298,7 +301,7 @@ grid3 <- rxode2::et(seq(0, 365.25 * 12, by = 10))
 wane_sim <- function(pct) {
   s <- rxode2::rxSolve(
     reservoir, grid3,
-    params = c(eps_ap = 5, phi_wane = wane_rate(pct),
+    params = c(fold_antiproliferative = 5, kdecay_antiproliferative = wane_rate(pct),
                frac_cm = 0.59, frac_em = 0.40, frac_n = 0.01),
     returnType = "data.frame"
   )
@@ -326,20 +329,20 @@ ggplot(wane, aes(time / 365.25, fold, colour = waning)) +
   scale_y_log10() +
   geom_hline(yintercept = c(50, 2000), linetype = "dashed", colour = "grey50") +
   labs(x = "Years", y = "Reservoir fold-reduction", colour = "Potency waning",
-       title = "Waning anti-proliferative potency (eps_ap = 5, 1% naive)")
+       title = "Waning anti-proliferative potency (fold_antiproliferative = 5, 1% naive)")
 ```
 
 # Clinical congruence: mycophenolate mofetil (MMF)
 
 The paper's grounded anti-proliferative agent is mycophenolate mofetil (MMF);
 its active metabolite mycophenolic acid reduced CD4+ T-cell proliferation
-(Ki67+) ~2.2-fold in the Chapuis cohort, i.e. `eps_ap = 2.2`. The model's
+(Ki67+) ~2.2-fold in the Chapuis cohort, i.e. `fold_antiproliferative = 2.2`. The model's
 prediction for an all-Tcm reservoir over 24 weeks of treatment:
 
 ```{r mmf}
 mmf <- rxode2::rxSolve(
   reservoir, rxode2::et(seq(0, 365.25, by = 1)),
-  params = c(eps_ap = 2.2, frac_cm = 1, frac_em = 0, frac_n = 0),
+  params = c(fold_antiproliferative = 2.2, frac_cm = 1, frac_em = 0, frac_n = 0),
   returnType = "data.frame"
 )
 L0m <- mmf$latent_total[mmf$time == 0]
@@ -355,32 +358,33 @@ value and the paper's reported "10- to 40-fold" estimate.
 * **Waning-potency equation.** The paper's printed inline equation for the
   waning anti-proliferative effect reads `alpha_i(t) = alpha_i [1 + (eps_ap - 1)
   exp(-phi t)]` (multiplicative). As printed this would *increase* proliferation
-  `eps_ap`-fold at `t = 0`, the opposite of an anti-proliferative effect and
-  inconsistent with Fig. 5 (an initial `eps_ap`-fold *decrease* that wanes back
+  `fold_antiproliferative`-fold at `t = 0`, the opposite of an anti-proliferative effect and
+  inconsistent with Fig. 5 (an initial `fold_antiproliferative`-fold *decrease* that wanes back
   to the natural clearance rate). The reservoir model therefore implements the
-  reciprocal form `alpha_i(t) = alpha_i / [1 + (eps_ap - 1) exp(-phi t)]`, which
-  reproduces the described behaviour (at `phi = 0` it is the constant
-  `alpha_i / eps_ap` reduction used elsewhere in the paper).
+  reciprocal form
+  `alpha_i(t) = alpha_i / [1 + (fold_antiproliferative - 1) exp(-kdecay_antiproliferative t)]`, which
+  reproduces the described behaviour (at `kdecay_antiproliferative = 0` it is the constant
+  `alpha_i / fold_antiproliferative` reduction used elsewhere in the paper).
 * **MMF congruence.** The model, which reproduces the paper's headline
-  `eps_ap = 10` landmark times (0.8/1.6/1.8 years) exactly, predicts a ~4-fold
-  reservoir reduction for `eps_ap = 2.2` over 24 weeks; it reaches ~10-fold only
+  `fold_antiproliferative = 10` landmark times (0.8/1.6/1.8 years) exactly, predicts a ~4-fold
+  reservoir reduction for `fold_antiproliferative = 2.2` over 24 weeks; it reaches ~10-fold only
   near ~38 weeks. The paper's prose reports reading a "10- to 40-fold" reduction
   off Fig. 2d for the same scenario. The models here are faithful to the paper's
   equations and parameter values and are not tuned to the prose estimate; the
   apparent 2-3x gap is an internal inconsistency in the source (the prose
   estimate versus the plotted model). The quantitative reproductions above
-  (half-life, critical efficacy, `eps_ap = 10` landmarks, heterogeneity) all
+  (half-life, critical efficacy, `fold_antiproliferative = 10` landmarks, heterogeneity) all
   match the paper's figures.
 * **Death-rate derivation.** Subset death rates are back-calculated as
-  `delta_i = alpha_i - xi - theta_l` (Table 1 footnote), so every untreated
-  subset decays at the shared measured net rate `theta_l`.
+  `delta_i = alpha_i - k_latent_infected - kgrow_net_latent` (Table 1 footnote), so every untreated
+  subset decays at the shared measured net rate `kgrow_net_latent`.
 * **Initial composition.** The default reservoir composition (60% Tcm, 40% Tem,
   2% Tn+Tscm) is the representative set in Supplementary Table S5 and sums to
   1.02 (the authors' stated per-subset ranges overlap); half-life above is
   measured relative to the actual initial total. Scenario chunks override the
   composition to sum to 1.
 * **Full-model inoculum.** The complete model's initial state is the viral-free
-  equilibrium (`target(0) = alpha_s/delta_s`) seeded with a small virus
+  equilibrium (`target(0) = kprod_target/kdeath_target`) seeded with a small virus
   inoculum `v_init = 1e-3` copies/uL. The paper does not state an inoculum for
   the complete model; its only effect is to shift the absolute onset time of
   set-point establishment, which does not affect the long-term latent dynamics.

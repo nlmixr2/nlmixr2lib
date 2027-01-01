@@ -71,18 +71,20 @@ Grisic_2022_avelumab_dropout <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitprob_dropout")
+
   ini({
     # Table 1 'Dropout' rows, all fixed in the final model; Eq. 7.
-    logitp_dropout <- fixed(-2.03); label("Logit of the per-visit dropout probability at no change from baseline and no progression, theta0 (unitless)") # Table 1 'Dropout: Intercept logit' = -2.03 (fixed)
-    cov_rcfb_sld_pred_p_dropout <- fixed(1.76); label("Change in the dropout logit per unit fractional change from baseline in predicted tumor size, theta_CBTS (unitless)") # Table 1 'Dropout: Effect of relative change from baseline TS' = 1.76 (fixed)
-    cov_progression_sld_p_dropout <- fixed(1.91); label("Change in the dropout logit with RECIST 1.1 progressive disease, theta_PRD (unitless)") # Table 1 'Dropout: Effect of progressive disease' = 1.91 (fixed)
+    logitprob_dropout <- fixed(-2.03); label("Logit of the per-visit dropout probability at no change from baseline and no progression, theta0 (unitless)") # Table 1 'Dropout: Intercept logit' = -2.03 (fixed)
+    cov_rcfb_sld_pred_prob_dropout <- fixed(1.76); label("Change in the dropout logit per unit fractional change from baseline in predicted tumor size, theta_CBTS (unitless)") # Table 1 'Dropout: Effect of relative change from baseline TS' = 1.76 (fixed)
+    cov_progression_sld_prob_dropout <- fixed(1.91); label("Change in the dropout logit with RECIST 1.1 progressive disease, theta_PRD (unitless)") # Table 1 'Dropout: Effect of progressive disease' = 1.91 (fixed)
   })
 
   model({
     # Eqs. 7-8.
-    logit_dropout <- logitp_dropout +
-      cov_rcfb_sld_pred_p_dropout * RCFB_SLD_PRED +
-      cov_progression_sld_p_dropout * PROGRESSION_SLD
+    logit_dropout <- logitprob_dropout +
+      cov_rcfb_sld_pred_prob_dropout * RCFB_SLD_PRED +
+      cov_progression_sld_prob_dropout * PROGRESSION_SLD
     prob_dropout <- expit(logit_dropout)
   })
 }

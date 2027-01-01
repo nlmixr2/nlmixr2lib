@@ -272,18 +272,12 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     "ICrac",
     "Iip3Ramp",
     "Istim0",
-    "KBoff",
-    "KBon",
     "kcatERK",
     "kcatPKC",
     "kcatPLCgammaDAG",
     "kcatSK1Sph",
     "Kcrac",
-    "kcRR",
     "KCSQN",
-    "kcVR",
-    "kdeg_DAG",
-    "kdeg_ip3",
     "kdegi0",
     "kdegi0noUB",
     "kdegr2NRP1i0",
@@ -292,17 +286,15 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     "kdeltaVR",
     "kdpERK12_1",
     "kdpERK12_2",
-    "kdpi",
+    "kdephos_y1175_internalized",
     "kdpMEK12_1",
     "kdpMEK12_2",
     "kdpPKCRaf",
     "kdpPLCgamma",
     "kdpRaf",
-    "kdps",
+    "kdephos_y1175_surface",
     "kdpS1P",
     "kdpSK1",
-    "kdRR",
-    "KiCa",
     "KleakER",
     "KmERCA",
     "kmERKSK1",
@@ -363,7 +355,6 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     "kvronvegfr1",
     "MEK12_0",
     "ncrac",
-    "nDAG",
     "NRP1_0",
     "PIP2_0",
     "PKC_0",
@@ -371,7 +362,6 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     "Raf_0",
     "Sph_0",
     "SphK_0",
-    "tau_stim",
     "VEGF165a_0",
     "VEGFR1_0",
     "VEGFR2_0",
@@ -425,16 +415,16 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     cellarea <- fixed(1400); label("Cell surface area (um^2)") # S1 Table 'Acell' = 1400 um2
     kvron <- fixed(4.4); label("VEGF-VEGFR2 (and, as coded, VEGF-VEGFR1) association rate (1/(uM*s))") # S1 Table 'kvron' = 4.4
     kvroff <- fixed(2.60E-02); label("VEGF-VEGFR2 dissociation rate (1/s)") # S1 Table 'kvroff' = 2.6e-2
-    kcVR <- fixed(0.002126712); label("Association of a VEGF-VEGFRx complex with a second VEGFR (um^2/molecule/s)") # S1 Table 'kcVR' = 2.13e-3
-    kcRR <- fixed(1.109768189); label("Ligand-independent receptor coupling on-rate (um^2/molecule/s)") # S1 Table 'kcRR' = 1.11
-    kdRR <- fixed(0.784915318); label("Ligand-independent receptor coupling off-rate (1/s)") # S1 Table 'kdRR' = 0.78
+    kon_vegfr_complex_vegfr <- fixed(0.002126712); label("Association of a VEGF-VEGFRx complex with a second VEGFR (um^2/molecule/s)") # S1 Table 'kcVR' = 2.13e-3
+    kon_vegfr_vegfr <- fixed(1.109768189); label("Ligand-independent receptor coupling on-rate (um^2/molecule/s)") # S1 Table 'kcRR' = 1.11
+    koff_vegfr_vegfr <- fixed(0.784915318); label("Ligand-independent receptor coupling off-rate (1/s)") # S1 Table 'kdRR' = 0.78
     kvronvegfr1 <- fixed(22); label("VEGF-VEGFR1 association rate used in the free-VEGF depletion term (1/(uM*s))") # S1 Table 'kvr1on' = 22
     kvroffvegfr1 <- fixed(0.026); label("VEGF-VEGFR1 dissociation rate (1/s)") # S1 Table 'kvr1off' = 2.6e-2
     kdeltaRR <- fixed(2.503952539); label("Intra-complex coupling rate of receptors in a VEGF-bound dimer (1/s)") # S1 Table 'kRR' = 2.50
     kdeltaVR <- fixed(2.052324738); label("Intra-complex binding rate of a coupled receptor to VEGF (1/s)") # S1 Table 'kVR' = 2.05
     kpY1175 <- fixed(4239); label("VEGFR2 Y1175 autophosphorylation rate in a VEGF-bound VEGFR2 homodimer (1/s)") # BioNetGen file 'kpY1175' = 4239 (S1 Table prints 42.39)
-    kdps <- fixed(769.0416257); label("Y1175 dephosphorylation rate at the plasma membrane (1/s)") # S1 Table 'kdps' = 7.69e2
-    kdpi <- fixed(5.438985303); label("Y1175 dephosphorylation rate of internalized receptors (1/s)") # S1 Table 'kdpi' = 5.44
+    kdephos_y1175_surface <- fixed(769.0416257); label("Y1175 dephosphorylation rate at the plasma membrane (1/s)") # S1 Table 'kdps' = 7.69e2
+    kdephos_y1175_internalized <- fixed(5.438985303); label("Y1175 dephosphorylation rate of internalized receptors (1/s)") # S1 Table 'kdpi' = 5.44
     kr2si <- fixed(0.060670655); label("Internalization rate of ligand-bound VEGFR2 without NRP1 (1/s)") # S1 Table 'kr2si' = 6.1e-2; Results text 6.1e-2
     kr2is <- fixed(0.001242368); label("Endosome-to-membrane recycling rate of ligand-bound VEGFR2 without NRP1 (1/s)") # S1 Table 'kr2is' = 1.24e-3; Results text 1.24e-3
     kr2NRP1si <- fixed(0.404165983); label("Internalization rate of VEGFR2 complexes containing NRP1 (1/s)") # S1 Table 'kr2NRP1si' = 0.404; Results text 0.404
@@ -454,7 +444,7 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     kpPLCgamma <- fixed(0.1); label("PLCgamma phosphorylation rate by phospho-VEGFR2 (1/s)") # S1 Table 'kpPLCgamma' = 0.1
     kdpPLCgamma <- fixed(0.1); label("PLCgamma dephosphorylation rate (1/s)") # S1 Table 'kdpPLCgamma' = 0.1
     kmPIP2PLCgamma <- fixed(0.193585826); label("Michaelis-Menten-type constant for PIP2 hydrolysis by pPLCgamma (uM)") # S1 Table 'kmPIP2PLCgamma' = 0.194
-    nDAG <- fixed(2.495436003); label("Hill coefficient for IP3 and DAG generation by pPLCgamma (unitless)") # S1 Table 'nDAG' = 2.495
+    hill_pip2_hydrolysis <- fixed(2.495436003); label("Hill coefficient for IP3 and DAG generation by pPLCgamma (unitless)") # S1 Table 'nDAG' = 2.495
     kcatPLCgammaDAG <- fixed(0.10046696); label("Catalytic rate of IP3/DAG generation by pPLCgamma (1/s)") # S1 Table 'kcatPLCgammaDAG' = 0.1
     kdeg_ip3 <- fixed(0.0921875); label("IP3 degradation rate (1/s)") # S1 Table 'kdeg,IP3' = 9.22e-2
     kdeg_DAG <- fixed(0.108898602); label("DAG degradation rate (1/s)") # S1 Table 'kdeg,DAG' = 0.109
@@ -465,9 +455,9 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     I_ERCA <- fixed(4.76870897); label("Maximum ER calcium pump (SERCA) flux (uM/s)") # S1 Table 'ISERCA' = 4.77
     KleakER <- fixed(7.48E-08); label("ER calcium leak parameter (1/(uM*s))") # S1 Table 'KleakER' = 7.48e-8
     KmERCA <- fixed(0.15); label("Calcium for half-maximal SERCA activity (uM)") # S1 Table 'KmSERCA' = 0.15
-    KiCa <- fixed(1); label("Calcium inhibition constant of the IP3R (uM)") # S1 Table 'Ki,Ca' = 1
-    KBon <- fixed(100); label("Calcium binding on-rate to cytoplasmic buffers (1/(uM*s))") # S1 Table 'kB,on' = 100
-    KBoff <- fixed(300); label("Calcium binding off-rate from cytoplasmic buffers (1/s)") # S1 Table 'kB,off' = 300
+    ic50_ca_ip3r <- fixed(1); label("Calcium inhibition constant of the IP3R (uM)") # S1 Table 'Ki,Ca' = 1
+    kon_ca_buffer <- fixed(100); label("Calcium binding on-rate to cytoplasmic buffers (1/(uM*s))") # S1 Table 'kB,on' = 100
+    koff_ca_buffer <- fixed(300); label("Calcium binding off-rate from cytoplasmic buffers (1/s)") # S1 Table 'kB,off' = 300
     CSQN_total <- fixed(15000); label("Total calsequestrin (ER calcium buffer) concentration (uM)") # S1 Table 'CSQNtotal' = 15000
     KCSQN <- fixed(800); label("Calcium-calsequestrin dissociation constant (uM)") # S1 Table 'KdCSQN' = 800
     konCaPKC <- fixed(0.3); label("Calcium binding on-rate to PKC (1/(uM*s))") # S1 Table 'konCa/PKC' = 0.3
@@ -513,7 +503,7 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     kpMEK12Raf2 <- fixed(1.204676328); label("Phosphorylation rate of the second MEK1/2 serine by active Raf (1/s)") # S1 Table 'kpMEK12/Raf2' = 1.205
     kpMEK12ERK12_2 <- fixed(0.516270813); label("ERK2 phosphorylation rate by doubly phosphorylated MEK1/2 (1/s)") # S1 Table 'kpMEK12/ERK12_2' = 0.516
     kdegr2NRP1i0 <- fixed(1.18E-02); label("Degradation rate of internalized phosphorylated VEGFR2 bound to NRP1 (1/s)") # S1 Table 'kdegr2/NRP1i0' = 1.18e-2; Results text 1.18e-2
-    tau_stim <- fixed(4); label("Time constant of CRAC current activation (s)") # S1 Table 'tau_stim' = 4 s
+    time_constant_crac_activation <- fixed(4); label("Time constant of CRAC current activation (s)") # S1 Table 'tau_stim' = 4 s
     kmPLCgammaR2 <- fixed(8); label("Michaelis-Menten-type constant for PLCgamma activation by phospho-VEGFR2 (uM)") # S1 Table 'KmPLCgamma/R2' = 8
     ncrac <- fixed(4.2); label("Hill coefficient of steady-state CRAC activation (unitless)") # S1 Table 'nCRAC' = 4.2
     ktoffSK1 <- fixed(6.97E-04); label("Membrane-to-cytosol return rate of Ca2+/CIB1/SphK1 (1/s)") # BioNetGen file 'ktoffSK1' = 6.97e-4 (S1 Table 'KtoffSK1' prints 6.67e-4)
@@ -542,7 +532,7 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
   model({
     # Rate-law observables (BioNetGen Molecules observables; sums over every
     # generated species matching the pattern, with BioNetGen multiplicities).
-    vegffrees <- 0 + 2 * s1
+    vegf_unbound <- 0 + 2 * s1
     nrp1s <- 0 + s4
     vegfnrp1s <- 0 + 2 * s28
     vr2s <- s3 + 2 * s24 + s25 + s36 + s41 + s46 + s47 + s54 + s68 + s71 + s108 + 2 * s124 + 2 * s125 + s126 + s127 + s134 + s135 + s136 + s137 + s156 + s159 + s160 + s161 + s167 + s168
@@ -550,39 +540,39 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     vr1s <- s2 + s25 + 2 * s26 + s37 + s42 + s45 + s48 + s55 + s66 + s72 + s126 + s157 + s162
     vegfr1s <- s30 + s39 + s54 + s55 + s71 + s72 + s73 + s78 + s88 + s89 + s90 + 2 * s91 + s103 + s104 + s105 + s106 + 2 * s107 + s114 + 2 * s115 + s167 + s168 + s181 + s182 + s184 + s185
     yplcgamma <- 0 + s6
-    freepip2 <- 0 + s5
-    freeip3cyto <- 0 + s148
+    pip2_unbound <- 0 + s5
+    cytosol_ip3_unbound <- 0 + s148
     Cac <- 0 + s8
     Caer <- 0 + s7
     Iopenstim <- 0 + s23
-    freeSphK1 <- 0 + s14
-    freeraf <- s19 + s35 + s59 + s94
-    freesphingosin <- 0 + s15
-    frees1p <- 0 + s16
-    gtpfreeras <- 0 + s18
+    sphk1_unbound <- 0 + s14
+    raf_mek_unbound <- s19 + s35 + s59 + s94
+    sphingosine_unbound <- 0 + s15
+    s1p_unbound <- 0 + s16
+    rasgtp_unbound <- 0 + s18
     mek12s1 <- s20 + s96
     mek12s2 <- s20 + s95
     erk12s1 <- 0 + s21
     erk12s2 <- 0 + s22
     # Functional rate laws of the BioNetGen file (SBML assignment rules rateLaw1-26).
-    rateLaw1 <- -(kVEGFNRP1on * cellarea / fextmolar) * vegffrees * nrp1s + (kVEGFNRP1off * cellarea / fextmolar) * vegfnrp1s
-    rateLaw2 <- -(kvron * cellarea / fextmolar) * vegffrees * vr2s + (kvroff * cellarea / fextmolar) * vegfr2s
-    rateLaw3 <- (-kvronvegfr1 * cellarea / fextmolar) * vegffrees * vr1s + kvroffvegfr1 * vegfr1s * (cellarea / fextmolar)
+    rateLaw1 <- -(kVEGFNRP1on * cellarea / fextmolar) * vegf_unbound * nrp1s + (kVEGFNRP1off * cellarea / fextmolar) * vegfnrp1s
+    rateLaw2 <- -(kvron * cellarea / fextmolar) * vegf_unbound * vr2s + (kvroff * cellarea / fextmolar) * vegfr2s
+    rateLaw3 <- (-kvronvegfr1 * cellarea / fextmolar) * vegf_unbound * vr1s + kvroffvegfr1 * vegfr1s * (cellarea / fextmolar)
     rateLaw4 <- kpPLCgamma / (kmPLCgammaR2 + yplcgamma)
     rateLaw5 <- kpPLCgamma / (kmPLCgammaR2 + yplcgamma)
-    rateLaw6 <- kcatPLCgammaDAG * freepip2^(nDAG - 1) / (kmPIP2PLCgamma^nDAG + freepip2^nDAG)
-    rateLaw7 <- kcatPLCgammaDAG * freepip2^(nDAG - 1) / (kmPIP2PLCgamma^nDAG + freepip2^nDAG)
-    rateLaw8 <- ICrac * (Kcrac^ncrac / (Kcrac^ncrac + Caer^ncrac)) / tau_stim - Iopenstim / tau_stim
-    rateLaw9 <- (VolER / Volcyto) * Iip3Ramp * (Caer - Cac) * (freeip3cyto^3.8 / (freeip3cyto^3.8 + KmIP3R^3.8)) * (KiCa^3.8 / (KiCa^3.8 + Cac^3.8))
-    rateLaw10 <- -Iip3Ramp * (Caer - Cac) * (freeip3cyto^3.8 / (freeip3cyto^3.8 + KmIP3R^3.8)) * (KiCa^3.8 / (KiCa^3.8 + Cac^3.8)) * (1 / (1 + CSQN_total / (KCSQN + Caer)^2))
+    rateLaw6 <- kcatPLCgammaDAG * pip2_unbound^(hill_pip2_hydrolysis - 1) / (kmPIP2PLCgamma^hill_pip2_hydrolysis + pip2_unbound^hill_pip2_hydrolysis)
+    rateLaw7 <- kcatPLCgammaDAG * pip2_unbound^(hill_pip2_hydrolysis - 1) / (kmPIP2PLCgamma^hill_pip2_hydrolysis + pip2_unbound^hill_pip2_hydrolysis)
+    rateLaw8 <- ICrac * (Kcrac^ncrac / (Kcrac^ncrac + Caer^ncrac)) / time_constant_crac_activation - Iopenstim / time_constant_crac_activation
+    rateLaw9 <- (VolER / Volcyto) * Iip3Ramp * (Caer - Cac) * (cytosol_ip3_unbound^3.8 / (cytosol_ip3_unbound^3.8 + KmIP3R^3.8)) * (ic50_ca_ip3r^3.8 / (ic50_ca_ip3r^3.8 + Cac^3.8))
+    rateLaw10 <- -Iip3Ramp * (Caer - Cac) * (cytosol_ip3_unbound^3.8 / (cytosol_ip3_unbound^3.8 + KmIP3R^3.8)) * (ic50_ca_ip3r^3.8 / (ic50_ca_ip3r^3.8 + Cac^3.8)) * (1 / (1 + CSQN_total / (KCSQN + Caer)^2))
     rateLaw11 <- -I_PMCAbar * Cac^1.4 / (KmPMCA^1.4 + Cac^1.4) + Iopenstim
     rateLaw12 <- -I_ERCA * (Cac / (KmERCA + Cac))^2 + KleakER * (Caer - Cac)^2
     rateLaw13 <- I_ERCA * (Cac / (KmERCA + Cac))^2 * (Volcyto / VolER) * (1 / (1 + CSQN_total / (KCSQN + Caer)^2))
     rateLaw14 <- -KleakER * (Volcyto / VolER) * (Caer - Cac)^2 * (1 / (1 + CSQN_total / (KCSQN + Caer)^2))
-    rateLaw15 <- kcatERK / (freeSphK1 + kmERKSK1)
-    rateLaw16 <- kcatPKC / (freeraf + kmPKCRaf)
-    rateLaw17 <- kcatSK1Sph / (KmSK1Sph + freesphingosin)
-    rateLaw18 <- kS1PRas * frees1p / (KmS1PRas + frees1p) - kRasGAP * gtpfreeras
+    rateLaw15 <- kcatERK / (sphk1_unbound + kmERKSK1)
+    rateLaw16 <- kcatPKC / (raf_mek_unbound + kmPKCRaf)
+    rateLaw17 <- kcatSK1Sph / (KmSK1Sph + sphingosine_unbound)
+    rateLaw18 <- kS1PRas * s1p_unbound / (KmS1PRas + s1p_unbound) - kRasGAP * rasgtp_unbound
     rateLaw19 <- kpMEK12Raf1 / (KmMEK12Raf + mek12s1)
     rateLaw20 <- kpMEK12Raf2 / (KmMEK12Raf + mek12s2)
     rateLaw21 <- kpMEK12Raf1 / (KmMEK12Raf + mek12s2)
@@ -615,15 +605,15 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     # Mass-action network: one ODE per generated species (SBML S1-S208, minus
     # the constant source I(), the unreacting RasGDP and the Trash() sink).
     d/dt(s1) <- rateLaw1 + rateLaw2 + rateLaw3
-    d/dt(s2) <- -kcRR * s2 * s3 - 2 * (0.5 * kcRR * s2 * s2) - kNRP1VEGFR1on * s2 * s4 - kvron * s1 * s2 + kdRR * s25 - kcRR * s2 * s27 + 2 * (kdRR * s26) + kNRP1VEGFR1off * s27 - 2 * kcVR * s2 * s28 - kcVR * s2 * s29 - 2 * kcVR * s2 * s30 + kvroffvegfr1 * s30 + kdRR * s37 + kvroffvegfr1 * s43 + kvroffvegfr1 * s50 - 2 * kcVR * s2 * s39 + 4 * kvroffvegfr1 * s52 + 2 * kvroffvegfr1 * s53 - kcVR * s2 * s40 - 2 * kcVR * s2 * s43 - 2 * kcVR * s2 * s44 + kvroffvegfr1 * s80 + 4 * kvroffvegfr1 * s84 + 2 * kvroffvegfr1 * s85 - kcRR * s2 * s108 - kcVR * s2 * s109 + kdRR * s126 + kvroffvegfr1 * s132 - kcVR * s2 * s131 + kvroffvegfr1 * s138
-    d/dt(s3) <- -2 * (0.5 * kcRR * s3 * s3) - kcRR * s2 * s3 - kvron * s1 * s3 - ksingleR2si * s3 + 2 * (kdRR * s24) - kcRR * s3 * s27 + kdRR * s25 - 2 * kNRP1VEGFR2on * s3 * s28 + kvroff * s29 - kcVR * s3 * s29 - 2 * kcVR * s3 * s30 + ksingleR2is * s31 + kdRR * s36 + kNRP1VEGFR2off * s40 + 2 * kvroff * s49 - 2 * kcVR * s3 * s39 + 2 * kvroff * s50 + 2 * kvroff * s51 - kNRP1VEGFR2on * s3 * s40 - kNRP1VEGFR2on * s3 * s43 - kNRP1VEGFR2on * s3 * s44 - kcVR * s3 * s43 - kcVR * s3 * s44 + kvroff * s92 + 2 * kNRP1VEGFR2off * s79 + kNRP1VEGFR2off * s80 + kNRP1VEGFR2off * s81 + kvroff * s80 + kvroff * s81 - kcRR * s3 * s108 - kcVR * s3 * s109 + kNRP1VEGFR2off * s110 + kdps * s108 + kdRR * s124 - kNRP1VEGFR2on * s3 * s131
+    d/dt(s2) <- -kon_vegfr_vegfr * s2 * s3 - 2 * (0.5 * kon_vegfr_vegfr * s2 * s2) - kNRP1VEGFR1on * s2 * s4 - kvron * s1 * s2 + koff_vegfr_vegfr * s25 - kon_vegfr_vegfr * s2 * s27 + 2 * (koff_vegfr_vegfr * s26) + kNRP1VEGFR1off * s27 - 2 * kon_vegfr_complex_vegfr * s2 * s28 - kon_vegfr_complex_vegfr * s2 * s29 - 2 * kon_vegfr_complex_vegfr * s2 * s30 + kvroffvegfr1 * s30 + koff_vegfr_vegfr * s37 + kvroffvegfr1 * s43 + kvroffvegfr1 * s50 - 2 * kon_vegfr_complex_vegfr * s2 * s39 + 4 * kvroffvegfr1 * s52 + 2 * kvroffvegfr1 * s53 - kon_vegfr_complex_vegfr * s2 * s40 - 2 * kon_vegfr_complex_vegfr * s2 * s43 - 2 * kon_vegfr_complex_vegfr * s2 * s44 + kvroffvegfr1 * s80 + 4 * kvroffvegfr1 * s84 + 2 * kvroffvegfr1 * s85 - kon_vegfr_vegfr * s2 * s108 - kon_vegfr_complex_vegfr * s2 * s109 + koff_vegfr_vegfr * s126 + kvroffvegfr1 * s132 - kon_vegfr_complex_vegfr * s2 * s131 + kvroffvegfr1 * s138
+    d/dt(s3) <- -2 * (0.5 * kon_vegfr_vegfr * s3 * s3) - kon_vegfr_vegfr * s2 * s3 - kvron * s1 * s3 - ksingleR2si * s3 + 2 * (koff_vegfr_vegfr * s24) - kon_vegfr_vegfr * s3 * s27 + koff_vegfr_vegfr * s25 - 2 * kNRP1VEGFR2on * s3 * s28 + kvroff * s29 - kon_vegfr_complex_vegfr * s3 * s29 - 2 * kon_vegfr_complex_vegfr * s3 * s30 + ksingleR2is * s31 + koff_vegfr_vegfr * s36 + kNRP1VEGFR2off * s40 + 2 * kvroff * s49 - 2 * kon_vegfr_complex_vegfr * s3 * s39 + 2 * kvroff * s50 + 2 * kvroff * s51 - kNRP1VEGFR2on * s3 * s40 - kNRP1VEGFR2on * s3 * s43 - kNRP1VEGFR2on * s3 * s44 - kon_vegfr_complex_vegfr * s3 * s43 - kon_vegfr_complex_vegfr * s3 * s44 + kvroff * s92 + 2 * kNRP1VEGFR2off * s79 + kNRP1VEGFR2off * s80 + kNRP1VEGFR2off * s81 + kvroff * s80 + kvroff * s81 - kon_vegfr_vegfr * s3 * s108 - kon_vegfr_complex_vegfr * s3 * s109 + kNRP1VEGFR2off * s110 + kdephos_y1175_surface * s108 + koff_vegfr_vegfr * s124 - kNRP1VEGFR2on * s3 * s131
     d/dt(s4) <- -kNRP1VEGFR1on * s2 * s4 - kVEGFNRP1on * s1 * s4 - kNRP1VEGFR1on * s4 * s25 - 2 * kNRP1VEGFR1on * s4 * s26 - kNRP1VEGFR1on * s4 * s30 + kNRP1VEGFR1off * s27 + kVEGFNRP1off * s28 - kVEGFR2NRP1on * s4 * s29 - kVEGFR1NRP1on * s4 * s30 - kNRP1VEGFR1on * s4 * s37 - kNRP1VEGFR1on * s4 * s42 - kNRP1VEGFR1on * s4 * s43 - kNRP1VEGFR1on * s4 * s45 - kNRP1VEGFR1on * s4 * s45 - kNRP1VEGFR1on * s4 * s46 - kNRP1VEGFR1on * s4 * s48 - kNRP1VEGFR1on * s4 * s50 - 2 * kNRP1VEGFR1on * s4 * s52 - kNRP1VEGFR1on * s4 * s53 - kNRP1VEGFR1on * s4 * s54 - kNRP1VEGFR1on * s4 * s55 - kNRP1VEGFR1on * s4 * s55 + kNRP1VEGFR1off * s36 + kNRP1VEGFR1off * s37 + 2 * kNRP1VEGFR1off * s38 + kNRP1VEGFR1off * s39 + kNRP1VEGFR1off * s44 + kNRP1VEGFR1off * s51 + kNRP1VEGFR1off * s53 - kVEGFR2NRP1on * s4 * s49 - kVEGFR2NRP1on * s4 * s47 - kVEGFR2NRP1on * s4 * s48 + kVEGFR2NRP1off * s40 + kVEGFR2NRP1off * s41 + kVEGFR2NRP1off * s42 - kVEGFR1NRP1on * s4 * s39 - kVEGFR1NRP1on * s4 * s54 - kVEGFR1NRP1on * s4 * s55 + kVEGFR1NRP1off * s43 + kVEGFR1NRP1off * s44 + kVEGFR1NRP1off * s45 + kVEGFR1NRP1off * s46 - kNRP1VEGFR1on * s4 * s61 - 2 * kNRP1VEGFR1on * s4 * s63 - kNRP1VEGFR1on * s4 * s64 - kNRP1VEGFR1on * s4 * s66 - kNRP1VEGFR1on * s4 * s67 - kNRP1VEGFR1on * s4 * s72 - kNRP1VEGFR1on * s4 * s73 - kNRP1VEGFR1on * s4 * s76 - kNRP1VEGFR1on * s4 * s78 - kNRP1VEGFR1on * s4 * s80 - kNRP1VEGFR1on * s4 * s83 - 2 * kNRP1VEGFR1on * s4 * s84 - kNRP1VEGFR1on * s4 * s85 - 2 * kNRP1VEGFR1on * s4 * s87 - kNRP1VEGFR1on * s4 * s89 - kNRP1VEGFR1on * s4 * s90 - kNRP1VEGFR1on * s4 * s90 - 2 * kNRP1VEGFR1on * s4 * s91 + kNRP1VEGFR1off * s62 + kNRP1VEGFR1off * s64 + kNRP1VEGFR1off * s65 + kNRP1VEGFR1off * s66 + kNRP1VEGFR1off * s67 + kNRP1VEGFR1off * s68 + kNRP1VEGFR1off * s69 + 2 * kNRP1VEGFR1off * s70 + kNRP1VEGFR1off * s71 + kNRP1VEGFR1off * s72 + kNRP1VEGFR1off * s73 + kNRP1VEGFR1off * s74 + kNRP1VEGFR1off * s74 + kNRP1VEGFR1off * s81 + kNRP1VEGFR1off * s85 + 2 * kNRP1VEGFR1off * s86 + kNRP1VEGFR1off * s88 + kNRP1VEGFR1off * s88 - kVEGFR2NRP1on * s4 * s60 + kVEGFR2NRP1off * s82 - kVEGFR2NRP1on * s4 * s63 - kVEGFR2NRP1on * s4 * s64 + kVEGFR2NRP1off * s87 - kVEGFR2NRP1on * s4 * s61 - kVEGFR2NRP1on * s4 * s62 + kVEGFR2NRP1off * s83 - kVEGFR2NRP1on * s4 * s92 + kVEGFR2NRP1off * s79 - kVEGFR2NRP1on * s4 * s69 - kVEGFR2NRP1on * s4 * s75 - kVEGFR2NRP1on * s4 * s76 - 2 * kVEGFR2NRP1on * s4 * s77 - kVEGFR2NRP1on * s4 * s78 + kVEGFR2NRP1off * s65 + kVEGFR2NRP1off * s75 + kVEGFR2NRP1off * s89 - kVEGFR1NRP1on * s4 * s71 - kVEGFR1NRP1on * s4 * s72 - kVEGFR1NRP1on * s4 * s73 - kVEGFR1NRP1on * s4 * s78 - kVEGFR1NRP1on * s4 * s88 - kVEGFR1NRP1on * s4 * s89 - kVEGFR1NRP1on * s4 * s90 - 2 * kVEGFR1NRP1on * s4 * s91 + kVEGFR1NRP1off * s66 + kVEGFR1NRP1off * s67 + kVEGFR1NRP1off * s68 + kVEGFR1NRP1off * s74 + kVEGFR1NRP1off * s76 + kVEGFR1NRP1off * s90 - kNRP1VEGFR1on * s4 * s100 - kNRP1VEGFR1on * s4 * s105 - kNRP1VEGFR1on * s4 * s106 - kNRP1VEGFR1on * s4 * s107 - kNRP1VEGFR1on * s4 * s112 - 2 * kNRP1VEGFR1on * s4 * s113 + kNRP1VEGFR1off * s98 + 2 * kNRP1VEGFR1off * s99 + kNRP1VEGFR1off * s100 + 2 * kNRP1VEGFR1off * s101 + kNRP1VEGFR1off * s102 + kNRP1VEGFR1off * s103 + kNRP1VEGFR1off * s104 + kNRP1VEGFR1off * s105 + kNRP1VEGFR1off * s106 + kNRP1VEGFR1off * s107 + kNRP1VEGFR1off * s114 + kNRP1VEGFR1off * s114 + 2 * kNRP1VEGFR1off * s115 - kVEGFR2NRP1on * s4 * s97 + kVEGFR2NRP1off * s116 - kVEGFR2NRP1on * s4 * s99 + kVEGFR2NRP1off * s100 + kVEGFR2NRP1off * s101 + kVEGFR2NRP1off * s98 - kVEGFR2NRP1on * s4 * s117 + kVEGFR2NRP1off * s110 - kVEGFR2NRP1on * s4 * s102 - kVEGFR2NRP1on * s4 * s103 - kVEGFR2NRP1on * s4 * s109 + kVEGFR2NRP1off * s104 + 2 * kVEGFR2NRP1off * s111 + kVEGFR2NRP1off * s112 - kVEGFR1NRP1on * s4 * s103 - kVEGFR1NRP1on * s4 * s104 - kVEGFR1NRP1on * s4 * s105 - kVEGFR1NRP1on * s4 * s106 - kVEGFR1NRP1on * s4 * s107 - kVEGFR1NRP1on * s4 * s107 - kVEGFR1NRP1on * s4 * s114 - 2 * kVEGFR1NRP1on * s4 * s115 + kVEGFR1NRP1off * s102 + kVEGFR1NRP1off * s105 + kVEGFR1NRP1off * s106 + kVEGFR1NRP1off * s112 + 2 * kVEGFR1NRP1off * s113 + kVEGFR1NRP1off * s114 - kNRP1VEGFR1on * s4 * s126 - kNRP1VEGFR1on * s4 * s130 - kNRP1VEGFR1on * s4 * s132 - kNRP1VEGFR1on * s4 * s138 + kNRP1VEGFR1off * s127 + kNRP1VEGFR1off * s129 + kNRP1VEGFR1off * s130 + kNRP1VEGFR1off * s133 + kNRP1VEGFR1off * s139 + 2 * kNRP1VEGFR1off * s141 - kVEGFR2NRP1on * s4 * s128 + kVEGFR2NRP1off * s142 + kVEGFR2NRP1off * s140 - kVEGFR2NRP1on * s4 * s134 - kVEGFR2NRP1on * s4 * s135 + kVEGFR2NRP1off * s129 + kVEGFR2NRP1off * s131 + kVEGFR2NRP1off * s136 + kVEGFR2NRP1off * s137 + kVEGFR1NRP1off * s129 + kVEGFR1NRP1off * s130 + kVEGFR1NRP1off * s130 + 2 * kVEGFR1NRP1off * s141 - kNRP1VEGFR1on * s4 * s152 - kNRP1VEGFR1on * s4 * s154 - kNRP1VEGFR1on * s4 * s157 - kNRP1VEGFR1on * s4 * s159 - kNRP1VEGFR1on * s4 * s162 - kNRP1VEGFR1on * s4 * s167 + kNRP1VEGFR1off * s153 + kNRP1VEGFR1off * s155 + kNRP1VEGFR1off * s158 + kNRP1VEGFR1off * s160 + kNRP1VEGFR1off * s163 + kNRP1VEGFR1off * s168 - kVEGFR2NRP1on * s4 * s152 - kVEGFR2NRP1on * s4 * s153 + kVEGFR2NRP1off * s154 + kVEGFR2NRP1off * s155 - kVEGFR2NRP1on * s4 * s161 - kVEGFR2NRP1on * s4 * s162 - kVEGFR2NRP1on * s4 * s163 - kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s165 - kVEGFR2NRP1on * s4 * s166 + kVEGFR2NRP1off * s156 + kVEGFR2NRP1off * s157 + kVEGFR2NRP1off * s158 + kVEGFR2NRP1off * s165 + kVEGFR2NRP1off * s166 - kVEGFR1NRP1on * s4 * s167 - kVEGFR1NRP1on * s4 * s168 + kVEGFR1NRP1off * s159 + kVEGFR1NRP1off * s160 - kNRP1VEGFR1on * s4 * s178 - kNRP1VEGFR1on * s4 * s181 - kNRP1VEGFR1on * s4 * s184 + kNRP1VEGFR1off * s179 + kNRP1VEGFR1off * s182 + kNRP1VEGFR1off * s185 - kVEGFR2NRP1on * s4 * s177 - kVEGFR2NRP1on * s4 * s178 - kVEGFR2NRP1on * s4 * s179 - 2 * kVEGFR2NRP1on * s4 * s180 - kVEGFR2NRP1on * s4 * s181 - kVEGFR2NRP1on * s4 * s182 + kVEGFR2NRP1off * s177 + kVEGFR2NRP1off * s183 + kVEGFR2NRP1off * s183 + kVEGFR2NRP1off * s184 + kVEGFR2NRP1off * s185 - kVEGFR1NRP1on * s4 * s181 - kVEGFR1NRP1on * s4 * s182 - kVEGFR1NRP1on * s4 * s184 - kVEGFR1NRP1on * s4 * s185 + kVEGFR1NRP1off * s178 + kVEGFR1NRP1off * s179 - kNRP1VEGFR1on * s4 * s192 + kNRP1VEGFR1off * s193 + 2 * kVEGFR2NRP1off * s191 + kVEGFR2NRP1off * s192 + kVEGFR2NRP1off * s193 + kVEGFR1NRP1off * s192 + kVEGFR1NRP1off * s193
     d/dt(s5) <- kPIP2gen - rateLaw6 * s5 * s122 - rateLaw7 * s5 * s122
     d/dt(s6) <- -rateLaw4 * s6 * s92 - rateLaw4 * s6 * s97 - rateLaw4 * s6 * s108 - rateLaw4 * s6 * s109 - rateLaw4 * s6 * s110 - rateLaw4 * s6 * s116 - rateLaw4 * s6 * s117 - rateLaw5 * s6 * s118 + kdpPLCgamma * s122 - rateLaw4 * s6 * s124 - rateLaw4 * s6 * s125 - rateLaw4 * s6 * s126 - rateLaw4 * s6 * s127 - rateLaw4 * s6 * s128 - rateLaw4 * s6 * s131 - rateLaw4 * s6 * s132 - rateLaw4 * s6 * s133 - rateLaw4 * s6 * s134 - rateLaw4 * s6 * s135 - rateLaw4 * s6 * s136 - rateLaw4 * s6 * s137 - rateLaw4 * s6 * s138 - rateLaw4 * s6 * s139 - rateLaw4 * s6 * s140 - rateLaw4 * s6 * s142 - rateLaw5 * s6 * s143 - rateLaw5 * s6 * s144 - rateLaw5 * s6 * s145 - rateLaw5 * s6 * s146 - rateLaw5 * s6 * s147 - rateLaw4 * s6 * s152 - rateLaw4 * s6 * s153 - rateLaw4 * s6 * s154 - rateLaw4 * s6 * s155 - rateLaw4 * s6 * s156 - rateLaw4 * s6 * s157 - rateLaw4 * s6 * s158 - rateLaw4 * s6 * s159 - rateLaw4 * s6 * s160 - rateLaw4 * s6 * s161 - rateLaw4 * s6 * s162 - rateLaw4 * s6 * s163 - rateLaw4 * s6 * s164 - rateLaw4 * s6 * s165 - rateLaw4 * s6 * s166 - rateLaw4 * s6 * s167 - rateLaw4 * s6 * s168 - rateLaw5 * s6 * s169 - rateLaw5 * s6 * s170 - rateLaw5 * s6 * s171 - rateLaw5 * s6 * s172 - rateLaw5 * s6 * s173 - rateLaw4 * s6 * s177 - rateLaw4 * s6 * s178 - rateLaw4 * s6 * s179 - rateLaw4 * s6 * s180 - rateLaw4 * s6 * s181 - rateLaw4 * s6 * s182 - rateLaw4 * s6 * s183 - rateLaw4 * s6 * s184 - rateLaw4 * s6 * s185 - rateLaw4 * s6 * s191 - rateLaw4 * s6 * s192 - rateLaw4 * s6 * s193
     d/dt(s7) <- rateLaw10 + rateLaw13 + rateLaw14
-    d/dt(s8) <- -KBon * s8 * s9 + KBoff * s10 + rateLaw9 + rateLaw11 + rateLaw12 - konCaPKC * s8 * s11 - kon1CaCIB1 * s8 * s13 - kon2CaCIB1 * s8 * s13 + koffCaPKC * s32 - kon1CaCIB1 * s8 * s34 + koff1CaCIB1 * s33 - kon2CaCIB1 * s8 * s33 + koff2CaCIB1 * s34 + koff1CaCIB1 * s58 + koff2CaCIB1 * s58 - konCaPKC * s8 * s174 + koffCaPKC * s175 + koff1CaCIB1 * s186 + koff2CaCIB1 * s186 - kon1CaCIB1 * s8 * s194 + koff1CaCIB1 * s195 + koff1CaCIB1 * s196 + koff1CaCIB1 * s197 - kon2CaCIB1 * s8 * s195 + koff2CaCIB1 * s194 + koff2CaCIB1 * s196 + koff2CaCIB1 * s197 - kon1CaCIB1 * s8 * s198 - kon1CaCIB1 * s8 * s199 - kon1CaCIB1 * s8 * s200 + koff1CaCIB1 * s201 + koff1CaCIB1 * s202 + koff1CaCIB1 * s203 - kon2CaCIB1 * s8 * s198 - kon2CaCIB1 * s8 * s201 - kon2CaCIB1 * s8 * s202 + koff2CaCIB1 * s199 + koff2CaCIB1 * s200 + koff2CaCIB1 * s203 - kon1CaCIB1 * s8 * s204 - kon1CaCIB1 * s8 * s205 - kon1CaCIB1 * s8 * s206 + koff1CaCIB1 * s207 - kon2CaCIB1 * s8 * s204 - kon2CaCIB1 * s8 * s205 - kon2CaCIB1 * s8 * s207 + koff2CaCIB1 * s206 - kon1CaCIB1 * s8 * s208 - kon2CaCIB1 * s8 * s208
-    d/dt(s9) <- -KBon * s8 * s9 + KBoff * s10
-    d/dt(s10) <- KBon * s8 * s9 - KBoff * s10
+    d/dt(s8) <- -kon_ca_buffer * s8 * s9 + koff_ca_buffer * s10 + rateLaw9 + rateLaw11 + rateLaw12 - konCaPKC * s8 * s11 - kon1CaCIB1 * s8 * s13 - kon2CaCIB1 * s8 * s13 + koffCaPKC * s32 - kon1CaCIB1 * s8 * s34 + koff1CaCIB1 * s33 - kon2CaCIB1 * s8 * s33 + koff2CaCIB1 * s34 + koff1CaCIB1 * s58 + koff2CaCIB1 * s58 - konCaPKC * s8 * s174 + koffCaPKC * s175 + koff1CaCIB1 * s186 + koff2CaCIB1 * s186 - kon1CaCIB1 * s8 * s194 + koff1CaCIB1 * s195 + koff1CaCIB1 * s196 + koff1CaCIB1 * s197 - kon2CaCIB1 * s8 * s195 + koff2CaCIB1 * s194 + koff2CaCIB1 * s196 + koff2CaCIB1 * s197 - kon1CaCIB1 * s8 * s198 - kon1CaCIB1 * s8 * s199 - kon1CaCIB1 * s8 * s200 + koff1CaCIB1 * s201 + koff1CaCIB1 * s202 + koff1CaCIB1 * s203 - kon2CaCIB1 * s8 * s198 - kon2CaCIB1 * s8 * s201 - kon2CaCIB1 * s8 * s202 + koff2CaCIB1 * s199 + koff2CaCIB1 * s200 + koff2CaCIB1 * s203 - kon1CaCIB1 * s8 * s204 - kon1CaCIB1 * s8 * s205 - kon1CaCIB1 * s8 * s206 + koff1CaCIB1 * s207 - kon2CaCIB1 * s8 * s204 - kon2CaCIB1 * s8 * s205 - kon2CaCIB1 * s8 * s207 + koff2CaCIB1 * s206 - kon1CaCIB1 * s8 * s208 - kon2CaCIB1 * s8 * s208
+    d/dt(s9) <- -kon_ca_buffer * s8 * s9 + koff_ca_buffer * s10
+    d/dt(s10) <- kon_ca_buffer * s8 * s9 - koff_ca_buffer * s10
     d/dt(s11) <- -konCaPKC * s8 * s11 + koffCaPKC * s32 - konDAGPKC * s11 * s149 + koffDAGPKC * s174
     d/dt(s13) <- -kon1CaCIB1 * s8 * s13 - kon2CaCIB1 * s8 * s13 + koff1CaCIB1 * s33 + koff2CaCIB1 * s34
     d/dt(s14) <- -rateLaw15 * s14 * s151 + kdpSK1 * s176
@@ -635,175 +625,175 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     d/dt(s21) <- -rateLaw25 * s21 * s123 + kdpERK12_1 * s150
     d/dt(s22) <- -rateLaw26 * s22 * s123 + kdpERK12_2 * s151
     d/dt(s23) <- rateLaw8
-    d/dt(s24) <- 0.5 * kcRR * s3 * s3 - kdRR * s24 - 4 * kNRP1VEGFR2on * s24 * s28 - 2 * kvron * s1 * s24 - ksingleR2si * s24 + kNRP1VEGFR2off * s41 + kvroff * s47 + ksingleR2is * s57 + kdps * s124
-    d/dt(s25) <- kcRR * s2 * s3 - kdRR * s25 - kNRP1VEGFR1on * s4 * s25 - 2 * kNRP1VEGFR2on * s25 * s28 - 2 * kcVR * s25 * s28 - kvron * s1 * s25 - kvron * s1 * s25 + kNRP1VEGFR1off * s36 + kNRP1VEGFR2off * s42 + kvroffvegfr1 * s46 + kvroff * s48 + kvroffvegfr1 * s54 + kdps * s126
-    d/dt(s26) <- 0.5 * kcRR * s2 * s2 - kdRR * s26 - 2 * kNRP1VEGFR1on * s4 * s26 - 4 * kcVR * s26 * s28 - 2 * kvron * s1 * s26 + kNRP1VEGFR1off * s37 + kvroffvegfr1 * s45 + kvroffvegfr1 * s55
-    d/dt(s27) <- kNRP1VEGFR1on * s2 * s4 - kcRR * s3 * s27 - kcRR * s2 * s27 - 2 * (0.5 * kcRR * s27 * s27) - kNRP1VEGFR1off * s27 - 2 * kcVR * s27 * s28 - kcVR * s27 * s29 - 2 * kcVR * s27 * s30 - kvron * s1 * s27 + kdRR * s36 + kdRR * s37 + 2 * (kdRR * s38) + kvroffvegfr1 * s44 + kvroffvegfr1 * s51 - 2 * kcVR * s27 * s39 + 2 * kvroffvegfr1 * s53 - kcVR * s27 * s40 - 2 * kcVR * s27 * s43 - 2 * kcVR * s27 * s44 + kvroffvegfr1 * s39 + 4 * kvroffvegfr1 * s70 + kvroffvegfr1 * s81 + 2 * kvroffvegfr1 * s85 + 4 * kvroffvegfr1 * s86 - kcRR * s27 * s108 - kcVR * s27 * s109 + kdRR * s127 + kvroffvegfr1 * s133 - kcVR * s27 * s131 + kvroffvegfr1 * s139
-    d/dt(s28) <- kVEGFNRP1on * s1 * s4 - kVEGFNRP1off * s28 - 2 * kNRP1VEGFR2on * s3 * s28 - 4 * kNRP1VEGFR2on * s24 * s28 - 2 * kNRP1VEGFR2on * s25 * s28 - 2 * kcVR * s2 * s28 - 2 * kcVR * s27 * s28 - 4 * kcVR * s26 * s28 - 2 * kcVR * s25 * s28 + kNRP1VEGFR2off * s40 + kNRP1VEGFR2off * s41 - 2 * kNRP1VEGFR2on * s28 * s36 + kNRP1VEGFR2off * s42 + kvroffvegfr1 * s43 + kvroffvegfr1 * s44 - 2 * kcVR * s28 * s37 - 2 * kcVR * s28 * s37 - 4 * kcVR * s28 * s38 + kvroffvegfr1 * s45 - 2 * kcVR * s28 * s36 + kvroffvegfr1 * s46 + kNRP1VEGFR2off * s65 + kvroffvegfr1 * s66 + kvroffvegfr1 * s67 + kvroffvegfr1 * s74 + kvroffvegfr1 * s68 - 2 * kNRP1VEGFR2on * s28 * s108 + kNRP1VEGFR2off * s131 - 2 * kNRP1VEGFR2on * s28 * s124 - 2 * kNRP1VEGFR2on * s28 * s124 - 4 * kNRP1VEGFR2on * s28 * s125 + kNRP1VEGFR2off * s136 + kNRP1VEGFR2off * s137 - 2 * kNRP1VEGFR2on * s28 * s126 - 2 * kNRP1VEGFR2on * s28 * s127 - 2 * kcVR * s28 * s126 - 2 * kcVR * s28 * s127 + kNRP1VEGFR2off * s156 + kNRP1VEGFR2off * s157 + kNRP1VEGFR2off * s158 + kvroffvegfr1 * s159 + kvroffvegfr1 * s160
-    d/dt(s29) <- kvron * s1 * s3 - kvroff * s29 - kcVR * s3 * s29 - kcVR * s2 * s29 - kcVR * s27 * s29 - kVEGFR2NRP1on * s4 * s29 + 2 * kvroff * s49 + kvroffvegfr1 * s50 + kvroffvegfr1 * s51 + kVEGFR2NRP1off * s40 + kvroff * s92 - kcVR * s29 * s108 + kdps * s109
-    d/dt(s30) <- kvron * s1 * s2 - kNRP1VEGFR1on * s4 * s30 - 2 * kcVR * s2 * s30 - 2 * kcVR * s27 * s30 - 2 * kcVR * s3 * s30 - kVEGFR1NRP1on * s4 * s30 - kvroffvegfr1 * s30 + kNRP1VEGFR1off * s39 + 4 * kvroffvegfr1 * s52 + 2 * kvroffvegfr1 * s53 + 2 * kvroff * s50 + kVEGFR1NRP1off * s43 - 2 * kcVR * s30 * s108 + 2 * kvroff * s132
-    d/dt(s31) <- ksingleR2si * s3 - ksingleR2is * s31 - kdegi0noUB * s31 + kdpi * s147
+    d/dt(s24) <- 0.5 * kon_vegfr_vegfr * s3 * s3 - koff_vegfr_vegfr * s24 - 4 * kNRP1VEGFR2on * s24 * s28 - 2 * kvron * s1 * s24 - ksingleR2si * s24 + kNRP1VEGFR2off * s41 + kvroff * s47 + ksingleR2is * s57 + kdephos_y1175_surface * s124
+    d/dt(s25) <- kon_vegfr_vegfr * s2 * s3 - koff_vegfr_vegfr * s25 - kNRP1VEGFR1on * s4 * s25 - 2 * kNRP1VEGFR2on * s25 * s28 - 2 * kon_vegfr_complex_vegfr * s25 * s28 - kvron * s1 * s25 - kvron * s1 * s25 + kNRP1VEGFR1off * s36 + kNRP1VEGFR2off * s42 + kvroffvegfr1 * s46 + kvroff * s48 + kvroffvegfr1 * s54 + kdephos_y1175_surface * s126
+    d/dt(s26) <- 0.5 * kon_vegfr_vegfr * s2 * s2 - koff_vegfr_vegfr * s26 - 2 * kNRP1VEGFR1on * s4 * s26 - 4 * kon_vegfr_complex_vegfr * s26 * s28 - 2 * kvron * s1 * s26 + kNRP1VEGFR1off * s37 + kvroffvegfr1 * s45 + kvroffvegfr1 * s55
+    d/dt(s27) <- kNRP1VEGFR1on * s2 * s4 - kon_vegfr_vegfr * s3 * s27 - kon_vegfr_vegfr * s2 * s27 - 2 * (0.5 * kon_vegfr_vegfr * s27 * s27) - kNRP1VEGFR1off * s27 - 2 * kon_vegfr_complex_vegfr * s27 * s28 - kon_vegfr_complex_vegfr * s27 * s29 - 2 * kon_vegfr_complex_vegfr * s27 * s30 - kvron * s1 * s27 + koff_vegfr_vegfr * s36 + koff_vegfr_vegfr * s37 + 2 * (koff_vegfr_vegfr * s38) + kvroffvegfr1 * s44 + kvroffvegfr1 * s51 - 2 * kon_vegfr_complex_vegfr * s27 * s39 + 2 * kvroffvegfr1 * s53 - kon_vegfr_complex_vegfr * s27 * s40 - 2 * kon_vegfr_complex_vegfr * s27 * s43 - 2 * kon_vegfr_complex_vegfr * s27 * s44 + kvroffvegfr1 * s39 + 4 * kvroffvegfr1 * s70 + kvroffvegfr1 * s81 + 2 * kvroffvegfr1 * s85 + 4 * kvroffvegfr1 * s86 - kon_vegfr_vegfr * s27 * s108 - kon_vegfr_complex_vegfr * s27 * s109 + koff_vegfr_vegfr * s127 + kvroffvegfr1 * s133 - kon_vegfr_complex_vegfr * s27 * s131 + kvroffvegfr1 * s139
+    d/dt(s28) <- kVEGFNRP1on * s1 * s4 - kVEGFNRP1off * s28 - 2 * kNRP1VEGFR2on * s3 * s28 - 4 * kNRP1VEGFR2on * s24 * s28 - 2 * kNRP1VEGFR2on * s25 * s28 - 2 * kon_vegfr_complex_vegfr * s2 * s28 - 2 * kon_vegfr_complex_vegfr * s27 * s28 - 4 * kon_vegfr_complex_vegfr * s26 * s28 - 2 * kon_vegfr_complex_vegfr * s25 * s28 + kNRP1VEGFR2off * s40 + kNRP1VEGFR2off * s41 - 2 * kNRP1VEGFR2on * s28 * s36 + kNRP1VEGFR2off * s42 + kvroffvegfr1 * s43 + kvroffvegfr1 * s44 - 2 * kon_vegfr_complex_vegfr * s28 * s37 - 2 * kon_vegfr_complex_vegfr * s28 * s37 - 4 * kon_vegfr_complex_vegfr * s28 * s38 + kvroffvegfr1 * s45 - 2 * kon_vegfr_complex_vegfr * s28 * s36 + kvroffvegfr1 * s46 + kNRP1VEGFR2off * s65 + kvroffvegfr1 * s66 + kvroffvegfr1 * s67 + kvroffvegfr1 * s74 + kvroffvegfr1 * s68 - 2 * kNRP1VEGFR2on * s28 * s108 + kNRP1VEGFR2off * s131 - 2 * kNRP1VEGFR2on * s28 * s124 - 2 * kNRP1VEGFR2on * s28 * s124 - 4 * kNRP1VEGFR2on * s28 * s125 + kNRP1VEGFR2off * s136 + kNRP1VEGFR2off * s137 - 2 * kNRP1VEGFR2on * s28 * s126 - 2 * kNRP1VEGFR2on * s28 * s127 - 2 * kon_vegfr_complex_vegfr * s28 * s126 - 2 * kon_vegfr_complex_vegfr * s28 * s127 + kNRP1VEGFR2off * s156 + kNRP1VEGFR2off * s157 + kNRP1VEGFR2off * s158 + kvroffvegfr1 * s159 + kvroffvegfr1 * s160
+    d/dt(s29) <- kvron * s1 * s3 - kvroff * s29 - kon_vegfr_complex_vegfr * s3 * s29 - kon_vegfr_complex_vegfr * s2 * s29 - kon_vegfr_complex_vegfr * s27 * s29 - kVEGFR2NRP1on * s4 * s29 + 2 * kvroff * s49 + kvroffvegfr1 * s50 + kvroffvegfr1 * s51 + kVEGFR2NRP1off * s40 + kvroff * s92 - kon_vegfr_complex_vegfr * s29 * s108 + kdephos_y1175_surface * s109
+    d/dt(s30) <- kvron * s1 * s2 - kNRP1VEGFR1on * s4 * s30 - 2 * kon_vegfr_complex_vegfr * s2 * s30 - 2 * kon_vegfr_complex_vegfr * s27 * s30 - 2 * kon_vegfr_complex_vegfr * s3 * s30 - kVEGFR1NRP1on * s4 * s30 - kvroffvegfr1 * s30 + kNRP1VEGFR1off * s39 + 4 * kvroffvegfr1 * s52 + 2 * kvroffvegfr1 * s53 + 2 * kvroff * s50 + kVEGFR1NRP1off * s43 - 2 * kon_vegfr_complex_vegfr * s30 * s108 + 2 * kvroff * s132
+    d/dt(s31) <- ksingleR2si * s3 - ksingleR2is * s31 - kdegi0noUB * s31 + kdephos_y1175_internalized * s147
     d/dt(s32) <- konCaPKC * s8 * s11 - koffCaPKC * s32 - konDAGPKC * s32 * s149 + koffDAGPKC * s175
     d/dt(s33) <- kon1CaCIB1 * s8 * s13 - koff1CaCIB1 * s33 - kon2CaCIB1 * s8 * s33 + koff2CaCIB1 * s58
     d/dt(s34) <- kon2CaCIB1 * s8 * s13 - kon1CaCIB1 * s8 * s34 - koff2CaCIB1 * s34 + koff1CaCIB1 * s58
     d/dt(s35) <- konRasRaf * s18 * s19 - koffRasRaf * s35 - kpRaf * s35 + kdpRaf * s59 - rateLaw16 * s35 * s175 + kdpPKCRaf * s188
-    d/dt(s36) <- kcRR * s3 * s27 + kNRP1VEGFR1on * s4 * s25 - kdRR * s36 - kNRP1VEGFR1off * s36 - 2 * kNRP1VEGFR2on * s28 * s36 - 2 * kcVR * s28 * s36 - kvron * s1 * s36 - kvron * s1 * s36 + kNRP1VEGFR2off * s65 + kvroffvegfr1 * s68 + kvroff * s69 + kvroffvegfr1 * s71 + kdps * s127
-    d/dt(s37) <- kcRR * s2 * s27 + 2 * kNRP1VEGFR1on * s4 * s26 - kdRR * s37 - kNRP1VEGFR1on * s4 * s37 - kNRP1VEGFR1off * s37 + 2 * kNRP1VEGFR1off * s38 - 2 * kcVR * s28 * s37 - 2 * kcVR * s28 * s37 - kvron * s1 * s37 - kvron * s1 * s37 + kvroffvegfr1 * s66 + kvroffvegfr1 * s67 + kvroffvegfr1 * s72 + kvroffvegfr1 * s73
-    d/dt(s38) <- 0.5 * kcRR * s27 * s27 - kdRR * s38 + kNRP1VEGFR1on * s4 * s37 - 2 * kNRP1VEGFR1off * s38 - 4 * kcVR * s28 * s38 - 2 * kvron * s1 * s38 + kvroffvegfr1 * s74 + kvroffvegfr1 * s88
-    d/dt(s39) <- kNRP1VEGFR1on * s4 * s30 + kvron * s1 * s27 - kNRP1VEGFR1off * s39 - 2 * kcVR * s2 * s39 - 2 * kcVR * s27 * s39 + 2 * kvroffvegfr1 * s53 - 2 * kcVR * s3 * s39 + 2 * kvroff * s51 - kVEGFR1NRP1on * s4 * s39 + kVEGFR1NRP1off * s44 - kvroffvegfr1 * s39 + 4 * kvroffvegfr1 * s70 - 2 * kcVR * s39 * s108 + 2 * kvroff * s133
-    d/dt(s40) <- 2 * kNRP1VEGFR2on * s3 * s28 + kVEGFR2NRP1on * s4 * s29 - kNRP1VEGFR2off * s40 - kNRP1VEGFR2on * s3 * s40 - kcVR * s2 * s40 - kcVR * s27 * s40 - kVEGFR2NRP1off * s40 + 2 * kNRP1VEGFR2off * s79 + kvroffvegfr1 * s80 + kvroffvegfr1 * s81 - kNRP1VEGFR2on * s40 * s108 + kNRP1VEGFR2off * s110 + kdps * s131
-    d/dt(s41) <- 4 * kNRP1VEGFR2on * s24 * s28 - kNRP1VEGFR2off * s41 - kvron * s1 * s41 - kdeltaVR * s41 + kVEGFR2NRP1on * s4 * s47 - kVEGFR2NRP1off * s41 + kvroff * s75 + 2 * kvroff * s82 + kdps * s136 + kdps * s137
-    d/dt(s42) <- 2 * kNRP1VEGFR2on * s25 * s28 - kNRP1VEGFR1on * s4 * s42 - kNRP1VEGFR2off * s42 - kdeltaVR * s42 + kVEGFR2NRP1on * s4 * s48 - kVEGFR2NRP1off * s42 - kvron * s1 * s42 + kNRP1VEGFR1off * s65 + kvroffvegfr1 * s83 + kvroffvegfr1 * s89 + kdps * s157
-    d/dt(s43) <- 2 * kcVR * s2 * s28 + kVEGFR1NRP1on * s4 * s30 - kNRP1VEGFR1on * s4 * s43 + kNRP1VEGFR1off * s44 - kvroffvegfr1 * s43 - 2 * kcVR * s2 * s43 - 2 * kcVR * s27 * s43 - kNRP1VEGFR2on * s3 * s43 - kVEGFR1NRP1off * s43 - kcVR * s3 * s43 + 4 * kvroffvegfr1 * s84 + 2 * kvroffvegfr1 * s85 + kNRP1VEGFR2off * s80 + kvroff * s80 - kNRP1VEGFR2on * s43 * s108 - kcVR * s43 * s108 + kNRP1VEGFR2off * s138 + kvroff * s138
-    d/dt(s44) <- 2 * kcVR * s27 * s28 + kNRP1VEGFR1on * s4 * s43 - kNRP1VEGFR1off * s44 - kvroffvegfr1 * s44 - 2 * kcVR * s2 * s44 - 2 * kcVR * s27 * s44 - kNRP1VEGFR2on * s3 * s44 + kVEGFR1NRP1on * s4 * s39 - kVEGFR1NRP1off * s44 - kcVR * s3 * s44 + 2 * kvroffvegfr1 * s85 + 4 * kvroffvegfr1 * s86 + kNRP1VEGFR2off * s81 + kvroff * s81 - kNRP1VEGFR2on * s44 * s108 - kcVR * s44 * s108 + kNRP1VEGFR2off * s139 + kvroff * s139
-    d/dt(s45) <- 4 * kcVR * s26 * s28 - kNRP1VEGFR1on * s4 * s45 - kNRP1VEGFR1on * s4 * s45 - kvroffvegfr1 * s45 - 2 * kdeltaVR * s45 + kVEGFR1NRP1on * s4 * s55 - kVEGFR1NRP1off * s45 - kvron * s1 * s45 + kNRP1VEGFR1off * s66 + kNRP1VEGFR1off * s67 + 4 * kvroffvegfr1 * s87 + kvroffvegfr1 * s90
-    d/dt(s46) <- 2 * kcVR * s25 * s28 - kNRP1VEGFR1on * s4 * s46 - kvroffvegfr1 * s46 - kvron * s1 * s46 - 2 * kdeltaVR * s46 + kVEGFR1NRP1on * s4 * s54 - kVEGFR1NRP1off * s46 + kNRP1VEGFR1off * s68 + kvroff * s76 + 2 * kvroff * s83 + kdps * s159
-    d/dt(s47) <- 2 * kvron * s1 * s24 - kvron * s1 * s47 - kvroff * s47 - kdeltaVR * s47 - kVEGFR2NRP1on * s4 * s47 + kVEGFR2NRP1off * s41 + 2 * kvroff * s77 + 2 * kvroff * s60 + kdps * s134 + kdps * s135
-    d/dt(s48) <- kvron * s1 * s25 - kNRP1VEGFR1on * s4 * s48 - kvroff * s48 - kdeltaVR * s48 - kVEGFR2NRP1on * s4 * s48 + kVEGFR2NRP1off * s42 - kvron * s1 * s48 + kNRP1VEGFR1off * s69 + kvroffvegfr1 * s61 + kvroffvegfr1 * s78 + kdps * s162
-    d/dt(s49) <- kcVR * s3 * s29 - kdeltaRR * s49 - 2 * kvroff * s49 - kVEGFR2NRP1on * s4 * s49 - 2 * kpY1175 * s49 - kr2si * s49 + kdRR * s60 + kVEGFR2NRP1off * s79 + kdps * s92 + kr2is * s93
-    d/dt(s50) <- kcVR * s2 * s29 + 2 * kcVR * s3 * s30 - kdeltaRR * s50 - kNRP1VEGFR1on * s4 * s50 + kNRP1VEGFR1off * s51 - kvroffvegfr1 * s50 - 2 * kvroff * s50 + kdRR * s61 + kdps * s132
-    d/dt(s51) <- kcVR * s27 * s29 - kdeltaRR * s51 + kNRP1VEGFR1on * s4 * s50 - kNRP1VEGFR1off * s51 - kvroffvegfr1 * s51 + 2 * kcVR * s3 * s39 - 2 * kvroff * s51 + kdRR * s62 + kdps * s133
-    d/dt(s52) <- 2 * kcVR * s2 * s30 - kdeltaRR * s52 - 2 * kNRP1VEGFR1on * s4 * s52 + kNRP1VEGFR1off * s53 - 4 * kvroffvegfr1 * s52 + kdRR * s63
-    d/dt(s53) <- 2 * kcVR * s27 * s30 - kdeltaRR * s53 + 2 * kNRP1VEGFR1on * s4 * s52 - kNRP1VEGFR1on * s4 * s53 - kNRP1VEGFR1off * s53 + 2 * kcVR * s2 * s39 - 2 * kvroffvegfr1 * s53 - 2 * kvroffvegfr1 * s53 + kdRR * s64 + 2 * kNRP1VEGFR1off * s70
-    d/dt(s54) <- kvron * s1 * s25 - kNRP1VEGFR1on * s4 * s54 - kvron * s1 * s54 - 2 * kdeltaVR * s54 - kVEGFR1NRP1on * s4 * s54 + kVEGFR1NRP1off * s46 - kvroffvegfr1 * s54 + kNRP1VEGFR1off * s71 + kvroff * s78 + 2 * kvroff * s61 + kdps * s167
+    d/dt(s36) <- kon_vegfr_vegfr * s3 * s27 + kNRP1VEGFR1on * s4 * s25 - koff_vegfr_vegfr * s36 - kNRP1VEGFR1off * s36 - 2 * kNRP1VEGFR2on * s28 * s36 - 2 * kon_vegfr_complex_vegfr * s28 * s36 - kvron * s1 * s36 - kvron * s1 * s36 + kNRP1VEGFR2off * s65 + kvroffvegfr1 * s68 + kvroff * s69 + kvroffvegfr1 * s71 + kdephos_y1175_surface * s127
+    d/dt(s37) <- kon_vegfr_vegfr * s2 * s27 + 2 * kNRP1VEGFR1on * s4 * s26 - koff_vegfr_vegfr * s37 - kNRP1VEGFR1on * s4 * s37 - kNRP1VEGFR1off * s37 + 2 * kNRP1VEGFR1off * s38 - 2 * kon_vegfr_complex_vegfr * s28 * s37 - 2 * kon_vegfr_complex_vegfr * s28 * s37 - kvron * s1 * s37 - kvron * s1 * s37 + kvroffvegfr1 * s66 + kvroffvegfr1 * s67 + kvroffvegfr1 * s72 + kvroffvegfr1 * s73
+    d/dt(s38) <- 0.5 * kon_vegfr_vegfr * s27 * s27 - koff_vegfr_vegfr * s38 + kNRP1VEGFR1on * s4 * s37 - 2 * kNRP1VEGFR1off * s38 - 4 * kon_vegfr_complex_vegfr * s28 * s38 - 2 * kvron * s1 * s38 + kvroffvegfr1 * s74 + kvroffvegfr1 * s88
+    d/dt(s39) <- kNRP1VEGFR1on * s4 * s30 + kvron * s1 * s27 - kNRP1VEGFR1off * s39 - 2 * kon_vegfr_complex_vegfr * s2 * s39 - 2 * kon_vegfr_complex_vegfr * s27 * s39 + 2 * kvroffvegfr1 * s53 - 2 * kon_vegfr_complex_vegfr * s3 * s39 + 2 * kvroff * s51 - kVEGFR1NRP1on * s4 * s39 + kVEGFR1NRP1off * s44 - kvroffvegfr1 * s39 + 4 * kvroffvegfr1 * s70 - 2 * kon_vegfr_complex_vegfr * s39 * s108 + 2 * kvroff * s133
+    d/dt(s40) <- 2 * kNRP1VEGFR2on * s3 * s28 + kVEGFR2NRP1on * s4 * s29 - kNRP1VEGFR2off * s40 - kNRP1VEGFR2on * s3 * s40 - kon_vegfr_complex_vegfr * s2 * s40 - kon_vegfr_complex_vegfr * s27 * s40 - kVEGFR2NRP1off * s40 + 2 * kNRP1VEGFR2off * s79 + kvroffvegfr1 * s80 + kvroffvegfr1 * s81 - kNRP1VEGFR2on * s40 * s108 + kNRP1VEGFR2off * s110 + kdephos_y1175_surface * s131
+    d/dt(s41) <- 4 * kNRP1VEGFR2on * s24 * s28 - kNRP1VEGFR2off * s41 - kvron * s1 * s41 - kdeltaVR * s41 + kVEGFR2NRP1on * s4 * s47 - kVEGFR2NRP1off * s41 + kvroff * s75 + 2 * kvroff * s82 + kdephos_y1175_surface * s136 + kdephos_y1175_surface * s137
+    d/dt(s42) <- 2 * kNRP1VEGFR2on * s25 * s28 - kNRP1VEGFR1on * s4 * s42 - kNRP1VEGFR2off * s42 - kdeltaVR * s42 + kVEGFR2NRP1on * s4 * s48 - kVEGFR2NRP1off * s42 - kvron * s1 * s42 + kNRP1VEGFR1off * s65 + kvroffvegfr1 * s83 + kvroffvegfr1 * s89 + kdephos_y1175_surface * s157
+    d/dt(s43) <- 2 * kon_vegfr_complex_vegfr * s2 * s28 + kVEGFR1NRP1on * s4 * s30 - kNRP1VEGFR1on * s4 * s43 + kNRP1VEGFR1off * s44 - kvroffvegfr1 * s43 - 2 * kon_vegfr_complex_vegfr * s2 * s43 - 2 * kon_vegfr_complex_vegfr * s27 * s43 - kNRP1VEGFR2on * s3 * s43 - kVEGFR1NRP1off * s43 - kon_vegfr_complex_vegfr * s3 * s43 + 4 * kvroffvegfr1 * s84 + 2 * kvroffvegfr1 * s85 + kNRP1VEGFR2off * s80 + kvroff * s80 - kNRP1VEGFR2on * s43 * s108 - kon_vegfr_complex_vegfr * s43 * s108 + kNRP1VEGFR2off * s138 + kvroff * s138
+    d/dt(s44) <- 2 * kon_vegfr_complex_vegfr * s27 * s28 + kNRP1VEGFR1on * s4 * s43 - kNRP1VEGFR1off * s44 - kvroffvegfr1 * s44 - 2 * kon_vegfr_complex_vegfr * s2 * s44 - 2 * kon_vegfr_complex_vegfr * s27 * s44 - kNRP1VEGFR2on * s3 * s44 + kVEGFR1NRP1on * s4 * s39 - kVEGFR1NRP1off * s44 - kon_vegfr_complex_vegfr * s3 * s44 + 2 * kvroffvegfr1 * s85 + 4 * kvroffvegfr1 * s86 + kNRP1VEGFR2off * s81 + kvroff * s81 - kNRP1VEGFR2on * s44 * s108 - kon_vegfr_complex_vegfr * s44 * s108 + kNRP1VEGFR2off * s139 + kvroff * s139
+    d/dt(s45) <- 4 * kon_vegfr_complex_vegfr * s26 * s28 - kNRP1VEGFR1on * s4 * s45 - kNRP1VEGFR1on * s4 * s45 - kvroffvegfr1 * s45 - 2 * kdeltaVR * s45 + kVEGFR1NRP1on * s4 * s55 - kVEGFR1NRP1off * s45 - kvron * s1 * s45 + kNRP1VEGFR1off * s66 + kNRP1VEGFR1off * s67 + 4 * kvroffvegfr1 * s87 + kvroffvegfr1 * s90
+    d/dt(s46) <- 2 * kon_vegfr_complex_vegfr * s25 * s28 - kNRP1VEGFR1on * s4 * s46 - kvroffvegfr1 * s46 - kvron * s1 * s46 - 2 * kdeltaVR * s46 + kVEGFR1NRP1on * s4 * s54 - kVEGFR1NRP1off * s46 + kNRP1VEGFR1off * s68 + kvroff * s76 + 2 * kvroff * s83 + kdephos_y1175_surface * s159
+    d/dt(s47) <- 2 * kvron * s1 * s24 - kvron * s1 * s47 - kvroff * s47 - kdeltaVR * s47 - kVEGFR2NRP1on * s4 * s47 + kVEGFR2NRP1off * s41 + 2 * kvroff * s77 + 2 * kvroff * s60 + kdephos_y1175_surface * s134 + kdephos_y1175_surface * s135
+    d/dt(s48) <- kvron * s1 * s25 - kNRP1VEGFR1on * s4 * s48 - kvroff * s48 - kdeltaVR * s48 - kVEGFR2NRP1on * s4 * s48 + kVEGFR2NRP1off * s42 - kvron * s1 * s48 + kNRP1VEGFR1off * s69 + kvroffvegfr1 * s61 + kvroffvegfr1 * s78 + kdephos_y1175_surface * s162
+    d/dt(s49) <- kon_vegfr_complex_vegfr * s3 * s29 - kdeltaRR * s49 - 2 * kvroff * s49 - kVEGFR2NRP1on * s4 * s49 - 2 * kpY1175 * s49 - kr2si * s49 + koff_vegfr_vegfr * s60 + kVEGFR2NRP1off * s79 + kdephos_y1175_surface * s92 + kr2is * s93
+    d/dt(s50) <- kon_vegfr_complex_vegfr * s2 * s29 + 2 * kon_vegfr_complex_vegfr * s3 * s30 - kdeltaRR * s50 - kNRP1VEGFR1on * s4 * s50 + kNRP1VEGFR1off * s51 - kvroffvegfr1 * s50 - 2 * kvroff * s50 + koff_vegfr_vegfr * s61 + kdephos_y1175_surface * s132
+    d/dt(s51) <- kon_vegfr_complex_vegfr * s27 * s29 - kdeltaRR * s51 + kNRP1VEGFR1on * s4 * s50 - kNRP1VEGFR1off * s51 - kvroffvegfr1 * s51 + 2 * kon_vegfr_complex_vegfr * s3 * s39 - 2 * kvroff * s51 + koff_vegfr_vegfr * s62 + kdephos_y1175_surface * s133
+    d/dt(s52) <- 2 * kon_vegfr_complex_vegfr * s2 * s30 - kdeltaRR * s52 - 2 * kNRP1VEGFR1on * s4 * s52 + kNRP1VEGFR1off * s53 - 4 * kvroffvegfr1 * s52 + koff_vegfr_vegfr * s63
+    d/dt(s53) <- 2 * kon_vegfr_complex_vegfr * s27 * s30 - kdeltaRR * s53 + 2 * kNRP1VEGFR1on * s4 * s52 - kNRP1VEGFR1on * s4 * s53 - kNRP1VEGFR1off * s53 + 2 * kon_vegfr_complex_vegfr * s2 * s39 - 2 * kvroffvegfr1 * s53 - 2 * kvroffvegfr1 * s53 + koff_vegfr_vegfr * s64 + 2 * kNRP1VEGFR1off * s70
+    d/dt(s54) <- kvron * s1 * s25 - kNRP1VEGFR1on * s4 * s54 - kvron * s1 * s54 - 2 * kdeltaVR * s54 - kVEGFR1NRP1on * s4 * s54 + kVEGFR1NRP1off * s46 - kvroffvegfr1 * s54 + kNRP1VEGFR1off * s71 + kvroff * s78 + 2 * kvroff * s61 + kdephos_y1175_surface * s167
     d/dt(s55) <- 2 * kvron * s1 * s26 - kNRP1VEGFR1on * s4 * s55 - kNRP1VEGFR1on * s4 * s55 - 2 * kdeltaVR * s55 - kVEGFR1NRP1on * s4 * s55 + kVEGFR1NRP1off * s45 - kvron * s1 * s55 - kvroffvegfr1 * s55 + kNRP1VEGFR1off * s72 + kNRP1VEGFR1off * s73 + 4 * kvroffvegfr1 * s63 + 2 * kvroffvegfr1 * s91
-    d/dt(s57) <- ksingleR2si * s24 - ksingleR2is * s57 - kdegi0noUB * s57 + kdpi * s172
+    d/dt(s57) <- ksingleR2si * s24 - ksingleR2is * s57 - kdegi0noUB * s57 + kdephos_y1175_internalized * s172
     d/dt(s58) <- kon1CaCIB1 * s8 * s34 + kon2CaCIB1 * s8 * s33 - koff1CaCIB1 * s58 - koff2CaCIB1 * s58 - konCIB1SphK1 * s58 * s176 + koffCIB1SphK1 * s186
     d/dt(s59) <- kpRaf * s35 - koffRasRaf * s59 - kdpRaf * s59 + konRasRaf * s18 * s94 - rateLaw16 * s59 * s175 + kdpPKCRaf * s189
-    d/dt(s60) <- kdeltaRR * s49 + kdeltaVR * s47 - kdRR * s60 - 2 * kvroff * s60 - kVEGFR2NRP1on * s4 * s60 + kVEGFR2NRP1off * s82 - 2 * kpY1175 * s60 - kr2si * s60 + kdps * s97 + kr2is * s119
-    d/dt(s61) <- kdeltaRR * s50 + kdeltaVR * s48 + 2 * kdeltaVR * s54 - kdRR * s61 - kNRP1VEGFR1on * s4 * s61 + kNRP1VEGFR1off * s62 - kvroffvegfr1 * s61 - 2 * kvroff * s61 - kVEGFR2NRP1on * s4 * s61 + kVEGFR2NRP1off * s83 + kdps * s152
-    d/dt(s62) <- kdeltaRR * s51 - kdRR * s62 + kNRP1VEGFR1on * s4 * s61 - kNRP1VEGFR1off * s62 + kdeltaVR * s69 - kvroffvegfr1 * s62 + 2 * kdeltaVR * s71 - 2 * kvroff * s62 - kVEGFR2NRP1on * s4 * s62 + kVEGFR2NRP1off * s98 + kdps * s153
-    d/dt(s63) <- kdeltaRR * s52 + 2 * kdeltaVR * s55 - kdRR * s63 - 2 * kNRP1VEGFR1on * s4 * s63 + kNRP1VEGFR1off * s64 - 4 * kvroffvegfr1 * s63 - kVEGFR2NRP1on * s4 * s63 + kVEGFR2NRP1off * s87
-    d/dt(s64) <- kdeltaRR * s53 - kdRR * s64 + 2 * kNRP1VEGFR1on * s4 * s63 - kNRP1VEGFR1on * s4 * s64 - kNRP1VEGFR1off * s64 + 2 * kdeltaVR * s72 + 2 * kdeltaVR * s73 - 2 * kvroffvegfr1 * s64 - 2 * kvroffvegfr1 * s64 - kVEGFR2NRP1on * s4 * s64 + 2 * kNRP1VEGFR1off * s99 + kVEGFR2NRP1off * s100
-    d/dt(s65) <- kNRP1VEGFR1on * s4 * s42 + 2 * kNRP1VEGFR2on * s28 * s36 - kNRP1VEGFR1off * s65 - kNRP1VEGFR2off * s65 - kdeltaVR * s65 + kVEGFR2NRP1on * s4 * s69 - kVEGFR2NRP1off * s65 - kvron * s1 * s65 + kvroffvegfr1 * s98 + kvroffvegfr1 * s104 + kdps * s158
-    d/dt(s66) <- kNRP1VEGFR1on * s4 * s45 + 2 * kcVR * s28 * s37 - kNRP1VEGFR1on * s4 * s66 - kNRP1VEGFR1off * s66 + kNRP1VEGFR1off * s74 - kvroffvegfr1 * s66 - 2 * kdeltaVR * s66 + kVEGFR1NRP1on * s4 * s72 - kVEGFR1NRP1off * s66 - kvron * s1 * s66 + 2 * kvroffvegfr1 * s100 + kvroffvegfr1 * s105
-    d/dt(s67) <- kNRP1VEGFR1on * s4 * s45 + 2 * kcVR * s28 * s37 - kNRP1VEGFR1on * s4 * s67 - kNRP1VEGFR1off * s67 + kNRP1VEGFR1off * s74 - kvroffvegfr1 * s67 - 2 * kdeltaVR * s67 + kVEGFR1NRP1on * s4 * s73 - kVEGFR1NRP1off * s67 - kvron * s1 * s67 + 2 * kvroffvegfr1 * s100 + kvroffvegfr1 * s106
-    d/dt(s68) <- kNRP1VEGFR1on * s4 * s46 + 2 * kcVR * s28 * s36 - kNRP1VEGFR1off * s68 - kvroffvegfr1 * s68 - kvron * s1 * s68 - 2 * kdeltaVR * s68 + kVEGFR1NRP1on * s4 * s71 - kVEGFR1NRP1off * s68 + kvroff * s102 + 2 * kvroff * s98 + kdps * s160
-    d/dt(s69) <- kNRP1VEGFR1on * s4 * s48 + kvron * s1 * s36 - kNRP1VEGFR1off * s69 - kvroff * s69 - kdeltaVR * s69 + kvroffvegfr1 * s62 - kVEGFR2NRP1on * s4 * s69 + kVEGFR2NRP1off * s65 - kvron * s1 * s69 + kvroffvegfr1 * s103 + kdps * s163
-    d/dt(s70) <- kNRP1VEGFR1on * s4 * s53 + 2 * kcVR * s27 * s39 - kdeltaRR * s70 - 2 * kNRP1VEGFR1off * s70 - 4 * kvroffvegfr1 * s70 + kdRR * s99
-    d/dt(s71) <- kNRP1VEGFR1on * s4 * s54 + kvron * s1 * s36 - kNRP1VEGFR1off * s71 - kvron * s1 * s71 - 2 * kdeltaVR * s71 + 2 * kvroff * s62 - kVEGFR1NRP1on * s4 * s71 + kVEGFR1NRP1off * s68 - kvroffvegfr1 * s71 + kvroff * s103 + kdps * s168
+    d/dt(s60) <- kdeltaRR * s49 + kdeltaVR * s47 - koff_vegfr_vegfr * s60 - 2 * kvroff * s60 - kVEGFR2NRP1on * s4 * s60 + kVEGFR2NRP1off * s82 - 2 * kpY1175 * s60 - kr2si * s60 + kdephos_y1175_surface * s97 + kr2is * s119
+    d/dt(s61) <- kdeltaRR * s50 + kdeltaVR * s48 + 2 * kdeltaVR * s54 - koff_vegfr_vegfr * s61 - kNRP1VEGFR1on * s4 * s61 + kNRP1VEGFR1off * s62 - kvroffvegfr1 * s61 - 2 * kvroff * s61 - kVEGFR2NRP1on * s4 * s61 + kVEGFR2NRP1off * s83 + kdephos_y1175_surface * s152
+    d/dt(s62) <- kdeltaRR * s51 - koff_vegfr_vegfr * s62 + kNRP1VEGFR1on * s4 * s61 - kNRP1VEGFR1off * s62 + kdeltaVR * s69 - kvroffvegfr1 * s62 + 2 * kdeltaVR * s71 - 2 * kvroff * s62 - kVEGFR2NRP1on * s4 * s62 + kVEGFR2NRP1off * s98 + kdephos_y1175_surface * s153
+    d/dt(s63) <- kdeltaRR * s52 + 2 * kdeltaVR * s55 - koff_vegfr_vegfr * s63 - 2 * kNRP1VEGFR1on * s4 * s63 + kNRP1VEGFR1off * s64 - 4 * kvroffvegfr1 * s63 - kVEGFR2NRP1on * s4 * s63 + kVEGFR2NRP1off * s87
+    d/dt(s64) <- kdeltaRR * s53 - koff_vegfr_vegfr * s64 + 2 * kNRP1VEGFR1on * s4 * s63 - kNRP1VEGFR1on * s4 * s64 - kNRP1VEGFR1off * s64 + 2 * kdeltaVR * s72 + 2 * kdeltaVR * s73 - 2 * kvroffvegfr1 * s64 - 2 * kvroffvegfr1 * s64 - kVEGFR2NRP1on * s4 * s64 + 2 * kNRP1VEGFR1off * s99 + kVEGFR2NRP1off * s100
+    d/dt(s65) <- kNRP1VEGFR1on * s4 * s42 + 2 * kNRP1VEGFR2on * s28 * s36 - kNRP1VEGFR1off * s65 - kNRP1VEGFR2off * s65 - kdeltaVR * s65 + kVEGFR2NRP1on * s4 * s69 - kVEGFR2NRP1off * s65 - kvron * s1 * s65 + kvroffvegfr1 * s98 + kvroffvegfr1 * s104 + kdephos_y1175_surface * s158
+    d/dt(s66) <- kNRP1VEGFR1on * s4 * s45 + 2 * kon_vegfr_complex_vegfr * s28 * s37 - kNRP1VEGFR1on * s4 * s66 - kNRP1VEGFR1off * s66 + kNRP1VEGFR1off * s74 - kvroffvegfr1 * s66 - 2 * kdeltaVR * s66 + kVEGFR1NRP1on * s4 * s72 - kVEGFR1NRP1off * s66 - kvron * s1 * s66 + 2 * kvroffvegfr1 * s100 + kvroffvegfr1 * s105
+    d/dt(s67) <- kNRP1VEGFR1on * s4 * s45 + 2 * kon_vegfr_complex_vegfr * s28 * s37 - kNRP1VEGFR1on * s4 * s67 - kNRP1VEGFR1off * s67 + kNRP1VEGFR1off * s74 - kvroffvegfr1 * s67 - 2 * kdeltaVR * s67 + kVEGFR1NRP1on * s4 * s73 - kVEGFR1NRP1off * s67 - kvron * s1 * s67 + 2 * kvroffvegfr1 * s100 + kvroffvegfr1 * s106
+    d/dt(s68) <- kNRP1VEGFR1on * s4 * s46 + 2 * kon_vegfr_complex_vegfr * s28 * s36 - kNRP1VEGFR1off * s68 - kvroffvegfr1 * s68 - kvron * s1 * s68 - 2 * kdeltaVR * s68 + kVEGFR1NRP1on * s4 * s71 - kVEGFR1NRP1off * s68 + kvroff * s102 + 2 * kvroff * s98 + kdephos_y1175_surface * s160
+    d/dt(s69) <- kNRP1VEGFR1on * s4 * s48 + kvron * s1 * s36 - kNRP1VEGFR1off * s69 - kvroff * s69 - kdeltaVR * s69 + kvroffvegfr1 * s62 - kVEGFR2NRP1on * s4 * s69 + kVEGFR2NRP1off * s65 - kvron * s1 * s69 + kvroffvegfr1 * s103 + kdephos_y1175_surface * s163
+    d/dt(s70) <- kNRP1VEGFR1on * s4 * s53 + 2 * kon_vegfr_complex_vegfr * s27 * s39 - kdeltaRR * s70 - 2 * kNRP1VEGFR1off * s70 - 4 * kvroffvegfr1 * s70 + koff_vegfr_vegfr * s99
+    d/dt(s71) <- kNRP1VEGFR1on * s4 * s54 + kvron * s1 * s36 - kNRP1VEGFR1off * s71 - kvron * s1 * s71 - 2 * kdeltaVR * s71 + 2 * kvroff * s62 - kVEGFR1NRP1on * s4 * s71 + kVEGFR1NRP1off * s68 - kvroffvegfr1 * s71 + kvroff * s103 + kdephos_y1175_surface * s168
     d/dt(s72) <- kNRP1VEGFR1on * s4 * s55 + kvron * s1 * s37 - kNRP1VEGFR1on * s4 * s72 - kNRP1VEGFR1off * s72 + kNRP1VEGFR1off * s88 - 2 * kdeltaVR * s72 + 2 * kvroffvegfr1 * s64 - kVEGFR1NRP1on * s4 * s72 + kVEGFR1NRP1off * s66 - kvron * s1 * s72 - kvroffvegfr1 * s72 + kvroffvegfr1 * s107
     d/dt(s73) <- kNRP1VEGFR1on * s4 * s55 + kvron * s1 * s37 - kNRP1VEGFR1on * s4 * s73 - kNRP1VEGFR1off * s73 + kNRP1VEGFR1off * s88 - 2 * kdeltaVR * s73 + 2 * kvroffvegfr1 * s64 - kVEGFR1NRP1on * s4 * s73 + kVEGFR1NRP1off * s67 - kvron * s1 * s73 - kvroffvegfr1 * s73 + kvroffvegfr1 * s107
-    d/dt(s74) <- 4 * kcVR * s28 * s38 + kNRP1VEGFR1on * s4 * s66 + kNRP1VEGFR1on * s4 * s67 - kNRP1VEGFR1off * s74 - kNRP1VEGFR1off * s74 - kvroffvegfr1 * s74 - 2 * kdeltaVR * s74 + kVEGFR1NRP1on * s4 * s88 - kVEGFR1NRP1off * s74 - kvron * s1 * s74 + 4 * kvroffvegfr1 * s101 + kvroffvegfr1 * s114
-    d/dt(s75) <- kvron * s1 * s41 - kvroff * s75 - kVEGFR2NRP1on * s4 * s75 + 2 * kVEGFR2NRP1on * s4 * s77 - kVEGFR2NRP1off * s75 + 2 * kVEGFR2NRP1off * s111 + kdps * s165 + kdps * s166
-    d/dt(s76) <- kvron * s1 * s46 - kNRP1VEGFR1on * s4 * s76 - kvroff * s76 - kVEGFR2NRP1on * s4 * s76 + kVEGFR1NRP1on * s4 * s78 - kVEGFR1NRP1off * s76 + kNRP1VEGFR1off * s102 + kVEGFR2NRP1off * s112 + kdps * s178
-    d/dt(s77) <- kvron * s1 * s47 - 2 * kvroff * s77 - 2 * kVEGFR2NRP1on * s4 * s77 + kVEGFR2NRP1off * s75 + kdps * s164
-    d/dt(s78) <- kvron * s1 * s54 + kvron * s1 * s48 - kNRP1VEGFR1on * s4 * s78 - kvroff * s78 - kVEGFR2NRP1on * s4 * s78 + kVEGFR2NRP1off * s89 - kVEGFR1NRP1on * s4 * s78 + kVEGFR1NRP1off * s76 - kvroffvegfr1 * s78 + kNRP1VEGFR1off * s103 + kdps * s181
-    d/dt(s79) <- kNRP1VEGFR2on * s3 * s40 + kVEGFR2NRP1on * s4 * s49 - kdeltaRR * s79 + kdRR * s82 - 2 * kNRP1VEGFR2off * s79 - kVEGFR2NRP1off * s79 - 2 * kpY1175 * s79 - kr2NRP1si * s79 + kdps * s110 + kr2NRP1is * s120
-    d/dt(s80) <- kcVR * s2 * s40 + kNRP1VEGFR2on * s3 * s43 + kcVR * s3 * s43 - kdeltaRR * s80 + kdRR * s83 - kNRP1VEGFR1on * s4 * s80 + kNRP1VEGFR1off * s81 - kvroffvegfr1 * s80 - kNRP1VEGFR2off * s80 - kvroff * s80 + kdps * s138
-    d/dt(s81) <- kcVR * s27 * s40 + kNRP1VEGFR2on * s3 * s44 + kcVR * s3 * s44 - kdeltaRR * s81 + kNRP1VEGFR1on * s4 * s80 - kNRP1VEGFR1off * s81 - kvroffvegfr1 * s81 - kNRP1VEGFR2off * s81 - kvroff * s81 + kdRR * s98 + kdps * s139
-    d/dt(s82) <- kdeltaVR * s41 + kdeltaRR * s79 - kdRR * s82 - 2 * kvroff * s82 + kVEGFR2NRP1on * s4 * s60 - kVEGFR2NRP1off * s82 - 2 * kpY1175 * s82 - kr2NRP1si * s82 + kdps * s116 + kr2NRP1is * s121
-    d/dt(s83) <- kdeltaVR * s42 + 2 * kdeltaVR * s46 + kdeltaRR * s80 - kdRR * s83 - kNRP1VEGFR1on * s4 * s83 - kvroffvegfr1 * s83 - 2 * kvroff * s83 + kVEGFR2NRP1on * s4 * s61 - kVEGFR2NRP1off * s83 + kNRP1VEGFR1off * s98 + kdps * s154
-    d/dt(s84) <- 2 * kcVR * s2 * s43 - kdeltaRR * s84 + kdRR * s87 - 2 * kNRP1VEGFR1on * s4 * s84 + kNRP1VEGFR1off * s85 - 4 * kvroffvegfr1 * s84
-    d/dt(s85) <- 2 * kcVR * s27 * s43 + 2 * kcVR * s2 * s44 - kdeltaRR * s85 + 2 * kNRP1VEGFR1on * s4 * s84 - kNRP1VEGFR1on * s4 * s85 - kNRP1VEGFR1off * s85 + 2 * kNRP1VEGFR1off * s86 - 2 * kvroffvegfr1 * s85 - 2 * kvroffvegfr1 * s85 + kdRR * s100
-    d/dt(s86) <- 2 * kcVR * s27 * s44 - kdeltaRR * s86 + kNRP1VEGFR1on * s4 * s85 - 2 * kNRP1VEGFR1off * s86 - 4 * kvroffvegfr1 * s86 + kdRR * s101
-    d/dt(s87) <- 2 * kdeltaVR * s45 + kdeltaRR * s84 - kdRR * s87 - 2 * kNRP1VEGFR1on * s4 * s87 - 4 * kvroffvegfr1 * s87 + kVEGFR2NRP1on * s4 * s63 - kVEGFR2NRP1off * s87 + kNRP1VEGFR1off * s100
+    d/dt(s74) <- 4 * kon_vegfr_complex_vegfr * s28 * s38 + kNRP1VEGFR1on * s4 * s66 + kNRP1VEGFR1on * s4 * s67 - kNRP1VEGFR1off * s74 - kNRP1VEGFR1off * s74 - kvroffvegfr1 * s74 - 2 * kdeltaVR * s74 + kVEGFR1NRP1on * s4 * s88 - kVEGFR1NRP1off * s74 - kvron * s1 * s74 + 4 * kvroffvegfr1 * s101 + kvroffvegfr1 * s114
+    d/dt(s75) <- kvron * s1 * s41 - kvroff * s75 - kVEGFR2NRP1on * s4 * s75 + 2 * kVEGFR2NRP1on * s4 * s77 - kVEGFR2NRP1off * s75 + 2 * kVEGFR2NRP1off * s111 + kdephos_y1175_surface * s165 + kdephos_y1175_surface * s166
+    d/dt(s76) <- kvron * s1 * s46 - kNRP1VEGFR1on * s4 * s76 - kvroff * s76 - kVEGFR2NRP1on * s4 * s76 + kVEGFR1NRP1on * s4 * s78 - kVEGFR1NRP1off * s76 + kNRP1VEGFR1off * s102 + kVEGFR2NRP1off * s112 + kdephos_y1175_surface * s178
+    d/dt(s77) <- kvron * s1 * s47 - 2 * kvroff * s77 - 2 * kVEGFR2NRP1on * s4 * s77 + kVEGFR2NRP1off * s75 + kdephos_y1175_surface * s164
+    d/dt(s78) <- kvron * s1 * s54 + kvron * s1 * s48 - kNRP1VEGFR1on * s4 * s78 - kvroff * s78 - kVEGFR2NRP1on * s4 * s78 + kVEGFR2NRP1off * s89 - kVEGFR1NRP1on * s4 * s78 + kVEGFR1NRP1off * s76 - kvroffvegfr1 * s78 + kNRP1VEGFR1off * s103 + kdephos_y1175_surface * s181
+    d/dt(s79) <- kNRP1VEGFR2on * s3 * s40 + kVEGFR2NRP1on * s4 * s49 - kdeltaRR * s79 + koff_vegfr_vegfr * s82 - 2 * kNRP1VEGFR2off * s79 - kVEGFR2NRP1off * s79 - 2 * kpY1175 * s79 - kr2NRP1si * s79 + kdephos_y1175_surface * s110 + kr2NRP1is * s120
+    d/dt(s80) <- kon_vegfr_complex_vegfr * s2 * s40 + kNRP1VEGFR2on * s3 * s43 + kon_vegfr_complex_vegfr * s3 * s43 - kdeltaRR * s80 + koff_vegfr_vegfr * s83 - kNRP1VEGFR1on * s4 * s80 + kNRP1VEGFR1off * s81 - kvroffvegfr1 * s80 - kNRP1VEGFR2off * s80 - kvroff * s80 + kdephos_y1175_surface * s138
+    d/dt(s81) <- kon_vegfr_complex_vegfr * s27 * s40 + kNRP1VEGFR2on * s3 * s44 + kon_vegfr_complex_vegfr * s3 * s44 - kdeltaRR * s81 + kNRP1VEGFR1on * s4 * s80 - kNRP1VEGFR1off * s81 - kvroffvegfr1 * s81 - kNRP1VEGFR2off * s81 - kvroff * s81 + koff_vegfr_vegfr * s98 + kdephos_y1175_surface * s139
+    d/dt(s82) <- kdeltaVR * s41 + kdeltaRR * s79 - koff_vegfr_vegfr * s82 - 2 * kvroff * s82 + kVEGFR2NRP1on * s4 * s60 - kVEGFR2NRP1off * s82 - 2 * kpY1175 * s82 - kr2NRP1si * s82 + kdephos_y1175_surface * s116 + kr2NRP1is * s121
+    d/dt(s83) <- kdeltaVR * s42 + 2 * kdeltaVR * s46 + kdeltaRR * s80 - koff_vegfr_vegfr * s83 - kNRP1VEGFR1on * s4 * s83 - kvroffvegfr1 * s83 - 2 * kvroff * s83 + kVEGFR2NRP1on * s4 * s61 - kVEGFR2NRP1off * s83 + kNRP1VEGFR1off * s98 + kdephos_y1175_surface * s154
+    d/dt(s84) <- 2 * kon_vegfr_complex_vegfr * s2 * s43 - kdeltaRR * s84 + koff_vegfr_vegfr * s87 - 2 * kNRP1VEGFR1on * s4 * s84 + kNRP1VEGFR1off * s85 - 4 * kvroffvegfr1 * s84
+    d/dt(s85) <- 2 * kon_vegfr_complex_vegfr * s27 * s43 + 2 * kon_vegfr_complex_vegfr * s2 * s44 - kdeltaRR * s85 + 2 * kNRP1VEGFR1on * s4 * s84 - kNRP1VEGFR1on * s4 * s85 - kNRP1VEGFR1off * s85 + 2 * kNRP1VEGFR1off * s86 - 2 * kvroffvegfr1 * s85 - 2 * kvroffvegfr1 * s85 + koff_vegfr_vegfr * s100
+    d/dt(s86) <- 2 * kon_vegfr_complex_vegfr * s27 * s44 - kdeltaRR * s86 + kNRP1VEGFR1on * s4 * s85 - 2 * kNRP1VEGFR1off * s86 - 4 * kvroffvegfr1 * s86 + koff_vegfr_vegfr * s101
+    d/dt(s87) <- 2 * kdeltaVR * s45 + kdeltaRR * s84 - koff_vegfr_vegfr * s87 - 2 * kNRP1VEGFR1on * s4 * s87 - 4 * kvroffvegfr1 * s87 + kVEGFR2NRP1on * s4 * s63 - kVEGFR2NRP1off * s87 + kNRP1VEGFR1off * s100
     d/dt(s88) <- 2 * kvron * s1 * s38 + kNRP1VEGFR1on * s4 * s72 + kNRP1VEGFR1on * s4 * s73 - kNRP1VEGFR1off * s88 - kNRP1VEGFR1off * s88 - 2 * kdeltaVR * s88 - kVEGFR1NRP1on * s4 * s88 + kVEGFR1NRP1off * s74 - kvron * s1 * s88 - kvroffvegfr1 * s88 + 4 * kvroffvegfr1 * s99 + 2 * kvroffvegfr1 * s115
-    d/dt(s89) <- kvron * s1 * s42 - kNRP1VEGFR1on * s4 * s89 + kVEGFR2NRP1on * s4 * s78 - kVEGFR2NRP1off * s89 - kVEGFR1NRP1on * s4 * s89 - kvroffvegfr1 * s89 + kNRP1VEGFR1off * s104 + kVEGFR1NRP1off * s112 + kdps * s184
+    d/dt(s89) <- kvron * s1 * s42 - kNRP1VEGFR1on * s4 * s89 + kVEGFR2NRP1on * s4 * s78 - kVEGFR2NRP1off * s89 - kVEGFR1NRP1on * s4 * s89 - kvroffvegfr1 * s89 + kNRP1VEGFR1off * s104 + kVEGFR1NRP1off * s112 + kdephos_y1175_surface * s184
     d/dt(s90) <- kvron * s1 * s45 - kNRP1VEGFR1on * s4 * s90 - kNRP1VEGFR1on * s4 * s90 - kVEGFR1NRP1on * s4 * s90 + 2 * kVEGFR1NRP1on * s4 * s91 - kVEGFR1NRP1off * s90 - kvroffvegfr1 * s90 + kNRP1VEGFR1off * s105 + kNRP1VEGFR1off * s106 + 2 * kVEGFR1NRP1off * s113
     d/dt(s91) <- kvron * s1 * s55 - 2 * kNRP1VEGFR1on * s4 * s91 - 2 * kVEGFR1NRP1on * s4 * s91 + kVEGFR1NRP1off * s90 - 2 * kvroffvegfr1 * s91 + kNRP1VEGFR1off * s107
-    d/dt(s92) <- 2 * kpY1175 * s49 - kdeltaRR * s92 - kvroff * s92 - kvroff * s92 - kVEGFR2NRP1on * s4 * s92 - kpY1175 * s92 - kdps * s92 - kr2si * s92 + kdRR * s97 + kcVR * s29 * s108 + kcVR * s3 * s109 + kVEGFR2NRP1off * s110 + 2 * kdps * s117 + kr2is * s118
-    d/dt(s93) <- kr2si * s49 - 2 * kpY1175 * s93 - kr2is * s93 - kdegi0noUB * s93 + kdpi * s118
+    d/dt(s92) <- 2 * kpY1175 * s49 - kdeltaRR * s92 - kvroff * s92 - kvroff * s92 - kVEGFR2NRP1on * s4 * s92 - kpY1175 * s92 - kdephos_y1175_surface * s92 - kr2si * s92 + koff_vegfr_vegfr * s97 + kon_vegfr_complex_vegfr * s29 * s108 + kon_vegfr_complex_vegfr * s3 * s109 + kVEGFR2NRP1off * s110 + 2 * kdephos_y1175_surface * s117 + kr2is * s118
+    d/dt(s93) <- kr2si * s49 - 2 * kpY1175 * s93 - kr2is * s93 - kdegi0noUB * s93 + kdephos_y1175_internalized * s118
     d/dt(s94) <- koffRasRaf * s59 - konRasRaf * s18 * s94 - kdpRaf * s94 - rateLaw16 * s94 * s175 + kdpPKCRaf * s190
     d/dt(s95) <- rateLaw19 * s20 * s59 + rateLaw19 * s20 * s94 - rateLaw20 * s59 * s95 - rateLaw20 * s94 * s95 - kdpMEK12_1 * s95 + kdpMEK12_2 * s123 + rateLaw21 * s20 * s189 + rateLaw21 * s20 * s190 - rateLaw22 * s95 * s189 - rateLaw22 * s95 * s190 + rateLaw23 * s20 * s187 + rateLaw23 * s20 * s188 - rateLaw24 * s95 * s187 - rateLaw24 * s95 * s188
     d/dt(s96) <- rateLaw20 * s20 * s59 - rateLaw19 * s59 * s96 - rateLaw19 * s94 * s96 + rateLaw20 * s20 * s94 - kdpMEK12_2 * s96 + kdpMEK12_1 * s123 - rateLaw21 * s96 * s189 - rateLaw21 * s96 * s190 + rateLaw22 * s20 * s189 + rateLaw22 * s20 * s190 - rateLaw23 * s96 * s187 - rateLaw23 * s96 * s188 + rateLaw24 * s20 * s187 + rateLaw24 * s20 * s188
-    d/dt(s97) <- kdeltaRR * s92 + 2 * kpY1175 * s60 - kdRR * s97 - kvroff * s97 - kvroff * s97 - kVEGFR2NRP1on * s4 * s97 + kVEGFR2NRP1off * s116 - kpY1175 * s97 - kdps * s97 - kr2si * s97 + kdeltaVR * s134 + kdeltaVR * s135 + 2 * kdps * s128 + kr2is * s144
-    d/dt(s98) <- kdeltaRR * s81 + kNRP1VEGFR1on * s4 * s83 + kdeltaVR * s65 + 2 * kdeltaVR * s68 + kVEGFR2NRP1on * s4 * s62 - kdRR * s98 - kNRP1VEGFR1off * s98 - kvroffvegfr1 * s98 - 2 * kvroff * s98 - kVEGFR2NRP1off * s98 + kdps * s155
-    d/dt(s99) <- kdeltaRR * s70 + kNRP1VEGFR1on * s4 * s64 + 2 * kdeltaVR * s88 - kdRR * s99 - 2 * kNRP1VEGFR1off * s99 - 4 * kvroffvegfr1 * s99 - kVEGFR2NRP1on * s4 * s99 + kVEGFR2NRP1off * s101
-    d/dt(s100) <- kdeltaRR * s85 + 2 * kNRP1VEGFR1on * s4 * s87 + 2 * kdeltaVR * s66 + 2 * kdeltaVR * s67 + kVEGFR2NRP1on * s4 * s64 - kdRR * s100 - kNRP1VEGFR1on * s4 * s100 - kNRP1VEGFR1off * s100 + 2 * kNRP1VEGFR1off * s101 - 2 * kvroffvegfr1 * s100 - 2 * kvroffvegfr1 * s100 - kVEGFR2NRP1off * s100
-    d/dt(s101) <- kdeltaRR * s86 + 2 * kdeltaVR * s74 - kdRR * s101 + kNRP1VEGFR1on * s4 * s100 - 2 * kNRP1VEGFR1off * s101 - 4 * kvroffvegfr1 * s101 + kVEGFR2NRP1on * s4 * s99 - kVEGFR2NRP1off * s101
-    d/dt(s102) <- kNRP1VEGFR1on * s4 * s76 + kvron * s1 * s68 - kNRP1VEGFR1off * s102 - kvroff * s102 - kVEGFR2NRP1on * s4 * s102 + kVEGFR1NRP1on * s4 * s103 - kVEGFR1NRP1off * s102 + kVEGFR2NRP1off * s129 + kdps * s179
-    d/dt(s103) <- kNRP1VEGFR1on * s4 * s78 + kvron * s1 * s71 + kvron * s1 * s69 - kNRP1VEGFR1off * s103 - kvroff * s103 - kVEGFR2NRP1on * s4 * s103 + kVEGFR2NRP1off * s104 - kVEGFR1NRP1on * s4 * s103 + kVEGFR1NRP1off * s102 - kvroffvegfr1 * s103 + kdps * s182
-    d/dt(s104) <- kNRP1VEGFR1on * s4 * s89 + kvron * s1 * s65 - kNRP1VEGFR1off * s104 + kVEGFR2NRP1on * s4 * s103 - kVEGFR2NRP1off * s104 - kVEGFR1NRP1on * s4 * s104 - kvroffvegfr1 * s104 + kVEGFR1NRP1off * s129 + kdps * s185
+    d/dt(s97) <- kdeltaRR * s92 + 2 * kpY1175 * s60 - koff_vegfr_vegfr * s97 - kvroff * s97 - kvroff * s97 - kVEGFR2NRP1on * s4 * s97 + kVEGFR2NRP1off * s116 - kpY1175 * s97 - kdephos_y1175_surface * s97 - kr2si * s97 + kdeltaVR * s134 + kdeltaVR * s135 + 2 * kdephos_y1175_surface * s128 + kr2is * s144
+    d/dt(s98) <- kdeltaRR * s81 + kNRP1VEGFR1on * s4 * s83 + kdeltaVR * s65 + 2 * kdeltaVR * s68 + kVEGFR2NRP1on * s4 * s62 - koff_vegfr_vegfr * s98 - kNRP1VEGFR1off * s98 - kvroffvegfr1 * s98 - 2 * kvroff * s98 - kVEGFR2NRP1off * s98 + kdephos_y1175_surface * s155
+    d/dt(s99) <- kdeltaRR * s70 + kNRP1VEGFR1on * s4 * s64 + 2 * kdeltaVR * s88 - koff_vegfr_vegfr * s99 - 2 * kNRP1VEGFR1off * s99 - 4 * kvroffvegfr1 * s99 - kVEGFR2NRP1on * s4 * s99 + kVEGFR2NRP1off * s101
+    d/dt(s100) <- kdeltaRR * s85 + 2 * kNRP1VEGFR1on * s4 * s87 + 2 * kdeltaVR * s66 + 2 * kdeltaVR * s67 + kVEGFR2NRP1on * s4 * s64 - koff_vegfr_vegfr * s100 - kNRP1VEGFR1on * s4 * s100 - kNRP1VEGFR1off * s100 + 2 * kNRP1VEGFR1off * s101 - 2 * kvroffvegfr1 * s100 - 2 * kvroffvegfr1 * s100 - kVEGFR2NRP1off * s100
+    d/dt(s101) <- kdeltaRR * s86 + 2 * kdeltaVR * s74 - koff_vegfr_vegfr * s101 + kNRP1VEGFR1on * s4 * s100 - 2 * kNRP1VEGFR1off * s101 - 4 * kvroffvegfr1 * s101 + kVEGFR2NRP1on * s4 * s99 - kVEGFR2NRP1off * s101
+    d/dt(s102) <- kNRP1VEGFR1on * s4 * s76 + kvron * s1 * s68 - kNRP1VEGFR1off * s102 - kvroff * s102 - kVEGFR2NRP1on * s4 * s102 + kVEGFR1NRP1on * s4 * s103 - kVEGFR1NRP1off * s102 + kVEGFR2NRP1off * s129 + kdephos_y1175_surface * s179
+    d/dt(s103) <- kNRP1VEGFR1on * s4 * s78 + kvron * s1 * s71 + kvron * s1 * s69 - kNRP1VEGFR1off * s103 - kvroff * s103 - kVEGFR2NRP1on * s4 * s103 + kVEGFR2NRP1off * s104 - kVEGFR1NRP1on * s4 * s103 + kVEGFR1NRP1off * s102 - kvroffvegfr1 * s103 + kdephos_y1175_surface * s182
+    d/dt(s104) <- kNRP1VEGFR1on * s4 * s89 + kvron * s1 * s65 - kNRP1VEGFR1off * s104 + kVEGFR2NRP1on * s4 * s103 - kVEGFR2NRP1off * s104 - kVEGFR1NRP1on * s4 * s104 - kvroffvegfr1 * s104 + kVEGFR1NRP1off * s129 + kdephos_y1175_surface * s185
     d/dt(s105) <- kNRP1VEGFR1on * s4 * s90 + kvron * s1 * s66 - kNRP1VEGFR1on * s4 * s105 - kNRP1VEGFR1off * s105 + kNRP1VEGFR1off * s114 - kVEGFR1NRP1on * s4 * s105 + kVEGFR1NRP1on * s4 * s107 - kVEGFR1NRP1off * s105 - kvroffvegfr1 * s105 + kVEGFR1NRP1off * s130
     d/dt(s106) <- kNRP1VEGFR1on * s4 * s90 + kvron * s1 * s67 - kNRP1VEGFR1on * s4 * s106 - kNRP1VEGFR1off * s106 + kNRP1VEGFR1off * s114 - kVEGFR1NRP1on * s4 * s106 + kVEGFR1NRP1on * s4 * s107 - kVEGFR1NRP1off * s106 - kvroffvegfr1 * s106 + kVEGFR1NRP1off * s130
     d/dt(s107) <- 2 * kNRP1VEGFR1on * s4 * s91 + kvron * s1 * s72 + kvron * s1 * s73 - kNRP1VEGFR1on * s4 * s107 - kNRP1VEGFR1off * s107 + 2 * kNRP1VEGFR1off * s115 - kVEGFR1NRP1on * s4 * s107 - kVEGFR1NRP1on * s4 * s107 + kVEGFR1NRP1off * s105 + kVEGFR1NRP1off * s106 - kvroffvegfr1 * s107 - kvroffvegfr1 * s107
-    d/dt(s108) <- kvroff * s92 - kcRR * s3 * s108 - 2 * (0.5 * kcRR * s108 * s108) - kcRR * s2 * s108 - kcRR * s27 * s108 - 2 * kNRP1VEGFR2on * s28 * s108 - kvron * s1 * s108 + kvroff * s109 - kcVR * s29 * s108 - kcVR * s108 * s109 + 2 * kvroff * s117 - 2 * kcVR * s30 * s108 - 2 * kcVR * s39 * s108 - kNRP1VEGFR2on * s40 * s108 + kNRP1VEGFR2off * s110 - kNRP1VEGFR2on * s43 * s108 - kNRP1VEGFR2on * s44 * s108 - kcVR * s43 * s108 - kcVR * s44 * s108 - kdps * s108 - ksingleR2si * s108 + kdRR * s124 + 2 * (kdRR * s125) + kdRR * s126 + kdRR * s127 + kNRP1VEGFR2off * s131 + 2 * kvroff * s132 + 2 * kvroff * s133 - kNRP1VEGFR2on * s108 * s131 + 2 * kNRP1VEGFR2off * s140 + kNRP1VEGFR2off * s138 + kNRP1VEGFR2off * s139 + kvroff * s138 + kvroff * s139 + ksingleR2is * s147
-    d/dt(s109) <- kvroff * s92 + kvron * s1 * s108 - kvroff * s109 - kcVR * s3 * s109 - kcVR * s108 * s109 + 2 * kvroff * s117 - kcVR * s2 * s109 - kcVR * s27 * s109 - kVEGFR2NRP1on * s4 * s109 - kdps * s109 + kvroffvegfr1 * s132 + kvroffvegfr1 * s133 + kVEGFR2NRP1off * s131
-    d/dt(s110) <- kVEGFR2NRP1on * s4 * s92 + 2 * kpY1175 * s79 - kdeltaRR * s110 + kdRR * s116 + kNRP1VEGFR2on * s40 * s108 - kNRP1VEGFR2off * s110 - kNRP1VEGFR2off * s110 - kVEGFR2NRP1off * s110 - kpY1175 * s110 - kdps * s110 - kr2NRP1si * s110 + kNRP1VEGFR2on * s3 * s131 + 2 * kdps * s140 + kr2NRP1is * s145
-    d/dt(s111) <- kVEGFR2NRP1on * s4 * s75 - 2 * kVEGFR2NRP1off * s111 + kdps * s183
-    d/dt(s112) <- kVEGFR2NRP1on * s4 * s76 + kVEGFR1NRP1on * s4 * s89 - kNRP1VEGFR1on * s4 * s112 - kVEGFR2NRP1off * s112 - kVEGFR1NRP1off * s112 + kNRP1VEGFR1off * s129 + kdps * s192
+    d/dt(s108) <- kvroff * s92 - kon_vegfr_vegfr * s3 * s108 - 2 * (0.5 * kon_vegfr_vegfr * s108 * s108) - kon_vegfr_vegfr * s2 * s108 - kon_vegfr_vegfr * s27 * s108 - 2 * kNRP1VEGFR2on * s28 * s108 - kvron * s1 * s108 + kvroff * s109 - kon_vegfr_complex_vegfr * s29 * s108 - kon_vegfr_complex_vegfr * s108 * s109 + 2 * kvroff * s117 - 2 * kon_vegfr_complex_vegfr * s30 * s108 - 2 * kon_vegfr_complex_vegfr * s39 * s108 - kNRP1VEGFR2on * s40 * s108 + kNRP1VEGFR2off * s110 - kNRP1VEGFR2on * s43 * s108 - kNRP1VEGFR2on * s44 * s108 - kon_vegfr_complex_vegfr * s43 * s108 - kon_vegfr_complex_vegfr * s44 * s108 - kdephos_y1175_surface * s108 - ksingleR2si * s108 + koff_vegfr_vegfr * s124 + 2 * (koff_vegfr_vegfr * s125) + koff_vegfr_vegfr * s126 + koff_vegfr_vegfr * s127 + kNRP1VEGFR2off * s131 + 2 * kvroff * s132 + 2 * kvroff * s133 - kNRP1VEGFR2on * s108 * s131 + 2 * kNRP1VEGFR2off * s140 + kNRP1VEGFR2off * s138 + kNRP1VEGFR2off * s139 + kvroff * s138 + kvroff * s139 + ksingleR2is * s147
+    d/dt(s109) <- kvroff * s92 + kvron * s1 * s108 - kvroff * s109 - kon_vegfr_complex_vegfr * s3 * s109 - kon_vegfr_complex_vegfr * s108 * s109 + 2 * kvroff * s117 - kon_vegfr_complex_vegfr * s2 * s109 - kon_vegfr_complex_vegfr * s27 * s109 - kVEGFR2NRP1on * s4 * s109 - kdephos_y1175_surface * s109 + kvroffvegfr1 * s132 + kvroffvegfr1 * s133 + kVEGFR2NRP1off * s131
+    d/dt(s110) <- kVEGFR2NRP1on * s4 * s92 + 2 * kpY1175 * s79 - kdeltaRR * s110 + koff_vegfr_vegfr * s116 + kNRP1VEGFR2on * s40 * s108 - kNRP1VEGFR2off * s110 - kNRP1VEGFR2off * s110 - kVEGFR2NRP1off * s110 - kpY1175 * s110 - kdephos_y1175_surface * s110 - kr2NRP1si * s110 + kNRP1VEGFR2on * s3 * s131 + 2 * kdephos_y1175_surface * s140 + kr2NRP1is * s145
+    d/dt(s111) <- kVEGFR2NRP1on * s4 * s75 - 2 * kVEGFR2NRP1off * s111 + kdephos_y1175_surface * s183
+    d/dt(s112) <- kVEGFR2NRP1on * s4 * s76 + kVEGFR1NRP1on * s4 * s89 - kNRP1VEGFR1on * s4 * s112 - kVEGFR2NRP1off * s112 - kVEGFR1NRP1off * s112 + kNRP1VEGFR1off * s129 + kdephos_y1175_surface * s192
     d/dt(s113) <- kVEGFR1NRP1on * s4 * s90 - 2 * kNRP1VEGFR1on * s4 * s113 - 2 * kVEGFR1NRP1off * s113 + kNRP1VEGFR1off * s130
     d/dt(s114) <- kvron * s1 * s74 + kNRP1VEGFR1on * s4 * s105 + kNRP1VEGFR1on * s4 * s106 - kNRP1VEGFR1off * s114 - kNRP1VEGFR1off * s114 - kVEGFR1NRP1on * s4 * s114 + 2 * kVEGFR1NRP1on * s4 * s115 - kVEGFR1NRP1off * s114 - kvroffvegfr1 * s114 + 2 * kVEGFR1NRP1off * s141
     d/dt(s115) <- kvron * s1 * s88 + kNRP1VEGFR1on * s4 * s107 - 2 * kNRP1VEGFR1off * s115 - 2 * kVEGFR1NRP1on * s4 * s115 + kVEGFR1NRP1off * s114 - 2 * kvroffvegfr1 * s115
-    d/dt(s116) <- 2 * kpY1175 * s82 + kdeltaRR * s110 - kdRR * s116 - kvroff * s116 - kvroff * s116 + kVEGFR2NRP1on * s4 * s97 - kVEGFR2NRP1off * s116 - kpY1175 * s116 - kdps * s116 - kr2NRP1si * s116 + kdeltaVR * s136 + kdeltaVR * s137 + 2 * kdps * s142 + kr2NRP1is * s146
-    d/dt(s117) <- kpY1175 * s92 - kdeltaRR * s117 + kcVR * s108 * s109 - 2 * kvroff * s117 - kVEGFR2NRP1on * s4 * s117 - 2 * kdps * s117 - kr2si * s117 + kdRR * s128 + kVEGFR2NRP1off * s140 + kr2is * s143
-    d/dt(s118) <- 2 * kpY1175 * s93 + kr2si * s92 - kpY1175 * s118 - kdpi * s118 - kr2is * s118 - kdegi0 * s118 + 2 * kdpi * s143
-    d/dt(s119) <- kr2si * s60 - 2 * kpY1175 * s119 - kr2is * s119 - kdegi0noUB * s119 + kdpi * s144
-    d/dt(s120) <- kr2NRP1si * s79 - 2 * kpY1175 * s120 - kr2NRP1is * s120 - kdegr2NRP1i0noUB * s120 + kdpi * s145
-    d/dt(s121) <- kr2NRP1si * s82 - 2 * kpY1175 * s121 - kr2NRP1is * s121 - kdegr2NRP1i0noUB * s121 + kdpi * s146
+    d/dt(s116) <- 2 * kpY1175 * s82 + kdeltaRR * s110 - koff_vegfr_vegfr * s116 - kvroff * s116 - kvroff * s116 + kVEGFR2NRP1on * s4 * s97 - kVEGFR2NRP1off * s116 - kpY1175 * s116 - kdephos_y1175_surface * s116 - kr2NRP1si * s116 + kdeltaVR * s136 + kdeltaVR * s137 + 2 * kdephos_y1175_surface * s142 + kr2NRP1is * s146
+    d/dt(s117) <- kpY1175 * s92 - kdeltaRR * s117 + kon_vegfr_complex_vegfr * s108 * s109 - 2 * kvroff * s117 - kVEGFR2NRP1on * s4 * s117 - 2 * kdephos_y1175_surface * s117 - kr2si * s117 + koff_vegfr_vegfr * s128 + kVEGFR2NRP1off * s140 + kr2is * s143
+    d/dt(s118) <- 2 * kpY1175 * s93 + kr2si * s92 - kpY1175 * s118 - kdephos_y1175_internalized * s118 - kr2is * s118 - kdegi0 * s118 + 2 * kdephos_y1175_internalized * s143
+    d/dt(s119) <- kr2si * s60 - 2 * kpY1175 * s119 - kr2is * s119 - kdegi0noUB * s119 + kdephos_y1175_internalized * s144
+    d/dt(s120) <- kr2NRP1si * s79 - 2 * kpY1175 * s120 - kr2NRP1is * s120 - kdegr2NRP1i0noUB * s120 + kdephos_y1175_internalized * s145
+    d/dt(s121) <- kr2NRP1si * s82 - 2 * kpY1175 * s121 - kr2NRP1is * s121 - kdegr2NRP1i0noUB * s121 + kdephos_y1175_internalized * s146
     d/dt(s122) <- rateLaw4 * s6 * s92 + rateLaw4 * s6 * s97 + rateLaw4 * s6 * s108 + rateLaw4 * s6 * s109 + rateLaw4 * s6 * s110 + rateLaw4 * s6 * s116 + rateLaw4 * s6 * s117 + rateLaw5 * s6 * s118 - kdpPLCgamma * s122 + rateLaw4 * s6 * s124 + rateLaw4 * s6 * s125 + rateLaw4 * s6 * s126 + rateLaw4 * s6 * s127 + rateLaw4 * s6 * s128 + rateLaw4 * s6 * s131 + rateLaw4 * s6 * s132 + rateLaw4 * s6 * s133 + rateLaw4 * s6 * s134 + rateLaw4 * s6 * s135 + rateLaw4 * s6 * s136 + rateLaw4 * s6 * s137 + rateLaw4 * s6 * s138 + rateLaw4 * s6 * s139 + rateLaw4 * s6 * s140 + rateLaw4 * s6 * s142 + rateLaw5 * s6 * s143 + rateLaw5 * s6 * s144 + rateLaw5 * s6 * s145 + rateLaw5 * s6 * s146 + rateLaw5 * s6 * s147 + rateLaw4 * s6 * s152 + rateLaw4 * s6 * s153 + rateLaw4 * s6 * s154 + rateLaw4 * s6 * s155 + rateLaw4 * s6 * s156 + rateLaw4 * s6 * s157 + rateLaw4 * s6 * s158 + rateLaw4 * s6 * s159 + rateLaw4 * s6 * s160 + rateLaw4 * s6 * s161 + rateLaw4 * s6 * s162 + rateLaw4 * s6 * s163 + rateLaw4 * s6 * s164 + rateLaw4 * s6 * s165 + rateLaw4 * s6 * s166 + rateLaw4 * s6 * s167 + rateLaw4 * s6 * s168 + rateLaw5 * s6 * s169 + rateLaw5 * s6 * s170 + rateLaw5 * s6 * s171 + rateLaw5 * s6 * s172 + rateLaw5 * s6 * s173 + rateLaw4 * s6 * s177 + rateLaw4 * s6 * s178 + rateLaw4 * s6 * s179 + rateLaw4 * s6 * s180 + rateLaw4 * s6 * s181 + rateLaw4 * s6 * s182 + rateLaw4 * s6 * s183 + rateLaw4 * s6 * s184 + rateLaw4 * s6 * s185 + rateLaw4 * s6 * s191 + rateLaw4 * s6 * s192 + rateLaw4 * s6 * s193
     d/dt(s123) <- rateLaw19 * s59 * s96 + rateLaw19 * s94 * s96 + rateLaw20 * s59 * s95 + rateLaw20 * s94 * s95 - kdpMEK12_1 * s123 - kdpMEK12_2 * s123 + rateLaw21 * s96 * s189 + rateLaw21 * s96 * s190 + rateLaw22 * s95 * s189 + rateLaw22 * s95 * s190 + rateLaw23 * s96 * s187 + rateLaw23 * s96 * s188 + rateLaw24 * s95 * s187 + rateLaw24 * s95 * s188
-    d/dt(s124) <- kcRR * s3 * s108 - kdRR * s124 - 2 * kNRP1VEGFR2on * s28 * s124 - 2 * kNRP1VEGFR2on * s28 * s124 + kNRP1VEGFR2off * s136 + kNRP1VEGFR2off * s137 - kvron * s1 * s124 - kvron * s1 * s124 + kvroff * s134 + kvroff * s135 - kdps * s124 + 2 * kdps * s125 - ksingleR2si * s124 + ksingleR2is * s172
-    d/dt(s125) <- 0.5 * kcRR * s108 * s108 - kdRR * s125 - 4 * kNRP1VEGFR2on * s28 * s125 - 2 * kvron * s1 * s125 - 2 * kdps * s125 - ksingleR2si * s125 + kNRP1VEGFR2off * s156 + kvroff * s161 + ksingleR2is * s173
-    d/dt(s126) <- kcRR * s2 * s108 - kdRR * s126 - kNRP1VEGFR1on * s4 * s126 + kNRP1VEGFR1off * s127 - 2 * kNRP1VEGFR2on * s28 * s126 - 2 * kcVR * s28 * s126 - kvron * s1 * s126 - kvron * s1 * s126 - kdps * s126 + kNRP1VEGFR2off * s157 + kvroffvegfr1 * s159 + kvroff * s162 + kvroffvegfr1 * s167
-    d/dt(s127) <- kcRR * s27 * s108 - kdRR * s127 + kNRP1VEGFR1on * s4 * s126 - kNRP1VEGFR1off * s127 - 2 * kNRP1VEGFR2on * s28 * s127 - 2 * kcVR * s28 * s127 - kvron * s1 * s127 - kvron * s1 * s127 - kdps * s127 + kNRP1VEGFR2off * s158 + kvroffvegfr1 * s160 + kvroff * s163 + kvroffvegfr1 * s168
-    d/dt(s128) <- kdeltaRR * s117 + kpY1175 * s97 - kdRR * s128 - 2 * kvroff * s128 - kVEGFR2NRP1on * s4 * s128 + kVEGFR2NRP1off * s142 - 2 * kdps * s128 - kr2si * s128 + kdeltaVR * s161 + kr2is * s169
-    d/dt(s129) <- kNRP1VEGFR1on * s4 * s112 + kVEGFR2NRP1on * s4 * s102 + kVEGFR1NRP1on * s4 * s104 - kNRP1VEGFR1off * s129 - kVEGFR2NRP1off * s129 - kVEGFR1NRP1off * s129 + kdps * s193
+    d/dt(s124) <- kon_vegfr_vegfr * s3 * s108 - koff_vegfr_vegfr * s124 - 2 * kNRP1VEGFR2on * s28 * s124 - 2 * kNRP1VEGFR2on * s28 * s124 + kNRP1VEGFR2off * s136 + kNRP1VEGFR2off * s137 - kvron * s1 * s124 - kvron * s1 * s124 + kvroff * s134 + kvroff * s135 - kdephos_y1175_surface * s124 + 2 * kdephos_y1175_surface * s125 - ksingleR2si * s124 + ksingleR2is * s172
+    d/dt(s125) <- 0.5 * kon_vegfr_vegfr * s108 * s108 - koff_vegfr_vegfr * s125 - 4 * kNRP1VEGFR2on * s28 * s125 - 2 * kvron * s1 * s125 - 2 * kdephos_y1175_surface * s125 - ksingleR2si * s125 + kNRP1VEGFR2off * s156 + kvroff * s161 + ksingleR2is * s173
+    d/dt(s126) <- kon_vegfr_vegfr * s2 * s108 - koff_vegfr_vegfr * s126 - kNRP1VEGFR1on * s4 * s126 + kNRP1VEGFR1off * s127 - 2 * kNRP1VEGFR2on * s28 * s126 - 2 * kon_vegfr_complex_vegfr * s28 * s126 - kvron * s1 * s126 - kvron * s1 * s126 - kdephos_y1175_surface * s126 + kNRP1VEGFR2off * s157 + kvroffvegfr1 * s159 + kvroff * s162 + kvroffvegfr1 * s167
+    d/dt(s127) <- kon_vegfr_vegfr * s27 * s108 - koff_vegfr_vegfr * s127 + kNRP1VEGFR1on * s4 * s126 - kNRP1VEGFR1off * s127 - 2 * kNRP1VEGFR2on * s28 * s127 - 2 * kon_vegfr_complex_vegfr * s28 * s127 - kvron * s1 * s127 - kvron * s1 * s127 - kdephos_y1175_surface * s127 + kNRP1VEGFR2off * s158 + kvroffvegfr1 * s160 + kvroff * s163 + kvroffvegfr1 * s168
+    d/dt(s128) <- kdeltaRR * s117 + kpY1175 * s97 - koff_vegfr_vegfr * s128 - 2 * kvroff * s128 - kVEGFR2NRP1on * s4 * s128 + kVEGFR2NRP1off * s142 - 2 * kdephos_y1175_surface * s128 - kr2si * s128 + kdeltaVR * s161 + kr2is * s169
+    d/dt(s129) <- kNRP1VEGFR1on * s4 * s112 + kVEGFR2NRP1on * s4 * s102 + kVEGFR1NRP1on * s4 * s104 - kNRP1VEGFR1off * s129 - kVEGFR2NRP1off * s129 - kVEGFR1NRP1off * s129 + kdephos_y1175_surface * s193
     d/dt(s130) <- 2 * kNRP1VEGFR1on * s4 * s113 + kVEGFR1NRP1on * s4 * s105 + kVEGFR1NRP1on * s4 * s106 - kNRP1VEGFR1on * s4 * s130 - kNRP1VEGFR1off * s130 + 2 * kNRP1VEGFR1off * s141 - kVEGFR1NRP1off * s130 - kVEGFR1NRP1off * s130
-    d/dt(s131) <- 2 * kNRP1VEGFR2on * s28 * s108 + kNRP1VEGFR2off * s110 + kVEGFR2NRP1on * s4 * s109 - kNRP1VEGFR2off * s131 - kNRP1VEGFR2on * s3 * s131 - kNRP1VEGFR2on * s108 * s131 + 2 * kNRP1VEGFR2off * s140 - kcVR * s2 * s131 - kcVR * s27 * s131 + kvroffvegfr1 * s138 + kvroffvegfr1 * s139 - kVEGFR2NRP1off * s131 - kdps * s131
-    d/dt(s132) <- kcVR * s2 * s109 + 2 * kcVR * s30 * s108 - kdeltaRR * s132 - kNRP1VEGFR1on * s4 * s132 + kNRP1VEGFR1off * s133 - kvroffvegfr1 * s132 - 2 * kvroff * s132 - kdps * s132 + kdRR * s152
-    d/dt(s133) <- kcVR * s27 * s109 + 2 * kcVR * s39 * s108 - kdeltaRR * s133 + kNRP1VEGFR1on * s4 * s132 - kNRP1VEGFR1off * s133 - kvroffvegfr1 * s133 - 2 * kvroff * s133 - kdps * s133 + kdRR * s153
-    d/dt(s134) <- kvroff * s97 + kvron * s1 * s124 - kvron * s1 * s134 - kvroff * s134 - kdeltaVR * s134 - kVEGFR2NRP1on * s4 * s134 + kVEGFR2NRP1off * s136 - kdps * s134 + kvroff * s164 + kdps * s161
-    d/dt(s135) <- kvroff * s97 + kvron * s1 * s124 - kvron * s1 * s135 - kvroff * s135 - kdeltaVR * s135 - kVEGFR2NRP1on * s4 * s135 + kVEGFR2NRP1off * s137 - kdps * s135 + kvroff * s164 + kdps * s161
-    d/dt(s136) <- kvroff * s116 + 2 * kNRP1VEGFR2on * s28 * s124 - kNRP1VEGFR2off * s136 - kvron * s1 * s136 - kdeltaVR * s136 + kVEGFR2NRP1on * s4 * s134 - kVEGFR2NRP1off * s136 - kdps * s136 + kvroff * s165 + kdps * s156
-    d/dt(s137) <- kvroff * s116 + 2 * kNRP1VEGFR2on * s28 * s124 - kNRP1VEGFR2off * s137 - kvron * s1 * s137 - kdeltaVR * s137 + kVEGFR2NRP1on * s4 * s135 - kVEGFR2NRP1off * s137 - kdps * s137 + kvroff * s166 + kdps * s156
-    d/dt(s138) <- kNRP1VEGFR2on * s43 * s108 + kcVR * s43 * s108 - kdeltaRR * s138 - kNRP1VEGFR1on * s4 * s138 + kNRP1VEGFR1off * s139 + kcVR * s2 * s131 - kvroffvegfr1 * s138 - kNRP1VEGFR2off * s138 - kvroff * s138 - kdps * s138 + kdRR * s154
-    d/dt(s139) <- kNRP1VEGFR2on * s44 * s108 + kcVR * s44 * s108 - kdeltaRR * s139 + kNRP1VEGFR1on * s4 * s138 - kNRP1VEGFR1off * s139 + kcVR * s27 * s131 - kvroffvegfr1 * s139 - kNRP1VEGFR2off * s139 - kvroff * s139 - kdps * s139 + kdRR * s155
-    d/dt(s140) <- kVEGFR2NRP1on * s4 * s117 + kpY1175 * s110 - kdeltaRR * s140 + kdRR * s142 + kNRP1VEGFR2on * s108 * s131 - 2 * kNRP1VEGFR2off * s140 - kVEGFR2NRP1off * s140 - 2 * kdps * s140 - kr2NRP1si * s140 + kr2NRP1is * s170
+    d/dt(s131) <- 2 * kNRP1VEGFR2on * s28 * s108 + kNRP1VEGFR2off * s110 + kVEGFR2NRP1on * s4 * s109 - kNRP1VEGFR2off * s131 - kNRP1VEGFR2on * s3 * s131 - kNRP1VEGFR2on * s108 * s131 + 2 * kNRP1VEGFR2off * s140 - kon_vegfr_complex_vegfr * s2 * s131 - kon_vegfr_complex_vegfr * s27 * s131 + kvroffvegfr1 * s138 + kvroffvegfr1 * s139 - kVEGFR2NRP1off * s131 - kdephos_y1175_surface * s131
+    d/dt(s132) <- kon_vegfr_complex_vegfr * s2 * s109 + 2 * kon_vegfr_complex_vegfr * s30 * s108 - kdeltaRR * s132 - kNRP1VEGFR1on * s4 * s132 + kNRP1VEGFR1off * s133 - kvroffvegfr1 * s132 - 2 * kvroff * s132 - kdephos_y1175_surface * s132 + koff_vegfr_vegfr * s152
+    d/dt(s133) <- kon_vegfr_complex_vegfr * s27 * s109 + 2 * kon_vegfr_complex_vegfr * s39 * s108 - kdeltaRR * s133 + kNRP1VEGFR1on * s4 * s132 - kNRP1VEGFR1off * s133 - kvroffvegfr1 * s133 - 2 * kvroff * s133 - kdephos_y1175_surface * s133 + koff_vegfr_vegfr * s153
+    d/dt(s134) <- kvroff * s97 + kvron * s1 * s124 - kvron * s1 * s134 - kvroff * s134 - kdeltaVR * s134 - kVEGFR2NRP1on * s4 * s134 + kVEGFR2NRP1off * s136 - kdephos_y1175_surface * s134 + kvroff * s164 + kdephos_y1175_surface * s161
+    d/dt(s135) <- kvroff * s97 + kvron * s1 * s124 - kvron * s1 * s135 - kvroff * s135 - kdeltaVR * s135 - kVEGFR2NRP1on * s4 * s135 + kVEGFR2NRP1off * s137 - kdephos_y1175_surface * s135 + kvroff * s164 + kdephos_y1175_surface * s161
+    d/dt(s136) <- kvroff * s116 + 2 * kNRP1VEGFR2on * s28 * s124 - kNRP1VEGFR2off * s136 - kvron * s1 * s136 - kdeltaVR * s136 + kVEGFR2NRP1on * s4 * s134 - kVEGFR2NRP1off * s136 - kdephos_y1175_surface * s136 + kvroff * s165 + kdephos_y1175_surface * s156
+    d/dt(s137) <- kvroff * s116 + 2 * kNRP1VEGFR2on * s28 * s124 - kNRP1VEGFR2off * s137 - kvron * s1 * s137 - kdeltaVR * s137 + kVEGFR2NRP1on * s4 * s135 - kVEGFR2NRP1off * s137 - kdephos_y1175_surface * s137 + kvroff * s166 + kdephos_y1175_surface * s156
+    d/dt(s138) <- kNRP1VEGFR2on * s43 * s108 + kon_vegfr_complex_vegfr * s43 * s108 - kdeltaRR * s138 - kNRP1VEGFR1on * s4 * s138 + kNRP1VEGFR1off * s139 + kon_vegfr_complex_vegfr * s2 * s131 - kvroffvegfr1 * s138 - kNRP1VEGFR2off * s138 - kvroff * s138 - kdephos_y1175_surface * s138 + koff_vegfr_vegfr * s154
+    d/dt(s139) <- kNRP1VEGFR2on * s44 * s108 + kon_vegfr_complex_vegfr * s44 * s108 - kdeltaRR * s139 + kNRP1VEGFR1on * s4 * s138 - kNRP1VEGFR1off * s139 + kon_vegfr_complex_vegfr * s27 * s131 - kvroffvegfr1 * s139 - kNRP1VEGFR2off * s139 - kvroff * s139 - kdephos_y1175_surface * s139 + koff_vegfr_vegfr * s155
+    d/dt(s140) <- kVEGFR2NRP1on * s4 * s117 + kpY1175 * s110 - kdeltaRR * s140 + koff_vegfr_vegfr * s142 + kNRP1VEGFR2on * s108 * s131 - 2 * kNRP1VEGFR2off * s140 - kVEGFR2NRP1off * s140 - 2 * kdephos_y1175_surface * s140 - kr2NRP1si * s140 + kr2NRP1is * s170
     d/dt(s141) <- kVEGFR1NRP1on * s4 * s114 + kNRP1VEGFR1on * s4 * s130 - 2 * kNRP1VEGFR1off * s141 - 2 * kVEGFR1NRP1off * s141
-    d/dt(s142) <- kpY1175 * s116 + kdeltaRR * s140 - kdRR * s142 - 2 * kvroff * s142 + kVEGFR2NRP1on * s4 * s128 - kVEGFR2NRP1off * s142 - 2 * kdps * s142 - kr2NRP1si * s142 + kdeltaVR * s156 + kr2NRP1is * s171
-    d/dt(s143) <- kpY1175 * s118 + kr2si * s117 - 2 * kdpi * s143 - kr2is * s143 - kdegi0 * s143
-    d/dt(s144) <- 2 * kpY1175 * s119 + kr2si * s97 - kpY1175 * s144 - kdpi * s144 - kr2is * s144 - kdegi0 * s144 + 2 * kdpi * s169
-    d/dt(s145) <- 2 * kpY1175 * s120 + kr2NRP1si * s110 - kpY1175 * s145 - kdpi * s145 - kr2NRP1is * s145 - kdegr2NRP1i0 * s145 + 2 * kdpi * s170
-    d/dt(s146) <- 2 * kpY1175 * s121 + kr2NRP1si * s116 - kpY1175 * s146 - kdpi * s146 - kr2NRP1is * s146 - kdegr2NRP1i0 * s146 + 2 * kdpi * s171
-    d/dt(s147) <- ksingleR2si * s108 - kdpi * s147 - ksingleR2is * s147 - kdegi0noUB * s147
+    d/dt(s142) <- kpY1175 * s116 + kdeltaRR * s140 - koff_vegfr_vegfr * s142 - 2 * kvroff * s142 + kVEGFR2NRP1on * s4 * s128 - kVEGFR2NRP1off * s142 - 2 * kdephos_y1175_surface * s142 - kr2NRP1si * s142 + kdeltaVR * s156 + kr2NRP1is * s171
+    d/dt(s143) <- kpY1175 * s118 + kr2si * s117 - 2 * kdephos_y1175_internalized * s143 - kr2is * s143 - kdegi0 * s143
+    d/dt(s144) <- 2 * kpY1175 * s119 + kr2si * s97 - kpY1175 * s144 - kdephos_y1175_internalized * s144 - kr2is * s144 - kdegi0 * s144 + 2 * kdephos_y1175_internalized * s169
+    d/dt(s145) <- 2 * kpY1175 * s120 + kr2NRP1si * s110 - kpY1175 * s145 - kdephos_y1175_internalized * s145 - kr2NRP1is * s145 - kdegr2NRP1i0 * s145 + 2 * kdephos_y1175_internalized * s170
+    d/dt(s146) <- 2 * kpY1175 * s121 + kr2NRP1si * s116 - kpY1175 * s146 - kdephos_y1175_internalized * s146 - kr2NRP1is * s146 - kdegr2NRP1i0 * s146 + 2 * kdephos_y1175_internalized * s171
+    d/dt(s147) <- ksingleR2si * s108 - kdephos_y1175_internalized * s147 - ksingleR2is * s147 - kdegi0noUB * s147
     d/dt(s148) <- rateLaw6 * s5 * s122 - kdeg_ip3 * s148
     d/dt(s149) <- rateLaw7 * s5 * s122 - kdeg_DAG * s149 - konDAGPKC * s11 * s149 - konDAGPKC * s32 * s149 + koffDAGPKC * s174 + koffDAGPKC * s175
     d/dt(s150) <- rateLaw25 * s21 * s123 - kdpERK12_1 * s150
     d/dt(s151) <- rateLaw26 * s22 * s123 - kdpERK12_2 * s151
-    d/dt(s152) <- kdeltaRR * s132 - kdRR * s152 - kNRP1VEGFR1on * s4 * s152 + kNRP1VEGFR1off * s153 + kdeltaVR * s162 - kvroffvegfr1 * s152 + 2 * kdeltaVR * s167 - 2 * kvroff * s152 - kVEGFR2NRP1on * s4 * s152 + kVEGFR2NRP1off * s154 - kdps * s152
-    d/dt(s153) <- kdeltaRR * s133 - kdRR * s153 + kNRP1VEGFR1on * s4 * s152 - kNRP1VEGFR1off * s153 + kdeltaVR * s163 - kvroffvegfr1 * s153 + 2 * kdeltaVR * s168 - 2 * kvroff * s153 - kVEGFR2NRP1on * s4 * s153 + kVEGFR2NRP1off * s155 - kdps * s153
-    d/dt(s154) <- kdeltaRR * s138 - kdRR * s154 - kNRP1VEGFR1on * s4 * s154 + kNRP1VEGFR1off * s155 + kdeltaVR * s157 - kvroffvegfr1 * s154 + 2 * kdeltaVR * s159 - 2 * kvroff * s154 + kVEGFR2NRP1on * s4 * s152 - kVEGFR2NRP1off * s154 - kdps * s154
-    d/dt(s155) <- kdeltaRR * s139 - kdRR * s155 + kNRP1VEGFR1on * s4 * s154 - kNRP1VEGFR1off * s155 + kdeltaVR * s158 - kvroffvegfr1 * s155 + 2 * kdeltaVR * s160 - 2 * kvroff * s155 + kVEGFR2NRP1on * s4 * s153 - kVEGFR2NRP1off * s155 - kdps * s155
-    d/dt(s156) <- 4 * kNRP1VEGFR2on * s28 * s125 + 2 * kvroff * s142 - kNRP1VEGFR2off * s156 - kvron * s1 * s156 - kdeltaVR * s156 + kVEGFR2NRP1on * s4 * s161 - kVEGFR2NRP1off * s156 - kdps * s156 - kdps * s156 + kvroff * s177
-    d/dt(s157) <- 2 * kNRP1VEGFR2on * s28 * s126 - kNRP1VEGFR1on * s4 * s157 + kNRP1VEGFR1off * s158 - kNRP1VEGFR2off * s157 - kdeltaVR * s157 + kvroffvegfr1 * s154 + kVEGFR2NRP1on * s4 * s162 - kVEGFR2NRP1off * s157 - kvron * s1 * s157 - kdps * s157 + kvroffvegfr1 * s184
-    d/dt(s158) <- 2 * kNRP1VEGFR2on * s28 * s127 + kNRP1VEGFR1on * s4 * s157 - kNRP1VEGFR1off * s158 - kNRP1VEGFR2off * s158 - kdeltaVR * s158 + kvroffvegfr1 * s155 + kVEGFR2NRP1on * s4 * s163 - kVEGFR2NRP1off * s158 - kvron * s1 * s158 - kdps * s158 + kvroffvegfr1 * s185
-    d/dt(s159) <- 2 * kcVR * s28 * s126 - kNRP1VEGFR1on * s4 * s159 + kNRP1VEGFR1off * s160 - kvroffvegfr1 * s159 - kvron * s1 * s159 - 2 * kdeltaVR * s159 + 2 * kvroff * s154 + kVEGFR1NRP1on * s4 * s167 - kVEGFR1NRP1off * s159 - kdps * s159 + kvroff * s178
-    d/dt(s160) <- 2 * kcVR * s28 * s127 + kNRP1VEGFR1on * s4 * s159 - kNRP1VEGFR1off * s160 - kvroffvegfr1 * s160 - kvron * s1 * s160 - 2 * kdeltaVR * s160 + 2 * kvroff * s155 + kVEGFR1NRP1on * s4 * s168 - kVEGFR1NRP1off * s160 - kdps * s160 + kvroff * s179
-    d/dt(s161) <- 2 * kvron * s1 * s125 + 2 * kvroff * s128 - kvron * s1 * s161 - kvroff * s161 - kdeltaVR * s161 - kVEGFR2NRP1on * s4 * s161 + kVEGFR2NRP1off * s156 - kdps * s161 - kdps * s161 + 2 * kvroff * s180
-    d/dt(s162) <- kvron * s1 * s126 - kNRP1VEGFR1on * s4 * s162 + kNRP1VEGFR1off * s163 - kvroff * s162 - kdeltaVR * s162 + kvroffvegfr1 * s152 - kVEGFR2NRP1on * s4 * s162 + kVEGFR2NRP1off * s157 - kvron * s1 * s162 - kdps * s162 + kvroffvegfr1 * s181
-    d/dt(s163) <- kvron * s1 * s127 + kNRP1VEGFR1on * s4 * s162 - kNRP1VEGFR1off * s163 - kvroff * s163 - kdeltaVR * s163 + kvroffvegfr1 * s153 - kVEGFR2NRP1on * s4 * s163 + kVEGFR2NRP1off * s158 - kvron * s1 * s163 - kdps * s163 + kvroffvegfr1 * s182
-    d/dt(s164) <- kvron * s1 * s134 + kvron * s1 * s135 - kvroff * s164 - kvroff * s164 - kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s164 + kVEGFR2NRP1off * s165 + kVEGFR2NRP1off * s166 - kdps * s164 + 2 * kdps * s180
-    d/dt(s165) <- kvron * s1 * s136 - kvroff * s165 + kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s165 - kVEGFR2NRP1off * s165 - kdps * s165 + kVEGFR2NRP1off * s183 + kdps * s177
-    d/dt(s166) <- kvron * s1 * s137 - kvroff * s166 + kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s166 - kVEGFR2NRP1off * s166 - kdps * s166 + kVEGFR2NRP1off * s183 + kdps * s177
-    d/dt(s167) <- kvron * s1 * s126 - kNRP1VEGFR1on * s4 * s167 + kNRP1VEGFR1off * s168 - kvron * s1 * s167 - 2 * kdeltaVR * s167 + 2 * kvroff * s152 - kVEGFR1NRP1on * s4 * s167 + kVEGFR1NRP1off * s159 - kvroffvegfr1 * s167 - kdps * s167 + kvroff * s181
-    d/dt(s168) <- kvron * s1 * s127 + kNRP1VEGFR1on * s4 * s167 - kNRP1VEGFR1off * s168 - kvron * s1 * s168 - 2 * kdeltaVR * s168 + 2 * kvroff * s153 - kVEGFR1NRP1on * s4 * s168 + kVEGFR1NRP1off * s160 - kvroffvegfr1 * s168 - kdps * s168 + kvroff * s182
-    d/dt(s169) <- kpY1175 * s144 + kr2si * s128 - 2 * kdpi * s169 - kr2is * s169 - kdegi0 * s169
-    d/dt(s170) <- kpY1175 * s145 + kr2NRP1si * s140 - 2 * kdpi * s170 - kr2NRP1is * s170 - kdegr2NRP1i0 * s170
-    d/dt(s171) <- kpY1175 * s146 + kr2NRP1si * s142 - 2 * kdpi * s171 - kr2NRP1is * s171 - kdegr2NRP1i0 * s171
-    d/dt(s172) <- ksingleR2si * s124 - kdpi * s172 + 2 * kdpi * s173 - ksingleR2is * s172 - kdegi0noUB * s172
-    d/dt(s173) <- ksingleR2si * s125 - 2 * kdpi * s173 - ksingleR2is * s173 - kdegi0noUB * s173
+    d/dt(s152) <- kdeltaRR * s132 - koff_vegfr_vegfr * s152 - kNRP1VEGFR1on * s4 * s152 + kNRP1VEGFR1off * s153 + kdeltaVR * s162 - kvroffvegfr1 * s152 + 2 * kdeltaVR * s167 - 2 * kvroff * s152 - kVEGFR2NRP1on * s4 * s152 + kVEGFR2NRP1off * s154 - kdephos_y1175_surface * s152
+    d/dt(s153) <- kdeltaRR * s133 - koff_vegfr_vegfr * s153 + kNRP1VEGFR1on * s4 * s152 - kNRP1VEGFR1off * s153 + kdeltaVR * s163 - kvroffvegfr1 * s153 + 2 * kdeltaVR * s168 - 2 * kvroff * s153 - kVEGFR2NRP1on * s4 * s153 + kVEGFR2NRP1off * s155 - kdephos_y1175_surface * s153
+    d/dt(s154) <- kdeltaRR * s138 - koff_vegfr_vegfr * s154 - kNRP1VEGFR1on * s4 * s154 + kNRP1VEGFR1off * s155 + kdeltaVR * s157 - kvroffvegfr1 * s154 + 2 * kdeltaVR * s159 - 2 * kvroff * s154 + kVEGFR2NRP1on * s4 * s152 - kVEGFR2NRP1off * s154 - kdephos_y1175_surface * s154
+    d/dt(s155) <- kdeltaRR * s139 - koff_vegfr_vegfr * s155 + kNRP1VEGFR1on * s4 * s154 - kNRP1VEGFR1off * s155 + kdeltaVR * s158 - kvroffvegfr1 * s155 + 2 * kdeltaVR * s160 - 2 * kvroff * s155 + kVEGFR2NRP1on * s4 * s153 - kVEGFR2NRP1off * s155 - kdephos_y1175_surface * s155
+    d/dt(s156) <- 4 * kNRP1VEGFR2on * s28 * s125 + 2 * kvroff * s142 - kNRP1VEGFR2off * s156 - kvron * s1 * s156 - kdeltaVR * s156 + kVEGFR2NRP1on * s4 * s161 - kVEGFR2NRP1off * s156 - kdephos_y1175_surface * s156 - kdephos_y1175_surface * s156 + kvroff * s177
+    d/dt(s157) <- 2 * kNRP1VEGFR2on * s28 * s126 - kNRP1VEGFR1on * s4 * s157 + kNRP1VEGFR1off * s158 - kNRP1VEGFR2off * s157 - kdeltaVR * s157 + kvroffvegfr1 * s154 + kVEGFR2NRP1on * s4 * s162 - kVEGFR2NRP1off * s157 - kvron * s1 * s157 - kdephos_y1175_surface * s157 + kvroffvegfr1 * s184
+    d/dt(s158) <- 2 * kNRP1VEGFR2on * s28 * s127 + kNRP1VEGFR1on * s4 * s157 - kNRP1VEGFR1off * s158 - kNRP1VEGFR2off * s158 - kdeltaVR * s158 + kvroffvegfr1 * s155 + kVEGFR2NRP1on * s4 * s163 - kVEGFR2NRP1off * s158 - kvron * s1 * s158 - kdephos_y1175_surface * s158 + kvroffvegfr1 * s185
+    d/dt(s159) <- 2 * kon_vegfr_complex_vegfr * s28 * s126 - kNRP1VEGFR1on * s4 * s159 + kNRP1VEGFR1off * s160 - kvroffvegfr1 * s159 - kvron * s1 * s159 - 2 * kdeltaVR * s159 + 2 * kvroff * s154 + kVEGFR1NRP1on * s4 * s167 - kVEGFR1NRP1off * s159 - kdephos_y1175_surface * s159 + kvroff * s178
+    d/dt(s160) <- 2 * kon_vegfr_complex_vegfr * s28 * s127 + kNRP1VEGFR1on * s4 * s159 - kNRP1VEGFR1off * s160 - kvroffvegfr1 * s160 - kvron * s1 * s160 - 2 * kdeltaVR * s160 + 2 * kvroff * s155 + kVEGFR1NRP1on * s4 * s168 - kVEGFR1NRP1off * s160 - kdephos_y1175_surface * s160 + kvroff * s179
+    d/dt(s161) <- 2 * kvron * s1 * s125 + 2 * kvroff * s128 - kvron * s1 * s161 - kvroff * s161 - kdeltaVR * s161 - kVEGFR2NRP1on * s4 * s161 + kVEGFR2NRP1off * s156 - kdephos_y1175_surface * s161 - kdephos_y1175_surface * s161 + 2 * kvroff * s180
+    d/dt(s162) <- kvron * s1 * s126 - kNRP1VEGFR1on * s4 * s162 + kNRP1VEGFR1off * s163 - kvroff * s162 - kdeltaVR * s162 + kvroffvegfr1 * s152 - kVEGFR2NRP1on * s4 * s162 + kVEGFR2NRP1off * s157 - kvron * s1 * s162 - kdephos_y1175_surface * s162 + kvroffvegfr1 * s181
+    d/dt(s163) <- kvron * s1 * s127 + kNRP1VEGFR1on * s4 * s162 - kNRP1VEGFR1off * s163 - kvroff * s163 - kdeltaVR * s163 + kvroffvegfr1 * s153 - kVEGFR2NRP1on * s4 * s163 + kVEGFR2NRP1off * s158 - kvron * s1 * s163 - kdephos_y1175_surface * s163 + kvroffvegfr1 * s182
+    d/dt(s164) <- kvron * s1 * s134 + kvron * s1 * s135 - kvroff * s164 - kvroff * s164 - kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s164 + kVEGFR2NRP1off * s165 + kVEGFR2NRP1off * s166 - kdephos_y1175_surface * s164 + 2 * kdephos_y1175_surface * s180
+    d/dt(s165) <- kvron * s1 * s136 - kvroff * s165 + kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s165 - kVEGFR2NRP1off * s165 - kdephos_y1175_surface * s165 + kVEGFR2NRP1off * s183 + kdephos_y1175_surface * s177
+    d/dt(s166) <- kvron * s1 * s137 - kvroff * s166 + kVEGFR2NRP1on * s4 * s164 - kVEGFR2NRP1on * s4 * s166 - kVEGFR2NRP1off * s166 - kdephos_y1175_surface * s166 + kVEGFR2NRP1off * s183 + kdephos_y1175_surface * s177
+    d/dt(s167) <- kvron * s1 * s126 - kNRP1VEGFR1on * s4 * s167 + kNRP1VEGFR1off * s168 - kvron * s1 * s167 - 2 * kdeltaVR * s167 + 2 * kvroff * s152 - kVEGFR1NRP1on * s4 * s167 + kVEGFR1NRP1off * s159 - kvroffvegfr1 * s167 - kdephos_y1175_surface * s167 + kvroff * s181
+    d/dt(s168) <- kvron * s1 * s127 + kNRP1VEGFR1on * s4 * s167 - kNRP1VEGFR1off * s168 - kvron * s1 * s168 - 2 * kdeltaVR * s168 + 2 * kvroff * s153 - kVEGFR1NRP1on * s4 * s168 + kVEGFR1NRP1off * s160 - kvroffvegfr1 * s168 - kdephos_y1175_surface * s168 + kvroff * s182
+    d/dt(s169) <- kpY1175 * s144 + kr2si * s128 - 2 * kdephos_y1175_internalized * s169 - kr2is * s169 - kdegi0 * s169
+    d/dt(s170) <- kpY1175 * s145 + kr2NRP1si * s140 - 2 * kdephos_y1175_internalized * s170 - kr2NRP1is * s170 - kdegr2NRP1i0 * s170
+    d/dt(s171) <- kpY1175 * s146 + kr2NRP1si * s142 - 2 * kdephos_y1175_internalized * s171 - kr2NRP1is * s171 - kdegr2NRP1i0 * s171
+    d/dt(s172) <- ksingleR2si * s124 - kdephos_y1175_internalized * s172 + 2 * kdephos_y1175_internalized * s173 - ksingleR2is * s172 - kdegi0noUB * s172
+    d/dt(s173) <- ksingleR2si * s125 - 2 * kdephos_y1175_internalized * s173 - ksingleR2is * s173 - kdegi0noUB * s173
     d/dt(s174) <- konDAGPKC * s11 * s149 - konCaPKC * s8 * s174 + koffCaPKC * s175 - koffDAGPKC * s174
     d/dt(s175) <- konDAGPKC * s32 * s149 + konCaPKC * s8 * s174 - koffCaPKC * s175 - koffDAGPKC * s175
     d/dt(s176) <- rateLaw15 * s14 * s151 - konCIB1SphK1 * s58 * s176 - kdpSK1 * s176 + koffCIB1SphK1 * s186
-    d/dt(s177) <- kvron * s1 * s156 - kvroff * s177 - kVEGFR2NRP1on * s4 * s177 + 2 * kVEGFR2NRP1on * s4 * s180 - kVEGFR2NRP1off * s177 - kdps * s177 - kdps * s177 + 2 * kVEGFR2NRP1off * s191
-    d/dt(s178) <- kvron * s1 * s159 - kNRP1VEGFR1on * s4 * s178 + kNRP1VEGFR1off * s179 - kvroff * s178 - kVEGFR2NRP1on * s4 * s178 + kVEGFR1NRP1on * s4 * s181 - kVEGFR1NRP1off * s178 - kdps * s178 + kVEGFR2NRP1off * s192
-    d/dt(s179) <- kvron * s1 * s160 + kNRP1VEGFR1on * s4 * s178 - kNRP1VEGFR1off * s179 - kvroff * s179 - kVEGFR2NRP1on * s4 * s179 + kVEGFR1NRP1on * s4 * s182 - kVEGFR1NRP1off * s179 - kdps * s179 + kVEGFR2NRP1off * s193
-    d/dt(s180) <- kvron * s1 * s161 - 2 * kvroff * s180 - 2 * kVEGFR2NRP1on * s4 * s180 + kVEGFR2NRP1off * s177 - 2 * kdps * s180
-    d/dt(s181) <- kvron * s1 * s167 + kvron * s1 * s162 - kNRP1VEGFR1on * s4 * s181 + kNRP1VEGFR1off * s182 - kvroff * s181 - kVEGFR2NRP1on * s4 * s181 + kVEGFR2NRP1off * s184 - kVEGFR1NRP1on * s4 * s181 + kVEGFR1NRP1off * s178 - kvroffvegfr1 * s181 - kdps * s181
-    d/dt(s182) <- kvron * s1 * s168 + kvron * s1 * s163 + kNRP1VEGFR1on * s4 * s181 - kNRP1VEGFR1off * s182 - kvroff * s182 - kVEGFR2NRP1on * s4 * s182 + kVEGFR2NRP1off * s185 - kVEGFR1NRP1on * s4 * s182 + kVEGFR1NRP1off * s179 - kvroffvegfr1 * s182 - kdps * s182
-    d/dt(s183) <- kVEGFR2NRP1on * s4 * s165 + kVEGFR2NRP1on * s4 * s166 - kVEGFR2NRP1off * s183 - kVEGFR2NRP1off * s183 - kdps * s183 + 2 * kdps * s191
-    d/dt(s184) <- kvron * s1 * s157 - kNRP1VEGFR1on * s4 * s184 + kNRP1VEGFR1off * s185 + kVEGFR2NRP1on * s4 * s181 - kVEGFR2NRP1off * s184 - kVEGFR1NRP1on * s4 * s184 - kvroffvegfr1 * s184 - kdps * s184 + kVEGFR1NRP1off * s192
-    d/dt(s185) <- kvron * s1 * s158 + kNRP1VEGFR1on * s4 * s184 - kNRP1VEGFR1off * s185 + kVEGFR2NRP1on * s4 * s182 - kVEGFR2NRP1off * s185 - kVEGFR1NRP1on * s4 * s185 - kvroffvegfr1 * s185 - kdps * s185 + kVEGFR1NRP1off * s193
+    d/dt(s177) <- kvron * s1 * s156 - kvroff * s177 - kVEGFR2NRP1on * s4 * s177 + 2 * kVEGFR2NRP1on * s4 * s180 - kVEGFR2NRP1off * s177 - kdephos_y1175_surface * s177 - kdephos_y1175_surface * s177 + 2 * kVEGFR2NRP1off * s191
+    d/dt(s178) <- kvron * s1 * s159 - kNRP1VEGFR1on * s4 * s178 + kNRP1VEGFR1off * s179 - kvroff * s178 - kVEGFR2NRP1on * s4 * s178 + kVEGFR1NRP1on * s4 * s181 - kVEGFR1NRP1off * s178 - kdephos_y1175_surface * s178 + kVEGFR2NRP1off * s192
+    d/dt(s179) <- kvron * s1 * s160 + kNRP1VEGFR1on * s4 * s178 - kNRP1VEGFR1off * s179 - kvroff * s179 - kVEGFR2NRP1on * s4 * s179 + kVEGFR1NRP1on * s4 * s182 - kVEGFR1NRP1off * s179 - kdephos_y1175_surface * s179 + kVEGFR2NRP1off * s193
+    d/dt(s180) <- kvron * s1 * s161 - 2 * kvroff * s180 - 2 * kVEGFR2NRP1on * s4 * s180 + kVEGFR2NRP1off * s177 - 2 * kdephos_y1175_surface * s180
+    d/dt(s181) <- kvron * s1 * s167 + kvron * s1 * s162 - kNRP1VEGFR1on * s4 * s181 + kNRP1VEGFR1off * s182 - kvroff * s181 - kVEGFR2NRP1on * s4 * s181 + kVEGFR2NRP1off * s184 - kVEGFR1NRP1on * s4 * s181 + kVEGFR1NRP1off * s178 - kvroffvegfr1 * s181 - kdephos_y1175_surface * s181
+    d/dt(s182) <- kvron * s1 * s168 + kvron * s1 * s163 + kNRP1VEGFR1on * s4 * s181 - kNRP1VEGFR1off * s182 - kvroff * s182 - kVEGFR2NRP1on * s4 * s182 + kVEGFR2NRP1off * s185 - kVEGFR1NRP1on * s4 * s182 + kVEGFR1NRP1off * s179 - kvroffvegfr1 * s182 - kdephos_y1175_surface * s182
+    d/dt(s183) <- kVEGFR2NRP1on * s4 * s165 + kVEGFR2NRP1on * s4 * s166 - kVEGFR2NRP1off * s183 - kVEGFR2NRP1off * s183 - kdephos_y1175_surface * s183 + 2 * kdephos_y1175_surface * s191
+    d/dt(s184) <- kvron * s1 * s157 - kNRP1VEGFR1on * s4 * s184 + kNRP1VEGFR1off * s185 + kVEGFR2NRP1on * s4 * s181 - kVEGFR2NRP1off * s184 - kVEGFR1NRP1on * s4 * s184 - kvroffvegfr1 * s184 - kdephos_y1175_surface * s184 + kVEGFR1NRP1off * s192
+    d/dt(s185) <- kvron * s1 * s158 + kNRP1VEGFR1on * s4 * s184 - kNRP1VEGFR1off * s185 + kVEGFR2NRP1on * s4 * s182 - kVEGFR2NRP1off * s185 - kVEGFR1NRP1on * s4 * s185 - kvroffvegfr1 * s185 - kdephos_y1175_surface * s185 + kVEGFR1NRP1off * s193
     d/dt(s186) <- konCIB1SphK1 * s58 * s176 - koff1CaCIB1 * s186 - koff2CaCIB1 * s186 - koffCIB1SphK1 * s186 - ktSK1 * s186 - kdpSK1 * s186 + kon1CaCIB1 * s8 * s194 + kon2CaCIB1 * s8 * s195 + rateLaw15 * s151 * s197 + ktoffSK1 * s196
     d/dt(s187) <- rateLaw16 * s19 * s175 - kdpPKCRaf * s187 - konRasRaf * s18 * s187 + koffRasRaf * s188 + kdpRaf * s190
     d/dt(s188) <- rateLaw16 * s35 * s175 - kdpPKCRaf * s188 + konRasRaf * s18 * s187 - koffRasRaf * s188 - kpRaf * s188 + kdpRaf * s189
     d/dt(s189) <- rateLaw16 * s59 * s175 - kdpPKCRaf * s189 + konRasRaf * s18 * s190 - koffRasRaf * s189 + kpRaf * s188 - kdpRaf * s189
     d/dt(s190) <- rateLaw16 * s94 * s175 - kdpPKCRaf * s190 - konRasRaf * s18 * s190 + koffRasRaf * s189 - kdpRaf * s190
-    d/dt(s191) <- kVEGFR2NRP1on * s4 * s177 - 2 * kVEGFR2NRP1off * s191 - 2 * kdps * s191
-    d/dt(s192) <- kVEGFR2NRP1on * s4 * s178 + kVEGFR1NRP1on * s4 * s184 - kNRP1VEGFR1on * s4 * s192 + kNRP1VEGFR1off * s193 - kVEGFR2NRP1off * s192 - kVEGFR1NRP1off * s192 - kdps * s192
-    d/dt(s193) <- kVEGFR2NRP1on * s4 * s179 + kVEGFR1NRP1on * s4 * s185 + kNRP1VEGFR1on * s4 * s192 - kNRP1VEGFR1off * s193 - kVEGFR2NRP1off * s193 - kVEGFR1NRP1off * s193 - kdps * s193
+    d/dt(s191) <- kVEGFR2NRP1on * s4 * s177 - 2 * kVEGFR2NRP1off * s191 - 2 * kdephos_y1175_surface * s191
+    d/dt(s192) <- kVEGFR2NRP1on * s4 * s178 + kVEGFR1NRP1on * s4 * s184 - kNRP1VEGFR1on * s4 * s192 + kNRP1VEGFR1off * s193 - kVEGFR2NRP1off * s192 - kVEGFR1NRP1off * s192 - kdephos_y1175_surface * s192
+    d/dt(s193) <- kVEGFR2NRP1on * s4 * s179 + kVEGFR1NRP1on * s4 * s185 + kNRP1VEGFR1on * s4 * s192 - kNRP1VEGFR1off * s193 - kVEGFR2NRP1off * s193 - kVEGFR1NRP1off * s193 - kdephos_y1175_surface * s193
     d/dt(s194) <- koff1CaCIB1 * s186 - kon1CaCIB1 * s8 * s194 - koff2CaCIB1 * s194 - kdpSK1 * s194 + kon2CaCIB1 * s8 * s198 + rateLaw15 * s151 * s200
     d/dt(s195) <- koff2CaCIB1 * s186 - koff1CaCIB1 * s195 - kon2CaCIB1 * s8 * s195 - kdpSK1 * s195 + kon1CaCIB1 * s8 * s198 + rateLaw15 * s151 * s202
     d/dt(s196) <- ktSK1 * s186 - koff1CaCIB1 * s196 - koff2CaCIB1 * s196 - ktoffSK1 * s196 - kdpSK1 * s196 + kon1CaCIB1 * s8 * s199 + kon2CaCIB1 * s8 * s201 + rateLaw15 * s151 * s203
@@ -834,9 +824,9 @@ Bazzazi_2017_vegfr2Erk_qsp <- function() {
     sphk1_active <- s176 + s186 + s194 + s195 + s196 + s198 + s199 + s201 + s204
     perk12 <- perk1 + perk2
     perk12_frac <- perk12 / (2 * ERK12_0)
-    s1p <- frees1p
+    s1p <- s1p_unbound
     ca_cyto <- Cac
     ca_er <- Caer
-    ip3 <- freeip3cyto
+    ip3 <- cytosol_ip3_unbound
   })
 }

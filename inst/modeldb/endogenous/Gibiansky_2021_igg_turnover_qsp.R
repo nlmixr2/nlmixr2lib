@@ -43,6 +43,8 @@ Gibiansky_2021_igg_turnover_qsp <- function() {
     notes = "No new subjects were studied. IgG concentrations and FcRn receptor occupancy were digitized from the M281 (anti-FcRn mAb) first-in-human study of Ling et al. 2019 (Clin Pharmacol Ther 105:1031-1039; single and multiple ascending doses) and used to re-calibrate the IgG turnover model. V1, V2, and Q were fixed to typical IgG values; CL, R = Vmax/KM, and KM were estimated."
   )
 
+  paper_specific_parameters <- c("lr_fcrn")
+
   ini({
     # Gibiansky 2021 Results. Estimated with high precision (RSE < 7%).
     lcl <- log(0.575)
@@ -80,7 +82,7 @@ Gibiansky_2021_igg_turnover_qsp <- function() {
     label("Proportional residual error (fraction)") # Results/poster: 'Coefficient of variation of the proportional residual error was 12.3%'
   })
   model({
-    ffree <- FCRN_UNBOUND_FRAC
+    f_fcrn_unbound <- FCRN_UNBOUND_FRAC
 
     cl <- exp(lcl + etalcl)
     r_fcrn <- exp(lr_fcrn + etalr_fcrn)
@@ -105,8 +107,8 @@ Gibiansky_2021_igg_turnover_qsp <- function() {
     # Gibiansky 2021 Eq. (2): IgG synthesis, non-specific elimination, and
     # FcRn recycling (scaled by the unoccupied-receptor fraction) in BOTH
     # compartments.
-    d/dt(central) <- i01 - (k10 - ffree * vmax / (km + central / vc)) * central - k12 * central + k21 * peripheral1
-    d/dt(peripheral1) <- i02 - (k10 - ffree * vmax / (km + peripheral1 / vp)) * peripheral1 + k12 * central - k21 * peripheral1
+    d/dt(central) <- i01 - (k10 - f_fcrn_unbound * vmax / (km + central / vc)) * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <- i02 - (k10 - f_fcrn_unbound * vmax / (km + peripheral1 / vp)) * peripheral1 + k12 * central - k21 * peripheral1
     central(0) <- igg0 * vc
     peripheral1(0) <- igg0 * vp
 

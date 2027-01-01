@@ -65,15 +65,12 @@ Brekkan_2019_copd_hmm <- function() {
     "logitp_init_remission",
     "logitp_remission_exacerbation",
     "logitp_exacerbation_remission",
-    "cov_trt_logitp_remission_exacerbation",
-    "pmax_pro",
-    "lthalf_placebo_pro",
     "var_fev1_remission",
     "var_fev1_exacerbation",
     "var_pro_remission",
     "var_pro_exacerbation",
-    "rho_fev1_pro_remission",
-    "rho_fev1_pro_exacerbation"
+    "corr_fev1_pro_remission",
+    "corr_fev1_pro_exacerbation"
   )
 
   paper_specific_etas <- c(
@@ -134,8 +131,8 @@ Brekkan_2019_copd_hmm <- function() {
     var_fev1_exacerbation <- fixed(0.015); label("Residual variance of FEV1 in exacerbation (L^2)") # Table 1 'sigma2 FEV1' = 0.015
     var_pro_remission <- fixed(0.05); label("Residual variance of PRO in remission (unitless)") # Table 1 'sigma2 PRO' = 0.05
     var_pro_exacerbation <- fixed(0.05); label("Residual variance of PRO in exacerbation (unitless)") # Table 1 'sigma2 PRO' = 0.05
-    rho_fev1_pro_remission <- fixed(-0.33); label("Correlation of the FEV1 and PRO residuals in remission (unitless)") # Table 1 'rho R and rho E' = -0.33
-    rho_fev1_pro_exacerbation <- fixed(-0.33); label("Correlation of the FEV1 and PRO residuals in exacerbation (unitless)") # Table 1 'rho R and rho E' = -0.33
+    corr_fev1_pro_remission <- fixed(-0.33); label("Correlation of the FEV1 and PRO residuals in remission (unitless)") # Table 1 'rho R and rho E' = -0.33
+    corr_fev1_pro_exacerbation <- fixed(-0.33); label("Correlation of the FEV1 and PRO residuals in exacerbation (unitless)") # Table 1 'rho R and rho E' = -0.33
 
     # IIV (Table 1 variance parameters; Online Appendix 1 $OMEGA 1-4 and 6)
     etalfev1_remission ~ fixed(0.03) # Table 1 'omega2 FEV1 R' = 0.03
@@ -194,17 +191,17 @@ Brekkan_2019_copd_hmm <- function() {
     pro_pred <- pro_remission_i
     sd_fev1 <- sqrt(var_fev1_remission)
     sd_pro <- sqrt(var_pro_remission)
-    rho_fev1_pro <- rho_fev1_pro_remission
+    corr_fev1_pro <- corr_fev1_pro_remission
     if (state_exacerbation == 1) {
       fev1_pred <- fev1_exacerbation
       pro_pred <- pro_exacerbation_i
       sd_fev1 <- sqrt(var_fev1_exacerbation)
       sd_pro <- sqrt(var_pro_exacerbation)
-      rho_fev1_pro <- rho_fev1_pro_exacerbation
+      corr_fev1_pro <- corr_fev1_pro_exacerbation
     }
     z_fev1 <- rxnorm(0, 1)
     z_pro <- rxnorm(0, 1)
     FEV1 <- fev1_pred + sd_fev1 * z_fev1
-    PRO <- pro_pred + sd_pro * (rho_fev1_pro * z_fev1 + sqrt(1 - rho_fev1_pro^2) * z_pro)
+    PRO <- pro_pred + sd_pro * (corr_fev1_pro * z_fev1 + sqrt(1 - corr_fev1_pro^2) * z_pro)
   })
 }

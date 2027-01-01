@@ -70,11 +70,11 @@ the equilibrium species and conservation equations are Methods eq. (1)-(24)
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `kd_1` ... `kd_4` (ER2, ER2H, ER2H2, ERH) | 25, 0.2, 0.1, 0.25 nM | Table 1 (K1-K4) |
-| `kd_7`, `kd_8`, `kd_9`, `kd_13` (tamoxifen) | 10, 150, 30, 0.8 nM | Table 1 (K7, K8, K9, K13) |
-| `kd_15` ... `kd_20` (ERE DNA binding) | 8, 2.4, 1.2, 50, 87, 15 nM | Table 1 (K15-K20; K20 10-20, midpoint) |
+| `kd_er_dimer` ... `kd_estradiol_er` (ER2, ER2H, ER2H2, ERH) | 25, 0.2, 0.1, 0.25 nM | Table 1 (K1-K4) |
+| `kd_tamoxifen_er2`, `kd_tamoxifen_er2i`, `kd_tamoxifen_er`, `kd_estradiol_er2i` (tamoxifen) | 10, 150, 30, 0.8 nM | Table 1 (K7, K8, K9, K13) |
+| `kd_ere_er2` ... `kd_ere_er2hi` (ERE DNA binding) | 8, 2.4, 1.2, 50, 87, 15 nM | Table 1 (K15-K20; K20 10-20, midpoint) |
 | `ksr_h`, `ksr_i`, `ksr_hi`, `ksr_b` | 0.195, 0.02, 0.05, 0.001 1/s | Table 2 |
-| `kappa` | 5e-5 1/s | Table 2 (kappa = kdp*kdr/ksp, eq. 24) |
+| `ratio_kdeg_translation` | 5e-5 1/s | Table 2 (kappa = kdp*kdr/ksp, eq. 24) |
 | Equilibrium species (ER2, ER2H, ...) | n/a | Methods eq. (1)-(14) |
 | Mass conservation (ER_t, H_t, I_t, D_t) | n/a | Methods eq. (15)-(18) |
 | Steady-state protein `pbar = vtr/kappa` | n/a | Methods eq. (22)-(23) |
@@ -147,42 +147,42 @@ constant that mass-balance alone would not.
 
 ```{r reference}
 Kd <- c(
-  kd_1 = 25, kd_2 = 0.2, kd_3 = 0.1, kd_4 = 0.25, kd_7 = 10, kd_8 = 150,
-  kd_9 = 30, kd_13 = 0.8, kd_15 = 8, kd_16 = 2.4, kd_17 = 1.2, kd_18 = 50,
-  kd_19 = 87, kd_20 = 15
+  kd_er_dimer = 25, kd_estradiol_er2 = 0.2, kd_estradiol_er2h = 0.1, kd_estradiol_er = 0.25, kd_tamoxifen_er2 = 10, kd_tamoxifen_er2i = 150,
+  kd_tamoxifen_er = 30, kd_estradiol_er2i = 0.8, kd_ere_er2 = 8, kd_ere_er2h = 2.4, kd_ere_er2h2 = 1.2, kd_ere_er2i = 50,
+  kd_ere_er2i2 = 87, kd_ere_er2hi = 15
 )
-ks <- c(ksr_h = 0.195, ksr_i = 0.02, ksr_hi = 0.05, ksr_b = 0.001, kappa = 5e-5)
+ks <- c(ksr_h = 0.195, ksr_i = 0.02, ksr_hi = 0.05, ksr_b = 0.001, ratio_kdeg_translation = 5e-5)
 
 species_pbar <- function(ER, H, I, D) {
   with(as.list(c(Kd, ks)), {
-    ER2 <- ER * ER / kd_1
-    ER2D <- ER * ER * D / (kd_1 * kd_15)
-    ER2HD <- ER * ER * H * D / (kd_1 * kd_2 * kd_16)
-    ER2H2D <- ER * ER * H * H * D / (kd_1 * kd_2 * kd_3 * kd_17)
-    ER2ID <- ER * ER * I * D / (kd_1 * kd_7 * kd_18)
-    ER2I2D <- ER * ER * I * I * D / (kd_1 * kd_7 * kd_8 * kd_19)
-    ER2HID <- ER * ER * I * H * D / (kd_1 * kd_7 * kd_13 * kd_20)
+    ER2 <- ER * ER / kd_er_dimer
+    ER2D <- ER * ER * D / (kd_er_dimer * kd_ere_er2)
+    ER2HD <- ER * ER * H * D / (kd_er_dimer * kd_estradiol_er2 * kd_ere_er2h)
+    ER2H2D <- ER * ER * H * H * D / (kd_er_dimer * kd_estradiol_er2 * kd_estradiol_er2h * kd_ere_er2h2)
+    ER2ID <- ER * ER * I * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_ere_er2i)
+    ER2I2D <- ER * ER * I * I * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_tamoxifen_er2i * kd_ere_er2i2)
+    ER2HID <- ER * ER * I * H * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_estradiol_er2i * kd_ere_er2hi)
     vtr <- ksr_h * (ER2HD + ER2H2D) + ksr_i * (ER2ID + ER2I2D) +
       ksr_hi * ER2HID + ksr_b * ER2D
-    vtr / kappa
+    vtr / ratio_kdeg_translation
   })
 }
 recovered_totals <- function(ER, H, I, D) {
   with(as.list(Kd), {
-    ER2 <- ER * ER / kd_1
-    ER2H <- ER * ER * H / (kd_1 * kd_2)
-    ER2H2 <- ER * ER * H * H / (kd_1 * kd_2 * kd_3)
-    ERH <- ER * H / kd_4
-    ER2I <- ER * ER * I / (kd_1 * kd_7)
-    ER2I2 <- ER * ER * I * I / (kd_1 * kd_7 * kd_8)
-    ERI <- ER * I / kd_9
-    ER2HI <- ER * ER * I * H / (kd_1 * kd_7 * kd_13)
-    ER2D <- ER * ER * D / (kd_1 * kd_15)
-    ER2HD <- ER * ER * H * D / (kd_1 * kd_2 * kd_16)
-    ER2H2D <- ER * ER * H * H * D / (kd_1 * kd_2 * kd_3 * kd_17)
-    ER2ID <- ER * ER * I * D / (kd_1 * kd_7 * kd_18)
-    ER2I2D <- ER * ER * I * I * D / (kd_1 * kd_7 * kd_8 * kd_19)
-    ER2HID <- ER * ER * I * H * D / (kd_1 * kd_7 * kd_13 * kd_20)
+    ER2 <- ER * ER / kd_er_dimer
+    ER2H <- ER * ER * H / (kd_er_dimer * kd_estradiol_er2)
+    ER2H2 <- ER * ER * H * H / (kd_er_dimer * kd_estradiol_er2 * kd_estradiol_er2h)
+    ERH <- ER * H / kd_estradiol_er
+    ER2I <- ER * ER * I / (kd_er_dimer * kd_tamoxifen_er2)
+    ER2I2 <- ER * ER * I * I / (kd_er_dimer * kd_tamoxifen_er2 * kd_tamoxifen_er2i)
+    ERI <- ER * I / kd_tamoxifen_er
+    ER2HI <- ER * ER * I * H / (kd_er_dimer * kd_tamoxifen_er2 * kd_estradiol_er2i)
+    ER2D <- ER * ER * D / (kd_er_dimer * kd_ere_er2)
+    ER2HD <- ER * ER * H * D / (kd_er_dimer * kd_estradiol_er2 * kd_ere_er2h)
+    ER2H2D <- ER * ER * H * H * D / (kd_er_dimer * kd_estradiol_er2 * kd_estradiol_er2h * kd_ere_er2h2)
+    ER2ID <- ER * ER * I * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_ere_er2i)
+    ER2I2D <- ER * ER * I * I * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_tamoxifen_er2i * kd_ere_er2i2)
+    ER2HID <- ER * ER * I * H * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_estradiol_er2i * kd_ere_er2hi)
     c(
       ER + ERH + ERI + 2 * (ER2 + ER2H + ER2H2 + ER2I + ER2I2 + ER2HI +
         ER2D + ER2HD + ER2H2D + ER2ID + ER2I2D + ER2HID),
@@ -345,7 +345,7 @@ cat(sprintf("transcriptional response peaks at ER = %.0f nM\n", f6$er_tot[imax])
   the four free concentrations to the equilibrium inside `model()`; the free
   concentrations are written as `total / (1 + exp(-s))` so a zero total gives a
   zero free concentration (needed for the estradiol-free and tamoxifen-free
-  cases). `krelax` and `tiny` are numerical constants with no effect on the
+  cases). `krelax` and `offset_log_total` are numerical constants with no effect on the
   equilibrium the model returns; `krelax` was set to 4 so the steady state is
   reached well before `t_eq` = 600 across the biological parameter range (the
   mass-balance and independent-solver checks above confirm convergence).
@@ -364,6 +364,6 @@ cat(sprintf("transcriptional response peaks at ER = %.0f nM\n", f6$er_tot[imax])
 * **No variability.** The model is deterministic. The paper reports no
   between-subject variability and no residual error, so none is encoded.
 * **mRNA readout.** The steady-state mRNA is `vtr/kdr` (eq. 21); `kdr` is not
-  separately identified from the dose-response data (only the ratio `kappa` is),
+  separately identified from the dose-response data (only the ratio `ratio_kdeg_translation` is),
   so the overall transcription rate `vtr_out` is reported rather than an
   mRNA concentration.

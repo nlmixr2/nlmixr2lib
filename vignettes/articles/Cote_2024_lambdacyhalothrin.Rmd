@@ -80,17 +80,17 @@ over the 4 dermal volunteers of Table 3); see Assumptions and deviations.
 |-----------|------|-------|-------|--------|
 | `kabs_oral` | 1.323 | 1.323 | 1/h | Table 2 `kabs_oral` (geo. mean, 7 vol.) |
 | `kabs_inh` | 41.6 (fixed) | 41.6 (fixed) | 1/h | Methods: lung->blood half-life 1 min |
-| `kddin` | 5.48e-4 | 5.48e-4 | 1/h | Table 3 `kDDin` (geo. mean, 4 vol.) |
-| `kdinb` | 0.109 | 0.109 | 1/h | Table 3 `kDinB` (geo. mean, 4 vol.) |
-| `kbs` | 0.106 | 0.106 | 1/h | Table 2 `kBS` (geo. mean, 7 vol.) |
-| `ksb` | 0.0312 | 0.0312 | 1/h | Table 2 `kSB` (geo. mean, 7 vol.) |
-| `kbm` | 0.140 | 0.432 | 1/h | Table 2 `kBM_<met>` (geo. mean) |
-| `kbm_no` | 0.368 | 0.491 | 1/h | Table 2 `kBM_NO_<met>` (geo. mean) |
-| `kdin_md` | 0.0322 | 0.0570 | 1/h | Table 3 `kDinMD_<met>` (geo. mean) |
-| `kdin_mno` | 1.32e-4 | 1.41e-4 | 1/h | Table 3 `kDinM_NO_<met>` (geo. mean) |
-| `kmdm` | 5.40e-3 | 6.69e-4 | 1/h | Table 3 `kMDM_<met>` (geo. mean) |
-| `kmu` | 0.317 | 0.0944 | 1/h | Table 2 `kMU_<met>` (geo. mean) |
-| `kmf` | 0.0165 | 0.0285 | 1/h | Table 2 `kMF_<met>` (geo. mean) |
+| `k_skin_surface_skin_internal` | 5.48e-4 | 5.48e-4 | 1/h | Table 3 `kDDin` (geo. mean, 4 vol.) |
+| `k_skin_internal_blood` | 0.109 | 0.109 | 1/h | Table 3 `kDinB` (geo. mean, 4 vol.) |
+| `k_blood_storage` | 0.106 | 0.106 | 1/h | Table 2 `kBS` (geo. mean, 7 vol.) |
+| `k_storage_blood` | 0.0312 | 0.0312 | 1/h | Table 2 `kSB` (geo. mean, 7 vol.) |
+| `k_blood_met_body` | 0.140 | 0.432 | 1/h | Table 2 `kBM_<met>` (geo. mean) |
+| `k_blood_met_nonmon` | 0.368 | 0.491 | 1/h | Table 2 `kBM_NO_<met>` (geo. mean) |
+| `k_skin_internal_met_skin` | 0.0322 | 0.0570 | 1/h | Table 3 `kDinMD_<met>` (geo. mean) |
+| `k_skin_internal_met_nonmon` | 1.32e-4 | 1.41e-4 | 1/h | Table 3 `kDinM_NO_<met>` (geo. mean) |
+| `k_met_skin_met_body` | 5.40e-3 | 6.69e-4 | 1/h | Table 3 `kMDM_<met>` (geo. mean) |
+| `k_met_body_urine` | 0.317 | 0.0944 | 1/h | Table 2 `kMU_<met>` (geo. mean) |
+| `k_met_body_feces` | 0.0165 | 0.0285 | 1/h | Table 2 `kMF_<met>` (geo. mean) |
 | `fabs_oral` | 0.893 | 0.893 | fraction | Table 2 `fabs_oral` (geo. mean, 7 vol.) |
 
 ### Units of every ODE term
@@ -100,7 +100,7 @@ over the 4 dermal volunteers of Table 3); see Assumptions and deviations.
 | states (`gi`, `blood`, `storage`, `met_body`, `urine`, ...) | pmol/kg (amount per kg bw) |
 | `k*` rate constants | 1/h |
 | `k* * (amount)` | pmol/kg/h, matching `d/dt(amount)` |
-| derived `qu = kmu * met_body` | pmol/kg/h (urinary excretion rate) |
+| derived `qu = k_met_body_urine * met_body` | pmol/kg/h (urinary excretion rate) |
 
 # Doses and constants
 
@@ -198,14 +198,14 @@ so_cfmp |>
 With the dermal parameters optimised from the volunteer data, dermal LCT produces
 far lower urinary metabolite levels than oral -- the paper's central finding that
 oral (hand-to-mouth) uptake, not dermal, drives worker exposure. The slow
-skin-surface -> internal transfer (`kddin` ~ 5e-4 1/h) and the 6 h skin wash
+skin-surface -> internal transfer (`k_skin_surface_skin_internal` ~ 5e-4 1/h) and the 6 h skin wash
 together give an absorbed fraction of a fraction of a percent.
 
 ```{r dermal}
 solve_dermal <- function(mod, dose, tmax = 84, by = 0.5) {
   # Apply the full dermal dose to the skin surface. The Khemiri et al. (2018)
   # protocol washed the treated skin 6 h after application; because the
-  # skin-surface -> internal transfer is so slow (kddin ~ 5e-4 1/h), well under
+  # skin-surface -> internal transfer is so slow (k_skin_surface_skin_internal ~ 5e-4 1/h), well under
   # 1% is absorbed in 84 h even without the wash, so this is an upper bound on
   # dermal uptake (see Assumptions and deviations).
   ev <- rxode2::et() |>
@@ -320,10 +320,10 @@ cat(sprintf(
 
 - **Dermal absorbed fraction is emergent, not a fitted multiplier.** The paper
   lists `fabs_dermal` in Table 1 but reports no value in Table 3. The low dermal
-  uptake arises from the very slow skin-surface -> internal transfer (`kddin`)
+  uptake arises from the very slow skin-surface -> internal transfer (`k_skin_surface_skin_internal`)
   combined with the 6 h skin wash in the Khemiri et al. (2018) protocol (the
   treated area was washed 6 h after application). The vignette's dermal
-  simulation applies the full dose to the skin surface; the model's slow `kddin`
+  simulation applies the full dose to the skin surface; the model's slow `k_skin_surface_skin_internal`
   reproduces the "very low" dermal levels the paper describes.
 
 - **CFMP is the dose-reconstruction biomarker; 3-PBA is not LCT-specific.** 3-PBA

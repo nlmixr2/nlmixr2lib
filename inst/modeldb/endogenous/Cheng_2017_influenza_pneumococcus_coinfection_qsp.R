@@ -49,24 +49,13 @@ Cheng_2017_influenza_pneumococcus_coinfection_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "beta_inf",
-    "ktr_eclipse",
-    "delta_inf",
     "p_virus",
     "c_virus",
     "r_bact",
-    "cap_bact",
-    "ma_ss",
-    "gamma_ma",
+    "macrophage_steady_state",
     "n_phago",
-    "psi_cap",
-    "phi_phago",
-    "kbv",
-    "mu_death",
     "a_release",
-    "z_release",
-    "v0",
-    "t0"
+    "z_release"
   )
 
   dosing <- c("bacteria")
@@ -148,11 +137,11 @@ Cheng_2017_influenza_pneumococcus_coinfection_qsp <- function() {
     # model is deterministic with no IIV or residual error.
 
     # --- Influenza A virus (target-cell-limited core) ----------------------
-    beta_inf <- fixed(2.8e-6)
+    kinfect <- fixed(2.8e-6)
     label("Virus infectivity (1/((TCID50/mL)*day))") # Table 2: beta = 2.8e-6
     ktr_eclipse <- fixed(4)
     label("Transition rate of eclipse-phase infected cells (1/day)") # Table 2: k = 4
-    delta_inf <- fixed(0.89)
+    kdeath_infected <- fixed(0.89)
     label("Infected cell-death rate (1/day)") # Table 2: delta = 0.89
     p_virus <- fixed(25.1)
     label("Virus-production rate (1/((TCID50/mL)*day))") # Table 2: p = 25.1
@@ -162,23 +151,23 @@ Cheng_2017_influenza_pneumococcus_coinfection_qsp <- function() {
     # --- Streptococcus pneumoniae ------------------------------------------
     r_bact <- fixed(27)
     label("Bacteria-growth rate (1/day)") # Table 2: r = 27
-    cap_bact <- fixed(2.3e8)
+    popmax_bacteria <- fixed(2.3e8)
     label("Bacterial carrying capacity (CFU/mL)") # Table 2: K_B = 2.3e8
-    ma_ss <- fixed(1e6)
+    macrophage_steady_state <- fixed(1e6)
     label("Steady-state alveolar macrophages (cells)") # Table 2: M_A* = 1e6
-    gamma_ma <- fixed(1.35e-4)
+    kkill_macrophage <- fixed(1.35e-4)
     label("Phagocytosis rate (1/(cell*day))") # Table 2: gamma_MA = 1.35e-4
     n_phago <- fixed(5)
     label("Maximum bacteria phagocytosed per macrophage (CFU/mL/cell)") # Table 2: n = 5
 
     # --- Coinfection couplings ---------------------------------------------
-    psi_cap <- fixed(1.2e-8)
+    slope_popmax_virus <- fixed(1.2e-8)
     label("Bacteria-driven increase in carrying capacity (1/(TCID50/mL))") # Table 2: psi = 1.2e-8
-    phi_phago <- fixed(0.87)
+    imax_phagocytosis_virus <- fixed(0.87)
     label("Virus-driven decrease in phagocytosis rate (fraction)") # Table 2: phi = 0.87 (95% CI 0.86-0.91)
-    kbv <- fixed(1.8e3)
+    ic50_phagocytosis_virus <- fixed(1.8e3)
     label("Half-saturation constant for phagocytosis suppression (TCID50/mL)") # Table 2: K_BV = 1.8e3 (95% CI 5.7e2-9.4e3)
-    mu_death <- fixed(5.2e-10)
+    kkill_infected_by_bacteria <- fixed(5.2e-10)
     label("Bacteria-driven toxic death of infected cells (1/(CFU/mL))") # Table 2: mu = 5.2e-10 (95% CI 0-0.43)
     a_release <- fixed(1.2e-3)
     label("Bacteria-driven increase in virion production/release ((CFU/mL)^-0.5)") # Table 2: a = 1.2e-3 (CFU/mL)^-z with z = 0.5 (95% CI 1.4e-4-4.3e-1)
@@ -186,9 +175,9 @@ Cheng_2017_influenza_pneumococcus_coinfection_qsp <- function() {
     label("Nonlinearity of virion production/release (unitless)") # Table 2: z = 0.5 (95% CI 0.14-0.61)
 
     # --- Initial conditions seeded as parameters ---------------------------
-    v0 <- fixed(1)
+    virus0 <- fixed(1)
     label("Initial influenza virus titer (TCID50/mL)") # Table 2: V(0) = 1 (range 0.35-2.96; Figure 2 used 2)
-    t0 <- fixed(1e7)
+    target0 <- fixed(1e7)
     label("Initial uninfected epithelial target cells (cells)") # Table 2: T(0) = 1e7
   })
 
@@ -199,29 +188,29 @@ Cheng_2017_influenza_pneumococcus_coinfection_qsp <- function() {
 
     # Saturating phagocytosis-decreasing function (Table 1, Eq. T9):
     # F = n^2 * M_A / (B^2 + n^2 * M_A), with M_A = M_A* (ma_ss).
-    phago_fn <- n_phago^2 * ma_ss / (bacteria^2 + n_phago^2 * ma_ss)
+    phago_fn <- n_phago^2 * macrophage_steady_state / (bacteria^2 + n_phago^2 * macrophage_steady_state)
 
     # Influenza A virus postcoinfection dynamics (Table 1, Eqs. T1, T5-T7).
     # Standalone "1" terms in the printed equations reduce the couplings to
     # the precoinfection model (Eqs. T1-T4) when bacteria = 0.
-    d/dt(target) <- -beta_inf * target * virus
-    d/dt(eclipse) <- beta_inf * target * virus - ktr_eclipse * eclipse - mu_death * eclipse * bacteria
-    d/dt(infected) <- ktr_eclipse * eclipse - delta_inf * infected - mu_death * infected * bacteria
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(eclipse) <- kinfect * target * virus - ktr_eclipse * eclipse - kkill_infected_by_bacteria * eclipse * bacteria
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - kkill_infected_by_bacteria * infected * bacteria
     d/dt(virus) <- p_virus * infected * (1 + a_release * bac_pos^z_release) - c_virus * virus
 
     # S. pneumoniae postcoinfection dynamics (Table 1, Eq. T8): logistic
     # growth with a virus-raised carrying capacity, minus saturating
     # macrophage phagocytosis that virus suppresses.
     d/dt(bacteria) <-
-      r_bact * bacteria * (1 - bacteria / (cap_bact * (1 + psi_cap * virus))) -
-      gamma_ma * phago_fn * ma_ss * bacteria * (1 - phi_phago * virus / (kbv + virus))
+      r_bact * bacteria * (1 - bacteria / (popmax_bacteria * (1 + slope_popmax_virus * virus))) -
+      kkill_macrophage * phago_fn * macrophage_steady_state * bacteria * (1 - imax_phagocytosis_virus * virus / (ic50_phagocytosis_virus + virus))
 
     # Initial conditions (Table 2). Pneumococcus (bacteria) is introduced as a
     # dose into the bacteria compartment at the chosen coinfection day.
-    target(0) <- t0
+    target(0) <- target0
     eclipse(0) <- 0
     infected(0) <- 0
-    virus(0) <- v0
+    virus(0) <- virus0
     bacteria(0) <- 0
 
     # Observables

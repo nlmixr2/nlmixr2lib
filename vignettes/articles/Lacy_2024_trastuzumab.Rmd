@@ -65,15 +65,15 @@ variability. The same information is available as
 | Expected-value recursion | -- | Equation 5 |
 | Treatment reduces fitness, $f_c (1 - \mathrm{eff}_c\, e^{-\ln 2\, (t - t_\mathrm{dose}) / t_{1/2}})$ | -- | Equation 4; efficacy restarted at each weekly dose in the authors' code (Figure 6B section) |
 | `ltsmax` (total population $N$) | 5000 mm^3, fixed | authors' code (`N = 5000`, one cell taken as 1 mm^3); not printed in the paper |
-| `ltdiv` (time per division) | 8 h, fixed | Section 2.5 (Ehrlich cells divide about every 8 h; time per simulated division $8/N$ h) |
+| `ltime_cell_division` (time per division) | 8 h, fixed | Section 2.5 (Ehrlich cells divide about every 8 h; time per simulated division $8/N$ h) |
 | `lthalf` (trastuzumab half-life) | 5.8 day, fixed | Section 2.5 |
 | `fitness_cancer` ($f_c/f_h$), mutation model | 1.033 | Table S2; Section 3.4 |
 | `fitness_mutant` ($f_m/f_h$) | 1.289 | Table S2; Section 3.4 |
 | `f_mutation` ($r_m$) | 1.1e-6 | Table S2; Section 3.4 |
-| `eps_cancer` ($\mathrm{eff}_c$), mutation model | 0.052 | Table S2; Section 3.4 |
-| `eps_mutant` ($\mathrm{eff}_m$) | 0.7085 | Table S2 |
+| `efficacy_cancer` ($\mathrm{eff}_c$), mutation model | 0.052 | Table S2; Section 3.4 |
+| `efficacy_mutant` ($\mathrm{eff}_m$) | 0.7085 | Table S2 |
 | `fitness_cancer`, no-mutation model | 1.035 | Table S2 ('No mutation, rm = 0') |
-| `eps_cancer`, no-mutation model | 0.055 | Table S2 ('No mutation, rm = 0') |
+| `efficacy_cancer`, no-mutation model | 0.055 | Table S2 ('No mutation, rm = 0') |
 | `TUM_VOL` (initial cancer cells) | 285 mm^3 | authors' code (`Ni_0` = first mean data point); no mutant cells at time zero |
 
 # From the recursion to the ODE

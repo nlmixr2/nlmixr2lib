@@ -615,5 +615,45 @@ former_names:
   now: lksyn_target
   models: 1
   step: short-stems
+- name: Vs13
+  now: ksyn_cmet_mrna_basal
+  models: 1
+  step: incoming-models
+- name: Vs5
+  now: ksyn_pyk2_mrna_basal
+  models: 1
+  step: incoming-models
+- name: c1
+  now: ksyn_a20_mrna
+  models: 4
+  step: incoming-models
+- name: gis
+  now: ksyn_indoxylsulfate
+  models: 1
+  step: incoming-models
+- name: gpcs
+  now: ksyn_pcresylsulfate
+  models: 1
+  step: incoming-models
+- name: imax
+  now: ksyn_tmr_max
+  models: 1
+  step: incoming-models
+- name: lr_in
+  now: lksyn_apoa1
+  models: 1
+  step: incoming-models
+- name: rs_a
+  now: ksyn_ikba_mrna
+  models: 4
+  step: incoming-models
+- name: rs_b
+  now: ksyn_ikbb_mrna
+  models: 1
+  step: incoming-models
+- name: rs_e
+  now: ksyn_ikbe_mrna
+  models: 1
+  step: incoming-models
 gloss: canonical biomarker synthesis rate
 section: Paper-named mechanistic parameters

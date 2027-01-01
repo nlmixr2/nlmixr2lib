@@ -8,5 +8,10 @@ example_models:
 - Bienczak_2016_efavirenz_virologic_auc_cutoff.R
 - Huang_2026_busulfan_efs.R
 - Pai_2024_treosulfan_tfs.R
+former_names:
+- name: cauc_cut
+  now: auc_cut
+  models: 5
+  step: incoming-models
 gloss: AUC threshold separating exposure strata
 section: Parameters shared within one model lineage

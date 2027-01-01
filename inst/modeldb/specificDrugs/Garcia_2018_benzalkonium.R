@@ -82,7 +82,7 @@ Garcia_2018_benzalkonium <- function() {
     # are carried as fixed ini() entries that a user overrides per experiment
     # (rxSolve(params = data.frame(id, linoc, conc_benzalkonium_initial))).
     # The defaults are the nominal design of the paper's Experiment 1.
-    linoc <- fixed(log(1e9)); label("Log initial viable E. coli density, the inoculum N0 (CFU/mL)") # Results 3.1.1: inocula log10(N0) of about 9 and 7 logs; default = 9 logs (Experiment 1)
+    linoculum <- fixed(log(1e9)); label("Log initial viable E. coli density, the inoculum N0 (CFU/mL)") # Results 3.1.1: inocula log10(N0) of about 9 and 7 logs; default = 9 logs (Experiment 1)
     conc_benzalkonium_initial <- fixed(100); label("Initial BAC concentration in the vial, the dose C0 (mg/L)") # Results 3.1.1: C0 = 100, 200, 300 ppm; default = 100 ppm (Experiment 1)
 
     # ---- Inactivation kinetics (Equation 6 with the Zenodo erratum) ---------
@@ -115,14 +115,14 @@ Garcia_2018_benzalkonium <- function() {
 
   model({
     # ---- 1. Design inputs and specific BAC uptake --------------------------
-    inoc <- exp(linoc)
+    inoculum <- exp(linoculum)
     kkill <- exp(lkkill)
     # Equation 5: alpha = 10^-a * (C0/N0)^b, in mg/L of BAC per CFU/mL killed.
     # Equation 4 prints log10(alpha) = a + b*log10(C0/N0); the sign of a there
     # is a typesetting slip, since Equation 5, the b = 0 column of Table 1
     # (alpha = 10^-a) and the deposited code ('alpha=(B0/N0)^b/10^a') all use
     # -a.
-    alpha <- 10^(-uptake_a) * (conc_benzalkonium_initial / inoc)^uptake_b
+    alpha <- 10^(-uptake_a) * (conc_benzalkonium_initial / inoculum)^uptake_b
 
     # ---- 2. Coupled inactivation and BAC depletion (Equation 6) -------------
     # Equation 6 prints dC/dt = +alpha*k*N^x*C^n; Equation 1 and the code
@@ -137,7 +137,7 @@ Garcia_2018_benzalkonium <- function() {
     d/dt(bacteria) <- -inactivation
     d/dt(benzalkonium) <- -alpha * inactivation
 
-    bacteria(0) <- inoc
+    bacteria(0) <- inoculum
     benzalkonium(0) <- conc_benzalkonium_initial
 
     # ---- 3. Observations ---------------------------------------------------

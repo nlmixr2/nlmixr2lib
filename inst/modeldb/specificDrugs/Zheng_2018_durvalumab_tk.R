@@ -134,17 +134,19 @@ Zheng_2018_durvalumab_tk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltum_sld_hinge")
+
   ini({
     # Table 2 (final tumor kinetic model). kg,TV and kkill,TV are the values at
     # LM = 0, the median IC (20%) and the median baseline SLD (59.9 mm).
-    lp <- log(0.076)
+    lkgrow <- log(0.076)
     label("Typical tumor growth rate constant kg at LM = 0 (1/week)") # Table 2: kg,TV = 0.076 1/week
     lkkill <- log(0.00145)
     label("Typical second-order tumor killing rate constant kkill (1/(mm*week))") # Table 2: kkill,TV = 0.00145 1/(week*mm)
     lmtt <- log(4.49)
     label("Typical mean delay time DTIM of the immune-response transit chain in the delayed-killing class (week)") # Table 2: DTIM,TV = 4.49 weeks
 
-    cov_lmet_p <- 0.616
+    cov_lmet_kgrow <- 0.616
     label("Fractional change in kg with liver metastasis (unitless)") # Table 2: theta LM~kg = 0.616
     cov_pdl1_ic_kkill <- 1.08
     label("Linear change in kkill per unit fraction of immune-cell PD-L1 from 0.20 (unitless)") # Table 2: theta IC~kkill = 1.08
@@ -153,14 +155,14 @@ Zheng_2018_durvalumab_tk <- function() {
     ltum_sld_hinge <- log(145)
     label("Baseline SLD above which kkill no longer depends on baseline SLD (mm)") # Table 2: theta2,TBSL~kkill = 145 mm
 
-    boxcox_lp <- -2.63
+    boxcox_lkgrow <- -2.63
     label("Box-Cox shape parameter of the random effect on kg (unitless)") # Table 2: gamma eta kg = -2.63
     boxcox_lkkill <- 0.033
     label("Box-Cox shape parameter of the random effect on kkill (unitless)") # Table 2: gamma eta kkill = 0.033
 
     # Table 2 variances and covariances; the table reports no kkill-DTIM
     # covariance (Table S3 M0: covariance between kg and kkill and kg and DTIM).
-    etalp + etalkkill + etalmtt ~ c(
+    etalkgrow + etalkkill + etalmtt ~ c(
       0.465,
       0.368, 0.778,
       -0.282, fixed(0), 0.776
@@ -173,12 +175,12 @@ Zheng_2018_durvalumab_tk <- function() {
   model({
     # Box-Cox transformed random effects (Table 2 Eq. 2; Supplementary
     # Information): eta_tilde = ((exp(eta))^gamma - 1) / gamma.
-    phi_lp <- (exp(etalp)^boxcox_lp - 1) / boxcox_lp
+    phi_lkgrow <- (exp(etalkgrow)^boxcox_lkgrow - 1) / boxcox_lkgrow
     phi_lkkill <- (exp(etalkkill)^boxcox_lkkill - 1) / boxcox_lkkill
 
     # Final covariate equations (Table 2 footnote); IC enters as a fraction.
     tum_sld_hinge <- exp(ltum_sld_hinge)
-    p <- exp(lp + phi_lp) * (1 + cov_lmet_p * LMET)
+    kgrow <- exp(lkgrow + phi_lkgrow) * (1 + cov_lmet_kgrow * LMET)
     kkill <- exp(lkkill + phi_lkkill) *
       (1 + cov_pdl1_ic_kkill * (PDL1_IC / 100 - 0.20)) *
       (min(TUM_SLD, tum_sld_hinge) / 59.9)^cov_tum_sld_kkill
@@ -199,7 +201,7 @@ Zheng_2018_durvalumab_tk <- function() {
 
     # Eq. 1: TS' = kg * TS - kkill * TS^2 * Rim, with TS(0) = TBSL.
     tumor_size(0) <- TUM_SLD
-    d/dt(tumor_size) <- p * tumor_size - kkill * tumor_size^2 * rim
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * tumor_size^2 * rim
 
     tumor_size ~ add(addSd)
   })

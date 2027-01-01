@@ -82,15 +82,15 @@ loads and reports no demographics.
 | $\varepsilon(t)$ switch at $\tau_d$ | constant, then 0 | Results, text after Equation 4 |
 | `s_target` ($s$) | 1e5 cells/mL/day | Table 1; Methods |
 | `d_target` ($d_T$) | 0.01 /day | Table 1; Methods |
-| `beta_inf` ($\beta$) | 1e-8 mL/(copies day) | Table 1; Methods |
-| `omega_inf` ($\omega$) | 0.01 /day ($= d_T$) | Table 1; Methods |
-| `lambda_ctl` ($\lambda$) | 1 cells/mL/day | Table 1; Methods |
+| `kinfect` ($\beta$) | 1e-8 mL/(copies day) | Table 1; Methods |
+| `kdeath_infected_ctl_independent` ($\omega$) | 0.01 /day ($= d_T$) | Table 1; Methods |
+| `kprod_ctl` ($\lambda$) | 1 cells/mL/day | Table 1; Methods |
 | `b_ctl` ($b_E$) | 1 /day | Table 1; Methods |
-| `mu_ctl` ($\mu$) | 2 /day | Table 1; Methods |
+| `kdeath_ctl` ($\mu$) | 2 /day | Table 1; Methods |
 | `kb_ctl` ($k_B$) | 1e3 cells/mL | Table 1; Methods |
 | `n_exh` ($n$) | 3 | Methods ("we let n = 3") |
-| `ldelta` ($\delta$) | 0.059 / 0.204 /day | Table 1; Figure 3a, 3b legends |
-| `eps` ($\varepsilon$) | 0.9991 / 0.9991 (fixed to patient 1) | Table 1; Figure 3b legend |
+| `lkdeath_infected` ($\delta$) | 0.059 / 0.204 /day | Table 1; Figure 3a, 3b legends |
+| `efficacy` ($\varepsilon$) | 0.9991 / 0.9991 (fixed to patient 1) | Table 1; Figure 3b legend |
 | `lc_virus` ($c$) | 6.3 / 6.3 (fixed to patient 1) /day | Table 1; Figure 3b legend |
 | `lp_virus` ($p$) | 4.4 / 35.7 copies/cell/day | Table 1 and footnote; Figure 3 legends |
 | `ld_exh` ($d_E$) | 4 / 6 /day | Table 1 and footnote; Figure 3 legends |
@@ -153,8 +153,8 @@ reaches_svr <- function(sim) any(sim$viral_load < cure_boundary)
 
 # CTL level at quasi-steady state for a given infected-cell level (Equation 4).
 ctl_at <- function(th, infected, kd) {
-  th[["lambda_ctl"]] /
-    (th[["mu_ctl"]] +
+  th[["kprod_ctl"]] /
+    (th[["kdeath_ctl"]] +
       exp(th[["ld_exh"]]) * infected^th[["n_exh"]] /
         (kd^th[["n_exh"]] + infected^th[["n_exh"]]) -
       th[["b_ctl"]] * infected / (th[["kb_ctl"]] + infected))
@@ -168,9 +168,9 @@ steady_states <- function(th, m, kd = exp(th[["lkd_exh"]])) {
   p <- exp(th[["lp_virus"]])
   cc <- exp(th[["lc_virus"]])
   f <- function(infected) {
-    th[["beta_inf"]] * p * th[["s_target"]] /
-      (cc * th[["d_target"]] + th[["beta_inf"]] * p * infected) -
-      th[["omega_inf"]] - m * ctl_at(th, infected, kd)
+    th[["kinfect"]] * p * th[["s_target"]] /
+      (cc * th[["d_target"]] + th[["kinfect"]] * p * infected) -
+      th[["kdeath_infected_ctl_independent"]] - m * ctl_at(th, infected, kd)
   }
   grid <- 10^seq(-4, 7, length.out = 4000)
   fv <- f(grid)
@@ -188,7 +188,7 @@ steady_states <- function(th, m, kd = exp(th[["lkd_exh"]])) {
   )
 }
 
-# ldelta that places the model's initial state on the chronic (highest-viremia)
+# lkdeath_infected that places the model's initial state on the chronic (highest-viremia)
 # steady state for a given m and kD, so a run with altered m or kD starts from
 # the matching pre-treatment state, as in Figures 4-6.
 chronic_ldelta <- function(th, m, kd = exp(th[["lkd_exh"]])) {
@@ -196,7 +196,7 @@ chronic_ldelta <- function(th, m, kd = exp(th[["lkd_exh"]])) {
   # No positive root means clearance is the only steady state (no chronic infection).
   stopifnot(nrow(ss) > 0)
   i_chronic <- max(ss$infected)
-  log(th[["omega_inf"]] + m * ctl_at(th, i_chronic, kd))
+  log(th[["kdeath_infected_ctl_independent"]] + m * ctl_at(th, i_chronic, kd))
 }
 ```
 
@@ -349,7 +349,7 @@ th2 <- mod2$theta
 no_immune <- c(
   b_ctl = 0,
   lkd_exh = log(1e20),
-  lambda_ctl = th2[["mu_ctl"]] * init2$ctl
+  kprod_ctl = th2[["kdeath_ctl"]] * init2$ctl
 )
 fig2 <- dplyr::bind_rows(
   dplyr::mutate(sim2, scenario = "With immunologic hypothesis"),
@@ -394,20 +394,20 @@ stopifnot(
 
 All runs use the patient 2 parameters. When $m$ or $k_D$ changes, the
 pre-treatment state is moved to the matching chronic steady state (via
-`ldelta`; $p$ stays fixed).
+`lkdeath_infected`; $p$ stays fixed).
 
 ```{r fig4}
 fig4_cases <- list(
-  list(panel = "a: m = 1.5", ov = c(ldelta = chronic_ldelta(th2, 1.5)), svr = TRUE),
-  list(panel = "a: m = 1", ov = c(ldelta = chronic_ldelta(th2, 1)), svr = FALSE),
+  list(panel = "a: m = 1.5", ov = c(lkdeath_infected = chronic_ldelta(th2, 1.5)), svr = TRUE),
+  list(panel = "a: m = 1", ov = c(lkdeath_infected = chronic_ldelta(th2, 1)), svr = FALSE),
   list(
     panel = "b: kD = 2e3",
-    ov = c(ldelta = chronic_ldelta(th2, 1.36, 2e3), lkd_exh = log(2e3)),
+    ov = c(lkdeath_infected = chronic_ldelta(th2, 1.36, 2e3), lkd_exh = log(2e3)),
     svr = TRUE
   ),
   list(
     panel = "b: kD = 1e3",
-    ov = c(ldelta = chronic_ldelta(th2, 1.36, 1e3), lkd_exh = log(1e3)),
+    ov = c(lkdeath_infected = chronic_ldelta(th2, 1.36, 1e3), lkd_exh = log(1e3)),
     svr = FALSE
   ),
   list(panel = "c: tau = 24 d", ov = c(t_treat = 24), svr = TRUE),
@@ -520,7 +520,7 @@ fig5_cases <- tibble::tibble(
 fig5_sims <- lapply(seq_len(nrow(fig5_cases)), function(i) {
   simulate_vl(
     mod1,
-    c(ldelta = chronic_ldelta(th1, fig5_cases$m[i]), t_treat = fig5_cases$tau[i]),
+    c(lkdeath_infected = chronic_ldelta(th1, fig5_cases$m[i]), t_treat = fig5_cases$tau[i]),
     t_end = 1000,
     by = 1
   ) |>
@@ -573,7 +573,7 @@ min_duration <- function(mod, overrides, lo = 1, hi = 400, tol = 0.5) {
 fig6 <- tibble::tibble(m = c(0.15, 0.2, 0.245))
 fig6$`Minimum duration (days)` <- vapply(
   fig6$m,
-  function(m) min_duration(mod1, c(ldelta = chronic_ldelta(th1, m))),
+  function(m) min_duration(mod1, c(lkdeath_infected = chronic_ldelta(th1, m))),
   numeric(1)
 )
 knitr::kable(fig6, digits = 1)

@@ -15,5 +15,53 @@ former_names:
   now: ed50_clmax
   models: 1
   step: short-names
+- name: d50_burr1_fixedburst
+  now: ed50_burr1_fixedburst
+  models: 1
+  step: incoming-models
+- name: d50_burr1_hetero
+  now: ed50_burr1_hetero
+  models: 1
+  step: incoming-models
+- name: d50_burr1_nbburst
+  now: ed50_burr1_nbburst
+  models: 1
+  step: incoming-models
+- name: d50_burr2_fixedburst
+  now: ed50_burr2_fixedburst
+  models: 2
+  step: incoming-models
+- name: d50_burr2_hetero
+  now: ed50_burr2_hetero
+  models: 2
+  step: incoming-models
+- name: d50_burr2_nbburst
+  now: ed50_burr2_nbburst
+  models: 2
+  step: incoming-models
+- name: d50_exponential_fixedburst
+  now: ed50_exponential_fixedburst
+  models: 1
+  step: incoming-models
+- name: d50_exponential_hetero
+  now: ed50_exponential_hetero
+  models: 1
+  step: incoming-models
+- name: d50_exponential_nbburst
+  now: ed50_exponential_nbburst
+  models: 1
+  step: incoming-models
+- name: d50_hill_fixedburst
+  now: ed50_hill_fixedburst
+  models: 1
+  step: incoming-models
+- name: d50_hill_hetero
+  now: ed50_hill_hetero
+  models: 1
+  step: incoming-models
+- name: d50_hill_nbburst
+  now: ed50_hill_nbburst
+  models: 1
+  step: incoming-models
 gloss: canonical bare half-maximal DOSE
 section: Paper-named mechanistic parameters

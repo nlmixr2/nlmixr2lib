@@ -87,9 +87,9 @@ Oma_2026_pembrolizumab <- function() {
     lvc <- log(2.86)
     label("Volume of distribution for a 70 kg patient (L)") # Table 3: V = 2.86 L (5% RSE)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Table 3: 'Body weight on CL' = 0.75 (Fixed)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Table 3: 'Body weight on V' = 1 (Fixed)
 
     # Sigmoid time-dependent clearance (Eq. 1; Supporting Information 2
@@ -119,8 +119,8 @@ Oma_2026_pembrolizumab <- function() {
     cl_t50 <- exp(lcl_t50)
     cl_time_frac <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl * cl_time_frac
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl * cl_time_frac
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     d / dt(central) <- -kel * central

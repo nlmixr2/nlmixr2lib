@@ -35,8 +35,8 @@ The structural pharmacodynamic function (Ankomah 2012 equations 1-2) is
 $$H(a) = (\psi_{max} - \psi_{min})\,\frac{(a/zMIC)^\kappa}{(a/zMIC)^\kappa - \psi_{min}/\psi_{max}}, \qquad \psi(a) = \psi_{max} - H(a),$$
 
 where `a` is the drug concentration in mg/L, `zMIC` is the pharmacodynamic MIC
-(mg/L) at which net growth is zero, `kappa` is the Hill steepness, `psimax` is
-the drug-free net growth rate and `psimin` is the saturating net kill rate
+(mg/L) at which net growth is zero, `kappa` is the Hill steepness, `kgrow_net_max` is
+the drug-free net growth rate and `kgrow_net_min` is the saturating net kill rate
 (negative). The net growth rate drives the bacterial density through
 Ankomah 2012 equation 4,
 
@@ -48,7 +48,7 @@ changes at `psi / ln(10)` per hour. A static `central` compartment
 pharmacokinetic model (the time-kill assay holds the concentration constant).
 
 The maximal drug effect of the Regoes function is `Emax = psimax - psimin`, so
-`psimin` is the net-growth asymptote, not the increment. The time-kill analyses
+`kgrow_net_min` is the net-growth asymptote, not the increment. The time-kill analyses
 were restricted to the first 72 h, over which growth and killing are
 exponential.
 
@@ -75,7 +75,7 @@ equations 1-2 and 4 of Materials and Methods.
 
 ```{r source-trace}
 drug_tab <- tibble::tribble(
-  ~model, ~drug, ~psimax, ~psimin, ~hill, ~zmic, ~mic,
+  ~model, ~drug, ~kgrow_net_max, ~kgrow_net_min, ~hill, ~mic_pharmacodynamic, ~mic,
   "Ankomah_2012_rifampin", "Rifampin", 0.0453, -0.125, 0.925, 1.27, 0.512,
   "Ankomah_2012_amikacin", "Amikacin", 0.0457, -0.145, 1.23, 0.38, 0.5,
   "Ankomah_2012_clarithromycin", "Clarithromycin", 0.0483, -0.0434, 0.783, 1.58, 1,
@@ -86,8 +86,8 @@ drug_tab <- tibble::tribble(
 drug_tab |>
   dplyr::rename(
     "Model" = model, "Drug (Table 1 row)" = drug,
-    "psimax (1/h)" = psimax, "psimin (1/h)" = psimin, "kappa" = hill,
-    "zMIC (mg/L)" = zmic, "measured MIC (mg/L)" = mic
+    "psimax (1/h)" = kgrow_net_max, "psimin (1/h)" = kgrow_net_min, "kappa" = hill,
+    "zMIC (mg/L)" = mic_pharmacodynamic, "measured MIC (mg/L)" = mic
   ) |>
   knitr::kable(caption = "Ankomah 2012 Table 1 (all five single-drug fits) and the packaged model each row maps to.")
 ```
@@ -101,16 +101,16 @@ stopifnot(all(drug_tab$model %in% nlmixr2lib::modeldb$name))
 read_par <- function(nm) {
   th <- rxode2::rxode(readModelDb(nm))$theta
   c(
-    psimax = th[["psimax"]], psimin = th[["psimin"]],
-    hill = th[["hill"]], zmic = th[["zmic"]], log10_cfu0 = th[["log10_cfu0"]]
+    kgrow_net_max = th[["kgrow_net_max"]], kgrow_net_min = th[["kgrow_net_min"]],
+    hill = th[["hill"]], mic_pharmacodynamic = th[["mic_pharmacodynamic"]], log10_cfu0 = th[["log10_cfu0"]]
   )
 }
 pars <- t(vapply(drug_tab$model, read_par, numeric(5)))
 stopifnot(
-  all(abs(pars[, "psimax"] - drug_tab$psimax) < 1e-9),
-  all(abs(pars[, "psimin"] - drug_tab$psimin) < 1e-9),
+  all(abs(pars[, "kgrow_net_max"] - drug_tab$kgrow_net_max) < 1e-9),
+  all(abs(pars[, "kgrow_net_min"] - drug_tab$kgrow_net_min) < 1e-9),
   all(abs(pars[, "hill"] - drug_tab$hill) < 1e-9),
-  all(abs(pars[, "zmic"] - drug_tab$zmic) < 1e-9),
+  all(abs(pars[, "mic_pharmacodynamic"] - drug_tab$mic_pharmacodynamic) < 1e-9),
   all(abs(pars[, "log10_cfu0"] - 6.7) < 1e-9)
 )
 cat("All five packaged models carry their Table 1 parameters exactly.\n")
@@ -119,28 +119,28 @@ cat("All five packaged models carry their Table 1 parameters exactly.\n")
 # Validation: the net-growth curve has the right shape
 
 The Regoes function has three defining properties: as the concentration tends
-to zero the net growth rate is `psimax`; at `a = zMIC` it is exactly zero (that
+to zero the net growth rate is `kgrow_net_max`; at `a = zMIC` it is exactly zero (that
 is the definition of `zMIC`); and at saturating concentration it tends to
-`psimin`. The closed form below confirms each fit places the curve correctly.
+`kgrow_net_min`. The closed form below confirms each fit places the curve correctly.
 
 ```{r asymptotes-closedform}
-psi_fun <- function(a, zmic, hill, psimax, psimin) {
-  ratio <- (a / zmic)^hill
-  psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
+psi_fun <- function(a, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min) {
+  ratio <- (a / mic_pharmacodynamic)^hill
+  kgrow_net_max - (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
 }
 shape <- drug_tab |>
   dplyr::mutate(
-    psi_at_0 = psi_fun(0, zmic, hill, psimax, psimin),
-    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
-    psi_at_inf = psi_fun(1e9 * zmic, zmic, hill, psimax, psimin)
+    psi_at_0 = psi_fun(0, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
+    psi_at_zmic = psi_fun(mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
+    psi_at_inf = psi_fun(1e9 * mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min)
   )
 # Approach to psimin is O((psimax-psimin)*(-psimin/psimax)/ratio); for the
 # shallowest curve (streptomycin, kappa = 0.508) ratio grows slowly with
 # concentration, so psi(1e9*zMIC) is within ~1e-4 of psimin, not 1e-6.
 stopifnot(
-  all(abs(shape$psi_at_0 - shape$psimax) < 1e-9), # psi(0) = psimax
+  all(abs(shape$psi_at_0 - shape$kgrow_net_max) < 1e-9), # psi(0) = psimax
   all(abs(shape$psi_at_zmic) < 1e-9), # psi(zMIC) = 0
-  all(abs(shape$psi_at_inf - shape$psimin) < 1e-4) # psi(Inf) -> psimin
+  all(abs(shape$psi_at_inf - shape$kgrow_net_min) < 1e-4) # psi(Inf) -> psimin
 )
 cat("All five fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n")
 ```
@@ -163,9 +163,9 @@ for (nm in drug_tab$model) {
   p <- drug_tab[drug_tab$model == nm, ]
   mod <- readModelDb(nm)
   stopifnot(
-    abs(psi_slope_log10(mod, 0) - p$psimax / log(10)) < 1e-4,
-    abs(psi_slope_log10(mod, p$zmic)) < 1e-3,
-    abs(psi_slope_log10(mod, 1e8 * p$zmic) - p$psimin / log(10)) < 1e-3
+    abs(psi_slope_log10(mod, 0) - p$kgrow_net_max / log(10)) < 1e-4,
+    abs(psi_slope_log10(mod, p$mic_pharmacodynamic)) < 1e-3,
+    abs(psi_slope_log10(mod, 1e8 * p$mic_pharmacodynamic) - p$kgrow_net_min / log(10)) < 1e-3
   )
 }
 cat("ODE reproduces psi(a)/ln(10) for all five fits.\n")
@@ -175,7 +175,7 @@ cat("ODE reproduces psi(a)/ln(10) for all five fits.\n")
 
 Ankomah 2012 Figure 1 (panels a-e) plots the net growth/death rate against
 concentration for each single drug. The curves below reproduce it: net growth
-falls from `psimax` to `psimin`, crossing zero at `zMIC`. Each panel's
+falls from `kgrow_net_max` to `kgrow_net_min`, crossing zero at `zMIC`. Each panel's
 concentration axis is in mg/L and the vertical marker is the measured
 broth-microdilution MIC (which, per the paper, is close to `zMIC`).
 
@@ -185,7 +185,7 @@ curve_one <- function(nm) {
   a <- 10^seq(-3, 1.6, length.out = 160) # mg/L
   data.frame(
     drug = p$drug, a = a,
-    psi = psi_fun(a, p$zmic, p$hill, p$psimax, p$psimin)
+    psi = psi_fun(a, p$mic_pharmacodynamic, p$hill, p$kgrow_net_max, p$kgrow_net_min)
   )
 }
 curves <- dplyr::bind_rows(lapply(drug_tab$model, curve_one))
@@ -205,16 +205,16 @@ ggplot(curves, aes(a, psi)) +
   )
 ```
 
-Clarithromycin has the shallowest kill (least negative `psimin`) and
-moxifloxacin the deepest, matching the paper's statement that `psimin` ranged
+Clarithromycin has the shallowest kill (least negative `kgrow_net_min`) and
+moxifloxacin the deepest, matching the paper's statement that `kgrow_net_min` ranged
 from -0.043 to -0.166 1/h across the five drugs.
 
 ```{r psimin-range}
 stopifnot(
-  which.max(drug_tab$psimin) == which(drug_tab$drug == "Clarithromycin"),
-  which.min(drug_tab$psimin) == which(drug_tab$drug == "Moxifloxacin"),
-  abs(min(drug_tab$psimin) - (-0.166)) < 1e-9,
-  abs(max(drug_tab$psimin) - (-0.0434)) < 1e-9
+  which.max(drug_tab$kgrow_net_min) == which(drug_tab$drug == "Clarithromycin"),
+  which.min(drug_tab$kgrow_net_min) == which(drug_tab$drug == "Moxifloxacin"),
+  abs(min(drug_tab$kgrow_net_min) - (-0.166)) < 1e-9,
+  abs(max(drug_tab$kgrow_net_min) - (-0.0434)) < 1e-9
 )
 ```
 
@@ -298,24 +298,24 @@ ami <- drug_tab[drug_tab$drug == "Amikacin", ]
 # Single-drug kill contributions H (equation 2); psimax shared across the pair
 # (the drug-free growth rate of the organism). We use rifampin's psimax here;
 # the five independent fits give psimax in 0.0453-0.0483, a <7% spread.
-H <- function(a, zmic, hill, psimin, psimax) {
-  ratio <- (a / zmic)^hill
-  (psimax - psimin) * ratio / (ratio - psimin / psimax)
+H <- function(a, mic_pharmacodynamic, hill, kgrow_net_min, kgrow_net_max) {
+  ratio <- (a / mic_pharmacodynamic)^hill
+  (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
 }
-psimax <- rif$psimax
+kgrow_net_max <- rif$kgrow_net_max
 
 # Equal xMIC multiples of each drug, as in the symmetric-concentration
 # experiments (A1 = xm * zMIC1, A2 = xm * zMIC2).
 xm <- 10^seq(-1, 1, length.out = 60)
-A1 <- xm * rif$zmic
-A2 <- xm * ami$zmic
-H1 <- H(A1, rif$zmic, rif$hill, rif$psimin, psimax)
-H2 <- H(A2, ami$zmic, ami$hill, ami$psimin, psimax)
+A1 <- xm * rif$mic_pharmacodynamic
+A2 <- xm * ami$mic_pharmacodynamic
+H1 <- H(A1, rif$mic_pharmacodynamic, rif$hill, rif$kgrow_net_min, kgrow_net_max)
+H2 <- H(A2, ami$mic_pharmacodynamic, ami$hill, ami$kgrow_net_min, kgrow_net_max)
 
 # Additive (alpha = 0) vs an antagonistic alpha. Table S2 reports, for
 # rifampin + amikacin at 0.5x/0.5x MIC, alpha = -25.7.
-psi_add <- psimax - H1 - H2
-psi_antag <- psimax - H1 - H2 - (-25.7) * H1 * H2
+psi_add <- kgrow_net_max - H1 - H2
+psi_antag <- kgrow_net_max - H1 - H2 - (-25.7) * H1 * H2
 
 two <- rbind(
   data.frame(xm = xm, psi = psi_add, interaction = "additive (alpha = 0)"),
@@ -373,7 +373,7 @@ single-drug models shipped here.
 - **Starting inoculum.** `log10_cfu0` is fixed at 6.7 (the ~5e6 CFU/mL diluted
   culture, Methods). The per-well density after the stated 200 uL-into-1.8 mL
   dilution is about 10-fold lower; the inoculum sets the absolute CFU level of a
-  time-kill simulation but not the fitted rates (`psimax`, `psimin`, `kappa`,
+  time-kill simulation but not the fitted rates (`kgrow_net_max`, `kgrow_net_min`, `kappa`,
   `zMIC`), which are slopes.
 - **No variability.** Each drug is a single in-vitro least-squares fit.
   Ankomah 2012 reports parameter standard errors (Table 1) but no
@@ -384,8 +384,8 @@ single-drug models shipped here.
   `d/dt(central) = 0` and set by a bolus dose. The observation is
   `log_cfu = log10(bacteria)`.
 - **Shared psimax in the two-drug demonstration.** Equation 3 uses a single
-  `psimax`; the five independent single-drug fits give `psimax` in 0.0453-0.0483
-  1/h (a <7% spread). The demonstration uses rifampin's `psimax`; this choice
+  `kgrow_net_max`; the five independent single-drug fits give `kgrow_net_max` in 0.0453-0.0483
+  1/h (a <7% spread). The demonstration uses rifampin's `kgrow_net_max`; this choice
   affects only the near-zero-concentration plateau of the combined curve.
 - No erratum or correction notice was found for this article (checked
   2026-12-30).

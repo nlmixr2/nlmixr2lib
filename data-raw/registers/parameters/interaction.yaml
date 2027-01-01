@@ -73,5 +73,13 @@ former_names:
   now: interaction_paclitaxel_trastuzumab
   models: 1
   step: short-names
+- name: beta2_u50
+  now: interaction_rocuronium_cisatracurium
+  models: 2
+  step: incoming-models
+- name: lint_caz_fof_r
+  now: linteraction_caz_fof_r
+  models: 1
+  step: incoming-models
 gloss: canonical interaction coefficient of a two-drug combination model
 section: Paper-named mechanistic parameters

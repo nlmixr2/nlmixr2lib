@@ -44,13 +44,13 @@ Ankomah_2012_rifampin <- function() {
   )
 
   ini({
-    zmic <- 1.27
+    mic_pharmacodynamic <- 1.27
     label("Pharmacodynamic MIC zMIC, net growth zero (mg/L)") # Ankomah 2012 Table 1, row 'Rifampin', zMIC = 1.27 +/- 0.22 mg/L
     hill <- 0.925
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Ankomah 2012 Table 1, row 'Rifampin', kappa = 0.925 +/- 0.17
-    psimax <- 0.0453
+    kgrow_net_max <- 0.0453
     label("Drug-free net bacterial growth rate psimax = psi(0) (1/h)") # Ankomah 2012 Table 1, row 'Rifampin', psi_max = 0.0453 +/- 0.0018 h-1
-    psimin <- -0.125
+    kgrow_net_min <- -0.125
     label("Saturating net kill rate psimin = psi(Inf); negative (1/h)") # Ankomah 2012 Table 1, row 'Rifampin', psi_min = -0.125 +/- 0.0072 h-1
 
     log10_cfu0 <- fixed(6.7)
@@ -64,11 +64,11 @@ Ankomah_2012_rifampin <- function() {
     # Rifampin concentration a, held static in the central compartment (no PK);
     # expressed in mg/L.
     conc <- central
-    ratio <- (conc / zmic)^hill
+    ratio <- (conc / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Ankomah 2012 equations 1-2).
-    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
-    psi <- psimax - mu
+    mu <- (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
+    psi <- kgrow_net_max - mu
 
     d/dt(central) <- 0
     # Ankomah 2012 equation 4: dD/dt = psi * D (psi a natural per-capita rate),

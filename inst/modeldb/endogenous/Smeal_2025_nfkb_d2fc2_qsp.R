@@ -62,7 +62,7 @@ Smeal_2025_nfkb_d2fc2_qsp <- function() {
   })
   paper_specific_compartments <- names(compartmentData)
   paper_specific_parameters <- c(
-    "kv",
+    "ratio_v_cytoplasm_nucleus",
     "nfkb_total_0",
     "ikk_total_0",
     "t_stim",
@@ -78,46 +78,18 @@ Smeal_2025_nfkb_d2fc2_qsp <- function() {
     "ikk_a4",
     "ikk_b4",
     "ikk_c4",
-    "ka1a",
-    "kd1a",
-    "kin_nfkb",
     "kex_nfkb",
-    "f_ka1a",
-    "f_kd1a",
-    "c4a",
+    "sf_kon_ikba_nfkb_nuc",
+    "sf_koff_ikba_nfkb_nuc",
     "kex_ikba_nfkb",
-    "kin_ikba",
-    "kex_ikba",
-    "c5a",
-    "ka_ikk",
+    "k_ikba_cyt_ikba_nuc",
+    "k_ikba_nuc_ikba_cyt",
     "ki_ikk",
-    "kp_ikk",
     "kbA20",
-    "c1a",
-    "h_tx",
-    "k_tx",
-    "rs_a",
-    "c3a",
-    "c2a",
-    "k4",
-    "c6a",
-    "c1",
-    "k2",
-    "c3",
-    "c2",
-    "c4",
-    "kc1a",
-    "kt1a",
-    "kc2a",
-    "kt2a",
-    "ka1d",
-    "ps",
-    "h3",
-    "kdP",
-    "h2",
-    "kdNFKB",
-    "ka2a",
-    "kd1d"
+    "ktranslation_ikba",
+    "ktranslation_a20",
+    "kphos_ikba",
+    "kphos_ikba_nfkb"
   )
 
   population <- list(
@@ -130,7 +102,7 @@ Smeal_2025_nfkb_d2fc2_qsp <- function() {
   )
 
   ini({
-    kv <- fixed(3.3); label("Cytoplasm-to-nucleus volume ratio applied to transport between compartments (unitless)") # Supp Table 1 legend 'kv ... value = 3.3'; parameters_d2fc.m kv
+    ratio_v_cytoplasm_nucleus <- fixed(3.3); label("Cytoplasm-to-nucleus volume ratio applied to transport between compartments (unitless)") # Supp Table 1 legend 'kv ... value = 3.3'; parameters_d2fc.m kv
     nfkb_total_0 <- fixed(0.3); label("Initial cytoplasmic IkBa:NF-kB before pre-equilibration (uM)") # D2FCSquared.m AddSpecies(Cytoplasm, IkBaNFkB, 0.3)
     ikk_total_0 <- fixed(0.8); label("Initial neutral IKK before pre-equilibration (uM)") # D2FCSquared.m AddSpecies(Cytoplasm, IKKn, 0.8)
     t_stim <- fixed(864000); label("Start of IKK-spot stimulation, after the 10-day unstimulated pre-equilibration (s)") # SimulateModel.m duration = 10 days; Methods Model simulations
@@ -150,46 +122,46 @@ Smeal_2025_nfkb_d2fc2_qsp <- function() {
     ikk_c4 <- fixed(1382.303589); label("Width of Gaussian 4 of the IKK-spot input (s)") # Data/MeanIKKTrajectories.csv row '1X6 min'; Methods eq 5
 
     # Kinetic parameters, best D2FC-squared model (Supp Table 1)
-    ka1a <- 0.5853703766; label("Cytoplasmic IkBa + NF-kB association (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 16 'ka1a'
-    kd1a <- fixed(0.05); label("Cytoplasmic IkBa:NF-kB dissociation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 17 'kd1a'
+    kon_ikba_nfkb <- 0.5853703766; label("Cytoplasmic IkBa + NF-kB association (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 16 'ka1a'
+    koff_ikba_nfkb <- fixed(0.05); label("Cytoplasmic IkBa:NF-kB dissociation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 17 'kd1a'
     kin_nfkb <- 0.00540346181; label("NF-kB nuclear import (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 18 'ki1'
     kex_nfkb <- 9.656696655e-05; label("NF-kB nuclear export (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 19 'ke1'
-    f_ka1a <- 0.0424952636; label("Nuclear multiplier on IkBa + NF-kB association (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 20 'f_ka1a'
-    f_kd1a <- 0.02625284028; label("Nuclear multiplier on IkBa:NF-kB dissociation (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 21 'f_kd1a'
-    ka1d <- 7.070186883e-04; label("Maximal NF-kB binding rate to DNA (uM/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 24 'ka1d'
-    ps <- 7950.546015; label("Pioneering scale: maximal chromatin opening above the basal openness of 1 (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 25 'ps'
-    h3 <- fixed(1); label("Hill coefficient of chromatin opening by DNA-bound NF-kB (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 26 'h3'
-    kdP <- 3.1623; label("DNA-bound NF-kB at half-maximal chromatin opening (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 27 'kdP'
-    h2 <- 1.500039278; label("Hill coefficient of cooperative NF-kB binding to DNA (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 28 'h2'
-    kdNFKB <- 1.033929642; label("Nuclear free NF-kB at half-maximal cooperative DNA binding (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 29 'kdNFKB'
-    ka2a <- 0.01319766264; label("Nuclear IkBa stripping of DNA-bound NF-kB (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 30 'ka2a'
-    kd1d <- 6.683914742e-05; label("Basal dissociation of NF-kB from DNA (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 31 'kd1d'
-    c4a <- fixed(5e-04); label("Free IkBa (and competitor protein) degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 32 'c4a'
+    sf_kon_ikba_nfkb_nuc <- 0.0424952636; label("Nuclear multiplier on IkBa + NF-kB association (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 20 'f_ka1a'
+    sf_koff_ikba_nfkb_nuc <- 0.02625284028; label("Nuclear multiplier on IkBa:NF-kB dissociation (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 21 'f_kd1a'
+    vmax_nfkb_dna_binding <- 7.070186883e-04; label("Maximal NF-kB binding rate to DNA (uM/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 24 'ka1d'
+    emax_chromatin_opening <- 7950.546015; label("Pioneering scale: maximal chromatin opening above the basal openness of 1 (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 25 'ps'
+    hill_chromatin_opening <- fixed(1); label("Hill coefficient of chromatin opening by DNA-bound NF-kB (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 26 'h3'
+    ec50_chromatin_opening <- 3.1623; label("DNA-bound NF-kB at half-maximal chromatin opening (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 27 'kdP'
+    hill_nfkb_dna <- 1.500039278; label("Hill coefficient of cooperative NF-kB binding to DNA (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 28 'h2'
+    ec50_nfkb_dna <- 1.033929642; label("Nuclear free NF-kB at half-maximal cooperative DNA binding (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 29 'kdNFKB'
+    kon_ikba_nfkb_dna <- 0.01319766264; label("Nuclear IkBa stripping of DNA-bound NF-kB (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 30 'ka2a'
+    koff_nfkb_dna <- 6.683914742e-05; label("Basal dissociation of NF-kB from DNA (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 31 'kd1d'
+    kdeg_ikba <- fixed(5e-04); label("Free IkBa (and competitor protein) degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 32 'c4a'
     kex_ikba_nfkb <- 0.08353430698; label("IkBa:NF-kB nuclear export (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 33 'ke2a'
-    kin_ikba <- 0.006637560284; label("IkBa nuclear import (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 34 'ki3a'
-    kex_ikba <- 0.002456886532; label("IkBa nuclear export (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 35 'ke3a'
-    c5a <- fixed(2.2e-05); label("Degradation of NF-kB-bound cytoplasmic IkBa, releasing NF-kB (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 36 'c5a'
-    ka_ikk <- 2.409456252e-06; label("IKK activation from the neutral state per NEMO spot (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 37 'ka'
+    k_ikba_cyt_ikba_nuc <- 0.006637560284; label("IkBa nuclear import (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 34 'ki3a'
+    k_ikba_nuc_ikba_cyt <- 0.002456886532; label("IkBa nuclear export (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 35 'ke3a'
+    kdeg_ikba_nfkb <- fixed(2.2e-05); label("Degradation of NF-kB-bound cytoplasmic IkBa, releasing NF-kB (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 36 'c5a'
+    kact_ikk <- 2.409456252e-06; label("IKK activation from the neutral state per NEMO spot (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 37 'ka'
     ki_ikk <- 0.01155822654; label("Active IKK inactivation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 38 'ki'
     kp_ikk <- 6.464281069e-05; label("Inactive IKK recycling to neutral IKK in the absence of A20 (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 39 'kp'
     kbA20 <- fixed(0.0018); label("A20 concentration at half-maximal inhibition of IKK recycling (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 40 'kbA20'
-    c1a <- 15.25378687; label("Fold-induction of IkBa transcription by nuclear NF-kB (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 41 'c1a'
-    h_tx <- fixed(2); label("Hill coefficient of NF-kB-induced transcription (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 42 'h'
-    k_tx <- 0.06680901971; label("Nuclear free NF-kB at half-maximal induced transcription (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 43 'k'
-    rs_a <- 6.852408799e-08; label("Basal IkBa mRNA synthesis (uM/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 44 'rs_a'
-    c3a <- fixed(3e-04); label("IkBa mRNA degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 45 'c3a'
-    c2a <- fixed(0.5); label("IkBa and competitor translation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 46 'c2a'
-    k4 <- 0.01017818191; label("Competitor protein repressing its own transcription (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 47 'k4'
-    c6a <- fixed(4.29e-05); label("Competitor mRNA degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 48 'c6a'
-    c1 <- fixed(2e-07); label("Maximal NF-kB-induced A20 mRNA synthesis (uM/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 49 'c1'
-    k2 <- 0.9979210562; label("Competitor protein repressing A20 transcription (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 50 'k2'
-    c3 <- fixed(4e-04); label("A20 mRNA degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 51 'c3'
-    c2 <- fixed(0.5); label("A20 translation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 52 'c2'
-    c4 <- fixed(0.0045); label("A20 protein degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 53 'c4'
-    kc1a <- 0.4997863453; label("IKK-catalysed phosphorylation of free cytoplasmic IkBa (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 54 'kc1a'
-    kt1a <- 0.005796243906; label("Degradation of phosphorylated free IkBa (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 55 'kt1a'
-    kc2a <- 0.4071048903; label("IKK-catalysed phosphorylation of NF-kB-bound IkBa (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 56 'kc2a'
-    kt2a <- 1.273807539e-04; label("Degradation of phosphorylated IkBa:NF-kB, releasing NF-kB (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 57 'kt2a'
+    emax_nfkb_transcription <- 15.25378687; label("Fold-induction of IkBa transcription by nuclear NF-kB (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 41 'c1a'
+    hill_nfkb_transcription <- fixed(2); label("Hill coefficient of NF-kB-induced transcription (unitless)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 42 'h'
+    ec50_nfkb_transcription <- 0.06680901971; label("Nuclear free NF-kB at half-maximal induced transcription (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 43 'k'
+    ksyn_ikba_mrna <- 6.852408799e-08; label("Basal IkBa mRNA synthesis (uM/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 44 'rs_a'
+    kdeg_ikba_mrna <- fixed(3e-04); label("IkBa mRNA degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 45 'c3a'
+    ktranslation_ikba <- fixed(0.5); label("IkBa and competitor translation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 46 'c2a'
+    ic50_competitor_autorepression <- 0.01017818191; label("Competitor protein repressing its own transcription (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 47 'k4'
+    kdeg_competitor_mrna <- fixed(4.29e-05); label("Competitor mRNA degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 48 'c6a'
+    ksyn_a20_mrna <- fixed(2e-07); label("Maximal NF-kB-induced A20 mRNA synthesis (uM/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 49 'c1'
+    ic50_competitor_a20_transcription <- 0.9979210562; label("Competitor protein repressing A20 transcription (uM)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 50 'k2'
+    kdeg_a20_mrna <- fixed(4e-04); label("A20 mRNA degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 51 'c3'
+    ktranslation_a20 <- fixed(0.5); label("A20 translation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 52 'c2'
+    kdeg_a20 <- fixed(0.0045); label("A20 protein degradation (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 53 'c4'
+    kphos_ikba <- 0.4997863453; label("IKK-catalysed phosphorylation of free cytoplasmic IkBa (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 54 'kc1a'
+    kdeg_pikba <- 0.005796243906; label("Degradation of phosphorylated free IkBa (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 55 'kt1a'
+    kphos_ikba_nfkb <- 0.4071048903; label("IKK-catalysed phosphorylation of NF-kB-bound IkBa (1/(uM*s))") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 56 'kc2a'
+    kdeg_pikba_nfkb <- 1.273807539e-04; label("Degradation of phosphorylated IkBa:NF-kB, releasing NF-kB (1/s)") # ModelParameters.xlsx 'MainTextModels' col 'D2FCSquared' row 57 'kt2a'
   })
   model({
     # IKK-spot input: sum of four Gaussians fitted to an EGFP-NEMO punctum
@@ -205,50 +177,50 @@ Smeal_2025_nfkb_d2fc2_qsp <- function() {
 
     # Rates (Supp Tables 1-2). States are concentrations (uM) in their own
     # compartment; kv scales transport so that amount is conserved.
-    ka1a_nuc <- f_ka1a * ka1a
-    kd1a_nuc <- f_kd1a * kd1a
-    hill_tx <- (nfkb_nuc / k_tx)^h_tx
-    hill_tx1 <- (nfkb_nuc / k_tx)^(h_tx + 1)
+    kon_ikba_nfkb_nuc <- sf_kon_ikba_nfkb_nuc * kon_ikba_nfkb
+    koff_ikba_nfkb_nuc <- sf_koff_ikba_nfkb_nuc * koff_ikba_nfkb
+    hill_tx <- (nfkb_nuc / ec50_nfkb_transcription)^hill_nfkb_transcription
+    hill_tx1 <- (nfkb_nuc / ec50_nfkb_transcription)^(hill_nfkb_transcription + 1)
     a20_inhibition <- kbA20 / (kbA20 + a20)
-    ikk_activation <- stim * ikk_spots * ka_ikk * ikk_n
+    ikk_activation <- stim * ikk_spots * kact_ikk * ikk_n
 
     # NF-kB binding to DNA with cooperativity and pioneering chromatin
     # opening (Methods eqs 6-13). The rate is ka1d * DCoop * NPio as in
     # Methods eq 7 and D2FCSquared.m; Supp Table 1 also prints a factor
     # [N.NFkB], which the code does not use. Basal openness Ps0 = 1.
-    dcoop <- (nfkb_nuc / kdNFKB)^h2 / (1 + (nfkb_nuc / kdNFKB)^h2)
-    npio <- 1 + ps * ((nfkb_dna_nuc / kdP)^h3 / ((nfkb_dna_nuc / kdP)^h3 + 1))
-    dna_binding <- ka1d * dcoop * npio
+    dcoop <- (nfkb_nuc / ec50_nfkb_dna)^hill_nfkb_dna / (1 + (nfkb_nuc / ec50_nfkb_dna)^hill_nfkb_dna)
+    npio <- 1 + emax_chromatin_opening * ((nfkb_dna_nuc / ec50_chromatin_opening)^hill_chromatin_opening / ((nfkb_dna_nuc / ec50_chromatin_opening)^hill_chromatin_opening + 1))
+    dna_binding <- vmax_nfkb_dna_binding * dcoop * npio
 
-    d/dt(nfkb_cyt) <- -ka1a * ikba_cyt * nfkb_cyt + kd1a * ikba_nfkb_cyt -
-      kin_nfkb * nfkb_cyt + kex_nfkb * nfkb_nuc + c5a * ikba_nfkb_cyt + kt2a * pikba_nfkb_cyt
-    d/dt(ikba_cyt) <- -ka1a * ikba_cyt * nfkb_cyt + kd1a * ikba_nfkb_cyt -
-      c4a * ikba_cyt - kin_ikba * ikba_cyt + kex_ikba * ikba_nuc + c2a * tikba -
-      kc1a * ikk * ikba_cyt
-    d/dt(ikba_nfkb_cyt) <- ka1a * ikba_cyt * nfkb_cyt - kd1a * ikba_nfkb_cyt +
-      kex_ikba_nfkb * ikba_nfkb_nuc - c5a * ikba_nfkb_cyt - kc2a * ikk * ikba_nfkb_cyt
-    d/dt(nfkb_nuc) <- kv * kin_nfkb * nfkb_cyt - kv * kex_nfkb * nfkb_nuc -
-      ka1a_nuc * ikba_nuc * nfkb_nuc + kd1a_nuc * ikba_nfkb_nuc -
-      dna_binding + kd1d * nfkb_dna_nuc
-    d/dt(nfkb_dna_nuc) <- dna_binding - ka2a * ikba_nuc * nfkb_dna_nuc - kd1d * nfkb_dna_nuc
-    d/dt(ikba_nuc) <- -ka1a_nuc * ikba_nuc * nfkb_nuc + kd1a_nuc * ikba_nfkb_nuc -
-      c4a * ikba_nuc + kv * kin_ikba * ikba_cyt - kv * kex_ikba * ikba_nuc -
-      ka2a * ikba_nuc * nfkb_dna_nuc
-    d/dt(ikba_nfkb_nuc) <- ka1a_nuc * ikba_nuc * nfkb_nuc - kd1a_nuc * ikba_nfkb_nuc -
-      kv * kex_ikba_nfkb * ikba_nfkb_nuc +
-      ka2a * ikba_nuc * nfkb_dna_nuc
-    d/dt(pikba_cyt) <- kc1a * ikk * ikba_cyt - kt1a * pikba_cyt
-    d/dt(pikba_nfkb_cyt) <- kc2a * ikk * ikba_nfkb_cyt - kt2a * pikba_nfkb_cyt
+    d/dt(nfkb_cyt) <- -kon_ikba_nfkb * ikba_cyt * nfkb_cyt + koff_ikba_nfkb * ikba_nfkb_cyt -
+      kin_nfkb * nfkb_cyt + kex_nfkb * nfkb_nuc + kdeg_ikba_nfkb * ikba_nfkb_cyt + kdeg_pikba_nfkb * pikba_nfkb_cyt
+    d/dt(ikba_cyt) <- -kon_ikba_nfkb * ikba_cyt * nfkb_cyt + koff_ikba_nfkb * ikba_nfkb_cyt -
+      kdeg_ikba * ikba_cyt - k_ikba_cyt_ikba_nuc * ikba_cyt + k_ikba_nuc_ikba_cyt * ikba_nuc + ktranslation_ikba * tikba -
+      kphos_ikba * ikk * ikba_cyt
+    d/dt(ikba_nfkb_cyt) <- kon_ikba_nfkb * ikba_cyt * nfkb_cyt - koff_ikba_nfkb * ikba_nfkb_cyt +
+      kex_ikba_nfkb * ikba_nfkb_nuc - kdeg_ikba_nfkb * ikba_nfkb_cyt - kphos_ikba_nfkb * ikk * ikba_nfkb_cyt
+    d/dt(nfkb_nuc) <- ratio_v_cytoplasm_nucleus * kin_nfkb * nfkb_cyt - ratio_v_cytoplasm_nucleus * kex_nfkb * nfkb_nuc -
+      kon_ikba_nfkb_nuc * ikba_nuc * nfkb_nuc + koff_ikba_nfkb_nuc * ikba_nfkb_nuc -
+      dna_binding + koff_nfkb_dna * nfkb_dna_nuc
+    d/dt(nfkb_dna_nuc) <- dna_binding - kon_ikba_nfkb_dna * ikba_nuc * nfkb_dna_nuc - koff_nfkb_dna * nfkb_dna_nuc
+    d/dt(ikba_nuc) <- -kon_ikba_nfkb_nuc * ikba_nuc * nfkb_nuc + koff_ikba_nfkb_nuc * ikba_nfkb_nuc -
+      kdeg_ikba * ikba_nuc + ratio_v_cytoplasm_nucleus * k_ikba_cyt_ikba_nuc * ikba_cyt - ratio_v_cytoplasm_nucleus * k_ikba_nuc_ikba_cyt * ikba_nuc -
+      kon_ikba_nfkb_dna * ikba_nuc * nfkb_dna_nuc
+    d/dt(ikba_nfkb_nuc) <- kon_ikba_nfkb_nuc * ikba_nuc * nfkb_nuc - koff_ikba_nfkb_nuc * ikba_nfkb_nuc -
+      ratio_v_cytoplasm_nucleus * kex_ikba_nfkb * ikba_nfkb_nuc +
+      kon_ikba_nfkb_dna * ikba_nuc * nfkb_dna_nuc
+    d/dt(pikba_cyt) <- kphos_ikba * ikk * ikba_cyt - kdeg_pikba * pikba_cyt
+    d/dt(pikba_nfkb_cyt) <- kphos_ikba_nfkb * ikk * ikba_nfkb_cyt - kdeg_pikba_nfkb * pikba_nfkb_cyt
     d/dt(ikk) <- ikk_activation - ki_ikk * ikk
     d/dt(ikk_i) <- ki_ikk * ikk - kp_ikk * ikk_i * a20_inhibition
     d/dt(ikk_n) <- -ikk_activation + kp_ikk * ikk_i * a20_inhibition
-    d/dt(tikba) <- rs_a * (1 + c1a * hill_tx / (hill_tx + 1)) - c3a * tikba
-    d/dt(tcompetitor) <- rs_a * c1a * hill_tx1 /
-      (hill_tx1 + (competitor / k4)^(h_tx + 1) + 1) - c6a * tcompetitor
-    d/dt(competitor) <- c2a * tcompetitor - c4a * competitor
-    d/dt(ta20) <- c1 * hill_tx1 / (hill_tx1 + (competitor / k2)^(h_tx + 1) + 1) -
-      c3 * ta20
-    d/dt(a20) <- c2 * ta20 - c4 * a20
+    d/dt(tikba) <- ksyn_ikba_mrna * (1 + emax_nfkb_transcription * hill_tx / (hill_tx + 1)) - kdeg_ikba_mrna * tikba
+    d/dt(tcompetitor) <- ksyn_ikba_mrna * emax_nfkb_transcription * hill_tx1 /
+      (hill_tx1 + (competitor / ic50_competitor_autorepression)^(hill_nfkb_transcription + 1) + 1) - kdeg_competitor_mrna * tcompetitor
+    d/dt(competitor) <- ktranslation_ikba * tcompetitor - kdeg_ikba * competitor
+    d/dt(ta20) <- ksyn_a20_mrna * hill_tx1 / (hill_tx1 + (competitor / ic50_competitor_a20_transcription)^(hill_nfkb_transcription + 1) + 1) -
+      kdeg_a20_mrna * ta20
+    d/dt(a20) <- ktranslation_a20 * ta20 - kdeg_a20 * a20
 
     ikba_nfkb_cyt(0) <- nfkb_total_0
     ikk_n(0) <- ikk_total_0
@@ -258,6 +230,6 @@ Smeal_2025_nfkb_d2fc2_qsp <- function() {
     # t_stim; divide in the event-table output (see the vignette).
     nfkb_nuc_total <- nfkb_nuc + ikba_nfkb_nuc + nfkb_dna_nuc
     nfkb_cyt_total <- nfkb_cyt + ikba_nfkb_cyt + pikba_nfkb_cyt
-    nfkb_nuc_cyt_ratio <- (nfkb_nuc_total / kv) / nfkb_cyt_total
+    nfkb_nuc_cyt_ratio <- (nfkb_nuc_total / ratio_v_cytoplasm_nucleus) / nfkb_cyt_total
   })
 }

@@ -71,7 +71,7 @@ The same information is available programmatically via
 | `uptake_b` | 0.833426 | Table 1: b = 0.83 +/- 0.01 (deposit: 0.833426) |
 | `addSd_log_cfu` | 0.17628 (fixed) | Methods 2.2.2 (sigma_N from replicates); value computed by `BAC_Ecoli_model.m` from the deposited counts |
 | `addSd_benzalkonium` | 5.108333 (fixed) | Methods 2.2.2 (sigma_C from replicates); `mean(C_stds)` in `BAC_Ecoli_model.m` |
-| `linoc`, `conc_benzalkonium_initial` | 10^9 CFU/mL, 100 mg/L (fixed) | Experimental design inputs (Results 3.1.1); defaults are Experiment 1 |
+| `linoculum`, `conc_benzalkonium_initial` | 10^9 CFU/mL, 100 mg/L (fixed) | Experimental design inputs (Results 3.1.1); defaults are Experiment 1 |
 
 # Experimental data
 
@@ -141,7 +141,7 @@ make_events <- function(exps, grid = NULL) {
 design_params <- function(exps, extra = NULL) {
   p <- data.frame(
     id = exps,
-    linoc = log(10^design$log10_N0[exps]),
+    linoculum = log(10^design$log10_N0[exps]),
     conc_benzalkonium_initial = design$C0[exps]
   )
   if (!is.null(extra)) p <- cbind(p, as.data.frame(as.list(extra)))
@@ -340,7 +340,7 @@ opt_dose <- function(log10_n0, t_end) {
     s <- rxode2::rxSolve(
       mod,
       events = data.frame(id = 1, time = t_end, evid = 0L, cmt = "benzalkonium"),
-      params = c(linoc = log(10^log10_n0), conc_benzalkonium_initial = c0),
+      params = c(linoculum = log(10^log10_n0), conc_benzalkonium_initial = c0),
       returnType = "data.frame"
     )
     stopifnot(!anyNA(s$bacteria))
@@ -432,7 +432,7 @@ under-treat dense populations.
   otherwise make the power NaN. The guard has no effect while the states are
   positive.
 * **Design inputs.** The inoculum $N_0$ and the dose $C_0$ are fixed `ini()`
-  entries (`linoc`, `conc_benzalkonium_initial`) rather than doses. They set
+  entries (`linoculum`, `conc_benzalkonium_initial`) rather than doses. They set
   both the initial conditions and $\alpha$, which must stay at its initial
   value for the whole experiment. To simulate an experiment, override them
   through `params`.

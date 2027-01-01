@@ -11,5 +11,9 @@ former_names:
   now: gas_constant
   models: 1
   step: short-names
+- name: rgas
+  now: gas_constant
+  models: 1
+  step: incoming-models
 gloss: canonical universal gas constant
 section: Paper-named mechanistic parameters

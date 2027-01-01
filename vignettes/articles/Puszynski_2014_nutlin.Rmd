@@ -73,7 +73,7 @@ table below collects the structurally important ones.
 | gene-state ODE `dG/dt = r_on (n - G) - q_off G` | n/a | main text (Gene-switching stochasticity); S2 Text Eqs 1-7 (mean-field) |
 | intracellular Nutlin `d/dt(nutlin_intracellular)` | n/a | main Eq 4 |
 | nuclear p53 / phospho-p53 | n/a | S1 Eqs 3-4 |
-| medium free Nutlin `nutlin_medium_free` | n/a | main Eq 6 |
+| medium free Nutlin `nutlin_medium_unbound` | n/a | main Eq 6 |
 
 # Simulation setup
 

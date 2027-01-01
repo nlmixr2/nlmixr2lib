@@ -32,5 +32,13 @@ former_names:
   now: lpopmax_germinal_center
   models: 1
   step: short-names
+- name: lbmax_1
+  now: lpopmax_susceptible_low_capacity
+  models: 1
+  step: incoming-models
+- name: lbmax_2
+  now: lpopmax_susceptible_high_capacity
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed logistic carrying capacity
 section: Paper-named mechanistic parameters

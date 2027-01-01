@@ -115,6 +115,8 @@ Chawla_2025_molnupiravir_lns <- function() {
     )
   )
 
+  paper_specific_compartments <- c("lns_errorscfb")
+
   ini({
     # Chawla 2025 Table 1, 'Final parameter estimates of the final model
     # for LNS error counts relative to baseline' (Table S4 run 9). The

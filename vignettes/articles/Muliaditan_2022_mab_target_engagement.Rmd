@@ -214,9 +214,9 @@ engagement_grid <- function(mod, doses, ppm, mw_kda, route) {
   ev <- dplyr::bind_rows(rows)
   if (route != "iv") ev$dur <- NULL
   s <- rxode2::rxSolve(mod, ev, keep = c("dose", "tau"), addDosing = FALSE)
-  stopifnot(!anyNA(s$tfree))
+  stopifnot(!anyNA(s$target_unbound))
   s |>
-    mutate(inhibition = 100 * (1 - tfree / ltot_base)) |>
+    mutate(inhibition = 100 * (1 - target_unbound / ltot_base)) |>
     select(dose, tau, inhibition)
 }
 

@@ -11,10 +11,13 @@ Arora_2009_tipranavir_n4_qsp <- function() {
   # mechanistic compartment with no canonical analogue; kpass is the passage counter.
   paper_specific_compartment_pattern <- "^(target|ti_[0-9]+|tij_[0-9]+_[0-9]+|v_[0-9]+_[0-9]+|v_noninf|rw_[0-9]+(_[0-9]+)?|iw_[0-9]+(_[0-9]+)?|kpass)$"
   paper_specific_parameters <- c(
-    "kprolif_target", "kdeath_target", "kdeath_infected", "kinfect",
-    "kinfect_super", "mu_mut", "rho_recomb", "l_locus",
-    "efficacy_wildtype", "efficacy_resistant", "epistasis_e", "t_passage",
-    "dt_check", "ic_emerge", "target0", "virus0"
+    "kprolif_target",
+    "f_recombination_site",
+    "l_locus",
+    "epistasis_e",
+    "t_passage",
+    "dt_check",
+    "ic_emerge"
   )
   units <- list(
     time = "day",
@@ -634,8 +637,8 @@ Arora_2009_tipranavir_n4_qsp <- function() {
     kel_virus <- fixed(0.35); label('Free-virion clearance rate c (1/day)')  # Methods: c = 0.35 day^-1
     kinfect <- fixed(1e-8); label('Infection rate constant of uninfected cells k0 (1/day)')  # Methods: k0 = 10^-8 day^-1
     kinfect_super <- fixed(0.7e-8); label('Superinfection rate constant of singly infected cells k1 (1/day)')  # Methods: k1 = 0.7*k0
-    mu_mut <- fixed(3e-5); label('Point-mutation rate per site per replication mu (fraction)')  # Methods: mu = 3e-5 per site per replication
-    rho_recomb <- fixed(8.3e-4); label('Recombination (crossover) rate per nucleotide per replication rho (fraction)')  # Methods: rho = 8.3e-4 crossovers per site per replication
+    f_mutation_site <- fixed(3e-5); label('Point-mutation rate per site per replication mu (fraction)')  # Methods: mu = 3e-5 per site per replication
+    f_recombination_site <- fixed(8.3e-4); label('Recombination (crossover) rate per nucleotide per replication rho (fraction)')  # Methods: rho = 8.3e-4 crossovers per site per replication
     l_locus <- fixed(100); label('Separation between adjacent resistance loci l, in nucleotides (unitless)')  # Figs 3-5: l = 100 nucleotides
     efficacy_wildtype <- fixed(0.85); label('Drug efficacy against wild type eps0 (fraction)')  # Fig 3: eps0 = 0.85 (400 nM tipranavir)
     efficacy_resistant <- fixed(0.25); label('Drug efficacy against the n-mutation strain epsn (fraction)')  # Fig 3: epsn = 0.25
@@ -651,18 +654,18 @@ Arora_2009_tipranavir_n4_qsp <- function() {
     # Time in days. Genomes indexed 0..15 (binary over n=4 resistance loci; bit=1 is a resistance mutation).
 
     # ---- recombination / mutation probability building blocks ----
-    rl <- rho_recomb * l_locus              # per-adjacent-locus crossover parameter (rho*l)
+    rl <- f_recombination_site * l_locus              # per-adjacent-locus crossover parameter (rho*l)
     pe_1 <- exp(-1 * rl) * cosh(1 * rl)   # even-crossover prob over 1 loci
     po_1 <- exp(-1 * rl) * sinh(1 * rl)   # odd-crossover prob over 1 loci
     pe_2 <- exp(-2 * rl) * cosh(2 * rl)   # even-crossover prob over 2 loci
     po_2 <- exp(-2 * rl) * sinh(2 * rl)   # odd-crossover prob over 2 loci
     pe_3 <- exp(-3 * rl) * cosh(3 * rl)   # even-crossover prob over 3 loci
     po_3 <- exp(-3 * rl) * sinh(3 * rl)   # odd-crossover prob over 3 loci
-    pm_0 <- mu_mut^0 * (1 - mu_mut)^4        # mutation prob, 0 differing site(s)
-    pm_1 <- mu_mut^1 * (1 - mu_mut)^3        # mutation prob, 1 differing site(s)
-    pm_2 <- mu_mut^2 * (1 - mu_mut)^2        # mutation prob, 2 differing site(s)
-    pm_3 <- mu_mut^3 * (1 - mu_mut)^1        # mutation prob, 3 differing site(s)
-    pm_4 <- mu_mut^4 * (1 - mu_mut)^0        # mutation prob, 4 differing site(s)
+    pm_0 <- f_mutation_site^0 * (1 - f_mutation_site)^4        # mutation prob, 0 differing site(s)
+    pm_1 <- f_mutation_site^1 * (1 - f_mutation_site)^3        # mutation prob, 1 differing site(s)
+    pm_2 <- f_mutation_site^2 * (1 - f_mutation_site)^2        # mutation prob, 2 differing site(s)
+    pm_3 <- f_mutation_site^3 * (1 - f_mutation_site)^1        # mutation prob, 3 differing site(s)
+    pm_4 <- f_mutation_site^4 * (1 - f_mutation_site)^0        # mutation prob, 4 differing site(s)
 
     # ---- drug efficacy by mutation count (Fig 3 epistasis form) ----
     lf0 <- log(1 - efficacy_wildtype)

@@ -39,7 +39,7 @@ steady state is packaged here (the layer that is fully tabulated in the paper
 and reproduces Figures 4-5). The contrast-media / hydrophilic-drug layer and the
 Hagen-Poiseuille tubular-pressure / single-nephron-GFR sub-model (Figure 2,
 Eqs 16-23) are out of scope and documented under *Assumptions and deviations*;
-glomerular filtration is held at the physiological steady-state value `GFR0`.
+glomerular filtration is held at the physiological steady-state value `gfr`.
 
 # Population
 
@@ -92,7 +92,7 @@ required. Permeability-surface products convert as
 
 ```{r dimcheck}
 # cf * R * osm has units L/min (a flow): confirm the conversion factor numerically
-# R_PT = 1.2e-7 L^2/(min umol); a 1.64 mmol/L (= 1640 umol/L) osmotic gradient
+# hydraulic_conductivity_proximal_tubule = 1.2e-7 L^2/(min umol); a 1.64 mmol/L (= 1640 umol/L) osmotic gradient
 stopifnot(abs(1000 * 1.2e-7 * 1.64 - 1.2e-7 * 1640) < 1e-12)
 ```
 
@@ -136,7 +136,7 @@ stopifnot(abs(ss$urine_urea - prev$urine_urea) < 1e-4)
 
 The fraction of filtered fluid reabsorbed in each nephron portion (proximal
 convolution, loop of Henle, distal + collecting duct), as a percent of the
-filtered load (`GFR0`).
+filtered load (`gfr`).
 
 ```{r fig5a}
 reabs <- data.frame(
@@ -223,16 +223,16 @@ stopifnot(
 
 # Mass balance
 
-At steady state the filtered water (`GFR0`) leaves either as urine or as
+At steady state the filtered water (`gfr`) leaves either as urine or as
 reabsorbed fluid taken up by the peritubular and ascending-vasa-recta plasma;
 the whole-kidney water budget closes.
 
 ```{r massbalance}
-GFR0 <- 1.31 / 1000 # L/min (Table 2)
+gfr <- 1.31 / 1000 # L/min (Table 2)
 urine_L <- ss$urine_flow / 1e6 # uL/min -> L/min
 reabsorbed_frac <- (ss$reabs_PT + ss$reabs_LoH + ss$reabs_DTCD) / 100
 # filtered = urine + reabsorbed, to within the clamp/rounding of the fractions
-stopifnot(abs((urine_L + reabsorbed_frac * GFR0) - GFR0) / GFR0 < 0.01)
+stopifnot(abs((urine_L + reabsorbed_frac * gfr) - gfr) / gfr < 0.01)
 ```
 
 # Assumptions and deviations
@@ -248,7 +248,7 @@ stopifnot(abs((urine_L + reabsorbed_frac * GFR0) - GFR0) / GFR0 < 0.01)
   single-nephron pressure model (Figure 2, Table 3, Eqs 16-23) only changes the
   glomerular filtration rate when tubular-fluid viscosity changes, i.e. after
   contrast-media administration. For the drug-free steady state the viscosity is
-  that of water and the SNGFR equals the physiological `GFR0`, so glomerular
+  that of water and the SNGFR equals the physiological `gfr`, so glomerular
   inflow is held fixed and the pressure sub-model is not implemented.
 * **Collecting duct is shared, unscaled.** Short- and long-loop nephrons merge
   at the cortical collecting duct, which is a single compartment per region; its

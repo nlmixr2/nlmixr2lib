@@ -51,11 +51,7 @@ Noecker_2015_siv_eclipse_qsp <- function() {
   # (1/day; distinct from second-order beta_t), infectious virion burst size
   # N, eclipse-phase cell death rate delta_IE, and initial cell counts IE(0)
   # and I(0).
-  paper_specific_parameters <- c(
-    "eclipse0",
-    "infected0",
-    "lburst_size"
-  )
+  paper_specific_parameters <- c("eclipse0", "infected0", "lburst_size", "lk_virus_eclipse")
 
   units <- list(
     time = "day",
@@ -121,13 +117,13 @@ Noecker_2015_siv_eclipse_qsp <- function() {
     label("Death rate of cells in the eclipse phase delta_IE (1/day)") # Table 1, row 'delta_IE, day^-1' = 0.5 (all 3 modes)
     lktr_eclipse <- fixed(log(1.5))
     label("Eclipse phase transition rate m, intermediate mode (1/day)") # Table 1, row 'm, day^-1', col 'Intermediate' = 1.5 (Continuous = 5.0, Burst = 0.7)
-    ldelta <- fixed(log(1.313))
+    lkdeath_infected <- fixed(log(1.313))
     label("Death rate of virus-producing cells delta_I, intermediate mode (1/day)") # Table 1, row 'delta_I, day^-1', col 'Intermediate' = 1.313 (Continuous = 0.583, Burst = 5.06)
     lkel_virus <- fixed(log(20))
     label("Cell-free infectious virion clearance rate c (1/day)") # Table 1, row 'c, day^-1' = 20 (all 3 modes)
     lburst_size <- fixed(log(10))
     label("Average infectious virion burst size per infected cell lifetime N (virions/cell)") # Table 1, row 'N' = 10 (all 3 modes)
-    lbeta_t_prod <- fixed(log(20))
+    lk_virus_eclipse <- fixed(log(20))
     label("Composite first-order rate of target-cell infection beta*T (1/day)") # Table 1, row 'beta*T, day^-1' = 20 (all 3 modes)
 
     # Initial conditions (Section 2.2.1 and Figure 2: infection initiated
@@ -144,18 +140,18 @@ Noecker_2015_siv_eclipse_qsp <- function() {
     # 1. Back-transform rate constants and burst size
     kdeath_eclipse <- exp(lkdeath_eclipse)
     ktr_eclipse <- exp(lktr_eclipse)
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
     kel_virus <- exp(lkel_virus)
     burst_size <- exp(lburst_size)
-    beta_t_prod <- exp(lbeta_t_prod)
+    k_virus_eclipse <- exp(lk_virus_eclipse)
 
     # 2. ODE system -- Equations (1)-(3) of Noecker 2015 Section 2.1.1
     #    dI_E/dt = beta*T*V - (m + delta_IE)*I_E
     #    dI/dt   = m*I_E - delta_I*I
     #    dV/dt   = delta_I*N*I - (beta*T + c)*V
-    d/dt(eclipse) <- beta_t_prod * virus - (ktr_eclipse + kdeath_eclipse) * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- delta * burst_size * infected - (beta_t_prod + kel_virus) * virus
+    d/dt(eclipse) <- k_virus_eclipse * virus - (ktr_eclipse + kdeath_eclipse) * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- kdeath_infected * burst_size * infected - (k_virus_eclipse + kel_virus) * virus
 
     # 3. Initial conditions
     eclipse(0) <- eclipse0
@@ -164,17 +160,17 @@ Noecker_2015_siv_eclipse_qsp <- function() {
 
     # 4. Analytical derived quantities and observables
     # Relative duration of the cellular eclipse phase T_m (Equation 4)
-    tm_eclipse <- delta / (ktr_eclipse + delta + kdeath_eclipse)
+    tm_eclipse <- kdeath_infected / (ktr_eclipse + kdeath_infected + kdeath_eclipse)
 
     # Basic reproductive number R0 (Equation 5 / Supplement Equation S14)
-    r0 <- (beta_t_prod / kel_virus) *
+    r0 <- (k_virus_eclipse / kel_virus) *
       (ktr_eclipse * burst_size / (ktr_eclipse + kdeath_eclipse) - 1)
 
     # Probability of extinction q starting from 1 infectious virion
     # (Equation 12 / Supplement Equation S13; equals 1 when R0 <= 1)
-    q_raw <- kel_virus / (kel_virus + beta_t_prod) +
+    q_raw <- kel_virus / (kel_virus + k_virus_eclipse) +
       1 / burst_size +
-      (beta_t_prod / (kel_virus + beta_t_prod)) *
+      (k_virus_eclipse / (kel_virus + k_virus_eclipse)) *
       (kdeath_eclipse / (ktr_eclipse + kdeath_eclipse))
     q_extinct <- min(1, q_raw)
 

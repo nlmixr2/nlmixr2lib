@@ -122,6 +122,8 @@ Arievich_2012_glycopyrronium_peak_fev1 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("FEV1cfb")
+
   ini({
     # Arievich 2012 Eq. (1) (Statistical analyses; Appendix 2):
     #

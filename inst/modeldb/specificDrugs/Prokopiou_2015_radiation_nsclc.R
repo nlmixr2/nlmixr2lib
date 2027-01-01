@@ -78,15 +78,17 @@ Prokopiou_2015_radiation_nsclc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gamma_2gy")
+
   ini({
-    lp <- log(0.045); label("Intrinsic tumour growth rate lambda (1/day)") # Results; Table 1: lambda = 0.045 day^-1
+    lkgrow <- log(0.045); label("Intrinsic tumour growth rate lambda (1/day)") # Results; Table 1: lambda = 0.045 day^-1
     gamma_2gy <- 0.084; label("Fraction of the proliferating volume killed by one 2-Gy fraction gamma_2Gy (fraction)") # Results; Table 1: gamma_2Gy = 0.084
     abratio <- fixed(20); label("Linear-quadratic alpha/beta ratio (Gy)") # Results: alpha/beta = 20 taken from the literature (refs 30-33)
     rad_dose <- fixed(2); label("Radiation dose per fraction; treatment input (Gy)") # Methods / Table 1: 2 Gy x 30
   })
 
   model({
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
 
     # Linear-quadratic kill fraction for a fraction of rad_dose Gy,
     # gamma_d = 1 - exp(-(alpha * d + beta * d^2)) with beta = alpha / abratio
@@ -103,7 +105,7 @@ Prokopiou_2015_radiation_nsclc <- function() {
 
     # Eq. 1: logistic growth, written as lambda * V * (1 - PSI).
     psi <- tumor_vol / capacity
-    d/dt(tumor_vol) <- p * tumor_vol * (1 - tumor_vol / capacity)
+    d/dt(tumor_vol) <- kgrow * tumor_vol * (1 - tumor_vol / capacity)
     tumor_vol(0) <- v0
 
     # Instantaneous response to each fraction, V_postIR = V - gamma_d * V * (1 - V / K)

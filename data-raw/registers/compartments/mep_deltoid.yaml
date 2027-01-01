@@ -1,0 +1,36 @@
+names:
+- mep_deltoid
+- mep_abductor_pollicis_brevis
+- mep_tibialis_anterior
+- mep_abductor_hallucis
+- mep_abductor_digiti_minimi
+role: Peak-to-peak motor-evoked potential (MEP) amplitude (uV) recorded from the named
+  skeletal muscle (`deltoid`, `abductor_pollicis_brevis`, `tibialis_anterior`, `abductor_hallucis`,
+  `abductor_digiti_minimi`). Algebraic PD outputs. In Chae 2024 they are intraoperative
+  transcranial electrical MEPs recorded with subdermal electrode pairs and driven
+  by effect-site neuromuscular-blocker concentration through muscle-specific inhibitory
+  sigmoid Emax curves (`mep_<muscle> = e0_mep_<muscle> / (1 + (effect / ec50_mep_<muscle>)^hill_mep_<muscle>)`).
+  In Ruijs 2022 `mep_abductor_digiti_minimi` is the mean single-pulse transcranial
+  magnetic stimulation MEP (50 pulses at 120% of resting motor threshold) recorded
+  with surface electrodes, reduced proportionally by an Emax function of serum levetiracetam
+  concentration (`mep = e0 * (1 + emax / 100 * C / (ec50 + C))`). A model of MEP latency
+  or resting motor threshold needs a distinct name.
+source_aliases:
+- alias: mu_Del
+  note: '`mu_Del` / `Del`, `mu_APB` / `APB`, `mu_TA` / `TA`, `mu_AH` / `AH` -- Chae
+    2024 Table 2 and Supplement Eq. S5.'
+  from: bullet
+- alias: MEP amplitude
+  note: '`MEP amplitude` (abductor digiti minimi) -- Ruijs 2022 Results and Table
+    S2.'
+  from: bullet
+example_models:
+- Chae_2024_rocuronium.R
+- Ruijs_2022_levetiracetam.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out; `mep_abductor_digiti_minimi`
+  added 2026-12-29 following the same per-muscle lowercase pattern. Paired in Chae
+  2024 with `le0_mep_<muscle>`, `lec50_mep_<muscle>`, `hill_mep_<muscle>` in `parameter-names.md`
+  and `MEP_CHANNEL` in `covariate-columns.md`; a single-output model such as Ruijs
+  2022 uses the bare `le0`, `lec50` and `emax`.
+gloss: canonical muscle-specific motor-evoked potential amplitude PD outputs
+section: Paper-specific PD-endpoint output states

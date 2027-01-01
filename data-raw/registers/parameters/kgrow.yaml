@@ -342,5 +342,65 @@ former_names:
   now: probitkgrow
   models: 9
   step: short-stems
+- name: alpha_a
+  now: kgrow_infected
+  models: 1
+  step: incoming-models
+- name: alpha_cm
+  now: kgrow_latent_central_memory
+  models: 1
+  step: incoming-models
+- name: alpha_em
+  now: kgrow_latent_effector_memory
+  models: 1
+  step: incoming-models
+- name: alpha_l
+  now: kgrow_latent
+  models: 1
+  step: incoming-models
+- name: alpha_n
+  now: kgrow_latent_naive
+  models: 1
+  step: incoming-models
+- name: k14
+  now: kgrow_antigen
+  models: 1
+  step: incoming-models
+- name: kp1
+  now: kgrow_tumor
+  models: 1
+  step: incoming-models
+- name: kp2
+  now: kgrow_cart
+  models: 1
+  step: incoming-models
+- name: lamN
+  now: kgrow_tumor
+  models: 1
+  step: incoming-models
+- name: lambda_c
+  now: kgrow_glioma
+  models: 1
+  step: incoming-models
+- name: p_m1
+  now: kgrow_mac1
+  models: 1
+  step: incoming-models
+- name: p_m2
+  now: kgrow_mac2
+  models: 1
+  step: incoming-models
+- name: p_max
+  now: kgrow_max
+  models: 3
+  step: incoming-models
+- name: p_u
+  now: kgrow_tumor
+  models: 1
+  step: incoming-models
+- name: theta_l
+  now: kgrow_net_latent
+  models: 1
+  step: incoming-models
 gloss: canonical growth-rate parameter
 section: Paper-named mechanistic parameters

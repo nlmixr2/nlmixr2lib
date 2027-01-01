@@ -97,6 +97,8 @@ Jeon_2016_rocuronium_cisatracurium_greco_t1 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("t1pct")
+
   ini({
     # Greco response surface for T1%, Jeon 2016 Table 2 (Greco, T1% column).
     lec50_rocuronium <- log(1180)

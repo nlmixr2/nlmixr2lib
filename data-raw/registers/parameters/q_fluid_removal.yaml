@@ -28,5 +28,9 @@ former_names:
   now: q_fluid_removal
   models: 8
   step: short-stems
+- name: qpfr
+  now: q_fluid_removal
+  models: 2
+  step: incoming-models
 gloss: canonical patient fluid removal rate
 section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

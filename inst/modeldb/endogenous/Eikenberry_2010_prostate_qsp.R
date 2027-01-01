@@ -43,29 +43,12 @@ Eikenberry_2010_prostate_qsp <- function() {
 
   # QSP rate constants and shape parameters belonging to this paper's model.
   paper_specific_parameters <- c(
-    "ka_tar",
-    "kd_tar",
-    "ka_dar",
-    "kd_dar",
-    "kdeg_ar",
-    "kdeg_testo",
-    "kdeg_dht",
-    "red5a_conc",
-    "kcat",
-    "km_red5a",
+    "conc_srd5a",
     "ki_finast",
     "ar_set",
     "p_init",
-    "ct50_ros_low",
-    "ct50_ros_high",
     "ros_base",
-    "hill_ros_low",
-    "hill_ros_high",
-    "ct50_prolif",
-    "ct50_apop",
     "ros_prolif_k",
-    "s50_death",
-    "hill_death",
     "crowd_k",
     "death_base",
     "prolif_max",
@@ -152,13 +135,13 @@ Eikenberry_2010_prostate_qsp <- function() {
     # noted. Concentrations nM.
 
     # --- AR-binding kinetics (Table 1; Wilson & French [80]) ------------
-    ka_tar <- fixed(0.14)
+    kon_testo_ar <- fixed(0.14)
     label("T:AR association rate constant (1/nM/h)") # Table 1 'T:AR rate of association' .14 nM^-1 hr^-1
-    kd_tar <- fixed(0.069)
+    koff_testo_ar <- fixed(0.069)
     label("T:AR dissociation rate constant (1/h)") # Table 1 'T:AR dissociation rate' .069 hr^-1
-    ka_dar <- fixed(0.053)
+    kon_dht_ar <- fixed(0.053)
     label("DHT:AR association rate constant (1/nM/h)") # Table 1 'DHT:AR rate of association' .053 nM^-1 hr^-1
-    kd_dar <- fixed(0.018)
+    koff_dht_ar <- fixed(0.018)
     label("DHT:AR dissociation rate constant (1/h)") # Table 1 'DHT:AR dissociation rate' .018 hr^-1
 
     # --- First-order degradation rates (Table 1) -----------------------
@@ -170,11 +153,11 @@ Eikenberry_2010_prostate_qsp <- function() {
     label("Free DHT degradation rate (1/h)") # Table 1 'Free DHT degradation rate' ln(2)/9 hr^-1, estimated from Wright et al. [60], consistent with [61]
 
     # --- 5-alpha-reductase (Table 1) -----------------------------------
-    red5a_conc <- fixed(5.0)
+    conc_srd5a <- fixed(5.0)
     label("5-alpha-reductase concentration (mg/L)") # Table 1 '5alpha-reductase concentration' 5.0 mg L^-1, estimated from Wright et al. [60]
     kcat <- fixed(18)
     label("5-alpha-reductase turnover number, T->DHT (nmol/h/mg)") # Table 1 'Rate of T->DHT conversion' 18 nmol hr^-1 mg^-1 [97]
-    km_red5a <- fixed(75)
+    km_srd5a <- fixed(75)
     label("Michaelis constant of 5-alpha-reductase for T (nM)") # Table 1 'Michaelis constant for 5alpha-R' 75 nM [97]
     ki_finast <- fixed(0.46)
     label("Finasteride dissociation (inhibition) constant (nM)") # Table 1 'Michaelis constant for finasteride' .46 nM [97]
@@ -186,9 +169,9 @@ Eikenberry_2010_prostate_qsp <- function() {
     label("Initial prostate epithelial cell count (cells)") # arbitrary positive start; the growth steady state is independent of P(0)
 
     # --- Oxidative stress S(Ct) (Table 2; Eq 12) -----------------------
-    ct50_ros_low <- fixed(30)
+    ec50_ros_low <- fixed(30)
     label("Half-maximal Ct for low-androgen-induced ROS, theta1 (nM)") # Table 2 'theta1' 30 nM
-    ct50_ros_high <- fixed(225)
+    ec50_ros_high <- fixed(225)
     label("Half-maximal Ct for high-androgen-induced ROS, theta2 (nM)") # Table 2 'theta2' 225 nM
     ros_base <- fixed(0.05)
     label("Background ROS level, mu (unitless)") # Table 2 'mu' .05
@@ -198,13 +181,13 @@ Eikenberry_2010_prostate_qsp <- function() {
     label("Hill coefficient for high-androgen-induced ROS, m (unitless)") # Table 2 'm' 4
 
     # --- Proliferation and death shape parameters (Table 2; Eqs 13-14) -
-    ct50_prolif <- fixed(110)
+    ec50_proliferation <- fixed(110)
     label("Half-maximal Ct for high-androgen-induced proliferation, phi1 (nM)") # Table 2 'phi1' 110 nM
-    ct50_apop <- fixed(40)
+    ec50_apoptosis <- fixed(40)
     label("Half-maximal Ct for low-androgen-induced apoptosis, phi2 (nM)") # Table 2 'phi2' 40 nM
     ros_prolif_k <- fixed(4)
     label("ROS-induced proliferation signal shape parameter, phi (unitless)") # Table 2 'phi' 4
-    s50_death <- fixed(1)
+    ec50_death <- fixed(1)
     label("Half-maximal S for ROS-induced death, omega (unitless)") # Table 2 'omega' 1
     hill_death <- fixed(8)
     label("Hill coefficient for ROS-induced death, q (unitless)") # Table 2 'q' 8
@@ -241,34 +224,34 @@ Eikenberry_2010_prostate_qsp <- function() {
     lambda <- kdeg_ar * (ar_set - ctar - cdar)
 
     # 5-alpha-reductase conversion of T to DHT (Michaelis-Menten, Eq 9).
-    v5ar <- red5a_conc * kcat * freeT / (eta * km_red5a + freeT)
+    v5ar <- conc_srd5a * kcat * freeT / (eta * km_srd5a + freeT)
 
     # AR chemical kinetics (Eqs 1-5).
-    d/dt(freeAR) <- lambda - ka_tar * freeT * freeAR + kd_tar * ctar -
-      ka_dar * freeDHT * freeAR + kd_dar * cdar - kdeg_ar * freeAR
-    d/dt(freeT) <- U - ka_tar * freeT * freeAR + kd_tar * ctar - v5ar -
+    d/dt(freeAR) <- lambda - kon_testo_ar * freeT * freeAR + koff_testo_ar * ctar -
+      kon_dht_ar * freeDHT * freeAR + koff_dht_ar * cdar - kdeg_ar * freeAR
+    d/dt(freeT) <- U - kon_testo_ar * freeT * freeAR + koff_testo_ar * ctar - v5ar -
       kdeg_testo * freeT
-    d/dt(freeDHT) <- v5ar - ka_dar * freeDHT * freeAR + kd_dar * cdar -
+    d/dt(freeDHT) <- v5ar - kon_dht_ar * freeDHT * freeAR + koff_dht_ar * cdar -
       kdeg_dht * freeDHT
-    d/dt(ctar) <- ka_tar * freeT * freeAR - kd_tar * ctar
-    d/dt(cdar) <- ka_dar * freeDHT * freeAR - kd_dar * cdar
+    d/dt(ctar) <- kon_testo_ar * freeT * freeAR - koff_testo_ar * ctar
+    d/dt(cdar) <- kon_dht_ar * freeDHT * freeAR - koff_dht_ar * cdar
 
     # Effective AR:ligand concentration: DHT is 2.4x as potent as T (Eq 10).
     ct <- ctar + 2.4 * cdar
 
     # Androgen-induced oxidative stress (Eq 12).
-    S <- ros_base + ct50_ros_low^hill_ros_low /
-      (ct^hill_ros_low + ct50_ros_low^hill_ros_low) +
-      ct^hill_ros_high / (ct^hill_ros_high + ct50_ros_high^hill_ros_high)
+    S <- ros_base + ec50_ros_low^hill_ros_low /
+      (ct^hill_ros_low + ec50_ros_low^hill_ros_low) +
+      ct^hill_ros_high / (ct^hill_ros_high + ec50_ros_high^hill_ros_high)
 
     # Per-capita proliferation and death signals (Eqs 13-14, un-halved
     # form: the printed r/2 and delta/2 are discarded because Figures 5d
     # and 8-10 were generated with r and delta un-halved; see the vignette
     # Errata for the three-significant-digit evidence).
-    Msig <- prolif_max * (ct^2 / (ct50_prolif^2 + ct^2) +
+    Msig <- prolif_max * (ct^2 / (ec50_proliferation^2 + ct^2) +
       ros_prolif_k * S * exp(1 - ros_prolif_k * S)) - crowd_k * pcells
-    Nsig <- death_max * (ct50_apop^2 / (ct^2 + ct50_apop^2) +
-      S^hill_death / (s50_death^hill_death + S^hill_death)) + death_base
+    Nsig <- death_max * (ec50_apoptosis^2 / (ct^2 + ec50_apoptosis^2) +
+      S^hill_death / (ec50_death^hill_death + S^hill_death)) + death_base
 
     # Prostate epithelial cell count (Eq 11).
     d/dt(pcells) <- pcells * Msig - pcells * Nsig

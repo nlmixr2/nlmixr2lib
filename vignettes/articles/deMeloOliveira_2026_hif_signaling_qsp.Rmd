@@ -143,23 +143,23 @@ ss_ev <- bind_rows(
 ss <- solve_ev(ss_ev) |> group_by(id) |> slice_tail(n = 1) |> ungroup()
 ss$O2 <- c(209, 9.9)
 
-tf <- p[["kactHtf"]] * p[["Ko2"]] / (p[["Ko2"]] + ss$O2) / p[["kdeg_TF"]]
+tf <- p[["kactHtf"]] * p[["ic50_o2_TF"]] / (p[["ic50_o2_TF"]] + ss$O2) / p[["kdeg_TF"]]
 rep1 <- p[["ksynR1"]] * tf / p[["kdeg_R1"]]
 reg2 <- p[["ksynR2"]] * tf / p[["kdeg_R2"]]
 m1 <- (p[["ktransc_base_mHIF1a"]] +
-  p[["ktranscHyp"]] * tf / (p[["Kh1"]] + tf) / (1 + rep1 / p[["Kr1"]])) /
-  (p[["kdeg_mHIF1a"]] + p[["kdeghyp_mHIF1a"]] * tf / (p[["Kd1"]] + tf))
+  p[["ktranscHyp"]] * tf / (p[["ec50_TF_ktransc_mHIF1a"]] + tf) / (1 + rep1 / p[["ic50_rep_ktransc_mHIF1a"]])) /
+  (p[["kdeg_mHIF1a"]] + p[["kdeghyp_mHIF1a"]] * tf / (p[["ec50_TF_kdeg_mHIF1a"]] + tf))
 m2 <- (p[["ktransc_base_mHIF2a"]] +
-  p[["ktranscHyp2"]] * tf / (p[["Kh2"]] + tf) / (1 + reg2 / p[["Kr2"]])) /
-  (p[["kdeg_mHIF2a"]] + p[["kdeghyp_mHIF2a"]] * tf / (p[["Kd2"]] + tf))
+  p[["ktranscHyp2"]] * tf / (p[["ec50_TF_ktransc_mHIF2a"]] + tf) / (1 + reg2 / p[["ic50_reg_ktransc_mHIF2a"]])) /
+  (p[["kdeg_mHIF2a"]] + p[["kdeghyp_mHIF2a"]] * tf / (p[["ec50_TF_kdeg_mHIF2a"]] + tf))
 
-deg21 <- p[["delta_ox12"]] * ss$O2 / (ss$O2 + p[["kox12"]]) *
+deg21 <- p[["kcat_phd2_hif1"]] * ss$O2 / (ss$O2 + p[["km_o2_phd2_hif1"]]) *
   ss$HIF1a / (p[["km_phd2_hif1"]] + ss$HIF1a) * ss$PHD2
-deg22 <- p[["delta_ox22"]] * ss$O2 / (ss$O2 + p[["kox22"]]) *
+deg22 <- p[["kcat_phd2_hif2"]] * ss$O2 / (ss$O2 + p[["km_o2_phd2_hif2"]]) *
   ss$HIF2a / (p[["km_phd2_hif2"]] + ss$HIF2a) * ss$PHD2
-deg32 <- p[["delta_ox23"]] * ss$O2 / (ss$O2 + p[["kox23"]]) *
+deg32 <- p[["kcat_phd3_hif2"]] * ss$O2 / (ss$O2 + p[["km_o2_phd3_hif2"]]) *
   ss$HIF2a / (p[["km_phd3_hif2"]] + ss$HIF2a) * ss$PHD3
-kdimer <- p[["kdim"]] * p[["hif1b_nucleus"]] / p[["kr_dim"]]
+kdimer <- p[["kon_hif_dimer"]] * p[["hif1b_nucleus"]] / p[["koff_hif_dimer"]]
 kshut <- p[["k_cytoplasm_nucleus"]] / p[["k_nucleus_cytoplasm"]]
 
 ss_check <- tibble(
@@ -175,8 +175,8 @@ ss_check <- tibble(
   HIF2a_n = ss$HIF2a_n / (kshut * ss$HIF2a) - 1,
   HIF1ab = ss$HIF1ab / (kdimer * ss$HIF1a_n) - 1,
   HIF2ab = ss$HIF2ab / (kdimer * ss$HIF2a_n) - 1,
-  PHD2 = ss$PHD2 / (p[["kform_phd2hif1"]] * ss$HIF1ab / p[["delta_p2"]]) - 1,
-  PHD3 = ss$PHD3 / ((p[["kform_phd3hif1"]] * ss$HIF1ab + p[["kform_phd3hif2"]] * ss$HIF2ab) / p[["delta_p3"]]) - 1,
+  PHD2 = ss$PHD2 / (p[["kform_phd2hif1"]] * ss$HIF1ab / p[["kdeg_phd2"]]) - 1,
+  PHD3 = ss$PHD3 / ((p[["kform_phd3hif1"]] * ss$HIF1ab + p[["kform_phd3hif2"]] * ss$HIF2ab) / p[["kdeg_phd3"]]) - 1,
   mVEGFa = ss$mVEGFa / (p[["ktransc_mVEGFA"]] * ss$HIF1ab / (ss$HIF1ab + p[["kp_mVEGFA"]]) *
     ss$HIF2ab / (ss$HIF2ab + p[["kp_mVEGFA"]]) / p[["kdeg_mVEGFA"]]) - 1
 )
@@ -583,7 +583,7 @@ stopifnot(
   15 calibrated parameters the final values come from Table S7 and the SBML,
   and the two agree.
 * **Fixed versus estimated.** The 15 parameters calibrated in Table S7 are
-  unfixed; all others, including `delta_ox12` (which the Methods say was
+  unfixed; all others, including `kcat_phd2_hif1` (which the Methods say was
   fixed at its estimated value, 100 1/h, the Table S4 value), are `fixed()`.
 * **Renamed parameters.** Table S4's `k12`, `k22` and `k23` (Michaelis
   constants, uM) are `km_phd2_hif1`, `km_phd2_hif2` and `km_phd3_hif2`,

@@ -43,7 +43,7 @@ Daryaee_2017_CC292_rat <- function() {
   # ES is this paper's own algebraic enzyme-substrate turnover construct
   # (ESI Eqs. S10-S16); it is specific to this model, so it is declared here
   # rather than registered as a reusable compartment name.
-  paper_specific_compartments <- c("btk_es")
+  paper_specific_compartments <- c("btk_es", "ankle_diameter")
 
   covariateData <- list(
     DOSE_CC292_MGKG = list(
@@ -80,6 +80,8 @@ Daryaee_2017_CC292_rat <- function() {
       "MATLAB, Mathematica); no IIV or residual error reported."
     )
   )
+
+  paper_specific_parameters <- c("ltarget_occupancy50")
 
   ini({
     # One-compartment oral PK, dose-specific (ESI Table S3). Reference 3 mg/kg;
@@ -149,13 +151,13 @@ Daryaee_2017_CC292_rat <- function() {
     # Free plasma CC-292 in nM. fu x Cc(ng/mL) x 1000 / MW, MW(CC-292) = 423.45
     # g/mol (C22H22FN5O3; from ESI demethylated CC-292 C21H20FN5O3 [M+H]+ 410.16
     # plus the removed CH2, CAS 1202757-89-8).
-    conc_free <- fu * Cc * 1000 / 423.45
+    Cc_unbound_nm <- fu * Cc * 1000 / 423.45
 
     # Btk occupancy with turnover (ESI Eqs. S10-S16). M = Km/[S]; the lumped
     # factors occ_beta and occ_k carry the substrate competition and covalent
     # trapping. ES starts at its no-drug steady state 1/(1 + M) (Eq. S13 at t = 0).
-    occ_beta <- 1 + km_s_ratio + conc_free / kd * km_s_ratio
-    occ_k <- kinact / occ_beta * (conc_free / kd) * km_s_ratio
+    occ_beta <- 1 + km_s_ratio + Cc_unbound_nm / kd * km_s_ratio
+    occ_k <- kinact / occ_beta * (Cc_unbound_nm / kd) * km_s_ratio
     btk_es(0) <- 1 / (1 + km_s_ratio)
     d/dt(btk_es) <- kdeg / occ_beta - occ_k * btk_es
     target_occupancy <- (1 + kdeg * t - btk_es) / (1 + kdeg * t)

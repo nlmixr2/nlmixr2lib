@@ -58,6 +58,8 @@ Zhu_2019_ticagrelor_platelet <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lrec_max")
+
   ini({
     # Zhu 2019 Results 'Platelet Response to Ticagrelor Treatment': the sigmoid
     # maximum-effect model (Methods Eq. 1)

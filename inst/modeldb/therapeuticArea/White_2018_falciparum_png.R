@@ -34,7 +34,7 @@ White_2018_falciparum_png <- function() {
     "lshape_bs",
     "dur_bs_min",
     "logitp_detect",
-    "lfoi"
+    "lforce_of_infection"
   )
 
   units <- list(
@@ -80,20 +80,20 @@ White_2018_falciparum_png <- function() {
     logitp_detect <- logit(0.66); label("Logit of the genotype detectability q, the probability of detecting a present genotype in a sample (unitless)") # Table 2 row 'Pf detectability', P. falciparum PNG: 66% (60%, 71%)
 
     # ---- Genotype-specific force of infection (Additional file 4 Table S4.1) ----
-    lfoi <- log(0.602 / 365); label("Force of infection of the genotype, lambda (1/day)") # Table S4.1 row 'F359.1 / M262.9', P. falciparum: 0.602 (0.414, 0.847) per year; /365 to per day
+    lforce_of_infection <- log(0.602 / 365); label("Force of infection of the genotype, lambda (1/day)") # Table S4.1 row 'F359.1 / M262.9', P. falciparum: 0.602 (0.414, 0.847) per year; /365 to per day
   })
   model({
     dur_bs <- exp(ldur_bs)
     shape_bs <- exp(lshape_bs)
     p_detect <- expit(logitp_detect)
-    foi <- exp(lfoi)
+    force_of_infection <- exp(lforce_of_infection)
     # Additional file 2: 'dBS = 1/r' when blood-stage durations are exponential
     krec <- 1 / dur_bs
 
     # ---- Infection and clearance of one genotype (Fig. S2.4 without the liver stage) ----
     parasite_free(0) <- 1
-    d/dt(parasite_free) <- -foi * parasite_free + krec * blood_stage
-    d/dt(blood_stage) <- foi * parasite_free - krec * blood_stage
+    d/dt(parasite_free) <- -force_of_infection * parasite_free + krec * blood_stage
+    d/dt(blood_stage) <- force_of_infection * parasite_free - krec * blood_stage
 
     # ---- Outputs ----
     # Probability of blood-stage infection with the genotype, and of detecting it in a sample

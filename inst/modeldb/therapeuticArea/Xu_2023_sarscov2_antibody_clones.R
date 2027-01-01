@@ -28,18 +28,7 @@ Xu_2023_sarscov2_antibody_clones <- function() {
   # Paper-specific constants with no registered stem: each clone's floor
   # w_i (maintenance by environmental antigen-like substances) and its
   # initial free amount y_i(0).
-  paper_specific_parameters <- c(
-    "w_ab1",
-    "w_ab2",
-    "w_ab3",
-    "w_ab4",
-    "w_ab5",
-    "igg0_ab1",
-    "igg0_ab2",
-    "igg0_ab3",
-    "igg0_ab4",
-    "igg0_ab5"
-  )
+  paper_specific_parameters <- c("w_ab1", "w_ab2", "w_ab3", "w_ab4", "w_ab5")
 
   units <- list(
     time = "day",
@@ -143,7 +132,7 @@ Xu_2023_sarscov2_antibody_clones <- function() {
     label("Virus replication rate constant, k1 (1/day)") # Figure 6 caption: k1 = 0.1
     lkel_complex <- fixed(log(1))
     label("Removal rate constant of the virus-antibody complexes, k3 (1/day)") # Figure 6 caption: k3 = 1
-    lkstim <- fixed(log(2))
+    lkprod_igg <- fixed(log(2))
     label("Antibody induction rate constant per virus-antibody complex, k4 (1/day)") # Figure 6 caption: k4 = 2
     lkel_virus <- fixed(log(0.02))
     label("Virus degradation rate constant, k5 (1/day)") # Figure 6 caption: k5 = 0.02
@@ -183,22 +172,22 @@ Xu_2023_sarscov2_antibody_clones <- function() {
     label("Floor of antibody clone 4, w4 (molecules)") # Figure 6 caption: w = 1
     w_ab5 <- fixed(1)
     label("Floor of antibody clone 5, w5 (molecules)") # Figure 6 caption: w = 1
-    igg0_ab1 <- fixed(1)
+    rbase_igg_ab1 <- fixed(1)
     label("Initial free amount of antibody clone 1, y1(0) (molecules)") # Figure 6 caption: y(0) = 1
-    igg0_ab2 <- fixed(1)
+    rbase_igg_ab2 <- fixed(1)
     label("Initial free amount of antibody clone 2, y2(0) (molecules)") # Figure 6 caption: y(0) = 1
-    igg0_ab3 <- fixed(1)
+    rbase_igg_ab3 <- fixed(1)
     label("Initial free amount of antibody clone 3, y3(0) (molecules)") # Figure 6 caption: y(0) = 1
-    igg0_ab4 <- fixed(1)
+    rbase_igg_ab4 <- fixed(1)
     label("Initial free amount of antibody clone 4, y4(0) (molecules)") # Figure 6 caption: y(0) = 1
-    igg0_ab5 <- fixed(1)
+    rbase_igg_ab5 <- fixed(1)
     label("Initial free amount of antibody clone 5, y5(0) (molecules)") # Figure 6 caption: y(0) = 1
   })
 
   model({
     kgrow <- exp(lkgrow)
     kel_complex <- exp(lkel_complex)
-    kstim <- exp(lkstim)
+    kprod_igg <- exp(lkprod_igg)
     kel_virus <- exp(lkel_virus)
     kdeg <- exp(lkdeg)
     kon_ab1 <- exp(lkon_ab1)
@@ -222,23 +211,23 @@ Xu_2023_sarscov2_antibody_clones <- function() {
 
     # Xu 2023 Equations 19 and 20, one pair per clone.
     d/dt(complex_ab1) <- bind_ab1 - kel_complex * complex_ab1
-    d/dt(igg_ab1) <- -bind_ab1 + kstim * complex_ab1 - kdeg * (igg_ab1 - w_ab1)
+    d/dt(igg_ab1) <- -bind_ab1 + kprod_igg * complex_ab1 - kdeg * (igg_ab1 - w_ab1)
     d/dt(complex_ab2) <- bind_ab2 - kel_complex * complex_ab2
-    d/dt(igg_ab2) <- -bind_ab2 + kstim * complex_ab2 - kdeg * (igg_ab2 - w_ab2)
+    d/dt(igg_ab2) <- -bind_ab2 + kprod_igg * complex_ab2 - kdeg * (igg_ab2 - w_ab2)
     d/dt(complex_ab3) <- bind_ab3 - kel_complex * complex_ab3
-    d/dt(igg_ab3) <- -bind_ab3 + kstim * complex_ab3 - kdeg * (igg_ab3 - w_ab3)
+    d/dt(igg_ab3) <- -bind_ab3 + kprod_igg * complex_ab3 - kdeg * (igg_ab3 - w_ab3)
     d/dt(complex_ab4) <- bind_ab4 - kel_complex * complex_ab4
-    d/dt(igg_ab4) <- -bind_ab4 + kstim * complex_ab4 - kdeg * (igg_ab4 - w_ab4)
+    d/dt(igg_ab4) <- -bind_ab4 + kprod_igg * complex_ab4 - kdeg * (igg_ab4 - w_ab4)
     d/dt(complex_ab5) <- bind_ab5 - kel_complex * complex_ab5
-    d/dt(igg_ab5) <- -bind_ab5 + kstim * complex_ab5 - kdeg * (igg_ab5 - w_ab5)
+    d/dt(igg_ab5) <- -bind_ab5 + kprod_igg * complex_ab5 - kdeg * (igg_ab5 - w_ab5)
 
     # Xu 2023 Equation 21.
     d/dt(virus) <- -(bind_ab1 + bind_ab2 + bind_ab3 + bind_ab4 + bind_ab5) - kel_virus * virus + kgrow * virus
 
-    igg_ab1(0) <- igg0_ab1
-    igg_ab2(0) <- igg0_ab2
-    igg_ab3(0) <- igg0_ab3
-    igg_ab4(0) <- igg0_ab4
-    igg_ab5(0) <- igg0_ab5
+    igg_ab1(0) <- rbase_igg_ab1
+    igg_ab2(0) <- rbase_igg_ab2
+    igg_ab3(0) <- rbase_igg_ab3
+    igg_ab4(0) <- rbase_igg_ab4
+    igg_ab5(0) <- rbase_igg_ab5
   })
 }

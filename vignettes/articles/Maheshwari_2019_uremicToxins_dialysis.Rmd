@@ -59,11 +59,11 @@ The modality is selected by five parameters that default to conventional HD:
 
 | Parameter | Meaning | HD default |
 |---|---|---|
-| `qrep` | replacement-fluid or displacer infusion rate (L/min) | 0 |
+| `q_replacement_fluid` | replacement-fluid or displacer infusion rate (L/min) | 0 |
 | `cin_disp` | free displacer concentration in the infusion (M) | 0 |
-| `ka_disp` | displacer-albumin association constant (1/M) | 1.73e4 |
+| `keq_albumin_displacer` | displacer-albumin association constant (1/M) | 1.73e4 |
 | `elim_disp` | free displacer elimination rate (1/min) | 0 |
-| `mads` | ideal membrane-adsorption flag | 0 |
+| `flag_membrane_adsorption` | ideal membrane-adsorption flag | 0 |
 
 # Population
 
@@ -84,10 +84,10 @@ serum albumin 600 uM.
 | Arterial bloodline plug-flow equilibration (displacer / pre-dilution) | Eq. 6-7; Methods "Arterial tube-segment model" |
 | Counter-current dialyzer with diffusion + convection, Peclet adjustment | Eq. 8-9; Methods "Dialyzer model" |
 | Peclet number `Pe = Quf / KoA` and convective factor | 2017 Methods "Blood Side Model" |
-| `koa_dz` (KoA 600 mL/min), `quf_net`, `qdi`, geometry (`nfib`, `len_fib`, `rf`, `wall_fib`, `dh`) | Table 2; Results |
-| `qpi` (plasma flow = Qb x (1 - Hct)), `kip`, `kic` | Results; Methods |
-| `kassoc` (association rate 1e8), `ka_is` (3.64e4), `ka_pcs` (5.21e4) | Table 2; Results |
-| `gis` / `gpcs` (0.0248 / 0.0256 mg/min), `mw_is` / `mw_pcs` | Methods "intracellular compartment" |
+| `koa_dz` (KoA 600 mL/min), `quf_net`, `q_dialysate`, geometry (`n_fiber`, `length_fiber`, `radius_fiber`, `thickness_fiber_wall`, `diameter_dialyzer_housing`) | Table 2; Results |
+| `q_plasma_circuit` (plasma flow = Qb x (1 - Hct)), `q_interstitial_plasma`, `q_intracellular_interstitial` | Results; Methods |
+| `kassoc` (association rate 1e8), `keq_albumin_indoxylsulfate` (3.64e4), `keq_albumin_pcresylsulfate` (5.21e4) | Table 2; Results |
+| `ksyn_indoxylsulfate` / `ksyn_pcresylsulfate` (0.0248 / 0.0256 mg/min), `mw_is` / `mw_pcs` | Methods "intracellular compartment" |
 | Initial IS / pCS / albumin and free fractions | Methods "Membrane adsorption" (session set-up) |
 | Displacer affinities (tryptophan 1.73e4, ibuprofen 1.76e5) and free half-lives | Methods "Binding affinity" / "Competitor drug half-life" |
 | Validation targets: reduction ratio, net removal, clearance | Table 1; Eq. 11 |
@@ -100,8 +100,8 @@ data.frame(
     "KA IS (1/M)", "KA pCS (1/M)", "IS generation (mg/min)", "pCS generation (mg/min)"
   ),
   value = c(
-    v[["koa_dz"]] * 1000, v[["qpi"]] * 1000, v[["kip"]] * 1000, v[["kic"]] * 1000,
-    v[["ka_is"]], v[["ka_pcs"]], v[["gis"]], v[["gpcs"]]
+    v[["koa_dz"]] * 1000, v[["q_plasma_circuit"]] * 1000, v[["q_interstitial_plasma"]] * 1000, v[["q_intracellular_interstitial"]] * 1000,
+    v[["keq_albumin_indoxylsulfate"]], v[["keq_albumin_pcresylsulfate"]], v[["ksyn_indoxylsulfate"]], v[["ksyn_pcresylsulfate"]]
   )
 ) |>
   dplyr::rename("Quantity" = quantity, "Value" = value) |>
@@ -124,15 +124,15 @@ ln2 <- log(2)
 
 modalities <- list(
   "Conventional HD" = c(),
-  "Pre-dilution HDF 20 L" = c(qrep = 20 / 240),
-  "Pre-dilution HDF 60 L" = c(qrep = 60 / 240),
-  "Membrane adsorption" = c(mads = 1),
-  "HD + tryptophan" = c(qrep = 0.5 / 240, cin_disp = cin_trp, ka_disp = 1.73e4, elim_disp = ln2 / 6.24),
-  "HD + ibuprofen" = c(qrep = 0.2 / 240, cin_disp = cin_ibu, ka_disp = 1.76e5, elim_disp = ln2 / 1)
+  "Pre-dilution HDF 20 L" = c(q_replacement_fluid = 20 / 240),
+  "Pre-dilution HDF 60 L" = c(q_replacement_fluid = 60 / 240),
+  "Membrane adsorption" = c(flag_membrane_adsorption = 1),
+  "HD + tryptophan" = c(q_replacement_fluid = 0.5 / 240, cin_disp = cin_trp, keq_albumin_displacer = 1.73e4, elim_disp = ln2 / 6.24),
+  "HD + ibuprofen" = c(q_replacement_fluid = 0.2 / 240, cin_disp = cin_ibu, keq_albumin_displacer = 1.76e5, elim_disp = ln2 / 1)
 )
 
 mw <- c(IS = 213.21, pCS = 188.2)
-g_mol <- c(IS = v[["gis"]] / mw[["IS"]] / 1000, pCS = v[["gpcs"]] / mw[["pCS"]] / 1000)
+g_mol <- c(IS = v[["ksyn_indoxylsulfate"]] / mw[["IS"]] / 1000, pCS = v[["ksyn_pcresylsulfate"]] / mw[["pCS"]] / 1000)
 tgrid <- seq(0, 240, by = 2)
 
 solve_modality <- function(over) {
@@ -265,8 +265,8 @@ free_max <- dplyr::bind_rows(lapply(c("HD + tryptophan", "HD + ibuprofen"), func
   r <- runs[[nm]]
   data.frame(
     modality = nm,
-    max_free_IS_ratio = max(r$cfree_is) / free0[["IS"]],
-    max_free_pCS_ratio = max(r$cfree_pcs) / free0[["pCS"]]
+    max_free_IS_ratio = max(r$cc_is_unbound) / free0[["IS"]],
+    max_free_pCS_ratio = max(r$cc_pcs_unbound) / free0[["pCS"]]
   )
 }))
 knitr::kable(free_max, digits = 3)

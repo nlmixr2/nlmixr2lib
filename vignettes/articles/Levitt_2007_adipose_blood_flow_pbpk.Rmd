@@ -154,7 +154,7 @@ collects all equations and parameters across the five models.
 | 16-compartment lung V/Q mismatch (`4 x 4` uncorrelated lognormal quantiles, base `sigma = 0.4 / sqrt(2)`) | `N1dim = 2`, `(2*N1dim)^2 = 16` | Levitt 2002 (PMC126244) Appendix V eqs. (24)-(28), cited as ref [10] |
 | Anesthetized alveolar ventilation (`q_alveolar_p1`) | `3.65 L/min` (sevoflurane / Isoflurane_S), `3.9 L/min` (desflurane / Isoflurane_D) | Levitt 2007 Results ('Early time volatile anesthetic...') & Figure 2 |
 | Period 3 ambulatory ventilation ratio (`q_alveolar_p3_ratio`) | `1.35` (`V3 = 1.35 * V1`) | Levitt 2007 Results ('Long time volatile anesthetic...') |
-| Period 1 V/Q mismatch multiplier (`sigma_vq_p1`) | `3.0` (`1.5` in Period 2, `1.0` in Period 3) | Levitt 2007 Methods & Results ('optimal fit ... sigma = 3') |
+| Period 1 V/Q mismatch multiplier (`sf_sd_ventilation_perfusion_anesthetized`) | `3.0` (`1.5` in Period 2, `1.0` in Period 3) | Levitt 2007 Methods & Results ('optimal fit ... sigma = 3') |
 | Venous-arterial shunt (`fshunt_p1`, `fshunt_p23`) | `0.08` (Period 1), `0.02` (Periods 2-3) | Levitt 2007 Methods ('8% during the first ... 2% during the second two periods') |
 | Protocol timing (`t_inhale`, `t_period1`, `t_period2`) | `30`, `180`, `430 min` | Levitt 2007 Methods ('Volatile anesthetic data and PBPK model') |
 | Anesthetic `propSd` placeholders | `0.0575` (isoflurane), `0.0648` (sevoflurane), `0.0477` (desflurane) | Levitt 2007 Table 5 Period 1 `N = 3` WRE |
@@ -262,7 +262,7 @@ solve_anesthetic <- function(mod, wt, bf, times, q_p1 = NULL,
       fperkg_adipose3 = adip_perfs[3]
     )
   }
-  if (!is.null(sigma_p1))  m <- m |> rxode2::ini(sigma_vq_p1 = sigma_p1)
+  if (!is.null(sigma_p1))  m <- m |> rxode2::ini(sf_sd_ventilation_perfusion_anesthetized = sigma_p1)
   if (!is.null(v3_ratio))  m <- m |> rxode2::ini(q_alveolar_p3_ratio = v3_ratio)
   if (!is.null(muscle_p3)) m <- m |> rxode2::ini(fperkg_muscle_p3 = muscle_p3)
 

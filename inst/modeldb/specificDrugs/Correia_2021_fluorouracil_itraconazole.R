@@ -55,6 +55,10 @@ Correia_2021_fluorouracil_itraconazole <- function() {
     )
   )
 
+  paper_specific_compartments <- c("cell_growth_inhibition")
+
+  paper_specific_parameters <- c("quad_drug_itraconazole")
+
   ini({
     # 5-FU (anticancer drug, parent) two-compartment IV PK.
     # WinNonlin point estimates held as fixed constants in STELLA (Correia 2021

@@ -90,7 +90,7 @@ umol/day.
 | `km`, `igg0`, `central/vc` | umol/L |
 | `vmax = r_fcrn * km` | (1/day)*(umol/L) = umol/(L*day) |
 | `vmax/(km + central/vc)` | (umol/(L*day)) / (umol/L) = 1/day |
-| `(k10 - ffree*vmax/(km+central/vc)) * central` | (1/day)*umol = umol/day |
+| `(k10 - f_fcrn_unbound*vmax/(km+central/vc)) * central` | (1/day)*umol = umol/day |
 | `k12*central`, `k21*peripheral1` | (1/day)*umol = umol/day |
 | `i01 = (k10 - vmax/(km+igg0))*igg0*vc` | (1/day)*(umol/L)*L = umol/day |
 
@@ -151,7 +151,7 @@ k12 <- q / vc
 k21 <- q / vp
 i01 <- (k10 - vmax / (km + igg0)) * igg0 * vc
 # Net rate of change of the central amount at baseline, evaluated symbolically.
-elim_central <- (k10 - 1 * vmax / (km + A1 / vc)) * A1 # ffree = 1
+elim_central <- (k10 - 1 * vmax / (km + A1 / vc)) * A1 # f_fcrn_unbound = 1
 transfer <- -k12 * A1 + k21 * (igg0 * vp)
 dA1 <- i01 - elim_central + transfer
 stopifnot(abs(dA1) < 1e-8)
@@ -182,26 +182,26 @@ sim_levels <- dplyr::bind_rows(lapply(seq_along(levels), function(i) {
   f <- levels[i]
   ev <- data.frame(id = i, time = seq(0, 200, by = 1), FCRN_UNBOUND_FRAC = f)
   s <- rxode2::rxSolve(mod, ev, covsInterpolation = "locf")
-  data.frame(time = s$time, Cc = s$Cc, ffree = f)
+  data.frame(time = s$time, Cc = s$Cc, f_fcrn_unbound = f)
 }))
 stopifnot(!anyNA(sim_levels$Cc))
 
-# Closed-form plateau at complete blockade (ffree = 0): only k10 remains.
+# Closed-form plateau at complete blockade (f_fcrn_unbound = 0): only k10 remains.
 plateau_0 <- igg0 * (k10 - vmax / (km + igg0)) / k10
-# Observed plateau (end of the 200-day solve) at ffree = 0.
-obs_0 <- sim_levels$Cc[sim_levels$ffree == 0 & sim_levels$time == 200]
+# Observed plateau (end of the 200-day solve) at f_fcrn_unbound = 0.
+obs_0 <- sim_levels$Cc[sim_levels$f_fcrn_unbound == 0 & sim_levels$time == 200]
 stopifnot(abs(obs_0 - plateau_0) < 1e-2)
 
 # Monotone in the blockade level: deeper blockade => lower IgG plateau.
 plateaus <- sim_levels |>
   dplyr::filter(time == 200) |>
-  dplyr::arrange(ffree)
+  dplyr::arrange(f_fcrn_unbound)
 stopifnot(all(diff(plateaus$Cc) > 0)) # higher unoccupied fraction => higher IgG
 c(plateau_ffree0_closed_form = plateau_0, plateau_ffree0_simulated = obs_0)
 ```
 
 ```{r suppression-figure, fig.width = 6, fig.height = 4}
-ggplot(sim_levels, aes(time, Cc, colour = factor(ffree))) +
+ggplot(sim_levels, aes(time, Cc, colour = factor(f_fcrn_unbound))) +
   geom_line() +
   labs(
     x = "Time (day)", y = "IgG (umol/L)",

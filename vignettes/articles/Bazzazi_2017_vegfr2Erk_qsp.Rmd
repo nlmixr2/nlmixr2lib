@@ -95,7 +95,7 @@ str(ui$population)
 |---|---|
 | Network topology: 208 species, 931 reactions, mass-action and Michaelis-Menten-type rate laws with BioNetGen statistical factors | S1 SBML File, `listOfReactions` |
 | Functional rate laws `rateLaw1`-`rateLaw26` (VEGF depletion, PLCgamma, IP3/DAG generation, calcium fluxes, CRAC gating, SphK1, Ras, MEK and ERK kinetics) | S1 SBML File assignment rules; S1 BioNetGen Text `begin reaction rules`; S1 Model Description equations 1-15 |
-| Rate-law observables (`vegffrees`, `Cac`, `Caer`, `freepip2`, ...) and outputs | S1 SBML File assignment rules; S1 BioNetGen Text `begin observables` |
+| Rate-law observables (`vegf_unbound`, `Cac`, `Caer`, `pip2_unbound`, ...) and outputs | S1 SBML File assignment rules; S1 BioNetGen Text `begin observables` |
 | Parameter values (119, all fixed) | S1 BioNetGen Text `begin parameters` (full precision); S1 Table and S2 Table rows quoted on each `ini()` line |
 | Initial conditions | S1 BioNetGen Text `begin seed species`; S2 Table |
 | States `s1`-`s208` | SBML species `S1`-`S208`; the BioNetGen pattern of each is in the model's `speciesPattern` metadata |

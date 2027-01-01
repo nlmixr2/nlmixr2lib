@@ -103,7 +103,7 @@ model (Table 1, Eqs. T1-T4) when `bacteria = 0`: the virus equation collapses to
 `p_virus*infected - c_virus*virus` and the bacterial state stays at zero until
 pneumococcus is introduced.
 
-Influenza is seeded as the initial virus titer `v0` at day 0. Pneumococcus is
+Influenza is seeded as the initial virus titer `virus0` at day 0. Pneumococcus is
 introduced as a dose into the `bacteria` compartment at the chosen coinfection
 day (an event record in the simulation below), reproducing the experimental
 design of infecting with IAV first and challenging with SP some days later.
@@ -130,7 +130,7 @@ error against the Smith et al data of 31.64% (virus) and 14.19% (bacteria).
 coinf_day <- 7
 ev <- et(seq(0, 14, by = 0.05)) |>
   et(amt = 100, cmt = "bacteria", time = coinf_day)
-sim <- rxSolve(mod, ev, params = c(v0 = 2))
+sim <- rxSolve(mod, ev, params = c(virus0 = 2))
 
 # No subject can fail to solve for a deterministic typical-value run, but assert
 # it rather than trusting it.
@@ -205,7 +205,7 @@ obs_delay <- 1  # load assayed 24 h after SP challenge (within the experimental 
 load_at_delay <- function(dcoinf) {
   ev <- et(seq(0, dcoinf + obs_delay, by = 0.05)) |>
     et(amt = 100, cmt = "bacteria", time = dcoinf)
-  s <- rxSolve(mod, ev, params = c(v0 = 2))
+  s <- rxSolve(mod, ev, params = c(virus0 = 2))
   stopifnot(!anyNA(s$bacteria))
   log10(pmax(s$bacteria[which.min(abs(s$time - (dcoinf + obs_delay)))], 1e-12))
 }
@@ -271,7 +271,7 @@ stopifnot(
   for its human-extrapolated loads also reflects the Monte Carlo risk layer,
   which is not packaged.
 - **Phagocytosis term.** Eq. T8 carries the steady-state macrophage count
-  `ma_ss` both as an explicit factor and inside the saturating function `F`
+  `macrophage_steady_state` both as an explicit factor and inside the saturating function `F`
   (Eq. T9), exactly as printed in Table 1; this product is what reproduces the
   ~8.4 log carrying-capacity plateau and is kept as written.
 ```

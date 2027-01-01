@@ -90,9 +90,9 @@ collects them in one place.
 
 | Equation / parameter | Rabbit | Guinea pig | Human | Source location |
 |---|---|---|---|---|
-| `phi_deposit` | 0.092 (fixed) | 0.3 (fixed) | -- | Table 2, bold |
+| `prob_deposition_lung` | 0.092 (fixed) | 0.3 (fixed) | -- | Table 2, bold |
 | `k_spore_removal` | 0.0735 (fixed) | 0.0735 (fixed) | 0.004 | Table 2 (animals); Results "Towards modelling human incubation periods" and Fig 13 caption (human) |
-| `phi_rupture` | 7.4e-5 | 3.8e-5 | derived, Eq (2) | Table 2 |
+| `prob_rupture_lnode` (human: `phi_rupture`) | 7.4e-5 | 3.8e-5 | derived, Eq (2) | Table 2 |
 | `k_rupture` | 2.0e-2 | 0.02 (fixed from rabbit) | 0.107 | Table 2; Fig 13 caption (human) |
 | `rupture_size` | 1.6 (fixed) | 1.6 (fixed) | 1.6 (fixed) | Table 2, bold; Methods "Rabbit model calibration" |
 | `kgrow_lnode` | 1.49 | 1.49 (fixed from rabbit) | -- | Table 2 |
@@ -131,9 +131,10 @@ terms are:
 | `kgrow_lnode * bacteria_lnode * (1 - bacteria_lnode / capacity_lnode)` | (1/h) * CFU * (unitless) = CFU/h | the capacity divides out |
 | `k_production_protective_antigen * bacteria_lnode` | ng/(CFU*h) * CFU = ng/h | matches `d/dt(protective_antigen_lnode)` |
 
-`phi_deposit`, `phi_rupture`, `frac_death_bacteria` and `r_spore` are
+`prob_deposition_lung`, `prob_rupture_lnode` (`phi_rupture` in the human model),
+`frac_death_bacteria` and `r_spore` are
 probabilities and carry no units; the initial condition
-`spore_airway(0) = phi_deposit * DOSE` is therefore a count of spores.
+`spore_airway(0) = prob_deposition_lung * DOSE` is therefore a count of spores.
 
 # What this packaged model is, and is not
 
@@ -656,15 +657,15 @@ stopifnot(
 
 ## Cross-species comparison
 
-The paper's point is that `phi_rupture` is smaller in guinea pigs than in
+The paper's point is that `prob_rupture_lnode` is smaller in guinea pigs than in
 rabbits even though a larger fraction of inhaled spores deposits, so that the two
 species end up with similar dose-response curves.
 
 ```{r cross-species}
 tibble::tibble(
   Species = c("Rabbit", "Guinea pig"),
-  `phi_deposit` = c(0.092, 0.3),
-  `phi_rupture` = c(7.4e-5, 3.8e-5),
+  `prob_deposition_lung` = c(0.092, 0.3),
+  `prob_rupture_lnode` = c(7.4e-5, 3.8e-5),
   `r per spore` = c(rabbit_grid$r_spore[1], gp_grid$r_spore[1]),
   `ID50 (spores)` = c(rabbit_id50, gp_id50)
 ) |>
@@ -954,7 +955,7 @@ every non-obvious ODE term, and replication of the published figures.
   is therefore always one. Packaged here as printed, so that a solve from time
   zero reproduces the lymph-node-to-blood delay that `M` exists to create.
 - **The dose enters as an initial condition, not as a dose record.** The source
-  draws the deposited spore count as `Binomial(DOSE, phi_deposit)` (or
+  draws the deposited spore count as `Binomial(DOSE, prob_deposition_lung)` (or
   `Binomial(DOSE, phi_rupture)` for humans) and the mean-field system starts from
   its mean, which is what `spore_airway(0)` holds. The inhaled dose is therefore
   supplied as the `DOSE` covariate rather than through `amt`, and the models
@@ -976,7 +977,7 @@ every non-obvious ODE term, and replication of the published figures.
   so the single-value predictions below should be read with that in mind. There
   is no between-subject variability and no residual-error model, because the
   calibration had neither.
-- **Guinea-pig `phi_rupture`.** Table 2 reports 3.8e-5; the median of the
+- **Guinea-pig `prob_rupture_lnode`.** Table 2 reports 3.8e-5; the median of the
   authors' deposited posterior sample is 3.72e-5, with the credible interval
   likewise shifted by about 2%. The published table value is used. All other
   Table 2 values agree with the deposited sample to the printed precision.

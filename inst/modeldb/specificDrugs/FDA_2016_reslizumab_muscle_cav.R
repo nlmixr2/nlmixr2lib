@@ -66,6 +66,8 @@ FDA_2016_reslizumab_muscle_cav <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_muscle_disorder")
+
   ini({
     # Table 17 (Review p. 105 / PDF p. 102), 'Analysis of Maximum Likelihood Estimates'.
     logit_ref <- -3.9035; label("Logit of the muscle disorder probability at Cav,ss = 0 and age 0 (unitless)") # Table 17 'Intercept' -3.9035 (SE 0.5247, p < 0.0001)

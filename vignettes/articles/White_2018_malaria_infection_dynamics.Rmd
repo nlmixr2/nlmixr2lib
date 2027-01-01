@@ -78,7 +78,7 @@ blood-stage infection (Eq. 6), in which $t$ is read as the time since that
 infection was acquired.
 
 Each model's default force of infection is that of its cohort's most common
-genotype. The other 13 genotypes are simulated by overriding `lfoi`, as below.
+genotype. The other 13 genotypes are simulated by overriding `lforce_of_infection`, as below.
 
 ```{r genotypes}
 foi_tab <- bind_rows(
@@ -135,7 +135,7 @@ any *P. vivax* infection by qPCR and 37% and 34% any *P. falciparum*; in Thailan
 | `lshape_bs` = log($\kappa$) | log(0.54) | log(0.40) | log(0.50) | log(1.15) | Table 2 'Shape parameter' |
 | `dur_bs_min` ($d_{BS,min}$, days) | 5 (fixed) | 5 (fixed) | 5 (fixed) | 5 (fixed) | Additional file 2, Table S2.1 |
 | `logitp_detect` = logit($q$) | logit(0.44) | logit(0.38) | logit(0.66) | logit(0.67) | Table 2 'Pv / Pf detectability' |
-| `lfoi` = log($\lambda_g$/365) | log(1.820/365) | log(0.0139/365) | log(0.602/365) | log(0.0181/365) | Tables S4.1, S4.3 (first genotype row) |
+| `lforce_of_infection` = log($\lambda_g$/365) | log(1.820/365) | log(0.0139/365) | log(0.602/365) | log(0.0181/365) | Tables S4.1, S4.3 (first genotype row) |
 | `lfrelapse` = log($f$) | log(1/41) | log(1/55) | - | - | Table 2 'Time to relapse' ($1/f$) |
 | `lkhyp_clear` = log($\gamma_L$) | log(1/383) | log(1/226) | - | - | Table 2 'Liver-stage duration' ($1/\gamma_L$) |
 | ODE system | Eq. 20 | Eq. 20 | Fig. S2.4 without liver stage | Fig. S2.4 without liver stage | Additional file 2 |
@@ -188,7 +188,7 @@ states <- c("parasite_free", "blood_stage", "hypnozoite_carrier", "blood_stage_h
 eq_check <- lapply(names(vivax), function(nm) {
   v <- vivax[[nm]]
   lam <- foi_tab$foi_per_year[foi_tab$model == nm] / 365
-  sim <- rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lfoi = log(lam)))
+  sim <- rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lforce_of_infection = log(lam)))
   sim <- as.data.frame(sim)
   sim <- sim[sim$time == 20000, states]
   closed <- eq21(lam, v$f, v$gL, v$r)
@@ -213,7 +213,7 @@ ratios formed from the equilibrium states of the packaged model.
 cond_check <- lapply(names(vivax), function(nm) {
   v <- vivax[[nm]]
   lam <- foi_tab$foi_per_year[foi_tab$model == nm] / 365
-  sim <- as.data.frame(rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lfoi = log(lam))))
+  sim <- as.data.frame(rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lforce_of_infection = log(lam))))
   s <- sim[sim$time == 20000, ]
   q <- v$q; f <- v$f; gL <- v$gL; r <- v$r
   neg_model <- (s$hypnozoite_carrier + (1 - q) * s$blood_stage_hypnozoite) /
@@ -254,7 +254,7 @@ times <- seq(0, 400, by = 2)
 rel <- lapply(names(vivax), function(nm) {
   v <- vivax[[nm]]
   g <- foi_tab[foi_tab$model == nm, ]
-  sim <- as.data.frame(rxSolve(v$mod, et(times), params = data.frame(lfoi = log(g$foi_per_year / 365))))
+  sim <- as.data.frame(rxSolve(v$mod, et(times), params = data.frame(lforce_of_infection = log(g$foi_per_year / 365))))
   sim$genotype <- g$genotype[sim$sim.id]
   lam <- g$foi_per_year[sim$sim.id] / 365
   e <- 1 - exp(-(lam + v$gL) * sim$time)
@@ -276,7 +276,7 @@ models across the 14 genotypes:
 rel_eq <- lapply(names(vivax), function(nm) {
   v <- vivax[[nm]]
   lam <- foi_tab$foi_per_year[foi_tab$model == nm] / 365
-  sim <- as.data.frame(rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lfoi = log(lam))))
+  sim <- as.data.frame(rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lforce_of_infection = log(lam))))
   sim <- sim[sim$time == 20000, ]
   data.frame(model = nm, min_pct = 100 * min(sim$frac_relapse), max_pct = 100 * max(sim$frac_relapse))
 })
@@ -389,7 +389,7 @@ tp <- seq(0, 230, by = 2)
 prev <- list()
 for (nm in c("White_2018_falciparum_png", "White_2018_vivax_png")) {
   g <- foi_tab[foi_tab$model == nm, ]
-  s <- as.data.frame(rxSolve(readModelDb(nm), et(tp), params = data.frame(lfoi = log(g$foi_per_year / 365))))
+  s <- as.data.frame(rxSolve(readModelDb(nm), et(tp), params = data.frame(lforce_of_infection = log(g$foi_per_year / 365))))
   s$genotype <- g$genotype[s$sim.id]
   s$model <- nm
   prev[[nm]] <- s[, c("model", "genotype", "time", "prob_bs_infected")]
@@ -397,7 +397,7 @@ for (nm in c("White_2018_falciparum_png", "White_2018_vivax_png")) {
 # Thailand: start each genotype at its own equilibrium (Eq. 21); the
 # P. falciparum equilibrium is lambda / (lambda + r).
 solve_from <- function(mod, nm, genotype, lam, inits) {
-  s <- as.data.frame(rxSolve(mod, et(seq(0, 370, by = 2)), params = c(lfoi = log(lam)), inits = inits))
+  s <- as.data.frame(rxSolve(mod, et(seq(0, 370, by = 2)), params = c(lforce_of_infection = log(lam)), inits = inits))
   s$genotype <- genotype
   s$model <- nm
   s[, c("model", "genotype", "time", "prob_bs_infected")]
@@ -451,7 +451,7 @@ ggplot(prev, aes(time, 100 * prob_bs_infected, group = genotype, colour = genoty
 - **The *P. falciparum* ODE** is the authors' Fig. S2.4 model without liver
   stages; the paper does not print it separately. Its parameters are all from
   the paper.
-- **Default force of infection.** Each model's `lfoi` is that of its cohort's
+- **Default force of infection.** Each model's `lforce_of_infection` is that of its cohort's
   most common genotype; there is no single typical value across genotypes. Rates
   per year were converted to per day by dividing by 365 (the paper does not state
   the day count of a year).

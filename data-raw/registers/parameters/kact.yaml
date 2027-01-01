@@ -97,5 +97,17 @@ former_names:
   now: kact_t2
   models: 1
   step: not-absorption
+- name: alpha0_c8
+  now: kact_c8_disc
+  models: 1
+  step: incoming-models
+- name: alpha1_c8
+  now: kact_c8_disc_flip
+  models: 1
+  step: incoming-models
+- name: ka_ikk
+  now: kact_ikk
+  models: 4
+  step: incoming-models
 gloss: canonical activation-rate parameter
 section: Paper-named mechanistic parameters

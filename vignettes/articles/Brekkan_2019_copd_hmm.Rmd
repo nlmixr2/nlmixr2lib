@@ -101,7 +101,7 @@ during exacerbation, and FEV1 to sit in the 0.5-2 L range of COPD patients.
 | `cov_trt_logitp_remission_exacerbation` | 1.00 | Table 1 SLP; Eq. 10; Appendix 1 THETA(8) |
 | `var_fev1_remission`, `var_fev1_exacerbation` | 0.015 L^2 | Table 1 sigma2 FEV1 ('in both states'); Appendix 1 THETA(9), THETA(10) |
 | `var_pro_remission`, `var_pro_exacerbation` | 0.05 | Table 1 sigma2 PRO ('in both states'); Appendix 1 THETA(11), THETA(12) |
-| `rho_fev1_pro_remission`, `rho_fev1_pro_exacerbation` | -0.33 | Table 1 rho R and rho E; Eq. 6; Appendix 1 THETA(13), THETA(14) |
+| `corr_fev1_pro_remission`, `corr_fev1_pro_exacerbation` | -0.33 | Table 1 rho R and rho E; Eq. 6; Appendix 1 THETA(13), THETA(14) |
 | `etalfev1_remission` | 0.03 | Table 1 omega2 FEV1 R; Appendix 1 $OMEGA 1 |
 | `etaldfev1_exacerbation` | 0.03 | Table 1 omega2 FEV1 E; Appendix 1 $OMEGA 2 |
 | `etapro_remission` | 0.09 | Table 1 omega2 PRO R; Appendix 1 $OMEGA 3 |

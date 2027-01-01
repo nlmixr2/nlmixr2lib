@@ -83,6 +83,8 @@ Facius_2019_asparagus <- function() {
     notes = "Pooled from the TREC Asparagus-001 study (n = 42 with at least one valid observation), the ASCPT main study (n = 80) and the ASCPT pilot study (n = 7) (Facius 2019 Results; Tables S2 and S3, which total 129 participants). Odour scores were self-reported on a 0-6 scale and grades 4-6 were merged into 4 ('strong or above') for the analysis. Observation period up to 72 h after the meal."
   )
 
+  paper_specific_compartments <- c("urine_odor_score")
+
   ini({
     # Final estimates: Facius 2019 Table 1, confirmed against the final NONMEM
     # output (Supplementary Material S4, 'FINAL PARAMETER ESTIMATE').

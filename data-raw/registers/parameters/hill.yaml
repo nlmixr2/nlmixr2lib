@@ -540,5 +540,45 @@ former_names:
   now: hill_pow_wt_cl
   models: 1
   step: partners
+- name: alpha_hill_fixedburst
+  now: hill_dose_response_fixedburst
+  models: 1
+  step: incoming-models
+- name: alpha_hill_hetero
+  now: hill_dose_response_hetero
+  models: 1
+  step: incoming-models
+- name: alpha_hill_nbburst
+  now: hill_dose_response_nbburst
+  models: 1
+  step: incoming-models
+- name: bProd
+  now: hill_production_rbc
+  models: 1
+  step: incoming-models
+- name: h2
+  now: hill_nfkb_dna
+  models: 1
+  step: incoming-models
+- name: h3
+  now: hill_chromatin_opening
+  models: 1
+  step: incoming-models
+- name: h_tx
+  now: hill_nfkb_transcription
+  models: 4
+  step: incoming-models
+- name: hillint_caz_fof_r
+  now: hill_interaction_caz_fof_r
+  models: 1
+  step: incoming-models
+- name: nDAG
+  now: hill_pip2_hydrolysis
+  models: 1
+  step: incoming-models
+- name: ncoop
+  now: hill
+  models: 1
+  step: incoming-models
 gloss: canonical Hill / sigmoid-shape coefficient
 section: Paper-named mechanistic parameters

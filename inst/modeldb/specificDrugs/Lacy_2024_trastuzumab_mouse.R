@@ -53,13 +53,7 @@ Lacy_2024_trastuzumab_mouse <- function() {
   # the fitter clone, not a treatment-resistant one. Healthy cells are
   # N - cancer_cells - mutant_cells and need no state of their own.
   paper_specific_compartments <- c("cancer_cells", "mutant_cells")
-  paper_specific_parameters <- c(
-    "ltdiv",
-    "fitness_cancer",
-    "fitness_mutant",
-    "eps_cancer",
-    "eps_mutant"
-  )
+  paper_specific_parameters <- c("ltime_cell_division", "fitness_cancer", "fitness_mutant")
 
   compartmentData <- list(
     central = list(
@@ -108,19 +102,19 @@ Lacy_2024_trastuzumab_mouse <- function() {
     # (Section 2.5): N was 'estimated by visually extrapolating the total number
     # of cells' and the division time is 8 h for Ehrlich cells (Kroll 1987).
     ltsmax <- fixed(log(5000)); label("Total Moran cell population N, healthy + cancer + mutant (mm^3)") # authors' code: N = 5000 ('1mm^3 of cancer volume related to one cell, guessed based on max of data'); not printed in the paper
-    ltdiv <- fixed(log(8 / 24)); label("Mean time per cell division (day)") # Section 2.5: 'Ehrlich cells divide around every 8 h', time per simulated division 8/N h
+    ltime_cell_division <- fixed(log(8 / 24)); label("Mean time per cell division (day)") # Section 2.5: 'Ehrlich cells divide around every 8 h', time per simulated division 8/N h
     lthalf <- fixed(log(5.8)); label("Trastuzumab half-life driving the waning efficacy (day)") # Section 2.5: 'Herceptin ... average half-life of 5.8 days'
     # Healthy-cell fitness fh is the reference (fixed to 1); the fitted values
     # are the fitness ratios fc/fh and fm/fh.
     fitness_cancer <- 1.033; label("Fitness of the original cancer clone relative to healthy cells fc/fh (unitless)") # Table S2, 'Mutation, rm != 0': fc/fh = 1.033; Section 3.4 text fc = 1.033 fh
     fitness_mutant <- 1.289; label("Fitness of the mutant cancer clone relative to healthy cells fm/fh (unitless)") # Table S2, 'Mutation, rm != 0': fm/fh = 1.289; Section 3.4 text fm = 1.289 fh
     f_mutation <- 1.1e-6; label("Probability that a dividing cancer cell produces a mutant daughter rm (fraction)") # Table S2, 'Mutation, rm != 0': rm = 1.1e-6; Section 3.4 text
-    eps_cancer <- 0.052; label("Trastuzumab efficacy against the original cancer clone effc at the time of a dose (fraction)") # Table S2, 'Mutation, rm != 0': effc = 0.052; Section 3.4 text effc = 0.052
-    eps_mutant <- 0.7085; label("Trastuzumab efficacy against the mutant cancer clone effm at the time of a dose (fraction)") # Table S2, 'Mutation, rm != 0': effm = 0.7085
+    efficacy_cancer <- 0.052; label("Trastuzumab efficacy against the original cancer clone effc at the time of a dose (fraction)") # Table S2, 'Mutation, rm != 0': effc = 0.052; Section 3.4 text effc = 0.052
+    efficacy_mutant <- 0.7085; label("Trastuzumab efficacy against the mutant cancer clone effm at the time of a dose (fraction)") # Table S2, 'Mutation, rm != 0': effm = 0.7085
   })
   model({
     tsmax <- exp(ltsmax)
-    tdiv <- exp(ltdiv)
+    time_cell_division <- exp(ltime_cell_division)
     thalf <- exp(lthalf)
     kel <- log(2) / thalf
 
@@ -134,8 +128,8 @@ Lacy_2024_trastuzumab_mouse <- function() {
         drug_rel <- exp(-kel * tad_central)
       }
     }
-    efc <- fitness_cancer * (1 - eps_cancer * drug_rel)
-    efm <- fitness_mutant * (1 - eps_mutant * drug_rel)
+    efc <- fitness_cancer * (1 - efficacy_cancer * drug_rel)
+    efm <- fitness_mutant * (1 - efficacy_mutant * drug_rel)
 
     # Supplementary Equations 6-12: per division, a cell of each type is chosen
     # to reproduce with probability proportional to N_type * fitness, the
@@ -145,7 +139,7 @@ Lacy_2024_trastuzumab_mouse <- function() {
     # limit below, exact to O(1/N) per division time.
     healthy_cells <- tsmax - cancer_cells - mutant_cells
     total_fitness <- healthy_cells + cancer_cells * efc + mutant_cells * efm
-    div_rate <- tsmax / tdiv
+    div_rate <- tsmax / time_cell_division
 
     d/dt(central) <- -kel * central
     cancer_cells(0) <- TUM_VOL

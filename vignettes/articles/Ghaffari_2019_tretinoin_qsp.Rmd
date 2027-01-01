@@ -84,16 +84,16 @@ param_trace <- tibble::tribble(
   "lvp", "log(3.01)", "L", "Additional file 1, Section 3",
   "mw_ra", "300.4", "g/mol", "Methods, Eq. 7 text (molar mass of RA)",
   "fu_ra", "0.01", "fraction", "Eq. 9, Methods (free RA = 1% of total)",
-  "imax", "2.7e-10", "M/h", "Add. file 1 Fig. S3 (median of 150 PSO solutions)",
-  "kdm", "0.256", "1/h", "Table 1 (TMR degradation, ref 71)",
-  "kdp", "0.0845", "1/h", "Table 1 (TM degradation, ref 72)",
-  "kd1", "8e-9", "M", "Table 1 (RA-RAR dissociation constant, ref 75)",
-  "kd2", "15e-9", "M", "Table 1 (TF-promoter dissociation constant, ref 76)",
-  "ictmr", "4e-10", "M", "Add. file 1 Fig. S3 (median of 150 PSO solutions)",
-  "ictm", "1.895e-5", "M", "Table 1 range 1.65e-5-2.14e-5 (midpoint; ref 40)",
-  "rec1t", "7e-8", "M", "Add. file 1 Section 2.1 & Fig. S3 (mean ~7e-8 M)",
-  "c2", "0.1", "1/h", "Eq. 10 text (sTM elimination, ref 56)",
-  "stm0", "1e-9", "M", "Eq. 11 text ([sTM]0 = 1 nM)",
+  "ksyn_tmr_max", "2.7e-10", "M/h", "Add. file 1 Fig. S3 (median of 150 PSO solutions)",
+  "kdeg_tmr", "0.256", "1/h", "Table 1 (TMR degradation, ref 71)",
+  "kdeg_tm", "0.0845", "1/h", "Table 1 (TM degradation, ref 72)",
+  "kd_retinoic_acid_receptor", "8e-9", "M", "Table 1 (RA-RAR dissociation constant, ref 75)",
+  "kd_dna_transcription_factor", "15e-9", "M", "Table 1 (TF-promoter dissociation constant, ref 76)",
+  "rbase_tmr", "4e-10", "M", "Add. file 1 Fig. S3 (median of 150 PSO solutions)",
+  "rbase_tm", "1.895e-5", "M", "Table 1 range 1.65e-5-2.14e-5 (midpoint; ref 40)",
+  "conc_transcription_factor_total", "7e-8", "M", "Add. file 1 Section 2.1 & Fig. S3 (mean ~7e-8 M)",
+  "kel_stm", "0.1", "1/h", "Eq. 10 text (sTM elimination, ref 56)",
+  "rbase_stm", "1e-9", "M", "Eq. 11 text ([sTM]0 = 1 nM)",
   "raplasma_phys", "5e-9", "M", "Eq. 11 text (RA_plasma = 5 nM, ref 46)"
 )
 param_trace |>
@@ -107,9 +107,9 @@ param_trace |>
 ```
 
 The derived parameters are computed inside `model()` from the paper's
-steady-state relations: the translation rate `ktrans = kdp*ictm/ictmr` (Eq. 4),
-the basal transcription rate `i0 = kdm*ictmr` (Eq. 5), and the sTM release rate
-`c1 = c2*stm0/tm0` (Eq. 11), where `tm0` is the steady-state cellular TM at the
+steady-state relations: the translation rate `ktrans = kdeg_tm*rbase_tm/rbase_tmr` (Eq. 4),
+the basal transcription rate `i0 = kdeg_tmr*rbase_tmr` (Eq. 5), and the sTM release rate
+`c1 = kel_stm*rbase_stm/tm0` (Eq. 11), where `tm0` is the steady-state cellular TM at the
 physiological plasma RA of 5 nM.
 
 ## Equation source trace
@@ -122,7 +122,7 @@ dim_trace <- tibble::tribble(
   "d/dt(peripheral1)", "M", "peripheral RA distribution", "Eq. 8",
   "d/dt(tmr)", "M", "TMR transcription (itm + i0) minus degradation", "Eqs. 1, 3",
   "d/dt(tm)", "M", "TM translation (ktrans*tmr) minus degradation", "Eq. 2",
-  "d/dt(stm)", "M", "sTM release (c1*tm) minus elimination (c2*stm)", "Eq. 10"
+  "d/dt(stm)", "M", "sTM release (c1*tm) minus elimination (kel_stm*stm)", "Eq. 10"
 )
 dim_trace |>
   dplyr::rename(
@@ -137,8 +137,8 @@ dim_trace |>
 # Pre-dose steady-state verification
 
 Before any RA dose the gene-expression states are initialised at the pre-dose
-(RA = 0) steady state defined by Eqs. 4-5, so `tmr` must hold at `ictmr` and `tm`
-at `ictm` indefinitely. (The sTM baseline is scaled to a *physiological* RA of
+(RA = 0) steady state defined by Eqs. 4-5, so `tmr` must hold at `rbase_tmr` and `tm`
+at `rbase_tm` indefinitely. (The sTM baseline is scaled to a *physiological* RA of
 5 nM rather than RA = 0, so `stm` relaxes by a few percent from its nominal 1 nM
 start - a deliberate choice in the paper, discussed under Assumptions.)
 
@@ -152,11 +152,11 @@ sim_ss <- rxode2::rxSolve(
   returnType = "data.frame"
 )
 
-ictmr <- 4e-10
-ictm <- 1.895e-5
-stm0 <- 1e-9
-tmr_drift <- max(abs(sim_ss$tmr / ictmr - 1))
-tm_drift <- max(abs(sim_ss$tm / ictm - 1))
+rbase_tmr <- 4e-10
+rbase_tm <- 1.895e-5
+rbase_stm <- 1e-9
+tmr_drift <- max(abs(sim_ss$tmr / rbase_tmr - 1))
+tm_drift <- max(abs(sim_ss$tm / rbase_tm - 1))
 
 # TMR and TM hold at their analytical pre-dose steady state (Eqs. 4-5)
 stopifnot(tmr_drift < 1e-6, tm_drift < 1e-6)
@@ -250,9 +250,9 @@ fig7 <- dplyr::bind_rows(sd45, sd110) |>
   dplyr::transmute(
     time = time,
     dose = dose,
-    `RA (free, nM)` = RAfree * 1e9,
-    `TMR (fold)` = tmr / ictmr,
-    `TM (fold)` = tm / ictm
+    `RA (free, nM)` = Cc_unbound * 1e9,
+    `TMR (fold)` = tmr / rbase_tmr,
+    `TM (fold)` = tm / rbase_tm
   ) |>
   tidyr::pivot_longer(
     cols = -c(time, dose),
@@ -296,17 +296,17 @@ fig912 <- dplyr::bind_rows(dd45, dd110)
 stopifnot(!anyNA(fig912$tm), !anyNA(fig912$stm))
 
 # TM stays above baseline throughout continuous therapy (never returns to 1x)
-stopifnot(all(dd110$tm >= ictm))
+stopifnot(all(dd110$tm >= rbase_tm))
 # TM reaches ~2x baseline about 14 h after the first 110 mg/m^2 dose
-tm_fold_14 <- dd110$tm[which.min(abs(dd110$time - 14))] / ictm
+tm_fold_14 <- dd110$tm[which.min(abs(dd110$time - 14))] / rbase_tm
 stopifnot(abs(tm_fold_14 - 2) <= 0.3)
 
 fig912_long <- fig912 |>
   dplyr::transmute(
     time = time,
     dose = dose,
-    `TM (fold of baseline)` = tm / ictm,
-    `sTM (fold of baseline)` = stm / stm0
+    `TM (fold of baseline)` = tm / rbase_tm,
+    `sTM (fold of baseline)` = stm / rbase_stm
   ) |>
   tidyr::pivot_longer(
     cols = -c(time, dose),
@@ -348,7 +348,7 @@ fixed_ra <- function(medium_total_M) {
     inits = c(central = medium_total_M),
     returnType = "data.frame"
   )
-  tail(s$tm, 1) / ictm
+  tail(s$tm, 1) / rbase_tm
 }
 
 medium_grid <- 10^seq(-9, -4, length.out = 25) # medium total RA, M (1 nM - 100 uM)
@@ -482,16 +482,16 @@ bench |>
 # Assumptions and deviations
 
 * **PSO-estimated parameters digitised from Fig. S3.** The gene-expression model
-  has three parameters estimated by particle-swarm optimisation (`imax`,
-  `ictmr`, `rec1t`). The authors state the problem is non-identifiable and report
+  has three parameters estimated by particle-swarm optimisation (`ksyn_tmr_max`,
+  `rbase_tmr`, `conc_transcription_factor_total`). The authors state the problem is non-identifiable and report
   an ensemble of 150 valid solutions as box plots (Additional file 1, Fig. S3)
-  rather than a single point estimate; only the mean `rec1t` (~7e-8 M) is given
+  rather than a single point estimate; only the mean `conc_transcription_factor_total` (~7e-8 M) is given
   numerically in the text. The maintainers digitised the medians of Fig. S3
-  (`imax` ~2.7e-10 M/h, `ictmr` ~4e-10 M, `rec1t` 7e-8 M) as one representative
+  (`ksyn_tmr_max` ~2.7e-10 M/h, `rbase_tmr` ~4e-10 M, `conc_transcription_factor_total` 7e-8 M) as one representative
   ensemble member. These medians are mutually self-consistent: the derived
-  `ktrans = kdp*ictm/ictmr` (~4000 1/h) and `i0 = kdm*ictmr` (~1e-10 M/h) land on
+  `ktrans = kdeg_tm*rbase_tm/rbase_tmr` (~4000 1/h) and `i0 = kdeg_tmr*rbase_tmr` (~1e-10 M/h) land on
   the medians of Fig. S4, which plots those two derived quantities.
-* **`ictm` taken as the midpoint of its experimental range.** Table 1 gives the
+* **`rbase_tm` taken as the midpoint of its experimental range.** Table 1 gives the
   pre-dose TM concentration as a range (1.65e-5 to 2.14e-5 M, set by the Fig. 2a
   error bars); the midpoint 1.895e-5 M is used, which also makes the derived
   `ktrans` match the Fig. S4 median.
@@ -503,7 +503,7 @@ bench |>
 * **sTM baseline uses physiological RA, not RA = 0.** Eq. 11 scales the sTM
   release rate `c1` so that the plasma sTM steady state is 1 nM when cellular TM
   sits at its *physiological* (RA = 5 nM) steady state `tm0`, whereas the
-  gene-expression initial conditions use the RA = 0 steady state `ictm < tm0`.
+  gene-expression initial conditions use the RA = 0 steady state `rbase_tm < tm0`.
   Consequently `stm` relaxes from 1 nM toward ~0.93 nM in the first few hours of
   a no-dose simulation (a <7% transient). This is the paper's own convention
   (the physiological baseline carries endogenous RA while the pre-therapeutic

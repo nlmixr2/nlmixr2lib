@@ -175,9 +175,21 @@ former_names:
   now: cl_efflux_heart_other_transporters
   models: 1
   step: short-stems
-- name: p_clint_pd
-  now: cl_passive_diffusion_hepatic_perpetrator
+- name: clc
+  now: cl_metabolic_liver
+  models: 9
+  step: incoming-models
+- name: ka_AHLom
+  now: cl_active_sodium_henle_ascending_outer_medulla
   models: 1
-  step: short-stems
+  step: incoming-models
+- name: ka_DT
+  now: cl_active_sodium_distal_tubule
+  models: 1
+  step: incoming-models
+- name: ka_PT
+  now: cl_active_sodium_proximal_tubule
+  models: 1
+  step: incoming-models
 gloss: canonical bare total clearance
 section: Bare structural PK parameters

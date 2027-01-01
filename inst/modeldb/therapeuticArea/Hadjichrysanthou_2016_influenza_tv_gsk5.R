@@ -79,7 +79,7 @@ Hadjichrysanthou_2016_influenza_tv_gsk5 <- function() {
   )
 
   ini({
-    lbeta <- log(3.61e-10)
+    lkinfect <- log(3.61e-10)
     label("Infection rate beta (mL/(TCID50*day))") # Table S5, GSK patient 5: beta = 3.61 x 10^-10 [4.75 x 10^-11, 2.56 x 10^-9]
     linfection_yield <- log(4.27e-8)
     label("Virus-amplification constant l = r*beta (1/(cell*day))") # Table S5, GSK patient 5: l = 4.27 x 10^-8 [3.51 x 10^-8, 6.56 x 10^-8]
@@ -98,17 +98,17 @@ Hadjichrysanthou_2016_influenza_tv_gsk5 <- function() {
   })
 
   model({
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     infection_yield <- exp(linfection_yield)
     kel_virus <- exp(lkel_virus)
     virus0 <- exp(lvirus0)
 
     # The paper reparameterises r*beta as l (Methods 'Fitting procedure');
     # r (= p/c of the TIV model, TCID50/mL per cell) is recovered as l/beta.
-    r_yield <- infection_yield / beta
+    r_yield <- infection_yield / kinfect
 
     # Equations 2.5-2.7 (TV model)
-    d/dt(target) <- -beta * virus * target
+    d/dt(target) <- -kinfect * virus * target
     d/dt(virus) <- infection_yield * virus * target - kel_virus * virus
     target(0) <- target0
     virus(0) <- virus0

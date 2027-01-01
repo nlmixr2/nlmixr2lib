@@ -39,7 +39,7 @@ In the triad model a single well-stirred compartment holds the parent quinone
 `quinone` (Q), the semiquinone radical anion `semiquinone` (SQ.-), the
 hydroquinone `hydroquinone` (H2Q), superoxide `superoxide` (O2.-) and hydrogen
 peroxide `peroxide` (H2O2). Molecular oxygen is held constant and lumped into the
-constant `ko2`. The reactions are (supplement eqs 1-4):
+constant `conc_oxygen`. The reactions are (supplement eqs 1-4):
 
 * R1 quinone single-electron reduction: `r1 = kp1*Q - km1*SQ`
 * R2 superoxide formation: `r2 = kp2*ko2*SQ - km2*Q*O2.-` (this flux is the OCR)
@@ -73,14 +73,14 @@ collects them.
 
 | Equation / parameter | Value | Units | Source location |
 |----------------------|-------|-------|-----------------|
-| `kp1` | 3600 | 1/h | supplement Table 8 |
-| `km1` | 72000 | 1/h | supplement Table 8 |
-| `kp2` | 0.11 | 1/(uM*h) | supplement Table 8 |
-| `km2` | 0.36 | 1/(uM*h) | supplement Table 8 |
-| `kp3` | 1.44 | 1/(uM*h) | supplement Table 8 |
-| `kp4` | 72000 | 1/h | supplement Table 8 |
-| `km4` | 27000 | 1/h | supplement Table 8 |
-| `ko2` | 293.80 | uM | supplement Table 8 |
+| `k_quinone_semiquinone` | 3600 | 1/h | supplement Table 8 |
+| `k_semiquinone_quinone` | 72000 | 1/h | supplement Table 8 |
+| `k_semiquinone_quinone_oxygen` | 0.11 | 1/(uM*h) | supplement Table 8 |
+| `k_quinone_semiquinone_superoxide` | 0.36 | 1/(uM*h) | supplement Table 8 |
+| `k_superoxide_peroxide` | 1.44 | 1/(uM*h) | supplement Table 8 |
+| `k_semiquinone_hydroquinone` | 72000 | 1/h | supplement Table 8 |
+| `k_hydroquinone_semiquinone` | 27000 | 1/h | supplement Table 8 |
+| `conc_oxygen` | 293.80 | uM | supplement Table 8 |
 | `r1 = kp1*Q - km1*SQ` | n/a | uM/h | supplement eq 1 |
 | `r2 = kp2*ko2*SQ - km2*Q*O2.-` | n/a | uM/h | supplement eq 2 / eq 6 (OCR) |
 | `r3 = kp3*(O2.-)^2` | n/a | uM/h | supplement eq 3 |
@@ -271,7 +271,7 @@ stopifnot(
   time zero (`r4 = -km4*Q`) and is numerically impossible to fit; the reaction is
   "semiquinone reduction (reversible)" SQ <-> H2Q, so the maintainers used the
   main-text Table 1 form `R4 = kp4*[SQ] - km4*[H2Q]`, which is self-limiting and
-  which the authors' successful fit (Table 8 `km4`) and Figure 5 require. The
+  which the authors' successful fit (Table 8 `k_hydroquinone_semiquinone`) and Figure 5 require. The
   supplement eq 4 is recorded as a likely misprint.
 
 - **Superoxide and hydrogen peroxide accumulate higher than in the combined

@@ -37,13 +37,7 @@ Laffont_2022_buprenorphine_hydromorphoneReinforcement <- function() {
 
   depends <- c("CP_BPN_NGML")
 
-  paper_specific_parameters <- c(
-    "lbase_hydromorphone_6mg",
-    "lbase_hydromorphone_18mg",
-    "lec50_hydromorphone_6mg",
-    "lec50_hydromorphone_18mg",
-    "etalbase_hydromorphone"
-  )
+  paper_specific_parameters <- c("lbase_hydromorphone_6mg", "lbase_hydromorphone_18mg", "etalbase_hydromorphone")
 
   units <- list(
     time = "h",
@@ -85,6 +79,8 @@ Laffont_2022_buprenorphine_hydromorphoneReinforcement <- function() {
     biomarkers = "Hydromorphone dose units (1/12 of the morning challenge dose each) chosen over $2.00 on each of 12 progressive-ratio trials (5 to 2,160 mouse clicks per unit).",
     notes = "Phase 2 study NCT02044094 (Nasser 2016). Baseline characteristics in Supplementary Table S3; schedule of clicks in Supplementary Table S1."
   )
+
+  paper_specific_compartments <- c("hydromorphone_units_cat")
 
   ini({
     # Cumulative logit of the lowest category (0 units) and its increments

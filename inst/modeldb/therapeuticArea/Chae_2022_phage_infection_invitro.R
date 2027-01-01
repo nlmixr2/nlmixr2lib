@@ -60,22 +60,14 @@ Chae_2022_phage_infection_invitro <- function() {
 
   paper_specific_compartments <- c("B1", "B2", "P", "I1", "L1", "I2", "L2", "R")
   paper_specific_parameters <- c(
-    "lb0_exp1",
-    "lb0_exp2",
-    "lkgrow_res_1304a",
-    "lkgrow_res_1172",
-    "kgrow_res_1787",
-    "f_b2",
-    "lbmax_1",
-    "lbmax_2",
-    "lbmax_res",
+    "f_susceptible_high_capacity",
     "lkads_1304a",
     "lkads_1172",
     "lkads_1787",
     "f_res_1304a_1172",
     "f_res_1787",
-    "lkrep",
-    "lklys",
+    "lk_infected_lysing",
+    "lklysis_infected",
     "lburst"
   )
 
@@ -150,9 +142,9 @@ Chae_2022_phage_infection_invitro <- function() {
 
   ini({
     # ---- Initial bacterial density (Poster Table 1) ----
-    lb0_exp1 <- log(0.017)
+    linoculum_high_density <- log(0.017)
     label("Initial bacterial density, Experiment 1, in OD600 units (unitless)") # Poster Table 1: Initial bacteria OD600 Experiment 1 = 0.017 (SE 0.0012, RSE 7.26%)
-    lb0_exp2 <- log(0.008)
+    linoculum_low_density <- log(0.008)
     label("Initial bacterial density, Experiment 2, in OD600 units (unitless)") # Poster Table 1: Initial bacteria OD600 Experiment 2 = 0.008 (SE 0.0019, RSE 23.58%)
 
     # ---- Bacterial growth rate constants (Poster Table 1) ----
@@ -172,11 +164,11 @@ Chae_2022_phage_infection_invitro <- function() {
     # leaves 1.07 unidentifiable; pairing the 95.8% majority B1 with 1.07 and
     # the 4.2% minority B2 with 2.62 reproduces all three panels of Figure 1
     # and matches the tighter RSE on 1.07. See vignette Errata.
-    f_b2 <- 0.042
+    f_susceptible_high_capacity <- 0.042
     label("Initial fraction of susceptible bacterial subpopulation B2 (fraction)") # Poster Table 1: Fraction of B2 = 0.042 (SE 0.0013, RSE 3.06%)
-    lbmax_1 <- log(1.07)
+    lpopmax_susceptible_low_capacity <- log(1.07)
     label("Carrying capacity of majority susceptible subpopulation B1, in OD600 units; transposed with B2 from Table 1 (unitless)") # Poster Table 1: Carrying capacity B2 printed as 1.07 (SE 0.0016, RSE 0.147%); assigned to majority B1 to match Figure 1
-    lbmax_2 <- log(2.62)
+    lpopmax_susceptible_high_capacity <- log(2.62)
     label("Carrying capacity of minority susceptible subpopulation B2, in OD600 units; transposed with B1 from Table 1 (unitless)") # Poster Table 1: Carrying capacity B1 printed as 2.62 (SE 0.021, RSE 0.809%); assigned to minority B2 to match Figure 1
     lbmax_res <- log(1.8)
     label("Carrying capacity of phage-resistant subpopulation R, in OD600 units (unitless)") # Poster Table 1: Carrying capacity R = 1.8 OD600 (SE 0.011, RSE 0.59%)
@@ -194,9 +186,9 @@ Chae_2022_phage_infection_invitro <- function() {
     f_res_1787 <- fixed(0)
     label("Initial fraction of phage-resistant bacteria for phage 1787 (fraction)") # Poster Table 1: Fraction of resistant bacteria fR 1787 = 0.0 (SE '-', RSE '-')
 
-    lkrep <- log(0.39)
+    lk_infected_lysing <- log(0.39)
     label("Intracellular phage replication rate constant v (1/h)") # Poster Table 1: v = 0.39 /h (SE 0.042, RSE 11.0%)
-    lklys <- log(11.29)
+    lklysis_infected <- log(11.29)
     label("Infected bacterial lysis rate constant w (1/h)") # Poster Table 1: w = 11.29 /h (SE 0.087, RSE 0.773%)
     lburst <- log(124.2)
     label("Phage burst size b per lysed bacterium (virions/cell)") # Poster Table 1: b = 124.2 (SE 13.01, RSE 10.5%; abstract 124)
@@ -215,10 +207,10 @@ Chae_2022_phage_infection_invitro <- function() {
 
   model({
     # 1. Experiment- and strain-selected structural parameters
-    b0 <- exp(lb0_exp1) * (1 - STUDY_EXP2) + exp(lb0_exp2) * STUDY_EXP2
+    b0 <- exp(linoculum_high_density) * (1 - STUDY_EXP2) + exp(linoculum_low_density) * STUDY_EXP2
     kgrow <- exp(lkgrow)
-    bmax_1 <- exp(lbmax_1)
-    bmax_2 <- exp(lbmax_2)
+    popmax_susceptible_low_capacity <- exp(lpopmax_susceptible_low_capacity)
+    popmax_susceptible_high_capacity <- exp(lpopmax_susceptible_high_capacity)
     bmax_res <- exp(lbmax_res)
 
     is_1304a <- 1 - STUDY_PHAGE1172 - STUDY_PHAGE1787
@@ -231,14 +223,14 @@ Chae_2022_phage_infection_invitro <- function() {
     f_res <- f_res_1304a_1172 * (1 - STUDY_PHAGE1787) +
       f_res_1787 * STUDY_PHAGE1787
 
-    krep <- exp(lkrep)
-    klys <- exp(lklys)
+    k_infected_lysing <- exp(lk_infected_lysing)
+    klysis_infected <- exp(lklysis_infected)
     burst <- exp(lburst)
 
     # 2. Initial conditions (nested partition of B0 into R, B1, and B2)
     # P(0) is supplied via a bolus dose event into compartment P (amt = MOI * B0).
-    B1(0) <- b0 * (1 - f_res) * (1 - f_b2)
-    B2(0) <- b0 * (1 - f_res) * f_b2
+    B1(0) <- b0 * (1 - f_res) * (1 - f_susceptible_high_capacity)
+    B2(0) <- b0 * (1 - f_res) * f_susceptible_high_capacity
     R(0) <- b0 * f_res
     I1(0) <- 0
     L1(0) <- 0
@@ -253,13 +245,13 @@ Chae_2022_phage_infection_invitro <- function() {
     # Note: Poster Eqs. 4 and 6 misprint '-k_i P_i B_1' and '-k_i P_i B_2' on
     # the infection inflow into I1 and I2; mass balance from Eqs. 1 and 2
     # requires '+kads * P * B1' and '+kads * P * B2'. See vignette Errata.
-    d/dt(B1) <- kgrow * B1 * (1 - Btot / bmax_1) - kads * P * B1
-    d/dt(B2) <- kgrow * B2 * (1 - Btot / bmax_2) - kads * P * B2
-    d/dt(P) <- -kads * P * (B1 + B2) + burst * klys * (L1 + L2)
-    d/dt(I1) <- kads * P * B1 - krep * I1
-    d/dt(L1) <- krep * I1 - klys * L1
-    d/dt(I2) <- kads * P * B2 - krep * I2
-    d/dt(L2) <- krep * I2 - klys * L2
+    d/dt(B1) <- kgrow * B1 * (1 - Btot / popmax_susceptible_low_capacity) - kads * P * B1
+    d/dt(B2) <- kgrow * B2 * (1 - Btot / popmax_susceptible_high_capacity) - kads * P * B2
+    d/dt(P) <- -kads * P * (B1 + B2) + burst * klysis_infected * (L1 + L2)
+    d/dt(I1) <- kads * P * B1 - k_infected_lysing * I1
+    d/dt(L1) <- k_infected_lysing * I1 - klysis_infected * L1
+    d/dt(I2) <- kads * P * B2 - k_infected_lysing * I2
+    d/dt(L2) <- k_infected_lysing * I2 - klysis_infected * L2
     d/dt(R) <- kgrow_res * R * (1 - Btot / bmax_res)
 
     # 5. Observation and residual error

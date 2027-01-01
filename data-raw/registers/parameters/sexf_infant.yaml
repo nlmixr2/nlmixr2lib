@@ -12,5 +12,9 @@ former_names:
   now: sexf_infant
   models: 2
   step: grandfathered-list
+- name: SEXF
+  now: sexf_infant
+  models: 1
+  step: incoming-models
 gloss: infant sex constant
 section: Parameters shared within one model lineage

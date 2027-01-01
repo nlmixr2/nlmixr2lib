@@ -135,6 +135,8 @@ FDA_2009_lamotrigine_seizure <- function() {
     )
   )
 
+  paper_specific_compartments <- c("log_seizure_frequency")
+
   ini({
     # Fixed effects (review p. 163 / PDF p. 101, Table 'Population final PKPD
     # model for Loge(total seizure frequency) complete population, N=264')

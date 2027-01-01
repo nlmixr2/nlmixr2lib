@@ -49,18 +49,13 @@ Anderson_2023_glioblastoma_qsp <- function() {
   # constant of this tumor-immune system; none is a canonical PK/PD parameter.
   paper_specific_parameters <- c(
     "glioma0",
-    "lambda_c",
-    "cmax",
     "eta_kill",
     "a_tcell",
     "s_tcell",
-    "rho_pd",
-    "epsilon_c",
+    "ratio_pdl1_glioma_tcell",
     "r_mdsc",
     "d_tcell",
     "s_mdsc",
-    "alpha_mdsc",
-    "q_mdsc",
     "d_mdsc"
   )
 
@@ -151,21 +146,21 @@ Anderson_2023_glioblastoma_qsp <- function() {
     glioma0 <- fixed(35000) ; label("Implanted glioma cell count at t = 0 (cell)")                       # Numerical simulations: C(0) = 35,000 cells; Online Resource 1 Sect. 1.3 (3.5 x 10^4 KR158B cells)
 
     # --- Glioma cells (C), Eq (1a) ---
-    lambda_c <- 0.272                ; label("Glioma cell growth rate (1/day)")                           # Table 2 'lambda_C' mean = 0.272; Table 1 range 0.014-0.45 day-1
-    cmax     <- 1.87e7               ; label("Carrying capacity of glioma cells (cell)")                  # Table 2 'Cmax' mean = 1.87 x 10^7; Table 1 range 4.057e6-4.14e7 cell
+    kgrow_glioma <- 0.272                ; label("Glioma cell growth rate (1/day)")                           # Table 2 'lambda_C' mean = 0.272; Table 1 range 0.014-0.45 day-1
+    popmax_glioma     <- 1.87e7               ; label("Carrying capacity of glioma cells (cell)")                  # Table 2 'Cmax' mean = 1.87 x 10^7; Table 1 range 4.057e6-4.14e7 cell
     eta_kill <- 1.84e-7              ; label("Kill rate of glioma cells by T cells (1/day/cell)")         # Table 2 'eta' mean = 1.84 x 10^-7; Table 1 eta = 1.1 x 10^-7 day-1 cell-1
 
     # --- T cells (T), Eq (1b) ---
     a_tcell   <- 2.48e6              ; label("T cell activation rate (cell/day)")                         # Table 2 'a_T' mean = 2.48 x 10^6; Table 1 range 5.25e2-1.18e6 cell day-1
     s_tcell   <- 5.73e6              ; label("Tumor-mediated T cell stimulation rate (1/day/cell)")       # Table 2 's_T' mean = 5.73 x 10^6; Table 1 range 1e5-1e7 day-1 cell-1
-    rho_pd    <- 0.223               ; label("T cell inhibition by PD-L1-PD-1 complex formation (1/cell^2)") # Table 2 'rho' mean = 0.223; combined non-identifiable constant (Eq 1b, Online Resource 1 Sect. 3.2)
-    epsilon_c <- 37.5                ; label("PD-L1 expression in glioma cells vs. T cells (unitless)") # Table 2 'epsilon_C' mean = 37.5; Table 1 range 1-50
+    slope_inhibition_pdl1_pd1    <- 0.223               ; label("T cell inhibition by PD-L1-PD-1 complex formation (1/cell^2)") # Table 2 'rho' mean = 0.223; combined non-identifiable constant (Eq 1b, Online Resource 1 Sect. 3.2)
+    ratio_pdl1_glioma_tcell <- 37.5                ; label("PD-L1 expression in glioma cells vs. T cells (unitless)") # Table 2 'epsilon_C' mean = 37.5; Table 1 range 1-50
     r_mdsc    <- 2.85e-5             ; label("Suppression rate of T cells by MDSCs (1/day/cell)")         # Table 2 'r' mean = 2.85 x 10^-5; Table 1 range 1e-7-5e-5 day-1 cell-1
     d_tcell   <- 0.402               ; label("Death rate of T cells (1/day)")                             # Table 2 'd_T' mean = 0.402; Table 1 range 0.010-0.303 day-1
 
     # --- MDSCs (M), Eq (1c) ---
     s_mdsc     <- 0.0492             ; label("MDSC recruitment by CCL2/CCL7 per glioma cell (1/day)")     # Table 2 's_M' mean = 0.0492; Table 1 range 0.0123-0.0144 day-1
-    alpha_mdsc <- 2.52e8             ; label("MDSC expansion coefficient (cell/day)")                     # Table 2 'alpha' mean = 2.52 x 10^8; Table 1 range 1.6e7-1.2e8 cell day-1
+    vmax_mdsc_expansion <- 2.52e8             ; label("MDSC expansion coefficient (cell/day)")                     # Table 2 'alpha' mean = 2.52 x 10^8; Table 1 range 1.6e7-1.2e8 cell day-1
     q_mdsc     <- 5.09e10            ; label("Steepness coefficient of the MDSC production curve (cell)")  # Table 2 'q' mean = 5.09 x 10^10; Table 1 q = 10^10 cell
     d_mdsc     <- 0.258              ; label("Death rate of MDSCs (1/day)")                               # Table 2 'd_M' mean = 0.258; Table 1 d_M = 0.19 day-1
   })
@@ -180,7 +175,7 @@ Anderson_2023_glioblastoma_qsp <- function() {
     # ===================================================================
 
     # Glioma cells: logistic growth minus T-cell killing. Eq (1a).
-    d/dt(glioma) <- lambda_c * glioma * (1 - glioma / cmax) -
+    d/dt(glioma) <- kgrow_glioma * glioma * (1 - glioma / popmax_glioma) -
       eta_kill * tcell * glioma
 
     # T cells: constant activation plus tumor-driven stimulation, each
@@ -190,14 +185,14 @@ Anderson_2023_glioblastoma_qsp <- function() {
     # PD-L1-PD-1 complex, so the inhibition is the saturating fraction
     # 1 / (1 + rho_pd * tcell * (tcell + epsilon_c * glioma)).
     d/dt(tcell) <- (a_tcell + s_tcell * tcell * glioma) /
-      (1 + rho_pd * tcell * (tcell + epsilon_c * glioma)) -
+      (1 + slope_inhibition_pdl1_pd1 * tcell * (tcell + ratio_pdl1_glioma_tcell * glioma)) -
       r_mdsc * tcell * mdsc -
       d_tcell * tcell
 
     # MDSCs: chemokine recruitment proportional to glioma, saturable
     # splenic expansion, natural death. Eq (1c).
     d/dt(mdsc) <- s_mdsc * glioma +
-      alpha_mdsc * glioma / (q_mdsc + glioma) -
+      vmax_mdsc_expansion * glioma / (q_mdsc + glioma) -
       d_mdsc * mdsc
 
     # Initial conditions (Numerical simulations section): the tumor is

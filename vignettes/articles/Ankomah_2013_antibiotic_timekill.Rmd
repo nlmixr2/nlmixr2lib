@@ -39,17 +39,17 @@ $$\psi(a) = \psi_{max} - (\psi_{max} - \psi_{min})\,\frac{(a/zMIC)^\kappa}{(a/zM
 where `a` is the antibiotic concentration expressed in **Cidal Units (xCU)** --
 for a single drug, multiples of its CLSI broth-microdilution MIC; for a pair,
 the sum of equal multiples of each component drug's CLSI MIC (Loewe additivity).
-`zMIC` (carried here as `zmic`, the realized MIC / rMIC) is the concentration at
-which net growth is zero, `kappa` (`hill`) is the Hill steepness, `psimax` the
-drug-free net growth rate and `psimin` the saturating net kill rate (negative).
+`zMIC` (carried here as `mic_pharmacodynamic`, the realized MIC / rMIC) is the concentration at
+which net growth is zero, `kappa` (`hill`) is the Hill steepness, `kgrow_net_max` the
+drug-free net growth rate and `kgrow_net_min` the saturating net kill rate (negative).
 
 Unlike the antimicrobial-peptide sibling `Yu_2016_antimicrobial_peptides`, which
 fit the same Regoes function on the **log10** scale, Ankomah 2013 reports the
 rates on the **natural-log** scale (Table 1 gives the standard growth rate
-`psimax` as 1.5 h^-1, i.e. a ~28 min doubling time for *E. coli*). The net
+`kgrow_net_max` as 1.5 h^-1, i.e. a ~28 min doubling time for *E. coli*). The net
 growth rate therefore drives the bacterial density directly as
-`d/dt(bacteria) = psi * bacteria` (so `d(ln N)/dt = psi`), and `log10(bacteria)`
-changes at `psi / ln(10)` per hour. A static `central` compartment
+`d/dt(bacteria) = kgrow_net * bacteria` (so `d(ln N)/dt = kgrow_net`), and `log10(bacteria)`
+changes at `kgrow_net / ln(10)` per hour. A static `central` compartment
 (`d/dt(central) = 0`) holds the antibiotic(s) concentration, in xCU.
 
 # Population
@@ -70,14 +70,14 @@ str(readModelDb("Ankomah_2013_vancomycin_saureus")()$population)
 
 Every model's four estimated parameters are the fitted estimates of Ankomah 2013
 Table S1 (*E. coli*) or Table S2 (*S. aureus*); the concentration axis and
-`zmic` are both in multiples of the CLSI MIC (xCU). Each file also fixes
+`mic_pharmacodynamic` are both in multiples of the CLSI MIC (xCU). Each file also fixes
 `log10_cfu0 = 7` (the ~1e7 CFU/mL starting inoculum, Methods) and `addSd = 0`
 (no residual-error magnitude is reported for the Hill fit). The structural
 equation is equation 1 of Materials and Methods.
 
 ```{r source-trace}
 fit_tab <- tibble::tribble(
-  ~model, ~organism, ~label, ~n_drug, ~psimax, ~psimin, ~hill, ~zmic,
+  ~model, ~organism, ~label, ~n_drug, ~kgrow_net_max, ~kgrow_net_min, ~hill, ~mic_pharmacodynamic,
   "Ankomah_2013_ciprofloxacin_ecoli", "E. coli", "Ciprofloxacin", 1L, 1.59, -15.7, 1.42, 0.70,
   "Ankomah_2013_ampicillin_ecoli", "E. coli", "Ampicillin", 1L, 1.57, -1.16, 4.53, 3.47,
   "Ankomah_2013_tetracycline_ecoli", "E. coli", "Tetracycline", 1L, 1.30, -8.32, 1.46, 0.92,
@@ -103,7 +103,7 @@ fit_tab <- tibble::tribble(
 fit_tab |>
   dplyr::rename(
     "Model" = model, "Organism" = organism, "Treatment" = label, "# drugs" = n_drug,
-    "psimax (1/h)" = psimax, "psimin (1/h)" = psimin, "kappa" = hill, "rMIC (xCU)" = zmic
+    "psimax (1/h)" = kgrow_net_max, "psimin (1/h)" = kgrow_net_min, "kappa" = hill, "rMIC (xCU)" = mic_pharmacodynamic
   ) |>
   knitr::kable(caption = "Ankomah 2013 Tables S1-S2 (all 20 fits) and the packaged model each row maps to.")
 ```
@@ -117,16 +117,16 @@ stopifnot(all(fit_tab$model %in% nlmixr2lib::modeldb$name))
 read_par <- function(nm) {
   th <- rxode2::rxode(readModelDb(nm))$theta
   c(
-    psimax = th[["psimax"]], psimin = th[["psimin"]],
-    hill = th[["hill"]], zmic = th[["zmic"]], log10_cfu0 = th[["log10_cfu0"]]
+    kgrow_net_max = th[["kgrow_net_max"]], kgrow_net_min = th[["kgrow_net_min"]],
+    hill = th[["hill"]], mic_pharmacodynamic = th[["mic_pharmacodynamic"]], log10_cfu0 = th[["log10_cfu0"]]
   )
 }
 pars <- t(vapply(fit_tab$model, read_par, numeric(5)))
 stopifnot(
-  all(abs(pars[, "psimax"] - fit_tab$psimax) < 1e-9),
-  all(abs(pars[, "psimin"] - fit_tab$psimin) < 1e-9),
+  all(abs(pars[, "kgrow_net_max"] - fit_tab$kgrow_net_max) < 1e-9),
+  all(abs(pars[, "kgrow_net_min"] - fit_tab$kgrow_net_min) < 1e-9),
   all(abs(pars[, "hill"] - fit_tab$hill) < 1e-9),
-  all(abs(pars[, "zmic"] - fit_tab$zmic) < 1e-9),
+  all(abs(pars[, "mic_pharmacodynamic"] - fit_tab$mic_pharmacodynamic) < 1e-9),
   all(abs(pars[, "log10_cfu0"] - 7) < 1e-9)
 )
 cat("All 20 packaged models carry their Table S1/S2 parameters exactly.\n")
@@ -135,29 +135,29 @@ cat("All 20 packaged models carry their Table S1/S2 parameters exactly.\n")
 # Validation: the net-growth curve has the right shape for all 20 fits
 
 The Regoes function has three defining properties: at zero concentration the net
-growth rate is `psimax`; at `a = zMIC` it is exactly zero (the definition of the
-realized MIC); and at saturating concentration it tends to `psimin`. The closed
+growth rate is `kgrow_net_max`; at `a = zMIC` it is exactly zero (the definition of the
+realized MIC); and at saturating concentration it tends to `kgrow_net_min`. The closed
 form below evaluates `psi(a)` for every fit at `a = 0`, `a = zMIC` and
 `a -> Inf`.
 
 ```{r asymptotes-closedform}
-psi_fun <- function(a, zmic, hill, psimax, psimin) {
-  ratio <- (a / zmic)^hill
-  psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
+psi_fun <- function(a, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min) {
+  ratio <- (a / mic_pharmacodynamic)^hill
+  kgrow_net_max - (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
 }
 shape <- fit_tab |>
   dplyr::mutate(
-    psi_at_0 = psi_fun(0, zmic, hill, psimax, psimin),
-    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
+    psi_at_0 = psi_fun(0, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
+    psi_at_zmic = psi_fun(mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
     # Push far past zMIC so the shallowest-Hill fit (kappa = 0.61) also
     # converges to psimin; psi(a) - psimin = (psimax - psimin)(-psimin/psimax) /
     # (a/zMIC)^kappa, so a small kappa needs a larger concentration.
-    psi_at_inf = psi_fun(1e15 * zmic, zmic, hill, psimax, psimin)
+    psi_at_inf = psi_fun(1e15 * mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min)
   )
 stopifnot(
-  all(abs(shape$psi_at_0 - shape$psimax) < 1e-9), # psi(0) = psimax
+  all(abs(shape$psi_at_0 - shape$kgrow_net_max) < 1e-9), # psi(0) = psimax
   all(abs(shape$psi_at_zmic) < 1e-9), # psi(zMIC) = 0 (defines rMIC)
-  all(abs(shape$psi_at_inf - shape$psimin) < 1e-6) # psi(Inf) = psimin
+  all(abs(shape$psi_at_inf - shape$kgrow_net_min) < 1e-6) # psi(Inf) = psimin
 )
 cat(sprintf(
   "All %d fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n",
@@ -167,9 +167,9 @@ cat(sprintf(
 
 The next chunk confirms the packaged **ODE** (not just the closed form)
 reproduces `psi(a)` as the slope of `log_cfu`, for four fits spanning the
-parameter range: the most and least cidal `psimin` (Cipro+Amp E. coli, -18.0;
+parameter range: the most and least cidal `kgrow_net_min` (Cipro+Amp E. coli, -18.0;
 Oxy+Van S. aureus, -0.095), the steepest `kappa` (Oxy+Van, 3.00) and the largest
-`zmic` (Ampicillin E. coli, 3.47). Because the concentration is static,
+`mic_pharmacodynamic` (Ampicillin E. coli, 3.47). Because the concentration is static,
 `d(log10 bacteria)/dt` equals `psi(a) / ln(10)`.
 
 ```{r asymptotes-ode}
@@ -192,9 +192,9 @@ for (nm in reps) {
   p <- fit_tab[fit_tab$model == nm, ]
   mod <- readModelDb(nm)
   stopifnot(
-    abs(psi_slope(mod, 0) - p$psimax) < 1e-3,
-    abs(psi_slope(mod, p$zmic)) < 1e-3,
-    abs(psi_slope(mod, 1e6 * p$zmic) - p$psimin) < 0.02
+    abs(psi_slope(mod, 0) - p$kgrow_net_max) < 1e-3,
+    abs(psi_slope(mod, p$mic_pharmacodynamic)) < 1e-3,
+    abs(psi_slope(mod, 1e6 * p$mic_pharmacodynamic) - p$kgrow_net_min) < 0.02
   )
 }
 cat("ODE reproduces psi(a) for the representative fits.\n")
@@ -212,12 +212,12 @@ curve_one <- function(nm) {
   a <- 10^seq(-2, 1.5, length.out = 120) # xCU
   data.frame(
     organism = p$organism, label = p$label, n_drug = p$n_drug,
-    a = a, psi = psi_fun(a, p$zmic, p$hill, p$psimax, p$psimin)
+    a = a, kgrow_net = psi_fun(a, p$mic_pharmacodynamic, p$hill, p$kgrow_net_max, p$kgrow_net_min)
   )
 }
 curves <- dplyr::bind_rows(lapply(fit_tab$model, curve_one))
 
-ggplot(curves, aes(a, psi, group = label, colour = factor(n_drug))) +
+ggplot(curves, aes(a, kgrow_net, group = label, colour = factor(n_drug))) +
   geom_hline(yintercept = 0, colour = "grey70") +
   geom_line() +
   facet_wrap(~organism) +
@@ -226,7 +226,7 @@ ggplot(curves, aes(a, psi, group = label, colour = factor(n_drug))) +
                       labels = c("single drug", "two-drug")) +
   labs(
     x = "Antibiotic(s) concentration (xCU, multiples of MIC)",
-    y = expression("Net growth rate " * psi * " (1/h)"),
+    y = expression("Net growth rate " * kgrow_net * " (1/h)"),
     colour = NULL,
     caption = "Reproduces Figures 2-3 of Ankomah 2013: net growth falls from psimax to psimin, crossing zero at the realized MIC."
   )
@@ -236,11 +236,11 @@ ggplot(curves, aes(a, psi, group = label, colour = factor(n_drug))) +
 
 Ankomah 2013's central result is that drug-drug interactions (synergy,
 antagonism, suppression) cannot be predicted from single-drug pharmacodynamics
-and must be measured. The fitted `psimin` (the maximal net kill rate) encodes the
+and must be measured. The fitted `kgrow_net_min` (the maximal net kill rate) encodes the
 interaction type; the checks below pin the paper's headline statements.
 
 ```{r interactions}
-g <- function(nm) fit_tab$psimin[fit_tab$model == nm]
+g <- function(nm) fit_tab$kgrow_net_min[fit_tab$model == nm]
 
 stopifnot(
   # E. coli: tobramycin is the most cidal single drug (most negative psimin),
@@ -254,7 +254,7 @@ stopifnot(
   g("Ankomah_2013_oxacillin_vancomycin_saureus") > g("Ankomah_2013_vancomycin_saureus"),
   # S. aureus: oxacillin + vancomycin is the least cidal of all S. aureus fits.
   g("Ankomah_2013_oxacillin_vancomycin_saureus") ==
-    max(fit_tab$psimin[fit_tab$organism == "S. aureus"])
+    max(fit_tab$kgrow_net_min[fit_tab$organism == "S. aureus"])
 )
 cat("Interaction findings reproduced: tobramycin most cidal in E. coli; oxacillin+vancomycin suppressed in S. aureus.\n")
 ```
@@ -262,7 +262,7 @@ cat("Interaction findings reproduced: tobramycin most cidal in E. coli; oxacilli
 # Simulated time-kill curves
 
 The typical-value time-kill curves below show viable CFU over the exponential
-kill phase at a range of concentrations, driven by `d/dt(bacteria) = psi *
+kill phase at a range of concentrations, driven by `d/dt(bacteria) = kgrow_net *
 bacteria`. *E. coli* under tobramycin (a highly cidal drug) is driven down
 sharply within the hour; *S. aureus* under the suppressed oxacillin+vancomycin
 pair barely changes.
@@ -322,20 +322,20 @@ stopifnot(
 
 # Assumptions and deviations
 
-- **Natural-log rate scale.** Ankomah 2013 reports `psimax`/`psimin` on the
+- **Natural-log rate scale.** Ankomah 2013 reports `kgrow_net_max`/`kgrow_net_min` on the
   natural-log scale (per hour; `dN/dt = psi * N`), so the packaged ODE is
-  `d/dt(bacteria) = psi * bacteria` with **no** `log(10)` factor. This differs
+  `d/dt(bacteria) = kgrow_net * bacteria` with **no** `log(10)` factor. This differs
   from the log10-scale `Yu_2016_antimicrobial_peptides` sibling, which uses the
   same Regoes function but `d/dt(bacteria) = log(10) * psi * bacteria`. The
-  reading is confirmed by Table 1, which lists the standard `psimax` as
+  reading is confirmed by Table 1, which lists the standard `kgrow_net_max` as
   1.5 h^-1 -- a ~28 min *E. coli* doubling time on the natural scale, versus an
   implausible ~12 min on the log10 scale.
-- **Concentration units.** The concentration axis `a` and `zmic` are both in
+- **Concentration units.** The concentration axis `a` and `mic_pharmacodynamic` are both in
   Cidal Units (xCU): multiples of the CLSI broth-microdilution MIC for a single
   drug, and the sum of equal multiples of each component MIC (Loewe additivity)
   for a pair. The absolute CLSI MIC values in ug/mL are not tabulated in the
   paper, so simulations are in xCU.
-- **rMIC vs measured MIC.** `zmic` is the realized MIC (rMIC) estimated from the
+- **rMIC vs measured MIC.** `mic_pharmacodynamic` is the realized MIC (rMIC) estimated from the
   Hill fit (Table S1/S2 column "MIC or rMIC"), i.e. the concentration at which
   net growth is zero -- not a separately measured CLSI MIC.
 - **Starting inoculum.** `log10_cfu0` is fixed at 7 (cultures grown to ~1e7

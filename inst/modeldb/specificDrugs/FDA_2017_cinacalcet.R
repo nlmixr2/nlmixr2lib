@@ -68,6 +68,16 @@ FDA_2017_cinacalcet <- function() {
     notes = "Review Table 13: paediatric studies 20070208 (n = 43, 6-18 y), 20110100 (n = 17, 28 days-6 y, interim analysis of an ongoing study), 20030227 (n = 12, 6-17 y), 20090005 (n = 12, 28 days-6 y); adult SHPT studies 20000172 (phase 3, n = 403), 20000187 (n = 22), 980126 (n = 60); healthy-volunteer study 970241 (n = 79). The subject counts of Table 13 sum to 648; the review text reports that the analysis dataset held 3363 cinacalcet concentrations from 248 subjects and 8169 iPTH and 7074 cCa measurements from 444 subjects. Doses of 1-200 mg were given orally in the pooled studies (Table 13 lists dose levels up to 300 mg in study 20000187)."
   )
 
+  paper_specific_parameters <- c(
+    "f_calcium_ionized",
+    "lratio_cooperativity_ki_patient",
+    "lpow_pth_patient",
+    "pow_ro_patient",
+    "lratio_cooperativity_ki_hv",
+    "lpow_pth_hv",
+    "pow_ro_hv"
+  )
+
   ini({
     # Pharmacokinetics -- review Table 14, 'Final Model with Combined Dataset'.
     # No covariate is applied: 'There were no statistically significant
@@ -85,23 +95,23 @@ FDA_2017_cinacalcet <- function() {
     # two fixed constants; both are from Chen 2019 Table 2, Equation 1, which
     # reports the same model.
     kd_ca <- fixed(1.2); label("Equilibrium dissociation constant of ionized Ca at the CaS receptor KD (mmol/L)") # Chen 2019 Table 2 Eq. 1 'KD ... was assumed to be 1.2 mM'
-    f_ionized_ca <- fixed(0.45); label("Fraction of corrected Ca that is ionized (unitless)") # Chen 2019 Table 2 Eq. 1 'Ionized Ca was calculated empirically as 0.45 of cCa'
+    f_calcium_ionized <- fixed(0.45); label("Fraction of corrected Ca that is ionized (unitless)") # Chen 2019 Table 2 Eq. 1 'Ionized Ca was calculated empirically as 0.45 of cCa'
 
     # PD parameters, patient stratum -- review Table 15, 'Final PKPD Model with Combined Dataset'
     lrbase_pth_patient <- log(54.43); label("Baseline iPTH, patients PTH0 (pmol/L)") # Table 15 'PTH0_Patient (pM)' = 54.43
     lrbase_ca_patient <- log(2.45); label("Baseline corrected Ca, patients Ca0 (mmol/L)") # Table 15 'Ca0_Patient (mM)' = 2.45
-    lratio_patient <- log(0.075); label("Allosteric ratio alpha/Ki, patients; multiplies Cc in ng/mL (mL/ng)") # Table 15 'Ratio_Patient (1/mM)' = 0.075; see vignette for the concentration unit
+    lratio_cooperativity_ki_patient <- log(0.075); label("Allosteric ratio alpha/Ki, patients; multiplies Cc in ng/mL (mL/ng)") # Table 15 'Ratio_Patient (1/mM)' = 0.075; see vignette for the concentration unit
     lkout_ca_patient <- log(0.03); label("First-order Ca elimination rate Kout,ca, patients (1/h)") # Table 15 'Kout,ca_Patient (1/hr)' = 0.03
-    lgamma_pth_patient <- log(0.07); label("Power on PTH change for Ca production (gamma), patients (unitless)") # Table 15 'Power on PTH_Patient' = 0.07
-    lambda_ro_patient <- -3.18; label("Power on receptor-occupancy change for PTH (lambda), patients (unitless)") # Table 15 'Power on RO_Patient' = -3.18
+    lpow_pth_patient <- log(0.07); label("Power on PTH change for Ca production (gamma), patients (unitless)") # Table 15 'Power on PTH_Patient' = 0.07
+    pow_ro_patient <- -3.18; label("Power on receptor-occupancy change for PTH (lambda), patients (unitless)") # Table 15 'Power on RO_Patient' = -3.18
 
     # PD parameters, healthy-volunteer stratum -- review Table 15
     lrbase_pth_hv <- log(2.38); label("Baseline iPTH, healthy volunteers PTH0 (pmol/L)") # Table 15 'PTH0_HV (pM)' = 2.38
     lrbase_ca_hv <- log(2.30); label("Baseline corrected Ca, healthy volunteers Ca0 (mmol/L)") # Table 15 'Ca0_HV (mM)' = 2.30
-    lratio_hv <- log(0.02); label("Allosteric ratio alpha/Ki, healthy volunteers (mL/ng)") # Table 15 'Ratio_HV (1/mM)' = 0.02
+    lratio_cooperativity_ki_hv <- log(0.02); label("Allosteric ratio alpha/Ki, healthy volunteers (mL/ng)") # Table 15 'Ratio_HV (1/mM)' = 0.02
     lkout_ca_hv <- log(0.01); label("First-order Ca elimination rate Kout,ca, healthy volunteers (1/h)") # Table 15 'Kout,ca_HV (1/hr)' = 0.01
-    lgamma_pth_hv <- log(1.56); label("Power on PTH change for Ca production (gamma), healthy volunteers (unitless)") # Table 15 'Power on PTH_HV' = 1.56
-    lambda_ro_hv <- -9.44; label("Power on receptor-occupancy change for PTH (lambda), healthy volunteers (unitless)") # Table 15 'Power on RO_HV' = -9.44
+    lpow_pth_hv <- log(1.56); label("Power on PTH change for Ca production (gamma), healthy volunteers (unitless)") # Table 15 'Power on PTH_HV' = 1.56
+    pow_ro_hv <- -9.44; label("Power on receptor-occupancy change for PTH (lambda), healthy volunteers (unitless)") # Table 15 'Power on RO_HV' = -9.44
 
     # IIV -- variances omega^2 = log(1 + CV^2) from the %CV of Tables 14 and 15
     # (both footnotes: intersubject variability 'expressed in CV%')
@@ -113,8 +123,8 @@ FDA_2017_cinacalcet <- function() {
     etalrbase_pth ~ 0.343306 # Table 15 'omega_PTH0' = 64.00% CV
     etalrbase_ca ~ 0.00428107 # Table 15 'omega_Ca0' = 6.55% CV
     etalratio ~ 0.473301 # Table 15 'omega_Ratio' = 77.80% CV
-    etalgamma_pth ~ 0.852442 # Table 15 'omega_Power on PTH' = 115.99% CV
-    etalambda_ro ~ 0.429067 # Table 15 'omega_Power on RO' = 73.2% CV (exponential IIV on a negative typical value)
+    etalpow_pth ~ 0.852442 # Table 15 'omega_Power on PTH' = 115.99% CV
+    etapow_ro ~ 0.429067 # Table 15 'omega_Power on RO' = 73.2% CV (exponential IIV on a negative typical value)
 
     # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2))
     # from the printed percentages. The review footnotes call these 'residual error
@@ -154,13 +164,13 @@ FDA_2017_cinacalcet <- function() {
     rbase_ca <- exp(
       lrbase_ca_patient * (1 - hv) + lrbase_ca_hv * hv + etalrbase_ca
     )
-    ratio <- exp(lratio_patient * (1 - hv) + lratio_hv * hv + etalratio)
+    ratio <- exp(lratio_cooperativity_ki_patient * (1 - hv) + lratio_cooperativity_ki_hv * hv + etalratio)
     kout_ca <- exp(lkout_ca_patient * (1 - hv) + lkout_ca_hv * hv)
-    gamma_pth <- exp(
-      lgamma_pth_patient * (1 - hv) + lgamma_pth_hv * hv + etalgamma_pth
+    pow_pth <- exp(
+      lpow_pth_patient * (1 - hv) + lpow_pth_hv * hv + etalpow_pth
     )
-    lambda_ro <- (lambda_ro_patient * (1 - hv) + lambda_ro_hv * hv) *
-      exp(etalambda_ro)
+    pow_ro <- (pow_ro_patient * (1 - hv) + pow_ro_hv * hv) *
+      exp(etapow_ro)
 
     # Chen 2019 Table 2 Eq. 6: Kin,ca = Ca0 * Kout,ca
     kin_ca <- rbase_ca * kout_ca
@@ -174,19 +184,19 @@ FDA_2017_cinacalcet <- function() {
     Cc <- 1000 * central / vc
 
     # Chen 2019 Table 2 Eq. 1: baseline CaSR occupancy by ionized Ca without drug
-    ca_rel0 <- f_ionized_ca * rbase_ca / kd_ca
+    ca_rel0 <- f_calcium_ionized * rbase_ca / kd_ca
     rho0 <- ca_rel0 / (ca_rel0 + 1)
     # Chen 2019 Table 2 Eq. 5: occupancy with cinacalcet, Ratio = alpha / Ki
-    ca_rel <- f_ionized_ca * ca / kd_ca * (1 + ratio * Cc)
+    ca_rel <- f_calcium_ionized * ca / kd_ca * (1 + ratio * Cc)
     rho <- ca_rel / (ca_rel + 1)
     # Chen 2019 Table 2 Eq. 2: pseudo-steady-state iPTH (the review's Figure 14
     # shows the same inhibition of iPTH by receptor occupancy)
-    pth <- rbase_pth * (rho / rho0)^lambda_ro
+    pth <- rbase_pth * (rho / rho0)^pow_ro
 
     # Chen 2019 Table 2 Eq. 3: corrected-Ca turnover, production driven by the
     # change in iPTH (review Figure 14: Kin_cCa stimulated by iPTH, Kout_cCa)
     ca(0) <- rbase_ca
-    d/dt(ca) <- kin_ca * (pth / rbase_pth)^gamma_pth - kout_ca * ca
+    d/dt(ca) <- kin_ca * (pth / rbase_pth)^pow_pth - kout_ca * ca
 
     expSd <- expSd_nonph3 * (1 - STUDY_PHASE3) + expSd_ph3 * STUDY_PHASE3
     expSd_pth <- expSd_pth_patient * (1 - hv) + expSd_pth_hv * hv

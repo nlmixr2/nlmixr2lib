@@ -28,20 +28,18 @@ Lu_2015_RG7232_qsp <- function() {
   vignette <- "Lu_2015_RG7232_qsp"
 
   paper_specific_parameters <- c(
-    "lgamma",
-    "lr_in",
+    "lstoichiometry_fc_apoa1",
     "lk_kidney",
     "lk_dissoc",
     "lk_cetp_hv",
     "lk_cetp_hl",
     "lk_cetp_lh",
-    "lk_vl",
+    "lk_vldl_ldl",
     "lk_out_vldl",
     "lk_out_ldl",
     "lk_srb1",
     "lk_holo_c",
     "k_holo_l",
-    "lslope_hdl_fusion",
     "lk_out_apob",
     "k_out_ldl_linear",
     "lk_out_apob_vldl",
@@ -55,11 +53,9 @@ Lu_2015_RG7232_qsp <- function() {
     "lr_in_apob_dose80mg",
     "lr_in_apob_dose180mg",
     "lr_in_apob_dose420mg",
-    "mw_apoa1",
-    "mw_fc",
     "ratio_fc_apoa1_mw",
-    "v_ce",
-    "v_tg",
+    "molecular_volume_cholesteryl_ester",
+    "molecular_volume_triglyceride",
     "t_surf",
     "r_tg_ce",
     "area_fc",
@@ -69,26 +65,7 @@ Lu_2015_RG7232_qsp <- function() {
     "n_aa_apoa1",
     "n_apoa1_nascent",
     "d_holo_ref",
-    "v_plasma",
-    "f_ldl_ce",
-    "bl_apoa1_prebeta_dose80mg",
-    "bl_apoa1_hdl_dose80mg",
-    "bl_ce_hdl_dose80mg",
-    "bl_n_hdl_dose80mg",
-    "bl_ce_ldl_dose80mg",
-    "bl_apob_ldl_dose80mg",
-    "bl_apoa1_prebeta_dose180mg",
-    "bl_apoa1_hdl_dose180mg",
-    "bl_ce_hdl_dose180mg",
-    "bl_n_hdl_dose180mg",
-    "bl_ce_ldl_dose180mg",
-    "bl_apob_ldl_dose180mg",
-    "bl_apoa1_prebeta_dose420mg",
-    "bl_apoa1_hdl_dose420mg",
-    "bl_ce_hdl_dose420mg",
-    "bl_n_hdl_dose420mg",
-    "bl_ce_ldl_dose420mg",
-    "bl_apob_ldl_dose420mg"
+    "f_ldl_ce"
   )
 
   units <- list(
@@ -205,6 +182,8 @@ Lu_2015_RG7232_qsp <- function() {
     )
   )
 
+  paper_specific_compartments <- c("apoa1_hdl", "apoa1_prebeta", "apob_ldl", "ce_hdl", "n_hdl")
+
   ini({
     # --- RG7232 population PK, typical values (Table 1; per-hour units, converted to days in model()) ---
     lka <- log(1.36); label("Absorption rate constant (1/h)") # Table 1 'Rate of absorption, Ka' 1.36 1/hour (RSE 12.9%)
@@ -220,14 +199,14 @@ Lu_2015_RG7232_qsp <- function() {
     lec50 <- log(6.7); label("RG7232 plasma concentration giving half-maximal CETP inhibition (ng/mL)") # Table 2 'EC50' 6.7 ng/mL
 
     # --- LMK parameters shared across the three dose cohorts (Table 2, posterior means) ---
-    lr_in <- log(28.93); label("Synthesis rate of lipid-poor ApoA-I (mg/dL/day)") # Table 2 'rinlp' 28.93
+    lksyn_apoa1 <- log(28.93); label("Synthesis rate of lipid-poor ApoA-I (mg/dL/day)") # Table 2 'rinlp' 28.93
     lk_kidney <- log(2.57); label("Rate constant of kidney elimination of lipid-poor ApoA-I (1/day)") # Table 2 'kkidney' 2.57
     lk_dissoc <- log(181.89); label("Dissociation rate constant of excess ApoA-I from alpha-HDL (1/day)") # Table 2 'kdissoc' 181.89
-    lgamma <- log(8.58); label("Stoichiometry of free cholesterol to ApoA-I in nascent HDL (unitless)") # Table 2 'gamma' 8.58
+    lstoichiometry_fc_apoa1 <- log(8.58); label("Stoichiometry of free cholesterol to ApoA-I in nascent HDL (unitless)") # Table 2 'gamma' 8.58
     lk_cetp_hv <- log(1.49); label("Rate constant of CETP-mediated CE transfer from HDL to VLDL (1/day)") # Table 2 'kCETPHV' 1.49
     lk_cetp_hl <- log(6.87); label("Rate constant of CETP-mediated CE transfer from HDL to LDL (1/day)") # Table 2 'kCETPHL' 6.87
     lk_cetp_lh <- log(2.93); label("Rate constant of CETP-mediated CE transfer from LDL to HDL (1/day)") # Table 2 'kCETPLH' 2.93
-    lk_vl <- log(7.71); label("Rate constant of VLDL-to-LDL conversion by lipolysis (1/day)") # Table 2 'kVL' 7.71
+    lk_vldl_ldl <- log(7.71); label("Rate constant of VLDL-to-LDL conversion by lipolysis (1/day)") # Table 2 'kVL' 7.71
     lk_out_vldl <- log(0.83); label("Rate constant of CE elimination from VLDL (1/day)") # Table 2 'kVLDLout' 0.83
     lk_out_ldl <- log(0.57); label("Composition-independent rate constant of CE elimination from LDL (1/day)") # Table 2 'kLDLout' 0.57; Methods Eq. 1
     lk_srb1 <- log(0.65); label("Rate constant of SR-BI-mediated CE elimination from HDL (1/day)") # Table 2 'kHDLSRB1' 0.65
@@ -256,8 +235,8 @@ Lu_2015_RG7232_qsp <- function() {
     mw_apoa1 <- fixed(28500); label("Molecular weight of ApoA-I (g/mol)") # F_remodel.m massApoAI = 28500
     mw_fc <- fixed(386); label("Molecular weight of cholesterol (g/mol)") # F_remodel.m / HDL_C.m massFC = 386
     ratio_fc_apoa1_mw <- fixed(0.0135); label("Cholesterol-to-ApoA-I molecular-weight ratio in the HDL-CE efflux term (unitless)") # SimBiology reaction 'Initial of RCT: HDL-CE effect' rate 0.0135*gamma*k_ABCA1*[pre-beta1]
-    v_ce <- fixed(1068); label("Molecular volume of cholesteryl ester in Angstrom^3 ((0.1 nm)^3)") # HDL_size.m VCE = 1068
-    v_tg <- fixed(1556); label("Molecular volume of triglyceride in Angstrom^3 ((0.1 nm)^3)") # HDL_size.m VTG = 1556
+    molecular_volume_cholesteryl_ester <- fixed(1068); label("Molecular volume of cholesteryl ester in Angstrom^3 ((0.1 nm)^3)") # HDL_size.m VCE = 1068
+    molecular_volume_triglyceride <- fixed(1556); label("Molecular volume of triglyceride in Angstrom^3 ((0.1 nm)^3)") # HDL_size.m VTG = 1556
     r_tg_ce <- fixed(0.13); label("Nominal TG-to-CE molar ratio of the HDL core (unitless)") # HDL_size.m nominalTGtoCERatio = 0.13
     t_surf <- fixed(20.2); label("Thickness of the HDL surface monolayer in Angstrom (0.1 nm)") # HDL_size.m nC(): rCAng + 20.2
     area_fc <- fixed(39.1); label("Surface area of a free-cholesterol molecule in Angstrom^2 ((0.1 nm)^2)") # HDL_size.m nPL(): AC = 39.1
@@ -323,11 +302,11 @@ Lu_2015_RG7232_qsp <- function() {
     k21 <- q / vp
 
     # 3. Shared LMK and ApoB parameters
-    gamma <- exp(lgamma)
-    r_in <- exp(lr_in)
+    stoichiometry_fc_apoa1 <- exp(lstoichiometry_fc_apoa1)
+    ksyn_apoa1 <- exp(lksyn_apoa1)
     k_kidney <- exp(lk_kidney)
     k_dissoc <- exp(lk_dissoc)
-    k_vl <- exp(lk_vl)
+    k_vldl_ldl <- exp(lk_vldl_ldl)
     k_out_vldl <- exp(lk_out_vldl)
     k_out_ldl <- exp(lk_out_ldl)
     k_srb1 <- exp(lk_srb1)
@@ -347,7 +326,7 @@ Lu_2015_RG7232_qsp <- function() {
 
     # 5. Spherical alpha-HDL geometry (HDL_size.m, F_remodel.m, HDL_C.m)
     ce_per_particle <- (ce_hdl / mw_fc) / n_hdl
-    r_core_ang <- (3 / (4 * pi) * ce_per_particle * (v_ce + r_tg_ce * v_tg))^(1 / 3)
+    r_core_ang <- (3 / (4 * pi) * ce_per_particle * (molecular_volume_cholesteryl_ester + r_tg_ce * molecular_volume_triglyceride))^(1 / 3)
     hdl_size <- 2 * (r_core_ang + t_surf) / 10
     n_fc_particle <- ((r_core_ang + t_surf)^3 - r_core_ang^3) *
       exp(-84.4 / (r_core_ang + t_surf) - 6.09)
@@ -372,10 +351,10 @@ Lu_2015_RG7232_qsp <- function() {
     ce_hdl(0) <- bl_ce_hdl
     n_hdl(0) <- (coh80 * bl_n_hdl_dose80mg + coh180 * bl_n_hdl_dose180mg +
       coh420 * bl_n_hdl_dose420mg) / n_cohort
-    ce_vldl(0) <- (r_in_vldl + exp(lk_cetp_hv) * bl_ce_hdl) / (k_vl + k_out_vldl)
+    ce_vldl(0) <- (r_in_vldl + exp(lk_cetp_hv) * bl_ce_hdl) / (k_vldl_ldl + k_out_vldl)
     ce_ldl(0) <- (coh80 * bl_ce_ldl_dose80mg + coh180 * bl_ce_ldl_dose180mg +
       coh420 * bl_ce_ldl_dose420mg) / n_cohort
-    apob_vldl(0) <- r_in_apob / (k_vl + k_out_apob_vldl)
+    apob_vldl(0) <- r_in_apob / (k_vldl_ldl + k_out_apob_vldl)
     apob_ldl(0) <- (coh80 * bl_apob_ldl_dose80mg + coh180 * bl_apob_ldl_dose180mg +
       coh420 * bl_apob_ldl_dose420mg) / n_cohort
 
@@ -385,18 +364,18 @@ Lu_2015_RG7232_qsp <- function() {
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    d/dt(apoa1_prebeta) <- r_in - k_abca1 * apoa1_prebeta - k_kidney * apoa1_prebeta +
+    d/dt(apoa1_prebeta) <- ksyn_apoa1 - k_abca1 * apoa1_prebeta - k_kidney * apoa1_prebeta +
       remodel_flux
     d/dt(apoa1_hdl) <- k_abca1 * apoa1_prebeta - remodel_flux - k_holo * apoa1_hdl
-    d/dt(ce_hdl) <- ratio_fc_apoa1_mw * gamma * k_abca1 * apoa1_prebeta +
+    d/dt(ce_hdl) <- ratio_fc_apoa1_mw * stoichiometry_fc_apoa1 * k_abca1 * apoa1_prebeta +
       k_cetp_lh * ce_ldl - (k_cetp_hv + k_cetp_hl + k_srb1 + k_holo) * ce_hdl
     d/dt(n_hdl) <- k_abca1 * apoa1_prebeta / (n_apoa1_nascent * mw_apoa1) /
       (1 + slope_hdl_fusion * n_hdl) - k_holo * n_hdl
-    d/dt(ce_vldl) <- r_in_vldl + k_cetp_hv * ce_hdl - (k_vl + k_out_vldl) * ce_vldl
-    d/dt(ce_ldl) <- k_vl * ce_vldl + k_cetp_hl * ce_hdl -
+    d/dt(ce_vldl) <- r_in_vldl + k_cetp_hv * ce_hdl - (k_vldl_ldl + k_out_vldl) * ce_vldl
+    d/dt(ce_ldl) <- k_vldl_ldl * ce_vldl + k_cetp_hl * ce_hdl -
       (k_cetp_lh + k_out_ldl_total) * ce_ldl
-    d/dt(apob_vldl) <- r_in_apob - k_vl * apob_vldl - k_out_apob_vldl * apob_vldl
-    d/dt(apob_ldl) <- k_vl * apob_vldl - k_out_apob_ldl * apob_ldl
+    d/dt(apob_vldl) <- r_in_apob - k_vldl_ldl * apob_vldl - k_out_apob_vldl * apob_vldl
+    d/dt(apob_ldl) <- k_vldl_ldl * apob_vldl - k_out_apob_ldl * apob_ldl
 
     # 9. Oral absorption: lag (Table 1) and 420 mg relative bioavailability
     alag(depot) <- tlag
@@ -409,6 +388,6 @@ Lu_2015_RG7232_qsp <- function() {
     apoa1 <- apoa1_prebeta + apoa1_hdl
     apob <- apob_vldl + apob_ldl
     pct_apoa1_prebeta <- 100 * apoa1_prebeta / apoa1
-    rct_rate <- (v_plasma * 10 / 1000) * ratio_fc_apoa1_mw * gamma * k_abca1 * apoa1_prebeta
+    rct_rate <- (v_plasma * 10 / 1000) * ratio_fc_apoa1_mw * stoichiometry_fc_apoa1 * k_abca1 * apoa1_prebeta
   })
 }

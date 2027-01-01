@@ -18,5 +18,13 @@ former_names:
   now: q_dialysate
   models: 2
   step: short-stems
+- name: qdi
+  now: q_dialysate
+  models: 1
+  step: incoming-models
+- name: qdia
+  now: q_dialysate
+  models: 2
+  step: incoming-models
 gloss: canonical dialysate flow rate
 section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

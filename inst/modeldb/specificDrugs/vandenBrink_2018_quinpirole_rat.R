@@ -29,17 +29,10 @@ vandenBrink_2018_quinpirole_rat <- function() {
   # are specific to this neuroendocrine study (Data S2 Eqs. 6, 7, 17, 18;
   # Table S1), so they are declared here rather than registered as canonical.
   paper_specific_parameters <- c(
-    "slope_adrenocorticotropic_hormone",
     "placebo_extent_prolactin",
     "placebo_kin_prolactin",
     "placebo_kdec_prolactin",
-    "placebo_kdec_tsh",
-    "day8_bl_adrenocorticotropic_hormone",
-    "day8_krel_adrenocorticotropic_hormone",
-    "day8_bl_prolactin",
-    "day8_placebo_extent_prolactin",
-    "day8_bl_tsh",
-    "day8_ec50_tsh"
+    "placebo_kdec_tsh"
   )
 
   compartmentData <- list(
@@ -116,6 +109,8 @@ vandenBrink_2018_quinpirole_rat <- function() {
     )
   )
 
+  paper_specific_compartments <- c("adrenocorticotropic_hormone", "tsh")
+
   ini({
     # Quinpirole PK (van den Brink 2018 Br J Pharmacol Table 1; structure
     # Supporting Information Data S2 Eq. 3a-b). PK was fixed before PD
@@ -123,8 +118,8 @@ vandenBrink_2018_quinpirole_rat <- function() {
     # reported in L/h and converted to L/min in model() (the PD time unit is
     # minutes). Same block as vandenBrink_2019_quinpirole_rat_*.
     lcl <- fixed(log(0.71)); label("Elimination clearance from plasma CL_PL,o (L/h)") # vdB 2018 Table 1: CL_PL,o = 0.71 L/h (RSE 9%)
-    lqin <- fixed(log(2.5)); label("Plasma-to-brain ECF distribution clearance CL_PL,ECF (L/h)") # vdB 2018 Table 1: CL_PL,ECF = 2.5 L/h (RSE 20%)
-    lqout <- fixed(log(0.52)); label("Brain ECF-to-plasma distribution clearance CL_ECF,PL (L/h)") # vdB 2018 Table 1: CL_ECF,PLASMA = 0.52 L/h (RSE 24%)
+    lcl_brain_influx <- fixed(log(2.5)); label("Plasma-to-brain ECF distribution clearance CL_PL,ECF (L/h)") # vdB 2018 Table 1: CL_PL,ECF = 2.5 L/h (RSE 20%)
+    lcl_brain_efflux <- fixed(log(0.52)); label("Brain ECF-to-plasma distribution clearance CL_ECF,PL (L/h)") # vdB 2018 Table 1: CL_ECF,PLASMA = 0.52 L/h (RSE 24%)
     lvc <- fixed(log(1.0)); label("Plasma (central) volume V_CENTRAL (L)") # vdB 2018 Table 1: V_CENTRAL = 1.0 L (RSE 6%)
     lv_brain_ecf <- fixed(log(0.12)); label("Brain ECF volume V_ECF (L)") # vdB 2018 Table 1: V_ECF = 0.12 L (RSE 13%)
 
@@ -171,12 +166,12 @@ vandenBrink_2018_quinpirole_rat <- function() {
     # theta*(1+COV)); dose-dependent effects as a slope on dose in mg/kg
     # (Eq. 18, theta*(1+COV_SLP*dose)). All estimated: every fixed parameter in
     # Table S1 is tagged (fix), and these rows are not.
-    day8_bl_adrenocorticotropic_hormone <- 1.85; label("ACTH day-8 baseline factor (unitless)") # Table S1: Baseline_DAY8 = 2.80 * 1.85 (RSE 37%)
-    day8_krel_adrenocorticotropic_hormone <- 2.1; label("ACTH day-8 release-rate dose slope (kg/mg)") # Table S1: kREL,DAY8 = 0.0055 * (1 + 2.1 * dose) (RSE 41%)
-    day8_bl_prolactin <- 0.34; label("Prolactin day-8 baseline dose slope (kg/mg)") # Table S1: Baseline_DAY8 = 296 * (1 + 0.34 * dose)
-    day8_placebo_extent_prolactin <- 0.34; label("Prolactin day-8 placebo-extent factor (unitless)") # Table S1: Extent_Plac,DAY8 = 8.72 * 0.34 (RSE 11%)
-    day8_bl_tsh <- 0.61; label("TSH day-8 baseline factor (unitless)") # Table S1: Baseline_DAY8 = 384 * 0.61 (RSE 21%)
-    day8_ec50_tsh <- 2.84; label("TSH day-8 EC50 dose slope (kg/mg)") # Table S1: EC50,DAY8 = 27.1 * (1 + 2.84 * dose) (RSE 48%)
+    cov_day8_rbase_adrenocorticotropic_hormone <- 1.85; label("ACTH day-8 baseline factor (unitless)") # Table S1: Baseline_DAY8 = 2.80 * 1.85 (RSE 37%)
+    cov_day8_krel_adrenocorticotropic_hormone <- 2.1; label("ACTH day-8 release-rate dose slope (kg/mg)") # Table S1: kREL,DAY8 = 0.0055 * (1 + 2.1 * dose) (RSE 41%)
+    cov_day8_rbase_prolactin <- 0.34; label("Prolactin day-8 baseline dose slope (kg/mg)") # Table S1: Baseline_DAY8 = 296 * (1 + 0.34 * dose)
+    cov_day8_placebo_extent_prolactin <- 0.34; label("Prolactin day-8 placebo-extent factor (unitless)") # Table S1: Extent_Plac,DAY8 = 8.72 * 0.34 (RSE 11%)
+    cov_day8_rbase_tsh <- 0.61; label("TSH day-8 baseline factor (unitless)") # Table S1: Baseline_DAY8 = 384 * 0.61 (RSE 21%)
+    cov_day8_ec50_tsh <- 2.84; label("TSH day-8 EC50 dose slope (kg/mg)") # Table S1: EC50,DAY8 = 27.1 * (1 + 2.84 * dose) (RSE 48%)
 
     # Inter-individual variability (exponential, Data S2 Eq. 1). PK IIV fixed
     # with the two-stage PK model; baseline IIV estimated for ACTH, prolactin
@@ -198,8 +193,8 @@ vandenBrink_2018_quinpirole_rat <- function() {
   model({
     # Individual PK parameters; clearances converted from L/h to L/min
     cl <- exp(lcl + etalcl) / 60
-    qin <- exp(lqin) / 60
-    qout <- exp(lqout) / 60
+    cl_brain_influx <- exp(lcl_brain_influx) / 60
+    cl_brain_efflux <- exp(lcl_brain_efflux) / 60
     vc <- exp(lvc)
     v_brain_ecf <- exp(lv_brain_ecf)
 
@@ -211,17 +206,17 @@ vandenBrink_2018_quinpirole_rat <- function() {
     # Day-8 adjusted baselines (individual). Dose-independent effects multiply
     # by a factor on day 8; dose-dependent effects multiply by (1 + slope*dose).
     rbase_acth <- exp(lrbase_adrenocorticotropic_hormone + etalrbase_adrenocorticotropic_hormone) *
-      (1 - DAY8 + DAY8 * day8_bl_adrenocorticotropic_hormone)
+      (1 - DAY8 + DAY8 * cov_day8_rbase_adrenocorticotropic_hormone)
     rbase_gh <- exp(lrbase_growth_hormone)
     rbase_prl <- exp(lrbase_prolactin + etalrbase_prolactin) *
-      (1 + DAY8 * day8_bl_prolactin * DOSE_QUINPIROLE_MGKG)
+      (1 + DAY8 * cov_day8_rbase_prolactin * DOSE_QUINPIROLE_MGKG)
     rbase_tsh <- exp(lrbase_tsh + etalrbase_tsh) *
-      (1 - DAY8 + DAY8 * day8_bl_tsh)
+      (1 - DAY8 + DAY8 * cov_day8_rbase_tsh)
 
     # ACTH: release rate (day-8 dose-dependent) and slope stimulation
     kdeg_acth <- exp(lkdeg_adrenocorticotropic_hormone)
     krel_acth <- exp(lkrel_adrenocorticotropic_hormone) *
-      (1 + DAY8 * day8_krel_adrenocorticotropic_hormone * DOSE_QUINPIROLE_MGKG)
+      (1 + DAY8 * cov_day8_krel_adrenocorticotropic_hormone * DOSE_QUINPIROLE_MGKG)
     eff_acth <- 1 + slope_adrenocorticotropic_hormone * Cc
 
     # GH: Emax inhibition by brain ECF quinpirole
@@ -237,7 +232,7 @@ vandenBrink_2018_quinpirole_rat <- function() {
     # time = 0).
     kdeg_prl <- exp(lkdeg_prolactin)
     eff_prl <- 1 + emax_prolactin * Cbrain_striatum / (exp(lec50_prolactin) + Cbrain_striatum)
-    extent_prl <- placebo_extent_prolactin * (1 - DAY8 + DAY8 * day8_placebo_extent_prolactin)
+    extent_prl <- placebo_extent_prolactin * (1 - DAY8 + DAY8 * cov_day8_placebo_extent_prolactin)
     bateman_prl <- 1 + extent_prl * placebo_kin_prolactin /
       (placebo_kdec_prolactin - placebo_kin_prolactin) *
       (exp(-placebo_kin_prolactin * time) - exp(-placebo_kdec_prolactin * time))
@@ -246,13 +241,13 @@ vandenBrink_2018_quinpirole_rat <- function() {
     # TSH: Emax inhibition (day-8 dose-dependent EC50) and an exponential-decay
     # placebo baseline (Data S2 Eq. 7; clock starts at the injection, time = 0)
     kdeg_tsh <- exp(lkdeg_tsh)
-    ec50_tsh <- exp(lec50_tsh) * (1 + DAY8 * day8_ec50_tsh * DOSE_QUINPIROLE_MGKG)
+    ec50_tsh <- exp(lec50_tsh) * (1 + DAY8 * cov_day8_ec50_tsh * DOSE_QUINPIROLE_MGKG)
     eff_tsh <- 1 + emax_tsh * Cbrain_striatum / (ec50_tsh + Cbrain_striatum)
     bsl_tsh <- rbase_tsh * exp(-placebo_kdec_tsh * time)
 
     # Quinpirole PK (van den Brink 2018 Data S2 Eq. 3a-b)
-    d/dt(central) <- -cl / vc * central - qin / vc * central + qout / v_brain_ecf * brain_striatum
-    d/dt(brain_striatum) <- qin / vc * central - qout / v_brain_ecf * brain_striatum
+    d/dt(central) <- -cl / vc * central - cl_brain_influx / vc * central + cl_brain_efflux / v_brain_ecf * brain_striatum
+    d/dt(brain_striatum) <- cl_brain_influx / vc * central - cl_brain_efflux / v_brain_ecf * brain_striatum
 
     # ACTH pool model (Data S2 Eq. 16a-b): kDEG * baseline fills the pool,
     # kREL * E releases into plasma, kDEG clears plasma

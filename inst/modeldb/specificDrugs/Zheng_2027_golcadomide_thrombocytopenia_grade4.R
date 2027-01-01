@@ -71,6 +71,8 @@ Zheng_2027_golcadomide_thrombocytopenia_grade4 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_thrombocytopenia_grade4")
+
   ini({
     # Methods (E-R analysis): logit(Pi) = beta0 + beta1 * AUC24ss.
     logit_ref <- -3.573; label("Logit of the probability of grade 4 thrombocytopenia at zero golcadomide exposure (unitless)") # figure-derived: Figure 6A fitted curve, digitised (no coefficient printed)

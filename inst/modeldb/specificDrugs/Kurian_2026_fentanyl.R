@@ -45,14 +45,7 @@ Kurian_2026_fentanyl <- function() {
   # two physiological baselines (cardiac output COB, minute ventilation MVB)
   # are specific to this model's mechanism, so they are declared here rather
   # than registered as reusable canonical parameters.
-  paper_specific_parameters <- c(
-    "theta_cl",
-    "theta_vc",
-    "theta_q",
-    "theta_vp",
-    "co_baseline",
-    "mv_baseline"
-  )
+  paper_specific_parameters <- c("co_baseline", "mv_baseline")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -142,13 +135,13 @@ Kurian_2026_fentanyl <- function() {
 
     # ===== Cardiac-output sensitivity gains (Kurian 2026 Eqs 3-6, Suppl Table S1) =====
     # Fentanyl parameter X = X0 * (1 + theta_X * (CO - COB) / COB).
-    theta_cl <- fixed(1.09)
+    cov_q_total_cl <- fixed(1.09)
     label("Cardiac-output gain on clearance (unitless)") # Suppl Table S1 P11: thetaCl = 1.09 (from Han 2007 ratios)
-    theta_vc <- fixed(1.01)
+    cov_q_total_vc <- fixed(1.01)
     label("Cardiac-output gain on central volume (unitless)") # Suppl Table S1 P12: thetaVc = 1.01 (from Han 2007 ratios)
-    theta_q <- fixed(0.27)
+    cov_q_total_q <- fixed(0.27)
     label("Cardiac-output gain on intercompartmental clearance (unitless)") # Suppl Table S1 P13: thetaQ = 0.27 (from Han 2007 ratios)
-    theta_vp <- fixed(0.75)
+    cov_q_total_vp <- fixed(0.75)
     label("Cardiac-output gain on peripheral volume (unitless)") # Suppl Table S1 P14: thetaVp = 0.75 (from Han 2007 ratios)
 
     # ===== Physiological baselines (Kurian 2026 main text) =====
@@ -163,10 +156,10 @@ Kurian_2026_fentanyl <- function() {
     # Q_TOTAL_LPM covariate; at CO = COB the deviation is 0 and the
     # parameters take their healthy Yassen 2007 values.
     co_dev <- (Q_TOTAL_LPM - co_baseline) / co_baseline
-    cl <- exp(lcl) * (1 + theta_cl * co_dev)
-    vc <- exp(lvc) * (1 + theta_vc * co_dev)
-    q <- exp(lq) * (1 + theta_q * co_dev)
-    vp <- exp(lvp) * (1 + theta_vp * co_dev)
+    cl <- exp(lcl) * (1 + cov_q_total_cl * co_dev)
+    vc <- exp(lvc) * (1 + cov_q_total_vc * co_dev)
+    q <- exp(lq) * (1 + cov_q_total_q * co_dev)
+    vp <- exp(lvp) * (1 + cov_q_total_vp * co_dev)
     ke0 <- exp(lke0)
     ec50 <- exp(lec50)
 

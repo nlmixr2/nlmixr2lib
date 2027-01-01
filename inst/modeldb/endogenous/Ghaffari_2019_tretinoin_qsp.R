@@ -32,21 +32,7 @@ Ghaffari_2019_tretinoin_qsp <- function() {
 
   paper_specific_compartments <- c("tmr", "tm", "stm")
 
-  paper_specific_parameters <- c(
-    "mw_ra",
-    "fu_ra",
-    "imax",
-    "kdm",
-    "kdp",
-    "kd1",
-    "kd2",
-    "ictmr",
-    "ictm",
-    "rec1t",
-    "c2",
-    "stm0",
-    "raplasma_phys"
-  )
+  paper_specific_parameters <- c("conc_transcription_factor_total", "raplasma_phys")
 
   units <- list(
     time = "h",
@@ -137,18 +123,18 @@ Ghaffari_2019_tretinoin_qsp <- function() {
     fu_ra <- fixed(0.01); label("Unbound fraction of RA in plasma / medium (fraction)") # Eq 9, Methods: free RA = 1% of total [45, 46]
 
     # --- TM gene-expression model (main text Eqs 1-5, Table 1) ---------------
-    imax <- fixed(2.7e-10); label("Maximal TM-gene transcription rate (M/h)") # Add. file 1 Fig S3: median of 150 solutions ~2.7e-10 M/h (range 1.6e-12-1.6e-9, Table 1)
-    kdm <- fixed(0.256); label("TMR degradation rate constant (1/h)") # Table 1: k_dm = 0.256 1/h [71]
-    kdp <- fixed(0.0845); label("TM degradation rate constant (1/h)") # Table 1: k_dp = 0.0845 1/h [72]
-    kd1 <- fixed(8e-9); label("RA-to-retinoic-acid-receptor dissociation constant (M)") # Table 1: k_d1 = 8e-9 M [75]
-    kd2 <- fixed(15e-9); label("DNA-transcription-factor-complex dissociation constant (M)") # Table 1: k_d2 = 15e-9 M [76]
-    ictmr <- fixed(4e-10); label("Pre-dose TMR concentration, also tmr(0) (M)") # Add. file 1 Fig S3: median ~4e-10 M (range 1.6e-11-1.6e-8, Table 1)
-    ictm <- fixed(1.895e-5); label("Pre-dose TM concentration, also tm(0) (M)") # Table 1: IC_TM in 1.65e-5-2.14e-5 M [40]; midpoint 1.895e-5 (consistent with ktrans median, Fig S4)
-    rec1t <- fixed(7e-8); label("Total transcription-factor concentration [REC1t] (M)") # Add. file 1 Sec 2.1 & Fig S3: mean ~7e-8 M
+    ksyn_tmr_max <- fixed(2.7e-10); label("Maximal TM-gene transcription rate (M/h)") # Add. file 1 Fig S3: median of 150 solutions ~2.7e-10 M/h (range 1.6e-12-1.6e-9, Table 1)
+    kdeg_tmr <- fixed(0.256); label("TMR degradation rate constant (1/h)") # Table 1: k_dm = 0.256 1/h [71]
+    kdeg_tm <- fixed(0.0845); label("TM degradation rate constant (1/h)") # Table 1: k_dp = 0.0845 1/h [72]
+    kd_retinoic_acid_receptor <- fixed(8e-9); label("RA-to-retinoic-acid-receptor dissociation constant (M)") # Table 1: k_d1 = 8e-9 M [75]
+    kd_dna_transcription_factor <- fixed(15e-9); label("DNA-transcription-factor-complex dissociation constant (M)") # Table 1: k_d2 = 15e-9 M [76]
+    rbase_tmr <- fixed(4e-10); label("Pre-dose TMR concentration, also tmr(0) (M)") # Add. file 1 Fig S3: median ~4e-10 M (range 1.6e-11-1.6e-8, Table 1)
+    rbase_tm <- fixed(1.895e-5); label("Pre-dose TM concentration, also tm(0) (M)") # Table 1: IC_TM in 1.65e-5-2.14e-5 M [40]; midpoint 1.895e-5 (consistent with ktrans median, Fig S4)
+    conc_transcription_factor_total <- fixed(7e-8); label("Total transcription-factor concentration [REC1t] (M)") # Add. file 1 Sec 2.1 & Fig S3: mean ~7e-8 M
 
     # --- sTM release model (main text Eqs 10-11) ----------------------------
-    c2 <- fixed(0.1); label("sTM elimination rate constant from plasma (1/h)") # Eq 10 text: c2 = 0.1 1/h [56]
-    stm0 <- fixed(1e-9); label("Physiological soluble-TM concentration, also stm(0) (M)") # Eq 11 text: [sTM]0 = 1 nM
+    kel_stm <- fixed(0.1); label("sTM elimination rate constant from plasma (1/h)") # Eq 10 text: c2 = 0.1 1/h [56]
+    rbase_stm <- fixed(1e-9); label("Physiological soluble-TM concentration, also stm(0) (M)") # Eq 11 text: [sTM]0 = 1 nM
     raplasma_phys <- fixed(5e-9); label("Physiological plasma RA concentration used to set TM baseline (M)") # Eq 11 text: RA_plasma = 5 nM [46]
   })
 
@@ -162,26 +148,26 @@ Ghaffari_2019_tretinoin_qsp <- function() {
 
     # Derived gene-expression parameters from the pre-dose (RA = 0) steady
     # state of Eqs 1-2 (main text Eqs 4-5 / Add. file 1 Eqs S9-S10)
-    i0 <- kdm * ictmr # Eq 5: basal transcription rate (M/h)
-    ktrans <- kdp * ictm / ictmr # Eq 4: translation rate constant (1/h)
+    i0 <- kdeg_tmr * rbase_tmr # Eq 5: basal transcription rate (M/h)
+    ktrans <- kdeg_tm * rbase_tm / rbase_tmr # Eq 4: translation rate constant (1/h)
 
     # Free RA driving transcription (Eq 9): 1% of the total central RA
-    ra_free <- fu_ra * central
+    Cc_unbound <- fu_ra * central
 
     # TM-gene transcription rate (Eq 3 / Add. file 1 Eq S8): receptor-binding
     # and promoter-occupancy Hill term in free RA.
-    itm <- imax * (ra_free * rec1t) /
-      (ra_free * rec1t + kd2 * (ra_free + kd1))
+    itm <- ksyn_tmr_max * (Cc_unbound * conc_transcription_factor_total) /
+      (Cc_unbound * conc_transcription_factor_total + kd_dna_transcription_factor * (Cc_unbound + kd_retinoic_acid_receptor))
 
     # Soluble-TM release rate constant c1 from the sTM steady state (Eq 11):
     # c1 = c2 * [sTM]0 / [TM]0, where [TM]0 is the steady-state cellular TM at
     # the physiological plasma RA (RA_plasma = 5 nM).
-    ra_free_phys <- fu_ra * raplasma_phys
-    iphys <- imax * (ra_free_phys * rec1t) /
-      (ra_free_phys * rec1t + kd2 * (ra_free_phys + kd1))
-    tmr_ss_phys <- (iphys + i0) / kdm
-    tm0 <- ktrans * tmr_ss_phys / kdp
-    c1 <- c2 * stm0 / tm0
+    conc_retinoic_acid_physiological_unbound <- fu_ra * raplasma_phys
+    iphys <- ksyn_tmr_max * (conc_retinoic_acid_physiological_unbound * conc_transcription_factor_total) /
+      (conc_retinoic_acid_physiological_unbound * conc_transcription_factor_total + kd_dna_transcription_factor * (conc_retinoic_acid_physiological_unbound + kd_retinoic_acid_receptor))
+    tmr_ss_phys <- (iphys + i0) / kdeg_tmr
+    tm0 <- ktrans * tmr_ss_phys / kdeg_tm
+    c1 <- kel_stm * rbase_stm / tm0
 
     # Two-compartment RA pharmacokinetics in molar concentration units
     # (main text Eqs 6-8). kcp = q/vc and kpc = q/vp (Add. file 1 Eqs S18-S19);
@@ -193,20 +179,19 @@ Ghaffari_2019_tretinoin_qsp <- function() {
     d/dt(peripheral1) <- (q / vp) * central - (q / vp) * peripheral1
 
     # TM-gene expression (Eqs 1-2)
-    d/dt(tmr) <- itm + i0 - kdm * tmr
-    d/dt(tm) <- ktrans * tmr - kdp * tm
+    d/dt(tmr) <- itm + i0 - kdeg_tmr * tmr
+    d/dt(tm) <- ktrans * tmr - kdeg_tm * tm
 
     # Soluble-TM release (Eq 10)
-    d/dt(stm) <- c1 * tm - c2 * stm
+    d/dt(stm) <- c1 * tm - kel_stm * stm
 
     # Pre-dose steady-state / physiological initial conditions
-    tmr(0) <- ictmr
-    tm(0) <- ictm
-    stm(0) <- stm0
+    tmr(0) <- rbase_tmr
+    tm(0) <- rbase_tm
+    stm(0) <- rbase_stm
 
     # Outputs
     Cc <- central # total plasma RA concentration (M)
-    RAfree <- ra_free # free plasma RA concentration (M)
-    TMfold <- tm / ictm # cellular TM fold-change vs pre-dose baseline (Fig 4)
+    TMfold <- tm / rbase_tm # cellular TM fold-change vs pre-dose baseline (Fig 4)
   })
 }

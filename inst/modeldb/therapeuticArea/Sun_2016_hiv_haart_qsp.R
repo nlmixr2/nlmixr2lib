@@ -35,9 +35,6 @@ Sun_2016_hiv_haart_qsp <- function() {
   units <- list(time = "day", dosing = "not applicable", concentration = "copies/uL")
 
   paper_specific_parameters <- c(
-    "delta_t",
-    "delta_t_inf",
-    "kel_virus",
     "wscale_infect",
     "wshape_infect",
     "wscale_prod",
@@ -46,9 +43,7 @@ Sun_2016_hiv_haart_qsp <- function() {
     "haart_on",
     "t_haart",
     "t_resist",
-    "tau_max",
-    "tau50_b",
-    "r_tau50",
+    "ratio_et50_post_pre_resistance",
     "eff_b",
     "eff_a",
     "frate_b",
@@ -56,7 +51,8 @@ Sun_2016_hiv_haart_qsp <- function() {
     "fscale_b",
     "fscale_a",
     "init_target",
-    "init_virus"
+    "init_virus",
+    "prod_virus_tcell"
   )
 
   covariateData <- list()
@@ -107,12 +103,12 @@ Sun_2016_hiv_haart_qsp <- function() {
 
   ini({
     # ---- Within-host viral dynamics (S2 File Table A) ----------------------
-    lambda_t <- fixed(15); label("Supply rate of CD4+ T cells from precursors s (cells/uL/day)") # S2 Table A, s = 15
-    delta_t <- fixed(0.02); label("Death rate of uninfected CD4+ T cells d (1/day)") # S2 Table A, d = 0.02 day-1
-    delta_t_inf <- fixed(0.45); label("Death rate of infected CD4+ T cells delta (1/day)") # S2 Table A, delta = 0.45 day-1
+    kprod_tcell_uninfected <- fixed(15); label("Supply rate of CD4+ T cells from precursors s (cells/uL/day)") # S2 Table A, s = 15
+    kdeath_tcell_uninfected <- fixed(0.02); label("Death rate of uninfected CD4+ T cells d (1/day)") # S2 Table A, d = 0.02 day-1
+    kdeath_infected_tcell <- fixed(0.45); label("Death rate of infected CD4+ T cells delta (1/day)") # S2 Table A, delta = 0.45 day-1
     kel_virus <- fixed(2.4); label("Death or clearance rate of free virus c (1/day)") # S2 Table A, c = 2.4 day-1
-    beta_t <- fixed(2.1818e-7); label("Infection rate per virion before treatment k (uL/copy/day)") # S2 Table A, k = 2.1818e-7
-    n_t <- fixed(3928.6); label("Free virus produced per infected CD4+ T cell before treatment lambda (copies/cell/day)") # S2 Table A, lambda = 3928.6
+    kinfect_tcell <- fixed(2.1818e-7); label("Infection rate per virion before treatment k (uL/copy/day)") # S2 Table A, k = 2.1818e-7
+    prod_virus_tcell <- fixed(3928.6); label("Free virus produced per infected CD4+ T cell before treatment lambda (copies/cell/day)") # S2 Table A, lambda = 3928.6
 
     # ---- Weibull time-variation of k(t) and lambda(t) (Eqs. 2-4) -----------
     # S2 Table A gives individual ranges (beta_k U[3300,3500], alpha_k
@@ -131,9 +127,9 @@ Sun_2016_hiv_haart_qsp <- function() {
     haart_on <- fixed(0); label("HAART switch: 0 = untreated, 1 = HAART from t_haart (unitless)") # Methods 'Within-host viral dynamics Model'; tau(t) = 0 in the absence of HAART
     t_haart <- fixed(1897); label("HAART initiation time since infection Tt (day)") # S2 Table A, Tt determined by BCD4; 1897 days is where CD4+ first falls to 350 cells/uL after the primary stage of the packaged typical course
     t_resist <- fixed(2.2311); label("Time from HAART initiation to emergence of drug resistance rt (year)") # Table 3 / S2 Table A, rt ~ Exp(0.4482) for BCD4 = 350, mean 1/0.4482 = 2.2311 years
-    tau_max <- fixed(35); label("Maximum life-span extension after initiating HAART tau_m (year)") # S1 Figs E-G captions, tau_m = 35 years (S2 Table A range U[30,40])
-    tau50_b <- fixed(40); label("Drug sensitivity before resistance tau50_b (year)") # S2 Table B, Situation 1 BCD4 = 350, U(30, 50) midpoint
-    r_tau50 <- fixed(2.5); label("Ratio tau50_a / tau50_b of drug sensitivity after vs before resistance r (unitless)") # S2 Table B, Situation 1, U(2, 3) midpoint; Methods, tau50_a = r tau50_b
+    emax_lifespan_extension <- fixed(35); label("Maximum life-span extension after initiating HAART tau_m (year)") # S1 Figs E-G captions, tau_m = 35 years (S2 Table A range U[30,40])
+    et50_lifespan_extension_pre_resistance <- fixed(40); label("Drug sensitivity before resistance tau50_b (year)") # S2 Table B, Situation 1 BCD4 = 350, U(30, 50) midpoint
+    ratio_et50_post_pre_resistance <- fixed(2.5); label("Ratio tau50_a / tau50_b of drug sensitivity after vs before resistance r (unitless)") # S2 Table B, Situation 1, U(2, 3) midpoint; Methods, tau50_a = r tau50_b
     eff_b <- fixed(0.9); label("Drug efficacy of combination therapy before resistance eta_b (fraction)") # S2 Table A, eta_b U[0.8,1] midpoint
     eff_a <- fixed(0.7); label("Drug efficacy of combination therapy after resistance eta_a (fraction)") # S2 Table B, Situation 1, U(0.6, 0.8) midpoint
     frate_b <- fixed(0.9375); label("Multiplier on k and lambda on HAART before resistance l1 (unitless)") # S2 Table B, Situation 1, l1 U(0.935, 0.940) midpoint
@@ -154,15 +150,15 @@ Sun_2016_hiv_haart_qsp <- function() {
     # tau_Tr is continuous only with tau50_a = r * tau50_b there, which is
     # what is used.
     yrs_haart <- haart_on * max(t - t_haart, 0) / 365
-    tau50_a <- r_tau50 * tau50_b
-    tau_tr <- tau_max * (eff_b * t_resist / (tau50_b + eff_b * t_resist) -
+    tau50_a <- ratio_et50_post_pre_resistance * et50_lifespan_extension_pre_resistance
+    tau_tr <- emax_lifespan_extension * (eff_b * t_resist / (et50_lifespan_extension_pre_resistance + eff_b * t_resist) -
       eff_a * t_resist / (tau50_a + eff_a * t_resist))
     resistant <- 0
     if (yrs_haart >= t_resist) {
       resistant <- 1
     }
-    tau_ext <- (1 - resistant) * tau_max * eff_b * yrs_haart / (tau50_b + eff_b * yrs_haart) +
-      resistant * (tau_max * eff_a * yrs_haart / (tau50_a + eff_a * yrs_haart) + tau_tr)
+    tau_ext <- (1 - resistant) * emax_lifespan_extension * eff_b * yrs_haart / (et50_lifespan_extension_pre_resistance + eff_b * yrs_haart) +
+      resistant * (emax_lifespan_extension * eff_a * yrs_haart / (tau50_a + eff_a * yrs_haart) + tau_tr)
 
     # ---- 2. Phase-specific multipliers (Eqs. 2-4; S2 Table A) ---------------
     on_haart <- 0
@@ -186,16 +182,16 @@ Sun_2016_hiv_haart_qsp <- function() {
     rem <- max(life_left, 1)
     w_infect <- 1 - exp(-(rem / (fscale * wscale_infect))^wshape_infect)
     w_prod <- 1 - exp(-(rem / wscale_prod)^wshape_prod)
-    k_t <- frate * beta_t / w_infect
-    p_t <- frate * n_t / w_prod
+    k_t <- frate * kinfect_tcell / w_infect
+    p_t <- frate * prod_virus_tcell / w_prod
 
     # ---- 4. Within-host model (Eq. 1) ---------------------------------------
     target(0) <- init_target
     infected(0) <- 0
     virus(0) <- init_virus
 
-    d/dt(target) <- lambda_t - delta_t * target - k_t * virus * target
-    d/dt(infected) <- k_t * virus * target - delta_t_inf * infected
+    d/dt(target) <- kprod_tcell_uninfected - kdeath_tcell_uninfected * target - k_t * virus * target
+    d/dt(infected) <- k_t * virus * target - kdeath_infected_tcell * infected
     d/dt(virus) <- p_t * infected - kel_virus * virus
 
     # ---- 5. Outputs ---------------------------------------------------------

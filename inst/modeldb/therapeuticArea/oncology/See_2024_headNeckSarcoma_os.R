@@ -273,8 +273,8 @@ See_2024_headNeckSarcoma_os <- function() {
     # ========================================================================
 
     # Log-logistic baseline hazard parameters (Supplementary Equation S2)
-    llam_haz  <- log(0.342); label("Log-logistic baseline-hazard scale parameter lambda (1/year)")  # Table 2, row 'Baseline hazard lambda' = 0.342 (RSE 0.329)
-    lalfa_haz <- log(1.61);  label("Log-logistic baseline-hazard shape parameter gamma (unitless)") # Table 2, row 'Baseline hazard gamma' = 1.61 (RSE 0.067)
+    lhaz_rate  <- log(0.342); label("Log-logistic baseline-hazard scale parameter lambda (1/year)")  # Table 2, row 'Baseline hazard lambda' = 0.342 (RSE 0.329)
+    lhaz_shape <- log(1.61);  label("Log-logistic baseline-hazard shape parameter gamma (unitless)") # Table 2, row 'Baseline hazard gamma' = 1.61 (RSE 0.067)
 
     # Proportional-hazards covariate log-hazard coefficients (Supplementary Equation S1)
     cov_age_haz                    <-  0.016; label("Log-hazard coefficient per year of age centred at 58 years (1/year)")                                # Table 2, row 'Age' = 0.016 (RSE 0.160; pTTE HR 1.02)
@@ -296,14 +296,14 @@ See_2024_headNeckSarcoma_os <- function() {
   })
 
   model({
-    lam_haz  <- exp(llam_haz)
-    alfa_haz <- exp(lalfa_haz)
+    haz_rate  <- exp(lhaz_rate)
+    haz_shape <- exp(lhaz_shape)
 
     # Log-logistic baseline hazard (Supplementary Material Equation S2).
     # With alfa_haz = 1.61 > 1, (lam_haz * t)^(alfa_haz - 1) is finite and
     # equals 0 at t = 0 without a small-time offset.
-    haz0 <- (lam_haz * alfa_haz * (lam_haz * t)^(alfa_haz - 1)) /
-      (1 + (lam_haz * t)^alfa_haz)
+    haz0 <- (haz_rate * haz_shape * (haz_rate * t)^(haz_shape - 1)) /
+      (1 + (haz_rate * t)^haz_shape)
 
     # Proportional-hazards covariate linear predictor (Supplementary
     # Material Equation S1; age centred at cohort median 58 years, Table 1).

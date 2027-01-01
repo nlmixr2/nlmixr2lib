@@ -627,13 +627,13 @@ ggplot(sim_fig5, aes(x = day, y = TB_fold, colour = regimen)) +
 
 Following Figure 6 of Kumar et al. (2026), we simulate fasiglifam 50 mg QD
 setting `fu = 1` (free hepatic concentration equal to total plasma
-concentration) and varying `kp_liver_free` across `1x`, `5x`, and `10x`.
+concentration) and varying `kp_liver_unbound` across `1x`, `5x`, and `10x`.
 
 ```{r figure-6}
 sim_fig6 <- dplyr::bind_rows(
-  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "1x plasma", "TAK-875", params = c(fu = 1, kp_liver_free = 1)),
-  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "5x plasma", "TAK-875", params = c(fu = 1, kp_liver_free = 5)),
-  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "10x plasma", "TAK-875", params = c(fu = 1, kp_liver_free = 10))
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "1x plasma", "TAK-875", params = c(fu = 1, kp_liver_unbound = 1)),
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "5x plasma", "TAK-875", params = c(fu = 1, kp_liver_unbound = 5)),
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "10x plasma", "TAK-875", params = c(fu = 1, kp_liver_unbound = 10))
 )
 
 fig6_sum <- sim_fig6 |>

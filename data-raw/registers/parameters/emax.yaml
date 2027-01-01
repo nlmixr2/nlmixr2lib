@@ -43,10 +43,6 @@ former_names:
   now: emax_nopdv0
   models: 1
   step: one-meaning
-- name: gamma0
-  now: emax_placebo
-  models: 1
-  step: one-meaning
 - name: gamma4
   now: emax_apoptosis_tcell_methotrexate
   models: 1
@@ -62,18 +58,6 @@ former_names:
 - name: k_v
   now: emax_activation_virus
   models: 1
-  step: one-meaning
-- name: mpl
-  now: emax_placebo
-  models: 1
-  step: one-meaning
-- name: pe
-  now: emax_placebo
-  models: 1
-  step: one-meaning
-- name: plac
-  now: emax_placebo
-  models: 2
   step: one-meaning
 - name: s_tgf
   now: emax_tubuloglomerular_feedback
@@ -163,18 +147,6 @@ former_names:
   now: imax_topiramate
   models: 2
   step: short-names
-- name: logitpbo
-  now: logitemax_placebo
-  models: 1
-  step: short-names
-- name: logitpef
-  now: logitemax_placebo
-  models: 1
-  step: short-names
-- name: pmx
-  now: emax_placebo
-  models: 2
-  step: short-names
 - name: stm1
   now: emax_ksyn_gcsfr
   models: 1
@@ -235,25 +207,29 @@ former_names:
   now: imax_placebo_female
   models: 1
   step: short-stems
-- name: plac_drsd
-  now: emax_placebo_drsd
-  models: 1
-  step: short-stems
-- name: plac_drss
-  now: emax_placebo_drss
-  models: 1
-  step: short-stems
-- name: plac_ndrs
-  now: emax_placebo_ndrs
-  models: 1
-  step: short-stems
-- name: plac_prs
-  now: emax_placebo_prs
-  models: 1
-  step: short-stems
 - name: imax_mix1
   now: imax_worsening
   models: 1
   step: partners
+- name: c1a
+  now: emax_nfkb_transcription
+  models: 4
+  step: incoming-models
+- name: k_dc
+  now: emax_dc_maturation_mgmcsf
+  models: 1
+  step: incoming-models
+- name: phi_phago
+  now: imax_phagocytosis_virus
+  models: 1
+  step: incoming-models
+- name: ps
+  now: emax_chromatin_opening
+  models: 1
+  step: incoming-models
+- name: tau_max
+  now: emax_lifespan_extension
+  models: 1
+  step: incoming-models
 gloss: canonical bare maximal drug-effect increment
 section: Paper-named mechanistic parameters

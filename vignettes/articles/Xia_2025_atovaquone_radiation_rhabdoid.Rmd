@@ -134,7 +134,7 @@ its source. The table collects them.
 | `lcl` (Cl) | 0.0033 | 1.5 | Table S1 row Cl; human 1.2 to 1.8 from reference 60, mouse scaled down |
 | `lvc` (Vd) | 0.0016 | 5.8 | Table S1 row Vd; human 5.8 from reference 60, mouse scaled down |
 | `lfcentral` (F) | 0.21 | 0.21 | Table S1 row F; references 60 and 74, printed human range 0.21 to 0.35 |
-| `lv0` (V0) | 50 mm^3 | 1000 mm^3 (nominal) | Methods: randomisation at about 50 mm^3; no human baseline is reported |
+| `lrbase_tumor_volume` (V0) | 50 mm^3 | 1000 mm^3 (nominal) | Methods: randomisation at about 50 mm^3; no human baseline is reported |
 | IIV on gamma, delta_max, alpha, beta | SD 0.009, 0.04, 0.003, 0.33 | not applicable | Table S1 (mean +/- SD of the per-mouse fits) |
 | `propSd` | fixed 0 | fixed 0 | not reported; the fits are non-linear least squares |
 
@@ -639,7 +639,7 @@ not report for the virtual patients: equation S1 is linear in `V`, so the ratio
 depend on `V0`.
 
 ```{r v0-invariance}
-human_big <- rxode2::ini(human, lv0 = log(5e5))
+human_big <- rxode2::ini(human, lrbase_tumor_volume = log(5e5))
 big_sim <- rxode2::rxSolve(
   human_big, make_patient(1L, label = "Atovaquone + radiation"),
   returnType = "data.frame"
@@ -861,7 +861,7 @@ stopifnot(
   value 1.56 is carried and lies inside the printed 1.4 to 2.1. `SpO2basal` and
   F are carried from the mouse at 30% and 0.21, both inside the printed human
   ranges, and Cl and Vd are the human literature values the paper cites.
-* **No human baseline tumour volume is reported.** `lv0` in the human file is a
+* **No human baseline tumour volume is reported.** `lrbase_tumor_volume` in the human file is a
   nominal 1000 mm^3. The read-out is unaffected, as the invariance check above
   demonstrates numerically.
 * **Between-animal variability.** The paper fitted each mouse separately and

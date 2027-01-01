@@ -41,7 +41,7 @@ Zhao_2025_measles_naturalAntibody <- function() {
   # Force of infection, antibody decay rate and peak antibody level are
   # specific to this catalytic serology mechanism and generalise to no other
   # packaged model, so they are declared paper-specific rather than registered.
-  paper_specific_parameters <- c("lfoi", "lkdec", "lpeak")
+  paper_specific_parameters <- c("lforce_infection", "lpeak_antibody")
   # Two mean-field states: the uninfected (susceptible) proportion and the
   # population-mean antibody level. Neither is a canonical PK compartment.
   paper_specific_compartments <- c("s_uninfected", "antibody")
@@ -86,13 +86,13 @@ Zhao_2025_measles_naturalAntibody <- function() {
   )
 
   ini({
-    lfoi <- log(0.30)
+    lforce_infection <- log(0.30)
     label("Force of infection, log of foi (1/year)") # Table S4 'lambda: Force of infection' posterior median 0.30 (95% CrI 0.21-0.39)
 
-    lkdec <- log(2.30e-05)
+    lkdecay_antibody <- log(2.30e-05)
     label("Antibody decay rate, log of kdec (1/year)") # Table S4 'gamma: Decay rate of naturally-acquired antibody level' posterior median 2.30e-05 (95% CrI 1.33e-05-3.29e-05); Equation 3 applies it as a plain exponential decay exp(-gamma*(a-t)), so the implementation rate is 1/year (the table's 'log-log mIU/mL per year' is the authors' reporting unit; see the vignette Errata)
 
-    lpeak <- 6.82
+    lpeak_antibody <- 6.82
     label("Peak antibody level following infection, log scale (mIU/mL)") # Table S4 'A0,t' modal cohort posterior median on the log scale = 6.82 (back-transformed 915.99 mIU/mL); the ten 3-year cohort log-scale medians are 6.90, 6.82, 7.05, 6.82, 6.98, 6.81, 7.03, 6.64, 6.75, 6.82 (765-1153 mIU/mL), reproduced in the vignette
 
     expSd <- 0.79
@@ -100,19 +100,19 @@ Zhao_2025_measles_naturalAntibody <- function() {
   })
 
   model({
-    foi <- exp(lfoi)
-    kdec <- exp(lkdec)
-    peak <- exp(lpeak)
+    force_infection <- exp(lforce_infection)
+    kdecay_antibody <- exp(lkdecay_antibody)
+    peak_antibody <- exp(lpeak_antibody)
 
     # Catalytic infection: the uninfected proportion starts at 1 at birth and
     # is depleted at the (constant) force of infection.
     s_uninfected(0) <- 1
 
-    d/dt(s_uninfected) <- -foi * s_uninfected
+    d/dt(s_uninfected) <- -force_infection * s_uninfected
     # New infections (rate foi * s_uninfected) each deposit peak antibody,
     # which then decays first-order; the state holds the cohort-mean antibody
     # (Zhao 2025 Equations 3-4).
-    d/dt(antibody) <- peak * foi * s_uninfected - kdec * antibody
+    d/dt(antibody) <- peak_antibody * force_infection * s_uninfected - kdecay_antibody * antibody
 
     Cc <- antibody
     Cc ~ lnorm(expSd)

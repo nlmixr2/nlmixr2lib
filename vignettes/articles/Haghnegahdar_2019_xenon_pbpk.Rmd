@@ -106,9 +106,9 @@ quantities.
 | Tissue ODE (Eq. 8) | n/a | mol/L/min | main text Eq. 8 |
 | Inhaled fraction `pct_dose` | 67 (35 in Fig. 3) | % | Results / Fig. 3 |
 | Total pressure `ptotal` | 1.01325e5 | Pa | Table 2 (1 atm) |
-| Temperature `temp` | 310.15 | K | Table 2 |
+| Temperature `temp_k` | 310.15 | K | Table 2 |
 | Cardiac output `qc` | 6.0 | L/min | Table 1 |
-| Alveolar ventilation `av` | 4.875 | L/min | Eq. 14 text |
+| Alveolar ventilation `ventilation_alveolar` | 4.875 | L/min | Eq. 14 text |
 | Blood flows (Table 1) | 0.24 / 0.06 / 1.56 / 1.98 / 0.06 / 1.44 / 0.56 | L/min | Table 1 |
 | Xe blood:gas `pc_blood_gas` | 0.14 | unitless | Table 1 (Lung Blood) / Eq. 14 |
 | Xe fat:blood `pc_fat` | 9.29 | unitless | Table 1 |

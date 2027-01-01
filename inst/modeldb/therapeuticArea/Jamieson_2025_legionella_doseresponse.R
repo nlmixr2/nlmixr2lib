@@ -44,43 +44,28 @@ Jamieson_2025_legionella_doseresponse <- function() {
   vignette <- "Jamieson_2025_legionella"
 
   paper_specific_parameters <- c(
-    "alpha_betapoisson_fixedburst",
-    "alpha_betapoisson_hetero",
-    "alpha_betapoisson_nbburst",
-    "alpha_burr1_fixedburst",
-    "alpha_burr1_hetero",
-    "alpha_burr1_nbburst",
-    "alpha_burr2_fixedburst",
-    "alpha_burr2_hetero",
-    "alpha_burr2_nbburst",
-    "alpha_hill_fixedburst",
-    "alpha_hill_hetero",
-    "alpha_hill_nbburst",
-    "beta_betapoisson_fixedburst",
-    "beta_betapoisson_hetero",
-    "beta_betapoisson_nbburst",
-    "beta_burr1_fixedburst",
-    "beta_burr1_hetero",
-    "beta_burr1_nbburst",
-    "beta_burr2_fixedburst",
-    "beta_burr2_hetero",
-    "beta_burr2_nbburst",
-    "d50_burr1_fixedburst",
-    "d50_burr1_hetero",
-    "d50_burr1_nbburst",
-    "d50_burr2_fixedburst",
-    "d50_burr2_hetero",
-    "d50_burr2_nbburst",
-    "d50_exponential_fixedburst",
-    "d50_exponential_hetero",
-    "d50_exponential_nbburst",
-    "d50_hill_fixedburst",
-    "d50_hill_hetero",
-    "d50_hill_nbburst",
+    "shape_betapoisson_first_fixedburst",
+    "shape_betapoisson_first_hetero",
+    "shape_betapoisson_first_nbburst",
+    "pow_threshold_burr1_fixedburst",
+    "pow_threshold_burr1_hetero",
+    "pow_threshold_burr1_nbburst",
+    "pow_threshold_burr2_fixedburst",
+    "pow_threshold_burr2_hetero",
+    "pow_threshold_burr2_nbburst",
+    "shape_betapoisson_second_fixedburst",
+    "shape_betapoisson_second_hetero",
+    "shape_betapoisson_second_nbburst",
+    "rate_single_hit_burr1_fixedburst",
+    "rate_single_hit_burr1_hetero",
+    "rate_single_hit_burr1_nbburst",
+    "rate_single_hit_burr2_fixedburst",
+    "rate_single_hit_burr2_hetero",
+    "rate_single_hit_burr2_nbburst",
     "dr_form",
-    "gamma_burr2_fixedburst",
-    "gamma_burr2_hetero",
-    "gamma_burr2_nbburst",
+    "coef_exponential_limit_burr2_fixedburst",
+    "coef_exponential_limit_burr2_hetero",
+    "coef_exponential_limit_burr2_nbburst",
     "wh_variant"
   )
 
@@ -125,85 +110,85 @@ Jamieson_2025_legionella_doseresponse <- function() {
     label("Within-host simulation the curve was fitted to: 0 = model A (constant rupture size), 1 = model B (negative-binomial rupture size), 2 = model C (heterogeneous population) (unitless)") # Results, start of section 3
 
     # ---- Exponential, P(d) = 1 - exp(-log(2) d / d50) (Table 1 row 1) ----
-    d50_exponential_fixedburst <- fixed(8.84)
+    ed50_exponential_fixedburst <- fixed(8.84)
     label("Exponential ID50, within-host model A (organisms)") # Table 4 exponential, model A: d50 = 8.84 (SE 0.02, S1 Appendix Table 1)
-    d50_exponential_nbburst <- fixed(8.95)
+    ed50_exponential_nbburst <- fixed(8.95)
     label("Exponential ID50, within-host model B (organisms)") # Table 4 exponential, model B: d50 = 8.95 (SE 0.02)
-    d50_exponential_hetero <- fixed(8.97)
+    ed50_exponential_hetero <- fixed(8.97)
     label("Exponential ID50, within-host model C (organisms)") # Table 4 exponential, model C: d50 = 8.97 (SE 0.02)
 
     # ---- Exact beta-Poisson, P(d) = 1 - 1F1(alpha, alpha + beta, -d) (Table 1 row 2) ----
-    alpha_betapoisson_fixedburst <- fixed(212.62)
+    shape_betapoisson_first_fixedburst <- fixed(212.62)
     label("Beta-Poisson alpha_b, within-host model A (unitless)") # Table 4 beta-Poisson, model A: alpha_b = 212.62 (SE 227.7)
-    beta_betapoisson_fixedburst <- fixed(2489.22)
+    shape_betapoisson_second_fixedburst <- fixed(2489.22)
     label("Beta-Poisson beta_b, within-host model A (unitless)") # Table 4 beta-Poisson, model A: beta_b = 2489.22 (SE 2674.7)
-    alpha_betapoisson_nbburst <- fixed(1190)
+    shape_betapoisson_first_nbburst <- fixed(1190)
     label("Beta-Poisson alpha_b, within-host model B (unitless)") # Table 4 beta-Poisson, model B: alpha_b = 1190 (SE 6137)
-    beta_betapoisson_nbburst <- fixed(14166)
+    shape_betapoisson_second_nbburst <- fixed(14166)
     label("Beta-Poisson beta_b, within-host model B (unitless)") # Table 4 beta-Poisson, model B: beta_b = 14166 (SE 73086)
-    alpha_betapoisson_hetero <- fixed(17.61)
+    shape_betapoisson_first_hetero <- fixed(17.61)
     label("Beta-Poisson alpha_b, within-host model C (unitless)") # Table 4 beta-Poisson, model C: alpha_b = 17.61 (SE 1.51)
-    beta_betapoisson_hetero <- fixed(201.42)
+    shape_betapoisson_second_hetero <- fixed(201.42)
     label("Beta-Poisson beta_b, within-host model C (unitless)") # Table 4 beta-Poisson, model C: beta_b = 201.42 (SE 17.97)
 
     # ---- Hill, P(d) = 1 / (1 + (d50 / d)^alpha) (Table 1 row 3) ----
-    alpha_hill_fixedburst <- fixed(1.76)
+    hill_dose_response_fixedburst <- fixed(1.76)
     label("Hill slope alpha_h, within-host model A (unitless)") # Table 4 Hill, model A: alpha_h = 1.76 (SE 0.02)
-    d50_hill_fixedburst <- fixed(8.54)
+    ed50_hill_fixedburst <- fixed(8.54)
     label("Hill ID50, within-host model A (organisms)") # Table 4 Hill, model A: d50 = 8.54 (SE 0.08)
-    alpha_hill_nbburst <- fixed(1.77)
+    hill_dose_response_nbburst <- fixed(1.77)
     label("Hill slope alpha_h, within-host model B (unitless)") # Table 4 Hill, model B: alpha_h = 1.77 (SE 0.02)
-    d50_hill_nbburst <- fixed(8.66)
+    ed50_hill_nbburst <- fixed(8.66)
     label("Hill ID50, within-host model B (organisms)") # Table 4 Hill, model B: d50 = 8.66 (SE 0.07)
-    alpha_hill_hetero <- fixed(1.72)
+    hill_dose_response_hetero <- fixed(1.72)
     label("Hill slope alpha_h, within-host model C (unitless)") # Table 4 Hill, model C: alpha_h = 1.72 (SE 0.02)
-    d50_hill_hetero <- fixed(8.52)
+    ed50_hill_hetero <- fixed(8.52)
     label("Hill ID50, within-host model C (organisms)") # Table 4 Hill, model C: d50 = 8.52 (SE 0.08)
 
     # ---- Burr 1, P(d) = 1 / (1 + (d50 / d)^alpha exp(-beta (d - d50))) (Eq. 2.9) ----
-    alpha_burr1_fixedburst <- fixed(0.79)
+    pow_threshold_burr1_fixedburst <- fixed(0.79)
     label("Burr 1 threshold-hypothesis exponent alpha_B, within-host model A (unitless)") # Table 4 Burr 1, model A: alpha_B = 0.79 (SE 0.01)
-    beta_burr1_fixedburst <- fixed(0.06)
+    rate_single_hit_burr1_fixedburst <- fixed(0.06)
     label("Burr 1 single-hit-hypothesis rate beta_B, within-host model A (1/organism)") # Table 4 Burr 1, model A: beta_B = 0.06 (SE 0.001)
-    d50_burr1_fixedburst <- fixed(8.90)
+    ed50_burr1_fixedburst <- fixed(8.90)
     label("Burr 1 ID50, within-host model A (organisms)") # Table 4 Burr 1, model A: d50 = 8.90 (SE 0.02)
-    alpha_burr1_nbburst <- fixed(0.87)
+    pow_threshold_burr1_nbburst <- fixed(0.87)
     label("Burr 1 threshold-hypothesis exponent alpha_B, within-host model B (unitless)") # Table 4 Burr 1, model B: alpha_B = 0.87 (SE 0.01)
-    beta_burr1_nbburst <- fixed(0.06)
+    rate_single_hit_burr1_nbburst <- fixed(0.06)
     label("Burr 1 single-hit-hypothesis rate beta_B, within-host model B (1/organism)") # Table 4 Burr 1, model B: beta_B = 0.06 (SE 0.001)
-    d50_burr1_nbburst <- fixed(9.01)
+    ed50_burr1_nbburst <- fixed(9.01)
     label("Burr 1 ID50, within-host model B (organisms)") # Table 4 Burr 1, model B: d50 = 9.01 (SE 0.02)
-    alpha_burr1_hetero <- fixed(0.81)
+    pow_threshold_burr1_hetero <- fixed(0.81)
     label("Burr 1 threshold-hypothesis exponent alpha_B, within-host model C (unitless)") # Table 4 Burr 1, model C: alpha_B = 0.81 (SE 0.01)
-    beta_burr1_hetero <- fixed(0.06)
+    rate_single_hit_burr1_hetero <- fixed(0.06)
     label("Burr 1 single-hit-hypothesis rate beta_B, within-host model C (1/organism)") # Table 4 Burr 1, model C: beta_B = 0.06 (SE 0.0001)
-    d50_burr1_hetero <- fixed(8.84)
+    ed50_burr1_hetero <- fixed(8.84)
     label("Burr 1 ID50, within-host model C (organisms)") # Table 4 Burr 1, model C: d50 = 8.84 (SE 0.02)
 
     # ---- Burr 2 (Eq. 2.10), P(d) = 1 / (1 + (exp(gamma d50) - 1) / (exp(gamma d) - 1) (d50 / d)^alpha exp(-beta (d - d50))) ----
-    alpha_burr2_fixedburst <- fixed(-0.14)
+    pow_threshold_burr2_fixedburst <- fixed(-0.14)
     label("Burr 2 threshold-hypothesis exponent alpha_D, within-host model A (unitless)") # Table 4 Burr 2, model A: alpha_D = -0.14 (SE 0.02)
-    beta_burr2_fixedburst <- fixed(0.08)
+    rate_single_hit_burr2_fixedburst <- fixed(0.08)
     label("Burr 2 single-hit-hypothesis rate beta_D, within-host model A (1/organism)") # Table 4 Burr 2, model A: beta_D = 0.08 (SE 0.002)
-    gamma_burr2_fixedburst <- fixed(-0.07)
+    coef_exponential_limit_burr2_fixedburst <- fixed(-0.07)
     label("Burr 2 exponential-limit parameter gamma_D, within-host model A (1/organism)") # Table 4 Burr 2, model A: gamma_D = -0.07 (SE 0.01)
-    d50_burr2_fixedburst <- fixed(8.861)
+    ed50_burr2_fixedburst <- fixed(8.861)
     label("Burr 2 ID50, within-host model A (organisms)") # Table 4 Burr 2, model A: d50 = 8.861 (SE 0.03)
-    alpha_burr2_nbburst <- fixed(0.04)
+    pow_threshold_burr2_nbburst <- fixed(0.04)
     label("Burr 2 threshold-hypothesis exponent alpha_D, within-host model B (unitless)") # Table 4 Burr 2, model B: alpha_D = 0.04 (SE 0.03)
-    beta_burr2_nbburst <- fixed(0.08)
+    rate_single_hit_burr2_nbburst <- fixed(0.08)
     label("Burr 2 single-hit-hypothesis rate beta_D, within-host model B (1/organism)") # Table 4 Burr 2, model B: beta_D = 0.08 (SE 0.001)
-    gamma_burr2_nbburst <- fixed(-0.13)
+    coef_exponential_limit_burr2_nbburst <- fixed(-0.13)
     label("Burr 2 exponential-limit parameter gamma_D, within-host model B (1/organism)") # Table 4 Burr 2, model B: gamma_D = -0.13 (SE 0.01)
-    d50_burr2_nbburst <- fixed(8.89)
+    ed50_burr2_nbburst <- fixed(8.89)
     label("Burr 2 ID50, within-host model B (organisms)") # Table 4 Burr 2, model B: d50 = 8.89 (SE 0.03)
-    alpha_burr2_hetero <- fixed(-0.19)
+    pow_threshold_burr2_hetero <- fixed(-0.19)
     label("Burr 2 threshold-hypothesis exponent alpha_D, within-host model C (unitless)") # Table 4 Burr 2, model C: alpha_D = -0.19 (SE 0.01)
-    beta_burr2_hetero <- fixed(0.06)
+    rate_single_hit_burr2_hetero <- fixed(0.06)
     label("Burr 2 single-hit-hypothesis rate beta_D, within-host model C (1/organism)") # Table 4 Burr 2, model C: beta_D = 0.06 (SE 0.06)
-    gamma_burr2_hetero <- fixed(-0.0001)
+    coef_exponential_limit_burr2_hetero <- fixed(-0.0001)
     label("Burr 2 exponential-limit parameter gamma_D, within-host model C (1/organism)") # Table 4 Burr 2, model C: gamma_D = -0.0001 (SE 0.11); Burr 2 reduces to Burr 1 for this variant
-    d50_burr2_hetero <- fixed(8.84)
+    ed50_burr2_hetero <- fixed(8.84)
     label("Burr 2 ID50, within-host model C (organisms)") # Table 4 Burr 2, model C: d50 = 8.84 (SE 0.02)
   })
 
@@ -213,30 +198,30 @@ Jamieson_2025_legionella_doseresponse <- function() {
     wB <- (wh_variant >= 0.5) * (wh_variant < 1.5)
     wC <- (wh_variant >= 1.5)
 
-    d50Exp <- wA * d50_exponential_fixedburst + wB * d50_exponential_nbburst +
-      wC * d50_exponential_hetero
-    aBp <- wA * alpha_betapoisson_fixedburst + wB * alpha_betapoisson_nbburst +
-      wC * alpha_betapoisson_hetero
-    bBp <- wA * beta_betapoisson_fixedburst + wB * beta_betapoisson_nbburst +
-      wC * beta_betapoisson_hetero
-    aHill <- wA * alpha_hill_fixedburst + wB * alpha_hill_nbburst +
-      wC * alpha_hill_hetero
-    d50Hill <- wA * d50_hill_fixedburst + wB * d50_hill_nbburst +
-      wC * d50_hill_hetero
-    aB1 <- wA * alpha_burr1_fixedburst + wB * alpha_burr1_nbburst +
-      wC * alpha_burr1_hetero
-    bB1 <- wA * beta_burr1_fixedburst + wB * beta_burr1_nbburst +
-      wC * beta_burr1_hetero
-    d50B1 <- wA * d50_burr1_fixedburst + wB * d50_burr1_nbburst +
-      wC * d50_burr1_hetero
-    aB2 <- wA * alpha_burr2_fixedburst + wB * alpha_burr2_nbburst +
-      wC * alpha_burr2_hetero
-    bB2 <- wA * beta_burr2_fixedburst + wB * beta_burr2_nbburst +
-      wC * beta_burr2_hetero
-    gB2 <- wA * gamma_burr2_fixedburst + wB * gamma_burr2_nbburst +
-      wC * gamma_burr2_hetero
-    d50B2 <- wA * d50_burr2_fixedburst + wB * d50_burr2_nbburst +
-      wC * d50_burr2_hetero
+    d50Exp <- wA * ed50_exponential_fixedburst + wB * ed50_exponential_nbburst +
+      wC * ed50_exponential_hetero
+    aBp <- wA * shape_betapoisson_first_fixedburst + wB * shape_betapoisson_first_nbburst +
+      wC * shape_betapoisson_first_hetero
+    bBp <- wA * shape_betapoisson_second_fixedburst + wB * shape_betapoisson_second_nbburst +
+      wC * shape_betapoisson_second_hetero
+    aHill <- wA * hill_dose_response_fixedburst + wB * hill_dose_response_nbburst +
+      wC * hill_dose_response_hetero
+    d50Hill <- wA * ed50_hill_fixedburst + wB * ed50_hill_nbburst +
+      wC * ed50_hill_hetero
+    aB1 <- wA * pow_threshold_burr1_fixedburst + wB * pow_threshold_burr1_nbburst +
+      wC * pow_threshold_burr1_hetero
+    bB1 <- wA * rate_single_hit_burr1_fixedburst + wB * rate_single_hit_burr1_nbburst +
+      wC * rate_single_hit_burr1_hetero
+    d50B1 <- wA * ed50_burr1_fixedburst + wB * ed50_burr1_nbburst +
+      wC * ed50_burr1_hetero
+    aB2 <- wA * pow_threshold_burr2_fixedburst + wB * pow_threshold_burr2_nbburst +
+      wC * pow_threshold_burr2_hetero
+    bB2 <- wA * rate_single_hit_burr2_fixedburst + wB * rate_single_hit_burr2_nbburst +
+      wC * rate_single_hit_burr2_hetero
+    gB2 <- wA * coef_exponential_limit_burr2_fixedburst + wB * coef_exponential_limit_burr2_nbburst +
+      wC * coef_exponential_limit_burr2_hetero
+    d50B2 <- wA * ed50_burr2_fixedburst + wB * ed50_burr2_nbburst +
+      wC * ed50_burr2_hetero
 
     dose <- INOC_CFU_LUNG
 

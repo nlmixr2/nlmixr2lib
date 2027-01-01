@@ -28,8 +28,8 @@ absorption-distribution-elimination profile to integrate.
 
 # Population
 
-Krishnan & Dixit fit the four structural parameters (`kp`, `kd`, `c50`,
-`gammaD`) to the time courses of hemoglobin (Hb) and the average intracellular
+Krishnan & Dixit fit the four structural parameters (`k_phosphorylation_ribavirin`, `kel_ribavirin_phosphate`, `conc_doubling_kdeath_rbc`,
+`pow_drug_effect`) to the time courses of hemoglobin (Hb) and the average intracellular
 ribavirin concentration (Cavg) in seven Japanese hepatitis C patients whose
 intracellular ribavirin stayed below 1000 uM during pegylated-interferon +
 ribavirin combination therapy (their reference 47, Hirakawa et al.; Figure 5A).
@@ -58,16 +58,16 @@ contributions.
 
 | Quantity | Model symbol | Value | Source |
 | --- | --- | --- | --- |
-| Phosphorylation rate | `kp` | 65 /day (95% CI 47-84) | Table 1, best-fit (Fig. 5A) |
-| RXP loss rate | `kd` | 0.5 /day (0.3-0.7) | Table 1, best-fit (Fig. 5A) |
-| RXP at which death rate doubles | `c50` | 408 uM (189-628) | Table 1, best-fit (Fig. 5A) |
-| Death-rate Hill coefficient | `gammaD` | 1 (0.2-1.8) | Table 1, best-fit (Fig. 5A) |
+| Phosphorylation rate | `k_phosphorylation_ribavirin` | 65 /day (95% CI 47-84) | Table 1, best-fit (Fig. 5A) |
+| RXP loss rate | `kel_ribavirin_phosphate` | 0.5 /day (0.3-0.7) | Table 1, best-fit (Fig. 5A) |
+| RXP at which death rate doubles | `conc_doubling_kdeath_rbc` | 408 uM (189-628) | Table 1, best-fit (Fig. 5A) |
+| Death-rate Hill coefficient | `pow_drug_effect` | 1 (0.2-1.8) | Table 1, best-fit (Fig. 5A) |
 | Steady-state plasma ribavirin | `rbvSs` | 7.5 uM | Table 1 (ref 47) |
-| Plasma accumulation timescale | `ta` | 5.4 day | Table 1 (refs 6, 38) |
-| Baseline RBC death rate | `D0` | 8.3e-3 /day (= 1/120 day) | Table 1 (refs 49, 66) |
-| Production feedback Hill coefficient | `bProd` | 7 | Table 1 (ref 59) |
+| Plasma accumulation timescale | `time_constant_accumulation_ribavirin` | 5.4 day | Table 1 (refs 6, 38) |
+| Baseline RBC death rate | `kdeath_rbc` | 8.3e-3 /day (= 1/120 day) | Table 1 (refs 49, 66) |
+| Production feedback Hill coefficient | `hill_production_rbc` | 7 | Table 1 (ref 59) |
 | Maximum production rate | `prodMax` | 0.501 g/dL/day | Table 1 (8.4e12 cells/d); supplement 9 (nondim 0.0334 x 15) |
-| Baseline hemoglobin | `Hb0` | 14.4 g/dL | Table 1 (ref 47) |
+| Baseline hemoglobin | `rbase_hb` | 14.4 g/dL | Table 1 (ref 47) |
 
 ## Dimensional analysis
 
@@ -105,15 +105,15 @@ stopifnot(all(abs(s_off$Hb - 14.4) < 1e-3))
 
 ## 2. Mass balance at `t = 0`
 
-At baseline every cohort has zero RXP, so the whole population dies at `D0` and
+At baseline every cohort has zero RXP, so the whole population dies at `kdeath_rbc` and
 the total death flux is `D0 * Hb0`. The production feedback delivers exactly the
 same flux:
 
 ```{r massbalance}
-D0 <- 0.00833; Hb0 <- 14.4; bProd <- 7; prodMax <- 0.501
-N50 <- Hb0 * (prodMax / (D0 * Hb0) - 1)^(-1 / bProd)
-prod0 <- prodMax * N50^bProd / (Hb0^bProd + N50^bProd)
-death0 <- D0 * Hb0
+kdeath_rbc <- 0.00833; rbase_hb <- 14.4; hill_production_rbc <- 7; prodMax <- 0.501
+N50 <- rbase_hb * (prodMax / (kdeath_rbc * rbase_hb) - 1)^(-1 / hill_production_rbc)
+prod0 <- prodMax * N50^hill_production_rbc / (rbase_hb^hill_production_rbc + N50^hill_production_rbc)
+death0 <- kdeath_rbc * rbase_hb
 c(production = prod0, death = death0)
 stopifnot(abs(prod0 - death0) < 1e-9)
 ```
@@ -194,10 +194,10 @@ rtpos <- function(mean, sd, n) {                      # positive-truncated norma
 }
 n_sub <- 200
 cohort <- data.frame(
-  kp     = rtpos(65, sdv(47, 84), n_sub),
-  kd     = rtpos(0.5, sdv(0.3, 0.7), n_sub),
-  c50    = rtpos(408, sdv(189, 628), n_sub),
-  gammaD = rtpos(1, sdv(0.2, 1.8), n_sub)
+  k_phosphorylation_ribavirin     = rtpos(65, sdv(47, 84), n_sub),
+  kel_ribavirin_phosphate     = rtpos(0.5, sdv(0.3, 0.7), n_sub),
+  conc_doubling_kdeath_rbc    = rtpos(408, sdv(189, 628), n_sub),
+  pow_drug_effect = rtpos(1, sdv(0.2, 1.8), n_sub)
 )
 sim <- rxode2::rxSolve(mod, grid, cohort, returnType = "data.frame")
 stopifnot(!anyNA(sim$Hb), !anyNA(sim$Cavg))
@@ -241,7 +241,7 @@ ggplot(per_subj, aes(cavg28, dHb28)) +
   are represented by a cohort whose RXP accumulates from the day's midpoint. The
   packaged model is therefore valid for up to 28 days of continuous therapy;
   simulating further would require more cohorts.
-* **`c50` value.** The model uses the Table 1 best-fit estimate of 408 uM; the
+* **`conc_doubling_kdeath_rbc` value.** The model uses the Table 1 best-fit estimate of 408 uM; the
   demonstration MATLAB program (supplement 9) rounds this to 400 uM (nondimensional
   0.2). The difference shifts the day-28 Hb by under 0.05 g/dL.
 * **Production rate units.** Table 1 reports the maximum production rate as

@@ -58,6 +58,8 @@ Chawla_2025_molnupiravir_lns_gt50 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_lns_gt50")
+
   ini({
     # Chawla 2025 Supplementary Methods equation 2: log(p / (1 - p)) = E0 + Emax * EXP / (EC50 + EXP).
     # Table S5 prints only AUC50 for this model; E0 and Emax were digitised from Figure 1 right panel ('>50 LNS errors').

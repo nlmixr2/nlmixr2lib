@@ -38,5 +38,9 @@ former_names:
   now: f_mutation_res
   models: 2
   step: greek-letters
+- name: mu_mut
+  now: f_mutation_site
+  models: 4
+  step: incoming-models
 gloss: canonical mutation probability per cell division producing resistant progeny
 section: Paper-named mechanistic parameters

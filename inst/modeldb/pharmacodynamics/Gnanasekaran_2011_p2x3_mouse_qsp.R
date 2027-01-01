@@ -47,38 +47,23 @@ Gnanasekaran_2011_p2x3_mouse_qsp <- function() {
   # d1 and d2 are the registered zero-order input durations. The _mbcd
   # names are the Table 1 '+ MbCD' column for the six constants that change.
   paper_specific_parameters <- c(
-    "k1",
-    "k2",
-    "k3",
-    "k4",
-    "k4_mbcd",
-    "l1",
-    "l2",
-    "l3",
-    "l4",
-    "m1",
-    "m2",
-    "m3",
-    "m4",
-    "n1",
-    "n1_mbcd",
-    "n2",
-    "n2_mbcd",
-    "n3",
-    "n3_mbcd",
-    "n4",
-    "n4_mbcd",
-    "k_d1",
-    "k_d2",
-    "k_d3",
-    "k_d4",
-    "k_d5",
-    "k_d5_mbcd",
-    "k_r1",
-    "k_r2",
-    "k_r3",
-    "k_r4",
-    "k_r5"
+    "kopen_channel",
+    "kopen_channel_mbcd",
+    "kclose_channel",
+    "k_desensitized_slow_fast",
+    "k_desensitized_fast_slow",
+    "k_desensitized_fast_slow_mbcd",
+    "kdesensitization_unliganded",
+    "kdesensitization_monoliganded",
+    "kdesensitization_diliganded",
+    "kdesensitization_triliganded",
+    "kdesensitization_open",
+    "kdesensitization_open_mbcd",
+    "kresensitization_unliganded",
+    "kresensitization_monoliganded",
+    "kresensitization_diliganded",
+    "kresensitization_triliganded",
+    "kresensitization_open"
   )
 
   units <- list(
@@ -215,56 +200,56 @@ Gnanasekaran_2011_p2x3_mouse_qsp <- function() {
     # Second-order binding constants are mM^-1 s^-1; all others are s^-1.
 
     # --- Resting branch: agonist binding (k) and unbinding (l), Figure 5A top row
-    k1 <- fixed(24000) ; label("Binding R -> AR, k1 (1/mM/s)")  # Table 1 k1 = 24000 mM-1 s-1 (both columns)
-    l1 <- fixed(15) ; label("Unbinding AR -> R, l1 (1/s)")  # Table 1 l1 = 15 s-1 (both columns)
-    k2 <- fixed(16000) ; label("Binding AR -> A2R, k2 (1/mM/s)")  # Table 1 k2 = 16000 mM-1 s-1 (both columns)
-    l2 <- fixed(30) ; label("Unbinding A2R -> AR, l2 (1/s)")  # Table 1 l2 = 30 s-1 (both columns)
-    k3 <- fixed(8000) ; label("Binding A2R -> A3R, k3 (1/mM/s)")  # Table 1 k3 = 8000 mM-1 s-1 (both columns)
-    l3 <- fixed(45) ; label("Unbinding A3R -> A2R, l3 (1/s)")  # Table 1 l3 = 45 s-1 (both columns)
+    kon_resting_monoliganded <- fixed(24000) ; label("Binding R -> AR, k1 (1/mM/s)")  # Table 1 k1 = 24000 mM-1 s-1 (both columns)
+    koff_resting_monoliganded <- fixed(15) ; label("Unbinding AR -> R, l1 (1/s)")  # Table 1 l1 = 15 s-1 (both columns)
+    kon_resting_diliganded <- fixed(16000) ; label("Binding AR -> A2R, k2 (1/mM/s)")  # Table 1 k2 = 16000 mM-1 s-1 (both columns)
+    koff_resting_diliganded <- fixed(30) ; label("Unbinding A2R -> AR, l2 (1/s)")  # Table 1 l2 = 30 s-1 (both columns)
+    kon_resting_triliganded <- fixed(8000) ; label("Binding A2R -> A3R, k3 (1/mM/s)")  # Table 1 k3 = 8000 mM-1 s-1 (both columns)
+    koff_resting_triliganded <- fixed(45) ; label("Unbinding A3R -> A2R, l3 (1/s)")  # Table 1 l3 = 45 s-1 (both columns)
 
     # --- Gating of the fully bound receptor, Figure 5A top row right
-    k4 <- fixed(75) ; label("Opening A3R -> A3Ro, k4, control (1/s)")  # Table 1 k4 Control = 75 s-1
-    k4_mbcd <- fixed(40) ; label("Opening A3R -> A3Ro, k4, after MbCD (1/s)")  # Table 1 k4 + MbCD = 40 s-1
-    l4 <- fixed(10) ; label("Closing A3Ro -> A3R, l4 (1/s)")  # Table 1 l4 = 10 s-1 (both columns)
+    kopen_channel <- fixed(75) ; label("Opening A3R -> A3Ro, k4, control (1/s)")  # Table 1 k4 Control = 75 s-1
+    kopen_channel_mbcd <- fixed(40) ; label("Opening A3R -> A3Ro, k4, after MbCD (1/s)")  # Table 1 k4 + MbCD = 40 s-1
+    kclose_channel <- fixed(10) ; label("Closing A3Ro -> A3R, l4 (1/s)")  # Table 1 l4 = 10 s-1 (both columns)
 
     # --- Desensitized branch: agonist binding (m) and unbinding (n), Figure 5A bottom row
-    m1 <- fixed(24000) ; label("Binding D -> AD, m1 (1/mM/s)")  # Table 1 m1 = 24000 mM-1 s-1 (both columns)
-    n1 <- fixed(0.01) ; label("Unbinding AD -> D, n1, control (1/s)")  # Table 1 n1 Control = 0.01 s-1
-    n1_mbcd <- fixed(0.019) ; label("Unbinding AD -> D, n1, after MbCD (1/s)")  # Table 1 n1 + MbCD = 0.019 s-1
-    m2 <- fixed(16000) ; label("Binding AD -> A2D, m2 (1/mM/s)")  # Table 1 m2 = 16000 mM-1 s-1 (both columns)
-    n2 <- fixed(0.02) ; label("Unbinding A2D -> AD, n2, control (1/s)")  # Table 1 n2 Control = 0.02 s-1
-    n2_mbcd <- fixed(0.038) ; label("Unbinding A2D -> AD, n2, after MbCD (1/s)")  # Table 1 n2 + MbCD = 0.038 s-1
-    m3 <- fixed(8000) ; label("Binding A2D -> A3D, m3 (1/mM/s)")  # Table 1 m3 = 8000 mM-1 s-1 (both columns)
-    n3 <- fixed(0.03) ; label("Unbinding A3D -> A2D, n3, control (1/s)")  # Table 1 n3 Control = 0.03 s-1
-    n3_mbcd <- fixed(0.057) ; label("Unbinding A3D -> A2D, n3, after MbCD (1/s)")  # Table 1 n3 + MbCD = 0.057 s-1
-    m4 <- fixed(0.001) ; label("Transition A3D -> A3Df, m4 (1/s)")  # Table 1 m4 = 0.001 s-1 (both columns)
-    n4 <- fixed(0.44) ; label("Transition A3Df -> A3D, n4, control (1/s)")  # Table 1 n4 Control = 0.44 s-1
-    n4_mbcd <- fixed(0.68) ; label("Transition A3Df -> A3D, n4, after MbCD (1/s)")  # Table 1 n4 + MbCD = 0.68 s-1
+    kon_desensitized_monoliganded <- fixed(24000) ; label("Binding D -> AD, m1 (1/mM/s)")  # Table 1 m1 = 24000 mM-1 s-1 (both columns)
+    koff_desensitized_monoliganded <- fixed(0.01) ; label("Unbinding AD -> D, n1, control (1/s)")  # Table 1 n1 Control = 0.01 s-1
+    koff_desensitized_monoliganded_mbcd <- fixed(0.019) ; label("Unbinding AD -> D, n1, after MbCD (1/s)")  # Table 1 n1 + MbCD = 0.019 s-1
+    kon_desensitized_diliganded <- fixed(16000) ; label("Binding AD -> A2D, m2 (1/mM/s)")  # Table 1 m2 = 16000 mM-1 s-1 (both columns)
+    koff_desensitized_diliganded <- fixed(0.02) ; label("Unbinding A2D -> AD, n2, control (1/s)")  # Table 1 n2 Control = 0.02 s-1
+    koff_desensitized_diliganded_mbcd <- fixed(0.038) ; label("Unbinding A2D -> AD, n2, after MbCD (1/s)")  # Table 1 n2 + MbCD = 0.038 s-1
+    kon_desensitized_triliganded <- fixed(8000) ; label("Binding A2D -> A3D, m3 (1/mM/s)")  # Table 1 m3 = 8000 mM-1 s-1 (both columns)
+    koff_desensitized_triliganded <- fixed(0.03) ; label("Unbinding A3D -> A2D, n3, control (1/s)")  # Table 1 n3 Control = 0.03 s-1
+    koff_desensitized_triliganded_mbcd <- fixed(0.057) ; label("Unbinding A3D -> A2D, n3, after MbCD (1/s)")  # Table 1 n3 + MbCD = 0.057 s-1
+    k_desensitized_slow_fast <- fixed(0.001) ; label("Transition A3D -> A3Df, m4 (1/s)")  # Table 1 m4 = 0.001 s-1 (both columns)
+    k_desensitized_fast_slow <- fixed(0.44) ; label("Transition A3Df -> A3D, n4, control (1/s)")  # Table 1 n4 Control = 0.44 s-1
+    k_desensitized_fast_slow_mbcd <- fixed(0.68) ; label("Transition A3Df -> A3D, n4, after MbCD (1/s)")  # Table 1 n4 + MbCD = 0.68 s-1
 
     # --- Vertical transitions: desensitization d (down) and resensitization r (up), Figure 5A
-    k_d1 <- fixed(0.00001) ; label("Desensitization R -> D, d1 (1/s)")  # Table 1 d1 = 0.00001 s-1 (both columns)
-    k_r1 <- fixed(10) ; label("Resensitization D -> R, r1 (1/s)")  # Table 1 r1 = 10 s-1 (both columns)
-    k_d2 <- fixed(0.12) ; label("Desensitization AR -> AD, d2 (1/s)")  # Table 1 d2 = 0.12 s-1 (both columns)
-    k_r2 <- fixed(0.00001) ; label("Resensitization AD -> AR, r2 (1/s)")  # Table 1 r2 = 0.00001 s-1 (both columns)
-    k_d3 <- fixed(0.00001) ; label("Desensitization A2R -> A2D, d3 (1/s)")  # Table 1 d3 = 0.00001 s-1 (both columns)
-    k_r3 <- fixed(0.00001) ; label("Resensitization A2D -> A2R, r3 (1/s)")  # Table 1 r3 = 0.00001 s-1 (both columns)
-    k_d4 <- fixed(0.00001) ; label("Desensitization A3R -> A3D, d4 (1/s)")  # Table 1 d4 = 0.00001 s-1 (both columns)
-    k_r4 <- fixed(0.00001) ; label("Resensitization A3D -> A3R, r4 (1/s)")  # Table 1 r4 = 0.00001 s-1 (both columns)
-    k_d5 <- fixed(9.0) ; label("Desensitization A3Ro -> A3Df, d5, control (1/s)")  # Table 1 d5 Control = 9.0 s-1
-    k_d5_mbcd <- fixed(13.0) ; label("Desensitization A3Ro -> A3Df, d5, after MbCD (1/s)")  # Table 1 d5 + MbCD = 13.0 s-1
-    k_r5 <- fixed(1.1) ; label("Resensitization A3Df -> A3Ro, r5 (1/s)")  # Table 1 r5 = 1.1 s-1 (both columns)
+    kdesensitization_unliganded <- fixed(0.00001) ; label("Desensitization R -> D, d1 (1/s)")  # Table 1 d1 = 0.00001 s-1 (both columns)
+    kresensitization_unliganded <- fixed(10) ; label("Resensitization D -> R, r1 (1/s)")  # Table 1 r1 = 10 s-1 (both columns)
+    kdesensitization_monoliganded <- fixed(0.12) ; label("Desensitization AR -> AD, d2 (1/s)")  # Table 1 d2 = 0.12 s-1 (both columns)
+    kresensitization_monoliganded <- fixed(0.00001) ; label("Resensitization AD -> AR, r2 (1/s)")  # Table 1 r2 = 0.00001 s-1 (both columns)
+    kdesensitization_diliganded <- fixed(0.00001) ; label("Desensitization A2R -> A2D, d3 (1/s)")  # Table 1 d3 = 0.00001 s-1 (both columns)
+    kresensitization_diliganded <- fixed(0.00001) ; label("Resensitization A2D -> A2R, r3 (1/s)")  # Table 1 r3 = 0.00001 s-1 (both columns)
+    kdesensitization_triliganded <- fixed(0.00001) ; label("Desensitization A3R -> A3D, d4 (1/s)")  # Table 1 d4 = 0.00001 s-1 (both columns)
+    kresensitization_triliganded <- fixed(0.00001) ; label("Resensitization A3D -> A3R, r4 (1/s)")  # Table 1 r4 = 0.00001 s-1 (both columns)
+    kdesensitization_open <- fixed(9.0) ; label("Desensitization A3Ro -> A3Df, d5, control (1/s)")  # Table 1 d5 Control = 9.0 s-1
+    kdesensitization_open_mbcd <- fixed(13.0) ; label("Desensitization A3Ro -> A3Df, d5, after MbCD (1/s)")  # Table 1 d5 + MbCD = 13.0 s-1
+    kresensitization_open <- fixed(1.1) ; label("Resensitization A3Df -> A3Ro, r5 (1/s)")  # Table 1 r5 = 1.1 s-1 (both columns)
   })
   model({
     # Applied agonist concentration (mM).
     conc_ag <- CONC_ABMEATP_MM
 
     # Table 1 column selected by the cholesterol-depletion pretreatment.
-    k4_i <- k4 * (1 - TRT_MBCD) + k4_mbcd * TRT_MBCD
-    n1_i <- n1 * (1 - TRT_MBCD) + n1_mbcd * TRT_MBCD
-    n2_i <- n2 * (1 - TRT_MBCD) + n2_mbcd * TRT_MBCD
-    n3_i <- n3 * (1 - TRT_MBCD) + n3_mbcd * TRT_MBCD
-    n4_i <- n4 * (1 - TRT_MBCD) + n4_mbcd * TRT_MBCD
-    k_d5_i <- k_d5 * (1 - TRT_MBCD) + k_d5_mbcd * TRT_MBCD
+    kopen_channel_i <- kopen_channel * (1 - TRT_MBCD) + kopen_channel_mbcd * TRT_MBCD
+    n1_i <- koff_desensitized_monoliganded * (1 - TRT_MBCD) + koff_desensitized_monoliganded_mbcd * TRT_MBCD
+    n2_i <- koff_desensitized_diliganded * (1 - TRT_MBCD) + koff_desensitized_diliganded_mbcd * TRT_MBCD
+    n3_i <- koff_desensitized_triliganded * (1 - TRT_MBCD) + koff_desensitized_triliganded_mbcd * TRT_MBCD
+    n4_i <- k_desensitized_fast_slow * (1 - TRT_MBCD) + k_desensitized_fast_slow_mbcd * TRT_MBCD
+    k_d5_i <- kdesensitization_open * (1 - TRT_MBCD) + kdesensitization_open_mbcd * TRT_MBCD
 
     # Every receptor starts in the resting unbound state.
     rec_r(0) <- 1
@@ -275,22 +260,22 @@ Gnanasekaran_2011_p2x3_mouse_qsp <- function() {
     # k1-k3 and m1-m3 already carry the 3:2:1 statistical factors (Table 1
     # 24000 / 16000 / 8000), as l1-l3 carry 1:2:3, so each step is a single
     # mass-action term.
-    d/dt(rec_r) <- -k1 * conc_ag * rec_r + l1 * rec_ar - k_d1 * rec_r + k_r1 * rec_d
-    d/dt(rec_ar) <- k1 * conc_ag * rec_r - l1 * rec_ar - k2 * conc_ag * rec_ar + l2 * rec_a2r -
-      k_d2 * rec_ar + k_r2 * rec_ad
-    d/dt(rec_a2r) <- k2 * conc_ag * rec_ar - l2 * rec_a2r - k3 * conc_ag * rec_a2r + l3 * rec_a3r -
-      k_d3 * rec_a2r + k_r3 * rec_a2d
-    d/dt(rec_a3r) <- k3 * conc_ag * rec_a2r - l3 * rec_a3r - k4_i * rec_a3r + l4 * rec_a3ro -
-      k_d4 * rec_a3r + k_r4 * rec_a3d
-    d/dt(rec_a3ro) <- k4_i * rec_a3r - l4 * rec_a3ro - k_d5_i * rec_a3ro + k_r5 * rec_a3df
-    d/dt(rec_d) <- -m1 * conc_ag * rec_d + n1_i * rec_ad + k_d1 * rec_r - k_r1 * rec_d
-    d/dt(rec_ad) <- m1 * conc_ag * rec_d - n1_i * rec_ad - m2 * conc_ag * rec_ad + n2_i * rec_a2d +
-      k_d2 * rec_ar - k_r2 * rec_ad
-    d/dt(rec_a2d) <- m2 * conc_ag * rec_ad - n2_i * rec_a2d - m3 * conc_ag * rec_a2d + n3_i * rec_a3d +
-      k_d3 * rec_a2r - k_r3 * rec_a2d
-    d/dt(rec_a3d) <- m3 * conc_ag * rec_a2d - n3_i * rec_a3d - m4 * rec_a3d + n4_i * rec_a3df +
-      k_d4 * rec_a3r - k_r4 * rec_a3d
-    d/dt(rec_a3df) <- m4 * rec_a3d - n4_i * rec_a3df + k_d5_i * rec_a3ro - k_r5 * rec_a3df
+    d/dt(rec_r) <- -kon_resting_monoliganded * conc_ag * rec_r + koff_resting_monoliganded * rec_ar - kdesensitization_unliganded * rec_r + kresensitization_unliganded * rec_d
+    d/dt(rec_ar) <- kon_resting_monoliganded * conc_ag * rec_r - koff_resting_monoliganded * rec_ar - kon_resting_diliganded * conc_ag * rec_ar + koff_resting_diliganded * rec_a2r -
+      kdesensitization_monoliganded * rec_ar + kresensitization_monoliganded * rec_ad
+    d/dt(rec_a2r) <- kon_resting_diliganded * conc_ag * rec_ar - koff_resting_diliganded * rec_a2r - kon_resting_triliganded * conc_ag * rec_a2r + koff_resting_triliganded * rec_a3r -
+      kdesensitization_diliganded * rec_a2r + kresensitization_diliganded * rec_a2d
+    d/dt(rec_a3r) <- kon_resting_triliganded * conc_ag * rec_a2r - koff_resting_triliganded * rec_a3r - kopen_channel_i * rec_a3r + kclose_channel * rec_a3ro -
+      kdesensitization_triliganded * rec_a3r + kresensitization_triliganded * rec_a3d
+    d/dt(rec_a3ro) <- kopen_channel_i * rec_a3r - kclose_channel * rec_a3ro - k_d5_i * rec_a3ro + kresensitization_open * rec_a3df
+    d/dt(rec_d) <- -kon_desensitized_monoliganded * conc_ag * rec_d + n1_i * rec_ad + kdesensitization_unliganded * rec_r - kresensitization_unliganded * rec_d
+    d/dt(rec_ad) <- kon_desensitized_monoliganded * conc_ag * rec_d - n1_i * rec_ad - kon_desensitized_diliganded * conc_ag * rec_ad + n2_i * rec_a2d +
+      kdesensitization_monoliganded * rec_ar - kresensitization_monoliganded * rec_ad
+    d/dt(rec_a2d) <- kon_desensitized_diliganded * conc_ag * rec_ad - n2_i * rec_a2d - kon_desensitized_triliganded * conc_ag * rec_a2d + n3_i * rec_a3d +
+      kdesensitization_diliganded * rec_a2r - kresensitization_diliganded * rec_a2d
+    d/dt(rec_a3d) <- kon_desensitized_triliganded * conc_ag * rec_a2d - n3_i * rec_a3d - k_desensitized_slow_fast * rec_a3d + n4_i * rec_a3df +
+      kdesensitization_triliganded * rec_a3r - kresensitization_triliganded * rec_a3d
+    d/dt(rec_a3df) <- k_desensitized_slow_fast * rec_a3d - n4_i * rec_a3df + k_d5_i * rec_a3ro - kresensitization_open * rec_a3df
 
     # Fraction of receptors open: the simulated current (Figure 5B-C
     # 'fraction of active receptors').

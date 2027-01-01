@@ -28,5 +28,9 @@ former_names:
   now: f_hepatic_artery_hcc
   models: 1
   step: short-stems
+- name: fha
+  now: f_hepatic_artery
+  models: 1
+  step: incoming-models
 gloss: canonical hepatic-artery and portal-vein fractions of the liver blood supply
 section: Paper-named mechanistic parameters

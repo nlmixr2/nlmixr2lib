@@ -86,6 +86,8 @@ FDA_2012_rotigotine_irls <- function() {
     )
   )
 
+  paper_specific_compartments <- c("irlscfb")
+
   ini({
     emax <- 9.32
     label("Typical maximum rotigotine (verum) reduction in IRLS at baseline IRLS 25, theta1; IRLS points (unitless)") # Table 8 'theta1' = 9.32 (RSE 3.29%); TVEV = theta1 + theta5 x (E0 - 25)

@@ -65,10 +65,10 @@ baselines and the equation forms come from the Materials and methods section.
 | `lvp` (Vp0) | 150.00 L | Suppl. Table S1, P4 (Yassen 2007) |
 | `lke0` (keo) | 0.31 1/min | Suppl. Table S1, P5 (calibrated) |
 | `lec50` (C50) | 5.20e-6 g/L = 5.20 ug/L | Suppl. Table S1, P6 (calibrated) |
-| `theta_cl` | 1.09 | Suppl. Table S1, P11 (from Han 2007) |
-| `theta_vc` | 1.01 | Suppl. Table S1, P12 (from Han 2007) |
-| `theta_q` | 0.27 | Suppl. Table S1, P13 (from Han 2007) |
-| `theta_vp` | 0.75 | Suppl. Table S1, P14 (from Han 2007) |
+| `cov_q_total_cl` | 1.09 | Suppl. Table S1, P11 (from Han 2007) |
+| `cov_q_total_vc` | 1.01 | Suppl. Table S1, P12 (from Han 2007) |
+| `cov_q_total_q` | 0.27 | Suppl. Table S1, P13 (from Han 2007) |
+| `cov_q_total_vp` | 0.75 | Suppl. Table S1, P14 (from Han 2007) |
 | `co_baseline` (COB) | 5 L/min | Methods, Eqs 3-6 |
 | `mv_baseline` (MVB) | 6.62 L/min | Methods, Eq 8 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Equations 1-2 |

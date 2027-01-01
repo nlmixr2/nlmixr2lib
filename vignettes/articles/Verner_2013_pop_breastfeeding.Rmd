@@ -230,7 +230,7 @@ children breastfed 0, 4 and 12 months at a maternal daily dose of
 
 ```{r figureS1}
 scen <- lapply(c(0, 4 / 12, 1.0), function(dur) {
-  par <- c(dose = 0.005, duration_excl_breastfeeding = dur, duration_total_breastfeeding = dur)
+  par <- c(dose_pop_daily = 0.005, duration_excl_breastfeeding = dur, duration_total_breastfeeding = dur)
   s <- solve_life(par)
   s <- s[s$AGEchild >= 0 & s$AGEchild <= 3.75 & s$AGEyr >= AD, ]
   s$bf <- paste0(round(dur * 12), " months")
@@ -305,7 +305,7 @@ level) rather than the exact >3-fold ratio.
 ```{r figure6}
 dose_for_milk <- function(milk, dur) {
   s0 <- solve_life(c(
-    dose = 0.01, duration_excl_breastfeeding = dur,
+    dose_pop_daily = 0.01, duration_excl_breastfeeding = dur,
     duration_total_breastfeeding = dur
   ))
   cm <- at_age(s0, AD + 1 / 12, "Cmother_lipid")
@@ -315,7 +315,7 @@ child_profile <- function(milk, weeks) {
   dur <- weeks / WK_PER_YR
   d <- dose_for_milk(milk, dur)
   s <- solve_life(c(
-    dose = d, duration_excl_breastfeeding = dur,
+    dose_pop_daily = d, duration_excl_breastfeeding = dur,
     duration_total_breastfeeding = dur
   ))
   s <- s[s$AGEchild >= 0 & s$AGEchild <= 1 & s$AGEyr >= AD, ]
@@ -364,7 +364,7 @@ months, while the in-utero/birth level tracks the maternal pool.
 ```{r compounds}
 hl <- c(`PCB-52` = 2.6, `PCB-118` = 9.3, `PCB-153` = 14.4, `p,p'-DDT` = 5.0, HCB = 6.0)
 comp <- lapply(names(hl), function(nm) {
-  s <- solve_life(c(dose = 0.01, half_life_yr = hl[[nm]]))
+  s <- solve_life(c(dose_pop_daily = 0.01, half_life_yr = hl[[nm]]))
   data.frame(
     Compound = nm, `Half-life (y)` = hl[[nm]],
     `Child birth (ng/g)` = signif(at_child(s, 0.001, "Cc"), 3),
@@ -403,7 +403,7 @@ stopifnot(
   acslX M-file set each individual's daily oral dose so the simulated
   maternal lipid level matches the measured maternal blood, cord blood or
   breast-milk level at sampling, exploiting the linearity of the system in
-  dose. The model `dose` default (0.01 ug/kg/day) is the acslX script's
+  dose. The model `dose_pop_daily` default (0.01 ug/kg/day) is the acslX script's
   starting value; the vignette back-solves it (Figure 6) and uses a fixed
   5 ng/kg/day for the Figure S1 scenario.
 * **Growth / physiology tables transcribed from the acslX code.** The

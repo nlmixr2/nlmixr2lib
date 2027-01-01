@@ -65,66 +65,9 @@ Shin_2018_egfr_pyk2_cmet_qsp <- function() {
   # ka25 / kd25 -> kon_stattic / koff_stattic (ka is the canonical absorption
   # rate). Each parameter's S3-Table spelling is in its trailing comment.
   paper_specific_parameters <- c(
-    "kc1",
-    "Km1",
-    "kc2",
-    "Km2",
-    "vmax_v2",
-    "vmax_v3",
-    "kc3",
-    "Km3",
-    "ki_v3a",
-    "vmax_v4",
-    "Km4",
-    "Vs5",
-    "vmax_v5",
-    "Km5",
-    "kdeg6",
-    "vmax_v7",
-    "Km7",
-    "kdeg8",
-    "kc9a",
-    "kc9b",
-    "Km9",
-    "vmax_v10",
-    "kc10",
-    "Km10",
-    "kc11",
-    "Km11",
-    "kc12",
-    "vmax_v12",
-    "Km12",
-    "Vs13",
-    "vmax_v13",
-    "Km13",
-    "kdeg14",
-    "vmax_v15",
-    "Km15",
-    "kc16",
-    "kdeg16",
-    "Km16",
-    "kc17",
-    "Km17",
-    "vmax_v18",
-    "Km18",
-    "kc19",
-    "Km19",
-    "kc20",
-    "vmax_v20",
-    "Km20",
-    "kc21",
-    "Km21",
-    "vmax_v22",
-    "Km22",
-    "kc23a",
-    "kc23b",
-    "Km23",
-    "vmax_v24",
-    "Km24",
-    "ki_v9",
-    "ki_v23",
-    "kon_stattic",
-    "koff_stattic",
+    "ki_ubiquitination_egfr_pyk2",
+    "ki_tepotinib_phosphorylation_pyk2",
+    "ki_tepotinib_phosphorylation_erk",
     "caEGF",
     "caHGF",
     "EGFRtot",
@@ -132,8 +75,8 @@ Shin_2018_egfr_pyk2_cmet_qsp <- function() {
     "Cbltot",
     "PTPtot",
     "ERKtot",
-    "ki_v1",
-    "ki_v3b"
+    "ki_gefitinib",
+    "ki_pf431396_pyk2"
   )
 
   units <- list(
@@ -284,78 +227,78 @@ Shin_2018_egfr_pyk2_cmet_qsp <- function() {
     # single published parameter set, not re-estimated. Units are nM and min.
     # ===================================================================
     # Reaction 1/2: EGFR <-> pEGFR
-    kc1 <- fixed(413.048); label("v1 EGF-driven EGFR phosphorylation rate constant (1/min)") # S3 Table kc1
-    Km1 <- fixed(248.886); label("v1 Michaelis constant for EGFR (nM)") # S3 Table Km1
-    vmax_v2 <- fixed(112.202); label("v2 basal pEGFR dephosphorylation Vmax (nM/min)") # S3 Table Vmax2
-    kc2 <- fixed(1406.05); label("v2 aPTP-driven pEGFR dephosphorylation rate constant (1/min)") # S3 Table kc2
-    Km2 <- fixed(3.80189); label("v2 Michaelis constant for pEGFR (nM)") # S3 Table Km2
+    kcat_phosphorylation_egfr_by_egf <- fixed(413.048); label("v1 EGF-driven EGFR phosphorylation rate constant (1/min)") # S3 Table kc1
+    km_phosphorylation_egfr <- fixed(248.886); label("v1 Michaelis constant for EGFR (nM)") # S3 Table Km1
+    vmax_dephosphorylation_egfr <- fixed(112.202); label("v2 basal pEGFR dephosphorylation Vmax (nM/min)") # S3 Table Vmax2
+    kcat_dephosphorylation_egfr_by_ptp <- fixed(1406.05); label("v2 aPTP-driven pEGFR dephosphorylation rate constant (1/min)") # S3 Table kc2
+    km_dephosphorylation_egfr <- fixed(3.80189); label("v2 Michaelis constant for pEGFR (nM)") # S3 Table Km2
     # Reaction 3/4: EGFR <-> EGFRub (ubiquitination, PYK2-attenuated)
-    vmax_v3 <- fixed(0.000103753); label("v3 basal EGFR ubiquitination Vmax (nM/min)") # S3 Table Vmax3
-    kc3 <- fixed(10.7895); label("v3 pCbl-driven EGFR ubiquitination rate constant (1/min)") # S3 Table kc3
-    Km3 <- fixed(2.2856); label("v3 Michaelis constant for EGFR (nM)") # S3 Table Km3
-    ki_v3a <- fixed(0.0835603); label("v3 PYK2 inhibition constant of EGFR ubiquitination (nM)") # S3 Table Ki3a
-    vmax_v4 <- fixed(11.1173); label("v4 EGFR deubiquitination Vmax (nM/min)") # S3 Table Vmax4
-    Km4 <- fixed(90.7821); label("v4 Michaelis constant for EGFRub (nM)") # S3 Table Km4
+    vmax_ubiquitination_egfr <- fixed(0.000103753); label("v3 basal EGFR ubiquitination Vmax (nM/min)") # S3 Table Vmax3
+    kcat_ubiquitination_egfr_by_cbl <- fixed(10.7895); label("v3 pCbl-driven EGFR ubiquitination rate constant (1/min)") # S3 Table kc3
+    km_ubiquitination_egfr <- fixed(2.2856); label("v3 Michaelis constant for EGFR (nM)") # S3 Table Km3
+    ki_ubiquitination_egfr_pyk2 <- fixed(0.0835603); label("v3 PYK2 inhibition constant of EGFR ubiquitination (nM)") # S3 Table Ki3a
+    vmax_deubiquitination_egfr <- fixed(11.1173); label("v4 EGFR deubiquitination Vmax (nM/min)") # S3 Table Vmax4
+    km_deubiquitination_egfr <- fixed(90.7821); label("v4 Michaelis constant for EGFRub (nM)") # S3 Table Km4
     # Reaction 5/6: PYK2 mRNA synthesis (STAT3-driven) and degradation
-    Vs5 <- fixed(26.5461); label("v5 basal PYK2 mRNA synthesis rate (nM/min)") # S3 Table Vs5
-    vmax_v5 <- fixed(34.0408); label("v5 pSTAT3-driven PYK2 mRNA synthesis Vmax (nM/min)") # S3 Table Vmax5
-    Km5 <- fixed(4.74242); label("v5 Michaelis constant for pSTAT3 (nM)") # S3 Table Km5
-    kdeg6 <- fixed(53.5797); label("v6 PYK2 mRNA degradation rate constant (1/min)") # S3 Table kdeg6
+    ksyn_pyk2_mrna_basal <- fixed(26.5461); label("v5 basal PYK2 mRNA synthesis rate (nM/min)") # S3 Table Vs5
+    vmax_transcription_pyk2 <- fixed(34.0408); label("v5 pSTAT3-driven PYK2 mRNA synthesis Vmax (nM/min)") # S3 Table Vmax5
+    km_transcription_pyk2 <- fixed(4.74242); label("v5 Michaelis constant for pSTAT3 (nM)") # S3 Table Km5
+    kdeg_pyk2_mrna <- fixed(53.5797); label("v6 PYK2 mRNA degradation rate constant (1/min)") # S3 Table kdeg6
     # Reaction 7/8: PYK2 translation and degradation
-    vmax_v7 <- fixed(3.34965); label("v7 PYK2 translation Vmax (nM/min)") # S3 Table Vmax7
-    Km7 <- fixed(3.33426); label("v7 Michaelis constant for PYK2 mRNA (nM)") # S3 Table Km7
-    kdeg8 <- fixed(0.0566239); label("v8 PYK2 protein degradation rate constant (1/min)") # S3 Table kdeg8
+    vmax_translation_pyk2 <- fixed(3.34965); label("v7 PYK2 translation Vmax (nM/min)") # S3 Table Vmax7
+    km_translation_pyk2 <- fixed(3.33426); label("v7 Michaelis constant for PYK2 mRNA (nM)") # S3 Table Km7
+    kdeg_pyk2 <- fixed(0.0566239); label("v8 PYK2 protein degradation rate constant (1/min)") # S3 Table kdeg8
     # Reaction 9/10: PYK2 <-> pPYK2
-    kc9a <- fixed(0.463447); label("v9 pEGFR-driven PYK2 phosphorylation rate constant (1/min)") # S3 Table kc9a
-    kc9b <- fixed(0.988553); label("v9 pc-Met-driven PYK2 phosphorylation rate constant (1/min)") # S3 Table kc9b
-    Km9 <- fixed(34.914); label("v9 Michaelis constant for PYK2 (nM)") # S3 Table Km9
-    vmax_v10 <- fixed(0.530884); label("v10 basal pPYK2 dephosphorylation Vmax (nM/min)") # S3 Table Vmax10
-    kc10 <- fixed(0.00610942); label("v10 aPTP-driven pPYK2 dephosphorylation rate constant (1/min)") # S3 Table kc10
-    Km10 <- fixed(9.14113); label("v10 Michaelis constant for pPYK2 (nM)") # S3 Table Km10
+    kcat_phosphorylation_pyk2_by_egfr <- fixed(0.463447); label("v9 pEGFR-driven PYK2 phosphorylation rate constant (1/min)") # S3 Table kc9a
+    kcat_phosphorylation_pyk2_by_cmet <- fixed(0.988553); label("v9 pc-Met-driven PYK2 phosphorylation rate constant (1/min)") # S3 Table kc9b
+    km_phosphorylation_pyk2 <- fixed(34.914); label("v9 Michaelis constant for PYK2 (nM)") # S3 Table Km9
+    vmax_dephosphorylation_pyk2 <- fixed(0.530884); label("v10 basal pPYK2 dephosphorylation Vmax (nM/min)") # S3 Table Vmax10
+    kcat_dephosphorylation_pyk2_by_ptp <- fixed(0.00610942); label("v10 aPTP-driven pPYK2 dephosphorylation rate constant (1/min)") # S3 Table kc10
+    km_dephosphorylation_pyk2 <- fixed(9.14113); label("v10 Michaelis constant for pPYK2 (nM)") # S3 Table Km10
     # Reaction 11/12: STAT3 <-> pSTAT3
-    kc11 <- fixed(0.321366); label("v11 pPYK2-driven STAT3 phosphorylation rate constant (1/min)") # S3 Table kc11
-    Km11 <- fixed(20.6063); label("v11 Michaelis constant for STAT3 (nM)") # S3 Table Km11
-    vmax_v12 <- fixed(7.63836); label("v12 basal pSTAT3 dephosphorylation Vmax (nM/min)") # S3 Table Vmax12
-    kc12 <- fixed(0.000289734); label("v12 aPTP-driven pSTAT3 dephosphorylation rate constant (1/min)") # S3 Table kc12
-    Km12 <- fixed(11.5878); label("v12 Michaelis constant for pSTAT3 (nM)") # S3 Table Km12
+    kcat_phosphorylation_stat3_by_pyk2 <- fixed(0.321366); label("v11 pPYK2-driven STAT3 phosphorylation rate constant (1/min)") # S3 Table kc11
+    km_phosphorylation_stat3 <- fixed(20.6063); label("v11 Michaelis constant for STAT3 (nM)") # S3 Table Km11
+    vmax_dephosphorylation_stat3 <- fixed(7.63836); label("v12 basal pSTAT3 dephosphorylation Vmax (nM/min)") # S3 Table Vmax12
+    kcat_dephosphorylation_stat3_by_ptp <- fixed(0.000289734); label("v12 aPTP-driven pSTAT3 dephosphorylation rate constant (1/min)") # S3 Table kc12
+    km_dephosphorylation_stat3 <- fixed(11.5878); label("v12 Michaelis constant for pSTAT3 (nM)") # S3 Table Km12
     # Reaction 13/14: c-Met mRNA synthesis (STAT3-driven) and degradation
-    Vs13 <- fixed(0.0937562); label("v13 basal c-Met mRNA synthesis rate (nM/min)") # S3 Table Vs13
-    vmax_v13 <- fixed(0.354813); label("v13 pSTAT3-driven c-Met mRNA synthesis Vmax (nM/min)") # S3 Table Vmax13
-    Km13 <- fixed(38.7258); label("v13 Michaelis constant for pSTAT3 (nM)") # S3 Table Km13
-    kdeg14 <- fixed(4.56037); label("v14 c-Met mRNA degradation rate constant (1/min)") # S3 Table kdeg14
+    ksyn_cmet_mrna_basal <- fixed(0.0937562); label("v13 basal c-Met mRNA synthesis rate (nM/min)") # S3 Table Vs13
+    vmax_transcription_cmet <- fixed(0.354813); label("v13 pSTAT3-driven c-Met mRNA synthesis Vmax (nM/min)") # S3 Table Vmax13
+    km_transcription_cmet <- fixed(38.7258); label("v13 Michaelis constant for pSTAT3 (nM)") # S3 Table Km13
+    kdeg_cmet_mrna <- fixed(4.56037); label("v14 c-Met mRNA degradation rate constant (1/min)") # S3 Table kdeg14
     # Reaction 15/16: c-Met translation and Cbl-mediated degradation
-    vmax_v15 <- fixed(91.4113); label("v15 c-Met translation Vmax (nM/min)") # S3 Table Vmax15
-    Km15 <- fixed(6.45654); label("v15 Michaelis constant for c-Met mRNA (nM)") # S3 Table Km15
-    kdeg16 <- fixed(24.4906); label("v16 basal c-Met degradation rate constant (1/min)") # S3 Table kdeg16
-    kc16 <- fixed(1.1749); label("v16 pCbl-driven c-Met degradation rate constant (1/min)") # S3 Table kc16
-    Km16 <- fixed(528.445); label("v16 Michaelis constant for c-Met (nM)") # S3 Table Km16
+    vmax_translation_cmet <- fixed(91.4113); label("v15 c-Met translation Vmax (nM/min)") # S3 Table Vmax15
+    km_translation_cmet <- fixed(6.45654); label("v15 Michaelis constant for c-Met mRNA (nM)") # S3 Table Km15
+    kcat_degradation_cmet_basal <- fixed(24.4906); label("v16 basal c-Met degradation rate constant (1/min)") # S3 Table kdeg16
+    kcat_degradation_cmet_by_cbl <- fixed(1.1749); label("v16 pCbl-driven c-Met degradation rate constant (1/min)") # S3 Table kc16
+    km_degradation_cmet <- fixed(528.445); label("v16 Michaelis constant for c-Met (nM)") # S3 Table Km16
     # Reaction 17/18: c-Met <-> pc-Met
-    kc17 <- fixed(0.000810961); label("v17 HGF-driven c-Met phosphorylation rate constant (1/min)") # S3 Table kc17
-    Km17 <- fixed(9.81748); label("v17 Michaelis constant for c-Met (nM)") # S3 Table Km17
-    vmax_v18 <- fixed(0.0606736); label("v18 pc-Met dephosphorylation Vmax (nM/min)") # S3 Table Vmax18
-    Km18 <- fixed(9.95405); label("v18 Michaelis constant for pc-Met (nM)") # S3 Table Km18
+    kcat_phosphorylation_cmet_by_hgf <- fixed(0.000810961); label("v17 HGF-driven c-Met phosphorylation rate constant (1/min)") # S3 Table kc17
+    km_phosphorylation_cmet <- fixed(9.81748); label("v17 Michaelis constant for c-Met (nM)") # S3 Table Km17
+    vmax_dephosphorylation_cmet <- fixed(0.0606736); label("v18 pc-Met dephosphorylation Vmax (nM/min)") # S3 Table Vmax18
+    km_dephosphorylation_cmet <- fixed(9.95405); label("v18 Michaelis constant for pc-Met (nM)") # S3 Table Km18
     # Reaction 19/20: Cbl <-> pCbl
-    kc19 <- fixed(52.723); label("v19 pEGFR-driven Cbl activation rate constant (1/min)") # S3 Table kc19
-    Km19 <- fixed(13.3045); label("v19 Michaelis constant for Cbl (nM)") # S3 Table Km19
-    vmax_v20 <- fixed(0.0483059); label("v20 basal pCbl deactivation Vmax (nM/min)") # S3 Table Vmax20
-    kc20 <- fixed(35.6451); label("v20 aPTP-driven pCbl deactivation rate constant (1/min)") # S3 Table kc20
-    Km20 <- fixed(24.322); label("v20 Michaelis constant for pCbl (nM)") # S3 Table Km20
+    kcat_activation_cbl_by_egfr <- fixed(52.723); label("v19 pEGFR-driven Cbl activation rate constant (1/min)") # S3 Table kc19
+    km_activation_cbl <- fixed(13.3045); label("v19 Michaelis constant for Cbl (nM)") # S3 Table Km19
+    vmax_deactivation_cbl <- fixed(0.0483059); label("v20 basal pCbl deactivation Vmax (nM/min)") # S3 Table Vmax20
+    kcat_deactivation_cbl_by_ptp <- fixed(35.6451); label("v20 aPTP-driven pCbl deactivation rate constant (1/min)") # S3 Table kc20
+    km_deactivation_cbl <- fixed(24.322); label("v20 Michaelis constant for pCbl (nM)") # S3 Table Km20
     # Reaction 21/22: PTP <-> aPTP
-    kc21 <- fixed(0.00397192); label("v21 pEGFR-driven PTP activation rate constant (1/min)") # S3 Table kc21
-    Km21 <- fixed(52.723); label("v21 Michaelis constant for PTP (nM)") # S3 Table Km21
-    vmax_v22 <- fixed(0.034914); label("v22 aPTP deactivation Vmax (nM/min)") # S3 Table Vmax22
-    Km22 <- fixed(46.4515); label("v22 Michaelis constant for aPTP (nM)") # S3 Table Km22
+    kcat_activation_ptp_by_egfr <- fixed(0.00397192); label("v21 pEGFR-driven PTP activation rate constant (1/min)") # S3 Table kc21
+    km_activation_ptp <- fixed(52.723); label("v21 Michaelis constant for PTP (nM)") # S3 Table Km21
+    vmax_deactivation_ptp <- fixed(0.034914); label("v22 aPTP deactivation Vmax (nM/min)") # S3 Table Vmax22
+    km_deactivation_ptp <- fixed(46.4515); label("v22 Michaelis constant for aPTP (nM)") # S3 Table Km22
     # Reaction 23/24: ERK <-> pERK (lumped EGFR/c-Met -> ERK cascade)
-    kc23a <- fixed(7030720000); label("v23 pc-Met-driven ERK phosphorylation rate constant (1/min)") # S3 Table kc23a
-    kc23b <- fixed(843335000); label("v23 pEGFR-driven ERK phosphorylation rate constant (1/min)") # S3 Table kc23b
-    Km23 <- fixed(2.83139); label("v23 Michaelis constant for ERK (nM)") # S3 Table Km23
-    vmax_v24 <- fixed(4395420000); label("v24 pERK dephosphorylation Vmax (nM/min)") # S3 Table Vmax24
-    Km24 <- fixed(0.156675); label("v24 Michaelis constant for pERK (nM)") # S3 Table Km24
+    kcat_phosphorylation_erk_by_cmet <- fixed(7030720000); label("v23 pc-Met-driven ERK phosphorylation rate constant (1/min)") # S3 Table kc23a
+    kcat_phosphorylation_erk_by_egfr <- fixed(843335000); label("v23 pEGFR-driven ERK phosphorylation rate constant (1/min)") # S3 Table kc23b
+    km_phosphorylation_erk <- fixed(2.83139); label("v23 Michaelis constant for ERK (nM)") # S3 Table Km23
+    vmax_dephosphorylation_erk <- fixed(4395420000); label("v24 pERK dephosphorylation Vmax (nM/min)") # S3 Table Vmax24
+    km_dephosphorylation_erk <- fixed(0.156675); label("v24 Michaelis constant for pERK (nM)") # S3 Table Km24
     # Drug inhibition constants
-    ki_v1 <- fixed(1); label("Gefitinib inhibition constant on EGFR phosphorylation (uM)") # S3 Table Ki1
-    ki_v3b <- fixed(1); label("PF-431396 inhibition constant on PYK2 kinase activity (nM)") # S3 Table Ki3b
-    ki_v9 <- fixed(1.65577); label("Tepotinib inhibition constant on c-Met -> PYK2 (nM)") # S3 Table Ki9
-    ki_v23 <- fixed(13.4896); label("Tepotinib inhibition constant on c-Met -> ERK (nM)") # S3 Table Ki23
+    ki_gefitinib <- fixed(1); label("Gefitinib inhibition constant on EGFR phosphorylation (uM)") # S3 Table Ki1
+    ki_pf431396_pyk2 <- fixed(1); label("PF-431396 inhibition constant on PYK2 kinase activity (nM)") # S3 Table Ki3b
+    ki_tepotinib_phosphorylation_pyk2 <- fixed(1.65577); label("Tepotinib inhibition constant on c-Met -> PYK2 (nM)") # S3 Table Ki9
+    ki_tepotinib_phosphorylation_erk <- fixed(13.4896); label("Tepotinib inhibition constant on c-Met -> ERK (nM)") # S3 Table Ki23
     kon_stattic <- fixed(127.35); label("v25 Stattic-STAT3 association rate constant (1/uM/min)") # S3 Table ka25
     koff_stattic <- fixed(11.749); label("v25 Stattic-STAT3 dissociation rate constant (1/min)") # S3 Table kd25
     # Constitutive (ligand-independent) basal inputs
@@ -398,31 +341,31 @@ Shin_2018_egfr_pyk2_cmet_qsp <- function() {
     # Reaction rates (S1 Table). The drug factors 1/(1 + drug/Ki) model
     # competitive inhibition of the catalysed reactions.
     # ===================================================================
-    v1 <- kc1 * (EGF / (1 + Gefitinib / ki_v1) + caEGF) * EGFR / (Km1 + EGFR)
-    v2 <- (vmax_v2 + kc2 * aPTP) * pEGFR / (Km2 + pEGFR)
-    v3 <- (vmax_v3 + kc3 * pCbl) * EGFR / (Km3 + EGFR) *
-      ki_v3a / (ki_v3a + PYK2tot / (1 + PF396 / ki_v3b))
-    v4 <- vmax_v4 * EGFRub / (Km4 + EGFRub)
-    v5 <- Vs5 + vmax_v5 * pSTAT3 / (Km5 + pSTAT3)
-    v6 <- kdeg6 * PYK2m
-    v7 <- vmax_v7 * PYK2m / (Km7 + PYK2m)
-    v8 <- kdeg8 * PYK2
-    v9 <- (kc9a * pEGFR + kc9b * pcMET / (1 + EMD / ki_v9)) * PYK2 / (Km9 + PYK2)
-    v10 <- (vmax_v10 + kc10 * aPTP) * pPYK2 / (Km10 + pPYK2)
-    v11 <- kc11 * (pPYK2 / (1 + PF396 / ki_v3b)) * STAT3 / (Km11 + STAT3)
-    v12 <- (vmax_v12 + kc12 * aPTP) * pSTAT3 / (Km12 + pSTAT3)
-    v13 <- Vs13 + vmax_v13 * pSTAT3 / (Km13 + pSTAT3)
-    v14 <- kdeg14 * cMETm
-    v15 <- vmax_v15 * cMETm / (Km15 + cMETm)
-    v16 <- (kdeg16 + kc16 * pCbl) * cMET / (Km16 + cMET)
-    v17 <- (kc17 * HGF + caHGF) * cMET / (Km17 + cMET)
-    v18 <- vmax_v18 * pcMET / (Km18 + pcMET)
-    v19 <- kc19 * pEGFR * Cbl / (Km19 + Cbl)
-    v20 <- (vmax_v20 + kc20 * aPTP) * pCbl / (Km20 + pCbl)
-    v21 <- kc21 * pEGFR * PTP / (Km21 + PTP)
-    v22 <- vmax_v22 * aPTP / (Km22 + aPTP)
-    v23 <- (kc23a * pcMET / (1 + EMD / ki_v23) + kc23b * pEGFR) * ERK / (Km23 + ERK)
-    v24 <- vmax_v24 * pERK / (Km24 + pERK)
+    v1 <- kcat_phosphorylation_egfr_by_egf * (EGF / (1 + Gefitinib / ki_gefitinib) + caEGF) * EGFR / (km_phosphorylation_egfr + EGFR)
+    v2 <- (vmax_dephosphorylation_egfr + kcat_dephosphorylation_egfr_by_ptp * aPTP) * pEGFR / (km_dephosphorylation_egfr + pEGFR)
+    v3 <- (vmax_ubiquitination_egfr + kcat_ubiquitination_egfr_by_cbl * pCbl) * EGFR / (km_ubiquitination_egfr + EGFR) *
+      ki_ubiquitination_egfr_pyk2 / (ki_ubiquitination_egfr_pyk2 + PYK2tot / (1 + PF396 / ki_pf431396_pyk2))
+    v4 <- vmax_deubiquitination_egfr * EGFRub / (km_deubiquitination_egfr + EGFRub)
+    v5 <- ksyn_pyk2_mrna_basal + vmax_transcription_pyk2 * pSTAT3 / (km_transcription_pyk2 + pSTAT3)
+    v6 <- kdeg_pyk2_mrna * PYK2m
+    v7 <- vmax_translation_pyk2 * PYK2m / (km_translation_pyk2 + PYK2m)
+    v8 <- kdeg_pyk2 * PYK2
+    v9 <- (kcat_phosphorylation_pyk2_by_egfr * pEGFR + kcat_phosphorylation_pyk2_by_cmet * pcMET / (1 + EMD / ki_tepotinib_phosphorylation_pyk2)) * PYK2 / (km_phosphorylation_pyk2 + PYK2)
+    v10 <- (vmax_dephosphorylation_pyk2 + kcat_dephosphorylation_pyk2_by_ptp * aPTP) * pPYK2 / (km_dephosphorylation_pyk2 + pPYK2)
+    v11 <- kcat_phosphorylation_stat3_by_pyk2 * (pPYK2 / (1 + PF396 / ki_pf431396_pyk2)) * STAT3 / (km_phosphorylation_stat3 + STAT3)
+    v12 <- (vmax_dephosphorylation_stat3 + kcat_dephosphorylation_stat3_by_ptp * aPTP) * pSTAT3 / (km_dephosphorylation_stat3 + pSTAT3)
+    v13 <- ksyn_cmet_mrna_basal + vmax_transcription_cmet * pSTAT3 / (km_transcription_cmet + pSTAT3)
+    v14 <- kdeg_cmet_mrna * cMETm
+    v15 <- vmax_translation_cmet * cMETm / (km_translation_cmet + cMETm)
+    v16 <- (kcat_degradation_cmet_basal + kcat_degradation_cmet_by_cbl * pCbl) * cMET / (km_degradation_cmet + cMET)
+    v17 <- (kcat_phosphorylation_cmet_by_hgf * HGF + caHGF) * cMET / (km_phosphorylation_cmet + cMET)
+    v18 <- vmax_dephosphorylation_cmet * pcMET / (km_dephosphorylation_cmet + pcMET)
+    v19 <- kcat_activation_cbl_by_egfr * pEGFR * Cbl / (km_activation_cbl + Cbl)
+    v20 <- (vmax_deactivation_cbl + kcat_deactivation_cbl_by_ptp * aPTP) * pCbl / (km_deactivation_cbl + pCbl)
+    v21 <- kcat_activation_ptp_by_egfr * pEGFR * PTP / (km_activation_ptp + PTP)
+    v22 <- vmax_deactivation_ptp * aPTP / (km_deactivation_ptp + aPTP)
+    v23 <- (kcat_phosphorylation_erk_by_cmet * pcMET / (1 + EMD / ki_tepotinib_phosphorylation_erk) + kcat_phosphorylation_erk_by_egfr * pEGFR) * ERK / (km_phosphorylation_erk + ERK)
+    v24 <- vmax_dephosphorylation_erk * pERK / (km_dephosphorylation_erk + pERK)
     v25 <- kon_stattic * STAT3 * Stattic - koff_stattic * STAT3uStattic
 
     # ===================================================================

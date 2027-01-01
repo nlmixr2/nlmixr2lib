@@ -34,17 +34,17 @@ Cote_2024_lambdacyhalothrin_3pba_tk <- function() {
     "fabs_oral",
     "kabs_inh",
     "kabs_oral",
-    "kbm",
-    "kbm_no",
-    "kbs",
-    "kddin",
-    "kdinb",
-    "kdin_md",
-    "kdin_mno",
-    "kmdm",
-    "kmf",
-    "kmu",
-    "ksb"
+    "k_blood_met_body",
+    "k_blood_met_nonmon",
+    "k_blood_storage",
+    "k_skin_surface_skin_internal",
+    "k_skin_internal_blood",
+    "k_skin_internal_met_skin",
+    "k_skin_internal_met_nonmon",
+    "k_met_skin_met_body",
+    "k_met_body_feces",
+    "k_met_body_urine",
+    "k_storage_blood"
   )
   units <- list(
     time = "h",
@@ -182,48 +182,48 @@ Cote_2024_lambdacyhalothrin_3pba_tk <- function() {
     label("Respiratory absorption rate constant of LCT (1/h)")
     # Dermal absorption into internal skin structures (skin surface -> internal),
     # Table 3 kDDin geometric mean over the 4 dermal volunteers (5E-4 to 9E-4 1/h).
-    kddin <- 0.00054772
+    k_skin_surface_skin_internal <- 0.00054772
     label("Dermal absorption rate of LCT to internal skin structures (1/h)")
     # Internal skin -> blood, Table 3 kDinB geometric mean (0.03-0.49 1/h).
-    kdinb <- 0.10899
+    k_skin_internal_blood <- 0.10899
     label("Transfer rate of LCT from internal skin structures to blood (1/h)")
 
     # --- LCT distribution (shared with the CFMP model) ---
     # Blood -> storage tissue, Table 2 kBS geometric mean (0.05-0.29 1/h).
-    kbs <- 0.10557
+    k_blood_storage <- 0.10557
     label("Transfer rate of LCT from blood to storage tissue (1/h)")
     # Storage tissue -> blood (slow return), Table 2 kSB geometric mean
     # (0.002-0.08 1/h).
-    ksb <- 0.031183
+    k_storage_blood <- 0.031183
     label("Transfer rate of LCT from storage tissue to blood (1/h)")
 
     # --- 3-PBA formation and elimination ---
     # Hybrid biotransformation of blood LCT to 3-PBA, Table 2 kBM_3PBA geometric
     # mean (0.09-1.3 1/h).
-    kbm <- 0.43161
+    k_blood_met_body <- 0.43161
     label("Biotransformation rate of LCT to 3-PBA from blood (1/h)")
     # Biotransformation of blood LCT to non-monitored metabolites of the 3-PBA
     # pathway, Table 2 kBM_NO_3PBA geometric mean (0.13-0.95 1/h).
-    kbm_no <- 0.4909
+    k_blood_met_nonmon <- 0.4909
     label("Biotransformation rate of LCT to non-monitored metabolites (3-PBA pathway) (1/h)")
     # Biotransformation of internal-skin LCT to 3-PBA within the skin, Table 3
     # kDinMD_3PBA geometric mean (0.03-0.13 1/h).
-    kdin_md <- 0.056965
+    k_skin_internal_met_skin <- 0.056965
     label("Biotransformation rate of LCT to 3-PBA in internal skin structures (1/h)")
     # Internal-skin LCT to non-monitored metabolites, Table 3 kDinM_NO_3PBA
     # geometric mean (1E-4 to 2E-4 1/h).
-    kdin_mno <- 0.00014142
+    k_skin_internal_met_nonmon <- 0.00014142
     label("Biotransformation rate of LCT to non-monitored metabolites in skin (3-PBA pathway) (1/h)")
     # 3-PBA formed in skin -> 3-PBA body burden, Table 3 kMDM_3PBA geometric
     # mean (1E-4 to 0.10 1/h).
-    kmdm <- 0.00066874
+    k_met_skin_met_body <- 0.00066874
     label("Transfer rate of 3-PBA from internal skin structures to the body (1/h)")
     # 3-PBA body burden -> urine (biomarker), Table 2 kMU_3PBA geometric mean
     # (0.06-0.13 1/h).
-    kmu <- 0.094383
+    k_met_body_urine <- 0.094383
     label("Transfer rate of 3-PBA from the body to urine (1/h)")
     # 3-PBA body burden -> feces, Table 2 kMF_3PBA geometric mean (0.01-0.06 1/h).
-    kmf <- 0.028523
+    k_met_body_feces <- 0.028523
     label("Transfer rate of 3-PBA from the body to feces (1/h)")
 
     # --- Bioavailability (shared with the CFMP model) ---
@@ -237,42 +237,42 @@ Cote_2024_lambdacyhalothrin_3pba_tk <- function() {
     # LCT parent, three input routes feeding a lumped blood/tissue pool.
     # S2 Appendix matrix (homogeneous linear system X' = A X); inputs enter the
     # depot compartments as doses.
-    d/dt(skin_surface) <- -kddin * skin_surface
+    d/dt(skin_surface) <- -k_skin_surface_skin_internal * skin_surface
     d/dt(gi) <- -kabs_oral * gi
     d/dt(respiratory) <- -kabs_inh * respiratory
 
     # Blood/tissue pool: oral, inhaled and internal-skin absorption in; storage
     # exchange; loss by transfer to storage and biotransformation.
     d/dt(blood) <- kabs_oral * gi + kabs_inh * respiratory +
-      ksb * storage + kdinb * skin_internal -
-      (kbs + kbm + kbm_no) * blood
+      k_storage_blood * storage + k_skin_internal_blood * skin_internal -
+      (k_blood_storage + k_blood_met_body + k_blood_met_nonmon) * blood
 
     # Slowly-returning storage tissue (gives the biphasic elimination).
-    d/dt(storage) <- kbs * blood - ksb * storage
+    d/dt(storage) <- k_blood_storage * blood - k_storage_blood * storage
 
     # Internal skin structures: LCT absorbed from the surface, lost to blood,
     # to in-skin 3-PBA and to non-monitored metabolites.
-    d/dt(skin_internal) <- kddin * skin_surface -
-      (kdinb + kdin_md + kdin_mno) * skin_internal
+    d/dt(skin_internal) <- k_skin_surface_skin_internal * skin_surface -
+      (k_skin_internal_blood + k_skin_internal_met_skin + k_skin_internal_met_nonmon) * skin_internal
 
     # 3-PBA formed within the skin, transferred to the body burden.
-    d/dt(met_skin) <- kdin_md * skin_internal - kmdm * met_skin
+    d/dt(met_skin) <- k_skin_internal_met_skin * skin_internal - k_met_skin_met_body * met_skin
 
     # 3-PBA body burden: formed from blood and from in-skin 3-PBA; excreted to
     # urine and feces.
-    d/dt(met_body) <- kbm * blood + kmdm * met_skin - (kmu + kmf) * met_body
+    d/dt(met_body) <- k_blood_met_body * blood + k_met_skin_met_body * met_skin - (k_met_body_urine + k_met_body_feces) * met_body
 
     # Non-monitored metabolites (mass-balance sink).
-    d/dt(met_nonmon) <- kbm_no * blood + kdin_mno * skin_internal
+    d/dt(met_nonmon) <- k_blood_met_nonmon * blood + k_skin_internal_met_nonmon * skin_internal
 
     # Cumulative urinary and fecal 3-PBA excretion.
-    d/dt(urine) <- kmu * met_body
-    d/dt(feces) <- kmf * met_body
+    d/dt(urine) <- k_met_body_urine * met_body
+    d/dt(feces) <- k_met_body_feces * met_body
 
     # Oral bioavailability (absorbed fraction of the administered oral dose).
     f(gi) <- fabs_oral
 
     # Urinary 3-PBA excretion rate (the modeled biomarker, amount/h).
-    qu <- kmu * met_body
+    qu <- k_met_body_urine * met_body
   })
 }

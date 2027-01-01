@@ -26,10 +26,7 @@ Xia_2025_atovaquone_radiation_mouse <- function() {
   # dosed in Gy into `rad_depot`. Tumour volume is in mm^3.
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/L")
 
-  paper_specific_parameters <- c(
-    "lv0",
-    "lpow_spo2"
-  )
+  paper_specific_parameters <- c("lpow_spo2")
 
   compartmentData <- list(
     central = list(
@@ -109,7 +106,7 @@ Xia_2025_atovaquone_radiation_mouse <- function() {
     label("Oral bioavailability of atovaquone F (fraction)") # Table S1 row 'F': 0.21, from references 60 and 74
 
     # --- Tumour volume at the start of treatment ---
-    lv0 <- fixed(log(50))
+    lrbase_tumor_volume <- fixed(log(50))
     label("Tumour volume at the start of treatment V0 (mm^3)") # Methods, 'Animal models and treatments': mice were randomised when tumours reached around 50 mm^3; V0 was the mouse-specific initial condition of each fit
 
     # --- Between-animal variability ---
@@ -137,7 +134,7 @@ Xia_2025_atovaquone_radiation_mouse <- function() {
     kdecay <- exp(lkdecay)
     cl <- exp(lcl)
     vc <- exp(lvc)
-    v0 <- exp(lv0)
+    rbase_tumor_volume <- exp(lrbase_tumor_volume)
 
     # 2. Atovaquone exposure (Eq. S4): a one-compartment model with
     # instantaneous absorption, so each oral dose appears at once in `central`
@@ -157,7 +154,7 @@ Xia_2025_atovaquone_radiation_mouse <- function() {
     d50eff <- ed50 / (spo2 / 100)^pow_spo2
 
     # 5. Tumour volume (Eq. S1)
-    tumor_vol(0) <- v0
+    tumor_vol(0) <- rbase_tumor_volume
     d/dt(tumor_vol) <- kgrow * tumor_vol -
       kkill * (rad_depot / (d50eff + rad_depot)) * tumor_vol
 

@@ -132,9 +132,9 @@ Schuh_2024_covid19_reinfection_qsp <- function() {
 
     ld_target <- fixed(log(0.091))
     label("Natural death rate constant of susceptible epithelial cells dS (1/day)") # Table 2: dS = 0.091 /day (Ref [12], [36]); pS = S0*dS
-    lbeta <- fixed(log(4.92e-9))
+    lkinfect <- fixed(log(4.92e-9))
     label("Viral infectivity rate constant beta0 (1/(particles*day))") # Table 2: beta0 = 4.92 x 10^-9 /day (Ref [8])
-    ldelta <- fixed(log(2.45))
+    lkdeath_infected <- fixed(log(2.45))
     label("Virus-induced death rate constant of infected epithelial cells dI (1/day)") # Table 2: dI = 2.45 /day (Ref [8])
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate constant dV (1/day)") # Table 2: dV = 10 /day (Ref [37], [38])
@@ -146,9 +146,9 @@ Schuh_2024_covid19_reinfection_qsp <- function() {
     #   mean(log10 pV) =  2.2894020 -> exp(5.2715429) = 194.716 /day
     #   mean(log10 pB) = -7.0325797 -> exp(-16.1931132) = 9.27727e-8 /day
     #   mean(log10 dB) = -1.1677790 -> exp(-2.6889106) = 0.0679549 /day
-    lp_virus <- 5.2715429277
+    lprod_virus <- 5.2715429277
     label("Viral production rate constant pV (particles/(cells*day))") # Supp Table 1 (N=42 retained): mean(log10 pV) = 2.289402 * log(10); Table 2 bounds [1e2, 1e3] /day
-    lp_immune <- -16.1931131804
+    lkact_immune <- -16.1931131804
     label("Immune-capacity activation rate constant pB (1/(particles*day))") # Supp Table 1 (N=42 retained): mean(log10 pB) = -7.032580 * log(10); Table 2 bounds [1e-10, 1e-4] /day
     ld_immune <- -2.6889105865
     label("Immune-capacity waning rate constant dB (1/day)") # Supp Table 1 (N=42 retained): mean(log10 dB) = -1.167779 * log(10); Table 2 bounds [1e-4, 1] /day
@@ -158,7 +158,7 @@ Schuh_2024_covid19_reinfection_qsp <- function() {
     # individuals in Supplementary Table 1 (= log(10)^2 * cov(log10 params);
     # SDs in log10 space: 0.1027, 0.8042, 0.3861; correlations: r(pV,pB) =
     # -0.6611, r(pV,dB) = 0.2578, r(pB,dB) = -0.0618).
-    etalp_virus + etalp_immune + etald_immune ~ c(
+    etalprod_virus + etalkact_immune + etald_immune ~ c(
       0.0559106054,
       -0.2894603067, 3.4291542958,
       0.0541896714, -0.1017694890, 0.7904468356
@@ -176,32 +176,32 @@ Schuh_2024_covid19_reinfection_qsp <- function() {
     # 1. Back-transform rate constants and compute homeostatic cell production
     d_target <- exp(ld_target)
     p_target <- target0 * d_target
-    beta <- exp(lbeta)
-    delta <- exp(ldelta)
+    kinfect <- exp(lkinfect)
+    kdeath_infected <- exp(lkdeath_infected)
     kel_virus <- exp(lkel_virus)
-    p_virus <- exp(lp_virus + etalp_virus)
-    p_immune <- exp(lp_immune + etalp_immune)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
+    kact_immune <- exp(lkact_immune + etalkact_immune)
     d_immune <- exp(ld_immune + etald_immune)
 
     # 2. Eq. 2 / Eq. 4: minimal protective immune threshold Bthres ensuring
     # permanent viral clearance (valid when p_virus > delta).
-    b_thres <- 1 - (delta * kel_virus) / (beta * target0 * (p_virus - delta))
+    b_thres <- 1 - (kdeath_infected * kel_virus) / (kinfect * target0 * (prod_virus - kdeath_infected))
 
     # 3. Eq. 1 immune capacity effect function r(t) = 1 - B(t) and Eq. 3
     # time-dependent effective reproduction number R(t).
     r_eff <- 1 - immune
-    R_eff <- (p_virus * beta * r_eff * target0) /
-      (delta * (kel_virus + beta * r_eff * target0))
+    R_eff <- (prod_virus * kinfect * r_eff * target0) /
+      (kdeath_infected * (kel_virus + kinfect * r_eff * target0))
 
     # Guard against solver round-off driving virus slightly below zero after
     # viral clearance (identical to virus wherever virus >= 0).
     virus_pos <- max(virus, 0)
 
     # 4. Eq. 1: four-state within-host SARS-CoV-2 ODE system
-    d/dt(target) <- p_target - d_target * target - beta * r_eff * target * virus_pos
-    d/dt(infected) <- beta * r_eff * target * virus_pos - delta * infected
-    d/dt(virus) <- p_virus * infected - kel_virus * virus - beta * r_eff * target * virus_pos
-    d/dt(immune) <- p_immune * (1 - immune) * virus_pos - d_immune * (immune - b_thres) * immune
+    d/dt(target) <- p_target - d_target * target - kinfect * r_eff * target * virus_pos
+    d/dt(infected) <- kinfect * r_eff * target * virus_pos - kdeath_infected * infected
+    d/dt(virus) <- prod_virus * infected - kel_virus * virus - kinfect * r_eff * target * virus_pos
+    d/dt(immune) <- kact_immune * (1 - immune) * virus_pos - d_immune * (immune - b_thres) * immune
 
     # 5. Table 2 initial conditions (t = 0 is day of infection)
     target(0) <- target0

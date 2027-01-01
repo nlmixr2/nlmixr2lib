@@ -43,6 +43,8 @@ Snoussi_2018_ll37 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ln_sequestered")
+
   ini({
     lkgrow <- fixed(log(log(2) / 23)); label("Bacterial division rate constant kD = ln 2 / TD with TD = 23 min (1/min)") # Results, model section: 'kD = ln 2/TD, where TD ~ 23 min is the average doubling time'; Materials and methods: 'average generation time ... was 23 min'; 'our model assumes a fixed cell doubling time of 23 min'
     lkirrev <- log(0.040); label("Second-order LL37 killing rate constant of growing bacteria kk (L/umol/min)") # Results, model section: 'The fit resulted in a killing rate kk = 0.040 uM^-1 min^-1'

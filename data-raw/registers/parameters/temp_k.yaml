@@ -11,5 +11,9 @@ former_names:
   now: temp_k
   models: 1
   step: short-names
+- name: temp
+  now: temp_k
+  models: 1
+  step: incoming-models
 gloss: canonical absolute temperature
 section: Paper-named mechanistic parameters

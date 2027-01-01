@@ -38,7 +38,7 @@ Duke_2021_cmv_dynamics <- function() {
 
   # Mechanistic viral-dynamics rate constants and the viral-load initial
   # value; none is a canonical PK parameter.
-  paper_specific_parameters <- c("lrv", "lomegahat", "ldeltae", "lv0")
+  paper_specific_parameters <- c("lomegahat", "ldeltae")
 
   units <- list(
     time = "day",
@@ -116,45 +116,45 @@ Duke_2021_cmv_dynamics <- function() {
   )
 
   ini({
-    lrv <- log(0.39)
+    lkgrow_virus <- log(0.39)
     label("CMV turnover (net viral growth) rate rv (1/day)") # Table 1 (VE model 9.2): rv population value 0.39 1/day (RSE 6.7%)
     lomegahat <- log(1.1e-6)
     label("Composite effector response rate omegahat (effector proliferation x killing) ((IU/mL)^-1*day^-2)") # Table 1: omega population value 1.1 x 10^-6 (RSE 40.9%)
     ldeltae <- log(0.014)
     label("Death rate of CMV-specific effector cells deltae (1/day)") # Table 1: deltaE population value 0.014 1/day (RSE 39.4%)
-    lv0 <- log(14.7)
+    lvirus0 <- log(14.7)
     label("Viral load at episode start V0 (IU/mL)") # Table 1: V0 population value 14.7 IU/mL (RSE 23.5%)
 
-    cov_cmv_viremic_bl_v0 <- 2.3
+    cov_cmv_viremic_bl_virus0 <- 2.3
     label("Shift in log(V0) for subjects viraemic at transplant baseline (unitless)") # Table 1: chi_viremic = 2.3 (RSE 28.1%)
 
     # Table 1 'Standard deviation of the random effects sigma_theta': the
     # log-scale omega (SD), squared here for the nlmixr2 variance. The spread
     # is corroborated by the Table A8 individual estimates (e.g. V0 5.3-411,
     # omega 3.7e-9 to 1.6e-3).
-    etalrv ~ 0.1089 # Table 1: sigma_rv 0.33; 0.33^2
+    etalkgrow_virus ~ 0.1089 # Table 1: sigma_rv 0.33; 0.33^2
     etalomegahat ~ 16 # Table 1: sigma_omega 4.0; 4.0^2
     etaldeltae ~ 1.69 # Table 1: sigma_deltaE 1.3; 1.3^2
-    etalv0 ~ 0.7744 # Table 1: sigma_V0 0.88; 0.88^2
+    etalvirus0 ~ 0.7744 # Table 1: sigma_V0 0.88; 0.88^2
 
     addSd <- 0.43
     label("Additive residual SD on log10 viral load (log10 IU/mL)") # Table 1: CMV viral load measurement error sigma_v 0.43 (RSE 4.1%)
   })
 
   model({
-    rv <- exp(lrv + etalrv)
+    kgrow_virus <- exp(lkgrow_virus + etalkgrow_virus)
     omegahat <- exp(lomegahat + etalomegahat)
     deltae <- exp(ldeltae + etaldeltae)
     # Methods 2.8: V_i,0 = V0pop * exp(eta_i + chi_viremic) for subjects
     # viraemic at baseline, chi_viremic = 0 otherwise.
-    V0 <- exp(lv0 + cov_cmv_viremic_bl_v0 * CMV_VIREMIC_BL + etalv0)
+    virus0 <- exp(lvirus0 + cov_cmv_viremic_bl_virus0 * CMV_VIREMIC_BL + etalvirus0)
 
     # Equation (9), VE model 9.2: virus turns over at rv and is killed by the
     # effector pool; the rescaled effector pool proliferates in response to
     # virus (omegahat) and dies (deltae). E-hat(0) fixed at 0 (model 9.2).
-    d/dt(virus) <- rv * virus - effector * virus
+    d/dt(virus) <- kgrow_virus * virus - effector * virus
     d/dt(effector) <- omegahat * virus - deltae * effector
-    virus(0) <- V0
+    virus(0) <- virus0
     effector(0) <- 0
 
     log10_viral_load <- log10(virus)

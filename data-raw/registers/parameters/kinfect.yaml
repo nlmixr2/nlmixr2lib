@@ -93,5 +93,21 @@ former_names:
   now: lkinfect
   models: 1
   step: short-names
+- name: beta_inf
+  now: kinfect
+  models: 5
+  step: incoming-models
+- name: beta_t
+  now: kinfect_tcell
+  models: 1
+  step: incoming-models
+- name: lbeta
+  now: lkinfect
+  models: 14
+  step: incoming-models
+- name: lbeta_infect
+  now: lkinfect
+  models: 3
+  step: incoming-models
 gloss: canonical viral infection rate constant
 section: Paper-named mechanistic parameters

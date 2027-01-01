@@ -56,7 +56,9 @@ Chow_2024_proteinBoundUremicToxins <- function() {
   paper_specific_parameters <- c(
     "keq_albumin_pcresylsulfate",
     "keq_albumin_indoxylsulfate",
-    "conc_albumin_dialysate"
+    "conc_albumin_dialysate",
+    "area_filter",
+    "permfilter"
   )
 
   units <- list(time = "min", dosing = "umol", concentration = "umol/L")
@@ -2565,11 +2567,11 @@ Chow_2024_proteinBoundUremicToxins <- function() {
     # --- Dialyzer operating conditions (Table 2) ---
     q_blood_circuit <- fixed(300); label("Blood flow rate into the dialyzer (mL/min)") # Table 2 Q_p,in row: blood inlet flow of 300 mL/min
     hct <- fixed(0.35); label("Hematocrit, used to turn the blood flow into a plasma flow (fraction)") # Table 2 Q_p,in row: 300 mL/min blood with 35% hematocrit gives the tabulated plasma flow of 195 mL/min
-    qdia <- fixed(800); label("Counter-current dialysate inlet flow rate (mL/min)") # Table 2 Q_d,in = 800 mL/min
-    qpfr <- fixed(10); label("Total ultrafiltration flow rate (mL/min)") # Table 2 Q_uf = 10 mL/min; uniform ultrafiltration along the channel (Supplement S1a case i)
+    q_dialysate <- fixed(800); label("Counter-current dialysate inlet flow rate (mL/min)") # Table 2 Q_d,in = 800 mL/min
+    q_fluid_removal <- fixed(10); label("Total ultrafiltration flow rate (mL/min)") # Table 2 Q_uf = 10 mL/min; uniform ultrafiltration along the channel (Supplement S1a case i)
 
     # --- Dialyzer membrane and channels (Table 2) ---
-    safilter <- fixed(1.87); label("Membrane surface area (m^2)") # Table 2 A_m = 1.87 m^2
+    area_filter <- fixed(1.87); label("Membrane surface area (m^2)") # Table 2 A_m = 1.87 m^2
     v_filter <- fixed(98.2); label("Plasma-side channel volume of the dialyzer (mL)") # Table 2 h_p = 52.5 um x A_m 1.87 m^2 = 98.2 mL; reproduces the tabulated u_p,in of 0.763 cm/s as Q_p,in x L / v_filter
     v_dialysate <- fixed(115.0); label("Dialysate-side channel volume of the dialyzer (mL)") # Table 2 h_d = 61.5 um x A_m 1.87 m^2 = 115.0 mL; reproduces the tabulated u_d,in of 2.67 cm/s
     permfilter <- fixed(3e-6); label("Overall toxin permeance across the membrane (m/s)") # Table 2 P_df,i = 3e-6 m/s, the representative base value selected in Supplement S3c; albumin and the complexes have P_df = 0 and sieving 0, which is why no membrane term appears in their ODEs
@@ -2606,13 +2608,13 @@ Chow_2024_proteinBoundUremicToxins <- function() {
     # which is the same system: the channel length cancels between the advection
     # velocity Q L / V and the cell width L / 40.
     qp <- q_blood_circuit * (1 - hct) / 1000
-    qd <- qdia / 1000
-    quf <- qpfr / 1000
+    qd <- q_dialysate / 1000
+    quf <- q_fluid_removal / 1000
     vfil <- v_filter / 1000
     vdia <- v_dialysate / 1000
     # Dialyzer mass transfer area coefficient K_oA = P_df * A_m (Equation 34),
     # converted from m^3/s to L/min.
-    koa <- permfilter * safilter * 60000
+    koa <- permfilter * area_filter * 60000
     kic <- q_intracellular_interstitial / 1000
     kis <- q_interstitial_plasma / 1000
     kon <- kon_albumin * 60 / 1e6

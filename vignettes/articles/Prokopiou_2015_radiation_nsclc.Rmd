@@ -59,7 +59,7 @@ model. The same information is available as
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lp` (lambda) | log(0.045) 1/day | Results; Table 1; Fig. 2 caption |
+| `lkgrow` (lambda) | log(0.045) 1/day | Results; Table 1; Fig. 2 caption |
 | `gamma_2gy` | 0.084 | Results; Table 1; Fig. 2 caption |
 | `abratio` | 20 Gy (fixed) | Results ("alpha/beta = 20 approximated from literature", refs 30-33) |
 | `rad_dose` | 2 Gy (fixed, treatment input) | Methods; Table 1 fractionation scheme |
@@ -234,7 +234,7 @@ fig1_subjects <- data.frame(
 )
 sim_fig1 <- solve_rt(
   make_events(fig1_subjects, n = 30, t_end = 40),
-  params = c(lp = log(0.1), gamma_2gy = 0.25)
+  params = c(lkgrow = log(0.1), gamma_2gy = 0.25)
 )
 ggplot(sim_fig1, aes(time, psi, colour = factor(TUM_PROLIFERATION_SATURATION_INDEX_BL))) +
   geom_line() +

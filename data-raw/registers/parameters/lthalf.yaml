@@ -90,5 +90,9 @@ former_names:
   now: lthalf_binding_equilibration
   models: 1
   step: short-names
+- name: lhl
+  now: lthalf_mbl
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed elimination half-life
 section: Log-transformed structural PK parameters

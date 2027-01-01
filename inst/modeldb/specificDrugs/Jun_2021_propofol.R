@@ -154,6 +154,8 @@ Jun_2021_propofol <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_loc")
+
   ini({
     # Arm-specific typical effect-site Ce50 (ug/mL). Jun 2021 fit three
     # INDEPENDENT Ce50 THETAs selected by the GRP data column (supplement S1

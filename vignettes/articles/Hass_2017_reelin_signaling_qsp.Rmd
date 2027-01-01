@@ -83,8 +83,8 @@ and its log10 value. The table collects the model structure and values.
 | `k_dab1_recycle` | 2.50416 | | BestFit `ApoER2_Dab1_SFK_recycle` |
 | `k_dab1_transphos` | 10000 (fixed) | | BestFit `ApoER2_Dab1_act`; fixed after model reduction |
 | `sfk_inhibition_ratio` | 0.485415 | 0.999907 | BestFit / Initial_BestFit `SFK_inhibition_ratio` |
-| `dab1_0` | 1 (fixed) | | BestFit `init_ApoER2_Dab1` |
-| `dab1_sfk_0` | 8.42137e-05 | | BestFit `init_ApoER2_Dab1SFK` |
+| `rbase_dab1` | 1 (fixed) | | BestFit `init_ApoER2_Dab1` |
+| `rbase_dab1_sfk` | 8.42137e-05 | | BestFit `init_ApoER2_Dab1SFK` |
 | `perc_mes` | 0.0525185 | 0.100004 | BestFit / Initial_BestFit `perc_mes`; S1 Appendix Table 3 |
 | `k_apoer2_reelin_act` | | 0.000170542 | Initial_BestFit `ApoER2_activation` |
 | `k_pdab1_sfk_degrad` | | 0.00413425 | Initial_BestFit `Dab1_SFK_degrad` |

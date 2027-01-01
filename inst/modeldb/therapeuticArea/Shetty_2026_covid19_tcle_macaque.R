@@ -32,8 +32,6 @@ Shetty_2026_covid19_tcle_macaque <- function() {
   vignette <- "Shetty_2026_covid19_favipiravir_macaque"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c("lv0")
-
   units <- list(
     time = "day",
     dosing = "no dosing (favipiravir effect modelled implicitly as a change in the viral-dynamics parameters, not as explicit drug input)",
@@ -91,26 +89,26 @@ Shetty_2026_covid19_tcle_macaque <- function() {
   )
 
   ini({
-    lbeta <- log(1.94e-6)
+    lkinfect <- log(1.94e-6)
     label("Rate constant for target-cell infection beta ((copies/mL)^-1*day^-1)") # Table 4, Control column: beta = 1.94e-6 mL copies^-1 d^-1 (group-averaged fit)
     lktr_eclipse <- log(3.82)
     label("Eclipse-to-infected conversion rate k (1/day)") # Table 4, Control column: k = 3.82 1/day
-    ldelta <- log(3.82)
+    lkdeath_infected <- log(3.82)
     label("Death rate of productively infected cells delta (1/day)") # Table 4, Control column: delta = 3.82 1/day
-    lrho <- log(2.77e8)
+    lprod_virus <- log(2.77e8)
     label("Viral production rate p (copies/mL/cell/day)") # Table 4, Control column: p = 2.77e8 copies mL^-1 cell^-1 d^-1
     lkel_virus <- log(0.93)
     label("Viral clearance rate c (1/day)") # Table 4, Control column: c = 0.93 1/day
 
-    lv0 <- fixed(log(10^2.4))
+    lvirus0 <- fixed(log(10^2.4))
     label("Free virus at day 0 V(0) (copies/mL)") # Section 2.3: V(0) set to the measured day-0 viral load; control group-averaged day-0 digitised from Figure 7 as 10^2.4 copies/mL
 
     # Section 2.3: parameters estimated per animal by least squares (no mixed
     # effects), so there is no reported IIV; the etas are carried at zero.
-    etalbeta ~ fixed(0)
+    etalkinfect ~ fixed(0)
     etalktr_eclipse ~ fixed(0)
-    etaldelta ~ fixed(0)
-    etalrho ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
+    etalprod_virus ~ fixed(0)
     etalkel_virus ~ fixed(0)
 
     # Equation 2: fit minimised the SSR of log10 viral load; no residual-error
@@ -120,25 +118,25 @@ Shetty_2026_covid19_tcle_macaque <- function() {
   })
 
   model({
-    beta <- exp(lbeta + etalbeta)
+    kinfect <- exp(lkinfect + etalkinfect)
     ktr_eclipse <- exp(lktr_eclipse + etalktr_eclipse)
-    delta <- exp(ldelta + etaldelta)
-    rho <- exp(lrho + etalrho)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
-    V0 <- exp(lv0)
+    virus0 <- exp(lvirus0)
 
     # Equation 1 (target-cell-limited model with eclipse phase). The virus
     # equation is dV/dt = p*I - c*V as printed; unlike some TCLE formulations it
     # does NOT subtract the beta*T*V infection flux from the virus pool.
-    d/dt(target) <- -beta * target * virus
-    d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - kel_virus * virus
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(eclipse) <- kinfect * target * virus - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- prod_virus * infected - kel_virus * virus
     # Section 2.3: relative target-cell count T(0) = 1; E(0) = I(0) = 0.
     target(0) <- 1
     eclipse(0) <- 0
     infected(0) <- 0
-    virus(0) <- V0
+    virus(0) <- virus0
 
     log10_viral_load <- log10(virus)
     log10_viral_load ~ add(addSd)

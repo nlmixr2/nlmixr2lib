@@ -63,7 +63,6 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
   # Mechanistic rate constants, carrying capacities and the dendritic-cell
   # maturation constants, specific to this publication's network.
   paper_specific_parameters <- c(
-    "p_u",
     "d_m2_u",
     "d_m1_u",
     "d_e_u",
@@ -73,12 +72,9 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
     "d_e_v",
     "cov_v",
     "d_m1_v",
-    "delta_lysis",
     "burst",
-    "p_e",
     "cov_e",
     "d_u_e",
-    "p_m1",
     "a_m1_u",
     "a_m1_i",
     "a_m1_v",
@@ -86,17 +82,10 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
     "r_m1_0",
     "r_m1_u",
     "r_m2_0",
-    "p_m2",
     "a_m2_u",
     "cov_m2",
-    "h_e",
-    "h_m",
-    "h_u",
-    "h_u_v",
     "cap_mac",
-    "cap_tum",
-    "alpha_dc",
-    "k_dc"
+    "cap_tum"
   )
 
   compartmentData <- list(
@@ -170,7 +159,7 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
     # ==================================================================
 
     # ---- tumour growth ----
-    p_u <- fixed(0.40); label("Tumour-cell proliferation rate constant (1/day)")  # Table S3 (p_u = 0.40, Ref 4)
+    kgrow_tumor <- fixed(0.40); label("Tumour-cell proliferation rate constant (1/day)")  # Table S3 (p_u = 0.40, Ref 4)
     cap_tum <- fixed(5.0e9); label("Tumour-cell carrying capacity (cells)")  # Table S3 (T_max = 5.0E9; 1e6 cells ~ 1 mm^3)
     d_m2_u <- fixed(0.40); label("M2-like-macrophage-driven tumour-growth rate constant (1/day)")  # Table S3 (d_m2_u = 0.40)
 
@@ -183,7 +172,7 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
     h_u_v <- fixed(1.0e5); label("Half-saturation tumour-cell count for VSV infection (cells)")  # Table S3 (h_u_v = 1.0E5)
     d_m1_i <- fixed(1.50); label("Infected-tumour-cell elimination rate constant by M1-like macrophages (1/day)")  # Table S3 (d_m1_i = 1.50)
     d_e_i <- fixed(4.40); label("Infected-tumour-cell elimination rate constant by CD8+ T cells (1/day)")  # Table S3 (d_e_i = 4.40)
-    delta_lysis <- fixed(0.48); label("Infected-tumour-cell lytic-burst rate constant (1/day)")  # Table S3 (delta = 0.48; calibrated via rVSV survival)
+    kdeath_infected <- fixed(0.48); label("Infected-tumour-cell lytic-burst rate constant (1/day)")  # Table S3 (delta = 0.48; calibrated via rVSV survival)
     burst <- fixed(2500); label("VSV virions released per lysed infected cell (PFU/cell)")  # Table S1 footnote (2500 virions per infected cell, Ref 2)
 
     # ---- VSV elimination ----
@@ -192,14 +181,14 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
     d_m1_v <- fixed(1.50); label("VSV elimination rate constant by M1-like macrophages (1/day)")  # Table S3 (d_m1_v = 1.50)
 
     # ---- CD8+ cytotoxic T cells ----
-    p_e <- fixed(230.24); label("CD8+ T-cell influx rate constant via mature dendritic cells (cells/day)")  # Table S3 (p_e = 230.24, calibrated to PBS tumour growth)
+    kprod_teff <- fixed(230.24); label("CD8+ T-cell influx rate constant via mature dendritic cells (cells/day)")  # Table S3 (p_e = 230.24, calibrated to PBS tumour growth)
     cov_e <- fixed(0.40); label("Spontaneous CD8+ T-cell elimination rate constant (1/day)")  # Table S3 (cov_e = 0.40)
     d_u_e <- fixed(1.0e-10); label("CD8+ T-cell inactivation rate constant by tumour cells (1/cell/day)")  # Table S3 (d_u_e = 1.0E-10)
 
     # ---- macrophage dynamics ----
     cap_mac <- fixed(1.0e8); label("Macrophage carrying capacity (cells)")  # Table S3 (M = 1.0E8)
-    p_m1 <- fixed(0.22); label("M1-like-macrophage proliferation rate constant (1/day)")  # Table S3 (p_m1 = 0.22)
-    p_m2 <- fixed(0.22); label("M2-like-macrophage proliferation rate constant (1/day)")  # Table S3 (p_m2 = 0.22)
+    kgrow_mac1 <- fixed(0.22); label("M1-like-macrophage proliferation rate constant (1/day)")  # Table S3 (p_m1 = 0.22)
+    kgrow_mac2 <- fixed(0.22); label("M2-like-macrophage proliferation rate constant (1/day)")  # Table S3 (p_m2 = 0.22)
     a_m1_u <- fixed(3.0e-6); label("M1-like-macrophage activation rate constant by tumour cells (1/day)")  # Table S3 (a_m1_u = 3.0E-6)
     a_m1_i <- fixed(1.0e-6); label("M1-like-macrophage activation rate constant by infected tumour cells (1/day)")  # Table S3 (a_m1_i = 1.0E-6)
     a_m1_v <- fixed(1.0e-6); label("M1-like-macrophage activation rate constant by VSV virions (1/day)")  # Table S3 (a_m1_v = 1.0E-6)
@@ -211,13 +200,13 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
     r_m2_0 <- fixed(1.0e-3); label("Basal M2-to-M1 polarisation rate constant (1/day)")  # Table S3 (r_m2_0 = 1.0E-3)
 
     # ---- half-saturation constants ----
-    h_e <- fixed(1.00); label("Half-saturation CD8+ T-cell count for cytotoxic kill (cells)")  # Table S3 (h_e = 1.00)
-    h_m <- fixed(1000.00); label("Half-saturation M2 count for macrophage-mediated responses (cells)")  # Table S3 (h_m = 1000.00)
-    h_u <- fixed(5.0e9); label("Half-saturation tumour-cell count for M1-M2 polarisation (cells)")  # Table S3 (h_u = 5.0E9)
+    ec50_teff <- fixed(1.00); label("Half-saturation CD8+ T-cell count for cytotoxic kill (cells)")  # Table S3 (h_e = 1.00)
+    ec50_mac2 <- fixed(1000.00); label("Half-saturation M2 count for macrophage-mediated responses (cells)")  # Table S3 (h_m = 1000.00)
+    ec50_tumor_polarization <- fixed(5.0e9); label("Half-saturation tumour-cell count for M1-M2 polarisation (cells)")  # Table S3 (h_u = 5.0E9)
 
     # ---- dendritic-cell maturation (cancer-immunity cycle) ----
-    alpha_dc <- fixed(1); label("Dimension-preserving constant for dendritic-cell maturation (1/day)")  # Table S5 (alpha = 1)
-    k_dc <- fixed(8.95); label("mGMCSF-driven dendritic-cell maturation enhancement, 0 for PBS and rVSV-GFP arms (unitless)")  # Table S5 (k_DC = 8.95, calibrated to mGMCSF arm)
+    ec50_dc_maturation <- fixed(1); label("Dimension-preserving constant for dendritic-cell maturation (1/day)")  # Table S5 (alpha = 1)
+    emax_dc_maturation_mgmcsf <- fixed(8.95); label("mGMCSF-driven dendritic-cell maturation enhancement, 0 for PBS and rVSV-GFP arms (unitless)")  # Table S5 (k_DC = 8.95, calibrated to mGMCSF arm)
   })
   model({
     # Units: time in days; tumour / macrophage / T-cell states in cells; virus
@@ -233,58 +222,58 @@ Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp <- function() {
     TtotD <- max(Ttot, 1.0)
     # Tumour-cell death rate summarising immune + lytic mechanisms (Modified
     # from Kosinsky 2018, Ref 4).
-    TCD <- d_e_u * teff / (h_e + teff) +
-      d_m1_u * mac1 / (h_m + mac2) +
+    TCD <- d_e_u * teff / (ec50_teff + teff) +
+      d_m1_u * mac1 / (ec50_mac2 + mac2) +
       (tumorInf / TtotD) *
-        (delta_lysis + d_e_i * teff / (h_e + teff) + d_m1_i * mac1 / (h_m + mac2))
+        (kdeath_infected + d_e_i * teff / (ec50_teff + teff) + d_m1_i * mac1 / (ec50_mac2 + mac2))
     # Mature dendritic cells as an Emax function of tumour-cell death; mGMCSF
     # lowers the half-saturation (alpha/(1+k_dc)), enhancing maturation.
-    DCm <- TCD / (TCD + alpha_dc / (1 + k_dc))
+    DCm <- TCD / (TCD + ec50_dc_maturation / (1 + emax_dc_maturation_mgmcsf))
     # Observed tumour volume (mm^3).
     Tvol <- Ttot / 1e6
 
     # ---- ODEs (Supplement Table S1, reactions 1-25) ----
     # Uninfected tumour: logistic growth (R1), M2-promoted growth (R2), kill by
     # M1 (R3) and CD8+ T cells (R4), and loss to VSV infection (R5).
-    d/dt(tumorUninf) <- p_u * tumorUninf * (1 - tumorUninf / cap_tum) +
-      d_m2_u * tumorUninf * mac2 / (h_m + mac2) -
-      d_m1_u * tumorUninf * mac1 / (h_m + mac2) -
-      d_e_u * tumorUninf * teff / (h_e + teff) -
+    d/dt(tumorUninf) <- kgrow_tumor * tumorUninf * (1 - tumorUninf / cap_tum) +
+      d_m2_u * tumorUninf * mac2 / (ec50_mac2 + mac2) -
+      d_m1_u * tumorUninf * mac1 / (ec50_mac2 + mac2) -
+      d_e_u * tumorUninf * teff / (ec50_teff + teff) -
       d_v_u * virus * tumorUninf / (h_u_v + tumorUninf)
     # Infected tumour: gained from infection (R5), killed by M1 (R6) and CD8+
     # T cells (R7), and lysed by VSV burst (R11).
     d/dt(tumorInf) <- d_v_u * virus * tumorUninf / (h_u_v + tumorUninf) -
-      d_m1_i * tumorInf * mac1 / (h_m + mac2) -
-      d_e_i * tumorInf * teff / (h_e + teff) -
-      delta_lysis * tumorInf
+      d_m1_i * tumorInf * mac1 / (ec50_mac2 + mac2) -
+      d_e_i * tumorInf * teff / (ec50_teff + teff) -
+      kdeath_infected * tumorInf
     # Free VSV: produced by lytic burst (R11, 2500 virions/cell), cleared by
     # CD8+ T cells (R8), spontaneously (R9) and by M1 macrophages (R10).
-    d/dt(virus) <- burst * delta_lysis * tumorInf -
-      d_e_v * virus * teff / (h_e + teff) -
+    d/dt(virus) <- burst * kdeath_infected * tumorInf -
+      d_e_v * virus * teff / (ec50_teff + teff) -
       cov_v * virus -
-      d_m1_v * virus * mac1 / (h_m + mac2)
+      d_m1_v * virus * mac1 / (ec50_mac2 + mac2)
     # M1-like macrophages: logistic proliferation (R14), activation by tumour
     # (R15), infected tumour (R16) and VSV (R17); spontaneous loss (R19);
     # polarisation to M2, basal (R20) and tumour-induced (R21); gain from
     # M2-to-M1 (R22).
-    d/dt(mac1) <- p_m1 * mac1 * (1 - (mac1 + mac2) / cap_mac) +
+    d/dt(mac1) <- kgrow_mac1 * mac1 * (1 - (mac1 + mac2) / cap_mac) +
       a_m1_u * tumorUninf + a_m1_i * tumorInf + a_m1_v * virus -
       cov_m1 * mac1 -
       r_m1_0 * mac1 -
-      r_m1_u * mac1 * tumorUninf / (h_u + tumorUninf) +
+      r_m1_u * mac1 * tumorUninf / (ec50_tumor_polarization + tumorUninf) +
       r_m2_0 * mac2
     # M2-like macrophages: gain from M1-to-M2 polarisation, basal (R20) and
     # tumour-induced (R21); loss to M2-to-M1 (R22); logistic proliferation
     # (R23); activation by tumour (R24); spontaneous loss (R25).
     d/dt(mac2) <- r_m1_0 * mac1 +
-      r_m1_u * mac1 * tumorUninf / (h_u + tumorUninf) -
+      r_m1_u * mac1 * tumorUninf / (ec50_tumor_polarization + tumorUninf) -
       r_m2_0 * mac2 +
-      p_m2 * mac2 * (1 - (mac1 + mac2) / cap_mac) +
+      kgrow_mac2 * mac2 * (1 - (mac1 + mac2) / cap_mac) +
       a_m2_u * tumorUninf -
       cov_m2 * mac2
     # CD8+ cytotoxic T cells: influx via mature dendritic cells (R12),
     # spontaneous loss (R13), inactivation by tumour cells (R18).
-    d/dt(teff) <- p_e * DCm - cov_e * teff - d_u_e * tumorUninf * teff
+    d/dt(teff) <- kprod_teff * DCm - cov_e * teff - d_u_e * tumorUninf * teff
 
     # ---- initial conditions ----
     # 4e5 CT26.WT cells inoculated on day 0 (Table S4). The virus, infected

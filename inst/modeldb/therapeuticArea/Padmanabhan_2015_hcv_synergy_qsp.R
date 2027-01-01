@@ -56,18 +56,13 @@ Padmanabhan_2015_hcv_synergy_qsp <- function() {
   # popPK parameter name.
   paper_specific_parameters <- c(
     "prolif_t",
-    "mu_t",
     "death_inf",
-    "beta_inf",
     "p_vir",
     "c_vir",
     "tmax_cell",
-    "t0_cell",
-    "v0_vir",
-    "frac_hi",
     "r_ic50",
-    "cE",
-    "cA"
+    "conc_normalized_entry_inhibitor",
+    "conc_normalized_partner"
   )
 
   compartmentData <- list(
@@ -123,11 +118,11 @@ Padmanabhan_2015_hcv_synergy_qsp <- function() {
     # === System constants (fixed; Fig 3 legend, Huh-7.5 / JFH1 fit, Dahari 2007) ===
     prolif_t <- fixed(0.44)
     label("Target-cell proliferation rate (1/day)") # Fig 3 legend: lambda = 0.44 d-1
-    mu_t <- fixed(1.7e-4)
+    kdeath_target <- fixed(1.7e-4)
     label("Uninfected target-cell death rate (1/day)") # Fig 3 legend: mu = 1.7e-4 d-1
     death_inf <- fixed(1.1e-2)
     label("Infected-cell death rate (1/day)") # Fig 3 legend: delta = 1.1e-2 d-1
-    beta_inf <- fixed(1.2e-4)
+    kinfect <- fixed(1.2e-4)
     label("Second-order infection rate constant (mL/virion/day)") # Fig 3 legend: beta = 1.2e-4 mL/(ffu*d)
     p_vir <- fixed(2.78)
     label("Virion production rate per infected cell (virions/mL/day)") # Fig 3 legend: p = 2.78 ffu/(mL*d)
@@ -137,9 +132,9 @@ Padmanabhan_2015_hcv_synergy_qsp <- function() {
     label("Target-cell carrying capacity (cells/mL)") # Fig 3 legend: Tmax = 7e6 cells/mL
 
     # === Initial conditions (fixed; Fig 3 legend) ===
-    t0_cell <- fixed(1e5)
+    rbase_target <- fixed(1e5)
     label("Initial total target-cell density (cells/mL)") # Fig 3 legend: T(0) = 1e5 cells/mL
-    v0_vir <- fixed(1e5)
+    rbase_virus <- fixed(1e5)
     label("Initial free-virus inoculum (virions/mL)") # Fig 3 legend: V(0) = 1e5 ffu/mL
 
     # === Population-structure inputs (paper's independent variables; see population$notes) ===
@@ -151,9 +146,9 @@ Padmanabhan_2015_hcv_synergy_qsp <- function() {
     # === Drug exposures (IC50-normalized; default = no drug) ===
     # All Hill coefficients = 1 (Fig 3), so the single-drug efficacy is the
     # Michaelis form c/(1+c) in IC50-normalized concentration c.
-    cE <- fixed(0)
+    conc_normalized_entry_inhibitor <- fixed(0)
     label("Entry-inhibitor concentration normalized to its receptor-low IC50 (unitless)") # Fig 3: concentrations normalized by IC50; default no drug
-    cA <- fixed(0)
+    conc_normalized_partner <- fixed(0)
     label("Partner-drug concentration normalized to its IC50 (unitless)") # Fig 3: concentrations normalized by IC50; default no drug
   })
 
@@ -166,8 +161,8 @@ Padmanabhan_2015_hcv_synergy_qsp <- function() {
     # drugs' IC50-normalized concentrations. In the receptor-high subpopulation
     # the EI is weaker: its effective normalized concentration is cE*r_ic50
     # (r_ic50 = IC50_EI_low / IC50_EI_high <= 1).
-    dLo <- cE + cA
-    dHi <- cE * r_ic50 + cA
+    dLo <- conc_normalized_entry_inhibitor + conc_normalized_partner
+    dHi <- conc_normalized_entry_inhibitor * r_ic50 + conc_normalized_partner
     eps_rlo <- dLo / (1 + dLo)
     eps_rhi <- dHi / (1 + dHi)
 
@@ -176,24 +171,24 @@ Padmanabhan_2015_hcv_synergy_qsp <- function() {
     # cycle arrest).
     tsum <- target_rlo + target_rhi
     d/dt(target_rlo) <- prolif_t * (1 - tsum / tmax_cell) * target_rlo -
-      mu_t * target_rlo -
-      beta_inf * (1 - eps_rlo) * target_rlo * virus
+      kdeath_target * target_rlo -
+      kinfect * (1 - eps_rlo) * target_rlo * virus
     d/dt(target_rhi) <- prolif_t * (1 - tsum / tmax_cell) * target_rhi -
-      mu_t * target_rhi -
-      beta_inf * (1 - eps_rhi) * target_rhi * virus
-    d/dt(infected_rlo) <- beta_inf * (1 - eps_rlo) * target_rlo * virus -
+      kdeath_target * target_rhi -
+      kinfect * (1 - eps_rhi) * target_rhi * virus
+    d/dt(infected_rlo) <- kinfect * (1 - eps_rlo) * target_rlo * virus -
       death_inf * infected_rlo
-    d/dt(infected_rhi) <- beta_inf * (1 - eps_rhi) * target_rhi * virus -
+    d/dt(infected_rhi) <- kinfect * (1 - eps_rhi) * target_rhi * virus -
       death_inf * infected_rhi
     d/dt(virus) <- p_vir * (infected_rlo + infected_rhi) - c_vir * virus
 
     # Initial conditions (Fig 3 legend): a fraction frac_hi of target cells is
     # receptor-high; infection is seeded by free virions only.
-    target_rlo(0) <- (1 - frac_hi) * t0_cell
-    target_rhi(0) <- frac_hi * t0_cell
+    target_rlo(0) <- (1 - frac_hi) * rbase_target
+    target_rhi(0) <- frac_hi * rbase_target
     infected_rlo(0) <- 0
     infected_rhi(0) <- 0
-    virus(0) <- v0_vir
+    virus(0) <- rbase_virus
 
     # Derived outputs
     viral_load <- virus

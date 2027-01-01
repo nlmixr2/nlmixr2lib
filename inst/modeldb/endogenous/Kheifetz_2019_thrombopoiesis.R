@@ -272,7 +272,6 @@ Kheifetz_2019_thrombopoiesis <- function() {
     "ob_prod",
     "oc_rem",
     "ob_rem",
-    "Dpsi",
     "cPD_Osteo",
     "dOsteoloss",
     "Tcycle",
@@ -283,30 +282,21 @@ Kheifetz_2019_thrombopoiesis <- function() {
     "bA_CM",
     "Tcycl_CM",
     "nCM_unreg",
-    "p1_nor",
+    "prob_proplatelet_formation_normal",
     "bMKCp1",
     "bMKCp64",
-    "p2",
+    "prob_ploidy_transition",
     "Tdorm_MKC",
     "Tendo",
-    "TPP",
     "Trev8",
     "Trev16",
     "Trev32",
     "brev16",
     "brev32",
     "nptpcu",
-    "hs",
-    "ks",
-    "TPL",
     "kcirc",
-    "g1",
-    "qTPO",
+    "f_circulating_platelet_youngest",
     "FrTPOdir",
-    "TTPO",
-    "km_TPO",
-    "TDel",
-    "TDel32",
     "wre_hat",
     "ke_cyclo",
     "CL_doxo",
@@ -314,8 +304,6 @@ Kheifetz_2019_thrombopoiesis <- function() {
     "Q_doxo",
     "V2_doxo",
     "ke_etop",
-    "k12_etop",
-    "k21_etop",
     "ke_proc",
     "pd_cyclo",
     "rpd_doxo",
@@ -330,7 +318,7 @@ Kheifetz_2019_thrombopoiesis <- function() {
     ob_prod <- fixed(4 / 24); label("Osteoblast production rate (1/h)") # S2 Table 1: alpha2 = 4 /day
     oc_rem <- fixed(0.2 / 24); label("Osteoclast removal rate (1/h)") # S2 Table 1: beta1 = 0.2 /day
     ob_rem <- fixed(0.02 / 24); label("Osteoblast removal rate (1/h)") # S2 Table 1: beta2 = 0.02 /day
-    Dpsi <- fixed(0.0197); label("Delay rate of chemotherapy effect on osteoblasts/osteoclasts (1/h)") # S2 Table 7: D_psi
+    kdecay_osteoblast_loss <- fixed(0.0197); label("Delay rate of chemotherapy effect on osteoblasts/osteoclasts (1/h)") # S2 Table 7: D_psi
     cPD_Osteo <- fixed(3.23e-4); label("Ratio of osteoblast/osteoclast to CM chemotherapy toxicity (unitless)") # S2 Table 7: c_PD,Osteo
     dOsteoloss <- fixed(1.42); label("Death rate of dormant cells from osteoblast loss (1/h)") # S2 Table 7: d_Osteoloss (IIV mean)
 
@@ -347,13 +335,13 @@ Kheifetz_2019_thrombopoiesis <- function() {
     nCM_unreg <- fixed(7.87); label("Cell divisions in late TPO-independent CM stage (unitless)") # S2 Table 3: n_CM^unreg (IIV mean)
 
     # ---- MKC (megakaryocyte) compartment (S2 Table 4) ----
-    p1_nor <- fixed(0.102); label("Normal-TPO probability ploidy 8/16/32 MKC form proplatelets (unitless)") # S2 Table 4: p_1^nor
+    prob_proplatelet_formation_normal <- fixed(0.102); label("Normal-TPO probability ploidy 8/16/32 MKC form proplatelets (unitless)") # S2 Table 4: p_1^nor
     bMKCp1 <- fixed(0.317); label("Steepness of proplatelet-formation probability regulation (unitless)") # S2 Table 4: b_MKC,p1
     bMKCp64 <- fixed(0.350); label("Steepness of ploidy-64 proplatelet-formation regulation (unitless)") # S2 Table 4: b_MKC,p64,1
-    p2 <- fixed(0.695); label("Probability of MKC transition to next ploidy (unitless)") # S2 Table 4: p_2
+    prob_ploidy_transition <- fixed(0.695); label("Probability of MKC transition to next ploidy (unitless)") # S2 Table 4: p_2
     Tdorm_MKC <- fixed(12); label("Active-to-dormant MKC transition time (h)") # S2 Table 4: T_dorm,MKC
     Tendo <- fixed(15); label("MKC endomitosis (ploidy-doubling) time (h)") # S2 Table 4 / Methods
-    TPP <- fixed(3.70); label("Proplatelet compartment transit time (h)") # S2 Table 4: T_PP
+    mtt_proplatelet <- fixed(3.70); label("Proplatelet compartment transit time (h)") # S2 Table 4: T_PP
     Trev8 <- fixed(75.0); label("Dormant-to-active transition time, ploidy 8 (h)") # S2 Table 4: T_rev_dorm,8^nor
     Trev16 <- fixed(477); label("Dormant-to-active transition time, ploidy 16 (h)") # S2 Table 4: T_rev_dorm,16^nor
     Trev32 <- fixed(328); label("Dormant-to-active transition time, ploidy 32 (h)") # S2 Table 4: T_rev_dorm,32^nor
@@ -362,19 +350,19 @@ Kheifetz_2019_thrombopoiesis <- function() {
 
     # ---- Platelet compartments (S2 Table 5) ----
     nptpcu <- fixed(504); label("Platelets produced per MKC ploidy unit (cells)") # S2 Table 5: npt_pcu
-    hs <- fixed(1.6); label("Half-max platelet count for quasi-constant consumption (10^9/L)") # S2 Table 5: h_s
-    ks <- fixed(0.183); label("Maximum quasi-constant platelet consumption ((10^9/L)/h)") # S2 Table 5: k_s
-    TPL <- fixed(261); label("Total platelet transit (lifespan) time (h)") # S2 Table 5: T_PL (IIV mean)
+    km_platelet_consumption <- fixed(1.6); label("Half-max platelet count for quasi-constant consumption (10^9/L)") # S2 Table 5: h_s
+    vmax_platelet_consumption <- fixed(0.183); label("Maximum quasi-constant platelet consumption ((10^9/L)/h)") # S2 Table 5: k_s
+    mtt_platelet <- fixed(261); label("Total platelet transit (lifespan) time (h)") # S2 Table 5: T_PL (IIV mean)
     kcirc <- fixed(0.33); label("Fraction of new platelets entering circulation vs spleen (unitless)") # S2 Table 5: k_circ
-    g1 <- fixed(0.34); label("Youngest-age circulating platelet fraction (unitless)") # S11: g_1 (q = 2/3)
+    f_circulating_platelet_youngest <- fixed(0.34); label("Youngest-age circulating platelet fraction (unitless)") # S11: g_1 (q = 2/3)
 
     # ---- TPO PK/PD (S2 Table 6) ----
-    qTPO <- fixed(0.0121); label("Pegylated-TPO absorption flux rate (1/h)") # S2 Table 6: q_TPO
+    ka_pegylated_tpo <- fixed(0.0121); label("Pegylated-TPO absorption flux rate (1/h)") # S2 Table 6: q_TPO
     FrTPOdir <- fixed(0.347); label("Fraction of SC TPO injection reaching circulation directly (unitless)") # S2 Table 6: Fr_TPO,dir
-    TTPO <- fixed(23.1); label("Unspecific TPO elimination transit time (h)") # S2 Table 6: T_TPO
+    time_constant_tpo_elimination_nonspecific <- fixed(23.1); label("Unspecific TPO elimination transit time (h)") # S2 Table 6: T_TPO
     km_TPO <- fixed(0.264); label("TPO saturation constant of specific elimination (unitless)") # S2 Table 6: k_m,TPO (IIV mean)
-    TDel <- fixed(37.1); label("Delayed TPO-effect transit time (h)") # S2 Table 6: T_Del
-    TDel32 <- fixed(107); label("Extra TPO-effect delay for ploidy-32 dormant MKC (h)") # S2 Table 6: T_Del,2^5
+    time_constant_tpo_effect <- fixed(37.1); label("Delayed TPO-effect transit time (h)") # S2 Table 6: T_Del
+    time_constant_tpo_effect_ploidy32 <- fixed(107); label("Extra TPO-effect delay for ploidy-32 dormant MKC (h)") # S2 Table 6: T_Del,2^5
     wre_hat <- fixed(1.07); label("Normalized maximum TPO elimination per receptor (unitless)") # S2 Table 6 (IIV mean)
 
     # ---- Chemotherapy PK (S2 Table 7; S3 Appendix) ----
@@ -417,42 +405,42 @@ Kheifetz_2019_thrombopoiesis <- function() {
     COC_nor <- (oc_prod / oc_rem) * sqrt(ob_rem / ob_prod)
     COB_nor <- (ob_prod / ob_rem) * COC_nor
     # MKC dormant and reverse rates (S10.15, S2 Table 4)
-    kdorm8n <- (1 - p1_nor) * (1 - p2) / Tdorm_MKC
-    kdorm16n <- (1 - p1_nor) * (1 - p2) / Tdorm_MKC
-    kdorm32n <- (1 - p1_nor) * (1 - p2) / Tdorm_MKC
+    kdorm8n <- (1 - prob_proplatelet_formation_normal) * (1 - prob_ploidy_transition) / Tdorm_MKC
+    kdorm16n <- (1 - prob_proplatelet_formation_normal) * (1 - prob_ploidy_transition) / Tdorm_MKC
+    kdorm32n <- (1 - prob_proplatelet_formation_normal) * (1 - prob_ploidy_transition) / Tdorm_MKC
     krev8n <- 1 / Trev8
     krev16n <- 1 / Trev16
     krev32n <- 1 / Trev32
     krev_max <- 1 # S4.6: k_rev_dorm^max = 1 /h
     # MKC steady-state distribution (S10.8-S10.16), seeded with active-P64 = 1
     aP64h <- 1
-    aP32h <- Tendo / (p2 * (1 - p1_nor) * TPP) * aP64h
+    aP32h <- Tendo / (prob_ploidy_transition * (1 - prob_proplatelet_formation_normal) * mtt_proplatelet) * aP64h
     dP32h <- kdorm32n / krev32n * aP32h
-    aP16h <- Tendo / (p2 * (1 - p1_nor)) * (p2 * (1 - p1_nor) / Tendo + p1_nor / TPP) * aP32h
+    aP16h <- Tendo / (prob_ploidy_transition * (1 - prob_proplatelet_formation_normal)) * (prob_ploidy_transition * (1 - prob_proplatelet_formation_normal) / Tendo + prob_proplatelet_formation_normal / mtt_proplatelet) * aP32h
     dP16h <- kdorm16n / krev16n * aP16h
-    aP8h <- Tendo / (p2 * (1 - p1_nor)) * (p2 * (1 - p1_nor) / Tendo + p1_nor / TPP) * aP16h
+    aP8h <- Tendo / (prob_ploidy_transition * (1 - prob_proplatelet_formation_normal)) * (prob_ploidy_transition * (1 - prob_proplatelet_formation_normal) / Tendo + prob_proplatelet_formation_normal / mtt_proplatelet) * aP16h
     dP8h <- kdorm8n / krev8n * aP8h
-    aP2h <- Tendo * (p2 * (1 - p1_nor) / Tendo + p1_nor / TPP) * aP8h
+    aP2h <- Tendo * (prob_ploidy_transition * (1 - prob_proplatelet_formation_normal) / Tendo + prob_proplatelet_formation_normal / mtt_proplatelet) * aP8h
     aP4h <- aP2h
     PPh <- 4 * aP8h + 8 * aP16h + 16 * aP32h + 32 * aP64h
     # Platelet steady state (S11 spleen->circulation coefficients, S10.2-S10.6)
-    TPLsub <- TPL / nage
-    Ess <- ks * PLT_BASE^(2 - 1) / (PLT_BASE^2 + hs^2) # per-compartment quasi-constant elimination rate (Hill power = 2)
+    TPLsub <- mtt_platelet / nage
+    Ess <- vmax_platelet_consumption * PLT_BASE^(2 - 1) / (PLT_BASE^2 + km_platelet_consumption^2) # per-compartment quasi-constant elimination rate (Hill power = 2)
     ktot <- 1 / TPLsub + Ess
-    g2 <- 2 * (qg - g1) * 1 / (nage - 1) + g1
-    g3 <- 2 * (qg - g1) * 2 / (nage - 1) + g1
-    g4 <- 2 * (qg - g1) * 3 / (nage - 1) + g1
-    g5 <- 2 * (qg - g1) * 4 / (nage - 1) + g1
-    g6 <- 2 * (qg - g1) * 5 / (nage - 1) + g1
-    g7 <- 2 * (qg - g1) * 6 / (nage - 1) + g1
-    G1 <- g1 / (1 - g1)
+    g2 <- 2 * (qg - f_circulating_platelet_youngest) * 1 / (nage - 1) + f_circulating_platelet_youngest
+    g3 <- 2 * (qg - f_circulating_platelet_youngest) * 2 / (nage - 1) + f_circulating_platelet_youngest
+    g4 <- 2 * (qg - f_circulating_platelet_youngest) * 3 / (nage - 1) + f_circulating_platelet_youngest
+    g5 <- 2 * (qg - f_circulating_platelet_youngest) * 4 / (nage - 1) + f_circulating_platelet_youngest
+    g6 <- 2 * (qg - f_circulating_platelet_youngest) * 5 / (nage - 1) + f_circulating_platelet_youngest
+    g7 <- 2 * (qg - f_circulating_platelet_youngest) * 6 / (nage - 1) + f_circulating_platelet_youngest
+    G1 <- f_circulating_platelet_youngest / (1 - f_circulating_platelet_youngest)
     G2 <- g2 / (1 - g2)
     G3 <- g3 / (1 - g3)
     G4 <- g4 / (1 - g4)
     G5 <- g5 / (1 - g5)
     G6 <- g6 / (1 - g6)
     G7 <- g7 / (1 - g7)
-    ksc1 <- ktot * (1 - kcirc) * (g1 / (1 - g1)) - kcirc / TPLsub
+    ksc1 <- ktot * (1 - kcirc) * (f_circulating_platelet_youngest / (1 - f_circulating_platelet_youngest)) - kcirc / TPLsub
     ksc2 <- ktot * (G2 - G1 / (ktot * TPLsub)) / (G1 + 1)
     ksc3 <- ktot * (G3 - G2 / (ktot * TPLsub)) / (G2 + 1)
     ksc4 <- ktot * (G4 - G3 / (ktot * TPLsub)) / (G3 + 1)
@@ -476,7 +464,7 @@ Kheifetz_2019_thrombopoiesis <- function() {
     sumPLCh <- PLC1h + PLC2h + PLC3h + PLC4h + PLC5h + PLC6h + PLC7h
     scalePL <- PLT_BASE / sumPLCh
     CPPout_nor <- scalePL * 1
-    PP_nor <- CPPout_nor * TPP
+    PP_nor <- CPPout_nor * mtt_proplatelet
     mkc_scale <- PP_nor / PPh
     # steady-state MKC counts (scaled to the platelet-production chain)
     m2_0 <- aP2h * mkc_scale
@@ -521,7 +509,7 @@ Kheifetz_2019_thrombopoiesis <- function() {
     wm128 <- wre * 128 * recUnit
     wPP <- wre * recUnit
     Spec_ss <- wPLC * PLT_BASE + wm2 * m2_0 + wm4 * m4_0 + wm8 * (m8_0 + d8_0) + wm16 * (m16_0 + d16_0) + wm32 * (m32_0 + d32_0) + wm64 * m64_0 + wPP * PP_nor
-    alpha <- 1 / TTPO + Spec_ss / (1 + km_TPO)
+    alpha <- 1 / time_constant_tpo_elimination_nonspecific + Spec_ss / (1 + km_TPO)
 
     # ===== Chemotherapy PK derived rates (S3.1) =====
     ke_doxo <- CL_doxo / V1_doxo
@@ -553,7 +541,7 @@ Kheifetz_2019_thrombopoiesis <- function() {
 
     # TPO-regulated MKC proplatelet/endomitosis probabilities (S8)
     TTp <- exp(Limsig * tanh(bMKCp1 * log(delt) / Limsig))
-    p1 <- 0 - (0 - 1) * ((0 - p1_nor) / (0 - 1))^TTp # Z(delt; p1_min=1, p1_nor, p1_max=0)
+    p1 <- 0 - (0 - 1) * ((0 - prob_proplatelet_formation_normal) / (0 - 1))^TTp # Z(delt; p1_min=1, p1_nor, p1_max=0)
     TTp64 <- exp(Limsig * tanh(bMKCp64 * log(delt) / Limsig))
     p64a <- 0 + (1 - 0) * exp(1 - TTp64) # Z_simp (S8.2), p64,1_min = 0
     p64 <- min(1, p64a)
@@ -564,9 +552,9 @@ Kheifetz_2019_thrombopoiesis <- function() {
     krev8 <- Z8 / Capdor
     krev16 <- Z16 / Capdor
     krev32 <- Z32 / Capdor
-    kdorm8 <- (1 - p1) * (1 - p2) / Tdorm_MKC * Capdor # Eq. 20
-    kdorm16 <- (1 - p1) * (1 - p2) / Tdorm_MKC * Capdor
-    kdorm32 <- (1 - p1) * (1 - p2) / Tdorm_MKC * Capdor
+    kdorm8 <- (1 - p1) * (1 - prob_ploidy_transition) / Tdorm_MKC * Capdor # Eq. 20
+    kdorm16 <- (1 - p1) * (1 - prob_ploidy_transition) / Tdorm_MKC * Capdor
+    kdorm32 <- (1 - p1) * (1 - prob_ploidy_transition) / Tdorm_MKC * Capdor
 
     # stem-cell self-renewal probability (Eq. 9) and MKC feedback (Eq. 7-8)
     Sactrel <- sact / CS_act_nor
@@ -578,7 +566,7 @@ Kheifetz_2019_thrombopoiesis <- function() {
     # Osteoblasts/osteoclasts and long-term chemotherapy loss (Eq. 4)
     d/dt(coc) <- oc_prod * coc^0.5 * cob^(-0.5) - oc_rem * coc - ostloss * coc
     d/dt(cob) <- ob_prod * coc - ob_rem * cob - ostloss * cob
-    d/dt(ostloss) <- psiOsteo - Dpsi * ostloss
+    d/dt(ostloss) <- psiOsteo - kdecay_osteoblast_loss * ostloss
     # Stem cells (Eq. 6)
     d/dt(sact) <- (2 * pp - 1) * sact / Tcycle + kact * sdorm - Capdor * kdorm * sact - psiS * sact
     d/dt(sdorm) <- Capdor * kdorm * sact - (kact + dOsteoloss * ostloss * COBrel) * sdorm
@@ -594,20 +582,20 @@ Kheifetz_2019_thrombopoiesis <- function() {
     # Megakaryocytes by ploidy (Eq. 14-19)
     d/dt(m2) <- CMout - m2 / Tendo - psiMKCimm * m2
     d/dt(m4) <- m2 / Tendo - m4 / Tendo - psiMKCimm * m4
-    d/dt(m8) <- (1 / Tendo) * m4 + krev8 * d8 - (p2 * (1 - p1) / Tendo + p1 / TPP + kdorm8 + psiMKC) * m8
-    d/dt(m16) <- p2 * (1 - p1) / Tendo * m8 + krev16 * d16 - (p2 * (1 - p1) / Tendo + p1 / TPP + kdorm16 + psiMKC) * m16
-    d/dt(m32) <- p2 * (1 - p1) / Tendo * m16 + krev32 * d32 - (p2 * (1 - p1) / Tendo + p1 / TPP + kdorm32 + psiMKC) * m32
+    d/dt(m8) <- (1 / Tendo) * m4 + krev8 * d8 - (prob_ploidy_transition * (1 - p1) / Tendo + p1 / mtt_proplatelet + kdorm8 + psiMKC) * m8
+    d/dt(m16) <- prob_ploidy_transition * (1 - p1) / Tendo * m8 + krev16 * d16 - (prob_ploidy_transition * (1 - p1) / Tendo + p1 / mtt_proplatelet + kdorm16 + psiMKC) * m16
+    d/dt(m32) <- prob_ploidy_transition * (1 - p1) / Tendo * m16 + krev32 * d32 - (prob_ploidy_transition * (1 - p1) / Tendo + p1 / mtt_proplatelet + kdorm32 + psiMKC) * m32
     d/dt(d8) <- kdorm8 * m8 - (krev8 + dOsteoloss * ostloss * COBrel) * d8
     d/dt(d16) <- kdorm16 * m16 - (krev16 + dOsteoloss * ostloss * COBrel) * d16
     d/dt(d32) <- kdorm32 * m32 - (krev32 + dOsteoloss * ostloss * COBrel) * d32
-    d/dt(m64) <- p2 * (1 - p1) / Tendo * m32 - ((1 - p64) / Tendo + p64 / TPP + psiMKC) * m64
-    d/dt(m128) <- (1 - p64) / Tendo * m64 - (1 / TPP + psiMKC) * m128
+    d/dt(m64) <- prob_ploidy_transition * (1 - p1) / Tendo * m32 - ((1 - p64) / Tendo + p64 / mtt_proplatelet + psiMKC) * m64
+    d/dt(m128) <- (1 - p64) / Tendo * m64 - (1 / mtt_proplatelet + psiMKC) * m128
     # Proplatelets (Eq. 23-24)
-    d/dt(pplt) <- (1 / TPP) * (4 * m8 + 8 * m16 + 16 * m32 + 32 * m64 + 64 * m128) - pplt / TPP
-    CPPout <- nptpcu * pplt / TPP
+    d/dt(pplt) <- (1 / mtt_proplatelet) * (4 * m8 + 8 * m16 + 16 * m32 + 32 * m64 + 64 * m128) - pplt / mtt_proplatelet
+    CPPout <- nptpcu * pplt / mtt_proplatelet
     # Circulating and spleen platelets with non-exponential consumption (Eq. 30-34)
     Circ <- plc1 + plc2 + plc3 + plc4 + plc5 + plc6 + plc7
-    Equc <- ks * Circ^2 / (Circ^2 + hs^2)
+    Equc <- vmax_platelet_consumption * Circ^2 / (Circ^2 + km_platelet_consumption^2)
     d/dt(plc1) <- kcirc * CPPout - plc1 / TPLsub + ksc1 * pls1 - (plc1 / Circ) * Equc
     d/dt(pls1) <- (1 - kcirc) * CPPout - pls1 / TPLsub - ksc1 * pls1
     d/dt(plc2) <- (plc1 - plc2) / TPLsub + ksc2 * pls2 - (plc2 / Circ) * Equc
@@ -623,15 +611,15 @@ Kheifetz_2019_thrombopoiesis <- function() {
     d/dt(plc7) <- (plc6 - plc7) / TPLsub + ksc7 * pls7 - (plc7 / Circ) * Equc
     d/dt(pls7) <- (pls6 - pls7) / TPLsub - ksc7 * pls7
     # Endogenous + pegylated TPO (Eq. 25-28); degradation split by compartment fraction
-    Inj <- qTPO * FrTPOdir * tpg0 + qTPO * tpg1
+    Inj <- ka_pegylated_tpo * FrTPOdir * tpg0 + ka_pegylated_tpo * tpg1
     Spec <- wPLC * Circ + wm2 * m2 + wm4 * m4 + wm8 * (m8 + d8) + wm16 * (m16 + d16) + wm32 * (m32 + d32) + wm64 * m64 + wm128 * m128 + wPP * pplt
-    Degr <- TPOrel / TTPO + Spec * TPOrel / (1 + km_TPO * TPOrel)
-    d/dt(tpg0) <- -qTPO * (1 - FrTPOdir) * tpg0
-    d/dt(tpg1) <- qTPO * (1 - FrTPOdir) * tpg0 - qTPO * tpg1
+    Degr <- TPOrel / time_constant_tpo_elimination_nonspecific + Spec * TPOrel / (1 + km_TPO * TPOrel)
+    d/dt(tpg0) <- -ka_pegylated_tpo * (1 - FrTPOdir) * tpg0
+    d/dt(tpg1) <- ka_pegylated_tpo * (1 - FrTPOdir) * tpg0 - ka_pegylated_tpo * tpg1
     d/dt(tpoe) <- alpha - (tpoe / TPOrel) * Degr
     d/dt(tpg2) <- Inj - (tpg2 / TPOrel) * Degr
-    d/dt(delt) <- (TPOrel - delt) / TDel
-    d/dt(delt32) <- (delt - delt32) / TDel32
+    d/dt(delt) <- (TPOrel - delt) / time_constant_tpo_effect
+    d/dt(delt32) <- (delt - delt32) / time_constant_tpo_effect_ploidy32
     # Chemotherapy PK (S3.2-S3.4): doses enter central compartments in mg/L
     d/dt(cyclo) <- -ke_cyclo * cyclo
     d/dt(doxo1) <- -ke_doxo * doxo1 - k12_doxo * doxo1 + k21_doxo * doxo2

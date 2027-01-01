@@ -72,7 +72,7 @@ of the Methods. Every value carries an in-file comment next to its `ini()` entry
 | `tsmax` (K) | 3000 | Table 1 carrying capacity |
 | `kill_cytotoxic` (b) | 0.09 | Table 1 kill by y1 |
 | `kill_terminal` (c) | 0.01 | Table 1 kill by y3 |
-| `xi_cytotoxic` (xi1), `xi_terminal` (xi3) | 1, 1 | Table 1 ratio-dependent scalings |
+| `sf_ratio_kill_cytotoxic` (xi1), `sf_ratio_kill_terminal` (xi3) | 1, 1 | Table 1 ratio-dependent scalings |
 | `kexp_cytotoxic` (b1) | 0.1 | Table 1 y1 expansion from y1 kill |
 | `kexp_terminal` (c1) | 0.001 | Table 1 y1 expansion from y3 kill |
 | `kdeath_cytotoxic` (d1) | 0.045 | authors' code (`p.d1`); Table 1 prints 0.044 |

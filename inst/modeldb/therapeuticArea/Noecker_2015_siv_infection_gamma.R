@@ -34,8 +34,8 @@ Noecker_2015_siv_infection_gamma <- function() {
   vignette <- "Noecker_2015_siv_early_dynamics"
 
   paper_specific_parameters <- c(
-    "llambda_mean",
-    "lsigma_susc"
+    "lmean_susceptibility",
+    "lsd_susceptibility"
   )
 
   units <- list(
@@ -76,11 +76,13 @@ Noecker_2015_siv_infection_gamma <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_siv_infection")
+
   ini({
     # Noecker 2015 Figure 7 caption: gamma (lambda = 7.3 x 10^-7, sigma = 1.0 x 10^-6)
-    llambda_mean <- log(7.3e-7)
+    lmean_susceptibility <- log(7.3e-7)
     label("Mean host susceptibility parameter lambda-bar (1/particle)") # Figure 7 caption: gamma lambda = 7.3 x 10^-7
-    lsigma_susc <- log(1.0e-6)
+    lsd_susceptibility <- log(1.0e-6)
     label("Standard deviation of gamma-distributed host susceptibility sigma (1/particle)") # Figure 7 caption: gamma sigma = 1.0 x 10^-6
 
     # Binomial MLE model has no Gaussian residual variance; tiny placeholder
@@ -90,14 +92,14 @@ Noecker_2015_siv_infection_gamma <- function() {
   })
 
   model({
-    lambda_mean <- exp(llambda_mean)
-    sigma_susc <- exp(lsigma_susc)
+    mean_susceptibility <- exp(lmean_susceptibility)
+    sd_susceptibility <- exp(lsd_susceptibility)
 
     # Equation (17) of Noecker 2015 Section 2.1.4:
     # p_inf = 1 - (lambda_bar / (lambda_bar + sigma^2 * D))^(lambda_bar^2 / sigma^2)
-    sigma2 <- sigma_susc^2
-    shape_gamma <- lambda_mean^2 / sigma2
-    prob_siv_infection <- 1 - (lambda_mean / (lambda_mean + sigma2 * DOSE_SIV_PARTICLES))^shape_gamma
+    var_susceptibility <- sd_susceptibility^2
+    shape_gamma <- mean_susceptibility^2 / var_susceptibility
+    prob_siv_infection <- 1 - (mean_susceptibility / (mean_susceptibility + var_susceptibility * DOSE_SIV_PARTICLES))^shape_gamma
 
     prob_siv_infection ~ add(addSd_prob_siv_infection)
   })

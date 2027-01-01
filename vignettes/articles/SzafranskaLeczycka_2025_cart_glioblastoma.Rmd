@@ -67,7 +67,7 @@ pre-treatment history of the delay model from Equations 6 and 7.
 
 | Equation / parameter | Symbol | Value | Source |
 |----------------------|--------|-------|--------|
-| Tumour growth rate | `rho_T` (`p`) | 0.01 /day | Table 1 (Stein 2019) |
+| Tumour growth rate | `rho_T` (`kgrow_tumor`) | 0.01 /day | Table 1 (Stein 2019) |
 | Tumour carrying capacity | `K` (`tsmax`) | 2e12 cells | Table 1 (Stein 2019) |
 | CAR-T kill rate | `alpha_T` (`kkill`) | 2.5e-10 /(cell*day) | Table 1 (Leon-Triana 2021) |
 | Max CAR-T expansion rate | `rho_C` (`kexp_max`) | 0.9 /day | Table 1 (Stein 2019) |
@@ -272,14 +272,14 @@ nothing with the packaged model but the paper's equations.
 ```{r rk4-helpers}
 # Table 1 reference values, typed from the paper independently of the model file.
 rk4_par <- list(
-  p = 0.01, K = 2e12, kkill = 2.5e-10, kexp = 0.9, g_t = 1e10,
+  kgrow_tumor = 0.01, K = 2e12, kkill = 2.5e-10, kexp = 0.9, g_t = 1e10,
   kinact = 0.05, g_c = 2e9, life = 7, tau = 2, T0 = 1.5e10
 )
 
 # Right-hand side of Equation 3 given the current and the delayed states.
 rk4_rhs <- function(tum, car, tum_past, car_past, pr) {
   c(
-    pr$p * tum * (1 - tum / pr$K) - pr$kkill * car * tum,
+    pr$kgrow_tumor * tum * (1 - tum / pr$K) - pr$kkill * car * tum,
     pr$kexp * tum_past * car_past / (pr$g_t + tum_past) -
       (pr$kinact * tum / (pr$g_c + car) + 1 / pr$life) * car
   )
@@ -287,7 +287,7 @@ rk4_rhs <- function(tum, car, tum_past, car_past, pr) {
 
 # Equation 6 tumour history at grid index k (time (k - 1) * h, k <= 0).
 rk4_tumor_history <- function(k, h, pr) {
-  pr$K / (1 - (1 - pr$K / pr$T0) * exp(-pr$p * (k - 1) * h))
+  pr$K / (1 - (1 - pr$K / pr$T0) * exp(-pr$kgrow_tumor * (k - 1) * h))
 }
 
 rk4_delay_solve <- function(dose, dose_times, tend, h, pr) {

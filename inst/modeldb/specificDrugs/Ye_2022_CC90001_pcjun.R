@@ -93,6 +93,8 @@ Ye_2022_CC90001_pcjun <- function() {
     )
   )
 
+  paper_specific_compartments <- c("pcjun")
+
   ini({
     # Ye 2022 Equation 1 (display formula; the parentheses are explicit in
     # the article's MathML):

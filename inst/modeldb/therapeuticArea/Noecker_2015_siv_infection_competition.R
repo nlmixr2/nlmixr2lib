@@ -28,9 +28,7 @@ Noecker_2015_siv_infection_competition <- function() {
   )
   vignette <- "Noecker_2015_siv_early_dynamics"
 
-  paper_specific_parameters <- c(
-    "llambda_comp"
-  )
+  paper_specific_parameters <- c("lsf_virion_per_particle")
 
   units <- list(
     time = "n/a (static landmark dose-response model; no time dimension)",
@@ -71,11 +69,13 @@ Noecker_2015_siv_infection_competition <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_siv_infection")
+
   ini({
     # Noecker 2015 Figure 7 caption: competition (lambda = 0.08, alpha = 5.7 x 10^-7)
-    llambda_comp <- log(0.08)
+    lkdecay_competition <- log(0.08)
     label("Competition exponential decay parameter lambda per initial virion (1/virion)") # Figure 7 caption: competition lambda = 0.08 (Section 2.1.4 p_i = p0 * exp(-lambda * i))
-    lalpha_inf <- log(5.7e-7)
+    lsf_virion_per_particle <- log(5.7e-7)
     label("Proportionality constant converting challenge dose to initial virions alpha (virions/particle)") # Figure 7 caption: competition alpha = 5.7 x 10^-7 (Section 2.1.4 V0 = alpha * D)
 
     # Binomial MLE model has no Gaussian residual variance; tiny placeholder
@@ -85,15 +85,15 @@ Noecker_2015_siv_infection_competition <- function() {
   })
 
   model({
-    lambda_comp <- exp(llambda_comp)
-    alpha_inf <- exp(lalpha_inf)
+    kdecay_competition <- exp(lkdecay_competition)
+    sf_virion_per_particle <- exp(lsf_virion_per_particle)
 
     # Equation (15) of Noecker 2015 Section 2.1.4:
     # p_inf = exp(-lambda) * (1 - exp(-lambda * alpha * D)) / (1 - exp(-lambda * (alpha * D + 1)))
-    v0_eff <- alpha_inf * DOSE_SIV_PARTICLES
-    prob_siv_infection <- exp(-lambda_comp) *
-      (1 - exp(-lambda_comp * v0_eff)) /
-      (1 - exp(-lambda_comp * (v0_eff + 1)))
+    v0_eff <- sf_virion_per_particle * DOSE_SIV_PARTICLES
+    prob_siv_infection <- exp(-kdecay_competition) *
+      (1 - exp(-kdecay_competition * v0_eff)) /
+      (1 - exp(-kdecay_competition * (v0_eff + 1)))
 
     prob_siv_infection ~ add(addSd_prob_siv_infection)
   })

@@ -26,10 +26,7 @@ Xia_2025_atovaquone_radiation_human <- function() {
   # dosed in Gy into `rad_depot`. Tumour volume is in mm^3.
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/L")
 
-  paper_specific_parameters <- c(
-    "lv0",
-    "lpow_spo2"
-  )
+  paper_specific_parameters <- c("lpow_spo2")
 
   compartmentData <- list(
     central = list(
@@ -113,7 +110,7 @@ Xia_2025_atovaquone_radiation_human <- function() {
     # Not reported for the virtual patients. Eq. S1 is linear in V, so the
     # RECIST percentage change in tumour diameter does not depend on V0; this
     # is a nominal placeholder and changes no reported output.
-    lv0 <- fixed(log(1000))
+    lrbase_tumor_volume <- fixed(log(1000))
     label("Tumour volume at the start of treatment V0; nominal, not reported (mm^3)") # not reported: no baseline tumour size is given for the virtual patient cohort
 
     # --- Residual error ---
@@ -131,7 +128,7 @@ Xia_2025_atovaquone_radiation_human <- function() {
     kdecay <- exp(lkdecay)
     cl <- exp(lcl)
     vc <- exp(lvc)
-    v0 <- exp(lv0)
+    rbase_tumor_volume <- exp(lrbase_tumor_volume)
 
     # 2. Atovaquone exposure (Eq. S4)
     d/dt(central) <- -(cl / vc) * central
@@ -147,7 +144,7 @@ Xia_2025_atovaquone_radiation_human <- function() {
     d50eff <- ed50 / (spo2 / 100)^pow_spo2
 
     # 5. Tumour volume (Eq. S1)
-    tumor_vol(0) <- v0
+    tumor_vol(0) <- rbase_tumor_volume
     d/dt(tumor_vol) <- kgrow * tumor_vol -
       kkill * (rad_depot / (d50eff + rad_depot)) * tumor_vol
 

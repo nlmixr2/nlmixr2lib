@@ -73,19 +73,19 @@ Situation 1, `BCD4` = 350 ranges. HAART is off by default (`haart_on = 0`).
 | Weibull term `W(t, L, beta, alpha) = 1 - exp(-((L - t)/beta)^alpha)` | Eq. (2) and the line above it | Methods |
 | Rates divided by `W` (`k / W`, `lambda / W`) | as run | S1 File Figure A (see "Printed and as-run rate equations" below) |
 | Before / after resistance rates and scales (`l1`, `l2`, `k1`, `k2`) | Eqs. (3)-(4) and the line after | Methods; S2 Table A |
-| `tau(t)`, `tau_Tr`, `tau50_a = r tau50_b` | Eq. (5) and the two lines after | Methods |
-| `lambda_t` (s) | 15 cells/uL/day | S2 Table A |
-| `delta_t` (d) | 0.02 /day | S2 Table A |
-| `delta_t_inf` (delta) | 0.45 /day | S2 Table A |
+| `tau(t)`, `tau_Tr`, `tau50_a = ratio_et50_post_pre_resistance * et50_lifespan_extension_pre_resistance` | Eq. (5) and the two lines after | Methods |
+| `kprod_tcell_uninfected` (s) | 15 cells/uL/day | S2 Table A |
+| `kdeath_tcell_uninfected` (d) | 0.02 /day | S2 Table A |
+| `kdeath_infected_tcell` (delta) | 0.45 /day | S2 Table A |
 | `kel_virus` (c) | 2.4 /day | S2 Table A |
-| `beta_t` (k) | 2.1818e-7 | S2 Table A |
-| `n_t` (lambda) | 3928.6 | S2 Table A |
+| `kinfect_tcell` (k) | 2.1818e-7 | S2 Table A |
+| `prod_virus_tcell` (lambda) | 3928.6 | S2 Table A |
 | `wscale_infect`, `wshape_infect` | 3400 days, 1.1 | S1 Figure A caption (S2 Table A ranges U[3300,3500], U[0.8,1.1]) |
 | `wscale_prod`, `wshape_prod` | 5000 days, 0.04 | S1 Figure A caption (S2 Table A ranges U[4000,6000], U[0.01,1]) |
 | `tm_life` (Tm) | 11 years | S1 Figure A caption (11 x 365 days); Methods, mean 11 years |
-| `tau_max` (tau_m) | 35 years | S1 Figures E-G captions (S2 Table A range U[30,40]) |
-| `tau50_b` | 40 years | S2 Table B, Situation 1, `BCD4` = 350, U(30, 50) midpoint |
-| `r_tau50` (r) | 2.5 | S2 Table B, Situation 1, U(2, 3) midpoint |
+| `emax_lifespan_extension` (tau_m) | 35 years | S1 Figures E-G captions (S2 Table A range U[30,40]) |
+| `et50_lifespan_extension_pre_resistance` | 40 years | S2 Table B, Situation 1, `BCD4` = 350, U(30, 50) midpoint |
+| `ratio_et50_post_pre_resistance` (r) | 2.5 | S2 Table B, Situation 1, U(2, 3) midpoint |
 | `eff_b` (eta_b) | 0.9 | S2 Table A, U[0.8, 1] midpoint |
 | `eff_a` (eta_a) | 0.7 | S2 Table B, Situation 1, U(0.6, 0.8) midpoint |
 | `frate_b`, `frate_a` (l1, l2) | 0.9375 | S2 Table B, Situation 1, U(0.935, 0.940) midpoints |
@@ -192,8 +192,8 @@ Eq. (2) prints the rates as `k(t) = k W` and `lambda(t) = lambda W`, with
 `k lambda s / (d delta c)` can never exceed its value with `W = 1`:
 
 ```{r r0-printed}
-p <- c(beta_t = 2.1818e-7, n_t = 3928.6, lambda_t = 15, delta_t = 0.02, delta_t_inf = 0.45, kel_virus = 2.4)
-r_max_printed <- with(as.list(p), beta_t * n_t * lambda_t / (delta_t * delta_t_inf * kel_virus))
+p <- c(kinfect_tcell = 2.1818e-7, prod_virus_tcell = 3928.6, kprod_tcell_uninfected = 15, kdeath_tcell_uninfected = 0.02, kdeath_infected_tcell = 0.45, kel_virus = 2.4)
+r_max_printed <- with(as.list(p), kinfect_tcell * prod_virus_tcell * kprod_tcell_uninfected / (kdeath_tcell_uninfected * kdeath_infected_tcell * kel_virus))
 r_max_printed
 stopifnot(r_max_printed < 1)
 ```
@@ -207,9 +207,10 @@ packaged model uses the divided form.
 # HAART: the life-span extension `tau(t)`
 
 `tau(t)` (Eq. 5) is a hyperbola in the time on HAART with maximum `tau_m`. Its
-second branch prints `tau50_b` in the denominator. The constant `tau_Tr`
+second branch prints `et50_lifespan_extension_pre_resistance` in the denominator. The constant `tau_Tr`
 that the source defines to keep `tau(t)` continuous at the resistance time
-works only with `tau50_a = r tau50_b` there, so the packaged model uses
+works only with `tau50_a = ratio_et50_post_pre_resistance * et50_lifespan_extension_pre_resistance`
+there, so the packaged model uses
 `tau50_a`.
 
 ```{r tau-continuity}
@@ -233,7 +234,7 @@ jump_printed <- (tau_branch(0.7, 40, rt) + tau_tr) - tau_branch(0.9, 40, rt)
 c(as_run = jump_asrun, printed = jump_printed)
 ```
 
-With `tau50_b` in the second branch, the life span would jump by about
+With `et50_lifespan_extension_pre_resistance` in the second branch, the life span would jump by about
 `r round(jump_printed, 1)` years at the moment resistance emerges.
 
 `tau(t)` is in years, with the time on HAART also in years. With the time
@@ -276,7 +277,7 @@ reproduction of Table 3.
 ```{r situations}
 mid <- function(a, b) (a + b) / 2
 situations <- tibble::tribble(
-  ~situation, ~bcd4, ~frate_a, ~tau50_b, ~r_tau50, ~eff_a, ~fscale_a,
+  ~situation, ~bcd4, ~frate_a, ~et50_lifespan_extension_pre_resistance, ~ratio_et50_post_pre_resistance, ~eff_a, ~fscale_a,
   1, 350, mid(0.935, 0.940), mid(30, 50), mid(2, 3), mid(0.6, 0.8), mid(0.2, 0.3),
   1, 500, mid(0.935, 0.940), mid(20, 30), mid(2, 3), mid(0.6, 0.8), mid(0.3, 0.4),
   2, 350, 1, mid(50, 60), mid(4, 5), mid(0.2, 0.5), mid(0.3, 0.4),
@@ -288,7 +289,7 @@ run_scenario <- function(row) {
   tt <- if (row$bcd4 == 500) tt_500 else tt_350
   params <- c(
     haart_on = 1, t_haart = tt, t_resist = 1 / row$resistance_rate,
-    frate_a = row$frate_a, tau50_b = row$tau50_b, r_tau50 = row$r_tau50,
+    frate_a = row$frate_a, et50_lifespan_extension_pre_resistance = row$et50_lifespan_extension_pre_resistance, ratio_et50_post_pre_resistance = row$ratio_et50_post_pre_resistance,
     eff_a = row$eff_a, fscale_a = row$fscale_a
   )
   sim <- solve_course(params)
@@ -365,8 +366,8 @@ death_for <- function(params) {
   sim$time[which(sim$life_left <= 0)[1]] / 365
 }
 sens <- list(
-  `tau50_b (Fig. F a-b; r = 1)` = lapply(c(30, 40, 60), \(x) c(tau50_b = x, r_tau50 = 1)),
-  `r (Fig. F c-d; tau50_b = 30)` = lapply(c(1, 1.5, 3), \(x) c(r_tau50 = x, tau50_b = 30)),
+  `tau50_b (Fig. F a-b; r = 1)` = lapply(c(30, 40, 60), \(x) c(et50_lifespan_extension_pre_resistance = x, ratio_et50_post_pre_resistance = 1)),
+  `r (Fig. F c-d; tau50_b = 30)` = lapply(c(1, 1.5, 3), \(x) c(ratio_et50_post_pre_resistance = x, et50_lifespan_extension_pre_resistance = 30)),
   `eta_b = eta_a (Fig. G a-b)` = lapply(c(0.5, 0.7, 0.9), \(x) c(eff_b = x, eff_a = x)),
   `eta_a (Fig. G c-d; eta_b = 0.9)` = lapply(c(0.3, 0.5, 0.7), \(x) c(eff_a = x)),
   `rt, years (Fig. G e-f)` = lapply(c(0.5, 1.5, 3), \(x) c(t_resist = x)),
@@ -401,13 +402,13 @@ stopifnot(
 
 S1 Figure F gives the most complete scenario in the S1 File: HAART started
 at about 6.1 years (read from the figure), `tau_m` = 35 years and
-`tau50_b` = 30 years, with `r` = 1, 1.5 and 3. Its caption does not give
+`et50_lifespan_extension_pre_resistance` = 30 years, with `r` = 1, 1.5 and 3. Its caption does not give
 `eta_b`, `eta_a`, `rt`, `l1`, `l2`, `k1` or `k2`; the packaged defaults are
 used for these.
 
 ```{r figF, fig.width = 7, fig.height = 4, fig.cap = "Compare S1 File Figure F c-d of Sun 2016: CD4+ count and viral load with HAART from 6.1 years, tau50_b = 30 years and r = 1, 1.5, 3 (the other HAART parameters at the packaged defaults)."}
 figF <- bind_rows(lapply(c(1, 1.5, 3), function(r) {
-  solve_course(c(haart_on = 1, t_haart = 6.1 * 365, tau50_b = 30, r_tau50 = r), years = 25, by = 5) |>
+  solve_course(c(haart_on = 1, t_haart = 6.1 * 365, et50_lifespan_extension_pre_resistance = 30, ratio_et50_post_pre_resistance = r), years = 25, by = 5) |>
     filter(life_left > 0) |>
     mutate(r = factor(r))
 }))
@@ -456,8 +457,8 @@ These parameters are not tuned here.
   S1 File Figure A from the first year on within 10 % and gives the AIDS-stage
   rise the text describes. The packaged model uses the divided form.
 * **`tau50_a` in the second branch of Eq. (5).** The printed second branch
-  uses `tau50_b`. The source's continuity constant `tau_Tr` requires
-  `tau50_a = r tau50_b`, which is used.
+  uses `et50_lifespan_extension_pre_resistance`. The source's continuity constant `tau_Tr` requires
+  `tau50_a = ratio_et50_post_pre_resistance * et50_lifespan_extension_pre_resistance`, which is used.
 * **Eqs. (3)-(4) print the scale twice** (`W(Tm + tau, beta_kb, beta_kb)`).
   The shapes are taken from S2 Table A, where the shapes are unchanged by
   treatment (`alpha_k^b = alpha_k^a = alpha_k`, and likewise for

@@ -44,13 +44,13 @@ Ankomah_2012_amikacin <- function() {
   )
 
   ini({
-    zmic <- 0.38
+    mic_pharmacodynamic <- 0.38
     label("Pharmacodynamic MIC zMIC, net growth zero (mg/L)") # Ankomah 2012 Table 1, row 'Amikacin', zMIC = 0.38 +/- 0.029 mg/L
     hill <- 1.23
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Ankomah 2012 Table 1, row 'Amikacin', kappa = 1.23 +/- 0.12
-    psimax <- 0.0457
+    kgrow_net_max <- 0.0457
     label("Drug-free net bacterial growth rate psimax = psi(0) (1/h)") # Ankomah 2012 Table 1, row 'Amikacin', psi_max = 0.0457 +/- 0.0012 h-1
-    psimin <- -0.145
+    kgrow_net_min <- -0.145
     label("Saturating net kill rate psimin = psi(Inf); negative (1/h)") # Ankomah 2012 Table 1, row 'Amikacin', psi_min = -0.145 +/- 0.0019 h-1
 
     log10_cfu0 <- fixed(6.7)
@@ -64,11 +64,11 @@ Ankomah_2012_amikacin <- function() {
     # Amikacin concentration a, held static in the central compartment (no PK);
     # expressed in mg/L.
     conc <- central
-    ratio <- (conc / zmic)^hill
+    ratio <- (conc / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Ankomah 2012 equations 1-2).
-    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
-    psi <- psimax - mu
+    mu <- (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
+    psi <- kgrow_net_max - mu
 
     d/dt(central) <- 0
     # Ankomah 2012 equation 4: dD/dt = psi * D (psi a natural per-capita rate),

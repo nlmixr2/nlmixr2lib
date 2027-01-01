@@ -53,8 +53,8 @@ Whaler_2025_anthrax_rabbit <- function() {
     "k_migration_lnode",
     "k_rupture",
     "k_spore_removal",
-    "phi_deposit",
-    "phi_rupture",
+    "prob_deposition_lung",
+    "prob_rupture_lnode",
     "rupture_size",
     "threshold_migration"
   )
@@ -148,11 +148,11 @@ Whaler_2025_anthrax_rabbit <- function() {
 
   ini({
     # ---- Lung airways ----
-    phi_deposit <- fixed(0.092)
+    prob_deposition_lung <- fixed(0.092)
     label("Probability that an inhaled spore is deposited in the lungs (unitless)") # Table 2, rabbit column, bold (fixed); Methods 'Rabbit model calibration', from Gutting 2014 deposition estimate
     k_spore_removal <- fixed(0.0735)
     label("Rate of removal of deposited spores from the lung airways (1/h)") # Table 2, rabbit column, bold (fixed); Methods 'Rabbit model calibration': rho = kc + kp = 0.0628 + 0.0107
-    phi_rupture <- 7.4e-5
+    prob_rupture_lnode <- 7.4e-5
     label("Probability that a deposited spore infects a phagocyte that ruptures in the lymph nodes (unitless)") # Table 2, rabbit column: q = 7.4e-5 (5.4e-5, 1.0e-4)
     k_rupture <- 2.0e-2
     label("Rate parameter of the Erlang(3) time from phagocytosis to rupture in the lymph nodes (1/h)") # Table 2, rabbit column: delta = 2.0e-2 (1.6e-2, 2.4e-2)
@@ -187,7 +187,7 @@ Whaler_2025_anthrax_rabbit <- function() {
     # an infection and I(D) = 1 - exp(-r * D) is Eq (6).
     frac_death_lnode <- kdeath_lnode / (kdeath_lnode + kgrow_lnode)
     r_spore <-
-      phi_deposit * phi_rupture * rupture_size * (1 - 2 * frac_death_lnode) /
+      prob_deposition_lung * prob_rupture_lnode * rupture_size * (1 - 2 * frac_death_lnode) /
         (rupture_size * (1 - 2 * frac_death_lnode) + frac_death_lnode)
     prob_infection_established <- 1 - exp(-r_spore * DOSE)
 
@@ -200,7 +200,7 @@ Whaler_2025_anthrax_rabbit <- function() {
 
     # ---- Mean-field ODE system, Methods 'Mathematical model' ----
     d/dt(spore_airway) <- -k_spore_removal * spore_airway
-    d/dt(phagocyte1) <- phi_rupture * k_spore_removal * spore_airway - k_rupture * phagocyte1
+    d/dt(phagocyte1) <- prob_rupture_lnode * k_spore_removal * spore_airway - k_rupture * phagocyte1
     d/dt(phagocyte2) <- k_rupture * (phagocyte1 - phagocyte2)
     d/dt(phagocyte3) <- k_rupture * (phagocyte2 - phagocyte3)
     d/dt(bacteria_lnode) <-
@@ -214,6 +214,6 @@ Whaler_2025_anthrax_rabbit <- function() {
 
     # Mean of the Binomial(DOSE, phi_deposit) number of spores deposited in the
     # airways at t = 0 (Methods 'Mathematical model').
-    spore_airway(0) <- phi_deposit * DOSE
+    spore_airway(0) <- prob_deposition_lung * DOSE
   })
 }

@@ -104,8 +104,8 @@ Laffont_2022_buprenorphine_dropout <- function() {
     # Baseline hazard and its exponential decrease (Gompertz), by treatment
     lhaz_base_drug <- log(0.00459); label("Baseline dropout hazard beta0 with BUP-XR (1/day)") # Table 4 'beta0,TRT' = 0.00459 (RSE 17%)
     lhaz_base_placebo <- log(0.0102); label("Baseline dropout hazard beta0 with placebo (1/day)") # Table 4 'beta0,PBO' = 0.0102 (RSE 35%)
-    lkhaz_drug <- log(0.00763); label("Rate of exponential decrease of the hazard with BUP-XR (1/day)") # Table 4 'ke TRT' = 0.00763 (RSE 22%)
-    lkhaz_placebo <- log(0.00895); label("Rate of exponential decrease of the hazard with placebo (1/day)") # Table 4 'ke PBO' = 0.00895 (RSE 37%)
+    lkdecay_haz_drug <- log(0.00763); label("Rate of exponential decrease of the hazard with BUP-XR (1/day)") # Table 4 'ke TRT' = 0.00763 (RSE 22%)
+    lkdecay_haz_placebo <- log(0.00895); label("Rate of exponential decrease of the hazard with placebo (1/day)") # Table 4 'ke PBO' = 0.00895 (RSE 37%)
 
     # Craving (LOCF) hazard multipliers, category 1 (0 mm) = 1
     cov_opioid_craving_cat2_haz_drug <- 0.869; label("Hazard multiplier for craving 1-5 mm vs 0 mm with BUP-XR (unitless)") # Table 4 'beta1,TRT 2' = 0.869 (RSE 23%)
@@ -123,7 +123,7 @@ Laffont_2022_buprenorphine_dropout <- function() {
 
   model({
     haz0 <- exp(lhaz_base_drug) * (1 - PLACEBO) + exp(lhaz_base_placebo) * PLACEBO
-    khaz <- exp(lkhaz_drug) * (1 - PLACEBO) + exp(lkhaz_placebo) * PLACEBO
+    kdecay_haz <- exp(lkdecay_haz_drug) * (1 - PLACEBO) + exp(lkdecay_haz_placebo) * PLACEBO
 
     # beta1^(Craving LOCF): one multiplier per category and group,
     # category 1 (0 mm) = 1
@@ -139,7 +139,7 @@ Laffont_2022_buprenorphine_dropout <- function() {
       cov_score_cgis_haz_placebo^(cgis_le3 * PLACEBO)
 
     hazard <- haz0 * hr_craving * cov_race_black_haz^RACE_BLACK * hr_placebo *
-      exp(-khaz * t)
+      exp(-kdecay_haz * t)
     d/dt(cumhaz) <- hazard
     sur <- exp(-cumhaz)
   })

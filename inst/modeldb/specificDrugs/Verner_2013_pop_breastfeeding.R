@@ -62,7 +62,7 @@ Verner_2013_pop_breastfeeding <- function() {
     "child_weight_1",
     "child_weight_2",
     "child_weight_3",
-    "dose",
+    "dose_pop_daily",
     "duration_excl_breastfeeding",
     "duration_total_breastfeeding",
     "fraction_bf",
@@ -164,10 +164,10 @@ Verner_2013_pop_breastfeeding <- function() {
     # back-calculates this per individual (DOSE = POP_LEVEL*0.01/level_at_0.01)
     # because the system is linear in dose; the default is the script's
     # starting dose.
-    dose <- fixed(0.01) ; label("Daily maternal oral intake; per kg body weight (ug/kg/day)") # acslX DOSE (back-solved per individual)
+    dose_pop_daily <- fixed(0.01) ; label("Daily maternal oral intake; per kg body weight (ug/kg/day)") # acslX DOSE (back-solved per individual)
 
     # --- Child sex --------------------------------------------------------
-    SEXF <- fixed(0) ; label("Child sex; 1 = female, 0 = male (unitless)") # acslX SEX = 1 (male); encoded as SEXF (1 = female)
+    sexf_infant <- fixed(0) ; label("Child sex; 1 = female, 0 = male (unitless)") # acslX SEX = 1 (male); encoded as SEXF (1 = female)
 
     # --- Individual maternal physiology (acslX CONSTANT block) ------------
     age_delivery <- fixed(25.634) ; label("Age of mother at delivery (year)")                 # acslX AGE_delivery = 25.634
@@ -329,7 +329,7 @@ Verner_2013_pop_breastfeeding <- function() {
       (12.7 - 10.3) * min(1, max(0, (age_child - 1.0) / (2.0 - 1.0))) +
       (18.0 - 12.7) * min(1, max(0, (age_child - 2.0) / (5.0 - 2.0))) +
       (32.0 - 18.0) * min(1, max(0, (age_child - 5.0) / (10.0 - 5.0)))
-    norm_bw_child <- SEXF * bwf_child + (1 - SEXF) * bwm_child
+    norm_bw_child <- sexf_infant * bwf_child + (1 - sexf_infant) * bwm_child
 
     # Normal curve evaluated at each weight-measurement age (for the offsets).
     bwf_w1 <- 3.4 +
@@ -369,10 +369,10 @@ Verner_2013_pop_breastfeeding <- function() {
       (18.0 - 12.7) * min(1, max(0, (age_child_weight_3 - 2.0) / (5.0 - 2.0))) +
       (32.0 - 18.0) * min(1, max(0, (age_child_weight_3 - 5.0) / (10.0 - 5.0)))
 
-    diff_norm_birth <- birthweight - (SEXF * 3.4 + (1 - SEXF) * 3.5)
-    diff_norm_w1 <- child_weight_1 - (SEXF * bwf_w1 + (1 - SEXF) * bwm_w1)
-    diff_norm_w2 <- child_weight_2 - (SEXF * bwf_w2 + (1 - SEXF) * bwm_w2)
-    diff_norm_w3 <- child_weight_3 - (SEXF * bwf_w3 + (1 - SEXF) * bwm_w3)
+    diff_norm_birth <- birthweight - (sexf_infant * 3.4 + (1 - sexf_infant) * 3.5)
+    diff_norm_w1 <- child_weight_1 - (sexf_infant * bwf_w1 + (1 - sexf_infant) * bwm_w1)
+    diff_norm_w2 <- child_weight_2 - (sexf_infant * bwf_w2 + (1 - sexf_infant) * bwm_w2)
+    diff_norm_w3 <- child_weight_3 - (sexf_infant * bwf_w3 + (1 - sexf_infant) * bwm_w3)
 
     diff_profile_child <-
       (sw_del - sw_w1) * (diff_norm_birth + age_child *
@@ -408,7 +408,7 @@ Verner_2013_pop_breastfeeding <- function() {
       (0.20 - 0.23) * min(1, max(0, (age_child - 1.0) / (2.0 - 1.0))) +
       (0.16 - 0.20) * min(1, max(0, (age_child - 2.0) / (4.0 - 2.0))) +
       (0.14 - 0.16) * min(1, max(0, (age_child - 4.0) / (6.0 - 4.0)))
-    bodyfat_child <- SEXF * bodyfat_f + (1 - SEXF) * bodyfat_m
+    bodyfat_child <- sexf_infant * bodyfat_f + (1 - sexf_infant) * bodyfat_m
 
     # =====================================================================
     # 8. Child lipid volume (kg): fetal lipids during pregnancy, child lipids
@@ -416,7 +416,7 @@ Verner_2013_pop_breastfeeding <- function() {
     #    is 0.15 female / 0.14 male. The fetal and postnatal volumes agree at
     #    delivery, so C_child is continuous.
     # =====================================================================
-    fetal_fat_frac <- SEXF * 0.15 + (1 - SEXF) * 0.14
+    fetal_fat_frac <- sexf_infant * 0.15 + (1 - sexf_infant) * 0.14
     vol_fat_child <- preg * fetal_weight * fetal_fat_frac +
       sw_del * (bw_child * bodyfat_child) + 0.001
 
@@ -461,7 +461,7 @@ Verner_2013_pop_breastfeeding <- function() {
     c_mother <- maternal / vol_fat_mother
     c_child <- child / vol_fat_child
 
-    rao <- bw * dose / 24                              # maternal intake rate (ug/h)
+    rao <- bw * dose_pop_daily / 24                              # maternal intake rate (ug/h)
     elim_mother <- kel * maternal                      # ug/h
     elim_child <- sw_del * kel * child                 # ug/h (after delivery only)
     placental_net <- preg * rate_placenta * (c_mother - c_child) * vol_fat_child # mother -> child (ug/h)

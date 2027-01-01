@@ -650,6 +650,116 @@ Clegg_2017_vegf_plgf_qsp <- function() {
     )
   })
 
+  paper_specific_parameters <- c(
+    "kav_body",
+    "kav_calf",
+    "kav_blood",
+    "esav_body",
+    "esav_calf",
+    "ecsa",
+    "fiber_density_body",
+    "fiber_density_calf",
+    "myonuclear_density_body",
+    "myonuclear_density_calf",
+    "f_ebm_body",
+    "f_ebm_calf",
+    "nav",
+    "recruitment_factor_body",
+    "recruitment_factor_calf",
+    "site_total_ecm_body",
+    "site_total_ecm_calf",
+    "site_total_ebm_body",
+    "site_total_ebm_calf",
+    "site_total_pbm_body",
+    "site_total_pbm_calf",
+    "krec4_r2",
+    "krec11_r2",
+    "k4to11_r2",
+    "kdegr_r2",
+    "krec4_v_r2",
+    "krec11_v_r2",
+    "k4to11_v_r2",
+    "kdegr_v_r2",
+    "krec4_n1",
+    "krec11_n1",
+    "k4to11_n1",
+    "kdegr_n1",
+    "krec4_v_n1",
+    "krec11_v_n1",
+    "k4to11_v_n1",
+    "kdegr_v_n1",
+    "krec4_v_n1_r2",
+    "krec11_v_n1_r2",
+    "k4to11_v_n1_r2",
+    "kdegr_v_n1_r2",
+    "krec4_r1",
+    "krec11_r1",
+    "k4to11_r1",
+    "kdegr_r1",
+    "krec4_n1_r1",
+    "krec11_n1_r1",
+    "k4to11_n1_r1",
+    "kdegr_n1_r1",
+    "krec4_l_r1",
+    "krec11_l_r1",
+    "k4to11_l_r1",
+    "kdegr_l_r1",
+    "krec4_l_n1_r1",
+    "krec11_l_n1_r1",
+    "k4to11_l_n1_r1",
+    "kdegr_l_n1_r1",
+    "krec4_sr1_n1",
+    "krec11_sr1_n1",
+    "k4to11_sr1_n1",
+    "kdegr_sr1_n1",
+    "krec4_l_sr1_n1",
+    "krec11_l_sr1_n1",
+    "k4to11_l_sr1_n1",
+    "kdegr_l_sr1_n1",
+    "kdegr_l",
+    "kdegr_l_sr1",
+    "kdp_y951_free_surface",
+    "kdp_y1175_free_surface",
+    "kdp_y1214_free_surface",
+    "kdp_y951_free_rab45",
+    "kdp_y1175_free_rab45",
+    "kdp_y1214_free_rab45",
+    "kdp_y951_free_rab11",
+    "kdp_y1175_free_rab11",
+    "kdp_y1214_free_rab11",
+    "kdp_y951_ligated_surface",
+    "kdp_y1175_ligated_surface",
+    "kdp_y1214_ligated_surface",
+    "kdp_y951_ligated_rab45",
+    "kdp_y1175_ligated_rab45",
+    "kdp_y1214_ligated_rab45",
+    "kdp_y951_ligated_rab11",
+    "kdp_y1175_ligated_rab11",
+    "kdp_y1214_ligated_rab11",
+    "kperm_vegf",
+    "kperm_plgf",
+    "kperm_sr1",
+    "kperm_vegf_sr1",
+    "kperm_plgf_sr1",
+    "kcl_vegf",
+    "kcl_plgf",
+    "kcl_sr1",
+    "kcl_vegf_sr1",
+    "kcl_plgf_sr1",
+    "secr_vegf",
+    "secr_plgf",
+    "secr_sr1",
+    "target_r1",
+    "target_r2",
+    "target_n1",
+    "mult_prod_r1_body",
+    "mult_prod_r1_calf",
+    "mult_prod_r2_body",
+    "mult_prod_r2_calf",
+    "mult_prod_n1_body",
+    "mult_prod_n1_calf"
+  )
+
   ini({
     
     # Geometry of a healthy 70 kg human (S7 Table, carried unchanged from Wu 2009)
@@ -671,8 +781,8 @@ Clegg_2017_vegf_plgf_qsp <- function() {
     v_endosome_rab45 <- fixed(2.5); label("Volume of Rab4/5 early endosomes per endothelial cell (um^3/cell)") # Clegg 2015 (ref [20], cited for endosomal kon conversion in Table 1 note 3) S2 Table 'Total Rab 4/5 Volume per Cell' = 2.5 um3
     v_endosome_rab11 <- fixed(2.5); label("Volume of Rab11 recycling endosomes per endothelial cell (um^3/cell)") # Clegg 2015 (ref [20]) S2 Table 'Total Rab 11 Volume per Cell' = 2.5 um3
     nav <- fixed(6.023e23); label("Avogadro number (molecules/mol)") # S1 Equations 'Unit Conversions': NAv = 6.023x10^23 molecules/mole
-    gamma_body <- fixed(1); label("Endothelial surface recruitment factor, main body mass (unitless)") # S1 Equations 'Interstitial Fluid': gamma is always one in this study
-    gamma_calf <- fixed(1); label("Endothelial surface recruitment factor, calf muscle (unitless)") # S1 Equations 'Interstitial Fluid': gamma is always one in this study
+    recruitment_factor_body <- fixed(1); label("Endothelial surface recruitment factor, main body mass (unitless)") # S1 Equations 'Interstitial Fluid': gamma is always one in this study
+    recruitment_factor_calf <- fixed(1); label("Endothelial surface recruitment factor, calf muscle (unitless)") # S1 Equations 'Interstitial Fluid': gamma is always one in this study
     
     # Heparan-sulfate binding-site densities (S11 Table), mol/cm^3 tissue x 1e15 = pM
     site_total_ecm_body <- fixed(2.15e-11 * 1e15); label("Total binding sites per tissue volume, extracellular matrix, main body mass (pM)") # S11 Table ECM Main Body Mass = 2.15e-11 moles/cm3 tissue
@@ -2741,49 +2851,49 @@ Clegg_2017_vegf_plgf_qsp <- function() {
 
     # Lymphatic drainage and vascular permeability between each tissue and blood
     jl_v165_body <- q_lymph_body / v_body * v165_body / kav_body
-    jv_v165_body <- gamma_body * esav_body * kperm_vegf * (v165_blood / kav_blood - v165_body / kav_body)
+    jv_v165_body <- recruitment_factor_body * esav_body * kperm_vegf * (v165_blood / kav_blood - v165_body / kav_body)
     jl_v121_body <- q_lymph_body / v_body * v121_body / kav_body
-    jv_v121_body <- gamma_body * esav_body * kperm_vegf * (v121_blood / kav_blood - v121_body / kav_body)
+    jv_v121_body <- recruitment_factor_body * esav_body * kperm_vegf * (v121_blood / kav_blood - v121_body / kav_body)
     jl_v189_body <- q_lymph_body / v_body * v189_body / kav_body
-    jv_v189_body <- gamma_body * esav_body * kperm_vegf * (v189_blood / kav_blood - v189_body / kav_body)
+    jv_v189_body <- recruitment_factor_body * esav_body * kperm_vegf * (v189_blood / kav_blood - v189_body / kav_body)
     jl_p1_body <- q_lymph_body / v_body * p1_body / kav_body
-    jv_p1_body <- gamma_body * esav_body * kperm_plgf * (p1_blood / kav_blood - p1_body / kav_body)
+    jv_p1_body <- recruitment_factor_body * esav_body * kperm_plgf * (p1_blood / kav_blood - p1_body / kav_body)
     jl_p2_body <- q_lymph_body / v_body * p2_body / kav_body
-    jv_p2_body <- gamma_body * esav_body * kperm_plgf * (p2_blood / kav_blood - p2_body / kav_body)
+    jv_p2_body <- recruitment_factor_body * esav_body * kperm_plgf * (p2_blood / kav_blood - p2_body / kav_body)
     jl_sr1_body <- q_lymph_body / v_body * sr1_body / kav_body
-    jv_sr1_body <- gamma_body * esav_body * kperm_sr1 * (sr1_blood / kav_blood - sr1_body / kav_body)
+    jv_sr1_body <- recruitment_factor_body * esav_body * kperm_sr1 * (sr1_blood / kav_blood - sr1_body / kav_body)
     jl_v165_sr1_body <- q_lymph_body / v_body * v165_sr1_body / kav_body
-    jv_v165_sr1_body <- gamma_body * esav_body * kperm_vegf_sr1 * (v165_sr1_blood / kav_blood - v165_sr1_body / kav_body)
+    jv_v165_sr1_body <- recruitment_factor_body * esav_body * kperm_vegf_sr1 * (v165_sr1_blood / kav_blood - v165_sr1_body / kav_body)
     jl_v121_sr1_body <- q_lymph_body / v_body * v121_sr1_body / kav_body
-    jv_v121_sr1_body <- gamma_body * esav_body * kperm_vegf_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_body / kav_body)
+    jv_v121_sr1_body <- recruitment_factor_body * esav_body * kperm_vegf_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_body / kav_body)
     jl_v189_sr1_body <- q_lymph_body / v_body * v189_sr1_body / kav_body
-    jv_v189_sr1_body <- gamma_body * esav_body * kperm_vegf_sr1 * (v189_sr1_blood / kav_blood - v189_sr1_body / kav_body)
+    jv_v189_sr1_body <- recruitment_factor_body * esav_body * kperm_vegf_sr1 * (v189_sr1_blood / kav_blood - v189_sr1_body / kav_body)
     jl_p1_sr1_body <- q_lymph_body / v_body * p1_sr1_body / kav_body
-    jv_p1_sr1_body <- gamma_body * esav_body * kperm_plgf_sr1 * (p1_sr1_blood / kav_blood - p1_sr1_body / kav_body)
+    jv_p1_sr1_body <- recruitment_factor_body * esav_body * kperm_plgf_sr1 * (p1_sr1_blood / kav_blood - p1_sr1_body / kav_body)
     jl_p2_sr1_body <- q_lymph_body / v_body * p2_sr1_body / kav_body
-    jv_p2_sr1_body <- gamma_body * esav_body * kperm_plgf_sr1 * (p2_sr1_blood / kav_blood - p2_sr1_body / kav_body)
+    jv_p2_sr1_body <- recruitment_factor_body * esav_body * kperm_plgf_sr1 * (p2_sr1_blood / kav_blood - p2_sr1_body / kav_body)
     jl_v165_calf <- q_lymph_calf / v_calf * v165_calf / kav_calf
-    jv_v165_calf <- gamma_calf * esav_calf * kperm_vegf * (v165_blood / kav_blood - v165_calf / kav_calf)
+    jv_v165_calf <- recruitment_factor_calf * esav_calf * kperm_vegf * (v165_blood / kav_blood - v165_calf / kav_calf)
     jl_v121_calf <- q_lymph_calf / v_calf * v121_calf / kav_calf
-    jv_v121_calf <- gamma_calf * esav_calf * kperm_vegf * (v121_blood / kav_blood - v121_calf / kav_calf)
+    jv_v121_calf <- recruitment_factor_calf * esav_calf * kperm_vegf * (v121_blood / kav_blood - v121_calf / kav_calf)
     jl_v189_calf <- q_lymph_calf / v_calf * v189_calf / kav_calf
-    jv_v189_calf <- gamma_calf * esav_calf * kperm_vegf * (v189_blood / kav_blood - v189_calf / kav_calf)
+    jv_v189_calf <- recruitment_factor_calf * esav_calf * kperm_vegf * (v189_blood / kav_blood - v189_calf / kav_calf)
     jl_p1_calf <- q_lymph_calf / v_calf * p1_calf / kav_calf
-    jv_p1_calf <- gamma_calf * esav_calf * kperm_plgf * (p1_blood / kav_blood - p1_calf / kav_calf)
+    jv_p1_calf <- recruitment_factor_calf * esav_calf * kperm_plgf * (p1_blood / kav_blood - p1_calf / kav_calf)
     jl_p2_calf <- q_lymph_calf / v_calf * p2_calf / kav_calf
-    jv_p2_calf <- gamma_calf * esav_calf * kperm_plgf * (p2_blood / kav_blood - p2_calf / kav_calf)
+    jv_p2_calf <- recruitment_factor_calf * esav_calf * kperm_plgf * (p2_blood / kav_blood - p2_calf / kav_calf)
     jl_sr1_calf <- q_lymph_calf / v_calf * sr1_calf / kav_calf
-    jv_sr1_calf <- gamma_calf * esav_calf * kperm_sr1 * (sr1_blood / kav_blood - sr1_calf / kav_calf)
+    jv_sr1_calf <- recruitment_factor_calf * esav_calf * kperm_sr1 * (sr1_blood / kav_blood - sr1_calf / kav_calf)
     jl_v165_sr1_calf <- q_lymph_calf / v_calf * v165_sr1_calf / kav_calf
-    jv_v165_sr1_calf <- gamma_calf * esav_calf * kperm_vegf_sr1 * (v165_sr1_blood / kav_blood - v165_sr1_calf / kav_calf)
+    jv_v165_sr1_calf <- recruitment_factor_calf * esav_calf * kperm_vegf_sr1 * (v165_sr1_blood / kav_blood - v165_sr1_calf / kav_calf)
     jl_v121_sr1_calf <- q_lymph_calf / v_calf * v121_sr1_calf / kav_calf
-    jv_v121_sr1_calf <- gamma_calf * esav_calf * kperm_vegf_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_calf / kav_calf)
+    jv_v121_sr1_calf <- recruitment_factor_calf * esav_calf * kperm_vegf_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_calf / kav_calf)
     jl_v189_sr1_calf <- q_lymph_calf / v_calf * v189_sr1_calf / kav_calf
-    jv_v189_sr1_calf <- gamma_calf * esav_calf * kperm_vegf_sr1 * (v189_sr1_blood / kav_blood - v189_sr1_calf / kav_calf)
+    jv_v189_sr1_calf <- recruitment_factor_calf * esav_calf * kperm_vegf_sr1 * (v189_sr1_blood / kav_blood - v189_sr1_calf / kav_calf)
     jl_p1_sr1_calf <- q_lymph_calf / v_calf * p1_sr1_calf / kav_calf
-    jv_p1_sr1_calf <- gamma_calf * esav_calf * kperm_plgf_sr1 * (p1_sr1_blood / kav_blood - p1_sr1_calf / kav_calf)
+    jv_p1_sr1_calf <- recruitment_factor_calf * esav_calf * kperm_plgf_sr1 * (p1_sr1_blood / kav_blood - p1_sr1_calf / kav_calf)
     jl_p2_sr1_calf <- q_lymph_calf / v_calf * p2_sr1_calf / kav_calf
-    jv_p2_sr1_calf <- gamma_calf * esav_calf * kperm_plgf_sr1 * (p2_sr1_blood / kav_blood - p2_sr1_calf / kav_calf)
+    jv_p2_sr1_calf <- recruitment_factor_calf * esav_calf * kperm_plgf_sr1 * (p2_sr1_blood / kav_blood - p2_sr1_calf / kav_calf)
 
     # Blood: ligand-sVEGFR1 binding
     j_v165_x_sr1_blood <- kon_v165_sr1 * 1e-12 / kav_blood * v165_blood * sr1_blood - koff_v165_sr1 * v165_sr1_blood

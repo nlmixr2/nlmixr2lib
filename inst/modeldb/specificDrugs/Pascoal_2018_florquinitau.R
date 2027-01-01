@@ -172,6 +172,13 @@ Pascoal_2018_florquinitau <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kinf_brain_cn_cergm",
+    "kinf_brain_cn_pcc",
+    "kinf_brain_sympt_cergm",
+    "kinf_brain_sympt_pcc"
+  )
+
   ini({
     # Pascoal 2018 Table 2 'Kinetic parameters obtained with the 2T-CM4k'. Each of the
     # 6 individuals who underwent arterial sampling was fitted individually per brain

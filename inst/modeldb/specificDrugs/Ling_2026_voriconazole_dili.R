@@ -151,6 +151,8 @@ Ling_2026_voriconazole_dili <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_dili")
+
   ini({
     # ==================================================================
     # Ling 2026 Table 2, 'Logistic regression of VRC-induced DILI':

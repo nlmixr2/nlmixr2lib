@@ -175,5 +175,25 @@ former_names:
   now: q_cardiac_output_per_kg
   models: 1
   step: short-stems
+- name: RPF
+  now: q_renal_plasma
+  models: 1
+  step: incoming-models
+- name: kic
+  now: q_intracellular_interstitial
+  models: 1
+  step: incoming-models
+- name: kip
+  now: q_interstitial_plasma
+  models: 1
+  step: incoming-models
+- name: qpi
+  now: q_plasma_circuit
+  models: 1
+  step: incoming-models
+- name: qrep
+  now: q_replacement_fluid
+  models: 1
+  step: incoming-models
 gloss: canonical bare first inter-compartmental clearance
 section: Bare structural PK parameters

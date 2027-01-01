@@ -993,5 +993,17 @@ former_names:
   now: lslope_haz_rate
   models: 2
   step: hazard-family
+- name: psi_cap
+  now: slope_popmax_virus
+  models: 1
+  step: incoming-models
+- name: rX
+  now: slope_kdeath_bax
+  models: 1
+  step: incoming-models
+- name: rhoC
+  now: slope_kdeath_arrested_carboplatin
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed steepness of a logistic exposure-response sigmoid
 section: Paper-named mechanistic parameters

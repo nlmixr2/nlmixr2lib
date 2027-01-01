@@ -169,8 +169,8 @@ and the printed tables agree the table is cited as well.
 
 | Element | Source |
 |---|---|
-| Reactions and rate laws of the D2FC core (IkBa, A20, competitor feedback; IKK cycle; nuclear shuttling with volume ratio `kv` = 3.3) | Supplementary Table 1; `D2FCSquared.m` |
-| DNA binding `ka1d * DCoop * NPio`, cooperativity `DCoop`, pioneering `NPio` with basal openness 1, stripping by nuclear IkBa (`ka2a`) and basal release (`kd1d`) | Methods eqs 6-13; Supplementary Table 2; `D2FCSquared.m` |
+| Reactions and rate laws of the D2FC core (IkBa, A20, competitor feedback; IKK cycle; nuclear shuttling with volume ratio `ratio_v_cytoplasm_nucleus` = 3.3) | Supplementary Table 1; `D2FCSquared.m` |
+| DNA binding `ka1d * DCoop * NPio`, cooperativity `DCoop`, pioneering `NPio` with basal openness 1, stripping by nuclear IkBa (`kon_ikba_nfkb_dna`) and basal release (`koff_nfkb_dna`) | Methods eqs 6-13; Supplementary Table 2; `D2FCSquared.m` |
 | IKK activation `ka * IKKSpots(t) * IKKn` and the four-Gaussian input | Methods eqs 3-5; `Data/MeanIKKTrajectories.csv` |
 | D2FC-squared parameter values | `ModelParameters.xlsx` sheet `MainTextModels`, column `D2FCSquared` = Supplementary Table 1 (and Supplementary Table 3, rank 1) |
 | D2FC Optimized parameter values | `ModelParameters.xlsx` sheet `MainTextModels`, column `D2FCOptimized` |
@@ -238,38 +238,38 @@ fig_s5c <- data.frame(
 # ModelParameters.xlsx sheet 'MainTextModels', column 'D2FC': the previously
 # published D2FC parameterisation with only the IKK scaling ka refitted.
 d2fc_original <- c(
-  ka1a = 0.5,
-  kd1a = 0.05,
+  kon_ikba_nfkb = 0.5,
+  koff_ikba_nfkb = 0.05,
   kin_nfkb = 0.0026,
   kex_nfkb = 5.2e-05,
-  f_ka1a = 1,
-  f_kd1a = 1,
-  c4a = 5e-04,
+  sf_kon_ikba_nfkb_nuc = 1,
+  sf_koff_ikba_nfkb_nuc = 1,
+  kdeg_ikba = 5e-04,
   kex_ikba_nfkb = 0.01,
-  kin_ikba = 0.00067,
-  kex_ikba = 0.000335,
-  c5a = 2.2e-05,
-  ka_ikk = 5.5e-08,
+  k_ikba_cyt_ikba_nuc = 0.00067,
+  k_ikba_nuc_ikba_cyt = 0.000335,
+  kdeg_ikba_nfkb = 2.2e-05,
+  kact_ikk = 5.5e-08,
   ki_ikk = 0.003,
   kp_ikk = 6e-04,
   kbA20 = 0.0018,
-  c1a = 140000,
-  h_tx = 2,
-  k_tx = 0.065,
-  rs_a = 1e-12,
-  c3a = 3e-04,
-  c2a = 0.5,
-  k4 = 0.065,
-  c6a = 4.28571e-05,
-  c1 = 2e-07,
-  k2 = 0.065,
-  c3 = 4e-04,
-  c2 = 0.5,
-  c4 = 0.0045,
-  kc1a = 0.074,
-  kt1a = 0.1,
-  kc2a = 0.37,
-  kt2a = 0.1
+  emax_nfkb_transcription = 140000,
+  hill_nfkb_transcription = 2,
+  ec50_nfkb_transcription = 0.065,
+  ksyn_ikba_mrna = 1e-12,
+  kdeg_ikba_mrna = 3e-04,
+  ktranslation_ikba = 0.5,
+  ic50_competitor_autorepression = 0.065,
+  kdeg_competitor_mrna = 4.28571e-05,
+  ksyn_a20_mrna = 2e-07,
+  ic50_competitor_a20_transcription = 0.065,
+  kdeg_a20_mrna = 4e-04,
+  ktranslation_a20 = 0.5,
+  kdeg_a20 = 0.0045,
+  kphos_ikba = 0.074,
+  kdeg_pikba = 0.1,
+  kphos_ikba_nfkb = 0.37,
+  kdeg_pikba_nfkb = 0.1
 )
 ```
 
@@ -438,26 +438,26 @@ fc_all |>
 * **Printed typos.** Supplementary Table 1 prints the A20 transcript decay as
   `c3 * [C.Competitor]` and A20 translation as `c2 * [C.A20]`; the code uses
   `c3 * [C.tA20]` and `c2 * [C.tA20]`, which is what is packaged.
-  Supplementary Table 4 gives `ka1d` in 1/s and `kdP` / `kdNFKB` in uM/s; in
-  the code `ka1d` is a zero-order rate (uM/s) and `kdP` / `kdNFKB` are
+  Supplementary Table 4 gives `vmax_nfkb_dna_binding` in 1/s and `ec50_chromatin_opening` / `ec50_nfkb_dna` in uM/s; in
+  the code `vmax_nfkb_dna_binding` is a zero-order rate (uM/s) and `ec50_chromatin_opening` / `ec50_nfkb_dna` are
   concentrations (uM), which is consistent with the rate laws.
 * **Compartment volumes.** The SimBiology model declares cytoplasm and
   nucleus capacities of 3.33 and 1, but its species are in amount units with
   unit conversion off, so the capacities do not enter the equations; volume
-  enters only through `kv` = 3.3 on every shuttling reaction, as packaged.
+  enters only through `ratio_v_cytoplasm_nucleus` = 3.3 on every shuttling reaction, as packaged.
   The match to the authors' simulations above confirms this reading.
 * **Parameter names.** Names follow the authors' code except where a name
   would clash with a library convention: `ka`, `ki`, `kp` (IKK cycle) are
-  `ka_ikk`, `ki_ikk`, `kp_ikk`; `k`, `h` (NF-kB-induced transcription) are
-  `k_tx`, `h_tx`; the shuttling constants `ki1`, `ke1`, `ki3a`, `ke3a`,
-  `ke2a` are `kin_nfkb`, `kex_nfkb`, `kin_ikba`, `kex_ikba`, `kex_ikba_nfkb`;
+  `kact_ikk`, `ki_ikk`, `kp_ikk`; `k`, `h` (NF-kB-induced transcription) are
+  `ec50_nfkb_transcription`, `hill_nfkb_transcription`; the shuttling constants `ki1`, `ke1`, `ki3a`, `ke3a`,
+  `ke2a` are `kin_nfkb`, `kex_nfkb`, `k_ikba_cyt_ikba_nuc`, `k_ikba_nuc_ikba_cyt`, `kex_ikba_nfkb`;
   IkBe's `DelayTime` and `SlopeTimeDelay` are `delay_time` and `n_delay`.
   The in-file comments give the original names.
 * **Fixed versus estimated.** A parameter is wrapped in `fixed()` when its
   lower and upper particle-swarm bounds are equal (Supplementary Tables 4, 7,
-  8). In the D2FC Optimized model `f_ka1a`, `f_kd1a` (which D2FC does not
-  have) and `rs_a` (1e-12, as in the original D2FC column) are also fixed.
-  Several estimates sit on a bound (for example `kdP` = 3.1623 in
+  8). In the D2FC Optimized model `sf_kon_ikba_nfkb_nuc`, `sf_koff_ikba_nfkb_nuc` (which D2FC does not
+  have) and `ksyn_ikba_mrna` (1e-12, as in the original D2FC column) are also fixed.
+  Several estimates sit on a bound (for example `ec50_chromatin_opening` = 3.1623 in
   D2FC-squared), as printed.
 * **IkBe delay.** IkBe transcription is multiplied by a Hill function of a
   clock state that runs only after stimulation, so the unstimulated cell has

@@ -55,7 +55,7 @@ negative). The output `log10_viral_load` is $\log_{10} V$ in IU/mL.
 The initial viral load $V_0$ is bimodal: a per-subject binary covariate
 `CMV_VIREMIC_BL` (1 if CMV viraemia was already detectable at transplant /
 episode start) shifts $\log V_0$ by the covariate coefficient
-`cov_cmv_viremic_bl_v0`, so viraemic-at-baseline subjects start higher (Methods
+`cov_cmv_viremic_bl_virus0`, so viraemic-at-baseline subjects start higher (Methods
 2.8).
 
 # Population
@@ -78,15 +78,15 @@ the 33 recipients cleared virus spontaneously.
 | Element | Value | Source location |
 |---|---|---|
 | Structure: $dV/dt = r_v V - \hat E V$, $d\hat E/dt = \hat\omega V - \delta_E \hat E$ | VE model 9.2, quasi-steady-state free virus | Methods 2.7, Equation 9 |
-| `lrv` | log(0.39) 1/day | Table 1, $r_v^{pop}$ = 0.39 (RSE 6.7%) |
+| `lkgrow_virus` | log(0.39) 1/day | Table 1, $r_v^{pop}$ = 0.39 (RSE 6.7%) |
 | `lomegahat` | log(1.1e-6) | Table 1, $\omega^{pop}$ = 1.1e-6 (RSE 40.9%) |
 | `ldeltae` | log(0.014) 1/day | Table 1, $\delta_E^{pop}$ = 0.014 (RSE 39.4%) |
-| `lv0` | log(14.7) IU/mL | Table 1, $V_0^{pop}$ = 14.7 (RSE 23.5%) |
-| `cov_cmv_viremic_bl_v0` | 2.3 | Table 1, $\chi_{viremic}$ = 2.3 (RSE 28.1%) |
-| `etalrv` | 0.33^2 = 0.1089 | Table 1, $\sigma_{rv}$ = 0.33 (SD of random effects) |
+| `lvirus0` | log(14.7) IU/mL | Table 1, $V_0^{pop}$ = 14.7 (RSE 23.5%) |
+| `cov_cmv_viremic_bl_virus0` | 2.3 | Table 1, $\chi_{viremic}$ = 2.3 (RSE 28.1%) |
+| `etalkgrow_virus` | 0.33^2 = 0.1089 | Table 1, $\sigma_{rv}$ = 0.33 (SD of random effects) |
 | `etalomegahat` | 4.0^2 = 16 | Table 1, $\sigma_{\omega}$ = 4.0 |
 | `etaldeltae` | 1.3^2 = 1.69 | Table 1, $\sigma_{\delta_E}$ = 1.3 |
-| `etalv0` | 0.88^2 = 0.7744 | Table 1, $\sigma_{V_0}$ = 0.88 |
+| `etalvirus0` | 0.88^2 = 0.7744 | Table 1, $\sigma_{V_0}$ = 0.88 |
 | `addSd` | 0.43 | Table 1, measurement error $\sigma_v$ = 0.43 (RSE 4.1%) |
 | Initial conditions | $V(0) = V_0$, $\hat E(0) = 0$ | Methods 2.7 and Results 3.4 (model 9.2 fixes $\hat E_0 = 0$) |
 | Covariate on $V_0$ | $V_{i,0} = V_0^{pop} e^{\eta_i + \chi_{viremic}}$ | Methods 2.8 |
@@ -121,7 +121,7 @@ typ1 <- solve_typical(1)
 peak_log10 <- max(typ0$log10_viral_load, na.rm = TRUE)
 peak_day <- typ0$time[which.max(typ0$log10_viral_load)]
 th <- mod$theta
-doubling_time <- log(2) / exp(th[["lrv"]])          # ln2 / rv
+doubling_time <- log(2) / exp(th[["lkgrow_virus"]])          # ln2 / rv
 effector_halflife <- log(2) / exp(th[["ldeltae"]])  # ln2 / deltaE
 v0_ratio <- typ1$virus[1] / typ0$virus[1]           # exp(chi_viremic)
 
@@ -260,12 +260,12 @@ sim |>
   canonical for a detectable-vs-undetectable baseline-viraemia binary (distinct
   from the high/low-threshold `CMVDNA_HIGH` on the same kind of assay). The
   effect parameter uses the library's covariate-effect grammar
-  `cov_<cov>_<param>` (`cov_cmv_viremic_bl_v0`); a review directive to prefix it
+  `cov_<cov>_<param>` (`cov_cmv_viremic_bl_virus0`); a review directive to prefix it
   `cov_` instead could not be adopted here because the current
   `checkModelConventions()` classifies covariate-effect parameters by the `cov_`
   prefix and a `cov_`-prefixed theta is an unregistered-parameter build error.
   The name should be revisited if that convention changes.
-* **`lrv`** reuses an established (if unregistered) library parameter name for a
+* **`lkgrow_virus`** reuses an established (if unregistered) library parameter name for a
   net viral growth rate; `checkModelConventions()` emits a grandfathered
   "collision" warning against the unrelated `vmax_exp_finf`, which is a known
   limitation of the loose near-miss matcher, not a real conflict.

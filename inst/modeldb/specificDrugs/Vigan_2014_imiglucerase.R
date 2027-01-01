@@ -74,6 +74,14 @@ Vigan_2014_imiglucerase <- function() {
     notes = "Vigan 2014 Table 1 and Results 'Patient characteristics': 233 registry patients with a visit in 2009-2010; 197 contributed to the joint four-biomarker model (Table 3 title). 41 (17.6%) were under 15 years at ERT initiation and 61 (26.2%) had a splenectomy before ERT. Biomarker data: 129 / 142 / 191 / 191 patients and 586 / 596 / 1287 / 1336 observations for ferritin / chitotriosidase / hemoglobin / platelets. Median follow-up on ERT 9 (0-19) years."
   )
 
+  paper_specific_parameters <- c(
+    "lratio_ss_ferritin",
+    "lratio_ss_chitotriosidase",
+    "lratio_ss_hb",
+    "lratio_ss_plt",
+    "lk_norm"
+  )
+
   ini({
     # Baselines at ERT initiation, reference subject: woman, >= 15 years at ERT
     # initiation, spleen intact (Table 4, final joint model with covariates)

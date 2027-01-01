@@ -128,5 +128,21 @@ former_names:
   now: lshape_weibull_extended_slow
   models: 1
   step: short-stems
+- name: lgam1_freeacid
+  now: lshape_weibull_freeacid
+  models: 1
+  step: incoming-models
+- name: lgam1_lysinate
+  now: lshape_weibull_lysinate
+  models: 1
+  step: incoming-models
+- name: lgam1_sodium
+  now: lshape_weibull_sodium
+  models: 1
+  step: incoming-models
+- name: lgam1_softgel
+  now: lshape_weibull_softgel
+  models: 1
+  step: incoming-models
 gloss: canonical bare Weibull-absorption shape parameter
 section: Bare structural PK parameters

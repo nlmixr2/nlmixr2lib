@@ -70,8 +70,8 @@ initial estimates).
 | `IMAX_i = IMAX + eta_IMAX` (additive) | n/a | Supporting Information 2 `IMAX = THETA(5) + ETA(2)` |
 | `lcl` (CL0) | log(0.187 L/day) | Table 3 |
 | `lvc` (V) | log(2.86 L) | Table 3 |
-| `e_wt_cl` | fixed(0.75) | Table 3 |
-| `e_wt_vc` | fixed(1) | Table 3 |
+| `cov_wt_cl` | fixed(0.75) | Table 3 |
+| `cov_wt_vc` | fixed(1) | Table 3 |
 | `cl_time_max` (IMAX) | -0.614 | Table 3 |
 | `lcl_t50` (TI50) | log(61.7 day) | Table 3 |
 | `cl_time_hill` (Hill) | fixed(3.07) | Table 3 (fixed to Li et al. 2017) |

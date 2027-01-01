@@ -140,15 +140,17 @@ Chow_2024_urea <- function() {
     )
   )
 
+  paper_specific_parameters <- c("area_filter", "permfilter")
+
   ini({
     # --- Dialyzer operating conditions (Table 2) ---
     q_blood_circuit <- fixed(300); label("Blood flow rate into the dialyzer (mL/min)") # Table 2 Q_p,in row: blood inlet flow of 300 mL/min
     hct <- fixed(0.35); label("Hematocrit, used to turn the blood flow into a plasma flow (fraction)") # Table 2 Q_p,in row: 300 mL/min blood with 35% hematocrit gives the tabulated plasma flow of 195 mL/min
-    qdia <- fixed(800); label("Counter-current dialysate inlet flow rate (mL/min)") # Table 2 Q_d,in = 800 mL/min
-    qpfr <- fixed(10); label("Total ultrafiltration flow rate (mL/min)") # Table 2 Q_uf = 10 mL/min; uniform ultrafiltration along the channel (Supplement S1a case i)
+    q_dialysate <- fixed(800); label("Counter-current dialysate inlet flow rate (mL/min)") # Table 2 Q_d,in = 800 mL/min
+    q_fluid_removal <- fixed(10); label("Total ultrafiltration flow rate (mL/min)") # Table 2 Q_uf = 10 mL/min; uniform ultrafiltration along the channel (Supplement S1a case i)
 
     # --- Dialyzer membrane and channels (Table 2) ---
-    safilter <- fixed(1.87); label("Membrane surface area (m^2)") # Table 2 A_m = 1.87 m^2
+    area_filter <- fixed(1.87); label("Membrane surface area (m^2)") # Table 2 A_m = 1.87 m^2
     v_filter <- fixed(98.2); label("Plasma-side channel volume of the dialyzer (mL)") # Table 2 h_p = 52.5 um x A_m 1.87 m^2 = 98.2 mL; reproduces the tabulated u_p,in of 0.763 cm/s as Q_p,in x L / v_filter
     v_dialysate <- fixed(115.0); label("Dialysate-side channel volume of the dialyzer (mL)") # Table 2 h_d = 61.5 um x A_m 1.87 m^2 = 115.0 mL; reproduces the tabulated u_d,in of 2.67 cm/s
     permfilter <- fixed(6e-6); label("Overall urea permeance across the membrane (m/s)") # Supplement S8: P_df,urea = 2 x P_df,IS = 6e-6 m/s, from the urea : indoxyl sulfate diffusivity ratio (1.2e-9 vs about 5e-10 m^2/s), cross-checked against a clinical K_oA of about 750 mL/min for a 1.96 m^2 dialyzer
@@ -171,13 +173,13 @@ Chow_2024_urea <- function() {
     # which is the same system: the channel length cancels between the advection
     # velocity Q L / V and the cell width L / 40.
     qp <- q_blood_circuit * (1 - hct) / 1000
-    qd <- qdia / 1000
-    quf <- qpfr / 1000
+    qd <- q_dialysate / 1000
+    quf <- q_fluid_removal / 1000
     vfil <- v_filter / 1000
     vdia <- v_dialysate / 1000
     # Dialyzer mass transfer area coefficient K_oA = P_df * A_m (Equation 34),
     # converted from m^3/s to L/min.
-    koa <- permfilter * safilter * 60000
+    koa <- permfilter * area_filter * 60000
     kic <- q_intracellular_extracellular / 1000
     gen <- ksyn_urea / mw_urea * 1000
     cbase <- rbase_urea / mw_urea * 1e6

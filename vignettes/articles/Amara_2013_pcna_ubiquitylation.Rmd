@@ -63,7 +63,7 @@ hand to the 5 J/m^2 time courses and corroborated them at 10 J/m^2.
 | Model element | Value / form | Source |
 |---|---|---|
 | Reaction network, 25 reactions among 23 species | mass action | Table 3; BIOMD0000000475 reactions `r01`-`r25` |
-| Rate constants `c1`-`c25` | `fixed()`, values as printed | Table 3, column 'Constant c_i [sec^-1]'; identical in BIOMD0000000475 |
+| Rate constants `kon_pcna_lesion`-`k_pcna_tri_ub_pcna_off` | `fixed()`, values as printed | Table 3, column 'Constant c_i [sec^-1]'; identical in BIOMD0000000475 |
 | `c16 = 0.05` /s | literature kcat 3.0 /min | Methods 'Reaction constants' (reference 54) |
 | Rad18 dimerisation rate `c2 * rad18^2`, stoichiometry 2 | deterministic rate law | BIOMD0000000475 reaction `r02` |
 | Initial PCNA 7480 trimers, Rad18 206, Rad6 194, Rad5 1520, Ubc13:Mms2 193, ubiquitin 8698 | molecules per nucleus | Table 2, 'Nuclear amount' column and footnote |
@@ -280,16 +280,16 @@ free ubiquitin in doa4 cells lowered PCNA ubiquitylation at 30 min by about
 ```{r fig-8}
 ub_levels <- c(870, 8698 / 3, 8698, 17396)
 sim_ub <- bind_rows(lapply(ub_levels, function(u) {
-  out <- sim_uv(20, params = c(ub_0 = u))
-  out$ub_0 <- round(u)
+  out <- sim_uv(20, params = c(rbase_ub = u))
+  out$rbase_ub <- round(u)
   out
 }))
 stopifnot(!anyNA(sim_ub$pcna_ub_total))
 
 sim_ub |>
-  select(min, ub_0, mono = pcna_mono_total, `mono + di + tri` = pcna_ub_total) |>
+  select(min, rbase_ub, mono = pcna_mono_total, `mono + di + tri` = pcna_ub_total) |>
   pivot_longer(c(mono, `mono + di + tri`), names_to = "isoform") |>
-  ggplot(aes(min, value, colour = factor(ub_0))) +
+  ggplot(aes(min, value, colour = factor(rbase_ub))) +
   geom_line(linewidth = 0.8) +
   facet_wrap(~isoform, scales = "free_y") +
   labs(
@@ -302,19 +302,19 @@ sim_ub |>
 
 at30 <- sim_ub |>
   filter(min == 30) |>
-  select(ub_0, pcna_mono_total, pcna_ub_total) |>
-  mutate(pct_of_reference = 100 * pcna_ub_total / pcna_ub_total[ub_0 == 8698])
+  select(rbase_ub, pcna_mono_total, pcna_ub_total) |>
+  mutate(pct_of_reference = 100 * pcna_ub_total / pcna_ub_total[rbase_ub == 8698])
 knitr::kable(at30, digits = 1)
 
 # Less ubiquitin -> less ubiquitylated PCNA at 30 min (Figure 8A-B).
-stopifnot(all(diff(at30$pcna_ub_total[order(at30$ub_0)][1:3]) > 0))
+stopifnot(all(diff(at30$pcna_ub_total[order(at30$rbase_ub)][1:3]) > 0))
 # More ubiquitin -> a higher early peak.
-peak <- sim_ub |> group_by(ub_0) |> summarise(peak = max(pcna_ub_total))
-stopifnot(peak$peak[peak$ub_0 == 17396] > peak$peak[peak$ub_0 == 8698])
+peak <- sim_ub |> group_by(rbase_ub) |> summarise(peak = max(pcna_ub_total))
+stopifnot(peak$peak[peak$rbase_ub == 17396] > peak$peak[peak$rbase_ub == 8698])
 # Three-fold reduction (doa4): about a 65% fall at 30 min (Results and
 # Conclusions: 'a 3-fold reduction of free ubiquitin ... causes a 65%
 # reduction of PCNA ubiquitylation').
-stopifnot(abs(at30$pct_of_reference[at30$ub_0 == 2899] - 35) < 10)
+stopifnot(abs(at30$pct_of_reference[at30$rbase_ub == 2899] - 35) < 10)
 ```
 
 A three-fold reduction of the initial free ubiquitin lowers total

@@ -82,16 +82,16 @@ cell numbers in millions.
 
 | Parameter | Value | Source location |
 |-----------|-------|-----------------|
-| `muC`, `KPCT`, `KTCP`, `KC` | 201.60, 201.60, 201.60, 90.72 /day | Table S3 (carboplatin PK) |
-| `VperitC`, `VPC` | 3.23e-3, 2.50e-3 L | S3.2 prose (peritoneal = mean of plasma and tissue), Table S3 |
-| `muA`, `KAcl`, `KPCA`, `KCPA` | 6, 3.36, 3e-3, 2.40 /day | Table S1 (ABT-737 PK) |
-| `kaA`, `kdA`, `kaX`, `kdX` | 172.80, 172.80, 172.80, 1728 | Table S1 (Bcl-xL/Bax binding) |
+| `k_peritoneum_plasma_carboplatin`, `k_plasma_tissue_carboplatin`, `k_tissue_plasma_carboplatin`, `kel_carboplatin` | 201.60, 201.60, 201.60, 90.72 /day | Table S3 (carboplatin PK) |
+| `v_peritoneum_carboplatin`, `v_plasma_carboplatin` | 3.23e-3, 2.50e-3 L | S3.2 prose (peritoneal = mean of plasma and tissue), Table S3 |
+| `k_peritoneum_plasma_abt737`, `kel_abt737`, `k_plasma_intracellular_abt737`, `k_intracellular_plasma_abt737` | 6, 3.36, 3e-3, 2.40 /day | Table S1 (ABT-737 PK) |
+| `kon_bclxl_abt737`, `koff_bclxl_abt737`, `kon_bclxl_bax`, `koff_bclxl_bax` | 172.80, 172.80, 172.80, 1728 | Table S1 (Bcl-xL/Bax binding) |
 | `bclxl_tot` (beta), `bax_tot` (chi) | 75, 83.33 nM | Table S1 |
-| `lamN`, `Kcap`, `rX` | 0.13 /day, 18.18e6 cells, 1.53e-3 | Table S4 (from Fig. 1C fit) |
-| `rC`, `Kcarb`, `rhoC`, `rhoS` | 5.47 /day, 21 uM, 8.21e-3, 134 | Table S4 (from Fig. 1D fit) |
-| `ar` | 2 day (48 h) | Jain 2014 inline equation (pone.0081582.e095) |
-| `achar` | 0.5833 day (14 h) | Methods: apoptosis seen 12-16 h post dose; midpoint (see Errata) |
-| `na` | 48 | method-of-lines resolution (numerical choice) |
+| `kgrow_tumor`, `popmax_tumor`, `slope_kdeath_bax` | 0.13 /day, 18.18e6 cells, 1.53e-3 | Table S4 (from Fig. 1C fit) |
+| `kmax_arrest_carboplatin`, `ec50_arrest_carboplatin`, `slope_kdeath_arrested_carboplatin`, `coef_bax_sensitivity_arrested` | 5.47 /day, 21 uM, 8.21e-3, 134 | Table S4 (from Fig. 1D fit) |
+| `time_arrest_recovery` | 2 day (48 h) | Jain 2014 inline equation (pone.0081582.e095) |
+| `time_arrest_apoptosis_initiation` | 0.5833 day (14 h) | Methods: apoptosis seen 12-16 h post dose; midpoint (see Errata) |
+| `n_grid_arrest_age` | 48 | method-of-lines resolution (numerical choice) |
 | Eqs. S1.1-S1.3, S1.14-S1.16 | n/a | tumour growth / arrest / death |
 | Eqs. S1.4-S1.6 | n/a | carboplatin PK (Option C; see Errata) |
 | Eqs. S1.7-S1.13 | n/a | ABT-737 PK and binding |
@@ -117,7 +117,7 @@ cell numbers in millions.
   28.04 nM. Using the rounded 27.83 would leave `X - X_phys = 0.21` with no
   ABT-737 present and inflate carboplatin-monotherapy arrested-cell death
   roughly six-fold. The packaged model computes `X_phys` in closed form from the
-  binding constants (`kaX`, `kdX`, `bclxl_tot`, `bax_tot`), so it is exactly the
+  binding constants (`kon_bclxl_bax`, `koff_bclxl_bax`, `bclxl_tot`, `bax_tot`), so it is exactly the
   model's own baseline and the term vanishes when ABT-737 is absent.
 * **Apoptosis-initiation age `a_char`.** Eqs. S1.16 gate arrested-cell death
   with `H(a - a_char)`, but `a_char` is not tabulated. The Methods state only

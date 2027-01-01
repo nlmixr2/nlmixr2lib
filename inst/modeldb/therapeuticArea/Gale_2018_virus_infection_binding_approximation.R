@@ -34,14 +34,7 @@ Gale_2018_virus_infection_binding_approximation <- function() {
   )
   vignette <- "Gale_2018_virus_infection_doseresponse"
 
-  paper_specific_parameters <- c(
-    "kaff_host_cell",
-    "kaff_mucin",
-    "conc_mucin_free",
-    "n_host_cell",
-    "v_intestine",
-    "prob_cell_infection"
-  )
+  paper_specific_parameters <- c("conc_mucin_unbound", "n_host_cell", "prob_cell_infection")
 
   units <- list(
     time = "n/a (equilibrium dose-response model; no time dimension)",
@@ -99,6 +92,8 @@ Gale_2018_virus_infection_binding_approximation <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_host_infection")
+
   ini({
     # ==================================================================
     # Gale 2018 Eq (5): Ka = [C.V] / ([Vfree][Cfree]), the equilibrium
@@ -145,7 +140,7 @@ Gale_2018_virus_infection_binding_approximation <- function() {
     # published data', so it is an assumption rather than a measurement:
     # fixed().
     # ==================================================================
-    conc_mucin_free <- fixed(4.25e-9)
+    conc_mucin_unbound <- fixed(4.25e-9)
     label("Concentration of mucin not bound to virus, approximated by the total mucin concentration (M)")
 
     # ==================================================================
@@ -211,11 +206,11 @@ Gale_2018_virus_infection_binding_approximation <- function() {
     # below a 1:1 mucin:virus ratio, where it can predict that 95.6% of
     # the virus is bound by a mucin pool 10,000-fold smaller than the
     # dose.
-    fraction_virus_free <- 1 / (1 + kaff_mucin * conc_mucin_free)
+    fraction_virus_unbound <- 1 / (1 + kaff_mucin * conc_mucin_unbound)
 
     # Gale 2018 Eq (1): Vintestine = Fv * Vinitial, the virus surviving
     # the mucin barrier and reaching the epithelium.
-    n_virus_intestine <- fraction_virus_free * DOSE_VIRUS_VIRIONS
+    n_virus_intestine <- fraction_virus_unbound * DOSE_VIRUS_VIRIONS
 
     # ---- Epithelial binding, Eq (7) -----------------------------------
     # Converting the surviving virion count to mol/dm3. The
@@ -224,13 +219,13 @@ Gale_2018_virus_infection_binding_approximation <- function() {
     # when 'the total number of virus particles, Vintestine, greatly
     # exceeds the number of host cells (Ctotal) such that [Vfree] is
     # relatively unaffected by virus binding'.
-    conc_virus_free <- n_virus_intestine / (v_intestine * avogadro)
+    conc_virus_unbound <- n_virus_intestine / (v_intestine * avogadro)
 
     # Gale 2018 Eq (7): Fc = [Vfree] / ([Vfree] + 1/Ka), the fraction of
     # epithelial cells with a bound virion. A Langmuir term with no
     # capacity limit on the virus side, so it rises above the fraction
     # the dose can physically cover once Ka exceeds about 1e15 /M.
-    fraction_cells_bound <- conc_virus_free / (conc_virus_free + 1 / kaff_host_cell)
+    fraction_cells_bound <- conc_virus_unbound / (conc_virus_unbound + 1 / kaff_host_cell)
 
     # Gale 2018 Eq (3): C.V = Fc * Ctotal, the number of cells with
     # bound virus. It is a fraction rather than an integer under this

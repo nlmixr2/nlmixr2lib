@@ -97,7 +97,7 @@ Usansky_2026_brensocatib_exac_rate <- function() {
     # negative binomial GEE model. Log-rate scale; reference = placebo,
     # Europe, adolescent, no inhaled corticosteroid, P. aeruginosa negative,
     # fewer than 3 prior exacerbations.
-    larr0 <- -0.108; label("Log annualized pulmonary exacerbation rate in the reference patient (events/year)") # Table 2 'Intercept' -0.108 (SE 0.261), rate ratio 0.898 (0.538-1.50)
+    lrbase_arr <- -0.108; label("Log annualized pulmonary exacerbation rate in the reference patient (events/year)") # Table 2 'Intercept' -0.108 (SE 0.261), rate ratio 0.898 (0.538-1.50)
     cov_auc_low_arr <- 0.107; label("Log rate ratio for steady-state AUC24 at or below the threshold vs placebo (unitless)") # Table 2 'AUC24 < 1100' 0.107 (SE 0.123), rate ratio 1.11 (0.874-1.42), P = 0.384
     cov_auc_high_arr <- -0.155; label("Log rate ratio for steady-state AUC24 above the threshold vs placebo (unitless)") # Table 2 'AUC24 > 1100' -0.155 (SE 0.0790), rate ratio 0.857 (0.734-1.00), P = 0.050
     auc_cut <- fixed(1100); label("Steady-state AUC24 threshold separating the exposure groups (ng*h/mL)") # Table 2; Results 'E-R relationships for annualized PEx rate and TTFPEx' (found by iterative refitting, not estimated)
@@ -116,7 +116,7 @@ Usansky_2026_brensocatib_exac_rate <- function() {
     auc_high <- (AUC_BRENSOCATIB_SS > auc_cut)
     nexac12m_ge3 <- (NEXAC12M >= 3)
 
-    log_arr <- larr0 +
+    log_arr <- lrbase_arr +
       cov_auc_low_arr * auc_low +
       cov_auc_high_arr * auc_high +
       cov_ics_arr * TRT_ICS +

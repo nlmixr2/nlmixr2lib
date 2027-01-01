@@ -69,6 +69,8 @@ FDA_1996_zileuton_ltb4_m90460 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("ltb4_inhibition")
+
   ini({
     limax <- fixed(log(100))
     label("Typical maximum percent inhibition of LTB4 biosynthesis Imax (%)") # Table 98 (review p. 153, PDF p. 431): Imax = 100% (fixed)

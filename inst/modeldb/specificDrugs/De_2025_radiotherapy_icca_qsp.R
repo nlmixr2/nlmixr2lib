@@ -10,7 +10,7 @@ De_2025_radiotherapy_icca_qsp <- function() {
     "delivered fractions (bolus Gy into rad_depot, decay rate k = 0.1/day) and",
     "D50_eff = D50 / BVF^alpha adjusts the in vitro radiation potency D50 by",
     "CT-derived pre-treatment tumor blood volume fraction (BVF, fvasc_tumor)",
-    "and patient-specific radiation resistance exponent alpha (alpha_rad).",
+    "and patient-specific radiation resistance exponent alpha (pow_fvasc_tumor).",
     "Deterministic (individually fitted per patient via MATLAB lsqcurvefit;",
     "no IIV or residual error); default ini() holds cohort arithmetic means",
     "across all 154 patients from Supplementary Table 5.",
@@ -37,7 +37,7 @@ De_2025_radiotherapy_icca_qsp <- function() {
 
   # Paper-specific dimensionless radiation resistance exponent alpha in
   # D50_eff = D50 / BVF^alpha (Methods, unnumbered equation after Eq. 1).
-  paper_specific_parameters <- c("alpha_rad")
+  paper_specific_parameters <- c("pow_fvasc_tumor")
 
   covariateData <- list(
     TUM_VOL = list(
@@ -114,18 +114,18 @@ De_2025_radiotherapy_icca_qsp <- function() {
 
     # Cohort-average patient-specific parameters across all N = 154 patients
     # (arithmetic means computed from Supplementary Table 5). Override with
-    # Fig. 3C responder means (kgrow = 0.0046, alpha_rad = 0.52,
+    # Fig. 3C responder means (kgrow = 0.0046, pow_fvasc_tumor = 0.52,
     # fvasc_tumor = 0.13), Fig. 3D non-responder means (kgrow = 0.0142,
-    # alpha_rad = 0.76, fvasc_tumor = 0.12), or any row of Supplementary Table 5.
+    # pow_fvasc_tumor = 0.76, fvasc_tumor = 0.12), or any row of Supplementary Table 5.
     kgrow <- 0.012063; label("First-order tumor growth rate constant, gamma (1/day)") # Supplementary Table 5: mean of N = 154 individual fits = 0.012063 d^-1 (SD 0.009803; Fig. 3C R = 0.0046, Fig. 3D NR = 0.0142)
-    alpha_rad <- 0.70941; label("Radiation resistance coefficient, alpha (unitless)") # Supplementary Table 5: mean of N = 154 individual fits = 0.70941 (SD 0.30890; Fig. 3C R = 0.52, Fig. 3D NR = 0.76)
+    pow_fvasc_tumor <- 0.70941; label("Radiation resistance coefficient, alpha (unitless)") # Supplementary Table 5: mean of N = 154 individual fits = 0.70941 (SD 0.30890; Fig. 3C R = 0.52, Fig. 3D NR = 0.76)
     fvasc_tumor <- fixed(0.12542); label("Pre-treatment tumor blood volume fraction, BVF (fraction)") # Supplementary Table 5: mean of N = 154 CT-derived BVF values = 0.12542 (SD 0.17230; Fig. 3C R = 0.13, Fig. 3D NR = 0.12)
   })
 
   model({
     # 1. Effective half-maximal inhibitory radiation dose (Methods, equation
     #    after Eq. 1): D50_eff = D50 / BVF^alpha.
-    ed50_eff <- ed50 / (fvasc_tumor^alpha_rad)
+    ed50_eff <- ed50 / (fvasc_tumor^pow_fvasc_tumor)
 
     # 2. Realized radiation-induced tumor death rate (Methods):
     #    delta(t) = delta_max * D(t) / (D50_eff + D(t)).
@@ -147,7 +147,7 @@ attr(De_2025_radiotherapy_icca_qsp, "message") <- paste(
   "in Gy) into rad_depot at each fraction delivery time. Supply pre-treatment",
   "viable tumor enhancement volume in TUM_VOL (mm^3; 1 cm^3 = 1000 mm^3).",
   "Default ini() values are the N = 154 cohort arithmetic means from",
-  "Supplementary Table 5; override kgrow, alpha_rad, and fvasc_tumor to",
+  "Supplementary Table 5; override kgrow, pow_fvasc_tumor, and fvasc_tumor to",
   "simulate average responders (0.0046, 0.52, 0.13), average non-responders",
   "(0.0142, 0.76, 0.12), or individual patients from Supplementary Table 5.",
   sep = " "

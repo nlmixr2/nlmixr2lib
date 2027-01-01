@@ -36,17 +36,17 @@ Cote_2024_lambdacyhalothrin_cfmp_tk <- function() {
     "fabs_oral",
     "kabs_inh",
     "kabs_oral",
-    "kbm",
-    "kbm_no",
-    "kbs",
-    "kddin",
-    "kdinb",
-    "kdin_md",
-    "kdin_mno",
-    "kmdm",
-    "kmf",
-    "kmu",
-    "ksb"
+    "k_blood_met_body",
+    "k_blood_met_nonmon",
+    "k_blood_storage",
+    "k_skin_surface_skin_internal",
+    "k_skin_internal_blood",
+    "k_skin_internal_met_skin",
+    "k_skin_internal_met_nonmon",
+    "k_met_skin_met_body",
+    "k_met_body_feces",
+    "k_met_body_urine",
+    "k_storage_blood"
   )
   units <- list(
     time = "h",
@@ -186,48 +186,48 @@ Cote_2024_lambdacyhalothrin_cfmp_tk <- function() {
     # Dermal absorption into internal skin structures (skin surface -> internal),
     # Table 3 kDDin geometric mean over the 4 dermal volunteers (5E-4 to 9E-4 1/h);
     # very slow, which drives the low dermal absorption fraction.
-    kddin <- 0.00054772
+    k_skin_surface_skin_internal <- 0.00054772
     label("Dermal absorption rate of LCT to internal skin structures (1/h)")
     # Internal skin -> blood, Table 3 kDinB geometric mean (0.03-0.49 1/h).
-    kdinb <- 0.10899
+    k_skin_internal_blood <- 0.10899
     label("Transfer rate of LCT from internal skin structures to blood (1/h)")
 
     # --- LCT distribution ---
     # Blood -> storage tissue, Table 2 kBS geometric mean (0.05-0.29 1/h).
-    kbs <- 0.10557
+    k_blood_storage <- 0.10557
     label("Transfer rate of LCT from blood to storage tissue (1/h)")
     # Storage tissue -> blood (slow return; biphasic elimination), Table 2 kSB
     # geometric mean (0.002-0.08 1/h).
-    ksb <- 0.031183
+    k_storage_blood <- 0.031183
     label("Transfer rate of LCT from storage tissue to blood (1/h)")
 
     # --- CFMP formation and elimination ---
     # Hybrid biotransformation of blood LCT to CFMP, Table 2 kBM_CFMP geometric
     # mean (0.03-0.50 1/h).
-    kbm <- 0.1397
+    k_blood_met_body <- 0.1397
     label("Biotransformation rate of LCT to CFMP from blood (1/h)")
     # Biotransformation of blood LCT to non-monitored metabolites of the CFMP
     # pathway, Table 2 kBM_NO_CFMP geometric mean (0.03-1.5 1/h).
-    kbm_no <- 0.36835
+    k_blood_met_nonmon <- 0.36835
     label("Biotransformation rate of LCT to non-monitored metabolites (CFMP pathway) (1/h)")
     # Biotransformation of internal-skin LCT to CFMP within the skin, Table 3
     # kDinMD_CFMP geometric mean (0.004-0.10 1/h).
-    kdin_md <- 0.032237
+    k_skin_internal_met_skin <- 0.032237
     label("Biotransformation rate of LCT to CFMP in internal skin structures (1/h)")
     # Internal-skin LCT to non-monitored metabolites, Table 3 kDinM_NO_CFMP
     # geometric mean (1E-4 to 3E-4 1/h).
-    kdin_mno <- 0.00013161
+    k_skin_internal_met_nonmon <- 0.00013161
     label("Biotransformation rate of LCT to non-monitored metabolites in skin (CFMP pathway) (1/h)")
     # CFMP formed in skin -> CFMP body burden, Table 3 kMDM_CFMP geometric mean
     # (1E-4 to 0.08 1/h).
-    kmdm <- 0.0053963
+    k_met_skin_met_body <- 0.0053963
     label("Transfer rate of CFMP from internal skin structures to the body (1/h)")
     # CFMP body burden -> urine (biomarker), Table 2 kMU_CFMP geometric mean
     # (0.22-0.60 1/h).
-    kmu <- 0.31655
+    k_met_body_urine <- 0.31655
     label("Transfer rate of CFMP from the body to urine (1/h)")
     # CFMP body burden -> feces, Table 2 kMF_CFMP geometric mean (0.002-0.13 1/h).
-    kmf <- 0.016462
+    k_met_body_feces <- 0.016462
     label("Transfer rate of CFMP from the body to feces (1/h)")
 
     # --- Bioavailability ---
@@ -241,42 +241,42 @@ Cote_2024_lambdacyhalothrin_cfmp_tk <- function() {
     # LCT parent, three input routes feeding a lumped blood/tissue pool.
     # S2 Appendix matrix (homogeneous linear system X' = A X); inputs enter the
     # depot compartments as doses.
-    d/dt(skin_surface) <- -kddin * skin_surface
+    d/dt(skin_surface) <- -k_skin_surface_skin_internal * skin_surface
     d/dt(gi) <- -kabs_oral * gi
     d/dt(respiratory) <- -kabs_inh * respiratory
 
     # Blood/tissue pool: oral, inhaled and internal-skin absorption in; storage
     # exchange; loss by transfer to storage and biotransformation.
     d/dt(blood) <- kabs_oral * gi + kabs_inh * respiratory +
-      ksb * storage + kdinb * skin_internal -
-      (kbs + kbm + kbm_no) * blood
+      k_storage_blood * storage + k_skin_internal_blood * skin_internal -
+      (k_blood_storage + k_blood_met_body + k_blood_met_nonmon) * blood
 
     # Slowly-returning storage tissue (gives the biphasic elimination).
-    d/dt(storage) <- kbs * blood - ksb * storage
+    d/dt(storage) <- k_blood_storage * blood - k_storage_blood * storage
 
     # Internal skin structures: LCT absorbed from the surface, lost to blood,
     # to in-skin CFMP and to non-monitored metabolites.
-    d/dt(skin_internal) <- kddin * skin_surface -
-      (kdinb + kdin_md + kdin_mno) * skin_internal
+    d/dt(skin_internal) <- k_skin_surface_skin_internal * skin_surface -
+      (k_skin_internal_blood + k_skin_internal_met_skin + k_skin_internal_met_nonmon) * skin_internal
 
     # CFMP formed within the skin, transferred to the body burden.
-    d/dt(met_skin) <- kdin_md * skin_internal - kmdm * met_skin
+    d/dt(met_skin) <- k_skin_internal_met_skin * skin_internal - k_met_skin_met_body * met_skin
 
     # CFMP body burden: formed from blood and from in-skin CFMP; excreted to
     # urine and feces.
-    d/dt(met_body) <- kbm * blood + kmdm * met_skin - (kmu + kmf) * met_body
+    d/dt(met_body) <- k_blood_met_body * blood + k_met_skin_met_body * met_skin - (k_met_body_urine + k_met_body_feces) * met_body
 
     # Non-monitored metabolites (mass-balance sink).
-    d/dt(met_nonmon) <- kbm_no * blood + kdin_mno * skin_internal
+    d/dt(met_nonmon) <- k_blood_met_nonmon * blood + k_skin_internal_met_nonmon * skin_internal
 
     # Cumulative urinary and fecal CFMP excretion.
-    d/dt(urine) <- kmu * met_body
-    d/dt(feces) <- kmf * met_body
+    d/dt(urine) <- k_met_body_urine * met_body
+    d/dt(feces) <- k_met_body_feces * met_body
 
     # Oral bioavailability (absorbed fraction of the administered oral dose).
     f(gi) <- fabs_oral
 
     # Urinary CFMP excretion rate (the modeled biomarker, amount/h).
-    qu <- kmu * met_body
+    qu <- k_met_body_urine * met_body
   })
 }

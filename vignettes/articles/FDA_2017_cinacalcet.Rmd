@@ -134,9 +134,9 @@ Doses of 1 to 200 mg were given orally.
 | `expSd_nonph3`, `expSd_ph3` | Review Table 14 sigma rows (70%, 84%) |
 | CaSR -> iPTH -> cCa structure | Review Figure 14 (sponsor Figure 15, Module 2.7.2) |
 | `lrbase_pth_*`, `lrbase_ca_*`, `lratio_*`, `lkout_ca_*`, `lgamma_pth_*`, `lambda_ro_*` | Review Table 15, 'Final PKPD Model with Combined Dataset' |
-| `etalrbase_pth`, `etalrbase_ca`, `etalratio`, `etalgamma_pth`, `etalambda_ro` | Review Table 15 omega rows (CV%) |
+| `etalrbase_pth`, `etalrbase_ca`, `etalratio`, `etalpow_pth`, `etapow_ro` | Review Table 15 omega rows (CV%) |
 | `expSd_pth_*`, `expSd_ca_*` | Review Table 15 sigma rows (65%, 26%, 48%, 19%) |
-| `kd_ca` = 1.2 mmol/L, `f_ionized_ca` = 0.45 | **Not in the review.** Chen 2019 Table 2, equation 1 |
+| `kd_ca` = 1.2 mmol/L, `f_calcium_ionized` = 0.45 | **Not in the review.** Chen 2019 Table 2, equation 1 |
 | Algebraic form of equations 1, 2, 3, 5, 6 | **Not in the review.** Chen 2019 Table 2 |
 | No covariate on any parameter | Review text, reviewer page 14 |
 
@@ -240,7 +240,7 @@ depending on the solver's own random-number stream.
 om <- c(
   etalka = 0.832735, etalvp = 0.494696, etalq = 0.334255, etaltlag = 0.103369,
   etalrbase_pth = 0.343306, etalrbase_ca = 0.00428107, etalratio = 0.473301,
-  etalgamma_pth = 0.852442, etalambda_ro = 0.429067
+  etalpow_pth = 0.852442, etapow_ro = 0.429067
 )
 # Table 14 'omega_CL/F' = 74% CV, 'omega_V2/F' = 82% CV, correlation 0.86.
 omega_block <- matrix(

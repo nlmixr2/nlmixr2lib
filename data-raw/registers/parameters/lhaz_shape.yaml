@@ -134,5 +134,9 @@ former_names:
   now: haz_shape
   models: 1
   step: hazard-family
+- name: lalfa_haz
+  now: lhaz_shape
+  models: 1
+  step: incoming-models
 gloss: canonical shape of a log-logistic hazard
 section: Paper-named mechanistic parameters

@@ -126,14 +126,14 @@ Katona_2023_ibuprofen <- function() {
     # drug dissolved in the GIS duodenal and jejunal chambers in blank
     # biorelevant media and held fixed in the IVIVC. Canonical ra = 1 / MDT,
     # gam1 = B.
-    lra_freeacid <- fixed(log(1 / 71.55)); label("Conventional ibuprofen free-acid tablet: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU': MDT = 71.55 min; ra = 1/MDT
-    lgam1_freeacid <- fixed(log(1.759)); label("Conventional ibuprofen free-acid tablet: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU': B = 1.759
-    lra_sodium <- fixed(log(1 / 48.23)); label("Ibuprofen sodium tablet: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU-Na': MDT = 48.23 min; ra = 1/MDT
-    lgam1_sodium <- fixed(log(1.786)); label("Ibuprofen sodium tablet: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU-Na': B = 1.786
-    lra_lysinate <- fixed(log(1 / 44.55)); label("Ibuprofen lysinate tablet: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU-Lys': MDT = 44.55 min; ra = 1/MDT
-    lgam1_lysinate <- fixed(log(2.087)); label("Ibuprofen lysinate tablet: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU-Lys': B = 2.087
-    lra_softgel <- fixed(log(1 / 52.18)); label("Ibuprofen soft-gelatin capsule: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU-lq': MDT = 52.18 min; ra = 1/MDT
-    lgam1_softgel <- fixed(log(2.274)); label("Ibuprofen soft-gelatin capsule: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU-lq': B = 2.274
+    lrate_weibull_freeacid <- fixed(log(1 / 71.55)); label("Conventional ibuprofen free-acid tablet: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU': MDT = 71.55 min; ra = 1/MDT
+    lshape_weibull_freeacid <- fixed(log(1.759)); label("Conventional ibuprofen free-acid tablet: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU': B = 1.759
+    lrate_weibull_sodium <- fixed(log(1 / 48.23)); label("Ibuprofen sodium tablet: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU-Na': MDT = 48.23 min; ra = 1/MDT
+    lshape_weibull_sodium <- fixed(log(1.786)); label("Ibuprofen sodium tablet: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU-Na': B = 1.786
+    lrate_weibull_lysinate <- fixed(log(1 / 44.55)); label("Ibuprofen lysinate tablet: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU-Lys': MDT = 44.55 min; ra = 1/MDT
+    lshape_weibull_lysinate <- fixed(log(2.087)); label("Ibuprofen lysinate tablet: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU-Lys': B = 2.087
+    lrate_weibull_softgel <- fixed(log(1 / 52.18)); label("Ibuprofen soft-gelatin capsule: in vitro Weibull rate scaler 1/MDT (1/min)") # Table 5, row 'IBU-lq': MDT = 52.18 min; ra = 1/MDT
+    lshape_weibull_softgel <- fixed(log(2.274)); label("Ibuprofen soft-gelatin capsule: in vitro Weibull shape B (unitless)") # Table 5, row 'IBU-lq': B = 2.274
 
     # IVIVC Levy-plot linear time scaling (Section 3.4.3, Figure 11 inset):
     # t_vivo = 0.6661 * t_vitro (R^2 = 0.9977), established on IBU (internal
@@ -165,14 +165,14 @@ Katona_2023_ibuprofen <- function() {
   model({
     # 1. Formulation selection: conventional free-acid tablet (IBU) is the reference.
     form_freeacid <- 1 - FORM_IBUPROFEN_SODIUM - FORM_IBUPROFEN_LYSINATE - FORM_IBUPROFEN_SOFTGEL
-    ra <- exp(lra_freeacid) * form_freeacid +
-      exp(lra_sodium) * FORM_IBUPROFEN_SODIUM +
-      exp(lra_lysinate) * FORM_IBUPROFEN_LYSINATE +
-      exp(lra_softgel) * FORM_IBUPROFEN_SOFTGEL
-    gam1 <- exp(lgam1_freeacid) * form_freeacid +
-      exp(lgam1_sodium) * FORM_IBUPROFEN_SODIUM +
-      exp(lgam1_lysinate) * FORM_IBUPROFEN_LYSINATE +
-      exp(lgam1_softgel) * FORM_IBUPROFEN_SOFTGEL
+    ra <- exp(lrate_weibull_freeacid) * form_freeacid +
+      exp(lrate_weibull_sodium) * FORM_IBUPROFEN_SODIUM +
+      exp(lrate_weibull_lysinate) * FORM_IBUPROFEN_LYSINATE +
+      exp(lrate_weibull_softgel) * FORM_IBUPROFEN_SOFTGEL
+    shape_weibull <- exp(lshape_weibull_freeacid) * form_freeacid +
+      exp(lshape_weibull_sodium) * FORM_IBUPROFEN_SODIUM +
+      exp(lshape_weibull_lysinate) * FORM_IBUPROFEN_LYSINATE +
+      exp(lshape_weibull_softgel) * FORM_IBUPROFEN_SOFTGEL
 
     ivivc_tscale <- exp(livivc_tscale)
 
@@ -200,7 +200,7 @@ Katona_2023_ibuprofen <- function() {
     tt <- ivivc_tscale * s
     krel <- 0
     if (s > 0) {
-      krel <- gam1 * ra * (ra * tt)^(gam1 - 1) * ivivc_tscale
+      krel <- shape_weibull * ra * (ra * tt)^(shape_weibull - 1) * ivivc_tscale
     }
 
     d/dt(depot) <- -krel * depot

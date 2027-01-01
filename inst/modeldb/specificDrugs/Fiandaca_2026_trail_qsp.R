@@ -56,24 +56,7 @@ Fiandaca_2026_trail_qsp <- function() {
     "fret"
   )
 
-  paper_specific_parameters <- c(
-    "k1_scale",
-    "k1_hat",
-    "k2_hat",
-    "k3_hat",
-    "k4_hat",
-    "k5_hat",
-    "alpha_r",
-    "alpha_c8",
-    "alpha2_fret",
-    "alpha0_c8",
-    "alpha1_c8",
-    "kdeg_c8",
-    "receptor0",
-    "c80",
-    "pc80",
-    "flip0"
-  )
+  paper_specific_parameters <- c("ratio_kon_pc8_trail", "ratio_kon_flip_trail", "kcleave_fret")
 
   compartmentData <- list(
     trail = list(
@@ -167,31 +150,31 @@ Fiandaca_2026_trail_qsp <- function() {
     # deposit (Figure_2.m and common_parameters.mat), which round identically
     # to Table 1 of the main text.
     # -----------------------------------------------------------------------
-    k1_scale <- fixed(0.007325300696406)
+    kon_trail_receptor <- fixed(0.007325300696406)
     label("Time-rescaling TRAIL-receptor binding constant K1 (1/min)") # Table 1 'K1' = 7.3e-3 min^-1; Supplement 2 Figure_2.m K1 = 0.007325300696406
-    k1_hat <- fixed(33.28076739673708)
+    kd_trail_receptor <- fixed(33.28076739673708)
     label("TRAIL-receptor dissociation ratio K1_hat = K1_bar/K1 (unitless)") # Table 1 'K1_hat' = 33.28; Supplement 2 common_parameters.mat[1]
-    k2_hat <- fixed(119.47849381486571)
+    kd_pc8_disc <- fixed(119.47849381486571)
     label("Z1/Z2 complex dissociation constant K2_hat = K2_bar/K2 (molecules^2)") # Table 1 'K2_hat' = 119.48 #^2; Supplement 2 common_parameters.mat[2]
-    k3_hat <- fixed(26.04512966131379)
+    kd_flip_receptor <- fixed(26.04512966131379)
     label("Z3 complex dissociation constant K3_hat = K3_bar/K3 (molecules^3)") # Table 1 'K3_hat' = 26.05 #^3; Supplement 2 common_parameters.mat[3]
-    k4_hat <- fixed(4.969178117978374)
+    ratio_kon_pc8_trail <- fixed(4.969178117978374)
     label("Relative pC8/FLIP-to-DISC forward binding ratio K4_hat = K2/K1 (1/molecules^2)") # Table 1 'K4_hat' = 4.97 #^-2; Supplement 2 common_parameters.mat[4]
-    k5_hat <- fixed(0.004366149794307581)
+    ratio_kon_flip_trail <- fixed(0.004366149794307581)
     label("Relative FLIP-to-Z0 forward binding ratio K5_hat = K3/K1 (1/molecules^3)") # Table 1 'K5_hat' = 4.4e-3 #^-3; Supplement 2 common_parameters.mat[5]
-    alpha_r <- fixed(50.49954235229017)
+    ec50_receptor_binding_cubed <- fixed(50.49954235229017)
     label("Cooperative TRAIL-receptor binding half-saturation constant alpha_R (molecules^3)") # Table 1 'alpha_R' = 50.5 # (enters as alpha_R + R^3); Supplement 2 common_parameters.mat[6] 'alphaR_3'
-    alpha_c8 <- fixed(8.49056603773585)
+    km_deg_c8 <- fixed(8.49056603773585)
     label("Saturable caspase-8 degradation half-saturation constant alpha_C8 (molecules)") # Table 1 'alpha_C8' = 8.49 #; Supplement 2 common_parameters.mat[7]
-    alpha2_fret <- fixed(0.00030046)
+    kcleave_fret <- fixed(0.00030046)
     label("Dimensionless-time FRET cleavage rate constant alpha_2 (unitless)") # Table 1 'alpha_2' = 3e-4; Supplement 2 common_parameters.mat[8] 'K_FRET'
 
     # -----------------------------------------------------------------------
     # Fixed initial molecular counts shared across all cells (Table 1; Ref. 20)
     # -----------------------------------------------------------------------
-    receptor0 <- fixed(32000)
+    rbase_receptor <- fixed(32000)
     label("Initial TRAIL death receptor count R(0), from Roux 2015 (molecules)") # Table 1 'R(0)' = 3.2e4 #; Supplement 2 Figure_2.m R0 = 32000
-    c80 <- fixed(30)
+    rbase_c8 <- fixed(30)
     label("Initial active caspase-8 count C8(0), from Roux 2015 (molecules)") # Table 1 'C8(0)' = 30 #; Supplement 2 Figure_2.m C80 = 30
 
     # -----------------------------------------------------------------------
@@ -205,15 +188,15 @@ Fiandaca_2026_trail_qsp <- function() {
     #   pc80      in [50000, 450000]
     #   flip0     in [3333.33, 40000]
     # -----------------------------------------------------------------------
-    alpha0_c8 <- 562
+    kact_c8_disc <- 562
     label("Dimensionless-time direct caspase-8 activation rate from Z1, alpha_0 (unitless)") # Table 1 'alpha_0' = 5.62e2 (initial guess, Calibration 1)
-    alpha1_c8 <- 2.195
+    kact_c8_disc_flip <- 2.195
     label("Dimensionless-time FLIP-modulated caspase-8 activation rate from Z2, alpha_1 (unitless)") # Table 1 'alpha_1' = 2.195 (initial guess, Calibration 1)
     kdeg_c8 <- 1150
     label("Dimensionless-time maximal saturable caspase-8 degradation flux K_deg (molecules)") # Table 1 'K_deg' = 1.15e3 # (initial guess, Calibration 1)
-    pc80 <- 150000
+    rbase_pc8 <- 150000
     label("Initial procaspase-8 molecule count pC8(0) (molecules)") # Table 1 'pC8(0)' = 1.5e5 # (initial guess)
-    flip0 <- 10000
+    rbase_flip <- 10000
     label("Initial c-FLIP molecule count FLIP(0) (molecules)") # Table 1 'FLIP(0)' = 1e4 # (initial guess)
   })
 
@@ -224,10 +207,10 @@ Fiandaca_2026_trail_qsp <- function() {
     #    3000 molecules for 25, 50, or 100 ng/mL). All DISC complexes (Z0-Z3)
     #    and FRET start at 0.
     # -----------------------------------------------------------------------
-    receptor(0) <- receptor0
-    pc8(0) <- pc80
-    flip(0) <- flip0
-    c8(0) <- c80
+    receptor(0) <- rbase_receptor
+    pc8(0) <- rbase_pc8
+    flip(0) <- rbase_flip
+    c8(0) <- rbase_c8
 
     # -----------------------------------------------------------------------
     # 2. Flux terms in dimensionless time t_hat = K1 * t (Eq. 2; Figure_2.m).
@@ -236,35 +219,35 @@ Fiandaca_2026_trail_qsp <- function() {
     #    from Z0 + 2*pC8 <-> Z1 rather than introducing separate 1:1 constants;
     #    reproduced verbatim to match published fits.
     # -----------------------------------------------------------------------
-    tr_bind <- trail * receptor^3 / (alpha_r + receptor^3)
-    tr_unbind <- k1_hat * disc_z0
-    z1_form <- k4_hat * disc_z0 * pc8^2
-    z1_dissoc <- k2_hat * k4_hat * disc_z1
-    z2_form <- k4_hat * disc_z1 * flip
-    z2_dissoc <- k2_hat * k4_hat * disc_z2
-    z3_form <- k5_hat * disc_z0 * flip^3
-    z3_dissoc <- k3_hat * k5_hat * disc_z3
-    c8_act_z1 <- alpha0_c8 * disc_z1
-    c8_act_z2 <- alpha1_c8 * disc_z2
-    c8_deg <- kdeg_c8 * c8 / (alpha_c8 + c8)
-    fret_cleave <- alpha2_fret * c8
+    tr_bind <- trail * receptor^3 / (ec50_receptor_binding_cubed + receptor^3)
+    tr_unbind <- kd_trail_receptor * disc_z0
+    z1_form <- ratio_kon_pc8_trail * disc_z0 * pc8^2
+    z1_dissoc <- kd_pc8_disc * ratio_kon_pc8_trail * disc_z1
+    z2_form <- ratio_kon_pc8_trail * disc_z1 * flip
+    z2_dissoc <- kd_pc8_disc * ratio_kon_pc8_trail * disc_z2
+    z3_form <- ratio_kon_flip_trail * disc_z0 * flip^3
+    z3_dissoc <- kd_flip_receptor * ratio_kon_flip_trail * disc_z3
+    c8_act_z1 <- kact_c8_disc * disc_z1
+    c8_act_z2 <- kact_c8_disc_flip * disc_z2
+    c8_deg <- kdeg_c8 * c8 / (km_deg_c8 + c8)
+    fret_cleave <- kcleave_fret * c8
 
     # -----------------------------------------------------------------------
     # 3. ODE system in actual time t (min), using d/dt = K1 * d/dt_hat
     #    (Eq. 2 and Table 1 footnote: t = t_hat / K1).
     # -----------------------------------------------------------------------
-    d/dt(trail) <- k1_scale * (-tr_bind + tr_unbind)
-    d/dt(receptor) <- k1_scale * (-3 * tr_bind + 3 * tr_unbind)
-    d/dt(disc_z0) <- k1_scale * (tr_bind - tr_unbind - z3_form + z3_dissoc -
+    d/dt(trail) <- kon_trail_receptor * (-tr_bind + tr_unbind)
+    d/dt(receptor) <- kon_trail_receptor * (-3 * tr_bind + 3 * tr_unbind)
+    d/dt(disc_z0) <- kon_trail_receptor * (tr_bind - tr_unbind - z3_form + z3_dissoc -
       z1_form + z1_dissoc + c8_act_z1)
-    d/dt(disc_z1) <- k1_scale * (z1_form - z1_dissoc - z2_form + z2_dissoc -
+    d/dt(disc_z1) <- kon_trail_receptor * (z1_form - z1_dissoc - z2_form + z2_dissoc -
       c8_act_z1)
-    d/dt(disc_z2) <- k1_scale * (z2_form - z2_dissoc - c8_act_z2)
-    d/dt(disc_z3) <- k1_scale * (z3_form - z3_dissoc)
-    d/dt(pc8) <- k1_scale * (-2 * z1_form + 2 * z1_dissoc)
-    d/dt(flip) <- k1_scale * (-3 * z3_form + 3 * z3_dissoc - z2_form + z2_dissoc)
-    d/dt(c8) <- k1_scale * (c8_act_z1 + c8_act_z2 - c8_deg - fret_cleave)
-    d/dt(fret) <- k1_scale * fret_cleave
+    d/dt(disc_z2) <- kon_trail_receptor * (z2_form - z2_dissoc - c8_act_z2)
+    d/dt(disc_z3) <- kon_trail_receptor * (z3_form - z3_dissoc)
+    d/dt(pc8) <- kon_trail_receptor * (-2 * z1_form + 2 * z1_dissoc)
+    d/dt(flip) <- kon_trail_receptor * (-3 * z3_form + 3 * z3_dissoc - z2_form + z2_dissoc)
+    d/dt(c8) <- kon_trail_receptor * (c8_act_z1 + c8_act_z2 - c8_deg - fret_cleave)
+    d/dt(fret) <- kon_trail_receptor * fret_cleave
 
     # -----------------------------------------------------------------------
     # 4. Derived observables: FRET signal and its rate of change in both
@@ -273,6 +256,6 @@ Fiandaca_2026_trail_qsp <- function() {
     # -----------------------------------------------------------------------
     FRET <- fret
     dFRET_dt_hat <- fret_cleave
-    dFRET_dt <- k1_scale * fret_cleave
+    dFRET_dt <- kon_trail_receptor * fret_cleave
   })
 }

@@ -210,7 +210,7 @@ ordering.
 params <- bind_rows(lapply(names(groups), function(g) {
   ini <- rxode2::rxode(readModelDb(groups[[g]]))$iniDf
   getv <- function(p) exp(ini$est[ini$name == p])
-  data.frame(group = g, beta = getv("lbeta_infect"), kappa = getv("lkdeg_virus"))
+  data.frame(group = g, beta = getv("lkinfect"), kappa = getv("lkdeg_virus"))
 }))
 knitr::kable(
   transform(params, beta = signif(beta, 3), kappa = signif(kappa, 3)),

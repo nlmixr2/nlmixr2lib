@@ -81,11 +81,7 @@ Cao_2024_vivax_pvldh_exvivo <- function() {
     "deadcell_rupture",
     "pvldh_decay",
     "media0",
-    "inoc",
-    "n_grid",
-    "expSd_parasite_count",
-    "expSd_media_pvldh",
-    "expSd_pellet_pvldh"
+    "n_grid"
   )
 
   population <- list(
@@ -134,7 +130,7 @@ Cao_2024_vivax_pvldh_exvivo <- function() {
     label("Initial PvLDH level in culture media Lm0 (ng)") # thetaPop median Lm0
 
     # Fixed structural constants (Table 1 and the experimental initial count).
-    inoc <- fixed(7084000)
+    inoculum <- fixed(7084000)
     label("Initial parasite count in culture Pc0' (parasites)") # VLT02 t = 0; VLT03 was 8.372e6
     n_grid <- fixed(192)
     label("Number of age-grid cells over the life cycle (unitless)") # raise for a sharper synchronous pulse
@@ -160,7 +156,7 @@ Cao_2024_vivax_pvldh_exvivo <- function() {
 
     # Initial age distribution (Eq. 3): current-cycle N(mu', sigma') plus the
     # preceding cycle N(mu' + aL', sigma') scaled by q, normalised to inoc.
-    parasite[a](0) <- inoc *
+    parasite[a](0) <- inoculum *
       (dnorm(a, age_mean, age_sd) + preceding_frac * dnorm(a, age_mean + 72, age_sd)) /
       ((pnorm(72, age_mean, age_sd) - pnorm(0, age_mean, age_sd)) +
         preceding_frac * (pnorm(72, age_mean + 72, age_sd) - pnorm(0, age_mean + 72, age_sd)))

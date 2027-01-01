@@ -142,7 +142,7 @@ Georgiou_2017_gadoxetate <- function() {
     label("Hepatocyte uptake rate ki into intracellular space (1/min)") # Table 1 'ki, /min' Mean +/- sigma = 0.22 +/- 0.05
     kef_liver <- fixed(0.017)
     label("Hepatocyte-to-bile efflux rate kef (1/min)") # Table 1 'kef, /min' Mean +/- sigma = 0.017 +/- 0.006
-    fha <- fixed(0.17)
+    f_hepatic_artery <- fixed(0.17)
     label("Hepatic arterial supply fraction fa of the dual input (fraction)") # Table 1 'fa' Mean +/- sigma = 0.17 +/- 0.12
     hct <- fixed(0.45)
     label("Assumed haematocrit converting blood to plasma concentration (fraction)") # Methods, Tracer Kinetic Model: 'hematocrit (Hct) was assumed to be 0.45 for all participants'
@@ -165,7 +165,7 @@ Georgiou_2017_gadoxetate <- function() {
 
     # Dual blood input converted to plasma (Supplement Eq. 5):
     # cp(t) = (fa * ca(t) + (1 - fa) * cv(t)) / (1 - Hct).
-    cp_in <- (fha * CP_GADOXETATE_MM + (1 - fha) * CPORTAL_GADOXETATE_MM) / (1 - hct)
+    cp_in <- (f_hepatic_artery * CP_GADOXETATE_MM + (1 - f_hepatic_artery) * CPORTAL_GADOXETATE_MM) / (1 - hct)
 
     # Supplement Eq. 2: extracellular space, vecs * dce/dt = Fp*cp - Fp*ce - ki*ce.
     d/dt(liver_ecs) <- (fp_liver * cp_in - fp_liver * liver_ecs - ki_liver * liver_ecs) /

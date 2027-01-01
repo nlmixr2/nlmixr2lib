@@ -91,5 +91,9 @@ former_names:
   now: ka_jejunum_perpetrator
   models: 1
   step: short-stems
+- name: qTPO
+  now: ka_pegylated_tpo
+  models: 1
+  step: incoming-models
 gloss: canonical bare absorption rate constant
 section: Bare structural PK parameters

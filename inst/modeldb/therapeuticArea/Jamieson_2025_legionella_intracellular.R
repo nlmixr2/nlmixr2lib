@@ -77,14 +77,14 @@ Jamieson_2025_legionella_intracellular <- function() {
     label("Logistic growth rate of intracellular Legionella omega (1/h)") # Table 3 omega = 0.192 (0.165, 0.219) 1/h; code w = 0.19242 (nls SE 0.01391); doubling time log(2) / omega = 3.6 h
     t_adapt <- fixed(1)
     label("Delay before replication begins, while the bacterium adapts and forms its Legionella-containing phagosome (h)") # Eq. 3.1: g(t) = 1 for 0 <= t <= 1
-    ldelta <- fixed(log(0.04050593))
+    lkdeath_infected <- fixed(log(0.04050593))
     label("Rupture rate of an infected macrophage lambda, used only to place the median rupture time 1 / lambda on this curve (1/h)") # Table 3 lambda = 0.041 1/h; code params lambda = 0.04050593
   })
 
   model({
     popmax <- exp(lpopmax)
     kgrow <- exp(lkgrow)
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
 
     # Eq. 3.1 as an ODE. Integrating from bacteria_intracellular(1) = 1 gives
     # popmax / (1 + (popmax - 1) * exp(-kgrow * (t - t_adapt))) for t > t_adapt,
@@ -95,6 +95,6 @@ Jamieson_2025_legionella_intracellular <- function() {
 
     # Mean rupture size: Eq. 3.1 evaluated at the median rupture time 1 / delta.
     burst_size_pred <- popmax /
-      (1 + (popmax - 1) * exp(-kgrow * (1 / delta - t_adapt)))
+      (1 + (popmax - 1) * exp(-kgrow * (1 / kdeath_infected - t_adapt)))
   })
 }

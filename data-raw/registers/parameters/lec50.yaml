@@ -170,5 +170,9 @@ former_names:
   now: lec50_tmprss2_activity
   models: 2
   step: short-stems
+- name: lec50int_caz_fof_r
+  now: lec50_interaction_caz_fof_r
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed effect-compartment EC50
 section: Paper-named mechanistic parameters

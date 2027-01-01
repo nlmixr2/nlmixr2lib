@@ -55,6 +55,8 @@ Chawla_2025_molnupiravir_tesnv_gt9 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_tesnv_gt9")
+
   ini({
     # Chawla 2025 Supplementary Methods equation 2: log(p / (1 - p)) = E0 + Emax * EXP / (EC50 + EXP). Results: the exposure relationship 'appeared to be saturating'.
     # No parameter is printed; all three values were digitised from Figure S3 right panel ('>9 mutations').

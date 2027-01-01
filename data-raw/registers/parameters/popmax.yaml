@@ -87,5 +87,25 @@ former_names:
   now: popmax_pneumococcus
   models: 1
   step: short-stems
+- name: Kcap
+  now: popmax_tumor
+  models: 1
+  step: incoming-models
+- name: cap_bact
+  now: popmax_bacteria
+  models: 1
+  step: incoming-models
+- name: ce
+  now: popmax_effector
+  models: 1
+  step: incoming-models
+- name: cmax
+  now: popmax_glioma
+  models: 1
+  step: incoming-models
+- name: ct
+  now: popmax_tumor
+  models: 1
+  step: incoming-models
 gloss: canonical logistic carrying-capacity level of a growth state
 section: Paper-named mechanistic parameters

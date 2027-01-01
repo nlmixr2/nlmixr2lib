@@ -109,5 +109,29 @@ former_names:
   now: logitefficacy_assembly_secretion
   models: 3
   step: greek-letters
+- name: eps
+  now: efficacy
+  models: 2
+  step: incoming-models
+- name: eps
+  now: efficacy_production
+  models: 3
+  step: incoming-models
+- name: eps_art
+  now: efficacy_art
+  models: 1
+  step: incoming-models
+- name: eps_cancer
+  now: efficacy_cancer
+  models: 2
+  step: incoming-models
+- name: eps_infect
+  now: efficacy_infection
+  models: 3
+  step: incoming-models
+- name: eps_mutant
+  now: efficacy_mutant
+  models: 1
+  step: incoming-models
 gloss: canonical fractional efficacy blocking a mechanistic step
 section: Paper-named mechanistic parameters

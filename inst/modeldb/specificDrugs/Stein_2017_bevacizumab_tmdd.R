@@ -76,22 +76,22 @@ Stein_2017_bevacizumab_tmdd <- function() {
 
     target(0) <- rbase_target
 
-    cfree <- central / vc
+    Cc_unbound <- central / vc
 
     # Stein 2017 Eqs 1-3 (intravenous branch), with drug in amounts as in
     # ode_iv_2cmtc_full.m; binding terms scaled by vc in the drug equation.
     d/dt(central) <- -k12 * central + k21 * peripheral1 - kel * central -
-      (kon * cfree * target - koff * complex) * vc
+      (kon * Cc_unbound * target - koff * complex) * vc
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- ksyn - kdeg * target - kon * cfree * target + koff * complex
-    d/dt(complex) <- kon * cfree * target - koff * complex - kint * complex
+    d/dt(target) <- ksyn - kdeg * target - kon * Cc_unbound * target + koff * complex
+    d/dt(complex) <- kon * Cc_unbound * target - koff * complex - kint * complex
 
-    ttot <- target + complex
-    tfree <- target
-    tfree_ratio <- target / rbase_target
+    target_total <- target + complex
+    target_unbound <- target
+    target_baseline_ratio_unbound <- target / rbase_target
 
     # Total drug Dtot = D + (DT) (Table 1), the measured quantity.
-    Cc <- cfree + complex
+    Cc <- Cc_unbound + complex
     Cc ~ prop(propSd)
   })
 }

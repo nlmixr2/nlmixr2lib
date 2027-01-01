@@ -70,13 +70,13 @@ bioavailability.
 | Two-compartment PK with first-order absorption and lag; `lka`, `lcl`, `lvc`, `lvp`, `lq`, `ltlag` | Table 1 |
 | Relative bioavailability of the 420 mg dose, `cov_dose_high_fdepot` = 0.625 | Table 1 |
 | CETP inhibition `E = Emax*C/(EC50 + C)`, applied as `(1 - E)` to kCETP HV, HL and LH; `lemax`, `lec50` | Results equations for E_CETPi(t); Table 2 |
-| Shared LMK parameters (`lr_in`, `lk_kidney`, `lk_dissoc`, `lgamma`, `lk_cetp_*`, `lk_vl`, `lk_out_vldl`, `lk_out_ldl`, `lk_srb1`, `lk_holo_c`, `k_holo_l`, `lslope_hdl_fusion`) | Table 2, posterior means |
+| Shared LMK parameters (`lksyn_apoa1`, `lk_kidney`, `lk_dissoc`, `lstoichiometry_fc_apoa1`, `lk_cetp_*`, `lk_vldl_ldl`, `lk_out_vldl`, `lk_out_ldl`, `lk_srb1`, `lk_holo_c`, `k_holo_l`, `lslope_hdl_fusion`) | Table 2, posterior means |
 | Cohort-specific `lk_abca1_dose*`, `lr_in_vldl_dose*`, `lr_in_apob_dose*` | Table 2 rows '80 mg', '180 mg', '420 mg'; Supplementary Text 2 |
 | Composition-dependent LDL-CE clearance, `k_out_ldl + k_out_ldl_linear*([LDL-CE]/[ApoB]LDL - 1.12)` | Methods Eq. 1; Table 2 `kLDLout,linear` |
 | Two-compartment ApoB (`apob_vldl`, `apob_ldl`), VLDL holo-clearance 1/day, `lk_out_apob` | Methods Eq. 2; Table 2 `kApoBout`, `rApoBin` |
 | LMK reactions (pre-beta1 synthesis, ABCA1 lipidation, remodelling, kidney loss, particle fusion, holo-particle uptake, SR-BI uptake, VLDL/LDL CE kinetics) | SimBiology project, Supplementary File 1 (reactions and rules) |
 | HDL geometry, remodelling flux and HDL-C (`hdl_size`, `remodel_flux`, `hdl`) | Supplementary files F_remodel.m, HDL_size.m, HDL_C.m |
-| Physicochemical constants (`mw_apoa1`, `mw_fc`, `v_ce`, `v_tg`, `t_surf`, `area_*`, `f_apoa1_prot`, `n_aa_apoa1`, `r_tg_ce`) | F_remodel.m, HDL_size.m |
+| Physicochemical constants (`mw_apoa1`, `mw_fc`, `molecular_volume_cholesteryl_ester`, `molecular_volume_triglyceride`, `t_surf`, `area_*`, `f_apoa1_prot`, `n_aa_apoa1`, `r_tg_ce`) | F_remodel.m, HDL_size.m |
 | `ratio_fc_apoa1_mw` = 0.0135 (HDL-CE gained per ApoA-I lipidated) | SimBiology reaction 'Initial of RCT: HDL-CE effect' |
 | LDL-C = LDL-CE/0.7; plasma ApoA-I; RCT rate | SimBiology rules 'LDL cholesterol', 'Plasma ApoAI', 'RCT rate (g/day) per 70kg' |
 | `bl_*_dose*` drug-free baselines | Computed by the maintainers (steady state of this model at the Table 2 values of each cohort) |

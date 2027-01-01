@@ -74,8 +74,8 @@ Eq (3), `Kw = kT*N*/(sN - kT)`.
 ```{r source-trace, echo = FALSE}
 trace <- tibble::tribble(
   ~Symbol, ~Meaning, ~Source,
-  "beta", "Target-cell infection rate per virion", "Table 1 (per strain)",
-  "omega", "Intracellular RNA production per infectious cell", "Table 1 (per strain)",
+  "kinfect", "Target-cell infection rate per virion", "Table 1 (per strain)",
+  "kprod_vrna", "Intracellular RNA production per infectious cell", "Table 1 (per strain)",
   "p", "Proportion of intracellular RNA secreted", "Table 1 (per strain)",
   "IC50", "Concentration for 50% inhibition", "Table 1 (per strain)",
   "h", "Hill coefficient", "Table 1 (per strain)",
@@ -194,19 +194,19 @@ tolerance.
 
 ```{r r0}
 kIstar <- function(kI, kT, T0, Kw) kI + kT * (1 + T0 / Kw)
-r0_eq4 <- function(omega, p, beta, T0, tau, kI, kV, Kw) {
+r0_eq4 <- function(omega, p, kinfect, T0, tau, kI, kV, Kw) {
   ki <- kIstar(kI, kT = 0.1, T0 = T0, Kw = Kw)
-  (omega * p * beta * T0 / (ki * kV)) * (tau / (ki + tau))
+  (omega * p * kinfect * T0 / (ki * kV)) * (tau / (ki + tau))
 }
 Kw <- 0.1 * 14000 / (1.7 - 0.1) # Eq 3
 
 r0_check <- tibble::tribble(
-  ~strain, ~omega, ~p, ~beta,
+  ~strain, ~omega, ~p, ~kinfect,
   "DENV-2/RL", 3.17e06, 0.590, 3.18e-08,
   "DENV-2/16681", 1.36e07, 0.228, 1.32e-08
 ) |>
   mutate(
-    R0_closed_form = r0_eq4(omega, p, beta, T0 = 10000, tau = 2, kI = 0.04, kV = 1, Kw = Kw),
+    R0_closed_form = r0_eq4(omega, p, kinfect, T0 = 10000, tau = 2, kI = 0.04, kV = 1, Kw = Kw),
     R0_model = c(solve_conc(mod_rl, 0)$R0[1], solve_conc(mod_16681, 0)$R0[1]),
     R0_paper = c(277.01, 191.10)
   )
@@ -337,14 +337,14 @@ stopifnot(
 * **Model selected.** Only the DIC-selected model is packaged: a latent
   (eclipse) period is present and mosnodenvir acts on the eclipse-to-infectious
   transition (`tau`). The two sensitivity-analysis variants (drug acting on
-  intracellular RNA production `omega`, with or without the latent period;
+  intracellular RNA production `kprod_vrna`, with or without the latent period;
   Section 3 and Table C in S1 Text) are robustness checks the authors did not
   carry as the final model and are not packaged.
 * **No-medium-refresh experiment.** The packaged estimates are from the
   experiment without medium refresh on day 4 (Table 1). The with-refresh fits
   (Table A, S1 Text) gave similar estimates and are not packaged.
 * **Two strains, two files.** The structure is identical; the strains differ
-  only in the five estimated parameters (`beta`, `omega`, `p`, `IC50`, `h`).
+  only in the five estimated parameters (`kinfect`, `kprod_vrna`, `p`, `IC50`, `h`).
 * **Carrying capacity.** `kwell` is computed in the model from the fixed
   disease-free equilibrium population N* = 14,000 cells via Eq (3), rather than
   hard-coded, so its provenance is explicit.

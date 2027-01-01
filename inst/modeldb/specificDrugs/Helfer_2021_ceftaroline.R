@@ -180,8 +180,8 @@ Helfer_2021_ceftaroline <- function() {
 
     # Unbound plasma (Cu), total plasma (Cc = Cu / fu), and free tissue
     # microdialysate concentrations (mg/L).
-    Cu       <- central / vc
-    Cc       <- Cu / fu
+    Cc_unbound       <- central / vc
+    Cc       <- Cc_unbound / fu
     Cmuscle  <- muscle / v_muscle
     Cadipose <- adipose / v_adipose
 

@@ -64,11 +64,11 @@ Leung_2014_tenofovir <- function() {
   ini({
     lkel_virus <- log(1.02)
     label("Free-virion clearance rate c (1/day)") # Table 2, tenofovir: c median 1.02/day (range 0.66-2.87)
-    ldelta <- log(0.05)
+    lkdeath_infected <- log(0.05)
     label("Loss rate of productively infected cells delta (1/day)") # Table 2, tenofovir: delta median 0.05/day (range 0.03-0.09)
-    eps <- 0.994
+    efficacy_production <- 0.994
     label("Efficiency of blocking virion production epsilon (fraction)") # Table 2, tenofovir: epsilon median 99.4% (range 94.6-99.8)
-    eps_infect <- fixed(0.5)
+    efficacy_infection <- fixed(0.5)
     label("Efficiency of blocking de novo infection eta (fraction)") # Methods, Viral Kinetics: 'eta = 0.5 was used as in previous analyses'
     lrbase <- log(10^8.78)
     label("Pre-treatment serum HBV DNA V0 (copies/mL)") # Table 1, tenofovir: baseline HBV DNA mean 8.78 (SD 0.87) log10 copies/mL
@@ -76,15 +76,15 @@ Leung_2014_tenofovir <- function() {
 
   model({
     kel_virus <- exp(lkel_virus)
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
     v0 <- exp(lrbase)
 
     # Leung 2014 Methods: V' = (1 - eps) p I - c V; I' = (1 - eta) beta (Tg - I) V - delta I.
     # The untreated steady state (eps = eta = 0) gives p = c V0 / I0 and
     # beta (Tg - I0) = delta I0 / V0; `infected` is I / I0, and (Tg - I) is
     # held at (Tg - I0), the constant-target-cell limit.
-    d/dt(virus) <- (1 - eps) * kel_virus * v0 * infected - kel_virus * virus
-    d/dt(infected) <- (1 - eps_infect) * delta * virus / v0 - delta * infected
+    d/dt(virus) <- (1 - efficacy_production) * kel_virus * v0 * infected - kel_virus * virus
+    d/dt(infected) <- (1 - efficacy_infection) * kdeath_infected * virus / v0 - kdeath_infected * infected
 
     virus(0) <- v0
     infected(0) <- 1

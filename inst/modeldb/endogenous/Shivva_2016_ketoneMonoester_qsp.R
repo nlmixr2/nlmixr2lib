@@ -87,145 +87,145 @@ Shivva_2016_ketoneMonoester_qsp <- function() {
   # rate constants (1/h), f* fractional molar splits, Vmax_*/km_* carrier
   # kinetics, Imax_*/IC50_* the dual feedback, Rate*/kout* endogenous production.
   paper_specific_parameters <- c(
-    "Jr1",
-    "f1a",
-    "Jb1",
-    "f1b",
-    "Jw1",
-    "f1c",
-    "Jb2",
-    "f2a",
-    "Jw2",
-    "f2b",
-    "Jb3",
-    "f3a",
-    "Jw3",
-    "f3b",
-    "Jr4",
-    "f4a",
-    "Jb4",
-    "f4b",
-    "Jw4",
-    "f4c",
-    "Jb5",
-    "f5a",
-    "Jw5",
-    "f5b",
+    "khydrolysis_ester_upg",
+    "f_hydrolysis_ester_upg",
+    "k_ester_upg_ester_liver",
+    "f_ester_upg_ester_liver",
+    "k_ester_upg_ester_lpg",
+    "f_ester_upg_ester_lpg",
+    "k_bdiol_upg_bdiol_liver",
+    "f_bdiol_upg_bdiol_liver",
+    "k_bdiol_upg_bdiol_lpg",
+    "f_bdiol_upg_bdiol_lpg",
+    "k_bhb_upg_bhb_portal",
+    "f_bhb_upg_bhb_portal",
+    "k_bhb_upg_bhb_lpg",
+    "f_bhb_upg_bhb_lpg",
+    "khydrolysis_ester_lpg",
+    "f_hydrolysis_ester_lpg",
+    "k_ester_lpg_ester_liver",
+    "f_ester_lpg_ester_liver",
+    "k_ester_lpg_ester_udg",
+    "f_ester_lpg_ester_udg",
+    "k_bdiol_lpg_bdiol_liver",
+    "f_bdiol_lpg_bdiol_liver",
+    "k_bdiol_lpg_bdiol_udg",
+    "f_bdiol_lpg_bdiol_udg",
     "Vmax_MCT1_PSI",
     "Vmax_SMCT1_PSI",
-    "f6a",
-    "Jb6",
-    "f6b",
-    "Jw6b",
-    "f6c",
+    "f_bhb_lpg_bhb_lpg_ent",
+    "k_bhb_lpg_bhb_portal",
+    "f_bhb_lpg_bhb_portal",
+    "k_bhb_lpg_bhb_udg",
+    "f_bhb_lpg_bhb_udg",
     "Vmax_MCT4_PSI",
-    "Jr8",
-    "f8a",
-    "Jb8",
-    "f8b",
-    "Jw8",
-    "f8c",
-    "Jb9",
-    "f9a",
-    "Jw9",
-    "f9b",
+    "khydrolysis_ester_udg",
+    "f_hydrolysis_ester_udg",
+    "k_ester_udg_ester_liver",
+    "f_ester_udg_ester_liver",
+    "k_ester_udg_ester_ldg",
+    "f_ester_udg_ester_ldg",
+    "k_bdiol_udg_bdiol_liver",
+    "f_bdiol_udg_bdiol_liver",
+    "k_bdiol_udg_bdiol_ldg",
+    "f_bdiol_udg_bdiol_ldg",
     "Vmax_MCT1_DSI",
     "Vmax_SMCT1_DSI",
-    "f10a",
-    "Jb10",
-    "f10b",
-    "Jw10b",
-    "f10c",
+    "sf_bhb_udg_bhb_udg_ent",
+    "k_bhb_udg_bhb_portal",
+    "f_bhb_udg_bhb_portal",
+    "k_bhb_udg_bhb_ldg",
+    "f_bhb_udg_bhb_ldg",
     "Vmax_MCT4_DSI",
-    "Jr12",
-    "f12a",
-    "Jb12",
-    "f12b",
-    "Jo12",
-    "f12c",
-    "Jb13",
-    "f13a",
-    "Jo13",
-    "f13b",
+    "khydrolysis_ester_ldg",
+    "f_hydrolysis_ester_ldg",
+    "k_ester_ldg_ester_liver",
+    "f_ester_ldg_ester_liver",
+    "k_ester_ldg_ester_faeces",
+    "f_ester_ldg_ester_faeces",
+    "k_bdiol_ldg_bdiol_liver",
+    "f_bdiol_ldg_bdiol_liver",
+    "k_bdiol_ldg_bdiol_faeces",
+    "f_bdiol_ldg_bdiol_faeces",
     "Vmax_MCT1_Colon",
     "Vmax_SMCT1_Colon",
-    "f14a",
-    "Jb14",
-    "f14b",
-    "Jo14",
-    "f14cc",
+    "f_bhb_ldg_bhb_ldg_ent",
+    "k_bhb_ldg_bhb_portal",
+    "f_bhb_ldg_bhb_portal",
+    "k_bhb_ldg_bhb_faeces",
+    "f_bhb_ldg_bhb_faeces",
     "Vmax_MCT4_Colon",
     "Vmax_MCT1_Liver",
-    "Jr17",
-    "f17a",
-    "Jb17",
-    "f17b",
-    "Jb18",
-    "f18a",
-    "Jr18",
-    "f18b",
-    "f19a",
-    "Jr19",
-    "f19b",
-    "Jr20a",
-    "f20a",
-    "Jr20b",
-    "f20b",
-    "f20c",
+    "khydrolysis_ester_liver",
+    "f_hydrolysis_ester_liver",
+    "k_ester_liver_ester_blood",
+    "f_ester_liver_ester_blood",
+    "k_bdiol_liver_bdiol_blood",
+    "f_bdiol_liver_bdiol_blood",
+    "k_bdiol_liver_bhb_liver",
+    "f_bdiol_liver_bhb_liver",
+    "f_bhb_liver_bhb_blood",
+    "k_bhb_liver_acac_liver",
+    "f_bhb_liver_acac_liver",
+    "k_acac_liver_bhb_liver",
+    "f_acac_liver_bhb_liver",
+    "k_acac_liver_acetone_liver",
+    "f_acac_liver_acetone_liver",
+    "f_acac_liver_acac_blood",
     "Vmax_MCT1_Liver_AcAc",
     "Imax_1",
     "IC50_1",
-    "Jb21",
-    "Jr22",
-    "f22a",
-    "Jb22a",
-    "f22b",
-    "Jb22b",
-    "f22c",
-    "Jb23a",
-    "f23a",
-    "Jb23b",
-    "f23b",
-    "Jr23",
-    "f23c",
-    "f24a",
-    "f24b",
+    "k_acetone_liver_acetone_blood",
+    "khydrolysis_ester_blood",
+    "f_ester_blood_ester_tissue",
+    "k_ester_blood_ester_tissue",
+    "f_ester_blood_ester_liver",
+    "k_ester_blood_ester_liver",
+    "f_hydrolysis_ester_blood",
+    "k_bdiol_blood_bdiol_tissue",
+    "f_bdiol_blood_bdiol_tissue",
+    "k_bdiol_blood_bdiol_liver",
+    "f_bdiol_blood_bdiol_liver",
+    "k_bdiol_blood_bhb_blood",
+    "f_bdiol_blood_bhb_blood",
+    "f_bhb_blood_bhb_tissue",
+    "f_bhb_blood_bhb_liver",
     "Vmax_MCT1_OT",
     "Vmax_MCT2_OT",
-    "f25a",
-    "f25b",
-    "Jr25",
-    "f25c",
+    "sf_acac_blood_acac_tissue",
+    "f_acac_blood_acac_liver",
+    "k_acac_blood_acetone_blood",
+    "f_acac_blood_acetone_blood",
     "Vmax_MCT1_OT_AcAc",
     "Vmax_MCT2_OT_AcAc",
-    "Jb26a",
-    "f26a",
-    "Jb26b",
-    "f26b",
-    "Jb27",
-    "f27a",
-    "Jo27",
-    "f27b",
-    "Jb28",
-    "f28a",
-    "Jo28",
-    "f28b",
-    "Jr29",
-    "f29a",
-    "f29b",
-    "Jo29",
-    "f29c",
-    "Jr30a",
-    "f30a",
-    "Jr30b",
-    "f30b",
-    "f30c",
-    "Jo30",
-    "f30d",
-    "Jb31",
-    "f31a",
-    "Jo31",
-    "f31b",
+    "k_acetone_blood_acetone_tissue",
+    "f_acetone_blood_acetone_tissue",
+    "k_acetone_blood_acetone_liver",
+    "f_acetone_blood_acetone_liver",
+    "k_ester_tissue_ester_blood",
+    "f_ester_tissue_ester_blood",
+    "k_ester_tissue_ester_urine",
+    "f_ester_tissue_ester_urine",
+    "k_bdiol_tissue_bdiol_blood",
+    "f_bdiol_tissue_bdiol_blood",
+    "k_bdiol_tissue_bdiol_urine",
+    "f_bdiol_tissue_bdiol_urine",
+    "k_bhb_tissue_acac_tissue",
+    "f_bhb_tissue_acac_tissue",
+    "f_bhb_tissue_bhb_blood",
+    "k_bhb_tissue_bhb_urine",
+    "f_bhb_tissue_bhb_urine",
+    "k_acac_tissue_bhb_tissue",
+    "f_acac_tissue_bhb_tissue",
+    "kutilization_acac_tissue",
+    "f_utilization_acac_tissue",
+    "sf_acac_tissue_acac_blood",
+    "k_acac_tissue_acac_urine",
+    "f_acac_tissue_acac_urine",
+    "k_acetone_tissue_acetone_blood",
+    "f_acetone_tissue_acetone_blood",
+    "k_acetone_tissue_acetone_breath",
+    "f_acetone_tissue_acetone_breath",
     "RateinG",
     "koutG",
     "Imax_2",
@@ -463,93 +463,93 @@ Shivva_2016_ketoneMonoester_qsp <- function() {
     # --- Upper proximal gut: ester (state 1) hydrolysis (Jr1) + paracellular
     #     absorption (Jb1) + transit down (Jw1); its products butanediol (2)
     #     and BHB (3) absorb (Jb2/Jb3) or transit (Jw2/Jw3).
-    Jr1 <- fixed(6.11) ; label("Ester hydrolysis rate constant, upper proximal gut (1/h)")  # S2 Table #1, estimated
-    f1a <- fixed(0.075) ; label("Ester fraction hydrolysed, upper proximal gut (fraction)")  # S2 Table #2
-    Jb1 <- fixed(49.99) ; label("Ester paracellular absorption rate constant, upper proximal gut (1/h)")  # S2 Table #3, estimated
-    f1b <- fixed(0.075) ; label("Ester fraction absorbed, upper proximal gut (fraction)")  # S2 Table #4
-    Jw1 <- fixed(2.31) ; label("Gastric emptying / transit rate constant from upper proximal gut (1/h)")  # S2 Table #5, Madsen 1991
-    f1c <- fixed(0.85) ; label("Ester fraction transited from upper proximal gut (fraction)")  # S2 Table #6
-    Jb2 <- fixed(10) ; label("Butanediol absorption rate constant, upper proximal gut (1/h)")  # S2 Table #7
-    f2a <- fixed(0.5) ; label("Butanediol fraction absorbed, upper proximal gut (fraction)")  # S2 Table #8
-    Jw2 <- fixed(2.31) ; label("Butanediol transit rate constant from upper proximal gut (1/h)")  # S2 Table #9, Madsen 1991
-    f2b <- fixed(0.5) ; label("Butanediol fraction transited from upper proximal gut (fraction)")  # S2 Table #10
-    Jb3 <- fixed(0.0445) ; label("BHB passive absorption rate constant, upper proximal gut (1/h)")  # S2 Table #11, estimated
-    f3a <- fixed(0.2) ; label("BHB fraction passively absorbed, upper proximal gut (fraction)")  # S2 Table #12
-    Jw3 <- fixed(2.31) ; label("BHB transit rate constant from upper proximal gut (1/h)")  # S2 Table #13, Madsen 1991
-    f3b <- fixed(0.8) ; label("BHB fraction transited from upper proximal gut (fraction)")  # S2 Table #14
+    khydrolysis_ester_upg <- fixed(6.11) ; label("Ester hydrolysis rate constant, upper proximal gut (1/h)")  # S2 Table #1, estimated
+    f_hydrolysis_ester_upg <- fixed(0.075) ; label("Ester fraction hydrolysed, upper proximal gut (fraction)")  # S2 Table #2
+    k_ester_upg_ester_liver <- fixed(49.99) ; label("Ester paracellular absorption rate constant, upper proximal gut (1/h)")  # S2 Table #3, estimated
+    f_ester_upg_ester_liver <- fixed(0.075) ; label("Ester fraction absorbed, upper proximal gut (fraction)")  # S2 Table #4
+    k_ester_upg_ester_lpg <- fixed(2.31) ; label("Gastric emptying / transit rate constant from upper proximal gut (1/h)")  # S2 Table #5, Madsen 1991
+    f_ester_upg_ester_lpg <- fixed(0.85) ; label("Ester fraction transited from upper proximal gut (fraction)")  # S2 Table #6
+    k_bdiol_upg_bdiol_liver <- fixed(10) ; label("Butanediol absorption rate constant, upper proximal gut (1/h)")  # S2 Table #7
+    f_bdiol_upg_bdiol_liver <- fixed(0.5) ; label("Butanediol fraction absorbed, upper proximal gut (fraction)")  # S2 Table #8
+    k_bdiol_upg_bdiol_lpg <- fixed(2.31) ; label("Butanediol transit rate constant from upper proximal gut (1/h)")  # S2 Table #9, Madsen 1991
+    f_bdiol_upg_bdiol_lpg <- fixed(0.5) ; label("Butanediol fraction transited from upper proximal gut (fraction)")  # S2 Table #10
+    k_bhb_upg_bhb_portal <- fixed(0.0445) ; label("BHB passive absorption rate constant, upper proximal gut (1/h)")  # S2 Table #11, estimated
+    f_bhb_upg_bhb_portal <- fixed(0.2) ; label("BHB fraction passively absorbed, upper proximal gut (fraction)")  # S2 Table #12
+    k_bhb_upg_bhb_lpg <- fixed(2.31) ; label("BHB transit rate constant from upper proximal gut (1/h)")  # S2 Table #13, Madsen 1991
+    f_bhb_upg_bhb_lpg <- fixed(0.8) ; label("BHB fraction transited from upper proximal gut (fraction)")  # S2 Table #14
 
     # --- Lower proximal gut: ester (4) hydrolysis/absorption/transit; BHB (6)
     #     active apical uptake (Jw6a, saturable), passive absorption (Jb6) and
     #     transit (Jw6b); enterocyte BHB (7) basolateral exit (Jb7, saturable).
-    Jr4 <- fixed(20.95) ; label("Ester hydrolysis rate constant, lower proximal gut (1/h)")  # S2 Table #15, estimated
-    f4a <- fixed(0.3) ; label("Ester fraction hydrolysed, lower proximal gut (fraction)")  # S2 Table #16
-    Jb4 <- fixed(0.0345) ; label("Ester paracellular absorption rate constant, lower proximal gut (1/h)")  # S2 Table #17, estimated
-    f4b <- fixed(0.05) ; label("Ester fraction absorbed, lower proximal gut (fraction)")  # S2 Table #18
-    Jw4 <- fixed(2.85) ; label("Transit rate constant from lower proximal gut (1/h)")  # S2 Table #19, Madsen 1991
-    f4c <- fixed(0.65) ; label("Ester fraction transited from lower proximal gut (fraction)")  # S2 Table #20
-    Jb5 <- fixed(0.0217) ; label("Butanediol absorption rate constant, lower proximal gut (1/h)")  # S2 Table #21, estimated
-    f5a <- fixed(0.2) ; label("Butanediol fraction absorbed, lower proximal gut (fraction)")  # S2 Table #22
-    Jw5 <- fixed(2.85) ; label("Butanediol transit rate constant from lower proximal gut (1/h)")  # S2 Table #23, Madsen 1991
-    f5b <- fixed(0.8) ; label("Butanediol fraction transited from lower proximal gut (fraction)")  # S2 Table #24
+    khydrolysis_ester_lpg <- fixed(20.95) ; label("Ester hydrolysis rate constant, lower proximal gut (1/h)")  # S2 Table #15, estimated
+    f_hydrolysis_ester_lpg <- fixed(0.3) ; label("Ester fraction hydrolysed, lower proximal gut (fraction)")  # S2 Table #16
+    k_ester_lpg_ester_liver <- fixed(0.0345) ; label("Ester paracellular absorption rate constant, lower proximal gut (1/h)")  # S2 Table #17, estimated
+    f_ester_lpg_ester_liver <- fixed(0.05) ; label("Ester fraction absorbed, lower proximal gut (fraction)")  # S2 Table #18
+    k_ester_lpg_ester_udg <- fixed(2.85) ; label("Transit rate constant from lower proximal gut (1/h)")  # S2 Table #19, Madsen 1991
+    f_ester_lpg_ester_udg <- fixed(0.65) ; label("Ester fraction transited from lower proximal gut (fraction)")  # S2 Table #20
+    k_bdiol_lpg_bdiol_liver <- fixed(0.0217) ; label("Butanediol absorption rate constant, lower proximal gut (1/h)")  # S2 Table #21, estimated
+    f_bdiol_lpg_bdiol_liver <- fixed(0.2) ; label("Butanediol fraction absorbed, lower proximal gut (fraction)")  # S2 Table #22
+    k_bdiol_lpg_bdiol_udg <- fixed(2.85) ; label("Butanediol transit rate constant from lower proximal gut (1/h)")  # S2 Table #23, Madsen 1991
+    f_bdiol_lpg_bdiol_udg <- fixed(0.8) ; label("Butanediol fraction transited from lower proximal gut (fraction)")  # S2 Table #24
     Vmax_MCT1_PSI <- fixed(14.75) ; label("MCT1 apical BHB Vmax, proximal small intestine (mmol/h)")  # S2 Table #25, estimated
     km_MCT1_PSI <- fixed(10.1) ; label("MCT1 BHB km, proximal small intestine (mmol)")  # S2 Table #26, Carpenter 1994
     Vmax_SMCT1_PSI <- fixed(5.7) ; label("SMCT1 apical BHB Vmax, proximal small intestine (mmol/h)")  # S2 Table #27
     km_SMCT1_PSI <- fixed(1.44) ; label("SMCT1 BHB km, proximal small intestine (mmol)")  # S2 Table #28, Martin 2006
-    f6a <- fixed(0.00164) ; label("BHB fraction actively (apical) absorbed, lower proximal gut (fraction)")  # S2 Table #29, estimated
-    Jb6 <- fixed(0.132) ; label("BHB passive absorption rate constant, lower proximal gut (1/h)")  # S2 Table #30, estimated
-    f6b <- fixed(0.05) ; label("BHB fraction passively absorbed, lower proximal gut (fraction)")  # S2 Table #31
-    Jw6b <- fixed(2.85) ; label("BHB transit rate constant from lower proximal gut (1/h)")  # S2 Table #32, Madsen 1991
-    f6c <- fixed(0.75) ; label("BHB fraction transited from lower proximal gut (fraction)")  # S2 Table #33
+    f_bhb_lpg_bhb_lpg_ent <- fixed(0.00164) ; label("BHB fraction actively (apical) absorbed, lower proximal gut (fraction)")  # S2 Table #29, estimated
+    k_bhb_lpg_bhb_portal <- fixed(0.132) ; label("BHB passive absorption rate constant, lower proximal gut (1/h)")  # S2 Table #30, estimated
+    f_bhb_lpg_bhb_portal <- fixed(0.05) ; label("BHB fraction passively absorbed, lower proximal gut (fraction)")  # S2 Table #31
+    k_bhb_lpg_bhb_udg <- fixed(2.85) ; label("BHB transit rate constant from lower proximal gut (1/h)")  # S2 Table #32, Madsen 1991
+    f_bhb_lpg_bhb_udg <- fixed(0.75) ; label("BHB fraction transited from lower proximal gut (fraction)")  # S2 Table #33
     Vmax_MCT4_PSI <- fixed(520) ; label("MCT4 basolateral BHB Vmax, proximal small intestine (mmol/h)")  # S2 Table #34
     km_MCT4_PSI <- fixed(130) ; label("MCT4 BHB km, proximal small intestine (mmol)")  # S2 Table #35, Manning Fox 2000
 
     # --- Upper distal gut: ester (8); BHB (10) active apical uptake (Jw10a),
     #     passive absorption (Jb10), transit (Jw10b); enterocyte BHB (11)
     #     basolateral exit (Jb11, saturable).
-    Jr8 <- fixed(0.0152) ; label("Ester hydrolysis rate constant, upper distal gut (1/h)")  # S2 Table #36, estimated
-    f8a <- fixed(0.5) ; label("Ester fraction hydrolysed, upper distal gut (fraction)")  # S2 Table #37
-    Jb8 <- fixed(0.806) ; label("Ester paracellular absorption rate constant, upper distal gut (1/h)")  # S2 Table #38, estimated
-    f8b <- fixed(0.005) ; label("Ester fraction absorbed, upper distal gut (fraction)")  # S2 Table #39
-    Jw8 <- fixed(2.5) ; label("Transit rate constant from upper distal gut (1/h)")  # S2 Table #40, Madsen 1991
-    f8c <- fixed(0.495) ; label("Ester fraction transited from upper distal gut (fraction)")  # S2 Table #41
-    Jb9 <- fixed(14.74) ; label("Butanediol absorption rate constant, upper distal gut (1/h)")  # S2 Table #42, estimated
-    f9a <- fixed(0.3) ; label("Butanediol fraction absorbed, upper distal gut (fraction)")  # S2 Table #43
-    Jw9 <- fixed(2.5) ; label("Butanediol transit rate constant from upper distal gut (1/h)")  # S2 Table #44, Madsen 1991
-    f9b <- fixed(0.7) ; label("Butanediol fraction transited from upper distal gut (fraction)")  # S2 Table #45
+    khydrolysis_ester_udg <- fixed(0.0152) ; label("Ester hydrolysis rate constant, upper distal gut (1/h)")  # S2 Table #36, estimated
+    f_hydrolysis_ester_udg <- fixed(0.5) ; label("Ester fraction hydrolysed, upper distal gut (fraction)")  # S2 Table #37
+    k_ester_udg_ester_liver <- fixed(0.806) ; label("Ester paracellular absorption rate constant, upper distal gut (1/h)")  # S2 Table #38, estimated
+    f_ester_udg_ester_liver <- fixed(0.005) ; label("Ester fraction absorbed, upper distal gut (fraction)")  # S2 Table #39
+    k_ester_udg_ester_ldg <- fixed(2.5) ; label("Transit rate constant from upper distal gut (1/h)")  # S2 Table #40, Madsen 1991
+    f_ester_udg_ester_ldg <- fixed(0.495) ; label("Ester fraction transited from upper distal gut (fraction)")  # S2 Table #41
+    k_bdiol_udg_bdiol_liver <- fixed(14.74) ; label("Butanediol absorption rate constant, upper distal gut (1/h)")  # S2 Table #42, estimated
+    f_bdiol_udg_bdiol_liver <- fixed(0.3) ; label("Butanediol fraction absorbed, upper distal gut (fraction)")  # S2 Table #43
+    k_bdiol_udg_bdiol_ldg <- fixed(2.5) ; label("Butanediol transit rate constant from upper distal gut (1/h)")  # S2 Table #44, Madsen 1991
+    f_bdiol_udg_bdiol_ldg <- fixed(0.7) ; label("Butanediol fraction transited from upper distal gut (fraction)")  # S2 Table #45
     Vmax_MCT1_DSI <- fixed(189.82) ; label("MCT1 apical BHB Vmax, distal small intestine (mmol/h)")  # S2 Table #46, estimated
     km_MCT1_DSI <- fixed(10.1) ; label("MCT1 BHB km, distal small intestine (mmol)")  # S2 Table #47, Carpenter 1994
     Vmax_SMCT1_DSI <- fixed(12) ; label("SMCT1 apical BHB Vmax, distal small intestine (mmol/h)")  # S2 Table #48
     km_SMCT1_DSI <- fixed(1.44) ; label("SMCT1 BHB km, distal small intestine (mmol)")  # S2 Table #49, Martin 2006
-    f10a <- fixed(42.01) ; label("BHB active-absorption scaling fraction, upper distal gut (fraction)")  # S2 Table #50, estimated
-    Jb10 <- fixed(2.5) ; label("BHB passive absorption rate constant, upper distal gut (1/h)")  # S2 Table #51
-    f10b <- fixed(0.05) ; label("BHB fraction passively absorbed, upper distal gut (fraction)")  # S2 Table #52
-    Jw10b <- fixed(2.5) ; label("BHB transit rate constant from upper distal gut (1/h)")  # S2 Table #53, Madsen 1991
-    f10c <- fixed(0.45) ; label("BHB fraction transited from upper distal gut (fraction)")  # S2 Table #54
+    sf_bhb_udg_bhb_udg_ent <- fixed(42.01) ; label("BHB active-absorption scaling fraction, upper distal gut (fraction)")  # S2 Table #50, estimated
+    k_bhb_udg_bhb_portal <- fixed(2.5) ; label("BHB passive absorption rate constant, upper distal gut (1/h)")  # S2 Table #51
+    f_bhb_udg_bhb_portal <- fixed(0.05) ; label("BHB fraction passively absorbed, upper distal gut (fraction)")  # S2 Table #52
+    k_bhb_udg_bhb_ldg <- fixed(2.5) ; label("BHB transit rate constant from upper distal gut (1/h)")  # S2 Table #53, Madsen 1991
+    f_bhb_udg_bhb_ldg <- fixed(0.45) ; label("BHB fraction transited from upper distal gut (fraction)")  # S2 Table #54
     Vmax_MCT4_DSI <- fixed(860) ; label("MCT4 basolateral BHB Vmax, distal small intestine (mmol/h)")  # S2 Table #55
     km_MCT4_DSI <- fixed(130) ; label("MCT4 BHB km, distal small intestine (mmol)")  # S2 Table #56, Manning Fox 2000
 
     # --- Lower distal gut (colon): ester (12); BHB (14) active apical uptake
     #     (Jw14), passive absorption (Jb14), transit out to faeces (Jo14);
     #     enterocyte BHB (15) basolateral exit (Jb15, saturable).
-    Jr12 <- fixed(4.5) ; label("Ester hydrolysis rate constant, colon (1/h)")  # S2 Table #57
-    f12a <- fixed(0.75) ; label("Ester fraction hydrolysed, colon (fraction)")  # S2 Table #58
-    Jb12 <- fixed(1) ; label("Ester absorption rate constant, colon (1/h)")  # S2 Table #59
-    f12b <- fixed(0.005) ; label("Ester fraction absorbed, colon (fraction)")  # S2 Table #60
-    Jo12 <- fixed(0.17) ; label("Ester faecal-transit rate constant from colon (1/h)")  # S2 Table #61, Madsen 1991
-    f12c <- fixed(0.245) ; label("Ester fraction lost to faeces from colon (fraction)")  # S2 Table #62
-    Jb13 <- fixed(16.89) ; label("Butanediol absorption rate constant, colon (1/h)")  # S2 Table #63, estimated
-    f13a <- fixed(0.05) ; label("Butanediol fraction absorbed, colon (fraction)")  # S2 Table #64
-    Jo13 <- fixed(0.17) ; label("Butanediol faecal-transit rate constant from colon (1/h)")  # S2 Table #65, Madsen 1991
-    f13b <- fixed(0.95) ; label("Butanediol fraction lost to faeces from colon (fraction)")  # S2 Table #66
+    khydrolysis_ester_ldg <- fixed(4.5) ; label("Ester hydrolysis rate constant, colon (1/h)")  # S2 Table #57
+    f_hydrolysis_ester_ldg <- fixed(0.75) ; label("Ester fraction hydrolysed, colon (fraction)")  # S2 Table #58
+    k_ester_ldg_ester_liver <- fixed(1) ; label("Ester absorption rate constant, colon (1/h)")  # S2 Table #59
+    f_ester_ldg_ester_liver <- fixed(0.005) ; label("Ester fraction absorbed, colon (fraction)")  # S2 Table #60
+    k_ester_ldg_ester_faeces <- fixed(0.17) ; label("Ester faecal-transit rate constant from colon (1/h)")  # S2 Table #61, Madsen 1991
+    f_ester_ldg_ester_faeces <- fixed(0.245) ; label("Ester fraction lost to faeces from colon (fraction)")  # S2 Table #62
+    k_bdiol_ldg_bdiol_liver <- fixed(16.89) ; label("Butanediol absorption rate constant, colon (1/h)")  # S2 Table #63, estimated
+    f_bdiol_ldg_bdiol_liver <- fixed(0.05) ; label("Butanediol fraction absorbed, colon (fraction)")  # S2 Table #64
+    k_bdiol_ldg_bdiol_faeces <- fixed(0.17) ; label("Butanediol faecal-transit rate constant from colon (1/h)")  # S2 Table #65, Madsen 1991
+    f_bdiol_ldg_bdiol_faeces <- fixed(0.95) ; label("Butanediol fraction lost to faeces from colon (fraction)")  # S2 Table #66
     Vmax_MCT1_Colon <- fixed(4.16) ; label("MCT1 apical BHB Vmax, colon (mmol/h)")  # S2 Table #67, estimated
     km_MCT1_Colon <- fixed(10.1) ; label("MCT1 BHB km, colon (mmol)")  # S2 Table #68, Carpenter 1994
     Vmax_SMCT1_Colon <- fixed(2.8) ; label("SMCT1 apical BHB Vmax, colon (mmol/h)")  # S2 Table #69
     km_SMCT1_Colon <- fixed(1.44) ; label("SMCT1 BHB km, colon (mmol)")  # S2 Table #70, Martin 2006
-    f14a <- fixed(0.75) ; label("BHB fraction actively (apical) absorbed, colon (fraction)")  # S2 Table #71
-    Jb14 <- fixed(1) ; label("BHB passive absorption rate constant, colon (1/h)")  # S2 Table #72
-    f14b <- fixed(0.005) ; label("BHB fraction passively absorbed, colon (fraction)")  # S2 Table #73
-    Jo14 <- fixed(0.17) ; label("BHB faecal-transit rate constant from colon (1/h)")  # S2 Table #74, Madsen 1991
-    f14cc <- fixed(0.245) ; label("BHB fraction lost to faeces from colon (fraction)")  # S2 Table #75
+    f_bhb_ldg_bhb_ldg_ent <- fixed(0.75) ; label("BHB fraction actively (apical) absorbed, colon (fraction)")  # S2 Table #71
+    k_bhb_ldg_bhb_portal <- fixed(1) ; label("BHB passive absorption rate constant, colon (1/h)")  # S2 Table #72
+    f_bhb_ldg_bhb_portal <- fixed(0.005) ; label("BHB fraction passively absorbed, colon (fraction)")  # S2 Table #73
+    k_bhb_ldg_bhb_faeces <- fixed(0.17) ; label("BHB faecal-transit rate constant from colon (1/h)")  # S2 Table #74, Madsen 1991
+    f_bhb_ldg_bhb_faeces <- fixed(0.245) ; label("BHB fraction lost to faeces from colon (fraction)")  # S2 Table #75
     Vmax_MCT4_Colon <- fixed(350) ; label("MCT4 basolateral BHB Vmax, colon (mmol/h)")  # S2 Table #76
     km_MCT4_Colon <- fixed(130) ; label("MCT4 BHB km, colon (mmol)")  # S2 Table #77, Manning Fox 2000
 
@@ -560,90 +560,90 @@ Shivva_2016_ketoneMonoester_qsp <- function() {
     # --- Liver: ester (17) hydrolysis (Jr17)/efflux to blood (Jb17);
     #     butanediol (18) efflux (Jb18)/hydrolysis to BHB (Jr18); BHB (19)
     #     efflux (Jb19, competitive)/interconversion to AcAc (Jr19).
-    Jr17 <- fixed(49.99) ; label("Ester hydrolysis rate constant, liver (1/h)")  # S2 Table #78, estimated
-    f17a <- fixed(0.7) ; label("Ester fraction hydrolysed, liver (fraction)")  # S2 Table #79
-    Jb17 <- fixed(10) ; label("Ester efflux rate constant, liver to blood (1/h)")  # S2 Table #80
-    f17b <- fixed(0.3) ; label("Ester fraction effluxed to blood, liver (fraction)")  # S2 Table #81
-    Jb18 <- fixed(10) ; label("Butanediol efflux rate constant, liver to blood (1/h)")  # S2 Table #82
-    f18a <- fixed(0.3) ; label("Butanediol fraction effluxed to blood, liver (fraction)")  # S2 Table #83
-    Jr18 <- fixed(6.5) ; label("Butanediol-to-BHB hydrolysis rate constant, liver (1/h)")  # S2 Table #84
-    f18b <- fixed(0.7) ; label("Butanediol fraction hydrolysed to BHB, liver (fraction)")  # S2 Table #85
-    f19a <- fixed(0.23) ; label("Liver BHB fraction effluxed to blood (via MCT1) (fraction)")  # S2 Table #86, estimated
-    Jr19 <- fixed(2.5) ; label("Liver BHB-to-AcAc interconversion rate constant (1/h)")  # S2 Table #87
-    f19b <- fixed(0.15) ; label("Liver BHB fraction interconverted to AcAc (fraction)")  # S2 Table #88
-    Jr20a <- fixed(0.97) ; label("Liver AcAc-to-BHB reconversion rate constant (1/h)")  # S2 Table #91, estimated
-    f20a <- fixed(0.7) ; label("Liver AcAc fraction reconverted to BHB (fraction)")  # S2 Table #92
-    Jr20b <- fixed(3.5) ; label("Liver AcAc-to-acetone decarboxylation rate constant (1/h)")  # S2 Table #93
-    f20b <- fixed(0.05) ; label("Liver AcAc fraction decarboxylated to acetone (fraction)")  # S2 Table #94
-    f20c <- fixed(0.25) ; label("Liver AcAc fraction effluxed to blood (via MCT1) (fraction)")  # S2 Table #95
+    khydrolysis_ester_liver <- fixed(49.99) ; label("Ester hydrolysis rate constant, liver (1/h)")  # S2 Table #78, estimated
+    f_hydrolysis_ester_liver <- fixed(0.7) ; label("Ester fraction hydrolysed, liver (fraction)")  # S2 Table #79
+    k_ester_liver_ester_blood <- fixed(10) ; label("Ester efflux rate constant, liver to blood (1/h)")  # S2 Table #80
+    f_ester_liver_ester_blood <- fixed(0.3) ; label("Ester fraction effluxed to blood, liver (fraction)")  # S2 Table #81
+    k_bdiol_liver_bdiol_blood <- fixed(10) ; label("Butanediol efflux rate constant, liver to blood (1/h)")  # S2 Table #82
+    f_bdiol_liver_bdiol_blood <- fixed(0.3) ; label("Butanediol fraction effluxed to blood, liver (fraction)")  # S2 Table #83
+    k_bdiol_liver_bhb_liver <- fixed(6.5) ; label("Butanediol-to-BHB hydrolysis rate constant, liver (1/h)")  # S2 Table #84
+    f_bdiol_liver_bhb_liver <- fixed(0.7) ; label("Butanediol fraction hydrolysed to BHB, liver (fraction)")  # S2 Table #85
+    f_bhb_liver_bhb_blood <- fixed(0.23) ; label("Liver BHB fraction effluxed to blood (via MCT1) (fraction)")  # S2 Table #86, estimated
+    k_bhb_liver_acac_liver <- fixed(2.5) ; label("Liver BHB-to-AcAc interconversion rate constant (1/h)")  # S2 Table #87
+    f_bhb_liver_acac_liver <- fixed(0.15) ; label("Liver BHB fraction interconverted to AcAc (fraction)")  # S2 Table #88
+    k_acac_liver_bhb_liver <- fixed(0.97) ; label("Liver AcAc-to-BHB reconversion rate constant (1/h)")  # S2 Table #91, estimated
+    f_acac_liver_bhb_liver <- fixed(0.7) ; label("Liver AcAc fraction reconverted to BHB (fraction)")  # S2 Table #92
+    k_acac_liver_acetone_liver <- fixed(3.5) ; label("Liver AcAc-to-acetone decarboxylation rate constant (1/h)")  # S2 Table #93
+    f_acac_liver_acetone_liver <- fixed(0.05) ; label("Liver AcAc fraction decarboxylated to acetone (fraction)")  # S2 Table #94
+    f_acac_liver_acac_blood <- fixed(0.25) ; label("Liver AcAc fraction effluxed to blood (via MCT1) (fraction)")  # S2 Table #95
     Vmax_MCT1_Liver_AcAc <- fixed(105) ; label("MCT1 AcAc Vmax, liver (mmol/h)")  # S2 Table #96, Meredith 2008
     km_MCT1_Liver_AcAc <- fixed(5.5) ; label("MCT1 AcAc km, liver (mmol)")  # S2 Table #97, Carpenter 1994
     Imax_1 <- fixed(0.45) ; label("Max suppression of endogenous ketogenesis by blood ketones (unitless)")  # S2 Table #98
     IC50_1 <- fixed(4.5) ; label("Blood ketone (BHB+AcAc) amount for half-max feedback (mmol)")  # S2 Table #99
-    Jb21 <- fixed(3.5) ; label("Acetone efflux rate constant, liver to blood (1/h)")  # S2 Table #100
+    k_acetone_liver_acetone_blood <- fixed(3.5) ; label("Acetone efflux rate constant, liver to blood (1/h)")  # S2 Table #100
 
     # --- Systemic circulation: ester (22), butanediol (23), BHB (24, OBSERVED
     #     as blood concentration), AcAc (25), acetone (26); tissue exchange is
     #     competitive MCT1/MCT2 for BHB/AcAc.
-    Jr22 <- fixed(4.5) ; label("Ester-to-butanediol/BHB hydrolysis rate constant, blood (1/h)")  # S2 Table #101
-    f22a <- fixed(0.5) ; label("Blood ester fraction distributed to tissues (fraction)")  # S2 Table #102
-    Jb22a <- fixed(44.46) ; label("Ester distribution rate constant, blood to tissues (1/h)")  # S2 Table #103, estimated
-    f22b <- fixed(0.05) ; label("Blood ester fraction distributed to liver (fraction)")  # S2 Table #104
-    Jb22b <- fixed(1.07) ; label("Ester distribution rate constant, blood to liver (1/h)")  # S2 Table #105, estimated
-    f22c <- fixed(0.45) ; label("Blood ester fraction hydrolysed (fraction)")  # S2 Table #106
-    Jb23a <- fixed(49.96) ; label("Butanediol distribution rate constant, blood to tissues (1/h)")  # S2 Table #107, estimated
-    f23a <- fixed(0.3) ; label("Blood butanediol fraction distributed to tissues (fraction)")  # S2 Table #108
-    Jb23b <- fixed(48.94) ; label("Butanediol distribution rate constant, blood to liver (1/h)")  # S2 Table #109, estimated
-    f23b <- fixed(0.05) ; label("Blood butanediol fraction distributed to liver (fraction)")  # S2 Table #110
-    Jr23 <- fixed(6.5) ; label("Butanediol-to-BHB hydrolysis rate constant, blood (1/h)")  # S2 Table #111
-    f23c <- fixed(0.65) ; label("Blood butanediol fraction hydrolysed to BHB (fraction)")  # S2 Table #112
-    f24a <- fixed(0.415) ; label("Blood BHB fraction distributed to tissues (via MCT1/MCT2) (fraction)")  # S2 Table #113, estimated
-    f24b <- fixed(0.32) ; label("Blood BHB fraction distributed to liver (via MCT1) (fraction)")  # S2 Table #114
+    khydrolysis_ester_blood <- fixed(4.5) ; label("Ester-to-butanediol/BHB hydrolysis rate constant, blood (1/h)")  # S2 Table #101
+    f_ester_blood_ester_tissue <- fixed(0.5) ; label("Blood ester fraction distributed to tissues (fraction)")  # S2 Table #102
+    k_ester_blood_ester_tissue <- fixed(44.46) ; label("Ester distribution rate constant, blood to tissues (1/h)")  # S2 Table #103, estimated
+    f_ester_blood_ester_liver <- fixed(0.05) ; label("Blood ester fraction distributed to liver (fraction)")  # S2 Table #104
+    k_ester_blood_ester_liver <- fixed(1.07) ; label("Ester distribution rate constant, blood to liver (1/h)")  # S2 Table #105, estimated
+    f_hydrolysis_ester_blood <- fixed(0.45) ; label("Blood ester fraction hydrolysed (fraction)")  # S2 Table #106
+    k_bdiol_blood_bdiol_tissue <- fixed(49.96) ; label("Butanediol distribution rate constant, blood to tissues (1/h)")  # S2 Table #107, estimated
+    f_bdiol_blood_bdiol_tissue <- fixed(0.3) ; label("Blood butanediol fraction distributed to tissues (fraction)")  # S2 Table #108
+    k_bdiol_blood_bdiol_liver <- fixed(48.94) ; label("Butanediol distribution rate constant, blood to liver (1/h)")  # S2 Table #109, estimated
+    f_bdiol_blood_bdiol_liver <- fixed(0.05) ; label("Blood butanediol fraction distributed to liver (fraction)")  # S2 Table #110
+    k_bdiol_blood_bhb_blood <- fixed(6.5) ; label("Butanediol-to-BHB hydrolysis rate constant, blood (1/h)")  # S2 Table #111
+    f_bdiol_blood_bhb_blood <- fixed(0.65) ; label("Blood butanediol fraction hydrolysed to BHB (fraction)")  # S2 Table #112
+    f_bhb_blood_bhb_tissue <- fixed(0.415) ; label("Blood BHB fraction distributed to tissues (via MCT1/MCT2) (fraction)")  # S2 Table #113, estimated
+    f_bhb_blood_bhb_liver <- fixed(0.32) ; label("Blood BHB fraction distributed to liver (via MCT1) (fraction)")  # S2 Table #114
     Vmax_MCT1_OT <- fixed(703.26) ; label("MCT1 BHB Vmax, other tissues (mmol/h)")  # S2 Table #115, estimated
     km_MCT1_OT <- fixed(10.1) ; label("MCT1 BHB km, other tissues (mmol)")  # S2 Table #116, Carpenter 1994
     Vmax_MCT2_OT <- fixed(12.2) ; label("MCT2 BHB Vmax, other tissues (mmol/h)")  # S2 Table #117, Meredith 2008
     km_MCT2_OT <- fixed(1.2) ; label("MCT2 BHB km, other tissues (mmol)")  # S2 Table #118, Broer 1999
-    f25a <- fixed(49.73) ; label("Blood AcAc distribution scaling fraction to tissues (fraction)")  # S2 Table #119, estimated
-    f25b <- fixed(0.05) ; label("Blood AcAc fraction distributed to liver (via MCT1) (fraction)")  # S2 Table #120
-    Jr25 <- fixed(4.5) ; label("Blood AcAc-to-acetone decarboxylation rate constant (1/h)")  # S2 Table #121
-    f25c <- fixed(0.3) ; label("Blood AcAc fraction decarboxylated to acetone (fraction)")  # S2 Table #122
+    sf_acac_blood_acac_tissue <- fixed(49.73) ; label("Blood AcAc distribution scaling fraction to tissues (fraction)")  # S2 Table #119, estimated
+    f_acac_blood_acac_liver <- fixed(0.05) ; label("Blood AcAc fraction distributed to liver (via MCT1) (fraction)")  # S2 Table #120
+    k_acac_blood_acetone_blood <- fixed(4.5) ; label("Blood AcAc-to-acetone decarboxylation rate constant (1/h)")  # S2 Table #121
+    f_acac_blood_acetone_blood <- fixed(0.3) ; label("Blood AcAc fraction decarboxylated to acetone (fraction)")  # S2 Table #122
     Vmax_MCT1_OT_AcAc <- fixed(165) ; label("MCT1 AcAc Vmax, other tissues (mmol/h)")  # S2 Table #123, Meredith 2008
     km_MCT1_OT_AcAc <- fixed(5.5) ; label("MCT1 AcAc km, other tissues (mmol)")  # S2 Table #124, Carpenter 1994
     Vmax_MCT2_OT_AcAc <- fixed(8.5) ; label("MCT2 AcAc Vmax, other tissues (mmol/h)")  # S2 Table #125, Meredith 2008
     km_MCT2_OT_AcAc <- fixed(0.8) ; label("MCT2 AcAc km, other tissues (mmol)")  # S2 Table #126, Broer 1999
-    Jb26a <- fixed(4.5) ; label("Acetone distribution rate constant, blood to tissues/lungs (1/h)")  # S2 Table #127
-    f26a <- fixed(0.8) ; label("Blood acetone fraction distributed to tissues/lungs (fraction)")  # S2 Table #128
-    Jb26b <- fixed(3.5) ; label("Acetone distribution rate constant, blood to liver (1/h)")  # S2 Table #129
-    f26b <- fixed(0.2) ; label("Blood acetone fraction distributed to liver (fraction)")  # S2 Table #130
+    k_acetone_blood_acetone_tissue <- fixed(4.5) ; label("Acetone distribution rate constant, blood to tissues/lungs (1/h)")  # S2 Table #127
+    f_acetone_blood_acetone_tissue <- fixed(0.8) ; label("Blood acetone fraction distributed to tissues/lungs (fraction)")  # S2 Table #128
+    k_acetone_blood_acetone_liver <- fixed(3.5) ; label("Acetone distribution rate constant, blood to liver (1/h)")  # S2 Table #129
+    f_acetone_blood_acetone_liver <- fixed(0.2) ; label("Blood acetone fraction distributed to liver (fraction)")  # S2 Table #130
 
     # --- Other tissues: ester (27)/butanediol (28) efflux and renal
     #     excretion; BHB (29) metabolism/efflux (Jb29, competitive)/renal
     #     excretion; AcAc (30) reconversion/Krebs use/efflux/excretion;
     #     acetone (31) efflux to blood/expulsion in breath.
-    Jb27 <- fixed(3.5) ; label("Ester efflux rate constant, tissues to blood (1/h)")  # S2 Table #131
-    f27a <- fixed(0.005) ; label("Tissue ester fraction effluxed to blood (fraction)")  # S2 Table #132
-    Jo27 <- fixed(2.75) ; label("Ester renal excretion rate constant, tissues (1/h)")  # S2 Table #133
-    f27b <- fixed(0.995) ; label("Tissue ester fraction renally excreted (fraction)")  # S2 Table #134
-    Jb28 <- fixed(2.5) ; label("Butanediol efflux rate constant, tissues to blood (1/h)")  # S2 Table #135
-    f28a <- fixed(0.005) ; label("Tissue butanediol fraction effluxed to blood (fraction)")  # S2 Table #136
-    Jo28 <- fixed(3.75) ; label("Butanediol renal excretion rate constant, tissues (1/h)")  # S2 Table #137
-    f28b <- fixed(0.995) ; label("Tissue butanediol fraction renally excreted (fraction)")  # S2 Table #138
-    Jr29 <- fixed(4.5) ; label("Tissue BHB-to-AcAc metabolism rate constant (1/h)")  # S2 Table #139, Robinson 1980
-    f29a <- fixed(0.6) ; label("Tissue BHB fraction converted to AcAc (energy) (fraction)")  # S2 Table #140
-    f29b <- fixed(0.00102) ; label("Tissue BHB fraction effluxed to blood (via MCT1/MCT2) (fraction)")  # S2 Table #141, estimated
-    Jo29 <- fixed(3.75) ; label("BHB renal excretion rate constant, tissues (1/h)")  # S2 Table #142
-    f29c <- fixed(0.2) ; label("Tissue BHB fraction renally excreted (fraction)")  # S2 Table #143
-    Jr30a <- fixed(4.5) ; label("Tissue AcAc-to-BHB reconversion rate constant (1/h)")  # S2 Table #144, Robinson 1980
-    f30a <- fixed(0.05) ; label("Tissue AcAc fraction reconverted to BHB (fraction)")  # S2 Table #145
-    Jr30b <- fixed(4.5) ; label("Tissue AcAc utilisation (Krebs) rate constant (1/h)")  # S2 Table #146
-    f30b <- fixed(0.5) ; label("Tissue AcAc fraction used as energy (Krebs) (fraction)")  # S2 Table #147
-    f30c <- fixed(22.41) ; label("Tissue AcAc efflux scaling fraction to blood (fraction)")  # S2 Table #148, estimated
-    Jo30 <- fixed(3.75) ; label("AcAc renal excretion rate constant, tissues (1/h)")  # S2 Table #149
-    f30d <- fixed(0.35) ; label("Tissue AcAc fraction renally excreted (fraction)")  # S2 Table #150
-    Jb31 <- fixed(2.5) ; label("Acetone efflux rate constant, tissues to blood (1/h)")  # S2 Table #151
-    f31a <- fixed(0.05) ; label("Tissue acetone fraction effluxed to blood (fraction)")  # S2 Table #152
-    Jo31 <- fixed(4.5) ; label("Acetone expulsion rate constant from lungs (1/h)")  # S2 Table #153
-    f31b <- fixed(0.95) ; label("Tissue acetone fraction expelled in breath (fraction)")  # S2 Table #154
+    k_ester_tissue_ester_blood <- fixed(3.5) ; label("Ester efflux rate constant, tissues to blood (1/h)")  # S2 Table #131
+    f_ester_tissue_ester_blood <- fixed(0.005) ; label("Tissue ester fraction effluxed to blood (fraction)")  # S2 Table #132
+    k_ester_tissue_ester_urine <- fixed(2.75) ; label("Ester renal excretion rate constant, tissues (1/h)")  # S2 Table #133
+    f_ester_tissue_ester_urine <- fixed(0.995) ; label("Tissue ester fraction renally excreted (fraction)")  # S2 Table #134
+    k_bdiol_tissue_bdiol_blood <- fixed(2.5) ; label("Butanediol efflux rate constant, tissues to blood (1/h)")  # S2 Table #135
+    f_bdiol_tissue_bdiol_blood <- fixed(0.005) ; label("Tissue butanediol fraction effluxed to blood (fraction)")  # S2 Table #136
+    k_bdiol_tissue_bdiol_urine <- fixed(3.75) ; label("Butanediol renal excretion rate constant, tissues (1/h)")  # S2 Table #137
+    f_bdiol_tissue_bdiol_urine <- fixed(0.995) ; label("Tissue butanediol fraction renally excreted (fraction)")  # S2 Table #138
+    k_bhb_tissue_acac_tissue <- fixed(4.5) ; label("Tissue BHB-to-AcAc metabolism rate constant (1/h)")  # S2 Table #139, Robinson 1980
+    f_bhb_tissue_acac_tissue <- fixed(0.6) ; label("Tissue BHB fraction converted to AcAc (energy) (fraction)")  # S2 Table #140
+    f_bhb_tissue_bhb_blood <- fixed(0.00102) ; label("Tissue BHB fraction effluxed to blood (via MCT1/MCT2) (fraction)")  # S2 Table #141, estimated
+    k_bhb_tissue_bhb_urine <- fixed(3.75) ; label("BHB renal excretion rate constant, tissues (1/h)")  # S2 Table #142
+    f_bhb_tissue_bhb_urine <- fixed(0.2) ; label("Tissue BHB fraction renally excreted (fraction)")  # S2 Table #143
+    k_acac_tissue_bhb_tissue <- fixed(4.5) ; label("Tissue AcAc-to-BHB reconversion rate constant (1/h)")  # S2 Table #144, Robinson 1980
+    f_acac_tissue_bhb_tissue <- fixed(0.05) ; label("Tissue AcAc fraction reconverted to BHB (fraction)")  # S2 Table #145
+    kutilization_acac_tissue <- fixed(4.5) ; label("Tissue AcAc utilisation (Krebs) rate constant (1/h)")  # S2 Table #146
+    f_utilization_acac_tissue <- fixed(0.5) ; label("Tissue AcAc fraction used as energy (Krebs) (fraction)")  # S2 Table #147
+    sf_acac_tissue_acac_blood <- fixed(22.41) ; label("Tissue AcAc efflux scaling fraction to blood (fraction)")  # S2 Table #148, estimated
+    k_acac_tissue_acac_urine <- fixed(3.75) ; label("AcAc renal excretion rate constant, tissues (1/h)")  # S2 Table #149
+    f_acac_tissue_acac_urine <- fixed(0.35) ; label("Tissue AcAc fraction renally excreted (fraction)")  # S2 Table #150
+    k_acetone_tissue_acetone_blood <- fixed(2.5) ; label("Acetone efflux rate constant, tissues to blood (1/h)")  # S2 Table #151
+    f_acetone_tissue_acetone_blood <- fixed(0.05) ; label("Tissue acetone fraction effluxed to blood (fraction)")  # S2 Table #152
+    k_acetone_tissue_acetone_breath <- fixed(4.5) ; label("Acetone expulsion rate constant from lungs (1/h)")  # S2 Table #153
+    f_acetone_tissue_acetone_breath <- fixed(0.95) ; label("Tissue acetone fraction expelled in breath (fraction)")  # S2 Table #154
 
     # --- Endogenous feedback pool 'Other' (state 37, glucose/insulin) and the
     #     glucose-arm feedback. Steady state = RateinG/koutG = 26.25 mmol.
@@ -718,70 +718,70 @@ Shivva_2016_ketoneMonoester_qsp <- function() {
     # and BHB with the same flux. 'ent' states are the enterocyte BHB pools
     # that carry active apical uptake to the portal vein via basolateral MCT4.
     # ===================================================================
-    d/dt(ester_upg) <- -ester_upg * (f1a * Jr1 + f1b * Jb1 + f1c * Jw1)
-    d/dt(bdiol_upg) <- ester_upg * f1a * Jr1 - bdiol_upg * (f2a * Jb2 + f2b * Jw2)
-    d/dt(bhb_upg) <- ester_upg * f1a * Jr1 - bhb_upg * (f3a * Jb3 + f3b * Jw3)
+    d/dt(ester_upg) <- -ester_upg * (f_hydrolysis_ester_upg * khydrolysis_ester_upg + f_ester_upg_ester_liver * k_ester_upg_ester_liver + f_ester_upg_ester_lpg * k_ester_upg_ester_lpg)
+    d/dt(bdiol_upg) <- ester_upg * f_hydrolysis_ester_upg * khydrolysis_ester_upg - bdiol_upg * (f_bdiol_upg_bdiol_liver * k_bdiol_upg_bdiol_liver + f_bdiol_upg_bdiol_lpg * k_bdiol_upg_bdiol_lpg)
+    d/dt(bhb_upg) <- ester_upg * f_hydrolysis_ester_upg * khydrolysis_ester_upg - bhb_upg * (f_bhb_upg_bhb_portal * k_bhb_upg_bhb_portal + f_bhb_upg_bhb_lpg * k_bhb_upg_bhb_lpg)
 
-    d/dt(ester_lpg) <- ester_upg * f1c * Jw1 - ester_lpg * (f4a * Jr4 + f4b * Jb4 + f4c * Jw4)
-    d/dt(bdiol_lpg) <- bdiol_upg * f2b * Jw2 + ester_lpg * f4a * Jr4 - bdiol_lpg * (f5a * Jb5 + f5b * Jw5)
-    d/dt(bhb_lpg) <- bhb_upg * f3b * Jw3 + ester_lpg * f4a * Jr4 - bhb_lpg * (f6a * Jw6a + f6b * Jb6 + f6c * Jw6b)
-    d/dt(bhb_lpg_ent) <- bhb_lpg * f6a * Jw6a - bhb_lpg_ent * Jb7
+    d/dt(ester_lpg) <- ester_upg * f_ester_upg_ester_lpg * k_ester_upg_ester_lpg - ester_lpg * (f_hydrolysis_ester_lpg * khydrolysis_ester_lpg + f_ester_lpg_ester_liver * k_ester_lpg_ester_liver + f_ester_lpg_ester_udg * k_ester_lpg_ester_udg)
+    d/dt(bdiol_lpg) <- bdiol_upg * f_bdiol_upg_bdiol_lpg * k_bdiol_upg_bdiol_lpg + ester_lpg * f_hydrolysis_ester_lpg * khydrolysis_ester_lpg - bdiol_lpg * (f_bdiol_lpg_bdiol_liver * k_bdiol_lpg_bdiol_liver + f_bdiol_lpg_bdiol_udg * k_bdiol_lpg_bdiol_udg)
+    d/dt(bhb_lpg) <- bhb_upg * f_bhb_upg_bhb_lpg * k_bhb_upg_bhb_lpg + ester_lpg * f_hydrolysis_ester_lpg * khydrolysis_ester_lpg - bhb_lpg * (f_bhb_lpg_bhb_lpg_ent * Jw6a + f_bhb_lpg_bhb_portal * k_bhb_lpg_bhb_portal + f_bhb_lpg_bhb_udg * k_bhb_lpg_bhb_udg)
+    d/dt(bhb_lpg_ent) <- bhb_lpg * f_bhb_lpg_bhb_lpg_ent * Jw6a - bhb_lpg_ent * Jb7
 
-    d/dt(ester_udg) <- ester_lpg * f4c * Jw4 - ester_udg * (f8a * Jr8 + f8b * Jb8 + f8c * Jw8)
-    d/dt(bdiol_udg) <- bdiol_lpg * f5b * Jw5 + ester_udg * f8a * Jr8 - bdiol_udg * (f9a * Jb9 + f9b * Jw9)
-    d/dt(bhb_udg) <- bhb_lpg * f6c * Jw6b + ester_udg * f8a * Jr8 - bhb_udg * (f10a * Jw10a + f10b * Jb10 + f10c * Jw10b)
-    d/dt(bhb_udg_ent) <- bhb_udg * f10a * Jw10a - bhb_udg_ent * Jb11
+    d/dt(ester_udg) <- ester_lpg * f_ester_lpg_ester_udg * k_ester_lpg_ester_udg - ester_udg * (f_hydrolysis_ester_udg * khydrolysis_ester_udg + f_ester_udg_ester_liver * k_ester_udg_ester_liver + f_ester_udg_ester_ldg * k_ester_udg_ester_ldg)
+    d/dt(bdiol_udg) <- bdiol_lpg * f_bdiol_lpg_bdiol_udg * k_bdiol_lpg_bdiol_udg + ester_udg * f_hydrolysis_ester_udg * khydrolysis_ester_udg - bdiol_udg * (f_bdiol_udg_bdiol_liver * k_bdiol_udg_bdiol_liver + f_bdiol_udg_bdiol_ldg * k_bdiol_udg_bdiol_ldg)
+    d/dt(bhb_udg) <- bhb_lpg * f_bhb_lpg_bhb_udg * k_bhb_lpg_bhb_udg + ester_udg * f_hydrolysis_ester_udg * khydrolysis_ester_udg - bhb_udg * (sf_bhb_udg_bhb_udg_ent * Jw10a + f_bhb_udg_bhb_portal * k_bhb_udg_bhb_portal + f_bhb_udg_bhb_ldg * k_bhb_udg_bhb_ldg)
+    d/dt(bhb_udg_ent) <- bhb_udg * sf_bhb_udg_bhb_udg_ent * Jw10a - bhb_udg_ent * Jb11
 
-    d/dt(ester_ldg) <- ester_udg * f8c * Jw8 - ester_ldg * (f12a * Jr12 + f12b * Jb12 + f12c * Jo12)
-    d/dt(bdiol_ldg) <- bdiol_udg * f9b * Jw9 + ester_ldg * f12a * Jr12 - bdiol_ldg * (f13a * Jb13 + f13b * Jo13)
-    d/dt(bhb_ldg) <- bhb_udg * f10c * Jw10b + ester_ldg * f12a * Jr12 - bhb_ldg * (f14a * Jw14 + f14b * Jb14 + f14cc * Jo14)
-    d/dt(bhb_ldg_ent) <- bhb_ldg * f14a * Jw14 - bhb_ldg_ent * Jb15
+    d/dt(ester_ldg) <- ester_udg * f_ester_udg_ester_ldg * k_ester_udg_ester_ldg - ester_ldg * (f_hydrolysis_ester_ldg * khydrolysis_ester_ldg + f_ester_ldg_ester_liver * k_ester_ldg_ester_liver + f_ester_ldg_ester_faeces * k_ester_ldg_ester_faeces)
+    d/dt(bdiol_ldg) <- bdiol_udg * f_bdiol_udg_bdiol_ldg * k_bdiol_udg_bdiol_ldg + ester_ldg * f_hydrolysis_ester_ldg * khydrolysis_ester_ldg - bdiol_ldg * (f_bdiol_ldg_bdiol_liver * k_bdiol_ldg_bdiol_liver + f_bdiol_ldg_bdiol_faeces * k_bdiol_ldg_bdiol_faeces)
+    d/dt(bhb_ldg) <- bhb_udg * f_bhb_udg_bhb_ldg * k_bhb_udg_bhb_ldg + ester_ldg * f_hydrolysis_ester_ldg * khydrolysis_ester_ldg - bhb_ldg * (f_bhb_ldg_bhb_ldg_ent * Jw14 + f_bhb_ldg_bhb_portal * k_bhb_ldg_bhb_portal + f_bhb_ldg_bhb_faeces * k_bhb_ldg_bhb_faeces)
+    d/dt(bhb_ldg_ent) <- bhb_ldg * f_bhb_ldg_bhb_ldg_ent * Jw14 - bhb_ldg_ent * Jb15
 
-    d/dt(bhb_portal) <- bhb_upg * f3a * Jb3 + bhb_lpg * f6b * Jb6 + bhb_lpg_ent * Jb7 +
-      bhb_udg * f10b * Jb10 + bhb_udg_ent * Jb11 + bhb_ldg * f14b * Jb14 + bhb_ldg_ent * Jb15 -
+    d/dt(bhb_portal) <- bhb_upg * f_bhb_upg_bhb_portal * k_bhb_upg_bhb_portal + bhb_lpg * f_bhb_lpg_bhb_portal * k_bhb_lpg_bhb_portal + bhb_lpg_ent * Jb7 +
+      bhb_udg * f_bhb_udg_bhb_portal * k_bhb_udg_bhb_portal + bhb_udg_ent * Jb11 + bhb_ldg * f_bhb_ldg_bhb_portal * k_bhb_ldg_bhb_portal + bhb_ldg_ent * Jb15 -
       bhb_portal * Jb16
 
-    d/dt(ester_liver) <- ester_upg * f1b * Jb1 + ester_lpg * f4b * Jb4 + ester_udg * f8b * Jb8 +
-      ester_ldg * f12b * Jb12 - ester_liver * (f17a * Jr17 + f17b * Jb17) + ester_blood * f22b * Jb22b
-    d/dt(bdiol_liver) <- bdiol_upg * f2a * Jb2 + bdiol_lpg * f5a * Jb5 + bdiol_udg * f9a * Jb9 +
-      bdiol_ldg * f13a * Jb13 + ester_liver * f17a * Jr17 - bdiol_liver * (f18a * Jb18 + f18b * Jr18) +
-      bdiol_blood * f23b * Jb23b
-    d/dt(bhb_liver) <- bhb_portal * Jb16 + ester_liver * f17a * Jr17 + bdiol_liver * f18b * Jr18 -
-      bhb_liver * (f19a * Jb19 + f19b * Jr19) + acac_liver * f20a * Jr20a + bhb_blood * f24b * Jb24b
-    d/dt(acac_liver) <- bhb_liver * f19b * Jr19 + Jp20 -
-      acac_liver * (f20a * Jr20a + f20b * Jr20b + f20c * Jb20) + acac_blood * f25b * Jb25b
-    d/dt(acetone_liver) <- acac_liver * f20b * Jr20b - acetone_liver * Jb21 + acetone_blood * f26b * Jb26b
+    d/dt(ester_liver) <- ester_upg * f_ester_upg_ester_liver * k_ester_upg_ester_liver + ester_lpg * f_ester_lpg_ester_liver * k_ester_lpg_ester_liver + ester_udg * f_ester_udg_ester_liver * k_ester_udg_ester_liver +
+      ester_ldg * f_ester_ldg_ester_liver * k_ester_ldg_ester_liver - ester_liver * (f_hydrolysis_ester_liver * khydrolysis_ester_liver + f_ester_liver_ester_blood * k_ester_liver_ester_blood) + ester_blood * f_ester_blood_ester_liver * k_ester_blood_ester_liver
+    d/dt(bdiol_liver) <- bdiol_upg * f_bdiol_upg_bdiol_liver * k_bdiol_upg_bdiol_liver + bdiol_lpg * f_bdiol_lpg_bdiol_liver * k_bdiol_lpg_bdiol_liver + bdiol_udg * f_bdiol_udg_bdiol_liver * k_bdiol_udg_bdiol_liver +
+      bdiol_ldg * f_bdiol_ldg_bdiol_liver * k_bdiol_ldg_bdiol_liver + ester_liver * f_hydrolysis_ester_liver * khydrolysis_ester_liver - bdiol_liver * (f_bdiol_liver_bdiol_blood * k_bdiol_liver_bdiol_blood + f_bdiol_liver_bhb_liver * k_bdiol_liver_bhb_liver) +
+      bdiol_blood * f_bdiol_blood_bdiol_liver * k_bdiol_blood_bdiol_liver
+    d/dt(bhb_liver) <- bhb_portal * Jb16 + ester_liver * f_hydrolysis_ester_liver * khydrolysis_ester_liver + bdiol_liver * f_bdiol_liver_bhb_liver * k_bdiol_liver_bhb_liver -
+      bhb_liver * (f_bhb_liver_bhb_blood * Jb19 + f_bhb_liver_acac_liver * k_bhb_liver_acac_liver) + acac_liver * f_acac_liver_bhb_liver * k_acac_liver_bhb_liver + bhb_blood * f_bhb_blood_bhb_liver * Jb24b
+    d/dt(acac_liver) <- bhb_liver * f_bhb_liver_acac_liver * k_bhb_liver_acac_liver + Jp20 -
+      acac_liver * (f_acac_liver_bhb_liver * k_acac_liver_bhb_liver + f_acac_liver_acetone_liver * k_acac_liver_acetone_liver + f_acac_liver_acac_blood * Jb20) + acac_blood * f_acac_blood_acac_liver * Jb25b
+    d/dt(acetone_liver) <- acac_liver * f_acac_liver_acetone_liver * k_acac_liver_acetone_liver - acetone_liver * k_acetone_liver_acetone_blood + acetone_blood * f_acetone_blood_acetone_liver * k_acetone_blood_acetone_liver
 
-    d/dt(ester_blood) <- ester_liver * f17b * Jb17 -
-      ester_blood * (f22a * Jb22a + f22b * Jb22b + f22c * Jr22) + ester_tissue * f27a * Jb27
-    d/dt(bdiol_blood) <- bdiol_liver * f18a * Jb18 + ester_blood * f22c * Jr22 -
-      bdiol_blood * (f23a * Jb23a + f23b * Jb23b + f23c * Jr23) + bdiol_tissue * f28a * Jb28
-    d/dt(bhb_blood) <- bhb_liver * f19a * Jb19 + ester_blood * f22c * Jr22 + bdiol_blood * f23c * Jr23 -
-      bhb_blood * (f24a * Jb24a + f24b * Jb24b) + bhb_tissue * f29b * Jb29
-    d/dt(acac_blood) <- acac_liver * f20c * Jb20 -
-      acac_blood * (f25a * Jb25a + f25b * Jb25b + f25c * Jr25) + acac_tissue * f30c * Jb30
-    d/dt(acetone_blood) <- acetone_liver * Jb21 + acac_blood * f25c * Jr25 -
-      acetone_blood * (f26a * Jb26a + f26b * Jb26b) + acetone_tissue * f31a * Jb31
+    d/dt(ester_blood) <- ester_liver * f_ester_liver_ester_blood * k_ester_liver_ester_blood -
+      ester_blood * (f_ester_blood_ester_tissue * k_ester_blood_ester_tissue + f_ester_blood_ester_liver * k_ester_blood_ester_liver + f_hydrolysis_ester_blood * khydrolysis_ester_blood) + ester_tissue * f_ester_tissue_ester_blood * k_ester_tissue_ester_blood
+    d/dt(bdiol_blood) <- bdiol_liver * f_bdiol_liver_bdiol_blood * k_bdiol_liver_bdiol_blood + ester_blood * f_hydrolysis_ester_blood * khydrolysis_ester_blood -
+      bdiol_blood * (f_bdiol_blood_bdiol_tissue * k_bdiol_blood_bdiol_tissue + f_bdiol_blood_bdiol_liver * k_bdiol_blood_bdiol_liver + f_bdiol_blood_bhb_blood * k_bdiol_blood_bhb_blood) + bdiol_tissue * f_bdiol_tissue_bdiol_blood * k_bdiol_tissue_bdiol_blood
+    d/dt(bhb_blood) <- bhb_liver * f_bhb_liver_bhb_blood * Jb19 + ester_blood * f_hydrolysis_ester_blood * khydrolysis_ester_blood + bdiol_blood * f_bdiol_blood_bhb_blood * k_bdiol_blood_bhb_blood -
+      bhb_blood * (f_bhb_blood_bhb_tissue * Jb24a + f_bhb_blood_bhb_liver * Jb24b) + bhb_tissue * f_bhb_tissue_bhb_blood * Jb29
+    d/dt(acac_blood) <- acac_liver * f_acac_liver_acac_blood * Jb20 -
+      acac_blood * (sf_acac_blood_acac_tissue * Jb25a + f_acac_blood_acac_liver * Jb25b + f_acac_blood_acetone_blood * k_acac_blood_acetone_blood) + acac_tissue * sf_acac_tissue_acac_blood * Jb30
+    d/dt(acetone_blood) <- acetone_liver * k_acetone_liver_acetone_blood + acac_blood * f_acac_blood_acetone_blood * k_acac_blood_acetone_blood -
+      acetone_blood * (f_acetone_blood_acetone_tissue * k_acetone_blood_acetone_tissue + f_acetone_blood_acetone_liver * k_acetone_blood_acetone_liver) + acetone_tissue * f_acetone_tissue_acetone_blood * k_acetone_tissue_acetone_blood
 
-    d/dt(ester_tissue) <- ester_blood * f22a * Jb22a - ester_tissue * (f27a * Jb27 + f27b * Jo27)
-    d/dt(bdiol_tissue) <- bdiol_blood * f23a * Jb23a - bdiol_tissue * (f28a * Jb28 + f28b * Jo28)
-    d/dt(bhb_tissue) <- bhb_blood * f24a * Jb24a -
-      bhb_tissue * (f29a * Jr29 + f29b * Jb29 + f29c * Jo29) + acac_tissue * f30a * Jr30a
-    d/dt(acac_tissue) <- acac_blood * f25a * Jb25a + bhb_tissue * f29a * Jr29 -
-      acac_tissue * (f30a * Jr30a + f30b * Jr30b + f30c * Jb30 + f30d * Jo30)
-    d/dt(acetone_tissue) <- acetone_blood * f26a * Jb26a - acetone_tissue * (f31a * Jb31 + f31b * Jo31)
+    d/dt(ester_tissue) <- ester_blood * f_ester_blood_ester_tissue * k_ester_blood_ester_tissue - ester_tissue * (f_ester_tissue_ester_blood * k_ester_tissue_ester_blood + f_ester_tissue_ester_urine * k_ester_tissue_ester_urine)
+    d/dt(bdiol_tissue) <- bdiol_blood * f_bdiol_blood_bdiol_tissue * k_bdiol_blood_bdiol_tissue - bdiol_tissue * (f_bdiol_tissue_bdiol_blood * k_bdiol_tissue_bdiol_blood + f_bdiol_tissue_bdiol_urine * k_bdiol_tissue_bdiol_urine)
+    d/dt(bhb_tissue) <- bhb_blood * f_bhb_blood_bhb_tissue * Jb24a -
+      bhb_tissue * (f_bhb_tissue_acac_tissue * k_bhb_tissue_acac_tissue + f_bhb_tissue_bhb_blood * Jb29 + f_bhb_tissue_bhb_urine * k_bhb_tissue_bhb_urine) + acac_tissue * f_acac_tissue_bhb_tissue * k_acac_tissue_bhb_tissue
+    d/dt(acac_tissue) <- acac_blood * sf_acac_blood_acac_tissue * Jb25a + bhb_tissue * f_bhb_tissue_acac_tissue * k_bhb_tissue_acac_tissue -
+      acac_tissue * (f_acac_tissue_bhb_tissue * k_acac_tissue_bhb_tissue + f_utilization_acac_tissue * kutilization_acac_tissue + sf_acac_tissue_acac_blood * Jb30 + f_acac_tissue_acac_urine * k_acac_tissue_acac_urine)
+    d/dt(acetone_tissue) <- acetone_blood * f_acetone_blood_acetone_tissue * k_acetone_blood_acetone_tissue - acetone_tissue * (f_acetone_tissue_acetone_blood * k_acetone_tissue_acetone_blood + f_acetone_tissue_acetone_breath * k_acetone_tissue_acetone_breath)
 
-    d/dt(ester_urine) <- ester_tissue * f27b * Jo27
-    d/dt(bdiol_urine) <- bdiol_tissue * f28b * Jo28
-    d/dt(bhb_urine) <- bhb_tissue * f29c * Jo29
-    d/dt(acac_urine) <- acac_tissue * f30d * Jo30
-    d/dt(acetone_breath) <- acetone_tissue * f31b * Jo31
+    d/dt(ester_urine) <- ester_tissue * f_ester_tissue_ester_urine * k_ester_tissue_ester_urine
+    d/dt(bdiol_urine) <- bdiol_tissue * f_bdiol_tissue_bdiol_urine * k_bdiol_tissue_bdiol_urine
+    d/dt(bhb_urine) <- bhb_tissue * f_bhb_tissue_bhb_urine * k_bhb_tissue_bhb_urine
+    d/dt(acac_urine) <- acac_tissue * f_acac_tissue_acac_urine * k_acac_tissue_acac_urine
+    d/dt(acetone_breath) <- acetone_tissue * f_acetone_tissue_acetone_breath * k_acetone_tissue_acetone_breath
 
     d/dt(other_blood) <- RateinG - koutG * other_blood
 
-    d/dt(ester_faeces) <- ester_ldg * f12c * Jo12
-    d/dt(bdiol_faeces) <- bdiol_ldg * f13b * Jo13
-    d/dt(bhb_faeces) <- bhb_ldg * f14cc * Jo14
+    d/dt(ester_faeces) <- ester_ldg * f_ester_ldg_ester_faeces * k_ester_ldg_ester_faeces
+    d/dt(bdiol_faeces) <- bdiol_ldg * f_bdiol_ldg_bdiol_faeces * k_bdiol_ldg_bdiol_faeces
+    d/dt(bhb_faeces) <- bhb_ldg * f_bhb_ldg_bhb_faeces * k_bhb_ldg_bhb_faeces
 
     # ===================================================================
     # Initial amounts (S1 Table). States not listed start at 0 (rxode2

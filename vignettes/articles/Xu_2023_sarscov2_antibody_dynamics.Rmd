@@ -75,18 +75,18 @@ molecules.
 | `lkon` (k2) | log(1e-5) | Figure 5 caption |
 | `lkoff` (k-2) | log(1e-14) | Figure 5 caption |
 | `lkel_complex` (k3) | log(1) | Figures 5 and 6 captions |
-| `lkstim` (k4) | log(2) | Figures 5 and 6 captions |
+| `lkprod_igg` (k4) | log(2) | Figures 5 and 6 captions |
 | `lkel_virus` (k5) | log(0.02) | Figures 5 and 6 captions |
 | `lkdeg` (k6) | log(0.02) | Figures 5 and 6 captions |
 | `lkon_env` (k7) | log(1e-8) | Figure 5 caption |
 | `lkoff_env` (k-7) | log(1e-14) | Figure 5 caption |
 | `env_antigen` (p) | 1000 | Figure 5 caption, p(0) = 1000; Equation 17 (dp/dt = 0) |
-| `igg0` (y(0)) | 100 | Figure 5 caption |
+| `rbase_igg` (y(0)) | 100 | Figure 5 caption |
 | virus inoculum (z(0)) | dose of 10 | Figure 5 caption |
 | `lkon_ab1`..`lkon_ab5` (K_i,on) | log(1e-5), log(9e-6), log(8e-6), log(7e-6), log(6e-6) | Figure 6 caption |
 | `lkoff_ab1`..`lkoff_ab5` (K_i,off) | log(1e-14), log(9e-15), log(8e-15), log(7e-15), log(6e-15) | Figure 6 caption |
 | `w_ab1`..`w_ab5` (w_i) | 1 | Figure 6 caption |
-| `igg0_ab1`..`igg0_ab5` (y_i(0)) | 1 | Figure 6 caption |
+| `rbase_igg_ab1`..`rbase_igg_ab5` (y_i(0)) | 1 | Figure 6 caption |
 | clone-model virus inoculum (z(0)) | dose of 1 | Figure 6 caption |
 
 Every other figure changes one or two of these values; each scenario below
@@ -508,11 +508,11 @@ in case 2 (the text says "from one in case 2 to a thousand in case 1"; the
 caption values are used).
 
 ```{r fig7}
-off_345 <- c(igg0_ab3 = 0, igg0_ab4 = 0, igg0_ab5 = 0, w_ab3 = 0, w_ab4 = 0, w_ab5 = 0)
+off_345 <- c(rbase_igg_ab3 = 0, rbase_igg_ab4 = 0, rbase_igg_ab5 = 0, w_ab3 = 0, w_ab4 = 0, w_ab5 = 0)
 fig7_base <- c(lkon_ab1 = log(1e-5), lkoff_ab1 = log(1e-14), lkon_ab2 = log(5e-6), lkoff_ab2 = log(1e-14), off_345)
 fig7 <- bind_rows(
   solve_scenario(mod_clones, fig7_base, 1, 300) |> mutate(case = "case 1: y2(0) = 1"),
-  solve_scenario(mod_clones, c(fig7_base, igg0_ab2 = 100), 1, 300) |> mutate(case = "case 2: y2(0) = 100")
+  solve_scenario(mod_clones, c(fig7_base, rbase_igg_ab2 = 100), 1, 300) |> mutate(case = "case 2: y2(0) = 100")
 )
 stopifnot(all(fig7$igg_ab3 == 0), all(fig7$complex_ab5 == 0))
 fig7_check <- tribble(
@@ -563,7 +563,7 @@ zero gives
 `x* = k6 (y* - w) / (k4 - k3)` and `z* = k3 x* / (k1 - k5)`.
 
 ```{r fig11}
-one_clone <- c(igg0_ab1 = 1000, w_ab1 = 1000, igg0_ab2 = 0, w_ab2 = 0, off_345)
+one_clone <- c(rbase_igg_ab1 = 1000, w_ab1 = 1000, rbase_igg_ab2 = 0, w_ab2 = 0, off_345)
 fig11a <- solve_scenario(mod_clones, one_clone, 1, 1000)
 fig11b_pars <- c(one_clone, lkon_ab1 = log(3e-5), lkoff_ab1 = log(1e-5))
 fig11b <- solve_scenario(mod_clones, fig11b_pars, 1, 6000, by = 1)

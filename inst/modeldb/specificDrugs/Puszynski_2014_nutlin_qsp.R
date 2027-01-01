@@ -42,19 +42,7 @@ Puszynski_2014_nutlin_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kon_p53_mdm2",
-    "kon_p53phos_mdm2",
-    "koff_p53_mdm2",
     "kubiq",
-    "kdeg_mdm2",
-    "kdeg_pten",
-    "kdeg_p53",
-    "kdeg_p53phos",
-    "kdeg_p53ub1",
-    "kdeg_p53ub2",
-    "kdeg_mdm2_mrna",
-    "kdeg_pten_mrna",
-    "kdeg_p53_mrna",
     "pip_total",
     "akt_total",
     "ktx_mdm2",
@@ -67,15 +55,11 @@ Puszynski_2014_nutlin_qsp <- function() {
     "ngene_p53",
     "ngene_mdm2_rko",
     "ngene_mdm2_sjsa1",
-    "kon_nutlin_mdm2",
-    "koff_nutlin_mdm2",
     "kuptake_nutlin",
     "kefflux_nutlin",
     "kdeubiq",
     "kphos_p53",
     "kphos_mdm2",
-    "kact_pip3",
-    "kact_akt",
     "kdephos_p53",
     "kdephos_mdm2",
     "kdeact_pip3",
@@ -90,7 +74,6 @@ Puszynski_2014_nutlin_qsp <- function() {
     "kgene_off_mdm2",
     "kgene_off_pten",
     "kgene_off_p53",
-    "bmax_medium",
     "kassoc_medium"
   )
 
@@ -331,7 +314,7 @@ Puszynski_2014_nutlin_qsp <- function() {
     # concentration (uM -> M).
     nutlin_medium_total <- CONC_NUTLIN_UM * 1e-6
     bterm <- 1 + kassoc_medium * bmax_medium - kassoc_medium * nutlin_medium_total
-    nutlin_medium_free <- (-bterm + sqrt(bterm^2 + 4 * kassoc_medium * nutlin_medium_total)) / (2 * kassoc_medium)
+    nutlin_medium_unbound <- (-bterm + sqrt(bterm^2 + 4 * kassoc_medium * nutlin_medium_total)) / (2 * kassoc_medium)
 
     # Mean-field gene activity. The paper's activation propensity per inactive
     # copy is qa_0 + qa_1 * P53pn^2 and deactivation is qd per active copy
@@ -350,7 +333,7 @@ Puszynski_2014_nutlin_qsp <- function() {
     d/dt(pten_mrna) <- s_per_h * (ktx_pten * gene_pten - kdeg_pten_mrna * pten_mrna)
 
     # Intracellular free Nutlin (main Eq 4)
-    d/dt(nutlin_intracellular) <- s_per_h * (kuptake_nutlin * nutlin_medium_free +
+    d/dt(nutlin_intracellular) <- s_per_h * (kuptake_nutlin * nutlin_medium_unbound +
       koff_nutlin_mdm2 * (mdm2_nutlin_cyto + mdm2_phos_nutlin_cyto + mdm2_phos_nutlin_nuc) -
       kon_nutlin_mdm2 * nutlin_intracellular * (mdm2_cyto + mdm2_phos_cyto + mdm2_phos_nuc) -
       kefflux_nutlin * nutlin_intracellular)

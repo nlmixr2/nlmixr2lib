@@ -35,9 +35,9 @@ Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp <- function() {
     "active_fragment",
     "viable_cells",
     "damaged_cells",
-    "f_free_viable",
+    "f_receptor_viable_unbound",
     "f_active_viable",
-    "d_free_damaged",
+    "d_receptor_damaged_unbound",
     "d_active_damaged",
     "tumor_growth_rate",
     "cum_blood_decay"
@@ -48,8 +48,6 @@ Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp <- function() {
     "lesion_volume_per_tumor",
     "weight_unanchored",
     "k_heterogeneity",
-    "alpha_radiosens_init",
-    "alpha_radiosens_min",
     "eta_impurity"
   )
 
@@ -86,7 +84,7 @@ Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    f_free_viable = list(
+    f_receptor_viable_unbound = list(
       analyte = "fraction of free CD38 receptors on viable cancer cells",
       units = "fraction",
       specimen = "not applicable",
@@ -98,7 +96,7 @@ Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    d_free_damaged = list(
+    d_receptor_damaged_unbound = list(
       analyte = "damaged-cell-weighted free CD38 receptors (fFD * D)",
       units = "10^7 cells",
       specimen = "not applicable",
@@ -137,7 +135,7 @@ Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp <- function() {
 
   ini({
     # Literature parameters (Table 1, 'Estimated from literature')
-    lambda_phy <- fixed(0.07); label("225Ac physical decay rate constant, lambda (1/day)") # Table 1: lambda = 0.07/day, half-life ~9.9 days (ref. 26)
+    kdecay_physical <- fixed(0.07); label("225Ac physical decay rate constant, lambda (1/day)") # Table 1: lambda = 0.07/day, half-life ~9.9 days (ref. 26)
     lkon <- fixed(log(11.15)); label("Daratumumab-CD38 irreversible association rate constant, kon (L/(nmol*day))") # Table 1: kon = 11.15 (1.3e5 M^-1 s^-1, ref. 32)
     lkel <- fixed(log(0.1)); label("Intact antibody plasma clearance rate constant, kappa_c (1/day)") # Table 1: kappa_c = 0.1/day (range 0.04-0.28, ref. 33)
     lkel_fragment <- fixed(log(1)); label("Antibody fragment plasma clearance rate constant, kappa_p (1/day)") # Table 1: kappa_p = 1/day (range 0.4-4)
@@ -154,8 +152,8 @@ Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp <- function() {
     # Heterogeneity parameters estimated simultaneously across all five daratumumab cohorts (Table S.2, Supp S.4.1)
     k_heterogeneity <- 0.6; label("Sensitivity of population proliferation rate and radiosensitivity to radiation, kD (unitless)") # Table S.2: kD = 0.6 (range 0.1-1.5)
     ltumor_exp_growth_min <- log(0.2); label("Minimum cancer cell proliferation rate constant, rhom (1/day)") # Table S.2: rhom = 0.2/day (range 0.05-min(0.25, rho0))
-    alpha_radiosens_init <- 2400; label("Initial and maximum cancer cell radiosensitivity, alpha0 (L/nmol)") # Table S.2: alpha0 = 2400 nM^-1 (range 500-4000)
-    alpha_radiosens_min <- 90; label("Minimum cancer cell radiosensitivity, alpham (L/nmol)") # Table S.2: alpham = 90 nM^-1 (range 20-400)
+    radiosensitivity_linear_init <- 2400; label("Initial and maximum cancer cell radiosensitivity, alpha0 (L/nmol)") # Table S.2: alpha0 = 2400 nM^-1 (range 500-4000)
+    radiosensitivity_linear_min <- 90; label("Minimum cancer cell radiosensitivity, alpham (L/nmol)") # Table S.2: alpham = 90 nM^-1 (range 20-400)
 
     # Initial condition and drug-formulation parameters (Table 1)
     tumor0 <- fixed(3); label("Initial number of viable cancer cells at first injection, N0 (10^7 cells)") # Table 1: N0 = 3 x 10^7 cells (range 1-10)
@@ -180,61 +178,61 @@ Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp <- function() {
     # 3. Dynamic radiosensitivity alpha(t) coupled to rho(t) (Eq. S.14)
     alpha_radiosens <- (tumor_growth_rate - tumor_exp_growth_min) /
       (tumor_exp_growth_init - tumor_exp_growth_min) *
-      (alpha_radiosens_init - alpha_radiosens_min) + alpha_radiosens_min
+      (radiosensitivity_linear_init - radiosensitivity_linear_min) + radiosensitivity_linear_min
 
     # 4. Total alive cancer cells (10^7 cells) and radiation damage rate (1/day)
     total_cells <- viable_cells + damaged_cells
     total_cells_safe <- max(total_cells, 1e-30)
     rd <- alpha_radiosens * (
-      frac_self_damage * lambda_phy * receptor_per_tumor * f_active_viable / lesion_volume_per_tumor +
-        (1 - frac_self_damage) * lambda_phy * receptor_per_tumor *
+      frac_self_damage * kdecay_physical * receptor_per_tumor * f_active_viable / lesion_volume_per_tumor +
+        (1 - frac_self_damage) * kdecay_physical * receptor_per_tumor *
           (f_active_viable * viable_cells + d_active_damaged) /
           (lesion_volume_per_tumor * total_cells_safe) +
-        weight_unanchored * lambda_phy * (Cc + Cc_fragment)
+        weight_unanchored * kdecay_physical * (Cc + Cc_fragment)
     )
 
     # 5. ODE system (Eq. S.14 & 04-Impure-drug-Hetero.nb FullSystemSolutionHetMD)
-    binding_sink <- kon * (receptor_per_tumor / vc) * (f_free_viable * viable_cells + d_free_damaged)
+    binding_sink <- kon * (receptor_per_tumor / vc) * (f_receptor_viable_unbound * viable_cells + d_receptor_damaged_unbound)
 
-    d/dt(central) <- -lambda_phy * central - binding_sink * central - kel * central
-    d/dt(inert_antibody) <- lambda_phy * central - binding_sink * inert_antibody - kel * inert_antibody
+    d/dt(central) <- -kdecay_physical * central - binding_sink * central - kel * central
+    d/dt(inert_antibody) <- kdecay_physical * central - binding_sink * inert_antibody - kel * inert_antibody
     d/dt(active_fragment) <- kdeath * receptor_per_tumor * d_active_damaged -
-      lambda_phy * active_fragment - kel_fragment * active_fragment
+      kdecay_physical * active_fragment - kel_fragment * active_fragment
 
     d/dt(viable_cells) <- tumor_growth_rate * viable_cells - rd * viable_cells
     d/dt(damaged_cells) <- rd * viable_cells - kdeath * damaged_cells
 
-    d/dt(f_free_viable) <- (1 - f_free_viable) * tumor_growth_rate - kon * (Cc + Cc_inert) * f_free_viable
-    d/dt(f_active_viable) <- kon * Cc * f_free_viable - (lambda_phy + tumor_growth_rate) * f_active_viable
+    d/dt(f_receptor_viable_unbound) <- (1 - f_receptor_viable_unbound) * tumor_growth_rate - kon * (Cc + Cc_inert) * f_receptor_viable_unbound
+    d/dt(f_active_viable) <- kon * Cc * f_receptor_viable_unbound - (kdecay_physical + tumor_growth_rate) * f_active_viable
 
-    d/dt(d_free_damaged) <- rd * f_free_viable * viable_cells -
-      kon * (Cc + Cc_inert) * d_free_damaged - kdeath * d_free_damaged
+    d/dt(d_receptor_damaged_unbound) <- rd * f_receptor_viable_unbound * viable_cells -
+      kon * (Cc + Cc_inert) * d_receptor_damaged_unbound - kdeath * d_receptor_damaged_unbound
     d/dt(d_active_damaged) <- rd * f_active_viable * viable_cells +
-      kon * Cc * d_free_damaged - (lambda_phy + kdeath) * d_active_damaged
+      kon * Cc * d_receptor_damaged_unbound - (kdecay_physical + kdeath) * d_active_damaged
 
     # Dynamic population proliferation rate depletion under radiation damage (Eq. S.14)
     rho_ratio <- max(tumor_growth_rate / tumor_exp_growth_min, 1)
     d/dt(tumor_growth_rate) <- -k_heterogeneity * tumor_growth_rate * log(rho_ratio) * rd
 
     # Cumulative unanchored 225Ac decays in blood (pmol; lethal threshold Ablcr = 0.0175 pmol = 230 nCi*day)
-    d/dt(cum_blood_decay) <- lambda_phy * (central + active_fragment)
+    d/dt(cum_blood_decay) <- kdecay_physical * (central + active_fragment)
 
     # 6. Initial conditions and co-injected inert antibody scaling
     viable_cells(0) <- tumor0
-    f_free_viable(0) <- 1
+    f_receptor_viable_unbound(0) <- 1
     tumor_growth_rate(0) <- tumor_exp_growth_init
     f(inert_antibody) <- eta_impurity
 
     # 7. Derived receptor fractions
     if (damaged_cells > 1e-15) {
-      f_free_damaged <- d_free_damaged / damaged_cells
+      f_receptor_damaged_unbound <- d_receptor_damaged_unbound / damaged_cells
       f_active_damaged <- d_active_damaged / damaged_cells
     } else {
-      f_free_damaged <- 1
+      f_receptor_damaged_unbound <- 1
       f_active_damaged <- 0
     }
-    f_inert_viable <- 1 - f_free_viable - f_active_viable
-    f_inert_damaged <- 1 - f_free_damaged - f_active_damaged
+    f_inert_viable <- 1 - f_receptor_viable_unbound - f_active_viable
+    f_inert_damaged <- 1 - f_receptor_damaged_unbound - f_active_damaged
 
     # Deterministic QSP model: no IIV and no residual error model reported.
   })

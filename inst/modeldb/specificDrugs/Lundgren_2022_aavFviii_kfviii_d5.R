@@ -84,6 +84,8 @@ Lundgren_2022_aavFviii_kfviii_d5 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_fviii_inhibitor")
+
   ini({
     # ==================================================================
     # Lundgren 2022 Figure 4Bi, "Day 5 kFVIII" simple logistic

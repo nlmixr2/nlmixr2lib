@@ -68,6 +68,8 @@ FDA_2016_reslizumab_muscle_ctrough <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_muscle_disorder")
+
   ini({
     # Table 18 (Review p. 105 / PDF p. 102), 'Analysis of Maximum Likelihood
     # Estimates'. The table title says Cav,ss; its exposure row is CMIN.

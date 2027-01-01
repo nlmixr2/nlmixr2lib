@@ -206,5 +206,9 @@ former_names:
   now: lhaz_rate_tbm_grade_iii
   models: 1
   step: hazard-family
+- name: llam_haz
+  now: lhaz_rate
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
 section: Paper-named mechanistic parameters

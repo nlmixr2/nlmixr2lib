@@ -29,8 +29,8 @@ Noecker_2015_siv_infection_powerlaw <- function() {
   vignette <- "Noecker_2015_siv_early_dynamics"
 
   paper_specific_parameters <- c(
-    "llambda_inf",
-    "n_dose"
+    "lcoef_infection_dose",
+    "pow_dose"
   )
 
   units <- list(
@@ -71,11 +71,13 @@ Noecker_2015_siv_infection_powerlaw <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_siv_infection")
+
   ini({
     # Noecker 2015 Figure 7 caption: powerlaw (lambda = 6.7 x 10^-3 and n = 0.32)
-    llambda_inf <- log(6.7e-3)
+    lcoef_infection_dose <- log(6.7e-3)
     label("Power-law infection-hazard scaling coefficient lambda (not stated)") # Figure 7 caption: powerlaw lambda = 6.7 x 10^-3 (no unit printed; scales D^n)
-    n_dose <- 0.32
+    pow_dose <- 0.32
     label("Power-law dose exponent n (unitless)") # Figure 7 caption: powerlaw n = 0.32 (n < 1 indicates sublinear dose scaling)
 
     # Binomial MLE model has no Gaussian residual variance; tiny placeholder
@@ -85,10 +87,10 @@ Noecker_2015_siv_infection_powerlaw <- function() {
   })
 
   model({
-    lambda_inf <- exp(llambda_inf)
+    coef_infection_dose <- exp(lcoef_infection_dose)
 
     # Equation (14) of Noecker 2015 Section 2.1.4: p_inf = 1 - exp(-lambda * D^n)
-    prob_siv_infection <- 1 - exp(-lambda_inf * DOSE_SIV_PARTICLES^n_dose)
+    prob_siv_infection <- 1 - exp(-coef_infection_dose * DOSE_SIV_PARTICLES^pow_dose)
 
     prob_siv_infection ~ add(addSd_prob_siv_infection)
   })

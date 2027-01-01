@@ -47,20 +47,13 @@ Kareva_2024_checkpointInhibitor_qsp <- function() {
   paper_specific_parameters <- c(
     "kill_cytotoxic",
     "kill_terminal",
-    "xi_cytotoxic",
-    "xi_terminal",
+    "sf_ratio_kill_cytotoxic",
+    "sf_ratio_kill_terminal",
     "kexp_cytotoxic",
     "kexp_terminal",
-    "kdeath_cytotoxic",
-    "ktr_cytotoxic_reversible",
     "thresh_reversible",
     "thresh_terminal",
     "kdrug_reversion",
-    "ktr_reversible_cytotoxic",
-    "ktr_reversible_terminal",
-    "kdeath_terminal",
-    "kprod_inflammation",
-    "kel_inflammation",
     "tcell_cytotoxic0",
     "kill_rate",
     "sw_reversible",
@@ -157,8 +150,8 @@ Kareva_2024_checkpointInhibitor_qsp <- function() {
     # Immune (Table 1)
     kill_cytotoxic <- fixed(0.09); label("Rate of tumour kill by cytotoxic T cells b (1/h)") # Table 1 b = 0.09
     kill_terminal <- fixed(0.01); label("Rate of tumour kill by terminally exhausted T cells c (1/h)") # Table 1 c = 0.01
-    xi_cytotoxic <- fixed(1); label("Ratio-dependent kill scaling for cytotoxic T cells xi1 (unitless)") # Table 1 xi1 = 1
-    xi_terminal <- fixed(1); label("Ratio-dependent kill scaling for terminally exhausted T cells xi3 (unitless)") # Table 1 xi3 = 1
+    sf_ratio_kill_cytotoxic <- fixed(1); label("Ratio-dependent kill scaling for cytotoxic T cells xi1 (unitless)") # Table 1 xi1 = 1
+    sf_ratio_kill_terminal <- fixed(1); label("Ratio-dependent kill scaling for terminally exhausted T cells xi3 (unitless)") # Table 1 xi3 = 1
     kexp_cytotoxic <- fixed(0.1); label("Cytotoxic T-cell expansion from kill by cytotoxic cells b1 (1/h)") # Table 1 b1 = 0.1
     kexp_terminal <- fixed(0.001); label("Cytotoxic T-cell expansion from kill by terminally exhausted cells c1 (1/h)") # Table 1 c1 = 0.001
     kdeath_cytotoxic <- fixed(0.045); label("Natural clearance rate of cytotoxic T cells d1 (1/h)") # code p.d1 = 0.045 (Table 1 prints d1 = 0.044; the code's 0.044 line is commented out)
@@ -203,12 +196,12 @@ Kareva_2024_checkpointInhibitor_qsp <- function() {
     if (inflammatory_signal > thresh_terminal) sw_terminal <- 1
 
     # Ratio-dependent per-capita tumour kill by y1 and y3
-    kill_rate <- kill_cytotoxic * tcell_cytotoxic / (xi_cytotoxic * tumor + tcell_cytotoxic) +
-      kill_terminal * tcell_exhausted_terminal / (xi_terminal * tumor + tcell_exhausted_terminal)
+    kill_rate <- kill_cytotoxic * tcell_cytotoxic / (sf_ratio_kill_cytotoxic * tumor + tcell_cytotoxic) +
+      kill_terminal * tcell_exhausted_terminal / (sf_ratio_kill_terminal * tumor + tcell_exhausted_terminal)
 
     d/dt(tumor) <- kgrow * tumor * (1 - tumor / tsmax) - kill_rate * tumor
-    d/dt(tcell_cytotoxic) <- tumor * (kexp_cytotoxic * tcell_cytotoxic / (xi_cytotoxic * tumor + tcell_cytotoxic) +
-      kexp_terminal * tcell_exhausted_terminal / (xi_terminal * tumor + tcell_exhausted_terminal)) +
+    d/dt(tcell_cytotoxic) <- tumor * (kexp_cytotoxic * tcell_cytotoxic / (sf_ratio_kill_cytotoxic * tumor + tcell_cytotoxic) +
+      kexp_terminal * tcell_exhausted_terminal / (sf_ratio_kill_terminal * tumor + tcell_exhausted_terminal)) +
       kdrug_reversion * Cc * tcell_exhausted_reversible +
       ktr_reversible_cytotoxic * tcell_exhausted_reversible * sw_recover -
       ktr_cytotoxic_reversible * tcell_cytotoxic * sw_reversible -

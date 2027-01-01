@@ -58,7 +58,7 @@ Checkley_2015_ceralasertib_qsp <- function() {
     "s_damaged_ir",
     "g2m_ir",
     "apoptosis_ir",
-    "atr_free",
+    "atr_unbound",
     "atr_bound",
     "atri"
   )
@@ -68,7 +68,6 @@ Checkley_2015_ceralasertib_qsp <- function() {
   # the in vitro initial-condition inputs are all specific to this publication.
   # kon / koff are canonical binding constants and are not declared here.
   paper_specific_parameters <- c(
-    "hill_repair",
     "k_g1exit",
     "fr_damage",
     "k_repair",
@@ -76,15 +75,10 @@ Checkley_2015_ceralasertib_qsp <- function() {
     "k_mitosis",
     "k_s_to_g2",
     "atr_half",
-    "zpan",
+    "sf_gh2ax_pan_invitro",
     "k_ir_repair",
     "k_ir_apop",
-    "cellseed",
-    "frac_g1",
-    "frac_g2",
-    "frac_stot",
-    "frac_sd",
-    "atr0"
+    "cellseed"
   )
 
   units <- list(
@@ -139,7 +133,7 @@ Checkley_2015_ceralasertib_qsp <- function() {
       specimen = "culture medium",
       verified = TRUE
     ),
-    atr_free = list(analyte = "free ATR", units = "umol/L", specimen = "culture medium", verified = TRUE),
+    atr_unbound = list(analyte = "free ATR", units = "umol/L", specimen = "culture medium", verified = TRUE),
     atr_bound = list(
       analyte = "ceralasertib-bound ATR",
       units = "umol/L",
@@ -199,7 +193,7 @@ Checkley_2015_ceralasertib_qsp <- function() {
     # ==================================================================
     # gamma-H2AX scaling and drug-ATR binding.
     # ==================================================================
-    zpan <- fixed(2.95487)
+    sf_gh2ax_pan_invitro <- fixed(2.95487)
     label("gamma-H2AX pan-nuclear scaling factor, in vitro; paper 'z in vitro' (unitless)") # Supp Table 2 'z (in vitro)' = 2.95487
     kon <- fixed(0.117798)
     label("ATR + ceralasertib association rate; paper 'kon' (1/h)") # Supp Table 2 'kon' = 0.117798 1/h
@@ -228,13 +222,13 @@ Checkley_2015_ceralasertib_qsp <- function() {
     label("Total fraction of cells in S, undamaged plus damaged, at seeding (fraction)") # Supp Table 1 / Shi 2008 'total S' = 0.32
     frac_sd <- fixed(0.0184)
     label("Fraction of cells in damaged S at seeding (fraction)") # Supp Table 1 / Shi 2008 'fraction of cells in Sd' = 0.0184
-    atr0 <- fixed(0.01)
+    rbase_atr_unbound <- fixed(0.01)
     label("Initial free-ATR level (umol/L)") # Supp Table 1 / ATR_simulation.m initial ATR = 0.01 umol/L
   })
   model({
     # Free-ATR repair-competence term: full repair when ATR is abundant,
     # inhibited to zero as drug binding depletes free ATR (Supp eq 2-3).
-    repair_active <- 1 - 1 / (1 + (atr_free / atr_half)^hill_repair)
+    repair_active <- 1 - 1 / (1 + (atr_unbound / atr_half)^hill_repair)
 
     # --- Undamaged cell cycle (Supp eq 1, 2, 4; the deposited code uses the
     #     S->G2/M rate in the dS/dt loss term, correcting the printed '-k5*S'
@@ -259,8 +253,8 @@ Checkley_2015_ceralasertib_qsp <- function() {
 
     # --- Reversible drug-ATR binding, mass action (Supp eq 11-12 / eq 50-51;
     #     in vitro the drug exposure `atri` is constant). ---
-    d/dt(atr_free) <- koff * atr_bound - kon * atr_free * atri
-    d/dt(atr_bound) <- kon * atr_free * atri - koff * atr_bound
+    d/dt(atr_unbound) <- koff * atr_bound - kon * atr_unbound * atri
+    d/dt(atr_bound) <- kon * atr_unbound * atri - koff * atr_bound
     d/dt(atri) <- 0
 
     # --- Initial conditions (ATR_simulation.m). ---
@@ -268,7 +262,7 @@ Checkley_2015_ceralasertib_qsp <- function() {
     g2m(0) <- frac_g2 * cellseed
     s_phase(0) <- (frac_stot - frac_sd) * cellseed
     s_damaged(0) <- frac_sd * cellseed
-    atr_free(0) <- atr0
+    atr_unbound(0) <- rbase_atr_unbound
 
     # --- Outputs. ---
     # Total viable cells (Supp eq 13, extended to the IR-damaged phases as in
@@ -279,7 +273,7 @@ Checkley_2015_ceralasertib_qsp <- function() {
     # nuclear signal, Supp eq 14) plus the IR-foci fraction (ATR_simulation.m
     # yH2AXfoci); for monotherapy the IR phases are zero and only the pan term
     # contributes.
-    gh2ax_pan <- (s_damaged + s_damaged_ir) / totalcells * 100 * zpan
+    gh2ax_pan <- (s_damaged + s_damaged_ir) / totalcells * 100 * sf_gh2ax_pan_invitro
     gh2ax_foci <- (g1_ir + s_damaged_ir + s_ir + g2m_ir) / totalcells * 100
     gh2ax <- gh2ax_pan + gh2ax_foci
   })

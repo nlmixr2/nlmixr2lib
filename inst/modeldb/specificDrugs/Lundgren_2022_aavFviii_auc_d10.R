@@ -81,6 +81,8 @@ Lundgren_2022_aavFviii_auc_d10 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_fviii_inhibitor")
+
   ini({
     # ==================================================================
     # Lundgren 2022 Figure 4Biv, "Day 10 AUCFVIII" simple logistic

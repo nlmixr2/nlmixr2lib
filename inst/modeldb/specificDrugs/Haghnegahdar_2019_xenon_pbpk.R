@@ -45,14 +45,11 @@ Haghnegahdar_2019_xenon_pbpk <- function() {
   )
   vignette <- "Haghnegahdar_2019_xenon_pbpk"
   paper_specific_parameters <- c(
-    "av",
-    "ktr",
+    "ventilation_alveolar",
     "pct_dose",
     "ptotal",
-    "rgas",
     "t_exp",
-    "tau_exp",
-    "temp",
+    "tperiod_exposure",
     "vf_brain",
     "vf_fat_poor",
     "vf_fat_rich",
@@ -188,7 +185,7 @@ Haghnegahdar_2019_xenon_pbpk <- function() {
     label("Inhaled gas volume percent during exposure (%)") # Results '67 % xenon'; 'a MAC that was 67 % of the tidal volume'
     t_exp <- fixed(60)
     label("Exposure on-duration per cycle (min)") # Results 'over a 60-min period' xenon administration
-    tau_exp <- fixed(1e9)
+    tperiod_exposure <- fixed(1e9)
     label("Exposure cycle length, default far beyond the single-exposure horizon (min)") # single continuous exposure default
 
     # =====================================================================
@@ -196,9 +193,9 @@ Haghnegahdar_2019_xenon_pbpk <- function() {
     # =====================================================================
     ptotal <- fixed(1.01325e5)
     label("Total pressure, 1 atm (Pa)") # Table 2 'Pressure [atm] 1.0'
-    rgas <- fixed(8314.4621)
+    gas_constant <- fixed(8314.4621)
     label("Universal gas constant (Pa*L/mol/K)") # ideal gas law constant (Pa.L.mol-1.K-1)
-    temp <- fixed(310.15)
+    temp_k <- fixed(310.15)
     label("Airway/body temperature (K)") # Table 2 'Temperature [K] 310.150'
 
     # =====================================================================
@@ -210,7 +207,7 @@ Haghnegahdar_2019_xenon_pbpk <- function() {
     label("Body weight (kg)") # Table 1 Body Weight = 70
     qc <- fixed(6.0)
     label("Cardiac output (L/min)") # Table 1 Cardiac Output = 6.00
-    av <- fixed(4.875)
+    ventilation_alveolar <- fixed(4.875)
     label("Alveolar ventilation (L/min)") # Eq. 14 text 'AV is the alveolar ventilation (4.875 L/min)'
 
     # Perfusion as a fraction of cardiac output. frac * qc reproduces the
@@ -289,8 +286,8 @@ Haghnegahdar_2019_xenon_pbpk <- function() {
     # out of every tau_exp minutes. (time %% tau_exp) < t_exp is 1 during
     # exposure.
     # ==================================================================
-    pct_gas <- pct_dose * ((time %% tau_exp) < t_exp)
-    cinhaled <- (ptotal / (rgas * temp)) * (pct_gas / 100)
+    pct_gas <- pct_dose * ((time %% tperiod_exposure) < t_exp)
+    cinhaled <- (ptotal / (gas_constant * temp_k)) * (pct_gas / 100)
 
     # ==================================================================
     # TRANSIT absorption-delay chain (Eq. 13), two serial compartments. The
@@ -341,8 +338,8 @@ Haghnegahdar_2019_xenon_pbpk <- function() {
     # constants are the 10% pulmonary shunt and 90/10 exhaled-gas mixing. This
     # is identical in form to Katz 2015 Eq. 1.
     # ==================================================================
-    carterial <- 0.9 * ((0.9 * av * cuptake) + (qc * cvenous)) /
-      (qc + 0.9 * av / pc_blood_gas) + 0.1 * cvenous
+    carterial <- 0.9 * ((0.9 * ventilation_alveolar * cuptake) + (qc * cvenous)) /
+      (qc + 0.9 * ventilation_alveolar / pc_blood_gas) + 0.1 * cvenous
 
     # ==================================================================
     # Perfusion-limited tissue ODEs (Eq. 8). States hold concentration.

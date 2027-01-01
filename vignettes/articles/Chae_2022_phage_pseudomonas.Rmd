@@ -93,23 +93,23 @@ ODE equation, and dimensional check in one place.
 
 | Equation / parameter | Value | Units | Source location |
 |---|---|---|---|
-| `lb0_exp1` (`B0`, Exp 1) | `log(0.017)` | OD600 | Poster Table 1 (SE 0.0012, RSE 7.26%) |
-| `lb0_exp2` (`B0`, Exp 2) | `log(0.008)` | OD600 | Poster Table 1 (SE 0.0019, RSE 23.58%) |
+| `linoculum_high_density` (`B0`, Exp 1) | `log(0.017)` | OD600 | Poster Table 1 (SE 0.0012, RSE 7.26%) |
+| `linoculum_low_density` (`B0`, Exp 2) | `log(0.008)` | OD600 | Poster Table 1 (SE 0.0019, RSE 23.58%) |
 | `lkgrow` (`g`) | `log(1.66)` | 1/h | Poster Table 1 (SE 0.029, RSE 1.73%) |
 | `lkgrow_res_1304a` (`g'`, 1304a) | `log(1.65)` | 1/h | Poster Table 1 (SE 0.025, RSE 1.54%) |
 | `lkgrow_res_1172` (`g'`, 1172) | `log(1.17)` | 1/h | Poster Table 1 (SE 0.0031, RSE 0.27%) |
 | `kgrow_res_1787` (`g'`, 1787) | `fixed(0)` | 1/h | Poster Table 1 (`0.0`, SE `-`, RSE `-`) |
-| `f_b2` (Fraction of `B2`) | `0.042` | fraction | Poster Table 1 (SE 0.0013, RSE 3.06%) |
-| `lbmax_1` (`Bmax,1`, majority `B1`) | `log(1.07)` | OD600 | Poster Table 1 (printed as `B2 = 1.07`, SE 0.0016, RSE 0.147%; transposed with `B1`, see Errata) |
-| `lbmax_2` (`Bmax,2`, minority `B2`) | `log(2.62)` | OD600 | Poster Table 1 (printed as `B1 = 2.62`, SE 0.021, RSE 0.809%; transposed with `B2`, see Errata) |
+| `f_susceptible_high_capacity` (Fraction of `B2`) | `0.042` | fraction | Poster Table 1 (SE 0.0013, RSE 3.06%) |
+| `lpopmax_susceptible_low_capacity` (`Bmax,1`, majority `B1`) | `log(1.07)` | OD600 | Poster Table 1 (printed as `B2 = 1.07`, SE 0.0016, RSE 0.147%; transposed with `B1`, see Errata) |
+| `lpopmax_susceptible_high_capacity` (`Bmax,2`, minority `B2`) | `log(2.62)` | OD600 | Poster Table 1 (printed as `B1 = 2.62`, SE 0.021, RSE 0.809%; transposed with `B2`, see Errata) |
 | `lbmax_res` (`Rmax`) | `log(1.8)` | OD600 | Poster Table 1 (SE 0.011, RSE 0.59%) |
 | `lkads_1304a` (`k_1304a`) | `log(0.38)` | 1/(h*OD600) | Poster Table 1 (`0.38 mL/h/OD600`, SE 0.14, RSE 35.9%; abstract `1.85e-9 mL/h`) |
 | `lkads_1172` (`k_1172`) | `log(6)` | 1/(h*OD600) | Poster Table 1 (`6 mL/h/OD600`, SE 1.56, RSE 26.1%; abstract `3.0e-8 mL/h`) |
 | `lkads_1787` (`k_1787`) | `log(12.63)` | 1/(h*OD600) | Poster Table 1 (`12.63 mL/h/OD600`, SE 0.12, RSE 0.935%; abstract `6.32e-8 mL/h`) |
 | `f_res_1304a_1172` (`f_R`, 1304a/1172) | `0.0091` | fraction | Poster Table 1 (SE 0.0051, RSE 56.5%; abstract `0.0091`) |
 | `f_res_1787` (`f_R`, 1787) | `fixed(0)` | fraction | Poster Table 1 (`0.0`, SE `-`, RSE `-`; abstract "near zero") |
-| `lkrep` (`v`) | `log(0.39)` | 1/h | Poster Table 1 (SE 0.042, RSE 11.0%) |
-| `lklys` (`w`) | `log(11.29)` | 1/h | Poster Table 1 (SE 0.087, RSE 0.773%) |
+| `lk_infected_lysing` (`v`) | `log(0.39)` | 1/h | Poster Table 1 (SE 0.042, RSE 11.0%) |
+| `lklysis_infected` (`w`) | `log(11.29)` | 1/h | Poster Table 1 (SE 0.087, RSE 0.773%) |
 | `lburst` (`b`) | `log(124.2)` | virions/cell | Poster Table 1 (SE 13.01, RSE 10.5%; abstract `124`) |
 | `addSd` | `fixed(0)` | OD600 | Not reported in abstract or poster; set to 0 (see Errata) |
 | `d/dt(B1)`, `d/dt(B2)` | n/a | OD600/h | Poster Eqs. 1-2 |
@@ -143,7 +143,7 @@ adsorption rate constants (`1.85e-9`, `3.0e-8`, and `6.32e-8 mL/h`, i.e.,
 
 | Equation / parameter | Value | Units | Source location |
 |---|---|---|---|
-| `lb0_cfu` (`B0`) | `fixed(log(1e8))` | CFU/mL | Poster Section 2.2 ("bacterial density of 1.0 x 10^8 CFU/mL") |
+| `linoculum` (`B0`) | `fixed(log(1e8))` | CFU/mL | Poster Section 2.2 ("bacterial density of 1.0 x 10^8 CFU/mL") |
 | `lk_bind` (`k`) | `log(1.38e-8)` | mL/(CFU*min) | Poster Table 2 (`1.38 x 10^-8 ml/min`, SE 0.036, RSE 2.61%) |
 | `lk_diss_1304a` (`k'`, 1304a) | `log(1.79)` | 1/min | Poster Table 2 (`1.79 /min`, SE 0.094, RSE 5.27%) |
 | `lk_diss_1172` (`k'`, 1172) | `log(0.16)` | 1/min | Poster Table 2 (`0.16 /min`, SE 0.016, RSE 10.0%) |
@@ -432,7 +432,7 @@ s_transposed <- rxode2::rxSolve(mod_inf, events = ev_diag, returnType = "data.fr
 s_literal <- rxode2::rxSolve(
   mod_inf,
   events = ev_diag,
-  params = c(lbmax_1 = log(2.62), lbmax_2 = log(1.07)),
+  params = c(lpopmax_susceptible_low_capacity = log(2.62), lpopmax_susceptible_high_capacity = log(1.07)),
   returnType = "data.frame"
 )
 
@@ -502,9 +502,9 @@ sim_ads <- rxode2::rxSolve(
   returnType = "data.frame"
 )
 stopifnot(
-  !anyNA(sim_ads$P_free),
-  all(sim_ads$P_free >= -1e-6 * max(sim_ads$P_free)),
-  all(sim_ads$C >= -1e-6 * max(sim_ads$P_free))
+  !anyNA(sim_ads$phage_unbound),
+  all(sim_ads$phage_unbound >= -1e-6 * max(sim_ads$phage_unbound)),
+  all(sim_ads$C >= -1e-6 * max(sim_ads$phage_unbound))
 )
 
 # Closed-form biexponential solution for exact numerical verification
@@ -527,7 +527,7 @@ sim_ads <- sim_ads |>
       analytic_P(time, kp = 1.79),
       analytic_P(time, kp = 0.16)
     ),
-    abs_err = abs(P_free - P_analytic),
+    abs_err = abs(phage_unbound - P_analytic),
     total_rev = P + C
   )
 
@@ -542,7 +542,7 @@ for (ph in c("Phage 1304a", "Phage 1172")) {
 
 sim_ads$phage <- factor(sim_ads$phage, levels = c("Phage 1304a", "Phage 1172"))
 
-ggplot(sim_ads, aes(time, P_free)) +
+ggplot(sim_ads, aes(time, phage_unbound)) +
   geom_line(colour = "#8856a7", linewidth = 0.9) +
   facet_wrap(~phage, ncol = 1) +
   coord_cartesian(ylim = c(0, 1)) +
@@ -558,13 +558,13 @@ ggplot(sim_ads, aes(time, P_free)) +
 ```{r figure-2-table}
 ads_key <- sim_ads |>
   filter(time %in% c(0, 1, 2, 5, 10, 15, 20, 25)) |>
-  select(phage, time, P_free, C, P_analytic, abs_err)
+  select(phage, time, phage_unbound, C, P_analytic, abs_err)
 
 ads_key |>
   dplyr::rename(
     "Phage strain" = phage,
     "Time (min)" = time,
-    "Unadsorbed P (ODE)" = P_free,
+    "Unadsorbed P (ODE)" = phage_unbound,
     "Reversibly bound C (ODE)" = C,
     "Unadsorbed P (exact)" = P_analytic,
     "Abs error" = abs_err
@@ -578,7 +578,7 @@ ads_key |>
 # Phage 1304a: ~0.56 at 1 min, ~0.22 at 10 min, ~0.08 at 20 min
 # Phage 1172: ~0.29 at 1 min, ~0.02 at 10 min, < 0.01 at 20 min
 p_at <- function(ph, tm) {
-  v <- ads_key$P_free[ads_key$phage == ph & ads_key$time == tm]
+  v <- ads_key$phage_unbound[ads_key$phage == ph & ads_key$time == tm]
   stopifnot(length(v) == 1L)
   v
 }

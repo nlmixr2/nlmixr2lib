@@ -251,7 +251,7 @@ knitr::kable(cmp)
   constant (`d/dt(atri) = 0`); binding consumes free ATR but not the large drug
   excess. A wash-out is encoded as a negative bolus into `atri`.
 - **gamma-H2AX scaling.** The in vitro pan-nuclear scaling factor
-  `zpan` = 2.95487 is used. Supplementary Table 2 also reports an in vivo
+  `sf_gh2ax_pan_invitro` = 2.95487 is used. Supplementary Table 2 also reports an in vivo
   scaling factor z = 0.906667 for the xenograft layer, which is not part of this
   in vitro model. For the IR arm, the gamma-H2AX output here follows the
   deposited code's unscaled foci term; the supplement's IR data workbook applies

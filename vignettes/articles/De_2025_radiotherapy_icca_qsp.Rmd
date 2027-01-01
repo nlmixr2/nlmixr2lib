@@ -56,7 +56,7 @@ Ground-truth clinical response was defined as local control (LC) exceeding 24
 months, yielding 34 responders and 120 non-responders. Each patient's pre- and
 post-RT viable tumor enhancement volumes were fitted individually in MATLAB
 (`ode45` and `lsqcurvefit`) to estimate two patient-specific parameters (tumor
-growth rate `kgrow` / gamma and radiation resistance coefficient `alpha_rad` /
+growth rate `kgrow` / gamma and radiation resistance coefficient `pow_fvasc_tumor` /
 alpha), using CT-derived pre-treatment tumor blood volume fraction (`fvasc_tumor`
 / BVF) and three literature-fixed mechanistic constants. All 154 individual
 fits are reported in Supplementary Table 5.
@@ -78,10 +78,10 @@ trace_tbl <- tibble::tribble(
   "ed50 (D50)", "In vitro half-maximal inhibitory radiation dose (fixed)", "1", "Gy", "Supplementary Table 1 (ref 2, Schwarz et al. 2020)",
   "kdecay (k)", "Decay rate constant of residual biological radiation effect (fixed)", "0.1", "1/day", "Supplementary Table 1 (ref 3, Xia et al. 2025)",
   "kgrow (gamma)", "First-order tumor growth rate constant (cohort mean, N = 154)", "0.012063", "1/day", "Supplementary Table 5 (R mean 0.0046 in Fig. 3C; NR mean 0.0142 in Fig. 3D)",
-  "alpha_rad (alpha)", "Radiation resistance exponent on BVF (cohort mean, N = 154)", "0.70941", "unitless", "Supplementary Table 5 (R mean 0.52 in Fig. 3C; NR mean 0.76 in Fig. 3D)",
+  "pow_fvasc_tumor (alpha)", "Radiation resistance exponent on BVF (cohort mean, N = 154)", "0.70941", "unitless", "Supplementary Table 5 (R mean 0.52 in Fig. 3C; NR mean 0.76 in Fig. 3D)",
   "fvasc_tumor (BVF)", "Pre-treatment tumor blood volume fraction (fixed cohort mean, N = 154)", "0.12542", "fraction", "Supplementary Table 5 (R mean 0.13 in Fig. 3C; NR mean 0.12 in Fig. 3D)",
   "TUM_VOL (V_enh^0)", "Pre-RT viable tumor enhancement volume covariate (converted via /1000)", "patient-specific", "mm^3 -> cm^3", "Methods (Eq. 1 initial condition); Fig. 3C (~25 cm^3), Fig. 3D (~17 cm^3)",
-  "ed50_eff", "Effective half-maximal inhibitory dose: ed50 / fvasc_tumor^alpha_rad", "derived", "Gy", "Methods (unnumbered equation after Eq. 1)",
+  "ed50_eff", "Effective half-maximal inhibitory dose: ed50 / fvasc_tumor^pow_fvasc_tumor", "derived", "Gy", "Methods (unnumbered equation after Eq. 1)",
   "kdeath_rad", "Realized radiation kill rate: kkill * rad_depot / (ed50_eff + rad_depot)", "derived", "1/day", "Methods (Eq. 1 and text)",
   "d/dt(rad_depot)", "First-order decay of residual radiation effect: -kdecay * rad_depot", "ODE state", "Gy/day", "Methods (superposition kernel D(t), bolus amt = D0 Gy per fraction)",
   "d/dt(tumor_vol)", "Net viable tumor enhancement volume rate: (kgrow - kdeath_rad) * tumor_vol", "ODE state", "cm^3/day", "Methods (Eq. 1)"
@@ -96,7 +96,7 @@ knitr::kable(
 Every term is dimensionally consistent:
 
 * `d/dt(rad_depot) = -kdecay * rad_depot`: `(1/day) * Gy = Gy/day`.
-* `ed50_eff = ed50 / fvasc_tumor^alpha_rad`: `Gy / (fraction^unitless) = Gy`.
+* `ed50_eff = ed50 / fvasc_tumor^pow_fvasc_tumor`: `Gy / (fraction^unitless) = Gy`.
 * `kdeath_rad = kkill * rad_depot / (ed50_eff + rad_depot)`: `(1/day) * Gy / Gy = 1/day`.
 * `tumor_vol(0) = TUM_VOL / 1000`: `mm^3 / (1000 mm^3/cm^3) = cm^3`.
 * `d/dt(tumor_vol) = (kgrow - kdeath_rad) * tumor_vol`: `(1/day) * cm^3 = cm^3/day`.
@@ -242,7 +242,7 @@ rel_err_untreated <- max(abs(sim_untreated$tumor_vol / expected_untreated - 1))
 
 # 2. Multi-fraction closed-form analytical identity check (Average Responder)
 mod_resp <- mod |>
-  rxode2::ini(kgrow = 0.004601, alpha_rad = 0.521217, fvasc_tumor = 0.130240)
+  rxode2::ini(kgrow = 0.004601, pow_fvasc_tumor = 0.521217, fvasc_tumor = 0.130240)
 ev_resp <- build_rt_events(
   total_dose = 66,
   n_frac = 17,
@@ -341,7 +341,7 @@ non-responder (panel D; `gamma = 0.014177`, `alpha = 0.7627`, `BVF = 0.1241`,
 
 ```{r figure-3, fig.height = 6.5}
 fig3_specs <- tibble::tribble(
-  ~panel, ~kgrow, ~alpha_rad, ~fvasc_tumor, ~dose, ~n_frac, ~t_start, ~gap, ~v0_cm3, ~t_max, ~d50_eff_pub,
+  ~panel, ~kgrow, ~pow_fvasc_tumor, ~fvasc_tumor, ~dose, ~n_frac, ~t_start, ~gap, ~v0_cm3, ~t_max, ~d50_eff_pub,
   "A: Responder (ID 54)", 0.001133144, 0.43944044, 0.11673307, 67.5, 15L, 10, 1.9, 2.96, 175, 2.6,
   "B: Non-responder (ID 47)", 0.016318099, 0.62959695, 0.00270992, 67.5, 15L, 13, 1.33, 0.58, 90, 41.0,
   "C: Average Responder", 0.004601, 0.521217, 0.130240, 66.0, 17L, 35, 1.33, 24.4, 150, 2.9,
@@ -356,7 +356,7 @@ for (i in seq_len(nrow(fig3_specs))) {
   mod_i <- mod |>
     rxode2::ini(
       kgrow = sp$kgrow,
-      alpha_rad = sp$alpha_rad,
+      pow_fvasc_tumor = sp$pow_fvasc_tumor,
       fvasc_tumor = sp$fvasc_tumor
     )
   obs_t <- seq(0, sp$t_max, by = 0.5)
@@ -458,7 +458,7 @@ regimens_t6 <- tibble::tribble(
 )
 
 mod_nr <- mod |>
-  rxode2::ini(kgrow = 0.014177, alpha_rad = 0.762731, fvasc_tumor = 0.124055)
+  rxode2::ini(kgrow = 0.014177, pow_fvasc_tumor = 0.762731, fvasc_tumor = 0.124055)
 
 run_opt_arm <- function(mod_arm, arm_label, t_start_base, v0_cm3, gap = 1.33) {
   out_traj <- list()
@@ -608,7 +608,7 @@ run_gsa_group <- function(gamma_val, alpha_val, bvf_val, dose_val, n_frac_val, v
     ed50 = lhs_sample(n_lhs, 1.0),
     kdecay = lhs_sample(n_lhs, 0.1),
     kgrow = gamma_val,
-    alpha_rad = alpha_val,
+    pow_fvasc_tumor = alpha_val,
     fvasc_tumor = bvf_val
   )
 
@@ -695,7 +695,7 @@ gsa_res |>
   population model; no inter-individual variability (OMEGA) or residual error
   (SIGMA) was estimated. The packaged model faithfully preserves this
   deterministic structure with no artificial random effects. Default `ini()`
-  values for `kgrow` (0.012063 1/day), `alpha_rad` (0.70941), and `fvasc_tumor`
+  values for `kgrow` (0.012063 1/day), `pow_fvasc_tumor` (0.70941), and `fvasc_tumor`
   (0.12542) are the cohort arithmetic means across all 154 patients tabulated
   in Supplementary Table 5; users can override them to simulate the average
   responder (Fig. 3C), average non-responder (Fig. 3D), or any individual

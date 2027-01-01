@@ -324,5 +324,13 @@ former_names:
   now: lmtt
   models: 1
   step: short-stems
+- name: TPL
+  now: mtt_platelet
+  models: 1
+  step: incoming-models
+- name: TPP
+  now: mtt_proplatelet
+  models: 1
+  step: incoming-models
 gloss: canonical mean transit time
 section: Paper-named mechanistic parameters

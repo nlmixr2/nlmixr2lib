@@ -108,15 +108,13 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     "c_tissue"
   )
   paper_specific_parameters <- c(
-    "lkow",
-    "lkplw",
-    "lkfpw",
-    "lkspw",
+    "log10_kp_octanol_water",
+    "log10_kp_phospholipid_water",
+    "log10_kp_protein_functional_water",
+    "log10_kp_protein_structural_water",
     "lknlomw",
-    "lkoc",
-    "mw",
+    "log10_kp_organic_carbon_water",
     "pfaa_density",
-    "fw",
     "growth",
     "a_gill",
     "a_tissue",
@@ -160,15 +158,14 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     "vf_sp_blood",
     "vf_nlom_blood",
     "vf_w_blood",
-    "beta_nlom",
-    "v_water",
+    "coef_sorption_nlom",
     "c_doc",
     "doc_density",
     "k_desorption",
     "d_doc",
     "cwater",
     "water_clamp",
-    "t0_day"
+    "time_offset_growth"
   )
 
   population <- list(
@@ -208,17 +205,17 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     # =====================================================================
 
     # ---- Chemical-specific inputs: defaults are PFOS --------------------
-    lkow <- fixed(3.33)
+    log10_kp_octanol_water <- fixed(3.33)
     label("log10 neutral-lipid (octanol)-water partition coefficient for ionized PFAA (unitless)") # Table S2 logKOW, PFOS
-    lkplw <- fixed(4.88)
+    log10_kp_phospholipid_water <- fixed(4.88)
     label("log10 phospholipid-water partition coefficient for ionized PFAA (unitless)") # Table S2 logKPL/W, PFOS
-    lkfpw <- fixed(4.81)
+    log10_kp_protein_functional_water <- fixed(4.81)
     label("log10 functional-protein-water partition coefficient for ionized PFAA (unitless)") # Table S2 logKFP/W, PFOS
-    lkspw <- fixed(2.94)
+    log10_kp_protein_structural_water <- fixed(2.94)
     label("log10 structural-protein-water partition coefficient for ionized PFAA (unitless)") # Table S2 logKSP/W, PFOS
     lknlomw <- fixed(3.33)
     label("log10 non-lipid-organic-matter-water partition coefficient for ionized PFAA (unitless)") # Table S2 logKNLOM/W, PFOS (= logKOW)
-    lkoc <- fixed(3.20)
+    log10_kp_organic_carbon_water <- fixed(3.20)
     label("log10 organic-carbon (DOC)-water partition coefficient for ionized PFAA (unitless)") # Table S2 logKOC, PFOS; = log10 KDOC/w
     mw <- fixed(500.13)
     label("PFAA molecular weight (g/mol)") # PFAA_inputs.xlsx MW, PFOS
@@ -228,7 +225,7 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     label("Renal (kidney) elimination rate constant (1/s)") # Table S2 ke (1.6e-7 1/s), PFOS; Sun 2022 / Ng 2013
 
     # ---- Fish physiology (8 g rainbow trout) ----------------------------
-    fw <- fixed(8)
+    rbase_weight_fish <- fixed(8)
     label("Initial fish body weight (g)") # Table S1 FW; SI Table S4
     growth <- fixed(4.9e-3)
     label("Linear fish growth rate (g/day)") # Table S1 g
@@ -327,7 +324,7 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     label("Blood non-lipid-organic-matter volume fraction for K_blood/w (unitless)") # deposited code tissue$blood NLOM; SI Table S5
     vf_w_blood <- fixed(0.93607)
     label("Blood water volume fraction for K_blood/w (unitless)") # deposited code tissue$blood W; SI Table S5
-    beta_nlom <- fixed(0.035)
+    coef_sorption_nlom <- fixed(0.035)
     label("NLOM-sorption adjustment coefficient on KNLOM/w (unitless)") # Table S1 Eq. 8.1; Armitage et al. 2013 beta = 0.035
 
     # ---- Water / environment (SI Table S1, S-2) -------------------------
@@ -345,7 +342,7 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     label("Total PFAA concentration in tank water at exposure onset (ug/cm^3)") # deposited code initial_concentration; Table S1 Cwater default 1
     water_clamp <- fixed(0)
     label("Water-dynamics switch: 0 = laboratory depleting water, 1 = constant aqueous influx (unitless)") # modified vs standard laboratory test setting (Methods)
-    t0_day <- fixed(0)
+    time_offset_growth <- fixed(0)
     label("Simulation day at t = 0, growth-curve offset (day)") # 0 for an uptake solve; set 28 to continue growth in a depuration solve
   })
 
@@ -355,48 +352,48 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     sec_per_day <- 86400
 
     # ---- Chemical partition coefficients (linear space) from log10 ------
-    kow <- 10^(lkow)
-    kplw <- 10^(lkplw)
-    kfpw <- 10^(lkfpw)
-    kspw <- 10^(lkspw)
+    kp_octanol_water <- 10^(log10_kp_octanol_water)
+    kp_phospholipid_water <- 10^(log10_kp_phospholipid_water)
+    kp_protein_functional_water <- 10^(log10_kp_protein_functional_water)
+    kp_protein_structural_water <- 10^(log10_kp_protein_structural_water)
     knw <- 10^(lknlomw)
-    koc <- 10^(lkoc)
+    kp_organic_carbon_water <- 10^(log10_kp_organic_carbon_water)
 
     # ---- Per-organ tissue-water partition coefficients (Eq. 8.1) --------
     # K_organ = kow*NL + kplw*PL + kfpw*FP + kspw*SP + beta_nlom*knw*NLOM + W
-    k_gill <- kow * vf_nl_gill + kplw * vf_pl_gill + kfpw * vf_fp_gill +
-      kspw * vf_sp_gill + beta_nlom * knw * vf_nlom_gill + vf_w_gill
-    k_liver <- kow * vf_nl_liver + kplw * vf_pl_liver + kfpw * vf_fp_liver +
-      kspw * vf_sp_liver + beta_nlom * knw * vf_nlom_liver + vf_w_liver
-    k_kidney <- kow * vf_nl_kidney + kplw * vf_pl_kidney + kfpw * vf_fp_kidney +
-      kspw * vf_sp_kidney + beta_nlom * knw * vf_nlom_kidney + vf_w_kidney
-    k_muscle <- kspw # muscle = 100% structural protein
-    k_adipose <- kow # adipose = 100% neutral lipid
-    k_blood_water <- kow * vf_nl_blood + kplw * vf_pl_blood + kfpw * vf_fp_blood +
-      kspw * vf_sp_blood + beta_nlom * knw * vf_nlom_blood + vf_w_blood
+    k_gill <- kp_octanol_water * vf_nl_gill + kp_phospholipid_water * vf_pl_gill + kp_protein_functional_water * vf_fp_gill +
+      kp_protein_structural_water * vf_sp_gill + coef_sorption_nlom * knw * vf_nlom_gill + vf_w_gill
+    k_liver <- kp_octanol_water * vf_nl_liver + kp_phospholipid_water * vf_pl_liver + kp_protein_functional_water * vf_fp_liver +
+      kp_protein_structural_water * vf_sp_liver + coef_sorption_nlom * knw * vf_nlom_liver + vf_w_liver
+    k_kidney <- kp_octanol_water * vf_nl_kidney + kp_phospholipid_water * vf_pl_kidney + kp_protein_functional_water * vf_fp_kidney +
+      kp_protein_structural_water * vf_sp_kidney + coef_sorption_nlom * knw * vf_nlom_kidney + vf_w_kidney
+    k_muscle <- kp_protein_structural_water # muscle = 100% structural protein
+    k_adipose <- kp_octanol_water # adipose = 100% neutral lipid
+    k_blood_water <- kp_octanol_water * vf_nl_blood + kp_phospholipid_water * vf_pl_blood + kp_protein_functional_water * vf_fp_blood +
+      kp_protein_structural_water * vf_sp_blood + coef_sorption_nlom * knw * vf_nlom_blood + vf_w_blood
 
     # Whole-tissue partition coefficient (Eq. 8), volume-weighted over the
     # tissue organs and normalized to the non-blood body fraction.
     vf_tissue <- 1 - vf_blood
     k_tissue_water <- (k_liver * vf_liver + k_kidney * vf_kidney +
       k_muscle * vf_muscle + k_adipose * vf_adipose + k_gill * vf_gill) / vf_tissue
-    k_doc_water <- koc
+    k_doc_water <- kp_organic_carbon_water
 
     # ---- Diffusivities and permeabilities (Eqs. 1-1.2, 5) ---------------
-    d_free <- 1.52e-4 * (mw / pfaa_density)^(-0.64) # Eq. 1.1.1 (cm^2/s)
+    diffusivity_aqueous_unbound <- 1.52e-4 * (mw / pfaa_density)^(-0.64) # Eq. 1.1.1 (cm^2/s)
     d_mem <- (10^(-4.13 - 0.453 * log10(mw)) * 1.348) / 10 # deposited code (cm^2/s)
-    k_mem <- kplw * vf_ph + kfpw * vf_fp # Eq. 1.2
+    k_mem <- kp_phospholipid_water * vf_ph + kp_protein_functional_water * vf_fp # Eq. 1.2
     p_mem <- (k_mem * d_mem) / x_mem # Eq. 1.2
-    p_abl <- (d_free + d_doc * k_doc_water * c_doc) / x_abl # Eq. 1.1
+    p_abl <- (diffusivity_aqueous_unbound + d_doc * k_doc_water * c_doc) / x_abl # Eq. 1.1
     p_gill <- 1 / (1 / p_abl + 1 / p_mem) # Eq. 1 (series resistance)
-    p_tissue <- (kplw * d_mem) / x_mem # Eq. 5
+    p_tissue <- (kp_phospholipid_water * d_mem) / x_mem # Eq. 5
 
     # DOC colloid volume in the tank (cm^3).
     v_doc <- c_doc * (v_water / 1000) * (1 / doc_density) * 1000
 
     # ---- Time-varying fish size, volumes and growth dilution (Eq. 5) ----
-    t_day <- t0_day + t
-    fw_t <- fw + growth * t_day
+    t_day <- time_offset_growth + t
+    fw_t <- rbase_weight_fish + growth * t_day
     v_blood <- fw_t * vf_blood
     v_tissue_vol <- fw_t * vf_tissue
     growth_dil <- growth / fw_t # 1/day, (dV/dt)/V
@@ -407,7 +404,7 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     m_water_blood <- p_gill * a_gill * (c_free_water - c_free_blood)
     m_blood_tissue <- p_tissue * a_tissue * (c_free_blood - c_tissue / k_tissue_water)
     m_renal_el <- kel_renal * v_blood * vf_water_blood * c_free_blood
-    m_colloids_free <- k_desorption * v_colloids * (c_bound_blood - c_free_blood * k_blood_water)
+    m_desorption_colloids <- k_desorption * v_colloids * (c_bound_blood - c_free_blood * k_blood_water)
     m_doc_water <- k_desorption * v_doc * (c_doc_water - c_free_water * k_doc_water)
 
     # ---- ODE system (Eqs. 1-4); concentrations in ug/cm3, time in days --
@@ -419,9 +416,9 @@ Hu_2026_pfaa_fish_pbtk <- function() {
       ((-m_water_blood + m_doc_water + m_renal_el) / v_water) * sec_per_day
     d/dt(c_doc_water) <- (1 - water_clamp) *
       ((-m_doc_water) / v_doc) * sec_per_day
-    d/dt(c_free_blood) <- ((m_water_blood + m_colloids_free - m_blood_tissue - m_renal_el) /
+    d/dt(c_free_blood) <- ((m_water_blood + m_desorption_colloids - m_blood_tissue - m_renal_el) /
       (v_blood * vf_water_blood)) * sec_per_day - c_free_blood * growth_dil
-    d/dt(c_bound_blood) <- ((-m_colloids_free) / v_colloids) * sec_per_day -
+    d/dt(c_bound_blood) <- ((-m_desorption_colloids) / v_colloids) * sec_per_day -
       c_bound_blood * growth_dil
     d/dt(c_tissue) <- ((m_blood_tissue) / v_tissue_vol) * sec_per_day -
       c_tissue * growth_dil
@@ -432,8 +429,8 @@ Hu_2026_pfaa_fish_pbtk <- function() {
     # states default to 0. For a depuration solve set cwater = 0 (water starts
     # clean) and seed c_free_blood / c_bound_blood / c_tissue through rxSolve's
     # `inits` with the uptake end-state; both IC lines then evaluate to 0.
-    c_free_water(0) <- cwater / (1 + 10^(lkoc) * c_doc)
-    c_doc_water(0) <- cwater * 10^(lkoc) * c_doc / (1 + 10^(lkoc) * c_doc)
+    c_free_water(0) <- cwater / (1 + 10^(log10_kp_organic_carbon_water) * c_doc)
+    c_doc_water(0) <- cwater * 10^(log10_kp_organic_carbon_water) * c_doc / (1 + 10^(log10_kp_organic_carbon_water) * c_doc)
 
     # ---- Derived total concentrations and whole-body burden -------------
     # c_blood_total folds the colloid-bound mass back into the whole-blood

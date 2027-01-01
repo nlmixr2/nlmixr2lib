@@ -69,25 +69,26 @@ the Supplementary Material.
 
 | Equation / quantity | Form | Source |
 |---|---|---|
-| Media solubility with 1% DMSO cosolvency | `solm = 10^(log10(solw) + dmso*(4.78*kow - 13.86))` | Eq 1 (Kwon and Kwon 2012) |
-| Solubility-limited dose split | `media(0) = min(solm*vmedia, cm0*vmedia)`; remainder undissolved | Methods, Absorption/distribution; CSL INITIAL |
-| Undissolved redissolution | `d/dt(undissolved) = -ksol*undissolved*(1 - cm/solm)` | CSL DERIVATIVE |
-| Wall binding, two Langmuir sites | `d/dt(wall_i) = (cm*cbs_i*kon - cb_i*kon*kd_i)*vmedia` | Eqs 2-5 |
-| Embryo uptake (diffusion-limited) | `rzfi = pazf*sazf*(cm - czf/pzfm)` | Eq 6 |
-| Metabolism (liver-scaled) | `rzfm = clc*(vl/1000)*czf` | Eq 7 |
+| Media solubility with 1% DMSO cosolvency | `solm = 10^(log10(solubility_water) + f_dmso_media*(4.78*log10_kp_octanol_water - 13.86))` | Eq 1 (Kwon and Kwon 2012) |
+| Solubility-limited dose split | `media(0) = min(solm*vmedia, conc_nominal_media*vmedia)`; remainder undissolved | Methods, Absorption/distribution; CSL INITIAL |
+| Undissolved redissolution | `d/dt(undissolved) = -kdissolution*undissolved*(1 - cm/solm)` | CSL DERIVATIVE |
+| Wall binding, two Langmuir sites | `d/dt(wall_i) = (cm*cbs_i*kon_wall - cb_i*kon_wall*kd_i)*vmedia` | Eqs 2-5 |
+| Embryo uptake (diffusion-limited) | `rzfi = permeability_media_embryo*sazf*(cm - czf/kp_embryo_media)` | Eq 6 |
+| Metabolism (liver-scaled) | `rzfm = cl_metabolic_liver*(vl/1000)*czf` | Eq 7 |
 | Liver fractional volume (loglogistic) | `vlc = expit(0.083*(hpf - hpf50liv))*livfrac` | Eq 8 |
-| Volatilisation to headspace | `rem = kem*media` | Methods, Losses |
+| Volatilisation to headspace | `rem = k_media_headspace*media` | Methods, Losses |
 | Embryo geometry (yolk sphere + body cylinder) | time-varying `sazf`, `vzf` | CSL DYNAMIC (Kimmel 1995) |
 
 Chemical-specific parameters are Supplementary Table S5 (transcribed below). The
-shared structural constants (`vmedia = 0.1 mL`, `rw = 0.318 cm`, `kon = 3600`,
-`abs10c = 1000 nmol/cm^2`, `ksol = 1e5`, `ky = -0.0188`, `le0 = 0.075`,
+shared structural constants (`vmedia = 0.1 mL`, `radius_well = 0.318 cm`,
+`kon_wall = 3600`, `bmax_wall_low_affinity = 1000 nmol/cm^2`, `kdissolution = 1e5`,
+`kdecay_yolk_volume = -0.0188`, `rbase_length_embryo = 0.075`,
 `hpf50liv = 97.193`, `livfrac = 0.0085`) are identical across all nine files.
 
 ```{r param-table}
-# Supplementary Table S5, verbatim (abs10c = 1000 nmol/cm^2 for every PAH).
+# Supplementary Table S5, verbatim (bmax_wall_low_affinity = 1000 nmol/cm^2 for every PAH).
 tableS5 <- tibble::tribble(
-  ~chemical,        ~cm0,  ~abs20c,  ~kd1,       ~kd2,       ~kem,     ~pzfm,      ~pazf,   ~clc,       ~solw,  ~kow,
+  ~chemical,        ~conc_nominal_media,  ~bmax_wall_high_affinity,  ~kd_wall_low_affinity,       ~kd_wall_high_affinity,       ~k_media_headspace,     ~kp_embryo_media,      ~permeability_media_embryo,   ~cl_metabolic_liver,       ~solubility_water,  ~log10_kp_octanol_water,
   "naphthalene",    2.63,  0.0164,   50000,      1e-4,       3.38556,  2093.69,    0.14374, 3327.59,    247,    3.30,
   "acenaphthylene", 1.45,  0.0033,   50000,      1e-4,       2.61994,  2456.50,    0.29215, 10984.16,   108,    3.92,
   "fluorene",       1.35,  0.0086,   28383.97,   1e-4,       1.28429,  2180.81,    0.34054, 5082.10,    15.5,   4.18,
@@ -102,29 +103,30 @@ knitr::kable(tableS5, digits = 5, caption = "Supplementary Table S5 chemical-spe
 ```
 
 For the volatile PAHs (naphthalene, acenaphthylene, fluorene, phenanthrene) the
-low-affinity site 1 is switched off by a very large `kd1` (50000 uM for the two
+low-affinity site 1 is switched off by a very large `kd_wall_low_affinity` (50000 uM for the two
 most volatile), so binding is to the high-affinity site 2 only. For the two
 monophasic hydrophobic PAHs (chrysene, benz[a]anthracene) site 2 is switched off
-by `kd2 = 50000 uM`, so binding is to site 1 only, exactly as the paper
+by `kd_wall_high_affinity = 50000 uM`, so binding is to site 1 only, exactly as the paper
 describes ("one dominant binding site"). The uniform two-site structure
 reproduces both cases.
 
 # Simulation helper
 
 The model is deterministic, so each chemical is a single `rxSolve`. The exposure
-clock `t` is hours since exposure start; add `hpf0` to recover hpf.
+clock `t` is hours since exposure start; add `age_embryo_exposure_start` to recover hpf.
 
 ```{r helper}
-# Solve one chemical over an exposure window. cm0/hpf0 override the shipped
-# per-chemical defaults so the same model can reproduce the training exposure
-# (hpf0 = 8) or the Geier exposure (hpf0 = 6).
-solve_pah <- function(model_name, cm0 = NULL, hpf0 = 8, t_end = 112, by = 0.25) {
+# Solve one chemical over an exposure window. conc_nominal_media and
+# age_embryo_exposure_start override the shipped per-chemical defaults so the
+# same model can reproduce the training exposure (age_embryo_exposure_start = 8)
+# or the Geier exposure (age_embryo_exposure_start = 6).
+solve_pah <- function(model_name, conc_nominal_media = NULL, age_embryo_exposure_start = 8, t_end = 112, by = 0.25) {
   mod <- readModelDb(model_name)
-  pars <- c(hpf0 = hpf0)
-  if (!is.null(cm0)) pars <- c(pars, cm0 = cm0)
+  pars <- c(age_embryo_exposure_start = age_embryo_exposure_start)
+  if (!is.null(conc_nominal_media)) pars <- c(pars, conc_nominal_media = conc_nominal_media)
   ev <- rxode2::et(seq(0, t_end, by = by))
   s <- rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame")
-  s$hpf <- s$time + hpf0
+  s$hpf <- s$time + age_embryo_exposure_start
   s$chemical <- model_name
   s
 }
@@ -140,7 +142,7 @@ an ODE term has the wrong sign or a missing coupling.
 ```{r massbalance}
 massbal <- vapply(pah_models, function(nm) {
   s <- solve_pah(nm)
-  dose <- s$media[1] + s$undissolved[1] # a0 = cm0*vmedia, split at t0
+  dose <- s$media[1] + s$undissolved[1] # a0 = conc_nominal_media*vmedia, split at t0
   tot <- with(
     s,
     media + undissolved + wall1 + wall2 + fish + volatilized + metabolized
@@ -243,7 +245,7 @@ sensitivity analysis).
 
 ```{r pknca-auc}
 conc_auc <- dplyr::bind_rows(lapply(seq_along(pah_models), function(i) {
-  s <- solve_pah(pah_models[i], cm0 = 5, t_end = 112, by = 0.5)
+  s <- solve_pah(pah_models[i], conc_nominal_media = 5, t_end = 112, by = 0.5)
   tibble::tibble(
     id = i,
     chemical = sub("Rude_2025_", "", pah_models[i]),
@@ -309,7 +311,7 @@ geier_cmp <- geier48 |>
   dplyr::rowwise() |>
   dplyr::mutate(
     predicted_nmol = {
-      s <- solve_pah(model, cm0 = 24.75, hpf0 = 6, t_end = 42, by = 0.25)
+      s <- solve_pah(model, conc_nominal_media = 24.75, age_embryo_exposure_start = 6, t_end = 42, by = 0.25)
       s$fish[nrow(s)]
     }
   ) |>
@@ -357,7 +359,7 @@ paper identifies.
   name; all nine share this article.
 - **Model code outranks the text.** The structural equations, geometric and
   physiological constants (well geometry, yolk-sphere/body-cylinder embryo
-  geometry, the loglogistic liver-growth constants, `ksol`, `kon`) are taken
+  geometry, the loglogistic liver-growth constants, `kdissolution`, `kon_wall`) are taken
   from the Magnolia/CSL model code in the Supplementary Material, which is what
   was run; the chemical-specific fitted values are Supplementary Table S5. The
   printed Eq 8 is garbled in the typeset article; the CSL form
@@ -369,11 +371,11 @@ paper identifies.
 - **Exposure as an initial condition.** The static waterborne dose is encoded as
   the media compartment initial condition (split into dissolved and
   solubility-limited undissolved fractions at the exposure start), not as an
-  event-table dose; `cm0` and `hpf0` are parameters so a user can set any
+  event-table dose; `conc_nominal_media` and `age_embryo_exposure_start` are parameters so a user can set any
   nominal concentration and exposure-start time.
 - **Monophasic binding.** For chrysene and benz[a]anthracene the paper used a
   single dominant wall-binding site; this is encoded in the uniform two-site
-  structure by setting the second site's `kd2 = 50000 uM` (negligible binding),
+  structure by setting the second site's `kd_wall_high_affinity = 50000 uM` (negligible binding),
   reproducing monophasic kinetics without a separate model form.
 - **Geier validation data.** The 48-hpf burdens compared above were transcribed
   by the maintainers from Supplementary Table S3 (per-well means at the highest

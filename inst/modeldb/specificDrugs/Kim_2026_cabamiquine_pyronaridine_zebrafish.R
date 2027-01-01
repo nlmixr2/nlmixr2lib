@@ -42,12 +42,6 @@ Kim_2026_cabamiquine_pyronaridine_zebrafish <- function() {
 
   depends <- c("AUC_PYRONARIDINE", "AUC_CABAMIQUINE")
 
-  paper_specific_parameters <- c(
-    "ic50_potentiated",
-    "ec50_interaction",
-    "hill_interaction"
-  )
-
   covariateData <- list(
     AUC_PYRONARIDINE = list(
       description = "Pyronaridine internal exposure in the zebrafish embryo/larvae over 0-120 h post-fertilisation, the primary driver of developmental toxicity",
@@ -109,6 +103,8 @@ Kim_2026_cabamiquine_pyronaridine_zebrafish <- function() {
       "an interaction Hill of 20 (GPDI model; Wicha 2017)."
     )
   )
+
+  paper_specific_compartments <- c("prob_no_abnormality")
 
   ini({
     # ==================================================================

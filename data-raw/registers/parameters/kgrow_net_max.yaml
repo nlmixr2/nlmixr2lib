@@ -37,5 +37,9 @@ former_names:
   now: kgrow_net_max
   models: 62
   step: net-growth
+- name: psimax
+  now: kgrow_net_max
+  models: 25
+  step: incoming-models
 gloss: canonical drug-free net bacterial growth rate of the Regoes Hill function
 section: Paper-named mechanistic parameters

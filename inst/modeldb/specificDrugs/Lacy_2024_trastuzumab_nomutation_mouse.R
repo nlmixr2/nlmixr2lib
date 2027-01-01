@@ -48,7 +48,7 @@ Lacy_2024_trastuzumab_nomutation_mouse <- function() {
   # cancer_cells is the paper's type-c Moran population; healthy cells are
   # N - cancer_cells and need no state of their own.
   paper_specific_compartments <- "cancer_cells"
-  paper_specific_parameters <- c("ltdiv", "fitness_cancer", "eps_cancer")
+  paper_specific_parameters <- c("ltime_cell_division", "fitness_cancer")
 
   compartmentData <- list(
     central = list(
@@ -86,14 +86,14 @@ Lacy_2024_trastuzumab_nomutation_mouse <- function() {
     # The Moran population size and the time per division are set, not fitted
     # (Section 2.5).
     ltsmax <- fixed(log(5000)); label("Total Moran cell population N, healthy + cancer (mm^3)") # authors' code: N = 5000 ('1mm^3 of cancer volume related to one cell, guessed based on max of data'); not printed in the paper
-    ltdiv <- fixed(log(8 / 24)); label("Mean time per cell division (day)") # Section 2.5: 'Ehrlich cells divide around every 8 h', time per simulated division 8/N h
+    ltime_cell_division <- fixed(log(8 / 24)); label("Mean time per cell division (day)") # Section 2.5: 'Ehrlich cells divide around every 8 h', time per simulated division 8/N h
     lthalf <- fixed(log(5.8)); label("Trastuzumab half-life driving the waning efficacy (day)") # Section 2.5: 'Herceptin ... average half-life of 5.8 days'
     fitness_cancer <- 1.035; label("Fitness of cancer cells relative to healthy cells fc/fh (unitless)") # Table S2, 'No mutation, rm = 0': fc/fh = 1.035
-    eps_cancer <- 0.055; label("Trastuzumab efficacy against cancer cells effc at the time of a dose (fraction)") # Table S2, 'No mutation, rm = 0': effc = 0.055
+    efficacy_cancer <- 0.055; label("Trastuzumab efficacy against cancer cells effc at the time of a dose (fraction)") # Table S2, 'No mutation, rm = 0': effc = 0.055
   })
   model({
     tsmax <- exp(ltsmax)
-    tdiv <- exp(ltdiv)
+    time_cell_division <- exp(ltime_cell_division)
     thalf <- exp(lthalf)
     kel <- log(2) / thalf
 
@@ -106,13 +106,13 @@ Lacy_2024_trastuzumab_nomutation_mouse <- function() {
         drug_rel <- exp(-kel * tad_central)
       }
     }
-    efc <- fitness_cancer * (1 - eps_cancer * drug_rel)
+    efc <- fitness_cancer * (1 - efficacy_cancer * drug_rel)
 
     # Equation 5, E[Nc_n] = Nc + Nc fc / (Nc (fc - fh) + N fh) - Nc / N with
     # fh = 1, has N steps per division time tdiv; its continuous-time limit is
     # below, exact to O(1/N) per division time.
     total_fitness <- tsmax - cancer_cells + cancer_cells * efc
-    div_rate <- tsmax / tdiv
+    div_rate <- tsmax / time_cell_division
 
     d/dt(central) <- -kel * central
     cancer_cells(0) <- TUM_VOL

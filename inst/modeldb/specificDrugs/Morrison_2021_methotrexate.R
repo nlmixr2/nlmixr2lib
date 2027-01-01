@@ -70,6 +70,8 @@ Morrison_2021_methotrexate <- function() {
     notes = "No individual data were fitted. a and t1/2(a) were curve-fitted in SigmaPlot 12 to the median red-cell MTXglu levels at weeks 12, 24 and 36 of the 102-patient MTX-R derivation cohort (de Rotte 2015). The elimination half-life and all lower/upper limits come from Dalrymple 2008 (10 patients initiating MTX for 40 weeks; 10 patients stopping MTX). Missed-dose patterns were taken from the MEMS heat map of the 60-patient NDB adherence study for selected patients (006, 0011, 0017, 0021, 0027, 0034, 008)."
   )
 
+  paper_specific_parameters <- c("lkacc_rbc")
+
   ini({
     lemax_rbc <- log(163)
     label("Maximum red-cell MTXglu concentration under continued weekly dosing, a (nmol/L)") # Table 1, 'Maximum MTXglu concentration' a, median 163 nmol/L (curve fit to MTX-R)

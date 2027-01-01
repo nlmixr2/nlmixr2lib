@@ -243,5 +243,41 @@ former_names:
   now: kel_fecal_lipid
   models: 1
   step: not-absorption
+- name: KAcl
+  now: kel_abt737
+  models: 1
+  step: incoming-models
+- name: KC
+  now: kel_carboplatin
+  models: 1
+  step: incoming-models
+- name: c2
+  now: kel_stm
+  models: 1
+  step: incoming-models
+- name: gamma_clear
+  now: kel_virus
+  models: 1
+  step: incoming-models
+- name: k12
+  now: kel_igg_self
+  models: 1
+  step: incoming-models
+- name: k2
+  now: kel_igm_antigen
+  models: 1
+  step: incoming-models
+- name: k6
+  now: kel_igm_self
+  models: 1
+  step: incoming-models
+- name: k9
+  now: kel_igg_antigen
+  models: 1
+  step: incoming-models
+- name: kd
+  now: kel_ribavirin_phosphate
+  models: 1
+  step: incoming-models
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

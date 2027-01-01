@@ -94,13 +94,13 @@ below collects every equation and parameter with its source location and units.
 | `virus0` | `V0` | `0` (fixed) | `particles` | Table 2 |
 | `immune0` | `B0` | `0` (fixed) | `unitless` | Table 2 |
 | `ld_target` | `dS` | `log(0.091)` (fixed); `pS = S0*dS` | `1/day` | Table 2 (Ref [12], [36]) |
-| `lbeta` | `beta0` | `log(4.92e-9)` (fixed) | `1/(particles*day)` | Table 2 (Ke et al. [8]) |
-| `ldelta` | `dI` | `log(2.45)` (fixed) | `1/day` | Table 2 (Ke et al. [8]) |
+| `lkinfect` | `beta0` | `log(4.92e-9)` (fixed) | `1/(particles*day)` | Table 2 (Ke et al. [8]) |
+| `lkdeath_infected` | `dI` | `log(2.45)` (fixed) | `1/day` | Table 2 (Ke et al. [8]) |
 | `lkel_virus` | `dV` | `log(10)` (fixed) | `1/day` | Table 2 (Ref [37], [38]) |
-| `lp_virus` | `pV` | `5.27154` (geom. mean `194.72`) | `particles/(cells*day)` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e2, 1e3]` |
-| `lp_immune` | `pB` | `-16.19311` (geom. mean `9.277e-8`) | `1/(particles*day)` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e-10, 1e-4]` |
+| `lprod_virus` | `pV` | `5.27154` (geom. mean `194.72`) | `particles/(cells*day)` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e2, 1e3]` |
+| `lkact_immune` | `pB` | `-16.19311` (geom. mean `9.277e-8`) | `1/(particles*day)` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e-10, 1e-4]` |
 | `ld_immune` | `dB` | `-2.68891` (geom. mean `0.06795`) | `1/day` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e-4, 1]` |
-| `etalp_virus`, `etalp_immune`, `etald_immune` | 3x3 MVN cov (`ln` scale) | `var = (0.05591, 3.4292, 0.7904)`, `cor = (-0.6611, 0.2578, -0.0618)` | `unitless` | Supp Table 1 (`N = 42` retained), Methods 'Numerical results' |
+| `etalprod_virus`, `etalkact_immune`, `etald_immune` | 3x3 MVN cov (`ln` scale) | `var = (0.05591, 3.4292, 0.7904)`, `cor = (-0.6611, 0.2578, -0.0618)` | `unitless` | Supp Table 1 (`N = 42` retained), Methods 'Numerical results' |
 | `addSd` | `sigma` | `3.0` | `unitless` | Supp Table 1 (median `3.0` for `N = 56` and `N = 42`, mean `3.005`) |
 
 ## Dimensional analysis of every ODE term
@@ -227,8 +227,8 @@ mu_ln <- colMeans(Xln_42)
 cov_ln <- cov(Xln_42)
 theta_vec <- ui$theta
 stopifnot(
-  abs(theta_vec[["lp_virus"]] - mu_ln[1]) < 1e-8,
-  abs(theta_vec[["lp_immune"]] - mu_ln[2]) < 1e-8,
+  abs(theta_vec[["lprod_virus"]] - mu_ln[1]) < 1e-8,
+  abs(theta_vec[["lkact_immune"]] - mu_ln[2]) < 1e-8,
   abs(theta_vec[["ld_immune"]] - mu_ln[3]) < 1e-8,
   max(abs(ui$omega - cov_ln)) < 1e-8
 )
@@ -277,8 +277,8 @@ initialized there with zero infected cells and zero free virus.
 ```{r steady-state-check}
 mod_typ <- rxode2::zeroRe(mod)
 b_thres_typ <- with(as.list(ui$theta), {
-  1 - (exp(ldelta) * exp(lkel_virus)) /
-    (exp(lbeta) * target0 * (exp(lp_virus) - exp(ldelta)))
+  1 - (exp(lkdeath_infected) * exp(lkel_virus)) /
+    (exp(lkinfect) * target0 * (exp(lprod_virus) - exp(lkdeath_infected)))
 })
 
 ev_ss <- data.frame(id = 1L, time = seq(0, 180, by = 1), evid = 0L, cmt = "virus")
@@ -382,17 +382,17 @@ th <- as.list(ui$theta)
 S0 <- th$target0
 dS <- exp(th$ld_target)
 pS <- S0 * dS
-dI <- exp(th$ldelta)
+dI <- exp(th$lkdeath_infected)
 dV <- exp(th$lkel_virus)
-beta0 <- exp(th$lbeta)
-pV <- exp(th$lp_virus)
+beta0 <- exp(th$lkinfect)
+pV <- exp(th$lprod_virus)
 dB <- exp(th$ld_immune)
 
 # Evaluate all four ODE fluxes at the post-infection equilibrium (S0, 0, 0, Bthres)
 flux_S <- pS - dS * S0 - beta0 * (1 - b_thres_typ) * S0 * 0
 flux_I <- beta0 * (1 - b_thres_typ) * S0 * 0 - dI * 0
 flux_V <- pV * 0 - dV * 0 - beta0 * (1 - b_thres_typ) * S0 * 0
-flux_B <- exp(th$lp_immune) * (1 - b_thres_typ) * 0 -
+flux_B <- exp(th$lkact_immune) * (1 - b_thres_typ) * 0 -
   dB * (b_thres_typ - b_thres_typ) * b_thres_typ
 R_at_Bthres <- (pV * beta0 * (1 - b_thres_typ) * S0) /
   (dI * (dV + beta0 * (1 - b_thres_typ) * S0))
@@ -449,8 +449,8 @@ ev_42 <- tidyr::expand_grid(
     id = supp_42$subj_id[idx_row],
     evid = 0L,
     cmt = "virus",
-    lp_virus = log(supp_42$pV[idx_row]),
-    lp_immune = log(supp_42$pB[idx_row]),
+    lprod_virus = log(supp_42$pV[idx_row]),
+    lkact_immune = log(supp_42$pB[idx_row]),
     ld_immune = log(supp_42$dB[idx_row])
   ) |>
   select(-idx_row)
@@ -593,8 +593,8 @@ ev_56 <- tidyr::expand_grid(
     id = supp_tab1$subj_id[idx_row],
     evid = 0L,
     cmt = "virus",
-    lp_virus = log(supp_tab1$pV[idx_row]),
-    lp_immune = log(supp_tab1$pB[idx_row]),
+    lprod_virus = log(supp_tab1$pV[idx_row]),
+    lkact_immune = log(supp_tab1$pB[idx_row]),
     ld_immune = log(supp_tab1$dB[idx_row])
   ) |>
   select(-idx_row)
@@ -669,7 +669,7 @@ ind1 <- supp_tab1 |> filter(subj_id == 432192L)
 # Primary infection (days 0 to 90)
 ev_prim <- data.frame(
   id = 1L, time = seq(0, 90, by = 0.1), evid = 0L, cmt = "virus",
-  lp_virus = log(ind1$pV), lp_immune = log(ind1$pB), ld_immune = log(ind1$dB)
+  lprod_virus = log(ind1$pV), lkact_immune = log(ind1$pB), ld_immune = log(ind1$dB)
 )
 sim_prim <- rxode2::rxSolve(
   mod_typ, events = ev_prim, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
@@ -680,8 +680,8 @@ st90 <- sim_prim[nrow(sim_prim), ]
 # Reinfection A: increased infectivity (2 * beta0), starting from B(90)
 ev_re_inf <- data.frame(
   id = 1L, time = seq(0, 60, by = 0.1), evid = 0L, cmt = "virus",
-  lp_virus = log(ind1$pV), lp_immune = log(ind1$pB), ld_immune = log(ind1$dB),
-  lbeta = log(2 * 4.92e-9),
+  lprod_virus = log(ind1$pV), lkact_immune = log(ind1$pB), ld_immune = log(ind1$dB),
+  lkinfect = log(2 * 4.92e-9),
   immune0 = st90$immune,
   infected0 = 1,
   virus0 = max(st90$virus, 0)
@@ -694,8 +694,8 @@ sim_re_inf <- rxode2::rxSolve(
 # Reinfection B: 50% immune escape (B(0) = 0.5 * B(90)), unchanged beta0
 ev_re_esc <- data.frame(
   id = 1L, time = seq(0, 60, by = 0.1), evid = 0L, cmt = "virus",
-  lp_virus = log(ind1$pV), lp_immune = log(ind1$pB), ld_immune = log(ind1$dB),
-  lbeta = log(4.92e-9),
+  lprod_virus = log(ind1$pV), lkact_immune = log(ind1$pB), ld_immune = log(ind1$dB),
+  lkinfect = log(4.92e-9),
   immune0 = 0.5 * st90$immune,
   infected0 = 1,
   virus0 = max(st90$virus, 0)
@@ -776,7 +776,7 @@ falls below 1 and the infection is cleared.
 ```{r fig6-reproduction, fig.width = 6.5, fig.height = 3.5}
 ev_fig6 <- data.frame(
   id = 1L, time = seq(0, 30, by = 0.05), evid = 0L, cmt = "virus",
-  lp_virus = log(200), lp_immune = log(1e-8), ld_immune = log(1e-2)
+  lprod_virus = log(200), lkact_immune = log(1e-8), ld_immune = log(1e-2)
 )
 sim_fig6 <- rxode2::rxSolve(
   mod_typ, events = ev_fig6, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
@@ -810,7 +810,7 @@ ggplot(sim_fig6, aes(time, R_eff)) +
   maintainers standardized `(log10 pV, log10 pB, log10 dB)` across all 56 rows,
   removed the 14 individuals outside `+/- 2 SD`, verified exact reproduction of
   the published KS p-values (`0.48`, `0.99`, `0.19`) and Table 1 medians, and
-  stored the resulting natural-log mean vector (`lp_virus`, `lp_immune`,
+  stored the resulting natural-log mean vector (`lprod_virus`, `lkact_immune`,
   `ld_immune`) and 3x3 covariance matrix in `ini()`.
 * **Measurement noise SD (`addSd`).** Individual measurement noise estimates
   `sigma` span `1.5` to `6.0` CN units in Supplementary Table 1 (median `3.0`

@@ -113,8 +113,6 @@ Hass_2017_reelin_complex_qsp <- function() {
     "k_dab1_recycle",
     "k_dab1_transphos",
     "sfk_inhibition_ratio",
-    "dab1_0",
-    "dab1_sfk_0",
     "perc_mes",
     "k_reelin_decay"
   )
@@ -169,19 +167,19 @@ Hass_2017_reelin_complex_qsp <- function() {
     k_dab1_recycle <- 2.50415800173279; label("Recycling of released Dab1 to the receptor (1/min)") # BestFit 'ApoER2_Dab1_SFK_recycle' log10 = 0.398661727539927
     k_dab1_transphos <- fixed(10000); label("Dab1 trans-phosphorylation scale, per au of clustered Dab1/SFK; rate is k_dab1_transphos / sfk_inhibition_ratio (1/min)") # BestFit 'ApoER2_Dab1_act' log10 = 4, fixed (profile open to infinity; Analysis_reductions.m)
     sfk_inhibition_ratio <- 0.485415183626558; label("Fraction of SFK binding left uninhibited by PP2 (fraction)") # BestFit 'SFK_inhibition_ratio' log10 = -0.31388664320372
-    dab1_0 <- fixed(1); label("Initial receptor-bound unphosphorylated Dab1, arbitrary units (unitless)") # BestFit 'init_ApoER2_Dab1' log10 = 0, fixed (scaling non-identifiability; Setup_final.m)
-    dab1_sfk_0 <- 8.42137465795787e-05; label("Initial receptor-bound pDab1/SFK complex, arbitrary units (unitless)") # BestFit 'init_ApoER2_Dab1SFK' log10 = -4.07461701091876
+    rbase_dab1 <- fixed(1); label("Initial receptor-bound unphosphorylated Dab1, arbitrary units (unitless)") # BestFit 'init_ApoER2_Dab1' log10 = 0, fixed (scaling non-identifiability; Setup_final.m)
+    rbase_dab1_sfk <- 8.42137465795787e-05; label("Initial receptor-bound pDab1/SFK complex, arbitrary units (unitless)") # BestFit 'init_ApoER2_Dab1SFK' log10 = -4.07461701091876
     perc_mes <- 0.0525185136957311; label("Fraction of inhibitor-bound clustered SFK still detected as pSFK Y418 (fraction)") # BestFit 'perc_mes' log10 = -1.2796875731933; S1 Appendix Table 3
     k_reelin_decay <- fixed(1e-04); label("Reelin stimulus decay constant; decay rate is k_reelin_decay / initial relative Reelin (1/min)") # model_Reelin_FINAL.def INPUTS: exp(-0.1*t/(Reelin_input*1e3 + 1e-8)), 0.1/1e3 = 1e-4
   })
   model({
     # Pre-stimulus steady state (S1 Appendix Table 1; CONDITIONS block of
     # model_Reelin_FINAL.def), with no Reelin and no inhibitor.
-    dab1(0) <- dab1_0
-    dab1_sfk(0) <- dab1_sfk_0
-    sfk(0) <- k_dab1_sfk_release * dab1_sfk_0 / (k_dab1_sfk_bind * dab1_0)
-    dab1_released(0) <- k_dab1_sfk_release * dab1_sfk_0 / (k_dab1_degrad + k_dab1_recycle)
-    dab1_prod <- k_dab1_sfk_release * dab1_sfk_0 * k_dab1_degrad / (k_dab1_degrad + k_dab1_recycle)
+    dab1(0) <- rbase_dab1
+    dab1_sfk(0) <- rbase_dab1_sfk
+    sfk(0) <- k_dab1_sfk_release * rbase_dab1_sfk / (k_dab1_sfk_bind * rbase_dab1)
+    dab1_released(0) <- k_dab1_sfk_release * rbase_dab1_sfk / (k_dab1_degrad + k_dab1_recycle)
+    dab1_prod <- k_dab1_sfk_release * rbase_dab1_sfk * k_dab1_degrad / (k_dab1_degrad + k_dab1_recycle)
 
     # Reelin input (Reelin_step in the deposit): a step at the dose time that
     # decays as exp(-0.1 * tad / (1000 * R0)), faster at low Reelin. The

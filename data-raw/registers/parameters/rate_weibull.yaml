@@ -120,5 +120,21 @@ former_names:
   now: lrate_weibull_solution
   models: 1
   step: short-stems
+- name: lra_freeacid
+  now: lrate_weibull_freeacid
+  models: 1
+  step: incoming-models
+- name: lra_lysinate
+  now: lrate_weibull_lysinate
+  models: 1
+  step: incoming-models
+- name: lra_sodium
+  now: lrate_weibull_sodium
+  models: 1
+  step: incoming-models
+- name: lra_softgel
+  now: lrate_weibull_softgel
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed Weibull-absorption rate-scaling parameter
 section: Log-transformed structural PK parameters

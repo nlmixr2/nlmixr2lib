@@ -34,5 +34,9 @@ former_names:
   now: target0
   models: 1
   step: short-names
+- name: t0
+  now: target0
+  models: 1
+  step: incoming-models
 gloss: canonical initial uninfected target-cell count
 section: Paper-named mechanistic parameters

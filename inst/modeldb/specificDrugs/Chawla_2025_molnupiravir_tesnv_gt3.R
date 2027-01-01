@@ -55,6 +55,8 @@ Chawla_2025_molnupiravir_tesnv_gt3 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("prob_tesnv_gt3")
+
   ini({
     # Chawla 2025 Supplementary Methods equation 1: logit(p) = intercept + slope * EXP. Results: 'with the exception of > 3 TESNV mutations where a linear relationship was found'.
     # No parameter is printed; both values were digitised from Figure S3 left panel ('>3 mutations').

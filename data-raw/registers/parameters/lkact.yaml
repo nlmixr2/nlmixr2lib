@@ -20,5 +20,9 @@ former_names:
   now: lkact_raf
   models: 1
   step: short-names
+- name: lp_immune
+  now: lkact_immune
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed activation-rate parameter
 section: Paper-named mechanistic parameters

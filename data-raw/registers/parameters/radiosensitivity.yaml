@@ -53,5 +53,17 @@ former_names:
   now: lradiosensitivity_quadratic_immune
   models: 1
   step: short-names
+- name: alpha_radiosens
+  now: radiosensitivity_linear
+  models: 1
+  step: incoming-models
+- name: alpha_radiosens_init
+  now: radiosensitivity_linear_init
+  models: 1
+  step: incoming-models
+- name: alpha_radiosens_min
+  now: radiosensitivity_linear_min
+  models: 1
+  step: incoming-models
 gloss: canonical linear-quadratic radiosensitivity coefficients
 section: Paper-named mechanistic parameters

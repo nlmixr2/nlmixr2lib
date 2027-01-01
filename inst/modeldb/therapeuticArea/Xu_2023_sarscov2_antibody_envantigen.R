@@ -17,7 +17,7 @@ Xu_2023_sarscov2_antibody_envantigen <- function() {
 
   # Paper-specific constants with no registered stem: the constant
   # environmental antigen level p and the initial free antibody y(0).
-  paper_specific_parameters <- c("env_antigen", "igg0")
+  paper_specific_parameters <- c("env_antigen")
 
   units <- list(
     time = "day",
@@ -86,7 +86,7 @@ Xu_2023_sarscov2_antibody_envantigen <- function() {
     label("Virus-antibody complex dissociation rate constant, k-2 (1/day)") # Figure 5 caption: k-2 = 1 x 10^-14
     lkel_complex <- fixed(log(1))
     label("Removal rate constant of antibody complexes (virus and environmental antigen), k3 (1/day)") # Figure 5 caption: k3 = 1
-    lkstim <- fixed(log(2))
+    lkprod_igg <- fixed(log(2))
     label("Antibody induction rate constant per antibody complex, k4 (1/day)") # Figure 5 caption: k4 = 2
     lkel_virus <- fixed(log(0.02))
     label("Virus degradation rate constant, k5 (1/day)") # Figure 5 caption: k5 = 0.02
@@ -98,7 +98,7 @@ Xu_2023_sarscov2_antibody_envantigen <- function() {
     label("Dissociation rate constant of the antibody-environmental antigen complex, k-7 (1/day)") # Figure 5 caption: k-7 = 1 x 10^-14
     env_antigen <- fixed(1000)
     label("Constant amount of environmental antigen-like substances, p (antigens)") # Figure 5 caption: p(0) = 1000; Equation 17: dp/dt = 0
-    igg0 <- fixed(100)
+    rbase_igg <- fixed(100)
     label("Initial free antibody amount, y(0) (molecules)") # Figure 5 caption: y(0) = 100
   })
 
@@ -107,7 +107,7 @@ Xu_2023_sarscov2_antibody_envantigen <- function() {
     kon <- exp(lkon)
     koff <- exp(lkoff)
     kel_complex <- exp(lkel_complex)
-    kstim <- exp(lkstim)
+    kprod_igg <- exp(lkprod_igg)
     kel_virus <- exp(lkel_virus)
     kdeg <- exp(lkdeg)
     kon_env <- exp(lkon_env)
@@ -118,11 +118,11 @@ Xu_2023_sarscov2_antibody_envantigen <- function() {
     # The complexes are removed at k3 and each induces new antibody at k4
     # (Section 2.1, reaction 4, and Section 2.2, reactions 8 and 9).
     d/dt(complex) <- kon * igg * virus - koff * complex - kel_complex * complex
-    d/dt(igg) <- koff * complex - kon * igg * virus + kstim * complex - kdeg * igg -
-      kon_env * env_antigen * igg + koff_env * complex_env + kstim * complex_env
+    d/dt(igg) <- koff * complex - kon * igg * virus + kprod_igg * complex - kdeg * igg -
+      kon_env * env_antigen * igg + koff_env * complex_env + kprod_igg * complex_env
     d/dt(virus) <- koff * complex - kon * igg * virus - kel_virus * virus + kgrow * virus
     d/dt(complex_env) <- kon_env * env_antigen * igg - koff_env * complex_env - kel_complex * complex_env
 
-    igg(0) <- igg0
+    igg(0) <- rbase_igg
   })
 }

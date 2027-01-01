@@ -51,6 +51,8 @@ Usansky_2026_brensocatib_hyperkeratosis <- function() {
     notes = "ASPEN E-R population: 626 brensocatib patients with evaluable PK (303 on 10 mg, 323 on 25 mg) and all 563 placebo patients; 530 brensocatib patients without PK data were excluded (Results 'Analysis population'; Table S1). The hyperkeratosis model was fitted to ASPEN only because dermatological AE definitions differed in WILLOW (Methods). Periodontal disease and pneumonia showed no exposure relationship and have no model."
   )
 
+  paper_specific_compartments <- c("prob_hyperkeratosis")
+
   ini({
     # Usansky 2026 Supplementary Table S3, final multivariable logistic
     # regression for mild to moderate hyperkeratosis. Covariates are not

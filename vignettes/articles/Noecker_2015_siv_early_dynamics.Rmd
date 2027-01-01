@@ -26,7 +26,7 @@ virus (HIV) dynamics prior to systemic detection in blood:
    viral-dynamics model with an explicit cellular eclipse phase (Equations
    1--3, Figure 1, Table 1), parameterized to Table 1's central Intermediate
    virus-production mode (with Continuous/budding and Burst modes reproduced by
-   overriding `lktr_eclipse` and `ldelta`).
+   overriding `lktr_eclipse` and `lkdeath_infected`).
 2. **Three static landmark dose--infection-probability models** fitted by
    binomial maximum likelihood to the intrarectal SIVmac251 rhesus macaque
    challenge data of Liu et al. (2010) (Equations 14, 15, and 17; Figure 7):
@@ -88,21 +88,21 @@ every equation and parameter across all four models in one place.
 | `Noecker_2015_siv_eclipse_qsp` | `pinf_singlehit` | `1 - q_extinct^virus0` | Section 2.1.4, Equation (13) |
 | `Noecker_2015_siv_eclipse_qsp` | `lkdeath_eclipse` ($\delta_{I_E}$) | `fixed(log(0.5))` (1/day) | Table 1, row `delta_IE` (all 3 modes) |
 | `Noecker_2015_siv_eclipse_qsp` | `lktr_eclipse` ($m$) | `fixed(log(1.5))` (1/day; Continuous 5.0, Burst 0.7) | Table 1, row `m`, column `Intermediate` |
-| `Noecker_2015_siv_eclipse_qsp` | `ldelta` ($\delta_I$) | `fixed(log(1.313))` (1/day; Continuous 0.583, Burst 5.06) | Table 1, row `delta_I`, column `Intermediate` |
+| `Noecker_2015_siv_eclipse_qsp` | `lkdeath_infected` ($\delta_I$) | `fixed(log(1.313))` (1/day; Continuous 0.583, Burst 5.06) | Table 1, row `delta_I`, column `Intermediate` |
 | `Noecker_2015_siv_eclipse_qsp` | `lkel_virus` ($c$) | `fixed(log(20))` (1/day) | Table 1, row `c` (all 3 modes) |
 | `Noecker_2015_siv_eclipse_qsp` | `lburst_size` ($N$) | `fixed(log(10))` (virions/cell) | Table 1, row `N` (all 3 modes) |
-| `Noecker_2015_siv_eclipse_qsp` | `lbeta_t_prod` ($\beta T$) | `fixed(log(20))` (1/day) | Table 1, row `beta*T` (all 3 modes) |
+| `Noecker_2015_siv_eclipse_qsp` | `lk_virus_eclipse` ($\beta T$) | `fixed(log(20))` (1/day) | Table 1, row `beta*T` (all 3 modes) |
 | `Noecker_2015_siv_eclipse_qsp` | `virus0` ($V_0$) | `fixed(1)` (virions) | Section 2.2.1 and Figure 2 caption |
 | `Noecker_2015_siv_eclipse_qsp` | `eclipse0`, `infected0` | `fixed(0)` (cells) | Section 2.2.1 and Figure 2 |
 | `Noecker_2015_siv_infection_powerlaw` | `prob_siv_infection` | `1 - exp(-lambda * D^n)` | Section 2.1.4, Equation (14) |
-| `Noecker_2015_siv_infection_powerlaw` | `llambda_inf` ($\lambda$) | `log(6.7e-3)` | Figure 7 caption (`powerlaw`) |
-| `Noecker_2015_siv_infection_powerlaw` | `n_dose` ($n$) | `0.32` (unitless) | Figure 7 caption (`powerlaw`) |
+| `Noecker_2015_siv_infection_powerlaw` | `lcoef_infection_dose` ($\lambda$) | `log(6.7e-3)` | Figure 7 caption (`powerlaw`) |
+| `Noecker_2015_siv_infection_powerlaw` | `pow_dose` ($n$) | `0.32` (unitless) | Figure 7 caption (`powerlaw`) |
 | `Noecker_2015_siv_infection_competition` | `prob_siv_infection` | `exp(-lambda) * (1 - exp(-lambda * alpha * D)) / (1 - exp(-lambda * (alpha * D + 1)))` | Section 2.1.4, Equation (15) |
-| `Noecker_2015_siv_infection_competition` | `llambda_comp` ($\lambda$) | `log(0.08)` (1/virion) | Figure 7 caption (`competition`) |
-| `Noecker_2015_siv_infection_competition` | `lalpha_inf` ($\alpha$) | `log(5.7e-7)` (virions/particle) | Figure 7 caption (`competition`) |
+| `Noecker_2015_siv_infection_competition` | `lkdecay_competition` ($\lambda$) | `log(0.08)` (1/virion) | Figure 7 caption (`competition`) |
+| `Noecker_2015_siv_infection_competition` | `lsf_virion_per_particle` ($\alpha$) | `log(5.7e-7)` (virions/particle) | Figure 7 caption (`competition`) |
 | `Noecker_2015_siv_infection_gamma` | `prob_siv_infection` | `1 - (lambda_bar / (lambda_bar + sigma^2 * D))^(lambda_bar^2 / sigma^2)` | Section 2.1.4, Equation (17) |
-| `Noecker_2015_siv_infection_gamma` | `llambda_mean` ($\bar{\lambda}$) | `log(7.3e-7)` (1/particle) | Figure 7 caption (`gamma`) |
-| `Noecker_2015_siv_infection_gamma` | `lsigma_susc` ($\sigma$) | `log(1.0e-6)` (1/particle) | Figure 7 caption (`gamma`) |
+| `Noecker_2015_siv_infection_gamma` | `lmean_susceptibility` ($\bar{\lambda}$) | `log(7.3e-7)` (1/particle) | Figure 7 caption (`gamma`) |
+| `Noecker_2015_siv_infection_gamma` | `lsd_susceptibility` ($\sigma$) | `log(1.0e-6)` (1/particle) | Figure 7 caption (`gamma`) |
 
 ## Dimensional analysis
 
@@ -184,7 +184,7 @@ sim_modes <- purrr::pmap_dfr(modes_tbl, function(mode, m, delta_I, ...) {
   s <- rxode2::rxSolve(
     ui_qsp,
     events = ev_10d,
-    params = c(lktr_eclipse = log(m), ldelta = log(delta_I)),
+    params = c(lktr_eclipse = log(m), lkdeath_infected = log(delta_I)),
     rtol = 1e-10,
     atol = 1e-12
   ) |> as.data.frame()
@@ -280,8 +280,8 @@ haart_res <- purrr::pmap_dfr(modes_tbl, function(mode, m, delta_I, paper_haart, 
     events = ev_haart,
     params = c(
       lktr_eclipse = log(m),
-      ldelta = log(delta_I),
-      lbeta_t_prod = -1e6,
+      lkdeath_infected = log(delta_I),
+      lk_virus_eclipse = -1e6,
       eclipse0 = ie0,
       infected0 = i0,
       virus0 = v0
@@ -427,7 +427,7 @@ fig5_df <- expand.grid(m = m_grid, d_ie = die_grid) |>
         events = ev_fig5,
         params = c(
           lktr_eclipse = log(m),
-          ldelta = log(delta_I),
+          lkdeath_infected = log(delta_I),
           lkdeath_eclipse = d_ie_param
         ),
         rtol = 1e-10,
@@ -475,7 +475,7 @@ fig4_dose <- expand.grid(mode = modes_tbl$mode, V0 = v0_grid, stringsAsFactors =
       s <- rxode2::rxSolve(
         ui_qsp,
         events = ev_t100,
-        params = c(lktr_eclipse = log(m), ldelta = log(delta_I), virus0 = V0),
+        params = c(lktr_eclipse = log(m), lkdeath_infected = log(delta_I), virus0 = V0),
         rtol = 1e-10,
         atol = 1e-12
       ) |> as.data.frame()
@@ -647,7 +647,7 @@ tibble(
   \text{ day}^{-1}$ of the same 3-ODE system. `Noecker_2015_siv_eclipse_qsp`
   uses Table 1's central Intermediate mode (`m = 1.5 /day`, `delta_I =
   1.313 /day`, used in Figures 6, S2, S3, S4, and S12) as default; Continuous
-  and Burst modes are reproduced by overriding `lktr_eclipse` and `ldelta` as
+  and Burst modes are reproduced by overriding `lktr_eclipse` and `lkdeath_infected` as
   demonstrated above.
 - **Excluded auxiliary models**: The single-hit dose--response model (Equation
   13, $\lambda = 5.2 \times 10^{-8}$) is rejected by the authors ($\chi^2$ test

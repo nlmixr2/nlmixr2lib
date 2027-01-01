@@ -90,9 +90,9 @@ trace <- tibble::tribble(
   "Initial conditions (11 non-zero)", "-", "mmol", "S1 Table (supplement 4)",
   "Model schematic", "-", "-", "Figure 1",
   "Calibration target", "-", "mmol/L", "Figure 2 (mean +/- SEM blood BHB, 192 & 573 mg/kg)",
-  "Jb1 (ester absorption, UPG)", "49.99", "1/h", "S2 Table #3 (estimated)",
+  "k_ester_upg_ester_liver (ester absorption, UPG)", "49.99", "1/h", "S2 Table #3 (estimated)",
   "Vmax_MCT1_Liver", "999.7", "mmol/h", "S2 Table #89 (estimated)",
-  "f24a (blood BHB -> tissue fraction)", "0.415", "fraction", "S2 Table #113 (estimated)",
+  "f_bhb_blood_bhb_tissue (blood BHB -> tissue fraction)", "0.415", "fraction", "S2 Table #113 (estimated)",
   "Rate_in (endogenous AcAc production)", "14", "mmol/h", "S1 Methods ODE constant",
   "lvc (blood volume, BHB observation)", "log(5.2)", "L", "S2 Table #162 (V24), Davies 1993"
 )
@@ -102,7 +102,7 @@ trace |>
 
 ## Units and dimensional convention
 
-All amounts are in mmol, all first-order rate constants (`J*`) in 1/h, all
+All amounts are in mmol, all first-order rate constants (`k_*`, `khydrolysis_*`) in 1/h, all
 Michaelis-Menten `Vmax` in mmol/h and all `km` in mmol. The saturable transport
 laws (S1 Methods Eqs 2-3) act on state **amounts**, not concentrations, so each
 flux variable `Jb*`/`Jw*` has units of 1/h and multiplies a state amount (mmol)
@@ -283,8 +283,8 @@ rather than to omit the model or tune its parameters.
   images, converted to raster and read). All 173 parameter values come from the
   S2 Table (supplement 5) and were checked against the S3 Table step-17 final
   fitted estimates (S2 Table is the rounded form of step 17); representative
-  anchors match exactly, e.g. `Vmax_MCT1_Liver = 999.7959`, `f24a = 0.4149686`,
-  `Vmax_MCT1_OT = 703.2612`, `f25a = 49.73017`. The 11 non-zero initial
+  anchors match exactly, e.g. `Vmax_MCT1_Liver = 999.7959`, `f_bhb_blood_bhb_tissue = 0.4149686`,
+  `Vmax_MCT1_OT = 703.2612`, `sf_acac_blood_acac_tissue = 49.73017`. The 11 non-zero initial
   conditions come from the S1 Table. The highest-impact equations (portal,
   liver ester/butanediol/BHB, blood BHB, and the MCT1 fluxes Jb16/Jb19/Jb24a)
   were re-read letter-for-letter against high-resolution renders.
@@ -300,7 +300,7 @@ rather than to omit the model or tune its parameters.
   discrepancy is therefore **structural**, not a dosing-scale error.
 
 * **Likely cause.** In this implementation the fast first-order ester absorption
-  (`Jb1 = 49.99 /h`) floods the liver while the saturable liver-to-blood MCT1
+  (`k_ester_upg_ester_liver = 49.99 /h`) floods the liver while the saturable liver-to-blood MCT1
   efflux caps the blood-BHB appearance. The authors' MATLAB implementation
   (R2014a, fmincon) is not deposited with the paper, and the supplements give the
   ODEs only as images. The published equations and tables do not disambiguate an

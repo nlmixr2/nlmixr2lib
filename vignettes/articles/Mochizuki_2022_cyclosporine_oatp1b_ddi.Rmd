@@ -162,8 +162,8 @@ stopifnot(max(abs(gate1$diff)) < 0.005)
 # Gate 2 -- limits of the equation
 
 ```{r gate-2}
-lim <- function(mod, ki, f) {
-  v <- solve_aucr_inv(mod, c(0, ki, 1e9))
+lim <- function(mod, ki_oatp1b_cyclosporine, f) {
+  v <- solve_aucr_inv(mod, c(0, ki_oatp1b_cyclosporine, 1e9))
   c(zero = v[1] - 1, at_ki = v[2] - (1 - f / 2), saturated = v[3] - (1 - f))
 }
 gate2 <- rbind(
@@ -184,9 +184,9 @@ values are the estimates of this data set.
 
 ```{r gate-3}
 refit <- function(y) {
-  f <- nls(y ~ fr / (1 + cmax / ki) + (1 - fr),
+  f <- nls(y ~ fr / (1 + cmax / ki_oatp1b_cyclosporine) + (1 - fr),
     data = data.frame(y = y, cmax = s5_points$CMAX_CYCLOSPORINE_BLOOD),
-    start = list(fr = 0.8, ki = 150)
+    start = list(fr = 0.8, ki_oatp1b_cyclosporine = 150)
   )
   summary(f)$coefficients[, 1:2]
 }
@@ -308,7 +308,7 @@ Gate 4 instead.
   the equation is identical to `1 - imax * C / (ki + C)`. It is
   log-transformed in `ini()`; the paper's `0 < fCysA < 1` bound was not
   active at either estimate.
-- **`lki` is declared paper-specific**, following
+- **`lki_oatp1b_cyclosporine` is declared paper-specific**, following
   `Barnett_2018_coproporphyrin_I`, which uses the same name for rifampicin's
   OATP1B inhibition constant on CP-I.
 - **Whole-blood CysA.** Ki,app is on the total whole-blood scale (CysA

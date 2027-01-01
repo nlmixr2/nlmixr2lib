@@ -77,7 +77,7 @@ comments.
 
 | Parameter(s) | Value | Source |
 | --- | --- | --- |
-| `lcl`, `lqin`, `lqout`, `lvc`, `lv_brain_ecf` | 0.71, 2.5, 0.52 L/h; 1.0, 0.12 L | Table 1 (fixed, two-stage PK) |
+| `lcl`, `lcl_brain_influx`, `lcl_brain_efflux`, `lvc`, `lv_brain_ecf` | 0.71, 2.5, 0.52 L/h; 1.0, 0.12 L | Table 1 (fixed, two-stage PK) |
 | `etalcl`, `expSd`, `expSd_Cbrain_striatum` | 0.12; sqrt(0.08), sqrt(0.12) | Table 1 (fixed) |
 | ACTH `lrbase`, `lkdeg`, `lkrel`, `slope` | 2.80 pg/mL, 0.0150, 0.0055 1/min, 0.79 /(ng/mL) | Table S1 (with covariate) |
 | ACTH `etalrbase`, `expSd` | 0.71; sqrt(0.22) | Table S1 (with covariate) |

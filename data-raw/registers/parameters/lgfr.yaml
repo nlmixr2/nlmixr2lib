@@ -31,5 +31,9 @@ former_names:
   now: gfr
   models: 3
   step: short-names
+- name: GFR0
+  now: gfr
+  models: 1
+  step: incoming-models
 gloss: canonical glomerular filtration rate
 section: Paper-named mechanistic parameters

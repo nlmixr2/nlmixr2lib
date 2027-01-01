@@ -33,5 +33,13 @@ former_names:
   now: lprod_virus
   models: 13
   step: short-stems
+- name: lp_virus
+  now: lprod_virus
+  models: 1
+  step: incoming-models
+- name: lrho
+  now: lprod_virus
+  models: 1
+  step: incoming-models
 gloss: virion production rate per infected cell
 section: Parameters shared within one model lineage

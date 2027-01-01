@@ -141,7 +141,7 @@ A single subcutaneous pegylated-TPO injection enters the depot compartment
 `tpg0`. Harker et al observed that total TPO peaks at about day 2 and returns to
 endogenous levels by days 7-9, with platelets rising over the following weeks.
 The injected amount is in units of the relative endogenous TPO pool; a large
-pharmacological dose is required because the absorption flux `qTPO` is slow. We
+pharmacological dose is required because the absorption flux `ka_pegylated_tpo` is slow. We
 use a dose that raises peak total TPO several-fold, matching the scale of the
 Harker observations, and read off the response shape (the maintainers calibrated
 the relative dose to the observed TPO peak; the dynamics, not the absolute dose,
@@ -303,7 +303,7 @@ ggplot(sim_het, aes(day, 100 * PL / 250, colour = patient)) +
 * **Deterministic typical-value model.** Kheifetz 2019 is a bio-mechanistic model
   fitted with a bespoke likelihood (not a standard NLME), and it lets nine
   parameters vary between subjects: `pd_cyclo`, `dOsteoloss`, `bS_act`,
-  `nCM_unreg`, `km_TPO`, `wre_hat`, `TPL`, and the steady-state ratios
+  `nCM_unreg`, `km_TPO`, `wre_hat`, `mtt_platelet`, and the steady-state ratios
   `r_PL,0,nor` and `r_TPO,nor,0`. The packaged model ships the population
   typical values (Engel-cohort means from S2 and S13) and carries no formal IIV
   or residual-error block; the "Individual heterogeneity" section shows how to

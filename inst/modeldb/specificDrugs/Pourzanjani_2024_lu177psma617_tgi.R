@@ -42,8 +42,6 @@ Pourzanjani_2024_lu177psma617_tgi <- function() {
   # sensitive_cells and resistant_cells hold the SLD contributions (mm) of the
   # two tumor fractions of the biexponential model; cumhaz is the cumulative
   # hazard of nontarget progression.
-  paper_specific_parameters <- c("p_max")
-
   compartmentData <- list(
     sensitive_cells = list(
       analyte = "drug-sensitive ('normal') fraction of the target-lesion SLD, R0 * f * exp((kg - kkill) * t)",
@@ -108,9 +106,9 @@ Pourzanjani_2024_lu177psma617_tgi <- function() {
 
     lrbase_sld <- fixed(log(10))
     label("Median baseline SLD R0 (mm)") # Supplement 'Details on Priors': mu_R0 = 10 for all studies; Data S2 TVR0 = 10
-    lp <- log(0.02)
+    lkgrow <- log(0.02)
     label("Typical tumor growth rate before regularization, TVkg (1/day)") # Table 1 VISION mu_kg = 0.02 (0.01-0.04)
-    p_max <- fixed(0.02)
+    kgrow_max <- fixed(0.02)
     label("Upper bound c of the regularized log-normal growth rate (1/day)") # Supplement 'Choice of Population Distributions': c fixed to 0.02/day; Data S3 reg_tails(..., 0.02)
     logitfsen <- 1.34
     label("Logit of the typical initial drug-sensitive fraction, TVf (unitless)") # Table 1 VISION mu_f = 1.34 (0.42-2.16)
@@ -136,7 +134,7 @@ Pourzanjani_2024_lu177psma617_tgi <- function() {
     # Random effects are standard normal scaled by tau (Data S3), so the
     # variance is tau^2. Kill rates carry no IIV (Data S3 omega_kkill = 0).
     etalrbase_sld ~ fixed(0.25) # Supplement: tau_R0 = 0.5 for all studies; 0.5^2 = 0.25
-    etalp ~ 0.6084 # Table 1 VISION tau_kg = 0.78 (0.52-1.01); 0.78^2 = 0.6084
+    etalkgrow ~ 0.6084 # Table 1 VISION tau_kg = 0.78 (0.52-1.01); 0.78^2 = 0.6084
     etalogitfsen ~ 3.3124 # Table 1 VISION tau_f = 1.82 (1.22-2.43); 1.82^2 = 3.3124
 
     expSd <- fixed(0.1)
@@ -145,8 +143,8 @@ Pourzanjani_2024_lu177psma617_tgi <- function() {
   model({
     rbase_sld <- exp(lrbase_sld + etalrbase_sld)
     # Regularized log-normal growth rate: log-normal below p_max, bounded by it.
-    p_lognormal <- exp(lp + etalp)
-    p <- p_max * p_lognormal / (p_max + p_lognormal)
+    kgrow_unbounded <- exp(lkgrow + etalkgrow)
+    kgrow <- kgrow_max * kgrow_unbounded / (kgrow_max + kgrow_unbounded)
     fsen <- expit(logitfsen + etalogitfsen)
 
     # Arm-specific kill rates (TRT 1 = SOC, 2 = Lu177 + SOC).
@@ -156,11 +154,11 @@ Pourzanjani_2024_lu177psma617_tgi <- function() {
 
     sensitive_cells(0) <- rbase_sld * fsen
     resistant_cells(0) <- rbase_sld * (1 - fsen)
-    d/dt(sensitive_cells) <- (p - kkill) * sensitive_cells
-    d/dt(resistant_cells) <- (p - kkill_resist) * resistant_cells
+    d/dt(sensitive_cells) <- (kgrow - kkill) * sensitive_cells
+    d/dt(resistant_cells) <- (kgrow - kkill_resist) * resistant_cells
 
     sld <- sensitive_cells + resistant_cells
-    dsld <- (p - kkill) * sensitive_cells + (p - kkill_resist) * resistant_cells
+    dsld <- (kgrow - kkill) * sensitive_cells + (kgrow - kkill_resist) * resistant_cells
 
     # The authors' Stan code stops integrating once the cumulative hazard
     # exceeds 100 (survival exp(-100), numerically zero). A fast-growing

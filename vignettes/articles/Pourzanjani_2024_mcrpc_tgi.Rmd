@@ -213,8 +213,8 @@ param_tab <- bind_rows(lapply(rows, function(r) {
     data.frame(
       trial = r[[1]],
       arm = sub("^lkkill_", "", k),
-      mu_kg = exp(iniValue(m, "lp")),
-      tau_kg = sqrt(om["etalp", "etalp"]),
+      mu_kg = exp(iniValue(m, "lkgrow")),
+      tau_kg = sqrt(om["etalkgrow", "etalkgrow"]),
       mu_f = iniValue(m, "logitfsen"),
       tau_f = sqrt(om["etalogitfsen", "etalogitfsen"]),
       kkill = exp(iniValue(m, k)),
@@ -235,8 +235,8 @@ numerical error and the bound is tight.
 
 ```{r closed-form}
 closedForm <- function(mod, trt, kk, kkr, times) {
-  c_reg <- iniValue(mod, "p_max")
-  v <- exp(iniValue(mod, "lp"))
+  c_reg <- iniValue(mod, "kgrow_max")
+  v <- exp(iniValue(mod, "lkgrow"))
   kg <- c_reg * v / (c_reg + v)
   f <- plogis(iniValue(mod, "logitfsen"))
   R0 <- exp(iniValue(mod, "lrbase_sld"))
@@ -326,9 +326,9 @@ risk_prevail <- tibble::tribble(
 ) |>
   group_by(arm) |>
   mutate(
-    p = S / lag(S),
-    n = if_else(p > 0, atrisk / p, lag(atrisk)),
-    event = if_else(t > 0, round((1 - p) * n), 0),
+    kgrow = S / lag(S),
+    n = if_else(kgrow > 0, atrisk / kgrow, lag(atrisk)),
+    event = if_else(t > 0, round((1 - kgrow) * n), 0),
     censored = atrisk - lead(atrisk + event, default = 0),
     q_drop = if_else(atrisk > 0, censored / atrisk, 1)
   ) |>

@@ -38,5 +38,9 @@ former_names:
   now: mic_pharmacodynamic
   models: 55
   step: short-stems
+- name: zmic
+  now: mic_pharmacodynamic
+  models: 25
+  step: incoming-models
 gloss: canonical estimated pharmacodynamic MIC of the Regoes net-growth Hill function
 section: Paper-named mechanistic parameters

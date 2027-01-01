@@ -101,7 +101,7 @@ model files.
 | `d/dt(bacteria_extracellular)`, `d/dt(infected)` | n/a | Eq. 2.1; derived from the finite-macrophage system in supplementary material S1 Appendix, "System of Equations" |
 | closed-form solution, `kappa`, `x1`, `x2` | n/a | Eq. 2.2 and supplementary Eq. (4), (7) |
 | time to symptom onset `t_T` | n/a | Eq. 2.3, rearranged to Eq. 2.4 |
-| `ldelta` (rupture rate lambda) | 0.04050593 /h | Table 3 (0.041); deposited code `params["lambda"]` |
+| `lkdeath_infected` (rupture rate lambda) | 0.04050593 /h | Table 3 (0.041); deposited code `params["lambda"]` |
 | `lkphag_survive` (alpha) | 0.08944449 /h | Table 3 (0.089); deposited code `params["alpha"]` |
 | `lkphag_kill` (beta) | 1.088102 /h | Table 3 (1.088); deposited code `params["beta"]` |
 | `lburst_size` (G) | 62.326 organisms | Table 3 |
@@ -228,14 +228,14 @@ The closed-form solution of Equation 2.2 is an independent check on the ODE.
 
 ```{r withinhost-closedform}
 whPars <- c(
-  delta = 0.04050593, alpha = 0.08944449, beta = 1.088102, G = 62.326
+  kdeath_infected = 0.04050593, alpha = 0.08944449, beta = 1.088102, G = 62.326
 )
-kappa <- with(as.list(whPars), sqrt((delta - alpha - beta)^2 + 4 * delta * alpha * G))
-x1 <- with(as.list(whPars), 0.5 * (-delta - alpha - beta + kappa))
-x2 <- with(as.list(whPars), 0.5 * (-delta - alpha - beta - kappa))
+kappa <- with(as.list(whPars), sqrt((kdeath_infected - alpha - beta)^2 + 4 * kdeath_infected * alpha * G))
+x1 <- with(as.list(whPars), 0.5 * (-kdeath_infected - alpha - beta + kappa))
+x2 <- with(as.list(whPars), 0.5 * (-kdeath_infected - alpha - beta - kappa))
 eq22 <- function(tt, l0 = depositedDose) {
-  l0 / kappa * ((x1 + whPars[["delta"]]) * exp(x1 * tt) -
-    (x2 + whPars[["delta"]]) * exp(x2 * tt))
+  l0 / kappa * ((x1 + whPars[["kdeath_infected"]]) * exp(x1 * tt) -
+    (x2 + whPars[["kdeath_infected"]]) * exp(x2 * tt))
 }
 checkTimes <- c(2, 24, 48, 72, 120)
 odeL <- whSol$bacteria_extracellular[match(checkTimes, whSol$time)]
@@ -735,7 +735,7 @@ tibble::tribble(
   opposite sign, and the two forms are otherwise equivalent at large alpha, so
   the published value is inconsistent with its own table. No erratum was found,
   so the printed value is shipped unchanged; a user who wants the curve the fit
-  evidently produced should set `k0_exp_pt_nbburst` to +1.23e6.
+  evidently produced should set `coef_time_power_exponential_nbburst` to +1.23e6.
 * **The time dependencies of the Table 2 forms are read from the authors'
   code.** Table 2's beta-Poisson rows lose their fraction bar in the
   machine-readable full text, so `d e^(j0/t + j1)` and `d / e^(j0/t + j1)`

@@ -102,7 +102,7 @@ weight of the complex, 150 + 25 kDa). Omalizumab data were digitised in nM.
 | `d/dt(target)` | free IgE | free VEGF | free IL-6 | Eq 2 (second equation) |
 | `d/dt(complex)` | complex | complex | complex | Eq 3 |
 | `Cc = D + (DT)` | total drug | total drug | total drug | Table 1 'Dtot' |
-| `ttot`, `tfree_ratio` | | | | Table 1 'Ttot'; Eq 4 (T/T0) |
+| `target_total`, `target_baseline_ratio_unbound` | | | | Table 1 'Ttot'; Eq 4 (T/T0) |
 | `lka` | 0.35 1/d | -- | -- | Table 1 |
 | `lfdepot` | 0.42 | -- | -- | Table 1 |
 | `lcl` | 0.015 L/d | 0.2 L/d | -- | Table 1 (CL) |
@@ -180,7 +180,7 @@ With no dose the target must stay at T0 = ksyn/keT and the complex at zero.
 ```{r steady-state}
 ss <- lapply(names(mods), function(x) {
   s <- rxode2::rxSolve(m[[x]], rxode2::et(seq(0, 100, by = 10)), returnType = "data.frame")
-  data.frame(drug = x, dev = max(abs(s$tfree_ratio - 1)), cplx = max(abs(s$complex)))
+  data.frame(drug = x, dev = max(abs(s$target_baseline_ratio_unbound - 1)), cplx = max(abs(s$complex)))
 }) |> bind_rows()
 ss
 # The derivative is zero up to rounding of ksyn/keT; what remains is solver
@@ -208,7 +208,7 @@ s_arch <- rxode2::rxSolve(arch, ev_arch, returnType = "data.frame")
 s_oma <- rxode2::rxSolve(m$omalizumab, ev_arch, returnType = "data.frame")
 # Time zero is left out: free drug and complex are both 0 there, so the ratio is 0/0.
 rel_arch <- max(
-  abs(s_arch$Cc[-1] / s_oma$cfree[-1] - 1),
+  abs(s_arch$Cc[-1] / s_oma$Cc_unbound[-1] - 1),
   abs(s_arch$target[-1] / s_oma$target[-1] - 1),
   abs(s_arch$complex[-1] / s_oma$complex[-1] - 1)
 )
@@ -263,9 +263,9 @@ fig1_events <- list(
 )
 fig1 <- lapply(names(mods), function(x) {
   s <- rxode2::rxSolve(m[[x]], fig1_events[[x]], returnType = "data.frame")
-  stopifnot(!anyNA(s$Cc), !anyNA(s$ttot), !anyNA(s$tfree))
-  data.frame(drug = x, time = s$time, `Total drug` = s$Cc, `Total target` = s$ttot,
-             `Free target` = s$tfree, check.names = FALSE)
+  stopifnot(!anyNA(s$Cc), !anyNA(s$target_total), !anyNA(s$target_unbound))
+  data.frame(drug = x, time = s$time, `Total drug` = s$Cc, `Total target` = s$target_total,
+             `Free target` = s$target_unbound, check.names = FALSE)
 }) |>
   bind_rows() |>
   pivot_longer(c("Total drug", "Total target", "Free target"), names_to = "what")
@@ -295,7 +295,7 @@ fit <- digitised |>
     x <- as.character(key$drug)
     ev <- rxode2::et(fig1_events[[x]]$get.dosing()) |> rxode2::et(sort(unique(d$time)))
     s <- rxode2::rxSolve(m[[x]], ev, returnType = "data.frame")
-    col <- c("Total drug" = "Cc", "Total target" = "ttot", "Free target" = "tfree")[[as.character(key$what)]]
+    col <- c("Total drug" = "Cc", "Total target" = "target_total", "Free target" = "target_unbound")[[as.character(key$what)]]
     pred <- s[[col]][match(d$time, s$time)]
     stopifnot(!anyNA(pred))
     data.frame(n = nrow(d), gmfe = exp(mean(abs(log(pred / d$value)))))
@@ -323,10 +323,10 @@ afir_sim <- function(mod, amt, tau, cmt, tend = 392, params = NULL) {
   ev <- rxode2::et(amt = amt, cmt = cmt, time = dose_times) |>
     rxode2::et(sort(unique(c(seq(tend - tau, tend, by = 0.02)))))
   s <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame")
-  stopifnot(!anyNA(s$tfree_ratio))
+  stopifnot(!anyNA(s$target_baseline_ratio_unbound))
   w <- s[s$time >= tend - tau - 1e-9, ]
-  auc <- sum(diff(w$time) * (head(w$tfree_ratio, -1) + tail(w$tfree_ratio, -1)) / 2)
-  c(afir = auc / (max(w$time) - min(w$time)), tfir = max(w$tfree_ratio))
+  auc <- sum(diff(w$time) * (head(w$target_baseline_ratio_unbound, -1) + tail(w$target_baseline_ratio_unbound, -1)) / 2)
+  c(afir = auc / (max(w$time) - min(w$time)), tfir = max(w$target_baseline_ratio_unbound))
 }
 afir_theory <- function(p, amt, tau, f = 1) {
   cl <- if ("cl" %in% names(p)) p[["cl"]] else p[["kel"]] * p[["vc"]]
@@ -469,12 +469,12 @@ fig5a <- lapply(doses_mpk, function(d) {
     rxode2::et(seq(0, 126, by = 0.25))
   s <- rxode2::rxSolve(m$siltuximab, ev, returnType = "data.frame")
   stopifnot(!anyNA(s$Cc))
-  data.frame(dose = paste(d, "mg/kg"), time = s$time, Cc = s$Cc, ttot = s$ttot, ratio = s$tfree_ratio)
+  data.frame(dose = paste(d, "mg/kg"), time = s$time, Cc = s$Cc, target_total = s$target_total, ratio = s$target_baseline_ratio_unbound)
 }) |> bind_rows()
 fig5a$dose <- factor(fig5a$dose, levels = paste(doses_mpk, "mg/kg"))
 fig5a |>
-  pivot_longer(c("Cc", "ttot", "ratio"), names_to = "what") |>
-  mutate(what = factor(what, c("Cc", "ttot", "ratio"), c("Total drug (nM)", "Total target (nM)", "T/T0"))) |>
+  pivot_longer(c("Cc", "target_total", "ratio"), names_to = "what") |>
+  mutate(what = factor(what, c("Cc", "target_total", "ratio"), c("Total drug (nM)", "Total target (nM)", "T/T0"))) |>
   ggplot(aes(time / 7, value, colour = dose)) +
   geom_line() +
   facet_wrap(~what, scales = "free_y") +
@@ -486,10 +486,10 @@ fig5a |>
 last6 <- fig5a |>
   filter(time >= 105) |>
   group_by(dose) |>
-  summarise(ttot = mean(ttot), ratio = mean(ratio))
+  summarise(target_total = mean(target_total), ratio = mean(ratio))
 last6
 stopifnot(
-  last6$ttot[5] / last6$ttot[4] < 1.1, # plateau from 10 to 100 mg/kg
+  last6$target_total[5] / last6$target_total[4] < 1.1, # plateau from 10 to 100 mg/kg
   last6$ratio[5] < 0.2 * last6$ratio[4], # free target still falls about 10-fold
   all(diff(last6$ratio) < 0)
 )
@@ -513,7 +513,7 @@ fig5b <- lapply(c(0.1, 1, 10), function(fx) {
   params <- c(lkdeg = log(p_sil[["kdeg"]] / fx), lkon = log(p_sil[["kon"]] / fx))
   ev <- rxode2::et(amt = mg_to_nmol(3 * 70), cmt = "central") |> rxode2::et(seq(0, 84, by = 0.25))
   s <- rxode2::rxSolve(m$siltuximab, ev, params = params, returnType = "data.frame")
-  data.frame(T0_fold = fx, time = s$time, Cc = s$Cc, ttot = s$ttot, ratio = s$tfree_ratio)
+  data.frame(T0_fold = fx, time = s$time, Cc = s$Cc, target_total = s$target_total, ratio = s$target_baseline_ratio_unbound)
 }) |> bind_rows()
 ggplot(fig5b, aes(time / 7, ratio, colour = factor(T0_fold))) +
   geom_line() +

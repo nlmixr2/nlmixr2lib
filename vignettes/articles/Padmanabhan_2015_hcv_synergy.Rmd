@@ -44,8 +44,8 @@ additivity predicts. This vignette reproduces that result.
 This is a deterministic mechanism model. The system constants come from a
 published Huh-7.5 / JFH1 cell-culture fit (Dahari 2007, reproduced in the
 Figure 3 legend); there is no between-cell variability and no residual-error
-model. Drug exposures enter as IC50-normalized concentrations `cE` (entry
-inhibitor) and `cA` (partner drug); the population structure enters as `frac_hi`
+model. Drug exposures enter as IC50-normalized concentrations `conc_normalized_entry_inhibitor` (entry
+inhibitor) and `conc_normalized_partner` (partner drug); the population structure enters as `frac_hi`
 (the paper's phi, the fraction of receptor-high cells) and `r_ic50` (the
 paper's r, the receptor-low / receptor-high EI IC50 ratio).
 
@@ -89,10 +89,11 @@ unity (Eqs. 4-6). Because all three Hill coefficients equal 1 (Figure 3 legend:
 closed form used in the packaged model:
 
 ```
-eps_i = D_i / (1 + D_i),   D_1 = cE + cA,   D_2 = cE*r + cA
+eps_i = D_i / (1 + D_i),   D_1 = conc_normalized_entry_inhibitor + conc_normalized_partner
+D_2 = conc_normalized_entry_inhibitor * r_ic50 + conc_normalized_partner
 ```
 
-where `cE` and `cA` are the IC50-normalized EI and partner concentrations and
+where `conc_normalized_entry_inhibitor` and `conc_normalized_partner` are the IC50-normalized EI and partner concentrations and
 the ratio `r_ic50 = IC50_EI,low / IC50_EI,high` (the paper's r) scales the
 weaker EI potency in the receptor-high pool.
 
@@ -124,19 +125,19 @@ Every ODE term carries units of state/day. Infection:
 `d/dt(I_i)`. Production: `p` [ffu/mL/day] x (dimensionless cell count ratio in
 the paper's scaling) sums to ffu/mL/day, matching `d/dt(V)`; clearance `c`
 [1/day] x `V` [ffu/mL] = ffu/mL/day. Time is days throughout. Drug exposures
-`cE`, `cA` and the ratio `r` are dimensionless (IC50-normalized), so the
+`conc_normalized_entry_inhibitor`, `conc_normalized_partner` and the ratio `r` are dimensionless (IC50-normalized), so the
 efficacies `eps_i` are in [0, 1).
 
 # Infection dynamics without drug
 
-With no drug (`cE = cA = 0`) the efficacies are zero and infection proceeds. The
+With no drug (`conc_normalized_entry_inhibitor = conc_normalized_partner = 0`) the efficacies are zero and infection proceeds. The
 free virus is cleared quickly (c = 23.2 /day) while infected cells accumulate;
 the total-infected curve is the quantity the paper uses to measure inhibition at
 day 3.
 
 ```{r no-drug}
 grid <- rxode2::et(seq(0, 3, length.out = 121))
-nd <- rxode2::rxSolve(mod, c(cE = 0, cA = 0, frac_hi = 0.5, r_ic50 = 0.1),
+nd <- rxode2::rxSolve(mod, c(conc_normalized_entry_inhibitor = 0, conc_normalized_partner = 0, frac_hi = 0.5, r_ic50 = 0.1),
                       grid, returnType = "data.frame")
 
 # No solver failures; all states finite and non-negative to a relative floor.
@@ -162,8 +163,9 @@ nd |>
 With all Hill coefficients equal to 1, the single-drug efficacy is the
 Michaelis form `eps = c / (1 + c)` in IC50-normalized concentration. For the EI
 the receptor-low and receptor-high pools differ by the factor `r`
-(`eps_EI,low = cE/(1+cE)`, `eps_EI,high = cE*r/(1+cE*r)`); the partner drug is
-the same in both pools (`eps_A = cA/(1+cA)`). These are exactly the `eps_rlo` /
+(`eps_EI,low = conc_normalized_entry_inhibitor/(1+conc_normalized_entry_inhibitor)`,
+`eps_EI,high = conc_normalized_entry_inhibitor*r_ic50/(1+conc_normalized_entry_inhibitor*r_ic50)`); the partner drug is
+the same in both pools (`eps_A = conc_normalized_partner/(1+conc_normalized_partner)`). These are exactly the `eps_rlo` /
 `eps_rhi` expressions evaluated inside the packaged model.
 
 ```{r fig3ac}
@@ -196,45 +198,46 @@ ggplot(eff, aes(conc, eff, colour = drug)) +
 # Replicate Figure 3d, 3e: combined efficacy in each subpopulation
 
 The combined efficacy in each subpopulation is `eps_i = D_i/(1 + D_i)` with
-`D_1 = cE + cA` (receptor-low) and `D_2 = cE*r + cA` (receptor-high). Figure 3d
+`D_1 = conc_normalized_entry_inhibitor + conc_normalized_partner` (receptor-low) and
+`D_2 = conc_normalized_entry_inhibitor*r_ic50 + conc_normalized_partner` (receptor-high). Figure 3d
 fixes the partner drug and sweeps the EI; Figure 3e fixes the EI and sweeps the
 partner. The EI is more effective in the receptor-low pool, the partner drug
 lifts the receptor-high pool at much lower concentrations than the EI does.
 
 ```{r fig3de}
 r_demo <- 0.1
-combo_eps <- function(cE, cA, r) {
-  d1 <- cE + cA
-  d2 <- cE * r + cA
-  tibble::tibble(cE = cE, cA = cA,
+combo_eps <- function(conc_normalized_entry_inhibitor, conc_normalized_partner, r) {
+  d1 <- conc_normalized_entry_inhibitor + conc_normalized_partner
+  d2 <- conc_normalized_entry_inhibitor * r + conc_normalized_partner
+  tibble::tibble(conc_normalized_entry_inhibitor = conc_normalized_entry_inhibitor, conc_normalized_partner = conc_normalized_partner,
                  `receptor-low (eps_1)` = d1 / (1 + d1),
                  `receptor-high (eps_2)` = d2 / (1 + d2))
 }
 
-fig3d <- combo_eps(cE = conc, cA = 1, r = r_demo) |>
-  dplyr::mutate(sweep = cE) |>
+fig3d <- combo_eps(conc_normalized_entry_inhibitor = conc, conc_normalized_partner = 1, r = r_demo) |>
+  dplyr::mutate(sweep = conc_normalized_entry_inhibitor) |>
   tidyr::pivot_longer(c(`receptor-low (eps_1)`, `receptor-high (eps_2)`),
                       names_to = "pool", values_to = "eff")
-fig3e <- combo_eps(cE = 10, cA = conc, r = r_demo) |>
-  dplyr::mutate(sweep = cA) |>
+fig3e <- combo_eps(conc_normalized_entry_inhibitor = 10, conc_normalized_partner = conc, r = r_demo) |>
+  dplyr::mutate(sweep = conc_normalized_partner) |>
   tidyr::pivot_longer(c(`receptor-low (eps_1)`, `receptor-high (eps_2)`),
                       names_to = "pool", values_to = "eff")
 
 p_d <- ggplot(fig3d, aes(sweep, eff, colour = pool)) +
   geom_line() + scale_x_log10() +
-  labs(x = "EI concentration (cE), partner fixed cA = 1", y = "Combined efficacy",
+  labs(x = "EI concentration (conc_normalized_entry_inhibitor), partner fixed conc_normalized_partner = 1", y = "Combined efficacy",
        colour = NULL, title = "Figure 3d: sweep EI") + theme_bw()
 p_e <- ggplot(fig3e, aes(sweep, eff, colour = pool)) +
   geom_line() + scale_x_log10() +
-  labs(x = "Partner concentration (cA), EI fixed cE = 10", y = "Combined efficacy",
+  labs(x = "Partner concentration (conc_normalized_partner), EI fixed conc_normalized_entry_inhibitor = 10", y = "Combined efficacy",
        colour = NULL, title = "Figure 3e: sweep partner") + theme_bw()
 p_d
 p_e
 
 # The partner drug reaches a given efficacy in the receptor-high pool at a lower
-# concentration than the EI does: compare cA and cE needed for eps_2 = 0.5.
-cA_half <- 1  # eps_A = cA/(1+cA) = 0.5 at cA = 1
-cE_half_high <- (1 / r_demo)  # eps_E,high = cE*r/(1+cE*r) = 0.5 at cE = 1/r
+# concentration than the EI does: compare conc_normalized_partner and conc_normalized_entry_inhibitor needed for eps_2 = 0.5.
+cA_half <- 1  # eps_A = conc_normalized_partner/(1+conc_normalized_partner) = 0.5 at 1
+cE_half_high <- (1 / r_demo)  # EI, receptor-high: 0.5 at conc_normalized_entry_inhibitor = 1/r
 stopifnot(cA_half < cE_half_high)
 ```
 
@@ -243,26 +246,27 @@ stopifnot(cA_half < cE_half_high)
 This is the paper's headline result. For a target inhibition level (90% of the
 no-drug infected-cell count at day 3) we find the EI-alone concentration
 `cEx` and the partner-alone concentration `cAx` that each reach it, then find
-the equal-ratio combination (`cE = s*cEx`, `cA = s*cAx`) that reaches it, and
+the equal-ratio combination (`conc_normalized_entry_inhibitor = s*cEx`,
+`conc_normalized_partner = s*cAx`) that reaches it, and
 form the combination index `CI = s*cEx/cEx + s*cAx/cAx = 2s` (Eq. 7). `CI < 1`
 is synergy, `CI = 1` independence.
 
 ```{r fig3f}
 ev3 <- rxode2::et(c(0, 3))
-Itot3 <- function(cE = 0, cA = 0, r = 0.1, phi = 0.5) {
-  s <- rxode2::rxSolve(mod, c(cE = cE, cA = cA, r_ic50 = r, frac_hi = phi),
+Itot3 <- function(conc_normalized_entry_inhibitor = 0, conc_normalized_partner = 0, r = 0.1, phi = 0.5) {
+  s <- rxode2::rxSolve(mod, c(conc_normalized_entry_inhibitor = conc_normalized_entry_inhibitor, conc_normalized_partner = conc_normalized_partner, r_ic50 = r, frac_hi = phi),
                        ev3, returnType = "data.frame")
   s$total_infected[nrow(s)]
 }
 CI <- function(phi, r, x = 0.9) {
   I0 <- Itot3(0, 0, r, phi)
   tgt <- (1 - x) * I0
-  cEx <- tryCatch(uniroot(function(c) Itot3(cE = c, r = r, phi = phi) - tgt,
+  cEx <- tryCatch(uniroot(function(c) Itot3(conc_normalized_entry_inhibitor = c, r = r, phi = phi) - tgt,
                           c(1e-4, 1e7))$root, error = function(e) NA_real_)
-  cAx <- tryCatch(uniroot(function(c) Itot3(cA = c, r = r, phi = phi) - tgt,
+  cAx <- tryCatch(uniroot(function(c) Itot3(conc_normalized_partner = c, r = r, phi = phi) - tgt,
                           c(1e-4, 1e7))$root, error = function(e) NA_real_)
   if (is.na(cEx) || is.na(cAx)) return(NA_real_)
-  s <- tryCatch(uniroot(function(s) Itot3(cE = s * cEx, cA = s * cAx, r = r, phi = phi) - tgt,
+  s <- tryCatch(uniroot(function(s) Itot3(conc_normalized_entry_inhibitor = s * cEx, conc_normalized_partner = s * cAx, r = r, phi = phi) - tgt,
                         c(1e-6, 1))$root, error = function(e) NA_real_)
   2 * s
 }
@@ -330,7 +334,7 @@ knitr::kable(wide, digits = 3,
   `r_ic50 = 0.1`) are representative illustrative values. The system constants
   (lambda, mu, delta, beta, p, c, Tmax) are the exact Figure 3 legend values.
 * **Drug exposures are IC50-normalized and held constant.** There is no drug
-  pharmacokinetics; `cE` and `cA` are the dimensionless concentrations the
+  pharmacokinetics; `conc_normalized_entry_inhibitor` and `conc_normalized_partner` are the dimensionless concentrations the
   cell-culture experiments control, as in the paper.
 * **Inhibition measured on infected cells.** The synergy calculation uses the
   total infected-cell count at day 3 (the luciferase proxy). The paper notes

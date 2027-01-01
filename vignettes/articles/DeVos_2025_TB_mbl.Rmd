@@ -87,15 +87,15 @@ str(ui$meta$population)
 | Probability of bacterial presence (Emax with per-sample `w_ij`) | n/a | Methods, `P_i,pos` equation |
 | Logistic MGIT growth; hazard `hscale * B` | n/a | Methods, `dB/dt_G` equation and its closed-form solution |
 | MGIT culture limit 42 days (`tcens_mgit`) | 42 days | Supplementary Material A |
-| `lmbl0` (MBL0\*) | 933.58 bacteria/inoculum | Table 1 |
-| `cov_ttp_mbl0` (gamma\*) | -4.13 | Table 1 |
-| `lhl` (mHL) | 2.03 weeks = 14.21 days | Table 1 |
-| `cov_soc_hl` (beta_SOC) | -0.50 (fixed) | Table 1; Methods (constrained for identifiability) |
-| `cov_trt_hl` (beta_WGS) | -0.28 | Table 1; Results (assumed 28% reduction) |
-| `etalhl` (sigma_I^2) | 0.33 | Table 1 |
+| `lrbase_mbl` (MBL0\*) | 933.58 bacteria/inoculum | Table 1 |
+| `cov_ttp_rbase_mbl` (gamma\*) | -4.13 | Table 1 |
+| `lthalf_mbl` (mHL) | 2.03 weeks = 14.21 days | Table 1 |
+| `cov_soc_thalf_mbl` (beta_SOC) | -0.50 (fixed) | Table 1; Methods (constrained for identifiability) |
+| `cov_trt_thalf_mbl` (beta_WGS) | -0.28 | Table 1; Results (assumed 28% reduction) |
+| `etalthalf_mbl` (sigma_I^2) | 0.33 | Table 1 |
 | `boxcox_lhl` (BXP) | 0.66 | Table 1 |
 | `pmax_pos` (Pmax) | 0.97 (fixed) | Table 1 |
-| `b50_pos` (MBL50) | 0.50 bacteria/inoculum (fixed) | Table 1 |
+| `ec50_culture_pos` (MBL50) | 0.50 bacteria/inoculum (fixed) | Table 1 |
 | `etaiov_mbl` (sigma_S\*^2) | 2.89 | Table 1 |
 | `lkgrow_mgit` (kG) | 1.38e-6 1/(day * bacteria) | Table 1 |
 | `lbmax_mgit` (Bmax\*) | 207733.7 bacteria | Table 1 |
@@ -157,7 +157,7 @@ median TTP: `TTP_0,p` is the median time-to-positivity of an inoculum of `MBL0`
 bacteria. The closed form gives it directly.
 
 ```{r ttp-reference}
-mbl0 <- exp(th[["lmbl0"]])
+mbl0 <- exp(th[["lrbase_mbl"]])
 ttp_ref <- log(1 + bmax * (exp(log(2) * kg / sh) - 1) / mbl0) / (kg * bmax)
 ttp_ref
 stopifnot(abs(ttp_ref - 18.3) < 0.05)
@@ -213,7 +213,7 @@ typ <- rxode2::rxSolve(rxode2::zeroRe(ui), events = typ_events, keep = "TRT", re
 
 hl_typ <- typ |>
   group_by(TRT) |>
-  summarise(hl_days = unique(round(hl, 8)), .groups = "drop")
+  summarise(hl_days = unique(round(thalf_mbl, 8)), .groups = "drop")
 hl_typ |>
   mutate(arm = ifelse(TRT == 1, "WGS-guided", "Standard of care"), hl_weeks = hl_days / 7) |>
   knitr::kable(digits = 3, caption = "Typical MBL half-life by arm.")
@@ -225,7 +225,7 @@ stopifnot(
 )
 
 # The integrated decline equals the closed form A * exp(-log(2) / HL * t).
-typ_cf <- typ |> mutate(closed = mbl0 * exp(-log(2) / hl * time))
+typ_cf <- typ |> mutate(closed = rbase_mbl * exp(-log(2) / thalf_mbl * time))
 stopifnot(all(abs(typ_cf$mbl / typ_cf$closed - 1) < 1e-6))
 
 ggplot(typ, aes(time / 7, prob_mgit_pos, colour = factor(TRT, labels = c("Standard of care", "WGS-guided from day 0")))) +
@@ -406,9 +406,9 @@ and the simulated proportions are within a few percentage points of them.
   inoculum of `MBL0` bacteria (derived and checked above). It is not the 6.8-day C208
   reference of Svensson 2017. Check it against the reference of any cohort whose observed
   baseline TTP you supply as `TTP_MGIT_BASE`.
-- **Treatment effect is a design value.** `cov_trt_hl = -0.28` is the effect size that the
+- **Treatment effect is a design value.** `cov_trt_thalf_mbl = -0.28` is the effect size that the
   authors assumed for the SMARTT power calculation, not an estimate from trial data.
-  `cov_soc_hl = -0.5` is fixed for identifiability; it rescales `mHL`, so the SOC half-life
+  `cov_soc_thalf_mbl = -0.5` is fixed for identifiability; it rescales `mHL`, so the SOC half-life
   is 1.015 weeks.
 - **Time-varying treatment indicator.** The printed closed-form load uses a
   time-constant `WGS_i`. The simulation design switches patients to individualised

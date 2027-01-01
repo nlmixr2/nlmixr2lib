@@ -1,7 +1,0 @@
-names:
-- apoa1_hdl
-role: 'Apolipoprotein A-I carried on mature (alpha-migrating, spherical) HDL particles (mg/dL). Total plasma ApoA-I is `apoa1_hdl + apoa1_prebeta`.'
-example_models: Lu_2015_RG7232_qsp.R
-notes: 'Named in <cargo>_<particle> order (cargo first, particle class second), never the reverse, so a later model adding IDL, Lp(a) or an HDL2/HDL3 split extends the pattern (`ce_idl`, `apob_lpa`, `ce_hdl2`) instead of inverting it.'
-gloss: canonical alpha-HDL ApoA-I state
-section: Lab values and endogenous biomarker compartments

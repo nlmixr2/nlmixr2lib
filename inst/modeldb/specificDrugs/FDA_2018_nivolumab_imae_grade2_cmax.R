@@ -104,6 +104,8 @@ FDA_2018_nivolumab_imae_grade2_cmax <- function() {
     notes = "Section 4.3.2. Final logistic models after backward elimination (p > 0.05) from the pre-specified covariates of Section 4.2.1.1. Reference tumor type melanoma (the only type without a row)."
   )
 
+  paper_specific_compartments <- c("prob_imae_grade2")
+
   ini({
     # Table 21, PDF pp. 207-208 (review pp. 70-71): logistic-regression estimates on the logit
     # scale, transcribed as printed.

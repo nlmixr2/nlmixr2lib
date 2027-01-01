@@ -55,6 +55,8 @@ Wang_2022_dapagliflozin_hba1c_mbma <- function() {
     notes = "Study-arm-level MBMA: each record is one dapagliflozin arm's mean percentage change from baseline in HbA1c minus that of the same trial's control arm at one time point. n_subjects is the paper's stated total of 1,594 patients enrolled for analysis from the three trials. The per-arm data (sizes, time points, baseline values) are said to be in the paper's Supplementary Data, which is not part of the open-access deposit. Dose, and when available other arm-level characteristics (age, diabetes duration, baseline HbA1c, baseline insulin dose), were considered as covariates on Emax, ET50 and tau; none was retained and no estimate is printed."
   )
 
+  paper_specific_compartments <- c("hba1c_pctcfb")
+
   ini({
     # ============================================================
     # Wang 2022 Table 1 and Equation 13:

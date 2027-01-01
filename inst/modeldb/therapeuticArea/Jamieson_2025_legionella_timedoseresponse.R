@@ -50,84 +50,81 @@ Jamieson_2025_legionella_timedoseresponse <- function() {
   vignette <- "Jamieson_2025_legionella"
 
   paper_specific_parameters <- c(
-    "alpha_bp_lt_fixedburst",
-    "alpha_bp_lt_hetero",
-    "alpha_bp_lt_nbburst",
-    "alpha_bp_pt_fixedburst",
-    "alpha_bp_pt_hetero",
-    "alpha_bp_pt_nbburst",
-    "alpha_bp_rt_fixedburst",
-    "alpha_bp_rt_hetero",
-    "alpha_bp_rt_nbburst",
-    "alpha_burr2_fixedburst",
-    "alpha_burr2_hetero",
-    "alpha_burr2_nbburst",
-    "alpha_incub_fixedburst",
-    "alpha_incub_hetero",
-    "alpha_incub_nbburst",
-    "beta_burr2_fixedburst",
-    "beta_burr2_hetero",
-    "beta_burr2_nbburst",
-    "beta_incub_fixedburst",
-    "beta_incub_hetero",
-    "beta_incub_nbburst",
-    "d50_burr2_fixedburst",
-    "d50_burr2_hetero",
-    "d50_burr2_nbburst",
-    "gamma_burr2_fixedburst",
-    "gamma_burr2_hetero",
-    "gamma_burr2_nbburst",
-    "j0_bp_lt_fixedburst",
-    "j0_bp_lt_hetero",
-    "j0_bp_lt_nbburst",
-    "j0_bp_pt_fixedburst",
-    "j0_bp_pt_hetero",
-    "j0_bp_pt_nbburst",
-    "j0_bp_rt_fixedburst",
-    "j0_bp_rt_hetero",
-    "j0_bp_rt_nbburst",
-    "j1_bp_lt_fixedburst",
-    "j1_bp_lt_hetero",
-    "j1_bp_lt_nbburst",
-    "j1_bp_pt_fixedburst",
-    "j1_bp_pt_hetero",
-    "j1_bp_pt_nbburst",
-    "j1_bp_rt_fixedburst",
-    "j1_bp_rt_hetero",
-    "j1_bp_rt_nbburst",
-    "j2_bp_pt_fixedburst",
-    "j2_bp_pt_hetero",
-    "j2_bp_pt_nbburst",
-    "k0_exp_lt_fixedburst",
-    "k0_exp_lt_hetero",
-    "k0_exp_lt_nbburst",
-    "k0_exp_pt_fixedburst",
-    "k0_exp_pt_hetero",
-    "k0_exp_pt_nbburst",
-    "k0_exp_rt_fixedburst",
-    "k0_exp_rt_hetero",
-    "k0_exp_rt_nbburst",
-    "k1_exp_pt_fixedburst",
-    "k1_exp_pt_hetero",
-    "k1_exp_pt_nbburst",
-    "k1_exp_rt_fixedburst",
-    "k1_exp_rt_hetero",
-    "k1_exp_rt_nbburst",
-    "k2_exp_pt_fixedburst",
-    "k2_exp_pt_hetero",
-    "k2_exp_pt_nbburst",
-    "tau1_incub_fixedburst",
-    "tau1_incub_hetero",
-    "tau1_incub_nbburst",
-    "tau2_incub_fixedburst",
-    "tau2_incub_hetero",
-    "tau2_incub_nbburst",
-    "tau3_incub_fixedburst",
-    "tau3_incub_hetero",
-    "tau3_incub_nbburst",
-    "tau_exp_lt_fixedburst",
-    "tau_exp_lt_hetero",
-    "tau_exp_lt_nbburst",
+    "shape_betapoisson_time_linear_fixedburst",
+    "shape_betapoisson_time_linear_hetero",
+    "shape_betapoisson_time_linear_nbburst",
+    "shape_betapoisson_time_power_fixedburst",
+    "shape_betapoisson_time_power_hetero",
+    "shape_betapoisson_time_power_nbburst",
+    "shape_betapoisson_time_reciprocal_fixedburst",
+    "shape_betapoisson_time_reciprocal_hetero",
+    "shape_betapoisson_time_reciprocal_nbburst",
+    "pow_threshold_burr2_fixedburst",
+    "pow_threshold_burr2_hetero",
+    "pow_threshold_burr2_nbburst",
+    "shape_incubation_fixedburst",
+    "shape_incubation_hetero",
+    "shape_incubation_nbburst",
+    "rate_single_hit_burr2_fixedburst",
+    "rate_single_hit_burr2_hetero",
+    "rate_single_hit_burr2_nbburst",
+    "scale_incubation_fixedburst",
+    "scale_incubation_hetero",
+    "scale_incubation_nbburst",
+    "coef_exponential_limit_burr2_fixedburst",
+    "coef_exponential_limit_burr2_hetero",
+    "coef_exponential_limit_burr2_nbburst",
+    "coef_time_linear_betapoisson_fixedburst",
+    "coef_time_linear_betapoisson_hetero",
+    "coef_time_linear_betapoisson_nbburst",
+    "coef_time_power_betapoisson_fixedburst",
+    "coef_time_power_betapoisson_hetero",
+    "coef_time_power_betapoisson_nbburst",
+    "coef_time_reciprocal_betapoisson_fixedburst",
+    "coef_time_reciprocal_betapoisson_hetero",
+    "coef_time_reciprocal_betapoisson_nbburst",
+    "coef_intercept_time_linear_betapoisson_fixedburst",
+    "coef_intercept_time_linear_betapoisson_hetero",
+    "coef_intercept_time_linear_betapoisson_nbburst",
+    "coef_intercept_time_power_betapoisson_fixedburst",
+    "coef_intercept_time_power_betapoisson_hetero",
+    "coef_intercept_time_power_betapoisson_nbburst",
+    "coef_intercept_time_reciprocal_betapoisson_fixedburst",
+    "coef_intercept_time_reciprocal_betapoisson_hetero",
+    "coef_intercept_time_reciprocal_betapoisson_nbburst",
+    "pow_time_power_betapoisson_fixedburst",
+    "pow_time_power_betapoisson_hetero",
+    "pow_time_power_betapoisson_nbburst",
+    "coef_time_linear_exponential_fixedburst",
+    "coef_time_linear_exponential_hetero",
+    "coef_time_linear_exponential_nbburst",
+    "coef_time_power_exponential_fixedburst",
+    "coef_time_power_exponential_hetero",
+    "coef_time_power_exponential_nbburst",
+    "coef_time_reciprocal_exponential_fixedburst",
+    "coef_time_reciprocal_exponential_hetero",
+    "coef_time_reciprocal_exponential_nbburst",
+    "coef_intercept_time_power_exponential_fixedburst",
+    "coef_intercept_time_power_exponential_hetero",
+    "coef_intercept_time_power_exponential_nbburst",
+    "coef_intercept_time_reciprocal_exponential_fixedburst",
+    "coef_intercept_time_reciprocal_exponential_hetero",
+    "coef_intercept_time_reciprocal_exponential_nbburst",
+    "pow_time_power_exponential_fixedburst",
+    "pow_time_power_exponential_hetero",
+    "pow_time_power_exponential_nbburst",
+    "coef_median_incubation_fixedburst",
+    "coef_median_incubation_hetero",
+    "coef_median_incubation_nbburst",
+    "pow_dose_median_incubation_fixedburst",
+    "pow_dose_median_incubation_hetero",
+    "pow_dose_median_incubation_nbburst",
+    "time_offset_median_incubation_fixedburst",
+    "time_offset_median_incubation_hetero",
+    "time_offset_median_incubation_nbburst",
+    "time_offset_linear_exponential_fixedburst",
+    "time_offset_linear_exponential_hetero",
+    "time_offset_linear_exponential_nbburst",
     "tdr_form",
     "wh_variant"
   )
@@ -172,173 +169,173 @@ Jamieson_2025_legionella_timedoseresponse <- function() {
     label("Within-host simulation the surface was fitted to: 0 = model A (constant rupture size), 1 = model B (negative-binomial rupture size), 2 = model C (heterogeneous population) (unitless)") # Results, start of section 3
 
     # ---- Exponential with reciprocal time (Table 2 row 1): P = 1 - exp(-exp(-k0 / t + k1) d) ----
-    k0_exp_rt_fixedburst <- fixed(380.11)
+    coef_time_reciprocal_exponential_fixedburst <- fixed(380.11)
     label("Reciprocal-time coefficient k0 of the exponential form, within-host model A (h)") # Table 5 Exp w/ RT, model A: k0 = 380.11 (SE 0.322)
-    k1_exp_rt_fixedburst <- fixed(0.73)
+    coef_intercept_time_reciprocal_exponential_fixedburst <- fixed(0.73)
     label("Intercept k1 of the exponential form with reciprocal time, within-host model A (unitless)") # Table 5 Exp w/ RT, model A: k1 = 0.73 (SE 0.005)
-    k0_exp_rt_nbburst <- fixed(367.55)
+    coef_time_reciprocal_exponential_nbburst <- fixed(367.55)
     label("Reciprocal-time coefficient k0 of the exponential form, within-host model B (h)") # Table 5 Exp w/ RT, model B: k0 = 367.55 (SE 0.31)
-    k1_exp_rt_nbburst <- fixed(0.61)
+    coef_intercept_time_reciprocal_exponential_nbburst <- fixed(0.61)
     label("Intercept k1 of the exponential form with reciprocal time, within-host model B (unitless)") # Table 5 Exp w/ RT, model B: k1 = 0.61 (SE 0.005)
-    k0_exp_rt_hetero <- fixed(314.04)
+    coef_time_reciprocal_exponential_hetero <- fixed(314.04)
     label("Reciprocal-time coefficient k0 of the exponential form, within-host model C (h)") # Table 5 Exp w/ RT, model C: k0 = 314.04 (SE 0.13)
-    k1_exp_rt_hetero <- fixed(-0.42)
+    coef_intercept_time_reciprocal_exponential_hetero <- fixed(-0.42)
     label("Intercept k1 of the exponential form with reciprocal time, within-host model C (unitless)") # Table 5 Exp w/ RT, model C: k1 = -0.42 (SE 0.002)
 
     # ---- Exponential with power time (Table 2 row 2): P = 1 - exp(-exp(-k0 t^-k2 + k1) d) ----
-    k0_exp_pt_fixedburst <- fixed(1.21e6)
+    coef_time_power_exponential_fixedburst <- fixed(1.21e6)
     label("Power-time coefficient k0 of the exponential form, within-host model A; the implied unit is h^k2 (not stated)") # Table 5 Exp w/ PT, model A: k0 = 1.21e6 (SE 1.88e4)
-    k1_exp_pt_fixedburst <- fixed(-2.45)
+    coef_intercept_time_power_exponential_fixedburst <- fixed(-2.45)
     label("Intercept k1 of the exponential form with power time, within-host model A (unitless)") # Table 5 Exp w/ PT, model A: k1 = -2.45 (SE 0.002)
-    k2_exp_pt_fixedburst <- fixed(3.15)
+    pow_time_power_exponential_fixedburst <- fixed(3.15)
     label("Power-time exponent k2 of the exponential form, within-host model A (unitless)") # Table 5 Exp w/ PT, model A: k2 = 3.15 (SE 0.004)
-    k0_exp_pt_nbburst <- fixed(-1.23e6)
+    coef_time_power_exponential_nbburst <- fixed(-1.23e6)
     label("Power-time coefficient k0 of the exponential form, within-host model B; printed negative, see the vignette Errata; the implied unit is h^k2 (not stated)") # Table 5 and S1 Appendix Table 2 Exp w/ PT, model B: k0 = -1.23e6 (SE 1.87e4). The sign makes this one curve fall with time, unlike every other fit in the table and unlike the companion BP w/ PT fit of the same variant, whose j0 = +1.23e6
-    k1_exp_pt_nbburst <- fixed(-2.48)
+    coef_intercept_time_power_exponential_nbburst <- fixed(-2.48)
     label("Intercept k1 of the exponential form with power time, within-host model B (unitless)") # Table 5 Exp w/ PT, model B: k1 = -2.48 (SE 0.002)
-    k2_exp_pt_nbburst <- fixed(3.17)
+    pow_time_power_exponential_nbburst <- fixed(3.17)
     label("Power-time exponent k2 of the exponential form, within-host model B (unitless)") # Table 5 Exp w/ PT, model B: k2 = 3.17 (SE 0.004)
-    k0_exp_pt_hetero <- fixed(548.40)
+    coef_time_power_exponential_hetero <- fixed(548.40)
     label("Power-time coefficient k0 of the exponential form, within-host model C; the implied unit is h^k2 (not stated)") # Table 5 Exp w/ PT, model C: k0 = 548.40 (SE 4.15)
-    k1_exp_pt_hetero <- fixed(-0.95)
+    coef_intercept_time_power_exponential_hetero <- fixed(-0.95)
     label("Intercept k1 of the exponential form with power time, within-host model C (unitless)") # Table 5 Exp w/ PT, model C: k1 = -0.95 (SE 0.006)
-    k2_exp_pt_hetero <- fixed(1.16)
+    pow_time_power_exponential_hetero <- fixed(1.16)
     label("Power-time exponent k2 of the exponential form, within-host model C (unitless)") # Table 5 Exp w/ PT, model C: k2 = 1.16 (SE 0.002)
 
     # ---- Exponential with linear time (Table 2 row 3): P = 1 - exp(-exp(-k0 (tau - t)) d) ----
-    k0_exp_lt_fixedburst <- fixed(0.12)
+    coef_time_linear_exponential_fixedburst <- fixed(0.12)
     label("Linear-time rate k0 of the exponential form, within-host model A (1/h)") # Table 5 Exp w/ LT, model A: k0 = 0.12 (SE 0.0002)
-    tau_exp_lt_fixedburst <- fixed(106.14)
+    time_offset_linear_exponential_fixedburst <- fixed(106.14)
     label("Linear-time offset tau of the exponential form, within-host model A (h)") # Table 5 Exp w/ LT, model A: tau = 106.14 (SE 0.08)
-    k0_exp_lt_nbburst <- fixed(0.12)
+    coef_time_linear_exponential_nbburst <- fixed(0.12)
     label("Linear-time rate k0 of the exponential form, within-host model B (1/h)") # Table 5 Exp w/ LT, model B: k0 = 0.12 (SE 2.24e-4)
-    tau_exp_lt_nbburst <- fixed(105.67)
+    time_offset_linear_exponential_nbburst <- fixed(105.67)
     label("Linear-time offset tau of the exponential form, within-host model B (h)") # Table 5 Exp w/ LT, model B: tau = 105.67 (SE 0.08)
-    k0_exp_lt_hetero <- fixed(0.07)
+    coef_time_linear_exponential_hetero <- fixed(0.07)
     label("Linear-time rate k0 of the exponential form, within-host model C (1/h)") # Table 5 Exp w/ LT, model C: k0 = 0.07 (SE 7.70e-5)
-    tau_exp_lt_hetero <- fixed(140.73)
+    time_offset_linear_exponential_hetero <- fixed(140.73)
     label("Linear-time offset tau of the exponential form, within-host model C (h)") # Table 5 Exp w/ LT, model C: tau = 140.73 (SE 0.08)
 
     # ---- Approximate beta-Poisson with reciprocal time (Table 2 row 4): P = 1 - (1 + d (2^(1/alpha) - 1) / exp(j0 / t + j1))^-alpha ----
-    alpha_bp_rt_fixedburst <- fixed(80608.94)
+    shape_betapoisson_time_reciprocal_fixedburst <- fixed(80608.94)
     label("Beta-Poisson alpha with reciprocal time, within-host model A (unitless)") # Table 5 BP w/ RT, model A: alpha = 80608.94 (SE 6.14e4)
-    j0_bp_rt_fixedburst <- fixed(380.11)
+    coef_time_reciprocal_betapoisson_fixedburst <- fixed(380.11)
     label("Reciprocal-time coefficient j0 of the beta-Poisson form, within-host model A (h)") # Table 5 BP w/ RT, model A: j0 = 380.11 (SE 0.32)
-    j1_bp_rt_fixedburst <- fixed(-1.10)
+    coef_intercept_time_reciprocal_betapoisson_fixedburst <- fixed(-1.10)
     label("Intercept j1 of the beta-Poisson form with reciprocal time, within-host model A (unitless)") # Table 5 BP w/ RT, model A: j1 = -1.10 (SE 0.005)
-    alpha_bp_rt_nbburst <- fixed(40361.48)
+    shape_betapoisson_time_reciprocal_nbburst <- fixed(40361.48)
     label("Beta-Poisson alpha with reciprocal time, within-host model B (unitless)") # Table 5 BP w/ RT, model B: alpha = 40361.48 (SE 5.98e4)
-    j0_bp_rt_nbburst <- fixed(367.56)
+    coef_time_reciprocal_betapoisson_nbburst <- fixed(367.56)
     label("Reciprocal-time coefficient j0 of the beta-Poisson form, within-host model B (h)") # Table 5 BP w/ RT, model B: j0 = 367.56 (SE 0.31)
-    j1_bp_rt_nbburst <- fixed(-0.98)
+    coef_intercept_time_reciprocal_betapoisson_nbburst <- fixed(-0.98)
     label("Intercept j1 of the beta-Poisson form with reciprocal time, within-host model B (unitless)") # Table 5 BP w/ RT, model B: j1 = -0.98 (SE 0.005)
-    alpha_bp_rt_hetero <- fixed(2.83)
+    shape_betapoisson_time_reciprocal_hetero <- fixed(2.83)
     label("Beta-Poisson alpha with reciprocal time, within-host model C (unitless)") # Table 5 BP w/ RT, model C: alpha = 2.83 (SE 0.01)
-    j0_bp_rt_hetero <- fixed(328.64)
+    coef_time_reciprocal_betapoisson_hetero <- fixed(328.64)
     label("Reciprocal-time coefficient j0 of the beta-Poisson form, within-host model C (h)") # Table 5 BP w/ RT, model C: j0 = 328.64 (SE 0.14)
-    j1_bp_rt_hetero <- fixed(-0.25)
+    coef_intercept_time_reciprocal_betapoisson_hetero <- fixed(-0.25)
     label("Intercept j1 of the beta-Poisson form with reciprocal time, within-host model C (unitless)") # Table 5 BP w/ RT, model C: j1 = -0.25 (SE 0.002)
 
     # ---- Approximate beta-Poisson with power time (Table 2 row 5): P = 1 - (1 + d (2^(1/alpha) - 1) / exp(j0 t^-j2 + j1))^-alpha ----
-    alpha_bp_pt_fixedburst <- fixed(6.82e4)
+    shape_betapoisson_time_power_fixedburst <- fixed(6.82e4)
     label("Beta-Poisson alpha with power time, within-host model A (unitless)") # Table 5 BP w/ PT, model A: alpha = 6.82e4 (SE 3.97e4)
-    j0_bp_pt_fixedburst <- fixed(1.48e6)
+    coef_time_power_betapoisson_fixedburst <- fixed(1.48e6)
     label("Power-time coefficient j0 of the beta-Poisson form, within-host model A; the implied unit is h^j2 (not stated)") # Table 5 BP w/ PT, model A: j0 = 1.48e6 (SE 2.34e4)
-    j1_bp_pt_fixedburst <- fixed(2.10)
+    coef_intercept_time_power_betapoisson_fixedburst <- fixed(2.10)
     label("Intercept j1 of the beta-Poisson form with power time, within-host model A (unitless)") # Table 5 BP w/ PT, model A: j1 = 2.10 (SE 0.002)
-    j2_bp_pt_fixedburst <- fixed(3.21)
+    pow_time_power_betapoisson_fixedburst <- fixed(3.21)
     label("Power-time exponent j2 of the beta-Poisson form, within-host model A (unitless)") # Table 5 BP w/ PT, model A: j2 = 3.21 (SE 0.004)
-    alpha_bp_pt_nbburst <- fixed(7.36e4)
+    shape_betapoisson_time_power_nbburst <- fixed(7.36e4)
     label("Beta-Poisson alpha with power time, within-host model B (unitless)") # Table 5 BP w/ PT, model B: alpha = 7.36e4 (SE 3.84e4)
-    j0_bp_pt_nbburst <- fixed(1.23e6)
+    coef_time_power_betapoisson_nbburst <- fixed(1.23e6)
     label("Power-time coefficient j0 of the beta-Poisson form, within-host model B; the implied unit is h^j2 (not stated)") # Table 5 BP w/ PT, model B: j0 = 1.23e6 (SE 1.86e4)
-    j1_bp_pt_nbburst <- fixed(2.12)
+    coef_intercept_time_power_betapoisson_nbburst <- fixed(2.12)
     label("Intercept j1 of the beta-Poisson form with power time, within-host model B (unitless)") # Table 5 BP w/ PT, model B: j1 = 2.12 (SE 0.002)
-    j2_bp_pt_nbburst <- fixed(3.17)
+    pow_time_power_betapoisson_nbburst <- fixed(3.17)
     label("Power-time exponent j2 of the beta-Poisson form, within-host model B (unitless)") # Table 5 BP w/ PT, model B: j2 = 3.17 (SE 0.004)
-    alpha_bp_pt_hetero <- fixed(2.68)
+    shape_betapoisson_time_power_hetero <- fixed(2.68)
     label("Beta-Poisson alpha with power time, within-host model C (unitless)") # Table 5 BP w/ PT, model C: alpha = 2.68 (SE 0.01)
-    j0_bp_pt_hetero <- fixed(773.39)
+    coef_time_power_betapoisson_hetero <- fixed(773.39)
     label("Power-time coefficient j0 of the beta-Poisson form, within-host model C; the implied unit is h^j2 (not stated)") # Table 5 BP w/ PT, model C: j0 = 773.39 (SE 5.52)
-    j1_bp_pt_hetero <- fixed(0.54)
+    coef_intercept_time_power_betapoisson_hetero <- fixed(0.54)
     label("Intercept j1 of the beta-Poisson form with power time, within-host model C (unitless)") # Table 5 BP w/ PT, model C: j1 = 0.54 (SE 0.005)
-    j2_bp_pt_hetero <- fixed(1.25)
+    pow_time_power_betapoisson_hetero <- fixed(1.25)
     label("Power-time exponent j2 of the beta-Poisson form, within-host model C (unitless)") # Table 5 BP w/ PT, model C: j2 = 1.25 (SE 0.002)
 
     # ---- Approximate beta-Poisson with linear time (Table 2 row 6): P = 1 - (1 + d (2^(1/alpha) - 1) / exp(-j0 t + j1))^-alpha ----
-    alpha_bp_lt_fixedburst <- fixed(6.71e4)
+    shape_betapoisson_time_linear_fixedburst <- fixed(6.71e4)
     label("Beta-Poisson alpha with linear time, within-host model A (unitless)") # Table 5 BP w/ LT, model A: alpha = 6.71e4 (SE 7.18e4)
-    j0_bp_lt_fixedburst <- fixed(0.12)
+    coef_time_linear_betapoisson_fixedburst <- fixed(0.12)
     label("Linear-time rate j0 of the beta-Poisson form, within-host model A (1/h)") # Table 5 BP w/ LT, model A: j0 = 0.12 (SE 2.24e-4)
-    j1_bp_lt_fixedburst <- fixed(12.86)
+    coef_intercept_time_linear_betapoisson_fixedburst <- fixed(12.86)
     label("Intercept j1 of the beta-Poisson form with linear time, within-host model A (unitless)") # Table 5 BP w/ LT, model A: j1 = 12.86 (SE 0.01)
-    alpha_bp_lt_nbburst <- fixed(9.08e4)
+    shape_betapoisson_time_linear_nbburst <- fixed(9.08e4)
     label("Beta-Poisson alpha with linear time, within-host model B (unitless)") # Table 5 BP w/ LT, model B: alpha = 9.08e4 (SE 7.29e4)
-    j0_bp_lt_nbburst <- fixed(0.12)
+    coef_time_linear_betapoisson_nbburst <- fixed(0.12)
     label("Linear-time rate j0 of the beta-Poisson form, within-host model B (1/h)") # Table 5 BP w/ LT, model B: j0 = 0.12 (SE 2.24e-4)
-    j1_bp_lt_nbburst <- fixed(12.70)
+    coef_intercept_time_linear_betapoisson_nbburst <- fixed(12.70)
     label("Intercept j1 of the beta-Poisson form with linear time, within-host model B (unitless)") # Table 5 BP w/ LT, model B: j1 = 12.70 (SE 0.01)
-    alpha_bp_lt_hetero <- fixed(2.42)
+    shape_betapoisson_time_linear_hetero <- fixed(2.42)
     label("Beta-Poisson alpha with linear time, within-host model C (unitless)") # Table 5 BP w/ LT, model C: alpha = 2.42 (SE 0.03)
-    j0_bp_lt_hetero <- fixed(0.08)
+    coef_time_linear_betapoisson_hetero <- fixed(0.08)
     label("Linear-time rate j0 of the beta-Poisson form, within-host model C (1/h)") # Table 5 BP w/ LT, model C: j0 = 0.08 (SE 1.13e-4)
-    j1_bp_lt_hetero <- fixed(10.24)
+    coef_intercept_time_linear_betapoisson_hetero <- fixed(10.24)
     label("Intercept j1 of the beta-Poisson form with linear time, within-host model C (unitless)") # Table 5 BP w/ LT, model C: j1 = 10.24 (SE 0.007)
 
     # ---- Conditional Burr (Eq. 2.11): Burr 2 dose-response times a derived-Burr incubation c.d.f. ----
-    alpha_burr2_fixedburst <- fixed(-0.09)
+    pow_threshold_burr2_fixedburst <- fixed(-0.09)
     label("Burr 2 threshold-hypothesis exponent alpha_D of the conditional model, within-host model A (unitless)") # Table 5 Burr, model A: alpha_D = -0.09 (SE 0.007)
-    beta_burr2_fixedburst <- fixed(0.03)
+    rate_single_hit_burr2_fixedburst <- fixed(0.03)
     label("Burr 2 single-hit-hypothesis rate beta_D of the conditional model, within-host model A (1/organism)") # Table 5 Burr, model A: beta_D = 0.03 (SE 0.02)
-    gamma_burr2_fixedburst <- fixed(0.002)
+    coef_exponential_limit_burr2_fixedburst <- fixed(0.002)
     label("Burr 2 exponential-limit parameter gamma_D of the conditional model, within-host model A (1/organism)") # Table 5 Burr, model A: gamma_D = 0.002 (SE 0.04)
-    d50_burr2_fixedburst <- fixed(9.70)
+    ed50_burr2_fixedburst <- fixed(9.70)
     label("Burr 2 ID50 of the conditional model, within-host model A (organisms)") # Table 5 Burr, model A: d50 = 9.70 (SE 0.01)
-    alpha_incub_fixedburst <- fixed(20.73)
+    shape_incubation_fixedburst <- fixed(20.73)
     label("Shape alpha_I of the derived-Burr incubation-period distribution, within-host model A (unitless)") # Table 5 Burr, model A: alpha_I = 20.73 (SE 0.15)
-    beta_incub_fixedburst <- fixed(264.77)
+    scale_incubation_fixedburst <- fixed(264.77)
     label("Scale beta_I of the derived-Burr incubation-period distribution, within-host model A (h)") # Table 5 Burr, model A: beta_I = 264.77 (SE 1.779e2)
-    tau1_incub_fixedburst <- fixed(207.17)
+    coef_median_incubation_fixedburst <- fixed(207.17)
     label("Coefficient tau1 of the dose-dependent median incubation period, within-host model A (h)") # Table 5 Burr, model A: tau1 = 207.17 (SE 2.31)
-    tau2_incub_fixedburst <- fixed(0.06)
+    pow_dose_median_incubation_fixedburst <- fixed(0.06)
     label("Dose exponent tau2 of the median incubation period; the median is tau1 d^-tau2 + tau3, within-host model A (unitless)") # Table 5 Burr, model A: tau2 = 0.06 (SE 8.83e-4)
-    tau3_incub_fixedburst <- fixed(-93.79)
+    time_offset_median_incubation_fixedburst <- fixed(-93.79)
     label("Offset tau3 of the dose-dependent median incubation period, within-host model A (h)") # Table 5 Burr, model A: tau3 = -93.79 (SE 2.42)
-    alpha_burr2_nbburst <- fixed(0.91)
+    pow_threshold_burr2_nbburst <- fixed(0.91)
     label("Burr 2 threshold-hypothesis exponent alpha_D of the conditional model, within-host model B (unitless)") # Table 5 Burr, model B: alpha_D = 0.91 (SE 0.008)
-    beta_burr2_nbburst <- fixed(-0.71)
+    rate_single_hit_burr2_nbburst <- fixed(-0.71)
     label("Burr 2 single-hit-hypothesis rate beta_D of the conditional model, within-host model B (1/organism)") # Table 5 Burr, model B: beta_D = -0.71 (SE 0.03)
-    gamma_burr2_nbburst <- fixed(0.75)
+    coef_exponential_limit_burr2_nbburst <- fixed(0.75)
     label("Burr 2 exponential-limit parameter gamma_D of the conditional model, within-host model B (1/organism)") # Table 5 Burr, model B: gamma_D = 0.75 (SE 0.03)
-    d50_burr2_nbburst <- fixed(9.66)
+    ed50_burr2_nbburst <- fixed(9.66)
     label("Burr 2 ID50 of the conditional model, within-host model B (organisms)") # Table 5 Burr, model B: d50 = 9.66 (SE 0.02)
-    alpha_incub_nbburst <- fixed(19.41)
+    shape_incubation_nbburst <- fixed(19.41)
     label("Shape alpha_I of the derived-Burr incubation-period distribution, within-host model B (unitless)") # Table 5 Burr, model B: alpha_I = 19.41 (SE 0.15)
-    beta_incub_nbburst <- fixed(58.19)
+    scale_incubation_nbburst <- fixed(58.19)
     label("Scale beta_I of the derived-Burr incubation-period distribution, within-host model B (h)") # Table 5 Burr, model B: beta_I = 58.19 (SE 8.47)
-    tau1_incub_nbburst <- fixed(130.61)
+    coef_median_incubation_nbburst <- fixed(130.61)
     label("Coefficient tau1 of the dose-dependent median incubation period, within-host model B (h)") # Table 5 Burr, model B: tau1 = 130.61 (SE 0.35)
-    tau2_incub_nbburst <- fixed(0.13)
+    pow_dose_median_incubation_nbburst <- fixed(0.13)
     label("Dose exponent tau2 of the median incubation period; the median is tau1 d^-tau2 + tau3, within-host model B (unitless)") # Table 5 Burr, model B: tau2 = 0.13 (SE 8.62e-4)
-    tau3_incub_nbburst <- fixed(-7.86)
+    time_offset_median_incubation_nbburst <- fixed(-7.86)
     label("Offset tau3 of the dose-dependent median incubation period, within-host model B (h)") # Table 5 Burr, model B: tau3 = -7.86 (SE 0.48)
-    alpha_burr2_hetero <- fixed(-0.12)
+    pow_threshold_burr2_hetero <- fixed(-0.12)
     label("Burr 2 threshold-hypothesis exponent alpha_D of the conditional model, within-host model C (unitless)") # Table 5 Burr, model C: alpha_D = -0.12 (SE 0.003)
-    beta_burr2_hetero <- fixed(0.04)
+    rate_single_hit_burr2_hetero <- fixed(0.04)
     label("Burr 2 single-hit-hypothesis rate beta_D of the conditional model, within-host model C (1/organism)") # Table 5 Burr, model C: beta_D = 0.04 (SE 1.83e-4)
-    gamma_burr2_hetero <- fixed(1.42e-5)
+    coef_exponential_limit_burr2_hetero <- fixed(1.42e-5)
     label("Burr 2 exponential-limit parameter gamma_D of the conditional model, within-host model C (1/organism)") # Table 5 Burr, model C: gamma_D = 1.42e-5 (SE 2.16e-4)
-    d50_burr2_hetero <- fixed(9.13)
+    ed50_burr2_hetero <- fixed(9.13)
     label("Burr 2 ID50 of the conditional model, within-host model C (organisms)") # Table 5 Burr, model C: d50 = 9.13 (SE 0.01)
-    alpha_incub_hetero <- fixed(3.50)
+    shape_incubation_hetero <- fixed(3.50)
     label("Shape alpha_I of the derived-Burr incubation-period distribution, within-host model C (unitless)") # Table 5 Burr, model C: alpha_I = 3.50 (SE 0.01)
-    beta_incub_hetero <- fixed(18.15)
+    scale_incubation_hetero <- fixed(18.15)
     label("Scale beta_I of the derived-Burr incubation-period distribution, within-host model C (h)") # Table 5 Burr, model C: beta_I = 18.15 (SE 0.06)
-    tau1_incub_hetero <- fixed(142.54)
+    coef_median_incubation_hetero <- fixed(142.54)
     label("Coefficient tau1 of the dose-dependent median incubation period, within-host model C (h)") # Table 5 Burr, model C: tau1 = 142.54 (SE 0.31)
-    tau2_incub_hetero <- fixed(0.13)
+    pow_dose_median_incubation_hetero <- fixed(0.13)
     label("Dose exponent tau2 of the median incubation period; the median is tau1 d^-tau2 + tau3, within-host model C (unitless)") # Table 5 Burr, model C: tau2 = 0.13 (SE 6.90e-4)
-    tau3_incub_hetero <- fixed(-12.90)
+    time_offset_median_incubation_hetero <- fixed(-12.90)
     label("Offset tau3 of the dose-dependent median incubation period, within-host model C (h)") # Table 5 Burr, model C: tau3 = -12.90 (SE 0.42)
   })
 
@@ -348,32 +345,32 @@ Jamieson_2025_legionella_timedoseresponse <- function() {
     wB <- (wh_variant >= 0.5) * (wh_variant < 1.5)
     wC <- (wh_variant >= 1.5)
 
-    k0Rt <- wA * k0_exp_rt_fixedburst + wB * k0_exp_rt_nbburst + wC * k0_exp_rt_hetero
-    k1Rt <- wA * k1_exp_rt_fixedburst + wB * k1_exp_rt_nbburst + wC * k1_exp_rt_hetero
-    k0Pt <- wA * k0_exp_pt_fixedburst + wB * k0_exp_pt_nbburst + wC * k0_exp_pt_hetero
-    k1Pt <- wA * k1_exp_pt_fixedburst + wB * k1_exp_pt_nbburst + wC * k1_exp_pt_hetero
-    k2Pt <- wA * k2_exp_pt_fixedburst + wB * k2_exp_pt_nbburst + wC * k2_exp_pt_hetero
-    k0Lt <- wA * k0_exp_lt_fixedburst + wB * k0_exp_lt_nbburst + wC * k0_exp_lt_hetero
-    tauLt <- wA * tau_exp_lt_fixedburst + wB * tau_exp_lt_nbburst + wC * tau_exp_lt_hetero
-    aBpRt <- wA * alpha_bp_rt_fixedburst + wB * alpha_bp_rt_nbburst + wC * alpha_bp_rt_hetero
-    j0Rt <- wA * j0_bp_rt_fixedburst + wB * j0_bp_rt_nbburst + wC * j0_bp_rt_hetero
-    j1Rt <- wA * j1_bp_rt_fixedburst + wB * j1_bp_rt_nbburst + wC * j1_bp_rt_hetero
-    aBpPt <- wA * alpha_bp_pt_fixedburst + wB * alpha_bp_pt_nbburst + wC * alpha_bp_pt_hetero
-    j0Pt <- wA * j0_bp_pt_fixedburst + wB * j0_bp_pt_nbburst + wC * j0_bp_pt_hetero
-    j1Pt <- wA * j1_bp_pt_fixedburst + wB * j1_bp_pt_nbburst + wC * j1_bp_pt_hetero
-    j2Pt <- wA * j2_bp_pt_fixedburst + wB * j2_bp_pt_nbburst + wC * j2_bp_pt_hetero
-    aBpLt <- wA * alpha_bp_lt_fixedburst + wB * alpha_bp_lt_nbburst + wC * alpha_bp_lt_hetero
-    j0Lt <- wA * j0_bp_lt_fixedburst + wB * j0_bp_lt_nbburst + wC * j0_bp_lt_hetero
-    j1Lt <- wA * j1_bp_lt_fixedburst + wB * j1_bp_lt_nbburst + wC * j1_bp_lt_hetero
-    aB2 <- wA * alpha_burr2_fixedburst + wB * alpha_burr2_nbburst + wC * alpha_burr2_hetero
-    bB2 <- wA * beta_burr2_fixedburst + wB * beta_burr2_nbburst + wC * beta_burr2_hetero
-    gB2 <- wA * gamma_burr2_fixedburst + wB * gamma_burr2_nbburst + wC * gamma_burr2_hetero
-    d50B2 <- wA * d50_burr2_fixedburst + wB * d50_burr2_nbburst + wC * d50_burr2_hetero
-    aInc <- wA * alpha_incub_fixedburst + wB * alpha_incub_nbburst + wC * alpha_incub_hetero
-    bInc <- wA * beta_incub_fixedburst + wB * beta_incub_nbburst + wC * beta_incub_hetero
-    t1Inc <- wA * tau1_incub_fixedburst + wB * tau1_incub_nbburst + wC * tau1_incub_hetero
-    t2Inc <- wA * tau2_incub_fixedburst + wB * tau2_incub_nbburst + wC * tau2_incub_hetero
-    t3Inc <- wA * tau3_incub_fixedburst + wB * tau3_incub_nbburst + wC * tau3_incub_hetero
+    k0Rt <- wA * coef_time_reciprocal_exponential_fixedburst + wB * coef_time_reciprocal_exponential_nbburst + wC * coef_time_reciprocal_exponential_hetero
+    k1Rt <- wA * coef_intercept_time_reciprocal_exponential_fixedburst + wB * coef_intercept_time_reciprocal_exponential_nbburst + wC * coef_intercept_time_reciprocal_exponential_hetero
+    k0Pt <- wA * coef_time_power_exponential_fixedburst + wB * coef_time_power_exponential_nbburst + wC * coef_time_power_exponential_hetero
+    k1Pt <- wA * coef_intercept_time_power_exponential_fixedburst + wB * coef_intercept_time_power_exponential_nbburst + wC * coef_intercept_time_power_exponential_hetero
+    k2Pt <- wA * pow_time_power_exponential_fixedburst + wB * pow_time_power_exponential_nbburst + wC * pow_time_power_exponential_hetero
+    k0Lt <- wA * coef_time_linear_exponential_fixedburst + wB * coef_time_linear_exponential_nbburst + wC * coef_time_linear_exponential_hetero
+    tauLt <- wA * time_offset_linear_exponential_fixedburst + wB * time_offset_linear_exponential_nbburst + wC * time_offset_linear_exponential_hetero
+    aBpRt <- wA * shape_betapoisson_time_reciprocal_fixedburst + wB * shape_betapoisson_time_reciprocal_nbburst + wC * shape_betapoisson_time_reciprocal_hetero
+    j0Rt <- wA * coef_time_reciprocal_betapoisson_fixedburst + wB * coef_time_reciprocal_betapoisson_nbburst + wC * coef_time_reciprocal_betapoisson_hetero
+    j1Rt <- wA * coef_intercept_time_reciprocal_betapoisson_fixedburst + wB * coef_intercept_time_reciprocal_betapoisson_nbburst + wC * coef_intercept_time_reciprocal_betapoisson_hetero
+    aBpPt <- wA * shape_betapoisson_time_power_fixedburst + wB * shape_betapoisson_time_power_nbburst + wC * shape_betapoisson_time_power_hetero
+    j0Pt <- wA * coef_time_power_betapoisson_fixedburst + wB * coef_time_power_betapoisson_nbburst + wC * coef_time_power_betapoisson_hetero
+    j1Pt <- wA * coef_intercept_time_power_betapoisson_fixedburst + wB * coef_intercept_time_power_betapoisson_nbburst + wC * coef_intercept_time_power_betapoisson_hetero
+    j2Pt <- wA * pow_time_power_betapoisson_fixedburst + wB * pow_time_power_betapoisson_nbburst + wC * pow_time_power_betapoisson_hetero
+    aBpLt <- wA * shape_betapoisson_time_linear_fixedburst + wB * shape_betapoisson_time_linear_nbburst + wC * shape_betapoisson_time_linear_hetero
+    j0Lt <- wA * coef_time_linear_betapoisson_fixedburst + wB * coef_time_linear_betapoisson_nbburst + wC * coef_time_linear_betapoisson_hetero
+    j1Lt <- wA * coef_intercept_time_linear_betapoisson_fixedburst + wB * coef_intercept_time_linear_betapoisson_nbburst + wC * coef_intercept_time_linear_betapoisson_hetero
+    aB2 <- wA * pow_threshold_burr2_fixedburst + wB * pow_threshold_burr2_nbburst + wC * pow_threshold_burr2_hetero
+    bB2 <- wA * rate_single_hit_burr2_fixedburst + wB * rate_single_hit_burr2_nbburst + wC * rate_single_hit_burr2_hetero
+    gB2 <- wA * coef_exponential_limit_burr2_fixedburst + wB * coef_exponential_limit_burr2_nbburst + wC * coef_exponential_limit_burr2_hetero
+    d50B2 <- wA * ed50_burr2_fixedburst + wB * ed50_burr2_nbburst + wC * ed50_burr2_hetero
+    aInc <- wA * shape_incubation_fixedburst + wB * shape_incubation_nbburst + wC * shape_incubation_hetero
+    bInc <- wA * scale_incubation_fixedburst + wB * scale_incubation_nbburst + wC * scale_incubation_hetero
+    t1Inc <- wA * coef_median_incubation_fixedburst + wB * coef_median_incubation_nbburst + wC * coef_median_incubation_hetero
+    t2Inc <- wA * pow_dose_median_incubation_fixedburst + wB * pow_dose_median_incubation_nbburst + wC * pow_dose_median_incubation_hetero
+    t3Inc <- wA * time_offset_median_incubation_fixedburst + wB * time_offset_median_incubation_nbburst + wC * time_offset_median_incubation_hetero
 
     dose <- INOC_CFU_LUNG
     # Every reciprocal-, power- and Burr-time term is singular at t = 0, where

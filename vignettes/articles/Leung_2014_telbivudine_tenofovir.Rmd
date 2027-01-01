@@ -71,8 +71,8 @@ before treatment. The paper does not report Tg, I0 or f0. The packaged models
 use the constant-target-cell limit f0 = 0, which removes it:
 
 ```
-d/dt(virus)    = (1 - eps) * kel_virus * v0 * infected - kel_virus * virus
-d/dt(infected) = (1 - eps_infect) * delta * virus / v0 - delta * infected
+d/dt(virus)    = (1 - efficacy_production) * kel_virus * v0 * infected - kel_virus * virus
+d/dt(infected) = (1 - efficacy_infection) * kdeath_infected * virus / v0 - kdeath_infected * infected
 virus(0) = v0,  infected(0) = 1
 ```
 
@@ -109,9 +109,9 @@ The same information is in each model's `population` metadata, for example
 tibble::tribble(
   ~Parameter, ~Symbol, ~Telbivudine, ~Tenofovir, ~Combination, ~Source,
   "lkel_virus", "c (1/day)", "0.97", "1.02", "0.88", "Table 2, median",
-  "ldelta", "delta (1/day)", "0.04", "0.05", "0.05", "Table 2, median",
-  "eps", "epsilon", "0.997", "0.994", "0.995", "Table 2, median (%)",
-  "eps_infect", "eta (fixed)", "0.5", "0.5", "0.5", "Methods, Viral Kinetics",
+  "lkdeath_infected", "delta (1/day)", "0.04", "0.05", "0.05", "Table 2, median",
+  "efficacy_production", "epsilon", "0.997", "0.994", "0.995", "Table 2, median (%)",
+  "efficacy_infection", "eta (fixed)", "0.5", "0.5", "0.5", "Methods, Viral Kinetics",
   "lrbase", "V0 (copies/mL)", "10^8.98", "10^8.78", "10^8.89", "Table 1, mean log10 HBV DNA",
   "model()", "V' and I' equations", "", "", "", "Methods, Viral Kinetics (equation)",
   "model()", "p, beta from steady state", "", "", "", "Methods, Viral Kinetics (text)",
@@ -122,7 +122,7 @@ tibble::tribble(
 
 Every ODE term carries units of state per day: `kel_virus` [1/day] times
 `virus` [copies/mL]; `kel_virus * v0 * infected` [1/day x copies/mL x
-fraction]; `delta * virus / v0` [1/day x fraction].
+fraction]; `kdeath_infected * virus / v0` [1/day x fraction].
 
 # Checks against the reported half-lives and first-phase decline
 
@@ -135,15 +135,15 @@ a nonlinear transform, and delta is rounded to two decimals).
 hl <- tibble::tibble(
   Arm = names(arms),
   c = vapply(mods, function(m) exp(m$theta[["lkel_virus"]]), numeric(1)),
-  delta = vapply(mods, function(m) exp(m$theta[["ldelta"]]), numeric(1)),
-  eps = vapply(mods, function(m) m$theta[["eps"]], numeric(1))
+  kdeath_infected = vapply(mods, function(m) exp(m$theta[["lkdeath_infected"]]), numeric(1)),
+  efficacy_production = vapply(mods, function(m) m$theta[["efficacy_production"]], numeric(1))
 ) |>
   mutate(
     hl_virus_h = log(2) / c * 24,
     hl_virus_h_paper = c(17.1, 16.5, 18.9),
-    hl_infected_d = log(2) / delta,
+    hl_infected_d = log(2) / kdeath_infected,
     hl_infected_d_paper = c(16.2, 12.9, 14.1),
-    first_phase = -log10(1 - eps),
+    first_phase = -log10(1 - efficacy_production),
     first_phase_fig2 = c(2.47, 2.22, 2.22)
   )
 stopifnot(
@@ -179,7 +179,7 @@ values, because the initial condition is the pre-treatment steady state.
 ```{r steady-state}
 grid <- rxode2::et(seq(0, 84, by = 0.25))
 drift <- vapply(mods, function(m) {
-  untreated <- suppressMessages(m |> rxode2::ini(eps = 0, eps_infect = 0))
+  untreated <- suppressMessages(m |> rxode2::ini(efficacy_production = 0, efficacy_infection = 0))
   s <- as.data.frame(rxode2::rxSolve(untreated, grid))
   max(abs(s$virus / s$virus[1] - 1), abs(s$infected - 1))
 }, numeric(1))
@@ -270,9 +270,9 @@ compares it to the packaged f0 = 0 limit for each arm.
 
 ```{r f0-model}
 vk_f0 <- rxode2::rxode2({
-  d/dt(virus) <- (1 - eps) * kel_virus * v0 * infected - kel_virus * virus
-  d/dt(infected) <- (1 - eps_infect) * delta * ((1 - f0 * infected) / (1 - f0)) *
-    virus / v0 - delta * infected
+  d/dt(virus) <- (1 - efficacy_production) * kel_virus * v0 * infected - kel_virus * virus
+  d/dt(infected) <- (1 - efficacy_infection) * kdeath_infected * ((1 - f0 * infected) / (1 - f0)) *
+    virus / v0 - kdeath_infected * infected
   virus(0) <- v0
   infected(0) <- 1
   log10_viral_load <- log10(virus)
@@ -284,8 +284,8 @@ sens <- bind_rows(lapply(names(arms), function(a) {
   bind_rows(lapply(f0_values, function(f0) {
     s <- as.data.frame(rxode2::rxSolve(
       vk_f0, grid,
-      params = c(kel_virus = exp(th[["lkel_virus"]]), delta = exp(th[["ldelta"]]),
-                 eps = th[["eps"]], eps_infect = th[["eps_infect"]],
+      params = c(kel_virus = exp(th[["lkel_virus"]]), kdeath_infected = exp(th[["lkdeath_infected"]]),
+                 efficacy_production = th[["efficacy_production"]], efficacy_infection = th[["efficacy_infection"]],
                  v0 = exp(th[["lrbase"]]), f0 = f0)
     ))
     tibble::tibble(arm = a, f0 = f0, time = s$time, log10_viral_load = s$log10_viral_load)

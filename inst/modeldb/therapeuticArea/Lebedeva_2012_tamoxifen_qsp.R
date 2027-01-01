@@ -60,31 +60,16 @@ Lebedeva_2012_tamoxifen_qsp <- function() {
   # K5, K6, K10, K11, K12 and K14 do not appear because the species
   # monomials (eq. 1-14) are written with the independent constants only.
   paper_specific_parameters <- c(
-    "kd_1",
-    "kd_2",
-    "kd_3",
-    "kd_4",
-    "kd_7",
-    "kd_8",
-    "kd_9",
-    "kd_13",
-    "kd_15",
-    "kd_16",
-    "kd_17",
-    "kd_18",
-    "kd_19",
-    "kd_20",
     "ksr_h",
     "ksr_i",
     "ksr_hi",
     "ksr_b",
-    "kappa",
+    "ratio_kdeg_translation",
     "er_tot",
-    "h_tot",
     "i_tot",
     "d_tot",
     "krelax",
-    "tiny"
+    "offset_log_total"
   )
 
   covariateData <- list()
@@ -160,20 +145,20 @@ Lebedeva_2012_tamoxifen_qsp <- function() {
     # balance and are not needed here (see header). K20 is reported as a
     # range 10-20 nM; its midpoint is used (minor heterodimer-DNA species).
     # =====================================================================
-    kd_1 <- fixed(25) ; label("ER + ER = ER2 dissociation constant, K1 (nM)")  # Table 1 K1 = 25
-    kd_2 <- fixed(0.2) ; label("ER2 + H = ER2H dissociation constant, K2 (nM)")  # Table 1 K2 = 0.2
-    kd_3 <- fixed(0.1) ; label("ER2H + H = ER2H2 dissociation constant, K3 (nM)")  # Table 1 K3 = 0.1
-    kd_4 <- fixed(0.25) ; label("ER + H = ERH dissociation constant, K4 (nM)")  # Table 1 K4 = 0.25
-    kd_7 <- fixed(10) ; label("ER2 + I = ER2I dissociation constant, K7 (nM)")  # Table 1 K7 = 10
-    kd_8 <- fixed(150) ; label("ER2I + I = ER2I2 dissociation constant, K8 (nM)")  # Table 1 K8 = 150
-    kd_9 <- fixed(30) ; label("ER + I = ERI dissociation constant, K9 (nM)")  # Table 1 K9 = 30
-    kd_13 <- fixed(0.8) ; label("ER2I + H = ER2HI dissociation constant, K13 (nM)")  # Table 1 K13 = 0.8
-    kd_15 <- fixed(8) ; label("ER2 + D = ER2D dissociation constant, K15 (nM)")  # Table 1 K15 = 8
-    kd_16 <- fixed(2.4) ; label("ER2H + D = ER2HD dissociation constant, K16 (nM)")  # Table 1 K16 = 2.4
-    kd_17 <- fixed(1.2) ; label("ER2H2 + D = ER2H2D dissociation constant, K17 (nM)")  # Table 1 K17 = 1.2
-    kd_18 <- fixed(50) ; label("ER2I + D = ER2ID dissociation constant, K18 (nM)")  # Table 1 K18 = 50
-    kd_19 <- fixed(87) ; label("ER2I2 + D = ER2I2D dissociation constant, K19 (nM)")  # Table 1 K19 = 87
-    kd_20 <- fixed(15) ; label("ER2HI + D = ER2HID dissociation constant, K20 (nM)")  # Table 1 K20 = 10-20, midpoint 15
+    kd_er_dimer <- fixed(25) ; label("ER + ER = ER2 dissociation constant, K1 (nM)")  # Table 1 K1 = 25
+    kd_estradiol_er2 <- fixed(0.2) ; label("ER2 + H = ER2H dissociation constant, K2 (nM)")  # Table 1 K2 = 0.2
+    kd_estradiol_er2h <- fixed(0.1) ; label("ER2H + H = ER2H2 dissociation constant, K3 (nM)")  # Table 1 K3 = 0.1
+    kd_estradiol_er <- fixed(0.25) ; label("ER + H = ERH dissociation constant, K4 (nM)")  # Table 1 K4 = 0.25
+    kd_tamoxifen_er2 <- fixed(10) ; label("ER2 + I = ER2I dissociation constant, K7 (nM)")  # Table 1 K7 = 10
+    kd_tamoxifen_er2i <- fixed(150) ; label("ER2I + I = ER2I2 dissociation constant, K8 (nM)")  # Table 1 K8 = 150
+    kd_tamoxifen_er <- fixed(30) ; label("ER + I = ERI dissociation constant, K9 (nM)")  # Table 1 K9 = 30
+    kd_estradiol_er2i <- fixed(0.8) ; label("ER2I + H = ER2HI dissociation constant, K13 (nM)")  # Table 1 K13 = 0.8
+    kd_ere_er2 <- fixed(8) ; label("ER2 + D = ER2D dissociation constant, K15 (nM)")  # Table 1 K15 = 8
+    kd_ere_er2h <- fixed(2.4) ; label("ER2H + D = ER2HD dissociation constant, K16 (nM)")  # Table 1 K16 = 2.4
+    kd_ere_er2h2 <- fixed(1.2) ; label("ER2H2 + D = ER2H2D dissociation constant, K17 (nM)")  # Table 1 K17 = 1.2
+    kd_ere_er2i <- fixed(50) ; label("ER2I + D = ER2ID dissociation constant, K18 (nM)")  # Table 1 K18 = 50
+    kd_ere_er2i2 <- fixed(87) ; label("ER2I2 + D = ER2I2D dissociation constant, K19 (nM)")  # Table 1 K19 = 87
+    kd_ere_er2hi <- fixed(15) ; label("ER2HI + D = ER2HID dissociation constant, K20 (nM)")  # Table 1 K20 = 10-20, midpoint 15
 
     # =====================================================================
     # Transcription rate constants, Table 2 (1/s), and the lumped ratio
@@ -184,7 +169,7 @@ Lebedeva_2012_tamoxifen_qsp <- function() {
     ksr_i <- fixed(0.02) ; label("Transcription rate by ER2I, ER2I2 complexes, ksr,i (1/s)")  # Table 2 ksr,i = 0.02
     ksr_hi <- fixed(0.05) ; label("Transcription rate by ER2HI heterodimer, ksr,hi (1/s)")  # Table 2 ksr,hi = 0.05
     ksr_b <- fixed(0.001) ; label("Basal transcription rate by free ER2 dimer, ksr,b (1/s)")  # Table 2 ksr,b = 0.001
-    kappa <- fixed(5e-5) ; label("Lumped ratio kdp*kdr/ksp of eq. 24 (1/s)")  # Table 2 kappa = 5e-5
+    ratio_kdeg_translation <- fixed(5e-5) ; label("Lumped ratio kdp*kdr/ksp of eq. 24 (1/s)")  # Table 2 kappa = 5e-5
 
     # =====================================================================
     # Conserved totals (experimental conditions). Defaults are an
@@ -202,7 +187,7 @@ Lebedeva_2012_tamoxifen_qsp <- function() {
     # total is zero; neither affects the equilibrium the model returns.
     # =====================================================================
     krelax <- fixed(4) ; label("Numerical relaxation rate to equilibrium (not stated)")  # numerical solver constant
-    tiny <- fixed(1e-30) ; label("Numerical guard against log(0) at a zero total (nM)")  # numerical solver constant
+    offset_log_total <- fixed(1e-30) ; label("Numerical guard against log(0) at a zero total (nM)")  # numerical solver constant
   })
   model({
     # Free concentrations as logits of the (possibly zero) totals: a zero
@@ -215,20 +200,20 @@ Lebedeva_2012_tamoxifen_qsp <- function() {
 
     # Equilibrium species as monomials in the free concentrations
     # (Methods eq. 1-14; written with the independent constants only).
-    ER2 <- ER * ER / kd_1
-    ER2H <- ER * ER * H / (kd_1 * kd_2)
-    ER2H2 <- ER * ER * H * H / (kd_1 * kd_2 * kd_3)
-    ERH <- ER * H / kd_4
-    ER2I <- ER * ER * I / (kd_1 * kd_7)
-    ER2I2 <- ER * ER * I * I / (kd_1 * kd_7 * kd_8)
-    ERI <- ER * I / kd_9
-    ER2HI <- ER * ER * I * H / (kd_1 * kd_7 * kd_13)
-    ER2D <- ER * ER * D / (kd_1 * kd_15)
-    ER2HD <- ER * ER * H * D / (kd_1 * kd_2 * kd_16)
-    ER2H2D <- ER * ER * H * H * D / (kd_1 * kd_2 * kd_3 * kd_17)
-    ER2ID <- ER * ER * I * D / (kd_1 * kd_7 * kd_18)
-    ER2I2D <- ER * ER * I * I * D / (kd_1 * kd_7 * kd_8 * kd_19)
-    ER2HID <- ER * ER * I * H * D / (kd_1 * kd_7 * kd_13 * kd_20)
+    ER2 <- ER * ER / kd_er_dimer
+    ER2H <- ER * ER * H / (kd_er_dimer * kd_estradiol_er2)
+    ER2H2 <- ER * ER * H * H / (kd_er_dimer * kd_estradiol_er2 * kd_estradiol_er2h)
+    ERH <- ER * H / kd_estradiol_er
+    ER2I <- ER * ER * I / (kd_er_dimer * kd_tamoxifen_er2)
+    ER2I2 <- ER * ER * I * I / (kd_er_dimer * kd_tamoxifen_er2 * kd_tamoxifen_er2i)
+    ERI <- ER * I / kd_tamoxifen_er
+    ER2HI <- ER * ER * I * H / (kd_er_dimer * kd_tamoxifen_er2 * kd_estradiol_er2i)
+    ER2D <- ER * ER * D / (kd_er_dimer * kd_ere_er2)
+    ER2HD <- ER * ER * H * D / (kd_er_dimer * kd_estradiol_er2 * kd_ere_er2h)
+    ER2H2D <- ER * ER * H * H * D / (kd_er_dimer * kd_estradiol_er2 * kd_estradiol_er2h * kd_ere_er2h2)
+    ER2ID <- ER * ER * I * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_ere_er2i)
+    ER2I2D <- ER * ER * I * I * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_tamoxifen_er2i * kd_ere_er2i2)
+    ER2HID <- ER * ER * I * H * D / (kd_er_dimer * kd_tamoxifen_er2 * kd_estradiol_er2i * kd_ere_er2hi)
 
     # Total (free + bound) concentrations recovered from the current free
     # concentrations, with ligand stoichiometry (Methods eq. 15-18).
@@ -243,15 +228,15 @@ Lebedeva_2012_tamoxifen_qsp <- function() {
     # recovered total equals its conserved input. Each recovered total is
     # strictly increasing in its own free concentration, so the fixed point
     # is unique and the relaxation is stable; krelax sets only the approach.
-    d/dt(s_er) <- krelax * (log(er_tot + tiny) - log(er_sum + tiny))
-    d/dt(s_h) <- krelax * (log(h_tot + tiny) - log(h_sum + tiny))
-    d/dt(s_i) <- krelax * (log(i_tot + tiny) - log(i_sum + tiny))
-    d/dt(s_d) <- krelax * (log(d_tot + tiny) - log(d_sum + tiny))
+    d/dt(s_er) <- krelax * (log(er_tot + offset_log_total) - log(er_sum + offset_log_total))
+    d/dt(s_h) <- krelax * (log(h_tot + offset_log_total) - log(h_sum + offset_log_total))
+    d/dt(s_i) <- krelax * (log(i_tot + offset_log_total) - log(i_sum + offset_log_total))
+    d/dt(s_d) <- krelax * (log(d_tot + offset_log_total) - log(d_sum + offset_log_total))
 
     # Steady-state transcription rate and protein expression (eq. 22-23).
     vtr <- ksr_h * (ER2HD + ER2H2D) + ksr_i * (ER2ID + ER2I2D) +
       ksr_hi * ER2HID + ksr_b * ER2D
-    pbar <- vtr / kappa
+    pbar <- vtr / ratio_kdeg_translation
 
     # Overall transcription rate v_tr (eq. 23). Steady-state mRNA is
     # v_tr / kdr (eq. 21); kdr is not separately identified from the
@@ -261,6 +246,6 @@ Lebedeva_2012_tamoxifen_qsp <- function() {
     # Fraction of ER binding sites occupied by hormone, for the binding
     # cooperativity analysis (Figure 3; sites = ER_t monomer ligand sites).
     hb <- (ERH + ER2H + 2 * ER2H2 + ER2HI + ER2HD + 2 * ER2H2D + ER2HID) /
-      (er_tot + tiny)
+      (er_tot + offset_log_total)
   })
 }

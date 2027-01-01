@@ -37,14 +37,7 @@ Gale_2018_virus_infection_binding_equilibrium <- function() {
   )
   vignette <- "Gale_2018_virus_infection_doseresponse"
 
-  paper_specific_parameters <- c(
-    "kaff_host_cell",
-    "kaff_mucin",
-    "n_host_cell",
-    "n_mucin",
-    "v_intestine",
-    "prob_cell_infection"
-  )
+  paper_specific_parameters <- c("n_host_cell", "n_mucin", "prob_cell_infection")
 
   units <- list(
     time = "n/a (equilibrium dose-response model; no time dimension)",
@@ -111,6 +104,8 @@ Gale_2018_virus_infection_binding_equilibrium <- function() {
       "'Spatial heterogeneity in the model of the intestine')."
     )
   )
+
+  paper_specific_compartments <- c("prob_host_infection")
 
   ini({
     # ==================================================================
@@ -257,7 +252,7 @@ Gale_2018_virus_infection_binding_equilibrium <- function() {
     # Gale 2018 Eq (14): virus surviving the mucin barrier and reaching
     # the epithelium, and Eq (15), the fraction of the dose that does.
     n_virus_intestine <- DOSE_VIRUS_VIRIONS - n_virus_mucin_bound
-    fraction_virus_free <- n_virus_intestine / DOSE_VIRUS_VIRIONS
+    fraction_virus_unbound <- n_virus_intestine / DOSE_VIRUS_VIRIONS
 
     # ---- Epithelial binding, with the finite cell pool retained ------
     # Gale 2018 Eq (4): Cfree + Vfree <-> C.V, one virion per cell, with

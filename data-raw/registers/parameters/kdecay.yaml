@@ -284,5 +284,41 @@ former_names:
   now: lkdecay_ksyn_cox2
   models: 1
   step: partners
+- name: Dpsi
+  now: kdecay_osteoblast_loss
+  models: 1
+  step: incoming-models
+- name: ky
+  now: kdecay_yolk_volume
+  models: 9
+  step: incoming-models
+- name: lambda_phy
+  now: kdecay_physical
+  models: 2
+  step: incoming-models
+- name: lkdec
+  now: lkdecay_antibody
+  models: 1
+  step: incoming-models
+- name: lkhaz_drug
+  now: lkdecay_haz_drug
+  models: 1
+  step: incoming-models
+- name: lkhaz_placebo
+  now: lkdecay_haz_placebo
+  models: 1
+  step: incoming-models
+- name: llambda
+  now: lkdecay_drug_effect
+  models: 1
+  step: incoming-models
+- name: llambda_comp
+  now: lkdecay_competition
+  models: 1
+  step: incoming-models
+- name: phi_wane
+  now: kdecay_antiproliferative
+  models: 1
+  step: incoming-models
 gloss: canonical decay rate
 section: Paper-named mechanistic parameters

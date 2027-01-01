@@ -87,16 +87,16 @@ death.
 | Mixture on `DTIM` | 2 classes | Methods; Supplement 1 |
 | Box-Cox eta transform | Eq. 2 | Methods Eq. 2; Supplement 1 |
 | Covariate equations for `kg`, `kkill` | -- | Table 2 footnote |
-| `lp` (kg,TV) | log(0.076) 1/week | Table 2 |
+| `lkgrow` (kg,TV) | log(0.076) 1/week | Table 2 |
 | `lkkill` (kkill,TV) | log(0.00145) 1/(mm*week) | Table 2 |
 | `lmtt` (DTIM,TV) | log(4.49) week | Table 2 |
 | P(DTIM = 0) | 0.489 (`MIX_DELAY_KILL` ~ Bernoulli(0.511)) | Table 2 |
-| `cov_lmet_p` | 0.616 | Table 2 |
+| `cov_lmet_kgrow` | 0.616 | Table 2 |
 | `cov_pdl1_ic_kkill` | 1.08 | Table 2 |
 | `cov_tum_sld_kkill` | -1.24 | Table 2 |
 | `ltum_sld_hinge` | log(145) mm | Table 2 |
-| `boxcox_lp`, `boxcox_lkkill` | -2.63, 0.033 | Table 2 |
-| `etalp`, `etalkkill`, `etalmtt` variances | 0.465, 0.778, 0.776 | Table 2 |
+| `boxcox_lkgrow`, `boxcox_lkkill` | -2.63, 0.033 | Table 2 |
+| `etalkgrow`, `etalkkill`, `etalmtt` variances | 0.465, 0.778, 0.776 | Table 2 |
 | cov(kg, kkill), cov(kg, DTIM) | 0.368, -0.282 | Table 2 |
 | `addSd` | 3.6 mm | Table 2 |
 | OS hazard equation | Eq. 3 | Methods; Table S1 footnote |

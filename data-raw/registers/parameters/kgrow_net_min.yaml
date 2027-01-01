@@ -39,5 +39,9 @@ former_names:
   now: kgrow_net_min
   models: 64
   step: net-growth
+- name: psimin
+  now: kgrow_net_min
+  models: 29
+  step: incoming-models
 gloss: canonical saturating net kill rate of the Regoes Hill function
 section: Paper-named mechanistic parameters

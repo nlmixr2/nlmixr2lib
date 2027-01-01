@@ -23,5 +23,13 @@ former_names:
   now: bmax_dna
   models: 1
   step: short-names
+- name: abs10c
+  now: bmax_wall_low_affinity
+  models: 9
+  step: incoming-models
+- name: abs20c
+  now: bmax_wall_high_affinity
+  models: 9
+  step: incoming-models
 gloss: canonical bare maximum binding capacity
 section: Bare structural PK parameters

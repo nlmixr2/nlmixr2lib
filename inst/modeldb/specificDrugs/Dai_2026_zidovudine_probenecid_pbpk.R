@@ -73,12 +73,12 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "ivive_scale",
-    "kgi",
+    "k_gut_zdv_eh_zdv",
     "foat2_pm",
     "foat2_er",
-    "lambda_er_zdv",
-    "lambda_er_gzdv",
-    "lambda_ugt",
+    "sf_ki_er_zdv",
+    "sf_ki_er_gzdv",
+    "sf_ki_ugt",
     "psdif_zdv",
     "psdif_gzdv",
     "psact_zdv",
@@ -89,7 +89,8 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
     "ki_u_ugt",
     "ki_pm_zdv",
     "f_zdv",
-    "f_prob"
+    "f_prob",
+    "lk_gastric_emptying_zdv"
   )
 
   compartmentData <- list(
@@ -166,7 +167,7 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
     label("ZDV oral bioavailability (fraction)") # Table S1: FZDV 0.64
     f_prob <- fixed(1)
     label("PROB oral bioavailability (fraction)") # Table S1: FPROB 1
-    lka_zdv <- fixed(log(2.11))
+    lk_gastric_emptying_zdv <- fixed(log(2.11))
     label("ZDV gastric emptying rate constant (1/h)") # Table S1: Ka1 2.11 /h (gastric emptying, Guo 2013)
 
     # Renal clearances -- Table S1. Shipped at the pre-PROB (undisturbed)
@@ -210,7 +211,7 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
     label("Central (systemic) volume of distribution for ZDV (L)") # Table 1: VB1 bottom-up 6.96 L [6.95-6.98]
     lvc_gzdv <- fixed(log(5.06))
     label("Central (systemic) volume of distribution for GZDV (L)") # Table 1: VB2 bottom-up 5.06 L [5.06-5.07]
-    kgi <- fixed(11.05)
+    k_gut_zdv_eh_zdv <- fixed(11.05)
     label("GI-to-hepatic-extracellular transfer rate constant (1/h)") # Table 1: KGI bottom-up 11.05 /h [11.04-11.06]
     lcl_other <- fixed(log(23.63))
     label("ZDV non-glucuronidation systemic clearance (L/h)") # Table 1: CLother bottom-up 23.63 L/h [23.63-23.65]
@@ -247,13 +248,13 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
     label("PROB inhibition constant for PM ZDV uptake (nmol/L)") # Table 1: Ki_PM_ZDV 1.05e4 nM [1.94e2-5.00e4]
     foat2_pm <- fixed(0.98)
     label("OAT2 fraction of total PM transport clearance (fraction)") # Table 1: fmPM 0.98 [2.17e-4-1.00]
-    lambda_er_zdv <- fixed(2.34)
+    sf_ki_er_zdv <- fixed(2.34)
     label("Empirical scaling factor on the ER ZDV Ki (unitless)") # Table 1: lambda_ER_ZDV 2.34 [0.91-4.26]
-    lambda_er_gzdv <- fixed(2.29e3)
+    sf_ki_er_gzdv <- fixed(2.29e3)
     label("Empirical scaling factor on the ER GZDV Ki (unitless)") # Table 1: lambda_ER_GZDV 2.29e3 [5.61e-2-7.33e8]
     foat2_er <- fixed(1.00)
     label("OAT2 fraction of total ER transport clearance (fraction)") # Table 1: fmER 1.00 [0.97-1.00]
-    lambda_ugt <- fixed(9.47)
+    sf_ki_ugt <- fixed(9.47)
     label("Empirical scaling factor on the UGT Ki (unitless)") # Table 1: lambda_UGT 9.47 [8.87e-2-6.59e6]
     fm_ugt <- fixed(0.78)
     label("OAT2-dependent fraction of UGT metabolic clearance (fraction)") # Table 1: fmUGT 0.78 [1.45e-6-1.00]
@@ -272,7 +273,7 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
     # 0.97 x VLiver.
     v_er_denom <- 0.97 * v_liver
     cl_other <- exp(lcl_other)
-    ka_zdv <- exp(lka_zdv)
+    k_gastric_emptying_zdv <- exp(lk_gastric_emptying_zdv)
     ka_prob <- exp(lka_prob)
     vc_zdv <- exp(lvc_zdv)
     vc_gzdv <- exp(lvc_gzdv)
@@ -288,11 +289,11 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
     # values are unbound constants, so fu_prob is applied even though the
     # supplement's expanded ODE writes the inhibitor as the bare state Y12.
     # See the vignette Errata.
-    freeprob <- fu_prob * liver_prob
-    inh_pm <- 1 + freeprob / ki_pm_zdv
-    inh_er_zdv <- 1 + freeprob * lambda_er_zdv / ki_oat2_zdv
-    inh_er_gzdv <- 1 + freeprob * lambda_er_gzdv / ki_oat2_gzdv
-    inh_ugt <- 1 + freeprob * lambda_ugt / ki_u_ugt
+    liver_prob_unbound <- fu_prob * liver_prob
+    inh_pm <- 1 + liver_prob_unbound / ki_pm_zdv
+    inh_er_zdv <- 1 + liver_prob_unbound * sf_ki_er_zdv / ki_oat2_zdv
+    inh_er_gzdv <- 1 + liver_prob_unbound * sf_ki_er_gzdv / ki_oat2_gzdv
+    inh_ugt <- 1 + liver_prob_unbound * sf_ki_ugt / ki_u_ugt
 
     # PM ZDV uptake from hepatic extracellular (eh_zdv): passive + OAT2
     # (PROB-inhibitable fmPM part) + non-OAT2 (1-fmPM) part.
@@ -306,12 +307,12 @@ Dai_2026_zidovudine_probenecid_pbpk <- function() {
       (1 - fm_ugt) * ivive_scale * vmax_ugt * er_zdv * bpr / (km_ugt + er_zdv)
 
     # ZDV absorption (stomach -> GI -> hepatic extracellular).
-    d/dt(depot_zdv) <- -ka_zdv * depot_zdv
+    d/dt(depot_zdv) <- -k_gastric_emptying_zdv * depot_zdv
     f(depot_zdv) <- f_zdv
-    d/dt(gut_zdv) <- ka_zdv * depot_zdv - kgi * gut_zdv
+    d/dt(gut_zdv) <- k_gastric_emptying_zdv * depot_zdv - k_gut_zdv_eh_zdv * gut_zdv
 
     # Hepatic extracellular ZDV (Y3).
-    d/dt(eh_zdv) <- (kgi * gut_zdv - q_liver * eh_zdv * fu_zdv * bpr +
+    d/dt(eh_zdv) <- (k_gut_zdv_eh_zdv * gut_zdv - q_liver * eh_zdv * fu_zdv * bpr +
       q_liver * central_zdv * bpr - pm_in_zdv +
       ivive_scale * psdif_zdv * extraer_zdv * bpr - cl_other * eh_zdv * fu_zdv * bpr) / v_extracellular
 

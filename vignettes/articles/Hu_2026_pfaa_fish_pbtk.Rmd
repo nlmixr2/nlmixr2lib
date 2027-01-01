@@ -71,7 +71,7 @@ equations are the text Eqs. 1-5 and the definitions in SI Table S1.
 | whole-body `c_fish` | volume-weighted blood + tissue, growth-corrected | Eq. 5 |
 | `p_gill` | series of ABL and membrane permeabilities | SI Table S1 Eq. 1 |
 | `p_abl` | (Dfree + DDOC x KDOC/w x CDOC) / xABL | SI Table S1 Eq. 1.1 |
-| `d_free` | 1.52e-4 x (MW/density)^(-0.64) | SI Table S1 Eq. 1.1.1 |
+| `diffusivity_aqueous_unbound` | 1.52e-4 x (MW/density)^(-0.64) | SI Table S1 Eq. 1.1.1 |
 | `k_tissue_water` | volume-weighted organ partition coefficients | SI Table S1 Eq. 8 |
 | per-organ `k_*` | sum over six phases x log10 K's | SI Table S1 Eq. 8.1 |
 | log10 K's, MW, density, `kel_renal` | per chemical | SI Table S2 / `PFAA_inputs.xlsx` |
@@ -95,7 +95,7 @@ standard deviations driving the Monte Carlo are SI Table S3.
 
 ```{r chem-table}
 pfaa <- tibble::tribble(
-  ~chem,   ~npfc, ~lkow, ~lkplw, ~lkfpw, ~lkspw, ~lknlomw, ~lkoc,  ~mw,     ~pfaa_density, ~kel_renal,   ~log10bcf_paper,
+  ~chem,   ~npfc, ~log10_kp_octanol_water, ~log10_kp_phospholipid_water, ~log10_kp_protein_functional_water, ~log10_kp_protein_structural_water, ~lknlomw, ~log10_kp_organic_carbon_water,  ~mw,     ~pfaa_density, ~kel_renal,   ~log10bcf_paper,
   "PFBS",  4,     0.80,  2.63,   3.34,   0.74,   0.80,     1.505,  300.100, 1.830,         3.879630e-5,  0.92,
   "PFHxA", 5,     0.96,  2.31,   3.56,   0.64,   0.96,     1.705,  314.054, 1.757,         3.879630e-5,  1.10,
   "PFHpA", 6,     1.57,  2.87,   4.16,   1.30,   1.57,     1.865,  364.060, 1.759,         3.645833e-6,  1.70,
@@ -109,7 +109,7 @@ pfaa <- tibble::tribble(
 # log10-K standard deviations (SI Table S3); a single generic 0.05 where the
 # study reported none. PFUDA's phospholipid/protein SDs are the only large ones.
 pfaa_sd <- tibble::tribble(
-  ~chem,   ~lkow, ~lkplw, ~lkfpw, ~lkspw, ~lknlomw, ~lkoc,
+  ~chem,   ~log10_kp_octanol_water, ~log10_kp_phospholipid_water, ~log10_kp_protein_functional_water, ~log10_kp_protein_structural_water, ~lknlomw, ~log10_kp_organic_carbon_water,
   "PFBS",  0.05,  0.05,   0.06,   0.10,   0.05,     0.05,
   "PFHxA", 0.05,  0.03,   0.02,   0.18,   0.05,     0.05,
   "PFHpA", 0.05,  0.04,   0.05,   0.11,   0.05,     0.05,
@@ -126,7 +126,7 @@ knitr::kable(pfaa, caption = "PFAA inputs (SI Table S2) and the paper's reported
 ```{r model}
 mod <- readModelDb("Hu_2026_pfaa_fish_pbtk")
 defaults <- rxode2::as.rxUi(mod)$theta
-chem_cols <- c("lkow", "lkplw", "lkfpw", "lkspw", "lknlomw", "lkoc", "mw", "pfaa_density", "kel_renal")
+chem_cols <- c("log10_kp_octanol_water", "log10_kp_phospholipid_water", "log10_kp_protein_functional_water", "log10_kp_protein_structural_water", "lknlomw", "log10_kp_organic_carbon_water", "mw", "pfaa_density", "kel_renal")
 
 # Build a full parameter vector for one chemical by overriding the model's
 # PFOS defaults with that chemical's inputs.
@@ -134,7 +134,7 @@ params_for <- function(row, clamp = 1, t0 = 0) {
   p <- defaults
   for (k in chem_cols) p[k] <- row[[k]]
   p["water_clamp"] <- clamp
-  p["t0_day"] <- t0
+  p["time_offset_growth"] <- t0
   p
 }
 ```
@@ -189,7 +189,7 @@ stopifnot(cor(det$log10bcf_model, det$log10bcf_paper) > 0.98)
 The paper propagates the log10-K uncertainty (SI Table S3) through 10,000
 Monte-Carlo draws and reports the median and 95% CI of log10 BCFaq. Here each
 "subject" is one draw whose six log10 K's are sampled in base R (machine
-independent) and passed to `rxSolve` as per-id parameters; the per-draw `koc`
+independent) and passed to `rxSolve` as per-id parameters; the per-draw `kp_organic_carbon_water`
 sets that draw's water split through the model's initial conditions. We use 200
 draws per chemical -- ample for the median and the 95% interval.
 
@@ -199,14 +199,14 @@ n_draw <- 200
 
 mc_one <- function(row, sdrow) {
   pdf <- data.frame(id = seq_len(n_draw))
-  for (k in c("lkow", "lkplw", "lkfpw", "lkspw", "lknlomw", "lkoc")) {
+  for (k in c("log10_kp_octanol_water", "log10_kp_phospholipid_water", "log10_kp_protein_functional_water", "log10_kp_protein_structural_water", "lknlomw", "log10_kp_organic_carbon_water")) {
     pdf[[k]] <- stats::rnorm(n_draw, mean = row[[k]], sd = sdrow[[k]])
   }
   for (k in c("mw", "pfaa_density", "kel_renal")) pdf[[k]] <- row[[k]]
   # fill the remaining physiology/environment parameters from the defaults
   for (k in names(defaults)) if (!k %in% names(pdf)) pdf[[k]] <- unname(defaults[k])
   pdf$water_clamp <- 1
-  pdf$t0_day <- 0
+  pdf$time_offset_growth <- 0
   # A small fraction of extreme draws (mainly the longest chain, whose
   # phospholipid-K SD is the largest) make the system too stiff for LSODA and
   # fail to solve -- exactly as in the authors' Monte-Carlo code, which drops

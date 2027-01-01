@@ -61,9 +61,9 @@ parameters.
 | Quantity | Alfa-2b | Gamma | Source |
 |---|---|---|---|
 | Structure: one compartment, sequential zero- then first-order absorption, one bioavailability value | | | Table 1 Model V; Table 2 (lowest AIC for both); Figure 1 |
-| `ltk0` Tk0 (h) | 5.71 | 2.66 | Table 3 |
+| `ld1` Tk0 (h) | 5.71 | 2.66 | Table 3 |
 | `lka` ka (1/h) | 0.15 | 0.42 | Table 3 |
-| `logitfr_zo` F, fraction absorbed zero-order | 0.22 | 0.15 | Table 3; logit-normal per Methods 'Data analysis' |
+| `logitf_zero_order` F, fraction absorbed zero-order | 0.22 | 0.15 | Table 3; logit-normal per Methods 'Data analysis' |
 | `lvc` V (L) | 38.4 | 118 | Table 3 |
 | `lkel` k (1/h) | 0.21 | 0.09 | Table 3 |
 | Indirect response, stimulation of kin | | | Methods equation (c) |
@@ -172,7 +172,7 @@ the tolerances are numerical.
 ```{r checks-structure}
 at <- function(ifn_, t) sim[sim$ifn == ifn_ & abs(sim$time - t) < 1e-9, ][1, ]
 struct <- tibble::tribble(
-  ~ifn,      ~tk0, ~F,   ~kin_neo, ~kout_neo, ~kin_b2m, ~kout_b2m, ~s0_oas, ~s0_temp,
+  ~ifn,      ~d1, ~F,   ~kin_neo, ~kout_neo, ~kin_b2m, ~kout_b2m, ~s0_oas, ~s0_temp,
   "alfa-2b", 5.71, 0.22, 0.027,    0.022,     0.141,    0.070,     33.9,    35.9,
   "gamma",   2.66, 0.15, 0.03,     0.0247,    0.04,     0.0194,    762,     36.2
 )
@@ -181,9 +181,9 @@ for (i in seq_len(nrow(struct))) {
   dose <- if (s$ifn == "alfa-2b") dose_alfa else dose_gamma
   s0 <- at(s$ifn, 0)
   # The first-order fraction (1 - F) is still entirely in the depot at Tk0.
-  tk_row <- sim[sim$ifn == s$ifn & sim$time <= s$tk0, ]
+  tk_row <- sim[sim$ifn == s$ifn & sim$time <= s$d1, ]
   tk_row <- tk_row[nrow(tk_row), ]
-  depot_expected <- (1 - s$F) * dose + s$F * dose * (s$tk0 - tk_row$time) / s$tk0
+  depot_expected <- (1 - s$F) * dose + s$F * dose * (s$d1 - tk_row$time) / s$d1
   stopifnot(
     abs(tk_row$depot / depot_expected - 1) < 1e-6,
     # Turnover baselines are kin / kout; OAS1 and temperature start at S0.

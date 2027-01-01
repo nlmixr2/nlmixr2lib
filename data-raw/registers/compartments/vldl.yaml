@@ -1,6 +1,0 @@
-names:
-- vldl
-role: 'Very-low-density lipoprotein (VLDL) particle class: the canonical VLDL output name (for example VLDL-cholesterol) and the particle token used in the cargo-and-particle state names (`ce_vldl`, `apob_vldl`). Completes the `hdl` / `ldl` set of lipoprotein particle classes.'
-notes: 'Registered with the lipoprotein particle vocabulary. A model reporting a VLDL-level output uses `vldl`; the cargo carried by VLDL is a separate state named `<cargo>_vldl`. Named in <cargo>_<particle> order (cargo first, particle class second), never the reverse, so a later model adding IDL, Lp(a) or an HDL2/HDL3 split extends the pattern (`ce_idl`, `apob_lpa`, `ce_hdl2`) instead of inverting it.'
-gloss: canonical VLDL particle-class name
-section: Lab values and endogenous biomarker compartments

@@ -1036,5 +1036,65 @@ former_names:
   now: lkdeath_platelet
   models: 1
   step: short-stems
+- name: D0
+  now: kdeath_rbc
+  models: 1
+  step: incoming-models
+- name: delta_a
+  now: kdeath_infected
+  models: 1
+  step: incoming-models
+- name: delta_inf
+  now: kdeath_infected
+  models: 1
+  step: incoming-models
+- name: delta_l
+  now: kdeath_infected_latent
+  models: 1
+  step: incoming-models
+- name: delta_lysis
+  now: kdeath_infected
+  models: 1
+  step: incoming-models
+- name: delta_s
+  now: kdeath_target
+  models: 1
+  step: incoming-models
+- name: delta_t
+  now: kdeath_tcell_uninfected
+  models: 1
+  step: incoming-models
+- name: delta_t_inf
+  now: kdeath_infected_tcell
+  models: 1
+  step: incoming-models
+- name: kd
+  now: kdeath_tcell
+  models: 1
+  step: incoming-models
+- name: ldelta
+  now: lkdeath_infected
+  models: 10
+  step: incoming-models
+- name: lkinfect
+  now: lkdeath_infected
+  models: 2
+  step: incoming-models
+- name: lktarget
+  now: lkdeath_target
+  models: 2
+  step: incoming-models
+- name: mu_ctl
+  now: kdeath_ctl
+  models: 2
+  step: incoming-models
+- name: mu_t
+  now: kdeath_target
+  models: 1
+  step: incoming-models
+- name: omega_inf
+  now: kdeath_infected_ctl_independent
+  models: 2
+  step: incoming-models
 gloss: canonical constitutive cell-death / loss rate
 section: Paper-named mechanistic parameters

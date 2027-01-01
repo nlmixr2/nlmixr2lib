@@ -81,10 +81,10 @@ The same information is available programmatically via
 | `influx_ldl_mod` (F0, M/s) | 4e-13 (fixed) | 4e-13 (fixed) | Table 1; Methods 'Experimental parameter values from literature' |
 | `uptake_sat` (l_th, M) | 3e-4 (fixed) | 3e-4 (fixed) | Table 1; same Methods section (0.3 mM) |
 | `feedback_tcell` (epsilon) | 1e-10 (fixed) | 1e-5 (fixed) | Table 1 |
-| `lrho_uptake` (rho1, 1/(M day)) | log(0.8e-3) | log(0.3e-3) | Table 1 |
-| `lrho_response` (rho2, 1/(M day)) | log(5.2e3) | log(1.9) | Table 1 |
-| `lrecruit_ldl` (Fm, 1/s) | log(2.5e-3) | log(5.2e-3) | Table 1 |
-| `lkappa_vol` (kappa, L/M) | log(0.48) | log(4.0) | Table 1 |
+| `lkuptake_ldl_mod` (rho1, 1/(M day)) | log(0.8e-3) | log(0.3e-3) | Table 1 |
+| `lkrecruit_macrophage_cytokine` (rho2, 1/(M day)) | log(5.2e3) | log(1.9) | Table 1 |
+| `lkrecruit_ldl` (Fm, 1/s) | log(2.5e-3) | log(5.2e-3) | Table 1 |
+| `lratio_v_plaque_lipid` (kappa, L/M) | log(0.48) | log(4.0) | Table 1 |
 
 # Plaque growth (replicates Fig. 3)
 

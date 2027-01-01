@@ -135,5 +135,33 @@ former_names:
   now: ic50_pd1_pdl1_product
   models: 1
   step: short-names
+- name: KiCa
+  now: ic50_ca_ip3r
+  models: 1
+  step: incoming-models
+- name: Ko2
+  now: ic50_o2_TF
+  models: 1
+  step: incoming-models
+- name: Kr1
+  now: ic50_rep_ktransc_mHIF1a
+  models: 1
+  step: incoming-models
+- name: Kr2
+  now: ic50_reg_ktransc_mHIF2a
+  models: 1
+  step: incoming-models
+- name: k2
+  now: ic50_competitor_a20_transcription
+  models: 4
+  step: incoming-models
+- name: k4
+  now: ic50_competitor_autorepression
+  models: 4
+  step: incoming-models
+- name: kbv
+  now: ic50_phagocytosis_virus
+  models: 1
+  step: incoming-models
 gloss: canonical bare half-maximal inhibitory concentration
 section: Paper-named mechanistic parameters

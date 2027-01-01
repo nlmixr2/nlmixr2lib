@@ -63,6 +63,8 @@ FDA_2016_reslizumab_acq7 <- function() {
     notes = "Fitted by the sponsor (Teva) in NONMEM (Report CP-15-001)."
   )
 
+  paper_specific_compartments <- c("asthma_control_questionnaire_7")
+
   ini({
     # Review p. 93 (PDF p. 90), the two printed equations:
     #   ACQ Score_ij = 2.61 + (Emax_i * Week_ij^1.35) / (2.9^1.35 + Week_ij^1.35)

@@ -82,6 +82,10 @@ Ohashi_2015_glucoseInsulin_ngt <- function() {
     )
   )
 
+  paper_specific_compartments <- c("glucose_effective", "insulin_pancreas")
+
+  paper_specific_parameters <- c("lk_gcirc", "lk_gpanc", "lk_gprod", "lksens", "lksec", "lk_iappear", "lkclin")
+
   ini({
     lk_gcirc <- log(0.0397690)
     label("Effective-glucose-to-blood-glucose circulation rate constant k1 (1/min)") # S7 Table, median k1 of the 47 included NGT subjects

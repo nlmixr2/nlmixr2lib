@@ -94,18 +94,6 @@ Shah_2026_lv2019cart_invitro <- function() {
 
   # Mechanistic rate and capacity constants specific to this assay model; no
   # canonical register analogue (operator QSP paper-specific policy).
-  paper_specific_parameters <- c(
-    "kp1",
-    "ct",
-    "kc",
-    "kmr",
-    "ncoop",
-    "kp2",
-    "kmp",
-    "ce",
-    "kd"
-  )
-
   population <- list(
     species = "in vitro (Raji B-lymphoblastoid tumour cells co-cultured with patient LV20.19 CAR-T products)",
     n_subjects = 45L,
@@ -137,23 +125,23 @@ Shah_2026_lv2019cart_invitro <- function() {
     # 'Mean data parameter estimate' column. Estimation bounds in brackets.
     # No parameter was fixed to a literature value; all nine were estimated.
     # ================================================================
-    kp1 <- 0.11
+    kgrow_tumor <- 0.11
     label("Tumour (Raji) logistic proliferation rate (1/h)") # Supp Table 1: mean-data = 0.11 [0, 0.40]
-    ct <- 1.27e5
+    popmax_tumor <- 1.27e5
     label("Assay tumour carrying capacity, CT (cells)") # Supp Table 1: mean-data = 1.27e5 [4e4, 3e5]; enters Eq 6 as (1 - T/CT)
-    kc <- 0.12
+    kkill_cart <- 0.12
     label("CAR-T cytolytic rate, saturated (1/h)") # Supp Table 1: mean-data = 0.12 [0, 0.40]
-    kmr <- 1.16
+    ec50_effector_tumor_ratio <- 1.16
     label("CAR-T/tumour ratio half-saturation constant, Kmr (unitless)") # Supp Table 1: mean-data = 1.16 [0, 4]
-    ncoop <- 0.80
+    hill <- 0.80
     label("CAR-T cooperativity exponent on the cytolysis ratio, n (unitless)") # Supp Table 1: mean-data = 0.80 [0, 4]; paper symbol 'n'
-    kp2 <- 0.04
+    kgrow_cart <- 0.04
     label("CAR-T proliferation rate, tumour-driven (1/h)") # Supp Table 1: mean-data = 0.04 [0, 0.20]
-    kmp <- 2.30e3
+    ec50_cytolysis <- 2.30e3
     label("CAR-T proliferation half-saturation constant, Kmp (cells/h)") # Supp Table 1: mean-data = 2.30e3 [1e2, 4e4]
-    ce <- 4.49e5
+    popmax_effector <- 4.49e5
     label("Assay effector carrying capacity, CE (cells)") # Supp Table 1: mean-data = 4.49e5 [9e4, 6e5]
-    kd <- 3.20e-3
+    kdeath_tcell <- 3.20e-3
     label("CAR-T / T-cell basal death rate, kd (1/h)") # Supp Table 1: mean-data = 3.20e-3 [0, 0.02]
 
     # No residual-error magnitude was estimated (deterministic SSR fit); encoded
@@ -172,14 +160,14 @@ Shah_2026_lv2019cart_invitro <- function() {
     tumor_pos <- max(tumor, 1e-8)
     cart_pos <- max(cart, 0.0)
     ratio <- cart_pos / tumor_pos
-    hill_fc <- ratio^ncoop / (kmr^ncoop + ratio^ncoop)
-    fc <- kc * hill_fc * tumor
+    hill_fc <- ratio^hill / (ec50_effector_tumor_ratio^hill + ratio^hill)
+    fc <- kkill_cart * hill_fc * tumor
 
     # ----------------------------------------------------------------------
     # Sigmoidal CAR-T proliferation function FP (Eq 10).
     #   FP = kp2 * FC^2 / (Kmp^2 + FC^2) * CART
     # ----------------------------------------------------------------------
-    fp <- kp2 * fc^2 / (kmp^2 + fc^2) * cart
+    fp <- kgrow_cart * fc^2 / (ec50_cytolysis^2 + fc^2) * cart
 
     # ----------------------------------------------------------------------
     # Gompertz-type effector carrying-capacity modulation (Eq 7 log term).
@@ -188,14 +176,14 @@ Shah_2026_lv2019cart_invitro <- function() {
     # fp * log(.) tends to 0 there.
     # ----------------------------------------------------------------------
     eff_total <- max(tc + cart, 1e-8)
-    cart_growth <- fp * log(eff_total / ce)
+    cart_growth <- fp * log(eff_total / popmax_effector)
 
     # ----------------------------------------------------------------------
     # ODE system (Eqs 6-8). States are cell numbers.
     # ----------------------------------------------------------------------
-    d/dt(tumor) <- kp1 * tumor * (1 - tumor / ct) - fc
-    d/dt(cart) <- cart_growth - kd * cart
-    d/dt(tc) <- -kd * tc
+    d/dt(tumor) <- kgrow_tumor * tumor * (1 - tumor / popmax_tumor) - fc
+    d/dt(cart) <- cart_growth - kdeath_tcell * cart
+    d/dt(tc) <- -kdeath_tcell * tc
 
     # ----------------------------------------------------------------------
     # Output: the tumour-cell population (cells). Percent cytolysis relative to

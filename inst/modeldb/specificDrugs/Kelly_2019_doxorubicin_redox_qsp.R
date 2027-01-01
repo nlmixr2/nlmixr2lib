@@ -41,14 +41,14 @@ Kelly_2019_doxorubicin_redox_qsp <- function() {
   # reaction, plus the lumped molecular-oxygen constant ko2. Paper-specific:
   # they do not generalise beyond this redox network.
   paper_specific_parameters <- c(
-    "kp1",
-    "km1",
-    "kp2",
-    "km2",
-    "kp3",
-    "kp4",
-    "km4",
-    "ko2"
+    "k_quinone_semiquinone",
+    "k_semiquinone_quinone",
+    "k_semiquinone_quinone_oxygen",
+    "k_quinone_semiquinone_superoxide",
+    "k_superoxide_peroxide",
+    "k_semiquinone_hydroquinone",
+    "k_hydroquinone_semiquinone",
+    "conc_oxygen"
   )
 
   units <- list(
@@ -132,14 +132,14 @@ Kelly_2019_doxorubicin_redox_qsp <- function() {
     # into ko2. Rate equations are supplement eqs 1-4 (which supersede the
     # main-text Table 1 for R3 and R4; see the vignette Source trace).
     # =====================================================================
-    kp1 <- fixed(3600) ; label("R1 forward rate: quinone single-electron reduction (1/h)")  # supplement Table 8 kp1 = 3600
-    km1 <- fixed(72000) ; label("R1 reverse rate: semiquinone oxidation to quinone (1/h)")  # supplement Table 8 km1 = 72000
-    kp2 <- fixed(0.11) ; label("R2 forward rate: superoxide formation (1/(uM*h))")  # supplement Table 8 kp2 = 0.11
-    km2 <- fixed(0.36) ; label("R2 reverse rate: superoxide-driven quinone reformation (1/(uM*h))")  # supplement Table 8 km2 = 0.36
-    kp3 <- fixed(1.44) ; label("R3 rate: superoxide dismutation to H2O2 (1/(uM*h))")  # supplement Table 8 kp3 = 1.44
-    kp4 <- fixed(72000) ; label("R4 forward rate: semiquinone reduction to hydroquinone (1/h)")  # supplement Table 8 kp4 = 72000
-    km4 <- fixed(27000) ; label("R4 reverse rate: hydroquinone re-oxidation to semiquinone (1/h)")  # supplement Table 8 km4 = 27000
-    ko2 <- fixed(293.80) ; label("Lumped constant molecular-oxygen concentration (uM)")  # supplement Table 8 kO2 = 293.80
+    k_quinone_semiquinone <- fixed(3600) ; label("R1 forward rate: quinone single-electron reduction (1/h)")  # supplement Table 8 kp1 = 3600
+    k_semiquinone_quinone <- fixed(72000) ; label("R1 reverse rate: semiquinone oxidation to quinone (1/h)")  # supplement Table 8 km1 = 72000
+    k_semiquinone_quinone_oxygen <- fixed(0.11) ; label("R2 forward rate: superoxide formation (1/(uM*h))")  # supplement Table 8 kp2 = 0.11
+    k_quinone_semiquinone_superoxide <- fixed(0.36) ; label("R2 reverse rate: superoxide-driven quinone reformation (1/(uM*h))")  # supplement Table 8 km2 = 0.36
+    k_superoxide_peroxide <- fixed(1.44) ; label("R3 rate: superoxide dismutation to H2O2 (1/(uM*h))")  # supplement Table 8 kp3 = 1.44
+    k_semiquinone_hydroquinone <- fixed(72000) ; label("R4 forward rate: semiquinone reduction to hydroquinone (1/h)")  # supplement Table 8 kp4 = 72000
+    k_hydroquinone_semiquinone <- fixed(27000) ; label("R4 reverse rate: hydroquinone re-oxidation to semiquinone (1/h)")  # supplement Table 8 km4 = 27000
+    conc_oxygen <- fixed(293.80) ; label("Lumped constant molecular-oxygen concentration (uM)")  # supplement Table 8 kO2 = 293.80
   })
 
   model({
@@ -159,10 +159,10 @@ Kelly_2019_doxorubicin_redox_qsp <- function() {
     # SOD) require the Reed GSH model and are omitted from this standalone
     # triad model.
     # ===================================================================
-    r1 <- kp1 * quinone - km1 * semiquinone
-    r2 <- kp2 * ko2 * semiquinone - km2 * quinone * superoxide
-    r3 <- kp3 * superoxide^2
-    r4 <- kp4 * semiquinone - km4 * hydroquinone
+    r1 <- k_quinone_semiquinone * quinone - k_semiquinone_quinone * semiquinone
+    r2 <- k_semiquinone_quinone_oxygen * conc_oxygen * semiquinone - k_quinone_semiquinone_superoxide * quinone * superoxide
+    r3 <- k_superoxide_peroxide * superoxide^2
+    r4 <- k_semiquinone_hydroquinone * semiquinone - k_hydroquinone_semiquinone * hydroquinone
 
     # ===================================================================
     # Balance equations (supplement Appendix C eqs 55-59, with R5 = R6 = 0).

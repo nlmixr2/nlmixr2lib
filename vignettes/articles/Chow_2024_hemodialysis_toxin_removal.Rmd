@@ -88,9 +88,9 @@ source location. They are collected here.
 |---|---|---|
 | `q_blood_circuit` | 300 mL/min | Table 2, `Q_p,in` row ("blood inlet flow of 300 mL min-1 with 35% hematocrit") |
 | `hct` | 0.35 | Table 2, same row |
-| `qdia` | 800 mL/min | Table 2, `Q_d,in` |
-| `qpfr` | 10 mL/min | Table 2, `Q_uf` |
-| `safilter` | 1.87 m^2 | Table 2, `A_m` |
+| `q_dialysate` | 800 mL/min | Table 2, `Q_d,in` |
+| `q_fluid_removal` | 10 mL/min | Table 2, `Q_uf` |
+| `area_filter` | 1.87 m^2 | Table 2, `A_m` |
 | `v_filter` | 98.2 mL | Table 2, `h_p` = 52.5 um times `A_m` = 1.87 m^2 |
 | `v_dialysate` | 115.0 mL | Table 2, `h_d` = 61.5 um times `A_m` = 1.87 m^2 |
 | `permfilter` (PBUT) | 3e-6 m/s | Table 2, `P_df,i`; selected in Supplement S3c |
@@ -320,7 +320,7 @@ the binding constants, and any stray unit factor shows up as drift.
 ```{r closed-system}
 closed <- session(
   pbut,
-  permfilter = 0, qpfr = 0,
+  permfilter = 0, q_fluid_removal = 0,
   ksyn_pcresylsulfate = 0, ksyn_indoxylsulfate = 0
 )
 
@@ -357,7 +357,7 @@ the plasma concentration rises. This is the check that the conversion of a
 generation rate in mg/min into umol/min is right.
 
 ```{r generation-only}
-gen_only <- session(pbut, permfilter = 0, qpfr = 0)
+gen_only <- session(pbut, permfilter = 0, q_fluid_removal = 0)
 total <- gen_only$mass_body_indoxylsulfate + gen_only$dialysate_indoxylsulfate
 gained <- total[nrow(gen_only)] - total[1]
 stopifnot(abs(gained / (gen_umol[["indoxylsulfate"]] * 240) - 1) < 1e-8)
@@ -505,7 +505,7 @@ grid_2a <- tidyr::expand_grid(
 
 drr_grid <- mapply(
   function(p, rr) {
-    s <- session(pbut, permfilter = p, qdia = rr * 195, duration = 2, by = 2)
+    s <- session(pbut, permfilter = p, q_dialysate = rr * 195, duration = 2, by = 2)
     s$drr_indoxylsulfate[2]
   },
   grid_2a$permeance, grid_2a$ratio
@@ -609,7 +609,7 @@ sweep_flow <- tidyr::expand_grid(
 )
 sweep_flow$fraction <- mapply(
   function(p, q) {
-    s <- session(pbut, permfilter = p, qdia = q)
+    s <- session(pbut, permfilter = p, q_dialysate = q)
     removal(s, "indoxylsulfate")$fraction[nrow(s)]
   },
   sweep_flow$permeance, sweep_flow$qd
@@ -774,7 +774,7 @@ urea_flow <- tidyr::expand_grid(
 )
 urea_flow$fraction <- mapply(
   function(p, q) {
-    s <- session(urea, permfilter = p, qdia = q)
+    s <- session(urea, permfilter = p, q_dialysate = q)
     removal(s, "urea")$fraction[nrow(s)]
   },
   urea_flow$permeance, urea_flow$qd

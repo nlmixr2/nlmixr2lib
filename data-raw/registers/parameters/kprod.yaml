@@ -453,5 +453,49 @@ former_names:
   now: lkprod_glp1
   models: 1
   step: not-absorption
+- name: alpha_s
+  now: kprod_target
+  models: 1
+  step: incoming-models
+- name: k10
+  now: kprod_igg_per_igg_antigen
+  models: 1
+  step: incoming-models
+- name: k13
+  now: kprod_igg_per_igg_self
+  models: 1
+  step: incoming-models
+- name: k18
+  now: kprod_antigen_per_mrna
+  models: 1
+  step: incoming-models
+- name: k3
+  now: kprod_igm_per_igm_antigen
+  models: 1
+  step: incoming-models
+- name: k7
+  now: kprod_igm_per_igm_self
+  models: 1
+  step: incoming-models
+- name: lambda_ctl
+  now: kprod_ctl
+  models: 2
+  step: incoming-models
+- name: lambda_t
+  now: kprod_tcell_uninfected
+  models: 1
+  step: incoming-models
+- name: lkstim
+  now: lkprod_igg
+  models: 2
+  step: incoming-models
+- name: lomega
+  now: lkprod_vrna
+  models: 2
+  step: incoming-models
+- name: p_e
+  now: kprod_teff
+  models: 1
+  step: incoming-models
 gloss: canonical production rate
 section: Paper-named mechanistic parameters

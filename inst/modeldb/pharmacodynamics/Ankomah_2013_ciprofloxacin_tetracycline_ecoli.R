@@ -46,13 +46,13 @@ Ankomah_2013_ciprofloxacin_tetracycline_ecoli <- function() {
   )
 
   ini({
-    zmic <- 2.22
+    mic_pharmacodynamic <- 2.22
     label("Realized MIC (rMIC) where net growth is zero, in multiples of MIC/xCU (unitless)") # Table S1, row 'Ciprofloxacin + Tetracycline', MIC or rMIC = 2.22 +/- 0.13; multiples of the CLSI MIC
     hill <- 2.56
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Table S1, row 'Ciprofloxacin + Tetracycline', kappa = 2.56 +/- 0.29
-    psimax <- 1.91
+    kgrow_net_max <- 1.91
     label("Drug-free net bacterial growth rate psimax = psi(0), natural-log-scale net rate (1/h)") # Table S1, row 'Ciprofloxacin + Tetracycline', psimax = 1.91 +/- 0.15 per h; dN/dt = psi * N on the natural-log scale
-    psimin <- -5.69
+    kgrow_net_min <- -5.69
     label("Saturating net kill rate psimin = psi(Inf), negative, natural-log-scale net rate (1/h)") # Table S1, row 'Ciprofloxacin + Tetracycline', psimin = -5.69 +/- 0.22 per h
 
     log10_cfu0 <- fixed(7)
@@ -66,16 +66,16 @@ Ankomah_2013_ciprofloxacin_tetracycline_ecoli <- function() {
     # Antibiotic concentration a, held static in the central compartment (no PK);
     # expressed in Cidal Units (multiples of the CLSI MIC).
     conc <- central
-    ratio <- (conc / zmic)^hill
+    ratio <- (conc / mic_pharmacodynamic)^hill
 
     # Regoes (2004) four-parameter net-growth Hill function (equation 1). psi is
     # the net per-capita growth rate on the natural-log scale (per hour).
-    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
-    psi <- psimax - mu
+    mu <- (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
+    kgrow_net <- kgrow_net_max - mu
 
     d/dt(central) <- 0
     # Net growth / kill: dN/dt = psi * N (Regoes natural-log-scale rate).
-    d/dt(bacteria) <- psi * bacteria
+    d/dt(bacteria) <- kgrow_net * bacteria
     bacteria(0) <- 10^log10_cfu0
 
     log_cfu <- log10(bacteria)

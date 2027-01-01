@@ -39,13 +39,7 @@ Chae_2022_phage_adsorption_invitro <- function() {
   )
 
   paper_specific_compartments <- c("P", "C")
-  paper_specific_parameters <- c(
-    "lb0_cfu",
-    "lk_bind",
-    "lk_diss_1304a",
-    "lk_diss_1172",
-    "lk_ads_irrev"
-  )
+  paper_specific_parameters <- c("lk_bind", "lk_diss_1304a", "lk_diss_1172", "lk_ads_irrev")
 
   compartmentData <- list(
     P = list(
@@ -78,7 +72,7 @@ Chae_2022_phage_adsorption_invitro <- function() {
 
   ini({
     # ---- Experimental bacterial density (Poster Section 2.2) ----
-    lb0_cfu <- fixed(log(1e8))
+    linoculum <- fixed(log(1e8))
     label("Constant bacterial density B0 in adsorption assay (CFU/mL)") # Poster Section 2.2: bacterial density of 1.0 x 10^8 CFU/mL
 
     # ---- Adsorption rate constants (Poster Table 2) ----
@@ -104,7 +98,7 @@ Chae_2022_phage_adsorption_invitro <- function() {
 
   model({
     # 1. Structural parameters
-    b0_cfu <- exp(lb0_cfu)
+    inoculum <- exp(linoculum)
     k_bind <- exp(lk_bind)
     k_diss <- exp(lk_diss_1304a) * (1 - STUDY_PHAGE1172) +
       exp(lk_diss_1172) * STUDY_PHAGE1172
@@ -115,11 +109,11 @@ Chae_2022_phage_adsorption_invitro <- function() {
     C(0) <- 0
 
     # 3. ODE system (Poster Eqs. 10-11)
-    d/dt(P) <- -k_bind * P * b0_cfu + k_diss * C
-    d/dt(C) <- k_bind * P * b0_cfu - (k_diss + k_ads_irrev) * C
+    d/dt(P) <- -k_bind * P * inoculum + k_diss * C
+    d/dt(C) <- k_bind * P * inoculum - (k_diss + k_ads_irrev) * C
 
     # 4. Observation and residual error
-    P_free <- P
-    P_free ~ add(addSd)
+    phage_unbound <- P
+    phage_unbound ~ add(addSd)
   })
 }

@@ -30,5 +30,14 @@ notes: 'Ratified 2026-12-29 under the base-stem reuse ruling: because `P_dif` is
   NON-SATURABLE passive-diffusion component sitting in parallel with a saturable
   carrier-mediated uptake arm (`vmax`, `km`), rather than total uptake clearance or
   in-vivo membrane permeability (`lperm_cells`, `perm_skin`, `lclin_<tissue>`).'
+former_names:
+- name: ldcot
+  now: lcl_passive_diffusion
+  models: 1
+  step: short-names
+- name: p_clint_pd
+  now: cl_passive_diffusion_hepatic_perpetrator
+  models: 1
+  step: short-stems
 gloss: canonical non-saturable passive-diffusion cellular uptake clearance
 section: Log-transformed structural PK parameters

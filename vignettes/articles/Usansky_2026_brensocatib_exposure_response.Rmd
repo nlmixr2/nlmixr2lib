@@ -95,7 +95,7 @@ each model.
 
 | Element | Value | Source |
 |---|---|---|
-| PEx log annualized rate, intercept `larr0` | -0.108 | Table 2 |
+| PEx log annualized rate, intercept `lrbase_arr` | -0.108 | Table 2 |
 | PEx, AUC24 <= 1100 vs placebo `cov_auc_low_arr` | 0.107 | Table 2 |
 | PEx, AUC24 > 1100 vs placebo `cov_auc_high_arr` | -0.155 | Table 2 |
 | PEx, inhaled corticosteroid `cov_ics_arr` | 0.279 | Table 2 |

@@ -36,5 +36,9 @@ former_names:
   now: sieving_crrt
   models: 2
   step: short-stems
+- name: lsc_hemodialysis
+  now: lsieving_hemodialysis
+  models: 2
+  step: incoming-models
 gloss: canonical extracorporeal hemofilter sieving coefficient
 section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

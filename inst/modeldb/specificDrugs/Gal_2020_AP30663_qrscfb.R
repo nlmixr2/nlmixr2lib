@@ -92,6 +92,8 @@ Gal_2020_AP30663_qrscfb <- function() {
     )
   )
 
+  paper_specific_compartments <- c("qrscfb")
+
   ini({
     # Gal 2020 Results (ECG parameters): prespecified direct-effect linear
     # model DeltaPD = theta0 + theta1*TRT + theta2*(PD_i0 - mean(PD0)) +

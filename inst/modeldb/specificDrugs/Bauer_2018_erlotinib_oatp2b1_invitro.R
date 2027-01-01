@@ -76,6 +76,8 @@ Bauer_2018_erlotinib_oatp2b1_invitro <- function() {
     )
   )
 
+  paper_specific_compartments <- c("v_uptake")
+
   ini({
     # Modified Michaelis-Menten plus linear passive-diffusion uptake kinetics
     # (Supplementary Methods Eq. 1; point estimates +/- SE printed in Figure 5c).

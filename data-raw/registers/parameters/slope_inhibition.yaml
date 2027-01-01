@@ -61,5 +61,9 @@ former_names:
   now: slope_inhibition_phagocytosis_cycling
   models: 1
   step: short-stems
+- name: rho_pd
+  now: slope_inhibition_pdl1_pd1
+  models: 1
+  step: incoming-models
 gloss: canonical inhibition per unit of the inhibitor
 section: Paper-named mechanistic parameters

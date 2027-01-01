@@ -134,7 +134,7 @@ collects the equations and the parameter blocks.
 | Initial organ/tissue and cell states | Tables S8 and S9 (steady state at baseline intake) |
 
 Several of the authors' symbols are renamed: `f` is `f_glucose`, `b` and `dd` are
-`b_empt` and `d_empt`, `D` is `dmeal`, `K` is `k_sec`, `alpha`, `beta` and
+`b_empt` and `d_empt`, `D` is `dmeal`, `K` is `responsivity_glucose_rate`, `alpha`, `beta` and
 `gamma` are `kout_provision`, `responsivity_static_glucose` and `k_portal_liver`, the insulin-action rates
 `kI1` and `kI2` (Table S4 `k1`, `k2`) are `kin_insulin_action_remote` and `kout_insulin_action_remote`, the uptake
 Michaelis-Menten constants `Km` and `Kl` are `km_muscle_uptake` and `km_liver_uptake`, `scale` is

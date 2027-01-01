@@ -447,5 +447,21 @@ former_names:
   now: lrbase_stem
   models: 2
   step: short-stems
+- name: larr0
+  now: lrbase_arr
+  models: 1
+  step: incoming-models
+- name: lf0
+  now: lrbase_fbugs
+  models: 2
+  step: incoming-models
+- name: lmbl0
+  now: lrbase_mbl
+  models: 1
+  step: incoming-models
+- name: lv0
+  now: lrbase_tumor_volume
+  models: 2
+  step: incoming-models
 gloss: canonical log-transformed baseline level of a PD / turnover state
 section: Paper-named mechanistic parameters

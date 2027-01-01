@@ -45,8 +45,6 @@ Cho_2025_trastuzumab_mouse_qsp <- function() {
   # Nonspecific (pinocytotic) counterpart of the registered receptor-mediated
   # `kint`; the `_ns` qualifier follows the register's own nonspecific marker
   # (`fm_<payload>_ns`, `kupns_<organ>`).
-  paper_specific_parameters <- c("kint_ns", "lkint_ns")
-
   compartmentData <- list(
     central = list(analyte = "antibody", units = "nmol", specimen = "whole blood", verified = TRUE),
     peripheral1 = list(analyte = "antibody", units = "nmol", specimen = "tissue", verified = TRUE),
@@ -165,8 +163,8 @@ Cho_2025_trastuzumab_mouse_qsp <- function() {
     v_tumor_interstitial <- fixed(0.056); label("Tumour interstitial volume, the HER2 binding reaction volume; from Boswell 2012 (mL)") # Table 1 'Vinterstitial' = 0.056 mL
     v_tumor_intracellular <- fixed(0.27); label("Tumour intracellular volume; from Boswell 2012 (mL)") # Table 1 'Vintracellular' = 0.27 mL
     lrbase_target <- fixed(log(0.082)); label("Initial free cell-surface HER2 in the tumour; from Monte 2009 (nmol)") # Table 1 'HER20' = 0.082 nmol
-    k1 <- fixed(0.25); label("Anti-HER2 association rate constant; from Ramos 2020 (1/(nM*h))") # Table 1 'kon' = 0.25, unit printed as 'nM/hour'; a second-order on-rate is its reciprocal, and Eqn 6 then needs Vinterstitial in litres (see the binding flux in model())
-    k2 <- fixed(0.39); label("Anti-HER2 dissociation rate constant; from Ramos 2020 (1/h)") # Table 1 'koff' = 0.39 /h; Supplementary Fig. 1 Eqn 7
+    kon_antibody_her2 <- fixed(0.25); label("Anti-HER2 association rate constant; from Ramos 2020 (1/(nM*h))") # Table 1 'kon' = 0.25, unit printed as 'nM/hour'; a second-order on-rate is its reciprocal, and Eqn 6 then needs Vinterstitial in litres (see the binding flux in model())
+    koff_antibody_her2 <- fixed(0.39); label("Anti-HER2 dissociation rate constant; from Ramos 2020 (1/h)") # Table 1 'koff' = 0.39 /h; Supplementary Fig. 1 Eqn 7
     kdeg <- fixed(log(2) / 10); label("HER2 synthesis and degradation rate constant, from a 10 h turnover half-life; from Ramos 2020 (1/h)") # Table 1 't1/2,int' = 10 h; Supplementary Fig. 1 Eqns 10-11 use log(2) / t1/2,deg for both synthesis and degradation
   })
 
@@ -201,8 +199,8 @@ Cho_2025_trastuzumab_mouse_qsp <- function() {
     # anti-HER2 of Figure 6A. The binding reaction is gated by the antibody
     # indicator: anti-gD does not bind HER2, which is the only structural
     # difference the authors allow between the two antibodies.
-    flux_bind <- k1 * TRT_TRASTUZUMAB / (v_tumor_interstitial / 1000) * isf * target_isf
-    flux_unbind <- k2 * complex_isf # Eqn 7
+    flux_bind <- kon_antibody_her2 * TRT_TRASTUZUMAB / (v_tumor_interstitial / 1000) * isf * target_isf
+    flux_unbind <- koff_antibody_her2 * complex_isf # Eqn 7
     flux_pinocytosis <- kint_ns * isf # Eqn 8
     flux_internalize <- kint * complex_isf # Eqn 9
 
@@ -247,7 +245,7 @@ Cho_2025_trastuzumab_mouse_qsp <- function() {
     # which is HER20 / v_tumor = 0.082 / 0.326, not HER20 /
     # v_tumor_interstitial = 1464 nM. Divide by the sub-volume instead when a
     # reaction-local concentration is wanted.
-    Ctumor_free <- isf / v_tumor
+    Ctumor_unbound <- isf / v_tumor
     Ctumor_bound <- complex_isf / v_tumor
     Ctumor_her2 <- target_isf / v_tumor
     Ctumor_catab_pinocytosis <- catabolite_pinocytosis / v_tumor

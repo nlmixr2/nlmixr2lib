@@ -93,14 +93,14 @@ every structural equation and `ini()` parameter in one place.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | Weibull dissolution, `1 - exp(-(t / MDT)^B)` | Eq. (Section 3.4.2) | Section 3.4.2, Figure 10 |
-| `lra_freeacid` (`1 / MDT`, IBU) | `1 / 71.55` 1/min (fixed) | Table 5, row `IBU` (`MDT = 71.55 min`) |
-| `lgam1_freeacid` (`B`, IBU) | `1.759` (fixed) | Table 5, row `IBU` (`B = 1.759`) |
-| `lra_sodium` (`1 / MDT`, IBU-Na) | `1 / 48.23` 1/min (fixed) | Table 5, row `IBU-Na` (`MDT = 48.23 min`) |
-| `lgam1_sodium` (`B`, IBU-Na) | `1.786` (fixed) | Table 5, row `IBU-Na` (`B = 1.786`) |
-| `lra_lysinate` (`1 / MDT`, IBU-Lys) | `1 / 44.55` 1/min (fixed) | Table 5, row `IBU-Lys` (`MDT = 44.55 min`) |
-| `lgam1_lysinate` (`B`, IBU-Lys) | `2.087` (fixed) | Table 5, row `IBU-Lys` (`B = 2.087`) |
-| `lra_softgel` (`1 / MDT`, IBU-lq) | `1 / 52.18` 1/min (fixed) | Table 5, row `IBU-lq` (`MDT = 52.18 min`) |
-| `lgam1_softgel` (`B`, IBU-lq) | `2.274` (fixed) | Table 5, row `IBU-lq` (`B = 2.274`) |
+| `lrate_weibull_freeacid` (`1 / MDT`, IBU) | `1 / 71.55` 1/min (fixed) | Table 5, row `IBU` (`MDT = 71.55 min`) |
+| `lshape_weibull_freeacid` (`B`, IBU) | `1.759` (fixed) | Table 5, row `IBU` (`B = 1.759`) |
+| `lrate_weibull_sodium` (`1 / MDT`, IBU-Na) | `1 / 48.23` 1/min (fixed) | Table 5, row `IBU-Na` (`MDT = 48.23 min`) |
+| `lshape_weibull_sodium` (`B`, IBU-Na) | `1.786` (fixed) | Table 5, row `IBU-Na` (`B = 1.786`) |
+| `lrate_weibull_lysinate` (`1 / MDT`, IBU-Lys) | `1 / 44.55` 1/min (fixed) | Table 5, row `IBU-Lys` (`MDT = 44.55 min`) |
+| `lshape_weibull_lysinate` (`B`, IBU-Lys) | `2.087` (fixed) | Table 5, row `IBU-Lys` (`B = 2.087`) |
+| `lrate_weibull_softgel` (`1 / MDT`, IBU-lq) | `1 / 52.18` 1/min (fixed) | Table 5, row `IBU-lq` (`MDT = 52.18 min`) |
+| `lshape_weibull_softgel` (`B`, IBU-lq) | `2.274` (fixed) | Table 5, row `IBU-lq` (`B = 2.274`) |
 | Levy plot `t_vivo = 0.6661 * t_vitro` | `R^2 = 0.9977` | Section 3.4.3, Figure 11 plot inset |
 | `livivc_tscale` (`t_vitro / t_vivo`) | `1 / 0.6661 = 1.501276` | Derived from Figure 11 (`y = 0.6661x`) |
 | UIR, `A1 * exp(-alpha1 * t) + A2 * exp(-alpha2 * t)` | `Dref = 400 mg` | Section 3.4.1 (WinNonlin Model 14 fit to IBU) |

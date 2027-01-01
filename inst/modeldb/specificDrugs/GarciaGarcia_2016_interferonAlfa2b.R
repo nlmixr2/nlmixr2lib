@@ -30,7 +30,6 @@ GarciaGarcia_2016_interferonAlfa2b <- function() {
   vignette <- "GarciaGarcia_2016_interferons"
   units <- list(time = "h", dosing = "ug", concentration = "pg/mL")
 
-  paper_specific_parameters <- c("ltk0")
   paper_specific_compartments <- c("neopterin", "b2m", "oas_inc", "oas", "temp_inc")
 
   compartmentData <- list(
@@ -74,9 +73,9 @@ GarciaGarcia_2016_interferonAlfa2b <- function() {
   ini({
     # PK, Model V (Table 1). Values: Table 3 'IFN alpha-2b' Mean column,
     # mean of the nine individual estimates.
-    ltk0 <- log(5.71); label("Duration of zero-order absorption Tk0 (h)") # Table 3 Tk0 = 5.71 h (95% CI 5.55-5.87)
+    ld1 <- log(5.71); label("Duration of zero-order absorption Tk0 (h)") # Table 3 Tk0 = 5.71 h (95% CI 5.55-5.87)
     lka <- log(0.15); label("First-order absorption rate constant after Tk0, ka (1/h)") # Table 3 ka = 0.15 1/h (0.12-0.19)
-    logitfr_zo <- log(0.22 / (1 - 0.22)); label("Logit of the dose fraction absorbed zero-order, F (unitless)") # Table 3 F = 0.22 (0.15-0.30); logit-normal per Methods 'Data analysis'
+    logitf_zero_order <- log(0.22 / (1 - 0.22)); label("Logit of the dose fraction absorbed zero-order, F (unitless)") # Table 3 F = 0.22 (0.15-0.30); logit-normal per Methods 'Data analysis'
     lvc <- log(38.4); label("Central volume of distribution V (L)") # Table 3 V = 38.4 L (38.4-38.5)
     lkel <- log(0.21); label("First-order elimination rate constant k (1/h)") # Table 3 k = 0.21 1/h (0.18-0.23)
 
@@ -107,9 +106,9 @@ GarciaGarcia_2016_interferonAlfa2b <- function() {
 
     # IIV: log-normal on every parameter and logit-normal on F (Methods
     # 'Data analysis'); no omega is reported anywhere, so each is fixed to 0.
-    etaltk0 ~ fixed(0) # not reported
+    etald1 ~ fixed(0) # not reported
     etalka ~ fixed(0) # not reported
-    etalogitfr_zo ~ fixed(0) # not reported
+    etalogitf_zero_order ~ fixed(0) # not reported
     etalvc ~ fixed(0) # not reported
     etalkel ~ fixed(0) # not reported
 
@@ -124,20 +123,20 @@ GarciaGarcia_2016_interferonAlfa2b <- function() {
   })
 
   model({
-    tk0 <- exp(ltk0 + etaltk0)
+    d1 <- exp(ld1 + etald1)
     ka <- exp(lka + etalka)
-    fr_zo <- expit(logitfr_zo + etalogitfr_zo)
+    f_zero_order <- expit(logitf_zero_order + etalogitf_zero_order)
     vc <- exp(lvc + etalvc)
     kel <- exp(lkel + etalkel)
 
     # Model V, sequential absorption: fraction fr_zo of the dose enters
     # central at a constant rate over [0, tk0]; the remaining 1 - fr_zo is
     # absorbed first-order from tk0 on. The whole dose is given into depot.
-    mtime(tk_switch) <- tk0
-    kzero <- fr_zo * podo(depot) / tk0
-    if (tad(depot) > tk0) kzero <- 0.0
+    mtime(tk_switch) <- d1
+    kzero <- f_zero_order * podo(depot) / d1
+    if (tad(depot) > d1) kzero <- 0.0
     ka_eff <- ka
-    if (tad(depot) <= tk0) ka_eff <- 0.0
+    if (tad(depot) <= d1) ka_eff <- 0.0
 
     d/dt(depot) <- -ka_eff * depot - kzero
     d/dt(central) <- ka_eff * depot + kzero - kel * central
@@ -148,7 +147,7 @@ GarciaGarcia_2016_interferonAlfa2b <- function() {
     # Neopterin and beta2-microglobulin: the stimulation is delayed by Tk0
     # (Methods 'Data analysis'), encoded as a drive that is zero until tk0.
     Cdelay <- 0
-    if (tad(depot) > tk0) Cdelay <- Cc
+    if (tad(depot) > d1) Cdelay <- Cc
 
     kin_neopterin <- exp(lkin_neopterin)
     kout_neopterin <- exp(lkout_neopterin)

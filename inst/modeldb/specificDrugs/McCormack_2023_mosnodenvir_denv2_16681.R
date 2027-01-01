@@ -39,21 +39,7 @@ McCormack_2023_mosnodenvir_denv2_16681 <- function() {
 
   # Mechanistic viral-kinetics constants specific to this in-vitro model;
   # `ic50` and `hill` are registered so they are not listed here.
-  paper_specific_parameters <- c(
-    "lbeta",
-    "lgrowthN",
-    "limax",
-    "lkinfect",
-    "lktarget",
-    "lkvirus",
-    "lnstar",
-    "lomega",
-    "lpropExtra",
-    "lsecrete",
-    "ltarget0",
-    "ltransition",
-    "lvirus0"
-  )
+  paper_specific_parameters <- c("lgrowthN", "lkvirus", "lnstar", "lpropExtra", "lsecrete", "ltransition")
 
   units <- list(
     time = "day",
@@ -135,9 +121,9 @@ McCormack_2023_mosnodenvir_denv2_16681 <- function() {
     # posterior medians (Table 1). Estimated on the log10 scale with
     # uniform priors (Table 3).
     # ================================================================
-    lbeta <- log(1.32e-08)
+    lkinfect <- log(1.32e-08)
     label("Target cell infection rate beta per virion (1/day)") # Table 1 (DENV-2/16681): beta = 1.32e-08 (9.05e-09, 1.88e-08) per virion per day
-    lomega <- log(1.36e07)
+    lkprod_vrna <- log(1.36e07)
     label("Intracellular viral RNA production rate omega per infectious cell (copies/mL/cell/day)") # Table 1 (DENV-2/16681): omega = 1.36e07 (9.43e06, 1.89e07) per infectious cell per day
     lpropExtra <- logit(0.228)
     label("Proportion p of intracellular RNA secreted as extracellular RNA (unitless)") # Table 1 (DENV-2/16681): p = 0.228 (0.155, 0.355)
@@ -152,9 +138,9 @@ McCormack_2023_mosnodenvir_denv2_16681 <- function() {
     # ================================================================
     lgrowthN <- fixed(log(1.7))
     label("Target cell growth rate sN (1/day)") # Table 3: sN = 1.7 1/day (doubling ~1 day; ref [64])
-    lktarget <- fixed(log(0.1))
+    lkdeath_target <- fixed(log(0.1))
     label("Target cell mortality rate kT (1/day)") # Table 3: kT = 0.1 1/day (ref [64])
-    lkinfect <- fixed(log(0.04))
+    lkdeath_infected <- fixed(log(0.04))
     label("Additional cell mortality rate due to infection kI (1/day)") # Table 3: kI = 0.04 1/day (infected-cell lifespan ~7 days; ref [52])
     ltransition <- fixed(log(2))
     label("Transition rate of eclipse to infectious cells tau (1/day)") # Table 3: 1/tau = 0.5 day -> tau = 2 1/day (latent period; ref [65])
@@ -181,14 +167,14 @@ McCormack_2023_mosnodenvir_denv2_16681 <- function() {
   })
 
   model({
-    beta <- exp(lbeta)
-    omega <- exp(lomega)
+    kinfect <- exp(lkinfect)
+    kprod_vrna <- exp(lkprod_vrna)
     propExtra <- expit(lpropExtra)
     ic50 <- exp(lic50)
     hill <- exp(lhill)
     growthN <- exp(lgrowthN)
-    ktarget <- exp(lktarget)
-    kinfect <- exp(lkinfect)
+    kdeath_target <- exp(lkdeath_target)
+    kdeath_infected <- exp(lkdeath_infected)
     transition <- exp(ltransition)
     secrete <- exp(lsecrete)
     kvirus <- exp(lkvirus)
@@ -199,7 +185,7 @@ McCormack_2023_mosnodenvir_denv2_16681 <- function() {
 
     # Carrying capacity of the well from the disease-free equilibrium
     # population N* (Eq. 3): Kw = kT*N*/(sN - kT).
-    kwell <- ktarget * nstar / (growthN - ktarget)
+    kwell <- kdeath_target * nstar / (growthN - kdeath_target)
 
     # Total live cell population regulating density-dependent death.
     cellN <- target + eclipse + infected
@@ -211,13 +197,13 @@ McCormack_2023_mosnodenvir_denv2_16681 <- function() {
 
     # Eq. 2: cell and viral RNA dynamics.
     d/dt(target) <- growthN * target -
-      ktarget * (1 + cellN / kwell) * target - beta * virus * target
-    d/dt(eclipse) <- beta * virus * target -
-      ktarget * (1 + cellN / kwell) * eclipse - kinfect * eclipse -
+      kdeath_target * (1 + cellN / kwell) * target - kinfect * virus * target
+    d/dt(eclipse) <- kinfect * virus * target -
+      kdeath_target * (1 + cellN / kwell) * eclipse - kdeath_infected * eclipse -
       transition * (1 - fC) * eclipse
     d/dt(infected) <- transition * (1 - fC) * eclipse -
-      ktarget * (1 + cellN / kwell) * infected - kinfect * infected
-    d/dt(intracellular) <- omega * infected - secrete * intracellular
+      kdeath_target * (1 + cellN / kwell) * infected - kdeath_infected * infected
+    d/dt(intracellular) <- kprod_vrna * infected - secrete * intracellular
     d/dt(virus) <- propExtra * secrete * intracellular - kvirus * virus
 
     target(0) <- target0
@@ -228,8 +214,8 @@ McCormack_2023_mosnodenvir_denv2_16681 <- function() {
 
     # Basic reproduction number at the start of infection (Eq. 4), with
     # kI* = kI + kT*(1 + T0/Kw) evaluated at the initial target population.
-    kIstar <- kinfect + ktarget * (1 + target0 / kwell)
-    R0 <- (omega * propExtra * beta * target0 / (kIstar * kvirus)) *
+    kIstar <- kdeath_infected + kdeath_target * (1 + target0 / kwell)
+    R0 <- (kprod_vrna * propExtra * kinfect * target0 / (kIstar * kvirus)) *
       (transition / (kIstar + transition))
 
     # Intracellular and extracellular viral RNA are observed on the log10

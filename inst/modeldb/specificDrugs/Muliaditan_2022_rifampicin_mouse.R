@@ -20,13 +20,6 @@ Muliaditan_2022_rifampicin_mouse <- function() {
     sep = " "
   )
   vignette <- "Muliaditan_2022_rifampicin_bedaquiline_mouse"
-  paper_specific_parameters <- c(
-    "lknet_fast",
-    "lknet_slow",
-    "lf0",
-    "lec50_fast",
-    "lec50_slow"
-  )
   units <- list(
     time = "h",
     dosing = "ug",
@@ -152,7 +145,7 @@ Muliaditan_2022_rifampicin_mouse <- function() {
     lbmax <- fixed(log(10^7.26))
     label("Bacterial carrying capacity per lung in Hu 2015 experiment (CFU)") # Table 1: BMAX = 7.26 log10 CFU/lung, footnote a
 
-    lf0 <- fixed(log(10^4.41))
+    lrbase_fbugs <- fixed(log(10^4.41))
     label("Initial fast-growing bacterial inoculum per lung in Hu 2015 experiment (CFU)") # Table 1: Inoculum = 4.41 log10 CFU/lung, footnote a
 
     # ---- Rifampicin drug effects (Table 1) ----
@@ -194,7 +187,7 @@ Muliaditan_2022_rifampicin_mouse <- function() {
     knet_fast <- exp(lknet_fast)
     knet_slow <- exp(lknet_slow)
     bmax <- exp(lbmax)
-    f0 <- exp(lf0)
+    rbase_fbugs <- exp(lrbase_fbugs)
 
     # 3. Rifampicin potency with infection-route covariate effects (Table 1 footnotes c-d)
     emax <- exp(lemax)
@@ -215,7 +208,7 @@ Muliaditan_2022_rifampicin_mouse <- function() {
     kill_fast <- emax * CSS_RIFAMPICIN / (ec50_fast + CSS_RIFAMPICIN)
     kill_slow <- emax * CSS_RIFAMPICIN / (ec50_slow + CSS_RIFAMPICIN)
 
-    fbugs(0) <- f0
+    fbugs(0) <- rbase_fbugs
     sbugs(0) <- 0
 
     d/dt(fbugs) <- (knet_fast * growth - kill_fast) * fbugs - kfs * fbugs + ksf * sbugs

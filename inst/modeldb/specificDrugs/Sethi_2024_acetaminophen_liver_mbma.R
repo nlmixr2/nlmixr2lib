@@ -11,13 +11,7 @@ Sethi_2024_acetaminophen_liver_mbma <- function() {
   )
   vignette <- "Sethi_2024_acetaminophen_liver_mbma"
 
-  paper_specific_parameters <- c(
-    "e0_gt1uln",
-    "e0_gt1p5uln",
-    "e0_gt3uln",
-    "pi_add_gt1p5uln",
-    "pi_add_gt3uln"
-  )
+  paper_specific_parameters <- c("pi_add_gt1p5uln", "pi_add_gt3uln")
 
   units <- list(
     time = "week (placeholder; the model is time-independent and every prediction is the trial's primary time point, 2-26 weeks)",
@@ -57,6 +51,8 @@ Sethi_2024_acetaminophen_liver_mbma <- function() {
     regions = "not reported",
     notes = "Study-arm-level MBMA. Arm and subject counts are Table 2 totals: acetaminophen 2920 subjects in 20 arms, diclofenac 227 (1 arm), ibuprofen 353 (3 arms), levobunolol 9 (1 arm), naproxen 291 (1 arm), placebo 1069 (9 arms). By threshold, 13 arms (6 trials) reported > 0-1 x ULN, 24 arms (10 trials) > 1.5-2 x ULN and 21 arms (9 trials) > 3 x ULN; three trials reported all three. Treatment duration 2-4 weeks in 8 trials, 6-8 weeks in 2 and 12-26 weeks in 5. Time to outcome, population type (healthy vs diseased) and age were tested as covariates and none was significant. Event counts were modelled as binomial, fit by generalized least squares (R nlme::gnls) with the normal approximation and per-arm variance P(1 - P) / N (Eqs 5-6)."
   )
+
+  paper_specific_compartments <- c("prob_aminotransferase_gt1uln")
 
   ini({
     # ==================================================================

@@ -91,51 +91,24 @@ deMeloOliveira_2026_hif_signaling_qsp <- function() {
   paper_specific_compartments <- names(compartmentData)
   paper_specific_parameters <- c(
     "ktransc_base_mHIF1a",
-    "kdeg_mHIF1a",
     "ktransc_base_mHIF2a",
-    "kdeg_mHIF2a",
     "kactHtf",
-    "kdeg_TF",
-    "Ko2",
     "ksynR1",
-    "kdeg_R1",
     "ksynR2",
-    "kdeg_R2",
     "ktranscHyp",
     "ktranscHyp2",
-    "Kh1",
-    "Kh2",
-    "Kr1",
-    "Kr2",
-    "Kd1",
-    "Kd2",
     "kdeghyp_mHIF1a",
     "kdeghyp_mHIF2a",
     "kform_phd2hif1",
-    "delta_p2",
     "kform_phd3hif1",
     "kform_phd3hif2",
-    "delta_p3",
     "kdegH1_basal",
     "kdegH2_basal",
-    "delta_ox12",
-    "delta_ox22",
-    "delta_ox23",
-    "km_phd2_hif1",
-    "km_phd2_hif2",
-    "km_phd3_hif2",
-    "kox12",
-    "kox22",
-    "kox23",
     "ktransl_mHIF1",
     "ktransl_mHIF2",
     "k_cytoplasm_nucleus",
     "k_nucleus_cytoplasm",
-    "kdim",
-    "kr_dim",
     "hif1b_nucleus",
-    "kdeg_mVEGFA",
-    "kp_mVEGFA",
     "ktransc_mVEGFA",
     "f_active_phd2_hif1",
     "f_active_phd2_hif2",
@@ -183,24 +156,24 @@ deMeloOliveira_2026_hif_signaling_qsp <- function() {
     ktransc_base_mHIF1a <- 0.0398754852116312; label("Basal transcription rate of HIF1A mRNA (uM/h)") # Table S7 local 0.039875485
     kdeg_mHIF1a <- 0.504957960409923; label("Basal degradation rate of HIF1A mRNA (1/h)") # Table S7 local 0.50495796
     ktranscHyp <- fixed(0.35); label("Hypoxia-induced transcription rate of HIF1A mRNA (uM/h)") # Table S4 0.35
-    Kh1 <- fixed(0.05); label("Half-saturation constant of HypoxiaTF on HIF1A mRNA transcription (uM)") # Table S4 0.05
-    Kr1 <- fixed(0.22); label("Repression constant of Rep_mHIF1a on HIF1A mRNA transcription (uM)") # Table S4 0.22
+    ec50_TF_ktransc_mHIF1a <- fixed(0.05); label("Half-saturation constant of HypoxiaTF on HIF1A mRNA transcription (uM)") # Table S4 0.05
+    ic50_rep_ktransc_mHIF1a <- fixed(0.22); label("Repression constant of Rep_mHIF1a on HIF1A mRNA transcription (uM)") # Table S4 0.22
     kdeghyp_mHIF1a <- 0.0706401938357966; label("Hypoxia-induced degradation rate of HIF1A mRNA (1/h)") # Table S7 global 0.070640194
-    Kd1 <- 0.149999829914135; label("Half-saturation constant of HypoxiaTF on HIF1A mRNA decay (uM)") # Table S7 global 0.14999983
+    ec50_TF_kdeg_mHIF1a <- 0.149999829914135; label("Half-saturation constant of HypoxiaTF on HIF1A mRNA decay (uM)") # Table S7 global 0.14999983
 
     # --- EPAS1 (HIF2A) mRNA ---
     ktransc_base_mHIF2a <- 0.101065512141173; label("Basal transcription rate of EPAS1 mRNA (uM/h)") # Table S7 local 0.101065512
     kdeg_mHIF2a <- fixed(0.087); label("Basal degradation rate of EPAS1 mRNA (1/h)") # Table S4 0.087
     ktranscHyp2 <- fixed(0.12877273093194); label("Hypoxia-induced transcription rate of EPAS1 mRNA (uM/h)") # Table S4 0.129
-    Kh2 <- fixed(0.15); label("Half-saturation constant of HypoxiaTF on EPAS1 mRNA transcription (uM)") # Table S4 0.15
-    Kr2 <- fixed(0.15); label("Regulation constant of Reg_mHIF2a on EPAS1 mRNA transcription (uM)") # Table S4 0.15
+    ec50_TF_ktransc_mHIF2a <- fixed(0.15); label("Half-saturation constant of HypoxiaTF on EPAS1 mRNA transcription (uM)") # Table S4 0.15
+    ic50_reg_ktransc_mHIF2a <- fixed(0.15); label("Regulation constant of Reg_mHIF2a on EPAS1 mRNA transcription (uM)") # Table S4 0.15
     kdeghyp_mHIF2a <- fixed(0.0436557593363075); label("Hypoxia-induced degradation rate of EPAS1 mRNA (1/h)") # Table S4 0.044
-    Kd2 <- 0.0155022061833874; label("Half-saturation constant of HypoxiaTF on EPAS1 mRNA decay (uM)") # Table S7 global 0.015502206
+    ec50_TF_kdeg_mHIF2a <- 0.0155022061833874; label("Half-saturation constant of HypoxiaTF on EPAS1 mRNA decay (uM)") # Table S7 global 0.015502206
 
     # --- Generic hypoxia-responsive regulators ---
     kactHtf <- 1.08354003569811; label("Maximal formation rate of HypoxiaTF (uM/h)") # Table S7 local 1.083540036
     kdeg_TF <- 0.541777977126561; label("Degradation rate of HypoxiaTF (1/h)") # Table S7 global 0.541777977
-    Ko2 <- 5.00000151958737; label("Oxygen half-inhibition constant of HypoxiaTF formation (uM)") # Table S7 global 5.00000152
+    ic50_o2_TF <- 5.00000151958737; label("Oxygen half-inhibition constant of HypoxiaTF formation (uM)") # Table S7 global 5.00000152
     ksynR1 <- fixed(1.08442462264351); label("Synthesis rate constant of Rep_mHIF1a per unit HypoxiaTF (1/h)") # Table S4 1.084
     kdeg_R1 <- fixed(0.4); label("Degradation rate of Rep_mHIF1a (1/h)") # Table S4 0.4
     ksynR2 <- fixed(0.203531894626196); label("Synthesis rate constant of Reg_mHIF2a per unit HypoxiaTF (1/h)") # Table S4 0.204
@@ -208,25 +181,25 @@ deMeloOliveira_2026_hif_signaling_qsp <- function() {
 
     # --- PHD2 / PHD3 ---
     kform_phd2hif1 <- 0.9; label("PHD2 production rate constant per unit HIF1 dimer (1/h)") # Table S7 global 0.9
-    delta_p2 <- fixed(0.036); label("Degradation rate of PHD2 (1/h)") # Table S4 0.036
+    kdeg_phd2 <- fixed(0.036); label("Degradation rate of PHD2 (1/h)") # Table S4 0.036
     kform_phd3hif1 <- fixed(0.025); label("PHD3 production rate constant per unit HIF1 dimer (1/h)") # Table S4 0.025
     kform_phd3hif2 <- fixed(0.177648723953531); label("PHD3 production rate constant per unit HIF2 dimer (1/h)") # Table S4 0.178
-    delta_p3 <- 0.0436403432283699; label("Degradation rate of PHD3 (1/h)") # Table S7 global 0.043640343
+    kdeg_phd3 <- 0.0436403432283699; label("Degradation rate of PHD3 (1/h)") # Table S7 global 0.043640343
 
     # --- HIFalpha proteins ---
     ktransl_mHIF1 <- 0.0155392832203648; label("Translation rate constant of HIF1alpha protein (1/h)") # Table S7 local 0.015539283
     ktransl_mHIF2 <- 0.089999999999997; label("Translation rate constant of HIF2alpha protein (1/h)") # Table S7 local 0.09
     kdegH1_basal <- fixed(0.07); label("Basal degradation rate of HIF1alpha protein (1/h)") # Table S4 0.07
     kdegH2_basal <- fixed(0.06); label("Basal degradation rate of HIF2alpha protein (1/h)") # Table S4 0.06
-    delta_ox12 <- fixed(100); label("Maximal PHD2-mediated degradation rate constant of HIF1alpha (1/h)") # Table S4 100; Methods: fixed, excluded from calibration
-    delta_ox22 <- fixed(100); label("Maximal PHD2-mediated degradation rate constant of HIF2alpha (1/h)") # Table S4 100
-    delta_ox23 <- fixed(300); label("Maximal PHD3-mediated degradation rate constant of HIF2alpha (1/h)") # Table S4 300
+    kcat_phd2_hif1 <- fixed(100); label("Maximal PHD2-mediated degradation rate constant of HIF1alpha (1/h)") # Table S4 100; Methods: fixed, excluded from calibration
+    kcat_phd2_hif2 <- fixed(100); label("Maximal PHD2-mediated degradation rate constant of HIF2alpha (1/h)") # Table S4 100
+    kcat_phd3_hif2 <- fixed(300); label("Maximal PHD3-mediated degradation rate constant of HIF2alpha (1/h)") # Table S4 300
     km_phd2_hif1 <- fixed(0.05); label("Michaelis constant of the PHD2-HIF1alpha reaction (uM)") # Table S4 'k12' 0.05
     km_phd2_hif2 <- fixed(0.08); label("Michaelis constant of the PHD2-HIF2alpha reaction (uM)") # Table S4 'k22' 0.08
     km_phd3_hif2 <- fixed(5); label("Michaelis constant of the PHD3-HIF2alpha reaction (uM)") # Table S4 'k23' 5
-    kox12 <- fixed(100); label("Oxygen half-saturation constant of the PHD2-HIF1alpha reaction (uM)") # Table S4 100
-    kox22 <- fixed(50); label("Oxygen half-saturation constant of the PHD2-HIF2alpha reaction (uM)") # Table S4 50
-    kox23 <- fixed(15); label("Oxygen half-saturation constant of the PHD3-HIF2alpha reaction (uM)") # Table S4 15
+    km_o2_phd2_hif1 <- fixed(100); label("Oxygen half-saturation constant of the PHD2-HIF1alpha reaction (uM)") # Table S4 100
+    km_o2_phd2_hif2 <- fixed(50); label("Oxygen half-saturation constant of the PHD2-HIF2alpha reaction (uM)") # Table S4 50
+    km_o2_phd3_hif2 <- fixed(15); label("Oxygen half-saturation constant of the PHD3-HIF2alpha reaction (uM)") # Table S4 15
     f_active_phd2_hif1 <- fixed(1); label("Fraction of PHD2 activity toward HIF1alpha remaining, 1 = no inhibition (fraction)") # Methods 'PHD activity inhibition simulations' 'deact_PHD2hif1'; SBML 1
     f_active_phd2_hif2 <- fixed(1); label("Fraction of PHD2 activity toward HIF2alpha remaining, 1 = no inhibition (fraction)") # Methods 'deact_PHD2hif2'; SBML 1
     f_active_phd3_hif2 <- fixed(1); label("Fraction of PHD3 activity toward HIF2alpha remaining, 1 = no inhibition (fraction)") # Methods 'deactPHD3hif2'; SBML 1
@@ -234,8 +207,8 @@ deMeloOliveira_2026_hif_signaling_qsp <- function() {
     # --- Nuclear shuttling and dimerisation ---
     k_cytoplasm_nucleus <- 0.314453306861707; label("Nuclear import rate of HIFalpha proteins (1/h)") # Table S7 'kint' local 0.314453307
     k_nucleus_cytoplasm <- fixed(1.08); label("Nuclear export rate of HIFalpha proteins (1/h)") # Table S4 'kext' 1.08
-    kdim <- fixed(0.36); label("HIFalpha:HIF1beta association rate constant (1/(uM*h))") # Table S4 0.36
-    kr_dim <- fixed(0.600000000002774); label("HIFalpha:HIF1beta dissociation rate (1/h)") # Table S4 0.6
+    kon_hif_dimer <- fixed(0.36); label("HIFalpha:HIF1beta association rate constant (1/(uM*h))") # Table S4 0.36
+    koff_hif_dimer <- fixed(0.600000000002774); label("HIFalpha:HIF1beta dissociation rate (1/h)") # Table S4 0.6
     hif1b_nucleus <- fixed(0.1); label("Nuclear HIF1beta, constant (uM)") # SBML species HIF1b_n initialAmount 0.1, constant; Methods: HIF1beta assumed constant
 
     # --- VEGFA mRNA ---
@@ -249,26 +222,26 @@ deMeloOliveira_2026_hif_signaling_qsp <- function() {
 
     # Saturable regulator terms (Supplementary Tables S5 / S6; SBML
     # Reaction_2, 11, 12, 14).
-    tf_decay1 <- HypoxiaTF / (Kd1 + HypoxiaTF)
-    tf_decay2 <- HypoxiaTF / (Kd2 + HypoxiaTF)
-    tf_transc1 <- HypoxiaTF / (Kh1 + HypoxiaTF) / (1 + Rep_mHIF1a / Kr1)
-    tf_transc2 <- HypoxiaTF / (Kh2 + HypoxiaTF) / (1 + Reg_mHIF2a / Kr2)
+    tf_decay1 <- HypoxiaTF / (ec50_TF_kdeg_mHIF1a + HypoxiaTF)
+    tf_decay2 <- HypoxiaTF / (ec50_TF_kdeg_mHIF2a + HypoxiaTF)
+    tf_transc1 <- HypoxiaTF / (ec50_TF_ktransc_mHIF1a + HypoxiaTF) / (1 + Rep_mHIF1a / ic50_rep_ktransc_mHIF1a)
+    tf_transc2 <- HypoxiaTF / (ec50_TF_ktransc_mHIF2a + HypoxiaTF) / (1 + Reg_mHIF2a / ic50_reg_ktransc_mHIF2a)
 
     # Oxygen-dependent PHD-mediated HIFalpha degradation fluxes (uM/h;
     # SBML Reaction_29, 31, 20).
-    deg_phd2_hif1 <- f_active_phd2_hif1 * delta_ox12 * O2 / (O2 + kox12) *
+    deg_phd2_hif1 <- f_active_phd2_hif1 * kcat_phd2_hif1 * O2 / (O2 + km_o2_phd2_hif1) *
       HIF1a / (km_phd2_hif1 + HIF1a) * PHD2
-    deg_phd2_hif2 <- f_active_phd2_hif2 * delta_ox22 * O2 / (O2 + kox22) *
+    deg_phd2_hif2 <- f_active_phd2_hif2 * kcat_phd2_hif2 * O2 / (O2 + km_o2_phd2_hif2) *
       HIF2a / (km_phd2_hif2 + HIF2a) * PHD2
-    deg_phd3_hif2 <- f_active_phd3_hif2 * delta_ox23 * O2 / (O2 + kox23) *
+    deg_phd3_hif2 <- f_active_phd3_hif2 * kcat_phd3_hif2 * O2 / (O2 + km_o2_phd3_hif2) *
       HIF2a / (km_phd3_hif2 + HIF2a) * PHD3
 
     # Reversible nuclear shuttling and dimerisation fluxes (uM/h; SBML
     # Reaction_23 to 26). HIF1beta is constant and is not consumed.
     shuttle1 <- k_cytoplasm_nucleus * HIF1a - k_nucleus_cytoplasm * HIF1a_n
     shuttle2 <- k_cytoplasm_nucleus * HIF2a - k_nucleus_cytoplasm * HIF2a_n
-    dimer1 <- kdim * HIF1a_n * hif1b_nucleus - kr_dim * HIF1ab
-    dimer2 <- kdim * HIF2a_n * hif1b_nucleus - kr_dim * HIF2ab
+    dimer1 <- kon_hif_dimer * HIF1a_n * hif1b_nucleus - koff_hif_dimer * HIF1ab
+    dimer2 <- kon_hif_dimer * HIF2a_n * hif1b_nucleus - koff_hif_dimer * HIF2ab
 
     d/dt(mHIF1a) <- ktransc_base_mHIF1a - kdeghyp_mHIF1a * mHIF1a * tf_decay1 +
       ktranscHyp * tf_transc1 - kdeg_mHIF1a * mHIF1a
@@ -276,9 +249,9 @@ deMeloOliveira_2026_hif_signaling_qsp <- function() {
       ktranscHyp2 * tf_transc2 - kdeghyp_mHIF2a * mHIF2a * tf_decay2
     d/dt(Rep_mHIF1a) <- ksynR1 * HypoxiaTF - kdeg_R1 * Rep_mHIF1a
     d/dt(Reg_mHIF2a) <- ksynR2 * HypoxiaTF - kdeg_R2 * Reg_mHIF2a
-    d/dt(HypoxiaTF) <- kactHtf * Ko2 / (Ko2 + O2) - kdeg_TF * HypoxiaTF
-    d/dt(PHD2) <- kform_phd2hif1 * HIF1ab - delta_p2 * PHD2
-    d/dt(PHD3) <- kform_phd3hif1 * HIF1ab + kform_phd3hif2 * HIF2ab - delta_p3 * PHD3
+    d/dt(HypoxiaTF) <- kactHtf * ic50_o2_TF / (ic50_o2_TF + O2) - kdeg_TF * HypoxiaTF
+    d/dt(PHD2) <- kform_phd2hif1 * HIF1ab - kdeg_phd2 * PHD2
+    d/dt(PHD3) <- kform_phd3hif1 * HIF1ab + kform_phd3hif2 * HIF2ab - kdeg_phd3 * PHD3
     d/dt(HIF1a) <- -kdegH1_basal * HIF1a + ktransl_mHIF1 * mHIF1a - shuttle1 -
       deg_phd2_hif1
     d/dt(HIF2a) <- -deg_phd3_hif2 + ktransl_mHIF2 * mHIF2a - shuttle2 -

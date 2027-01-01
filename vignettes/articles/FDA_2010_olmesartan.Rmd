@@ -88,7 +88,7 @@ U301 demographics; Figure 9 shows weights of about 10 to 145 kg.
 | reference weight | 50 kg | Not printed; Figure 9 lowess gives CL/F = 5.11 L/h at about 50 kg |
 | `etalcl` | 0.0265 = log(1 + 0.164^2) | Table 3, IIV CL 16.4 %CV |
 | `etalvc` | 0.311 = log(1 + 0.604^2) | Table 3, IIV V1 60.4 %CV (Table 2 prints 19.6) |
-| `propSd` | 0.821 | Table 3, residual error (proportional) 0.821 (24%); p. 18 exponential error model |
+| `expSd` | 0.821 | Table 3, residual error (proportional) 0.821 (24%); p. 18 exponential error model |
 | `e0` | -7.65 mmHg | Figure 8 header (p. 20) |
 | `cov_auc_dsbp` | -0.00092 mmHg per ng*h/mL | Figure 8 header, p = 0.025 |
 | `addSd` (SBP) | 0, fixed | Not reported |

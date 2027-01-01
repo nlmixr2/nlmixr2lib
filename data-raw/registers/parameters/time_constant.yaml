@@ -181,5 +181,25 @@ former_names:
   now: time_constant_gastric_emptying_fast
   models: 1
   step: short-names
+- name: TDel
+  now: time_constant_tpo_effect
+  models: 1
+  step: incoming-models
+- name: TDel32
+  now: time_constant_tpo_effect_ploidy32
+  models: 1
+  step: incoming-models
+- name: TTPO
+  now: time_constant_tpo_elimination_nonspecific
+  models: 1
+  step: incoming-models
+- name: ta
+  now: time_constant_accumulation_ribavirin
+  models: 1
+  step: incoming-models
+- name: tau_stim
+  now: time_constant_crac_activation
+  models: 1
+  step: incoming-models
 gloss: canonical time constant of a first-order response
 section: Paper-named mechanistic parameters

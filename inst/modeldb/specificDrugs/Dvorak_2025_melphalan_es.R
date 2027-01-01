@@ -58,12 +58,12 @@ Dvorak_2025_melphalan_es <- function() {
   ini({
     # Dichotomy at the cohort median (6.81 mg*h/L; Results), stated as
     # <= 6.8 vs > 6.8 mg*h/L throughout the paper; chosen, not estimated.
-    cauc_cut <- fixed(6.8); label("Cumulative melphalan AUC cut point above which exposure is high (mg*h/L)") # Table 1 and Table 2 column headers
+    auc_cut <- fixed(6.8); label("Cumulative melphalan AUC cut point above which exposure is high (mg*h/L)") # Table 1 and Table 2 column headers
     cov_auc_melphalan_course_high_haz <- log(2.94); label("Log hazard ratio for engraftment syndrome, cAUC > 6.8 vs <= 6.8 mg*h/L (unitless)") # Supplementary Table 2a row 'Melphalan Predicted Exposure'; also Results, 'Engraftment Syndrome': HR 2.94 (95% CI 1.3-6.66), P = 0.01
   })
 
   model({
-    caucHigh <- (AUC_MELPHALAN_COURSE > cauc_cut)
+    caucHigh <- (AUC_MELPHALAN_COURSE > auc_cut)
     lhr <- cov_auc_melphalan_course_high_haz * caucHigh
     hr <- exp(lhr)
   })

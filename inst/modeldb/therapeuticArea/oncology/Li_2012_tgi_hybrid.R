@@ -22,7 +22,7 @@ Li_2012_tgi_hybrid <- function() {
   # theta_w is the hard tumor-weight switch between exponential and linear
   # growth (Eq. 2-3), a mechanism of this paper only; the smooth Simeoni
   # switch of sibling models is the unitless `psi`.
-  paper_specific_parameters <- c("ltumor_switch")
+  paper_specific_parameters <- c("ltumor_switch", "lcsat")
   units <- list(
     time = "time_unit",
     dosing = "conc_unit",

@@ -87,9 +87,9 @@ entry. The table below collects them in one place. Every value is from
 | `emax_caz_r`, `ec50_caz_r`, `hill_caz_r` | 0.74, 0.08, 3.45 | CAZ on (R), sigmoidal Emax |
 | `slope_fof_s`, `hill_fof_s` | 2.51, 0.32 | FOS on (S), power model |
 | `emax_fof_r`, `ec50_fof_r`, `hill_fof_r` | 0.71, 5.07, 2.57 | FOS on (R), sigmoidal Emax |
-| `lint_caz_fof_r` | -0.89 (INT) | Maximum interaction shift of the FOS EC50 on (R); stored as log(1 + INT) = log(0.11) = -2.207275 |
-| `lec50int_caz_fof_r` | 0.0011 (EC50int) | Interaction potency (mg/L); stored as log(0.0011) = -6.812445 |
-| `hillint_caz_fof_r` | 5.28 | Hill factor of the interaction |
+| `linteraction_caz_fof_r` | -0.89 (INT) | Maximum interaction shift of the FOS EC50 on (R); stored as log(1 + INT) = log(0.11) = -2.207275 |
+| `lec50_interaction_caz_fof_r` | 0.0011 (EC50int) | Interaction potency (mg/L); stored as log(0.0011) = -6.812445 |
+| `hill_interaction_caz_fof_r` | 5.28 | Hill factor of the interaction |
 | `etalog10_cfu0_r` | 36 %CV | Inter-experimental variability on the (R) inoculum; omega^2 = log(CV^2 + 1) |
 | `addSd` | 1.63 | Additive residual variability, log10 CFU/mL |
 | Growth / kill ODEs | n/a | Logistic growth to a shared capacity, kill subtracted |
@@ -163,9 +163,9 @@ gpdi_shift <- function(l_int, l_ec50int, h_int, conc) {
 }
 
 # Loaded log-scale interaction parameters.
-l_int     <- mod$theta[["lint_caz_fof_r"]]
-l_ec50int <- mod$theta[["lec50int_caz_fof_r"]]
-h_int     <- mod$theta[["hillint_caz_fof_r"]]
+l_int     <- mod$theta[["linteraction_caz_fof_r"]]
+l_ec50int <- mod$theta[["lec50_interaction_caz_fof_r"]]
+h_int     <- mod$theta[["hill_interaction_caz_fof_r"]]
 
 # The stored thetas must reproduce the poster's natural-scale values.
 stopifnot(abs((exp(l_int) - 1) - (-0.89)) < 1e-3)   # INT

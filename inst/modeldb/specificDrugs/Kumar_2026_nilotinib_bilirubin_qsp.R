@@ -44,7 +44,6 @@ Kumar_2026_nilotinib_bilirubin_qsp <- function() {
   paper_specific_parameters <- c(
     "lki_drug_ugt1a1",
     "lki_drug_oatp1b1",
-    "kp_liver_free",
     "lalbumin_plasma",
     "lligandin_liver",
     "lki_bmg_ugt1a1",
@@ -121,7 +120,7 @@ Kumar_2026_nilotinib_bilirubin_qsp <- function() {
 
     # Nilotinib free fraction and inhibition constants (Tables S6-S7)
     fu <- fixed(0.02); label("Nilotinib plasma unbound fraction (fraction)") # Table S7 'Nilotinib' = 2%
-    kp_liver_free <- fixed(1); label("Nilotinib liver-to-plasma free concentration ratio (unitless)") # Results text: tissue concentration assumed equal to blood concentration (default 1)
+    kp_liver_unbound <- fixed(1); label("Nilotinib liver-to-plasma free concentration ratio (unitless)") # Results text: tissue concentration assumed equal to blood concentration (default 1)
     lki_drug_ugt1a1 <- fixed(log(0.19)); label("Nilotinib inhibition constant for UGT1A1 (uM)") # Table S6 'Nilotinib IC50 UGT1A1' = 0.19 uM (Fujita 2011)
     lki_drug_oatp1b1 <- fixed(log(2.78)); label("Nilotinib inhibition constant for OATP1B1 (uM)") # Table S6 'Nilotinib IC50 OATP1B1' = 2.78 uM (Khurana 2014)
 
@@ -208,9 +207,9 @@ Kumar_2026_nilotinib_bilirubin_qsp <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    c_drug_free <- Cc * fu * kp_liver_free
-    inh_ugt1a1 <- 1 / (1 + c_drug_free / ki_drug_ugt1a1)
-    inh_oatp1b1 <- 1 / (1 + c_drug_free / ki_drug_oatp1b1)
+    c_liver_unbound <- Cc * fu * kp_liver_unbound
+    inh_ugt1a1 <- 1 / (1 + c_liver_unbound / ki_drug_ugt1a1)
+    inh_oatp1b1 <- 1 / (1 + c_liver_unbound / ki_drug_oatp1b1)
 
     # Bilirubin QSP parameters
     ksyn_ucb_plasma <- exp(lksyn_ucb_plasma)
@@ -318,23 +317,23 @@ Kumar_2026_nilotinib_bilirubin_qsp <- function() {
     j_ucb_urob <- kconv_ucb_urobilinogen * ucb_intestine * v_intestine
     j_urob_feces <- kfeces_urobilinogen * urobilinogen_intestine * v_intestine
 
-    bmg_liver_free <- bmg_liver / 100
-    bmg_plasma_free <- bmg_plasma / 100
-    bdg_liver_free <- bdg_liver / 100
-    bdg_plasma_free <- bdg_plasma / 100
+    bmg_liver_unbound <- bmg_liver / 100
+    bmg_plasma_unbound <- bmg_plasma / 100
+    bdg_liver_unbound <- bdg_liver / 100
+    bdg_plasma_unbound <- bdg_plasma / 100
 
-    j_bmg_mrp2 <- mrp2_eff * vmax_bmg_mrp2 * bmg_liver_free / (km_bmg_mrp2 + bmg_liver_free)
-    j_bmg_mrp3 <- vmax_bmg_mrp3 * mrp3_reg * bmg_liver_free / (km_bmg_mrp3 + bmg_liver_free)
-    j_bmg_oatp1b1 <- oatp1b1_eff * vmax_bmg_oatp1b1 * bmg_plasma_free / (km_bmg_oatp1b1 + bmg_plasma_free)
-    j_bmg_oatp1b3 <- oatp1b3_activity * vmax_bmg_oatp1b3 * bmg_plasma_free / (km_bmg_oatp1b3 + bmg_plasma_free)
+    j_bmg_mrp2 <- mrp2_eff * vmax_bmg_mrp2 * bmg_liver_unbound / (km_bmg_mrp2 + bmg_liver_unbound)
+    j_bmg_mrp3 <- vmax_bmg_mrp3 * mrp3_reg * bmg_liver_unbound / (km_bmg_mrp3 + bmg_liver_unbound)
+    j_bmg_oatp1b1 <- oatp1b1_eff * vmax_bmg_oatp1b1 * bmg_plasma_unbound / (km_bmg_oatp1b1 + bmg_plasma_unbound)
+    j_bmg_oatp1b3 <- oatp1b3_activity * vmax_bmg_oatp1b3 * bmg_plasma_unbound / (km_bmg_oatp1b3 + bmg_plasma_unbound)
     j_bmg_renal <- krenal_bmg * bmg_plasma * v_plasma
     j_bmg_bile_int <- k_bmg_bile_intestine * bmg_bile * v_bile
     j_bmg_deconj <- kdeconj_bmg_ucb * bmg_intestine * v_intestine
 
-    j_bdg_mrp2 <- mrp2_eff * vmax_bdg_mrp2 * bdg_liver_free / (km_bdg_mrp2 + bdg_liver_free)
-    j_bdg_mrp3 <- vmax_bdg_mrp3 * mrp3_reg * bdg_liver_free / (km_bdg_mrp3 + bdg_liver_free)
-    j_bdg_oatp1b1 <- oatp1b1_eff * vmax_bdg_oatp1b1 * bdg_plasma_free / (km_bdg_oatp1b1 + bdg_plasma_free)
-    j_bdg_oatp1b3 <- oatp1b3_activity * vmax_bdg_oatp1b3 * bdg_plasma_free / (km_bdg_oatp1b3 + bdg_plasma_free)
+    j_bdg_mrp2 <- mrp2_eff * vmax_bdg_mrp2 * bdg_liver_unbound / (km_bdg_mrp2 + bdg_liver_unbound)
+    j_bdg_mrp3 <- vmax_bdg_mrp3 * mrp3_reg * bdg_liver_unbound / (km_bdg_mrp3 + bdg_liver_unbound)
+    j_bdg_oatp1b1 <- oatp1b1_eff * vmax_bdg_oatp1b1 * bdg_plasma_unbound / (km_bdg_oatp1b1 + bdg_plasma_unbound)
+    j_bdg_oatp1b3 <- oatp1b3_activity * vmax_bdg_oatp1b3 * bdg_plasma_unbound / (km_bdg_oatp1b3 + bdg_plasma_unbound)
     j_bdg_renal <- krenal_bdg * bdg_plasma * v_plasma
     j_bdg_bile_int <- k_bdg_bile_intestine * bdg_bile * v_bile
     j_bdg_deconj <- kdeconj_bdg_bmg * bdg_intestine * v_intestine

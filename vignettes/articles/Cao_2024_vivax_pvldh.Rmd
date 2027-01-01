@@ -87,8 +87,8 @@ in-file comment pointing to its source.
 | `lexpansion` (rho) | log(10.23) | posterior median; Table 2 |
 | `ldeath` (delta), `ldeadcell_clear` (r) | log(0.00254), log(0.766) /h | posterior medians |
 | `lage_mean` (mu), `lage_sd` (sigma) | log(38.0) h, log(9.25) h | posterior medians |
-| `lkmax`, `lec50` | log(0.209) /h, log(14.67) ng/mL | posterior medians; Abd Rahman priors |
-| `hill` (gamma), `inoc` (Pc0), aL | 2.5, 564, 48 h | Table 2 / Methods (fixed) |
+| `lkkill_max`, `lec50` | log(0.209) /h, log(14.67) ng/mL | posterior medians; Abd Rahman priors |
+| `hill` (gamma), `inoculum` (Pc0), aL | 2.5, 564, 48 h | Table 2 / Methods (fixed) |
 | chloroquine PK (`*_cq`) | Abd Rahman 2020 | deposit `CQ_PKmodel.m` |
 | `expSd_parasitemia`, `expSd_pvldh` | 1.40, 0.83 | posterior medians (epsilon_Pc, epsilon_L) |
 
@@ -99,7 +99,7 @@ in-file comment pointing to its source.
 | `preceding_frac` (q) | 0.093 | posterior median |
 | `death` (delta'), `deadcell_rupture` (r') | 0.0150, 0.00964 /h | posterior medians |
 | `age_mean` (mu'), `age_sd` (sigma'), `media0` (Lm0) | 7.45 h, 11.3 h, 1.11 ng | posterior medians |
-| `inoc` (Pc0'), aL' | 7.084e6, 72 h | Methods / Table 1 (fixed) |
+| `inoculum` (Pc0'), aL' | 7.084e6, 72 h | Methods / Table 1 (fixed) |
 
 # Within-host model: parasitemia and PvLDH over an infection
 
@@ -156,8 +156,8 @@ within_host_map <- function(sim_time, cq_ngml, pars, bw, H) {
   out$Pc[1] <- sum(P) / Vb
   out$Lh[1] <- (Lp + sum(P * cc) + sum(Pd * cc)) / Vb
   for (i in 2:length(sim_time)) {
-    kd <- 0.5 * (pars[["kmax"]] * cq_ngml[i - 1]^pars[["g"]] / (pars[["EC50"]]^pars[["g"]] + cq_ngml[i - 1]^pars[["g"]]) +
-      pars[["kmax"]] * cq_ngml[i]^pars[["g"]] / (pars[["EC50"]]^pars[["g"]] + cq_ngml[i]^pars[["g"]]))
+    kd <- 0.5 * (pars[["kkill_max"]] * cq_ngml[i - 1]^pars[["g"]] / (pars[["EC50"]]^pars[["g"]] + cq_ngml[i - 1]^pars[["g"]]) +
+      pars[["kkill_max"]] * cq_ngml[i]^pars[["g"]] / (pars[["EC50"]]^pars[["g"]] + cq_ngml[i]^pars[["g"]]))
     Pn <- numeric(aL)
     Pn[2:aL] <- P[1:(aL - 1)] * exp(-pars[["delta"]] - kd)
     Pn[1] <- pars[["rho"]] * P[aL] * exp(-pars[["delta"]] - kd)
@@ -173,7 +173,7 @@ within_host_map <- function(sim_time, cq_ngml, pars, bw, H) {
 pars_iv <- list(
   mu = 38.0065, sigma = 9.25492, rho = 10.2253, Pc0 = 564,
   c1 = 0.0147546, c2 = 38.1986, delta = 0.00253524, lambda = 0.0316113,
-  r = 0.765633, kmax = 0.208845, EC50 = 14.67, g = 2.5
+  r = 0.765633, kkill_max = 0.208845, EC50 = 14.67, g = 2.5
 )
 # the authors' map is defined on an integer-hour grid
 hgrid <- 0:380

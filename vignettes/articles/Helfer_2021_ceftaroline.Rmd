@@ -129,7 +129,7 @@ make_arm <- function(n, amt, dur, ii, n_doses, t_end, regimen, id_offset = 0L) {
     as.data.frame()
 
   # Multi-endpoint model (three ~ lines): tag observation rows with dvid = 1L.
-  # rxSolve returns Cc, Cu, Cmuscle, and Cadipose as columns on every row.
+  # rxSolve returns Cc, Cc_unbound, Cmuscle, and Cadipose as columns on every row.
   ev_one$dvid <- ifelse(ev_one$evid == 0L, 1L, NA_integer_)
 
   tidyr::expand_grid(id = id_offset + seq_len(n), ev_one) |>
@@ -171,11 +171,11 @@ sim <- rxode2::rxSolve(
 
 stopifnot(
   !anyNA(sim$Cc),
-  !anyNA(sim$Cu),
+  !anyNA(sim$Cc_unbound),
   !anyNA(sim$Cmuscle),
   !anyNA(sim$Cadipose),
   all(sim$Cc >= -1e-6 * max(sim$Cc)),
-  all(sim$Cu >= -1e-6 * max(sim$Cu)),
+  all(sim$Cc_unbound >= -1e-6 * max(sim$Cc_unbound)),
   all(sim$Cmuscle >= -1e-6 * max(sim$Cmuscle)),
   all(sim$Cadipose >= -1e-6 * max(sim$Cadipose))
 )
@@ -197,7 +197,7 @@ sim_typ <- rxode2::rxSolve(
 
 stopifnot(
   !anyNA(sim_typ$Cc),
-  !anyNA(sim_typ$Cu),
+  !anyNA(sim_typ$Cc_unbound),
   !anyNA(sim_typ$Cmuscle),
   !anyNA(sim_typ$Cadipose)
 )
@@ -207,7 +207,7 @@ stopifnot(
 
 The PAGE 29 conference abstract does not print numerical figures, so the plots
 below illustrate the packaged model's typical-value and stochastic population
-profiles across total plasma (`Cc`), unbound plasma (`Cu`), free skeletal
+profiles across total plasma (`Cc`), unbound plasma (`Cc_unbound`), free skeletal
 muscle ISF (`Cmuscle`), and free subcutaneous tissue ISF (`Cadipose`) under
 the two clinical regimens.
 
@@ -216,7 +216,7 @@ sim_typ |>
   dplyr::select(
     regimen, time,
     `Total plasma (Cc)` = Cc,
-    `Unbound plasma (Cu)` = Cu,
+    `Unbound plasma (Cu)` = Cc_unbound,
     `Muscle ISF (free)` = Cmuscle,
     `Subcutaneous ISF (free)` = Cadipose
   ) |>
@@ -278,15 +278,15 @@ Two PKNCA checks validate the packaged model:
 
 1. **Single-dose mass-balance and disposition check (typical value):** a
    single 600 mg 1-hour IV infusion observed to 48 h recovers the analytical
-   unbound clearance identity `AUC0-inf(Cu) = Dose / CL = 600 / 13.88 = 43.23 mg*h/L`,
+   unbound clearance identity `AUC0-inf(Cc_unbound) = Dose / CL = 600 / 13.88 = 43.23 mg*h/L`,
    total plasma `AUC0-inf(Cc) = 43.23 / 0.8 = 54.03 mg*h/L`, and the exact
-   model-estimated penetration ratios `AUC0-inf(Cmuscle) / AUC0-inf(Cu) = 0.530`
-   and `AUC0-inf(Cadipose) / AUC0-inf(Cu) = 0.588`.
+   model-estimated penetration ratios `AUC0-inf(Cmuscle) / AUC0-inf(Cc_unbound) = 0.530`
+   and `AUC0-inf(Cadipose) / AUC0-inf(Cc_unbound) = 0.588`.
 2. **Multi-dose cohort NCA (first-dose and last-dose intervals):** PKNCA
    summary of `Cmax`, `Tmax`, `AUClast`, and `Cmin` across both clinical
    regimens (`| regimen + id`) for total plasma, unbound plasma, muscle ISF,
    and subcutaneous ISF, together with individual penetration ratios
-   `AUClast(tissue) / AUClast(Cu)`.
+   `AUClast(tissue) / AUClast(Cc_unbound)`.
 
 ```{r pknca-sd, message = FALSE, warning = FALSE}
 # Dense single-dose typical-value simulation to verify AUC0-inf and CLin/CLout.
@@ -308,7 +308,7 @@ sim_sd$regimen <- "600 mg single dose (1-h infusion)"
 
 stopifnot(
   !anyNA(sim_sd$Cc),
-  !anyNA(sim_sd$Cu),
+  !anyNA(sim_sd$Cc_unbound),
   !anyNA(sim_sd$Cmuscle),
   !anyNA(sim_sd$Cadipose)
 )
@@ -358,7 +358,7 @@ run_sd_nca <- function(df, conc_col, label) {
 
 sd_nca <- dplyr::bind_rows(
   run_sd_nca(sim_sd, "Cc",       "Total plasma (Cc)"),
-  run_sd_nca(sim_sd, "Cu",       "Unbound plasma (Cu)"),
+  run_sd_nca(sim_sd, "Cc_unbound",       "Unbound plasma (Cu)"),
   run_sd_nca(sim_sd, "Cmuscle",  "Muscle ISF (free)"),
   run_sd_nca(sim_sd, "Cadipose", "Subcutaneous ISF (free)")
 )
@@ -445,7 +445,7 @@ run_cohort_nca <- function(df, conc_col, label) {
 
 cohort_nca <- dplyr::bind_rows(
   run_cohort_nca(sim, "Cc",       "Total plasma (Cc)"),
-  run_cohort_nca(sim, "Cu",       "Unbound plasma (Cu)"),
+  run_cohort_nca(sim, "Cc_unbound",       "Unbound plasma (Cu)"),
   run_cohort_nca(sim, "Cmuscle",  "Muscle ISF (free)"),
   run_cohort_nca(sim, "Cadipose", "Subcutaneous ISF (free)")
 )
@@ -566,8 +566,8 @@ stopifnot(
   `Dias_2022_tobramycin_rat`, `Staudt_2023_voriconazole_rat`, and
   `Dias_2026_vildagliptin_rat`), the ODE states `central`, `peripheral1`,
   `muscle`, and `adipose` are parameterized on the unbound scale:
-  `Cu = central / vc`, total plasma `Cc = Cu / fu`, and bidirectional tissue
-  transport `CLin * Cu - CLout * Ctissue`. This parameterization reproduces
+  `Cc_unbound = central / vc`, total plasma `Cc = Cc_unbound / fu`, and bidirectional tissue
+  transport `CLin * Cc_unbound - CLout * Ctissue`. This parameterization reproduces
   the abstract's exact penetration ratio `AUC_tissue / AUC_unbound_plasma =
   CLin / CLout` (0.53 for muscle, 0.59 for subcutaneous tissue) and aligns
   quantitatively with `Minichmayr_2024_ceftaroline` (which fitted the same

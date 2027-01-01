@@ -22,7 +22,7 @@ Kong_2022_piperacillin <- function() {
   vignette <- "Kong_2022_piperacillin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c("ltdec50")
+  paper_specific_parameters <- c("ltdec50", "lratio_dried_blood_spot_plasma")
 
   compartmentData <- list(
     central = list(analyte = "piperacillin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -135,7 +135,7 @@ Kong_2022_piperacillin <- function() {
     cov_creat_cl <- 0.336; label("Exponential serum-creatinine coefficient on CL (dL/mg)")  # Poster Table 2 E_CR = 0.336 dL/mg; Eq. 9
 
     # Dried blood spot to plasma ratio, 1 - theta_DBS.
-    lfdbs <- log(1 - 0.646); label("Ratio of dried-blood-spot to plasma piperacillin concentration (fraction)") # Poster Table 2 theta_DBS = 64.6%; Eq. 11
+    lratio_dried_blood_spot_plasma <- log(1 - 0.646); label("Ratio of dried-blood-spot to plasma piperacillin concentration (fraction)") # Poster Table 2 theta_DBS = 64.6%; Eq. 11
 
     # IIV: log-normal variances from the poster's CV%, omega^2 = log(1 + CV^2).
     etalvc ~ 0.12571   # Poster Table 2 IIV V1 = 36.6%
@@ -188,8 +188,8 @@ Kong_2022_piperacillin <- function() {
 
     # Dose in mg and volumes in L give mg/L. Cc is the plasma concentration,
     # or the dried blood spot concentration on records with SAMPLE_DBS = 1.
-    fdbs <- exp(lfdbs)
-    Cc <- central / vc * (1 + (fdbs - 1) * SAMPLE_DBS)
+    ratio_dried_blood_spot_plasma <- exp(lratio_dried_blood_spot_plasma)
+    Cc <- central / vc * (1 + (ratio_dried_blood_spot_plasma - 1) * SAMPLE_DBS)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

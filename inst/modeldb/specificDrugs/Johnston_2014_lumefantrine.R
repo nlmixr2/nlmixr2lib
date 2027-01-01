@@ -75,19 +75,10 @@ Johnston_2014_lumefantrine <- function() {
   # two-sided uniform multipliers, and the maximum parasite reduction ratio
   # over one 48 h asexual cycle.
   paper_specific_parameters <- c(
-    "lfdepot_dose2",
-    "lfdepot_dose3",
-    "lfdepot_dose4",
-    "lfdepot_dose5",
-    "lfdepot_dose6",
-    "fdepot_mult_hi",
-    "fdepot_mult_lo",
-    "vc_mult_hi",
-    "vc_mult_lo",
-    "ka_mult_hi",
-    "ka_mult_lo",
-    "alpha_mult_hi",
-    "alpha_mult_lo",
+    "fold_increase_max_ka",
+    "fold_decrease_max_ka",
+    "fold_increase_max_alpha",
+    "fold_decrease_max_alpha",
     "lprr_max"
   )
 
@@ -118,10 +109,10 @@ Johnston_2014_lumefantrine <- function() {
     fdepot_mult_lo <- 3; label("Lower bound divisor of the F multiplier (unitless)") # Text S1 III.a: bioavailability 'min of 3-fold decrease'
     vc_mult_hi <- 1.5; label("Upper bound of the V multiplier (unitless)") # Text S1 III.a: volume 'max of 1.5-fold increase'
     vc_mult_lo <- 1.5; label("Lower bound divisor of the V multiplier (unitless)") # Text S1 III.a: volume 'min of 1.5-fold decrease'
-    ka_mult_hi <- 1.5; label("Upper bound of the ka multiplier (unitless)") # Text S1 III.a: absorption 'max of 1.5-fold increase'
-    ka_mult_lo <- 1.5; label("Lower bound divisor of the ka multiplier (unitless)") # Text S1 III.a: absorption 'min of 1.5-fold decrease'
-    alpha_mult_hi <- 1.1; label("Upper bound of the alpha multiplier (unitless)") # Text S1 III.a: initial elimination 'max of 1.1-fold increase'
-    alpha_mult_lo <- 2; label("Lower bound divisor of the alpha multiplier (unitless)") # Text S1 III.a: initial elimination 'min of 2-fold decrease'
+    fold_increase_max_ka <- 1.5; label("Upper bound of the ka multiplier (unitless)") # Text S1 III.a: absorption 'max of 1.5-fold increase'
+    fold_decrease_max_ka <- 1.5; label("Lower bound divisor of the ka multiplier (unitless)") # Text S1 III.a: absorption 'min of 1.5-fold decrease'
+    fold_increase_max_alpha <- 1.1; label("Upper bound of the alpha multiplier (unitless)") # Text S1 III.a: initial elimination 'max of 1.1-fold increase'
+    fold_decrease_max_alpha <- 2; label("Lower bound divisor of the alpha multiplier (unitless)") # Text S1 III.a: initial elimination 'min of 2-fold decrease'
 
     # Asexual-stage pharmacodynamics (Text S1 section IV; Dataset S1 g1()).
     lec50 <- fixed(log(350 * 66 / 170)); label("Lumefantrine EC50 for asexual killing (ng/mL)") # Text S1 IV: MFQ EC50 350 ng/mL x LMF:MFQ IC50 ratio 66:170 -> 136 ng/mL
@@ -149,10 +140,10 @@ Johnston_2014_lumefantrine <- function() {
       (u_f >= 0.5) / (1 + (fdepot_mult_lo - 1) * (2 * u_f - 1))
     m_v <- (u_v < 0.5) * (1 + (vc_mult_hi - 1) * 2 * u_v) +
       (u_v >= 0.5) / (1 + (vc_mult_lo - 1) * (2 * u_v - 1))
-    m_ka <- (u_ka < 0.5) * (1 + (ka_mult_hi - 1) * 2 * u_ka) +
-      (u_ka >= 0.5) / (1 + (ka_mult_lo - 1) * (2 * u_ka - 1))
-    m_al <- (u_al < 0.5) * (1 + (alpha_mult_hi - 1) * 2 * u_al) +
-      (u_al >= 0.5) / (1 + (alpha_mult_lo - 1) * (2 * u_al - 1))
+    m_ka <- (u_ka < 0.5) * (1 + (fold_increase_max_ka - 1) * 2 * u_ka) +
+      (u_ka >= 0.5) / (1 + (fold_decrease_max_ka - 1) * (2 * u_ka - 1))
+    m_al <- (u_al < 0.5) * (1 + (fold_increase_max_alpha - 1) * 2 * u_al) +
+      (u_al >= 0.5) / (1 + (fold_decrease_max_alpha - 1) * (2 * u_al - 1))
 
     ka <- exp(lka) * m_ka
     alpha <- exp(lalpha) * m_al

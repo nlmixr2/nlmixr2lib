@@ -428,6 +428,26 @@ former_names:
   now: lkkill_psa
   models: 1
   step: short-stems
+- name: gamma_ma
+  now: kkill_macrophage
+  models: 1
+  step: incoming-models
+- name: kc
+  now: kkill_cart
+  models: 1
+  step: incoming-models
+- name: lalpha_immune
+  now: lkkill_immune
+  models: 3
+  step: incoming-models
+- name: lkmax
+  now: lkkill_max
+  models: 1
+  step: incoming-models
+- name: mu_death
+  now: kkill_infected_by_bacteria
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed maximal drug-induced kill rate of a tumour or cell
   state
 section: Paper-named mechanistic parameters

@@ -65,7 +65,7 @@ Every parameter and equation in `inst/modeldb/specificDrugs/Muliaditan_2022_rifa
 | Rifampicin | `lcl` (fixed) | `log(1.44)` mL/h | Table 1 footnote a |
 | Rifampicin | `lvc` (fixed) | `log(8.22)` mL | Table 1 footnote a |
 | Rifampicin | `lbmax` (fixed) | `log(10^7.26)` CFU/lung | Table 1 footnote a (Hu 2015) |
-| Rifampicin | `lf0` (fixed) | `log(10^4.41)` CFU/lung | Table 1 footnote a (Hu 2015) |
+| Rifampicin | `lrbase_fbugs` (fixed) | `log(10^4.41)` CFU/lung | Table 1 footnote a (Hu 2015) |
 | Rifampicin | `lec50_fast` | `log(4.87)` mg/L | Table 1 (`EC50-F_IV = 4.87`) |
 | Rifampicin | `lec50_slow` | `log(60.2)` mg/L | Table 1 (`EC50-S_IV = 60.2`) |
 | Rifampicin | `cov_hda_ec50` | `0.667` (unitless) | Table 1 footnote c (`EC50_HDA = 3.25 / 40.2 mg/L`) |
@@ -77,7 +77,7 @@ Every parameter and equation in `inst/modeldb/specificDrugs/Muliaditan_2022_rifa
 | Bedaquiline | `lq` (fixed) | `log(9.95)` mL/h | Table 1 footnote a |
 | Bedaquiline | `lvp` (fixed) | `log(298)` mL | Table 1 footnote a |
 | Bedaquiline | `lbmax` (fixed) | `log(10^6.41)` CFU/lung | Table 1 footnote a (un-transposed; verified via Figures 5 and S7) |
-| Bedaquiline | `lf0` (fixed) | `log(10^1.36)` CFU/lung | Table 1 footnote a (un-transposed; verified via Figures 5 and S7) |
+| Bedaquiline | `lrbase_fbugs` (fixed) | `log(10^1.36)` CFU/lung | Table 1 footnote a (un-transposed; verified via Figures 5 and S7) |
 | Bedaquiline | `lec50_fast` | `log(0.192)` mg/L | Table 1 (`EC50-F_HDA = 0.192`, pooled Gupta/Tasneen) |
 | Bedaquiline | `lec50_slow` | `log(3.04)` mg/L | Table 1 (`EC50-S_HDA = 3.04`, pooled Gupta/Tasneen) |
 | Bedaquiline | `addSd` | `0.31` log10 CFU/lung | Table 1 (`sigma = 0.31`, SD verified via Figure 5) |
@@ -154,7 +154,7 @@ solve_pd_arm <- function(mod, css_df, css_col, extra_covs = list(),
     mod_use <- mod_use |> rxode2::ini(lbmax = log(10^bmax_log10))
   }
   if (!is.null(inoc_log10)) {
-    mod_use <- mod_use |> rxode2::ini(lf0 = log(10^inoc_log10))
+    mod_use <- mod_use |> rxode2::ini(lrbase_fbugs = log(10^inoc_log10))
   }
   ev <- tibble::tibble(
     id = 1L,

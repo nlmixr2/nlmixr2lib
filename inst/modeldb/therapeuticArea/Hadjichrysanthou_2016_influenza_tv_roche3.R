@@ -78,7 +78,7 @@ Hadjichrysanthou_2016_influenza_tv_roche3 <- function() {
   )
 
   ini({
-    lbeta <- log(3.99e-4)
+    lkinfect <- log(3.99e-4)
     label("Infection rate beta (mL/(TCID50*day))") # Table S5, Roche patient 3: beta = 3.99 x 10^-4 [1.01 x 10^-4, 0.001]
     linfection_yield <- log(2.67e-8)
     label("Virus-amplification constant l = r*beta (1/(cell*day))") # Table S5, Roche patient 3: l = 2.67 x 10^-8 [2.13 x 10^-8, 3.29 x 10^-8]
@@ -97,17 +97,17 @@ Hadjichrysanthou_2016_influenza_tv_roche3 <- function() {
   })
 
   model({
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     infection_yield <- exp(linfection_yield)
     kel_virus <- exp(lkel_virus)
     virus0 <- exp(lvirus0)
 
     # The paper reparameterises r*beta as l (Methods 'Fitting procedure');
     # r (= p/c of the TIV model, TCID50/mL per cell) is recovered as l/beta.
-    r_yield <- infection_yield / beta
+    r_yield <- infection_yield / kinfect
 
     # Equations 2.5-2.7 (TV model)
-    d/dt(target) <- -beta * virus * target
+    d/dt(target) <- -kinfect * virus * target
     d/dt(virus) <- infection_yield * virus * target - kel_virus * virus
     target(0) <- target0
     virus(0) <- virus0

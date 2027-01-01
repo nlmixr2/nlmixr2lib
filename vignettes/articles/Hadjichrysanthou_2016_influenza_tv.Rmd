@@ -36,11 +36,11 @@ classic TIV model in which free virus equilibrates with infected cells
 * `T(0) = T0`, `V(0) = V0`
 
 `T` is the number of susceptible respiratory epithelial cells, `V` the
-infectious viral titre in nasal lavage fluid (TCID50/mL), `beta` the infection
+infectious viral titre in nasal lavage fluid (TCID50/mL), `kinfect` the infection
 rate, `r` (equal to `p/c` of the TIV model) the virus produced per infected cell and `gamma` the death
 rate of infected cells (which, in the reduced model, sets the late viral
-decay). Because `beta` and `r` are strongly correlated the paper estimates
-`l = r beta` and `beta`; `T0` is fixed at 4 x 10^8 cells.
+decay). Because `kinfect` and `r` are strongly correlated the paper estimates
+`l = r beta` and `kinfect`; `T0` is fixed at 4 x 10^8 cells.
 
 The model was fitted **separately to each of 12 untreated (placebo) volunteers**
 of two experimental-infection trials with a random-walk Metropolis-Hastings
@@ -75,7 +75,7 @@ volunteer.
 | Initial conditions | `T(0) = T0`, `V(0) = V0` | Equation 2.7 |
 | `l = r beta` reparameterisation | -- | Methods, 'Fitting procedure' |
 | `target0` | 4 x 10^8 cells (fixed) | Methods, 'Fitting procedure'; Table S5 |
-| `lvirus0`, `lbeta`, `linfection_yield`, `lkel_virus` | per volunteer | Table S5 (posterior medians) |
+| `lvirus0`, `lkinfect`, `linfection_yield`, `lkel_virus` | per volunteer | Table S5 (posterior medians) |
 | `addSd` | 0.3 log10 (fixed, assumed) | Methods, 'Fitting procedure' |
 | `reproduction_basic = l T0 / gamma` | derived output | Results, 'Basic reproduction ratio' and 'Availability of data other than viral load' |
 | Detection limit used for duration and AUC | 10^0.7 TCID50/mL | Methods, 'Datasets used'; S3E (see Assumptions) |
@@ -92,16 +92,16 @@ params <- bind_rows(lapply(seq_along(stems), function(i) {
   data.frame(
     volunteer = volunteer[i],
     V0 = exp(est[["lvirus0"]]),
-    beta = exp(est[["lbeta"]]),
+    kinfect = exp(est[["lkinfect"]]),
     l = exp(est[["linfection_yield"]]),
     gamma = exp(est[["lkel_virus"]]),
     T0 = est[["target0"]]
   )
 }))
 params |>
-  mutate(across(c(V0, beta, l, gamma), \(x) signif(x, 3))) |>
+  mutate(across(c(V0, kinfect, l, gamma), \(x) signif(x, 3))) |>
   rename("Volunteer" = volunteer, "V0 (TCID50/mL)" = V0,
-         "beta (mL/(TCID50*day))" = beta, "l (1/(cell*day))" = l,
+         "beta (mL/(TCID50*day))" = kinfect, "l (1/(cell*day))" = l,
          "gamma (1/day)" = gamma, "T0 (cells)" = T0) |>
   knitr::kable(caption = "Packaged parameter values (Table S5 posterior medians).")
 ```
@@ -263,8 +263,8 @@ stopifnot(
 
 Table 2 summarises how the infection-related quantities move when a parameter
 changes. The entries that carry no footnote are checked here on Roche
-volunteer 1 by halving `beta` (at fixed `r`), doubling `gamma` or dividing `V0`
-by 10. Halving `beta` or doubling `gamma` brings R0 down to about 1.2, which
+volunteer 1 by halving `kinfect` (at fixed `r`), doubling `gamma` or dividing `V0`
+by 10. Halving `kinfect` or doubling `gamma` brings R0 down to about 1.2, which
 delays the peak past day 12, so these solves run to day 40.
 
 ```{r table2}
@@ -284,7 +284,7 @@ ini0 <- base_mod$iniDf
 est0 <- setNames(ini0$est, ini0$name)
 b <- summ(base_mod)
 lo_beta <- summ(suppressMessages(
-  base_mod |> ini(lbeta = est0[["lbeta"]] + log(0.5),
+  base_mod |> ini(lkinfect = est0[["lkinfect"]] + log(0.5),
                   linfection_yield = est0[["linfection_yield"]] + log(0.5))
 ))
 hi_gamma <- summ(suppressMessages(
@@ -309,8 +309,8 @@ stopifnot(
 )
 ```
 
-Halving `beta` is done at fixed `r`, so `l = r beta` is halved with it: the
-model is parameterised by `beta` and `l`, and halving `beta` alone would double
+Halving `kinfect` is done at fixed `r`, so `l = r beta` is halved with it: the
+model is parameterised by `kinfect` and `l`, and halving `kinfect` alone would double
 `r` (which equals `l / beta`) and raise the peak.
 
 # PKNCA

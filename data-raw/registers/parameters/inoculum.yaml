@@ -72,3 +72,23 @@ former_names:
   now: linoculum_thigh
   models: 2
   step: short-stems
+- name: inoc
+  now: inoculum
+  models: 2
+  step: incoming-models
+- name: lb0_cfu
+  now: linoculum
+  models: 1
+  step: incoming-models
+- name: lb0_exp1
+  now: linoculum_high_density
+  models: 1
+  step: incoming-models
+- name: lb0_exp2
+  now: linoculum_low_density
+  models: 1
+  step: incoming-models
+- name: linoc
+  now: linoculum
+  models: 1
+  step: incoming-models

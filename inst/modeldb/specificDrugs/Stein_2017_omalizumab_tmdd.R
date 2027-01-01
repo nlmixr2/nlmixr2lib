@@ -75,25 +75,25 @@ Stein_2017_omalizumab_tmdd <- function() {
     target(0) <- rbase_target
 
     # Free drug concentration in serum (nM); central is an amount in nmol.
-    cfree <- central / vc
+    Cc_unbound <- central / vc
 
     # Stein 2017 Eqs 1-3, written with the drug in amounts (as in ode_sc_1cmt_full.m)
     # and the target and complex in concentrations; binding terms are scaled by vc
     # in the drug equation.
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - (kon * cfree * target - koff * complex) * vc
-    d/dt(target) <- ksyn - kdeg * target - kon * cfree * target + koff * complex
-    d/dt(complex) <- kon * cfree * target - koff * complex - kint * complex
+    d/dt(central) <- ka * depot - kel * central - (kon * Cc_unbound * target - koff * complex) * vc
+    d/dt(target) <- ksyn - kdeg * target - kon * Cc_unbound * target + koff * complex
+    d/dt(complex) <- kon * Cc_unbound * target - koff * complex - kint * complex
 
     f(depot) <- fdepot
 
     # Outputs (Table 1 'Conc' rows): total drug Dtot = D + (DT), total target
     # Ttot = T + (DT), free target T, and the free-target ratio T/T0.
-    ttot <- target + complex
-    tfree <- target
-    tfree_ratio <- target / rbase_target
+    target_total <- target + complex
+    target_unbound <- target
+    target_baseline_ratio_unbound <- target / rbase_target
 
-    Cc <- cfree + complex
+    Cc <- Cc_unbound + complex
     Cc ~ prop(propSd)
   })
 }

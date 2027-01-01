@@ -61,19 +61,19 @@ model.
 | Element | Value | Source |
 |---|---|---|
 | Reaction scheme (10 states, arrow directions) | R-AR-A2R-A3R-A3Ro / D-AD-A2D-A3D-A3Df | Figure 5A and legend; Methods "Kinetic modeling" |
-| `k1`, `k2`, `k3` | 24000, 16000, 8000 mM^-1 s^-1 | Table 1 |
-| `l1`, `l2`, `l3` | 15, 30, 45 s^-1 | Table 1 |
-| `k4` / `k4_mbcd` | 75 / 40 s^-1 | Table 1 (Control / + MbCD) |
-| `l4` | 10 s^-1 | Table 1 |
-| `m1`, `m2`, `m3` | 24000, 16000, 8000 mM^-1 s^-1 | Table 1 |
-| `n1` / `n1_mbcd` | 0.01 / 0.019 s^-1 | Table 1 |
-| `n2` / `n2_mbcd` | 0.02 / 0.038 s^-1 | Table 1 |
-| `n3` / `n3_mbcd` | 0.03 / 0.057 s^-1 | Table 1 |
-| `m4` | 0.001 s^-1 | Table 1 |
-| `n4` / `n4_mbcd` | 0.44 / 0.68 s^-1 | Table 1 |
-| `k_d1` to `k_d4` (paper d1-d4) | 1e-5, 0.12, 1e-5, 1e-5 s^-1 | Table 1 |
-| `k_d5` / `k_d5_mbcd` (paper d5) | 9.0 / 13.0 s^-1 | Table 1 |
-| `k_r1` to `k_r5` (paper r1-r5) | 10, 1e-5, 1e-5, 1e-5, 1.1 s^-1 | Table 1 |
+| `kon_resting_monoliganded`, `kon_resting_diliganded`, `kon_resting_triliganded` | 24000, 16000, 8000 mM^-1 s^-1 | Table 1 |
+| `koff_resting_monoliganded`, `koff_resting_diliganded`, `koff_resting_triliganded` | 15, 30, 45 s^-1 | Table 1 |
+| `kopen_channel` / `kopen_channel_mbcd` | 75 / 40 s^-1 | Table 1 (Control / + MbCD) |
+| `kclose_channel` | 10 s^-1 | Table 1 |
+| `kon_desensitized_monoliganded`, `kon_desensitized_diliganded`, `kon_desensitized_triliganded` | 24000, 16000, 8000 mM^-1 s^-1 | Table 1 |
+| `koff_desensitized_monoliganded` / `koff_desensitized_monoliganded_mbcd` | 0.01 / 0.019 s^-1 | Table 1 |
+| `koff_desensitized_diliganded` / `koff_desensitized_diliganded_mbcd` | 0.02 / 0.038 s^-1 | Table 1 |
+| `koff_desensitized_triliganded` / `koff_desensitized_triliganded_mbcd` | 0.03 / 0.057 s^-1 | Table 1 |
+| `k_desensitized_slow_fast` | 0.001 s^-1 | Table 1 |
+| `k_desensitized_fast_slow` / `k_desensitized_fast_slow_mbcd` | 0.44 / 0.68 s^-1 | Table 1 |
+| `kdesensitization_unliganded` to `kdesensitization_triliganded` (paper d1-d4) | 1e-5, 0.12, 1e-5, 1e-5 s^-1 | Table 1 |
+| `kdesensitization_open` / `kdesensitization_open_mbcd` (paper d5) | 9.0 / 13.0 s^-1 | Table 1 |
+| `kresensitization_unliganded` to `kresensitization_open` (paper r1-r5) | 10, 1e-5, 1e-5, 1e-5, 1.1 s^-1 | Table 1 |
 | Direction of d (down) and r (up) | d5 = A3Ro to A3Df; n4 = A3Df to A3D | Figure 5A; Results text on d5 and n4 |
 | Agonist input | 0.01 mM (10 uM) for 2 s, paired pulses 30 s apart | Methods "Drug application"; Figure 5B-C |
 | Initial state | all receptors in R | Figure 5A legend (resting state R) |
@@ -301,12 +301,12 @@ p <- rxode2::rxode(mod)$theta
 
 rate_matrix <- function(p, trt, a) {
   sel <- function(ctl, mb) if (trt == 1) p[[mb]] else p[[ctl]]
-  k4 <- sel("k4", "k4_mbcd")
-  n1 <- sel("n1", "n1_mbcd")
-  n2 <- sel("n2", "n2_mbcd")
-  n3 <- sel("n3", "n3_mbcd")
-  n4 <- sel("n4", "n4_mbcd")
-  d5 <- sel("k_d5", "k_d5_mbcd")
+  kopen_channel <- sel("kopen_channel", "kopen_channel_mbcd")
+  koff_desensitized_monoliganded <- sel("koff_desensitized_monoliganded", "koff_desensitized_monoliganded_mbcd")
+  koff_desensitized_diliganded <- sel("koff_desensitized_diliganded", "koff_desensitized_diliganded_mbcd")
+  koff_desensitized_triliganded <- sel("koff_desensitized_triliganded", "koff_desensitized_triliganded_mbcd")
+  k_desensitized_fast_slow <- sel("k_desensitized_fast_slow", "k_desensitized_fast_slow_mbcd")
+  d5 <- sel("kdesensitization_open", "kdesensitization_open_mbcd")
   st <- c("R", "AR", "A2R", "A3R", "A3Ro", "D", "AD", "A2D", "A3D", "A3Df")
   kmat <- matrix(0, 10, 10, dimnames = list(st, st))
   add <- function(m, from, to, rate) {
@@ -314,32 +314,32 @@ rate_matrix <- function(p, trt, a) {
     m[from, from] <- m[from, from] - rate
     m
   }
-  kmat <- add(kmat, "R", "AR", p[["k1"]] * a)
-  kmat <- add(kmat, "AR", "R", p[["l1"]])
-  kmat <- add(kmat, "AR", "A2R", p[["k2"]] * a)
-  kmat <- add(kmat, "A2R", "AR", p[["l2"]])
-  kmat <- add(kmat, "A2R", "A3R", p[["k3"]] * a)
-  kmat <- add(kmat, "A3R", "A2R", p[["l3"]])
-  kmat <- add(kmat, "A3R", "A3Ro", k4)
-  kmat <- add(kmat, "A3Ro", "A3R", p[["l4"]])
-  kmat <- add(kmat, "D", "AD", p[["m1"]] * a)
-  kmat <- add(kmat, "AD", "D", n1)
-  kmat <- add(kmat, "AD", "A2D", p[["m2"]] * a)
-  kmat <- add(kmat, "A2D", "AD", n2)
-  kmat <- add(kmat, "A2D", "A3D", p[["m3"]] * a)
-  kmat <- add(kmat, "A3D", "A2D", n3)
-  kmat <- add(kmat, "A3D", "A3Df", p[["m4"]])
-  kmat <- add(kmat, "A3Df", "A3D", n4)
-  kmat <- add(kmat, "R", "D", p[["k_d1"]])
-  kmat <- add(kmat, "D", "R", p[["k_r1"]])
-  kmat <- add(kmat, "AR", "AD", p[["k_d2"]])
-  kmat <- add(kmat, "AD", "AR", p[["k_r2"]])
-  kmat <- add(kmat, "A2R", "A2D", p[["k_d3"]])
-  kmat <- add(kmat, "A2D", "A2R", p[["k_r3"]])
-  kmat <- add(kmat, "A3R", "A3D", p[["k_d4"]])
-  kmat <- add(kmat, "A3D", "A3R", p[["k_r4"]])
+  kmat <- add(kmat, "R", "AR", p[["kon_resting_monoliganded"]] * a)
+  kmat <- add(kmat, "AR", "R", p[["koff_resting_monoliganded"]])
+  kmat <- add(kmat, "AR", "A2R", p[["kon_resting_diliganded"]] * a)
+  kmat <- add(kmat, "A2R", "AR", p[["koff_resting_diliganded"]])
+  kmat <- add(kmat, "A2R", "A3R", p[["kon_resting_triliganded"]] * a)
+  kmat <- add(kmat, "A3R", "A2R", p[["koff_resting_triliganded"]])
+  kmat <- add(kmat, "A3R", "A3Ro", kopen_channel)
+  kmat <- add(kmat, "A3Ro", "A3R", p[["kclose_channel"]])
+  kmat <- add(kmat, "D", "AD", p[["kon_desensitized_monoliganded"]] * a)
+  kmat <- add(kmat, "AD", "D", koff_desensitized_monoliganded)
+  kmat <- add(kmat, "AD", "A2D", p[["kon_desensitized_diliganded"]] * a)
+  kmat <- add(kmat, "A2D", "AD", koff_desensitized_diliganded)
+  kmat <- add(kmat, "A2D", "A3D", p[["kon_desensitized_triliganded"]] * a)
+  kmat <- add(kmat, "A3D", "A2D", koff_desensitized_triliganded)
+  kmat <- add(kmat, "A3D", "A3Df", p[["k_desensitized_slow_fast"]])
+  kmat <- add(kmat, "A3Df", "A3D", k_desensitized_fast_slow)
+  kmat <- add(kmat, "R", "D", p[["kdesensitization_unliganded"]])
+  kmat <- add(kmat, "D", "R", p[["kresensitization_unliganded"]])
+  kmat <- add(kmat, "AR", "AD", p[["kdesensitization_monoliganded"]])
+  kmat <- add(kmat, "AD", "AR", p[["kresensitization_monoliganded"]])
+  kmat <- add(kmat, "A2R", "A2D", p[["kdesensitization_diliganded"]])
+  kmat <- add(kmat, "A2D", "A2R", p[["kresensitization_diliganded"]])
+  kmat <- add(kmat, "A3R", "A3D", p[["kdesensitization_triliganded"]])
+  kmat <- add(kmat, "A3D", "A3R", p[["kresensitization_triliganded"]])
   kmat <- add(kmat, "A3Ro", "A3Df", d5)
-  kmat <- add(kmat, "A3Df", "A3Ro", p[["k_r5"]])
+  kmat <- add(kmat, "A3Df", "A3Ro", p[["kresensitization_open"]])
   kmat
 }
 
@@ -409,7 +409,7 @@ stopifnot(
   equivalent binding sites (24000 : 16000 : 8000 = 3 : 2 : 1; 15 : 30 : 45 for
   unbinding). Each step is therefore a single mass-action term, with no extra
   factors.
-* The paper's d1-d5 and r1-r5 are named `k_d1`-`k_d5` and `k_r1`-`k_r5` in the
+* The paper's d1-d5 and r1-r5 are named `kdesensitization_unliganded`-`kdesensitization_open` and `kresensitization_unliganded`-`kresensitization_open` in the
   model, because `d1` and `d2` are the package's names for zero-order input
   durations. The six constants that differ under MbCD carry a `_mbcd` suffix and
   are selected with `TRT_MBCD`.

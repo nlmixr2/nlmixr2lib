@@ -109,11 +109,11 @@ Kroemer_2022_ceftazidime_fosfomycin_tkc <- function() {
     # They are stored here on the log scale (INT = exp(theta) - 1; EC50int =
     # exp(theta)) to match the parameterisation of the sibling Kroemer_2024
     # models, which share these names.
-    lint_caz_fof_r <- -2.207275
+    linteraction_caz_fof_r <- -2.207275
     label("Log-scale INT: maximum change of the fosfomycin EC50 on (R) mediated by ceftazidime; INT = exp(theta) - 1 (unitless)") # Table 1: maximum interaction shift INT = -0.89 [-0.91 to -0.86]; log(1 + -0.89) = log(0.11)
-    lec50int_caz_fof_r <- -6.812445
+    lec50_interaction_caz_fof_r <- -6.812445
     label("Log EC50 of ceftazidime in the interaction on the fosfomycin EC50 on (R) (mg/L)") # Table 1: EC50 of the interaction = 0.0011 [0.0004-0.0015]; log(0.0011); abstract quotes 0.001 ug/mL
-    hillint_caz_fof_r <- 5.28
+    hill_interaction_caz_fof_r <- 5.28
     label("Hill factor of ceftazidime in the interaction on the fosfomycin EC50 on (R) (unitless)") # Table 1: 5.28 [2.23-14.75]
 
     # --- Variability model (poster Table 1) ---
@@ -143,11 +143,11 @@ Kroemer_2022_ceftazidime_fosfomycin_tkc <- function() {
     #   Theta_GPDI = Theta * (1 + INT * C^H_INT / (EC50_INT^H_INT + C^H_INT))
     # Ceftazidime (perpetrator) shifts the fosfomycin EC50 on the resistant
     # subpopulation. INT and EC50_INT are stored on the log scale.
-    int_caz_fof_r <- exp(lint_caz_fof_r) - 1
-    ec50int_caz_fof_r <- exp(lec50int_caz_fof_r)
+    interaction_caz_fof_r <- exp(linteraction_caz_fof_r) - 1
+    ec50_interaction_caz_fof_r <- exp(lec50_interaction_caz_fof_r)
     ec50_fof_r_eff <- ec50_fof_r *
-      (1 + int_caz_fof_r * CONC_CEFTAZIDIME_MGL^hillint_caz_fof_r /
-        (ec50int_caz_fof_r^hillint_caz_fof_r + CONC_CEFTAZIDIME_MGL^hillint_caz_fof_r))
+      (1 + interaction_caz_fof_r * CONC_CEFTAZIDIME_MGL^hill_interaction_caz_fof_r /
+        (ec50_interaction_caz_fof_r^hill_interaction_caz_fof_r + CONC_CEFTAZIDIME_MGL^hill_interaction_caz_fof_r))
 
     # ---- 3. Mono-drug effects (poster Eq 1 sigmoidal Emax, Eq 2 power) ----
     e_caz_s <- emax_caz_s * CONC_CEFTAZIDIME_MGL^hill_caz_s /

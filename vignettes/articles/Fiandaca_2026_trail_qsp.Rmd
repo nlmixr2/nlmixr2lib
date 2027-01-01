@@ -62,9 +62,9 @@ Supplement 2):
 * **100 ng/mL (3000 molecules):** 518 sensitive and 65 tolerant cells (88.9%
   sensitive).
 
-Nine kinetic parameters and two initial protein counts (`receptor0` and `c80`)
+Nine kinetic parameters and two initial protein counts (`rbase_receptor` and `rbase_c8`)
 were held fixed across all cells, while five cell-specific quantities
-(`alpha0_c8`, `alpha1_c8`, `kdeg_c8`, `pc80`, and `flip0`) were fitted
+(`kact_c8_disc`, `kact_c8_disc_flip`, `kdeg_c8`, `rbase_pc8`, and `rbase_flip`) were fitted
 individually per cell by constrained weighted least squares (MATLAB `fmincon`).
 No population-level random effects or residual error variance are estimated.
 
@@ -88,29 +88,29 @@ full-precision values from Supplement 2 (`Figure_2.m` and
 
 | Parameter | Paper symbol | Table 1 value | Model file value | Units | Role | Source location |
 |-----------|--------------|---------------|------------------|-------|------|-----------------|
-| `k1_scale` | `K1` | `7.3e-3` | `0.007325300696406` | `1/min` | Fixed (time-rescaling constant) | Table 1; Supplement 2 `Figure_2.m` |
-| `k1_hat` | `K1_hat` | `33.28` | `33.28076739673708` | `unitless` | Fixed (TRAIL-R dissociation ratio) | Table 1; `common_parameters.mat[1]` |
-| `k2_hat` | `K2_hat` | `119.48` | `119.47849381486571` | `molecules^2` | Fixed (Z1/Z2 dissociation constant) | Table 1; `common_parameters.mat[2]` |
-| `k3_hat` | `K3_hat` | `26.05` | `26.04512966131379` | `molecules^3` | Fixed (Z3 dissociation constant) | Table 1; `common_parameters.mat[3]` |
-| `k4_hat` | `K4_hat` | `4.97` | `4.969178117978374` | `1/molecules^2` | Fixed (pC8/FLIP binding ratio) | Table 1; `common_parameters.mat[4]` |
-| `k5_hat` | `K5_hat` | `4.4e-3` | `0.004366149794307581` | `1/molecules^3` | Fixed (FLIP-to-Z0 binding ratio) | Table 1; `common_parameters.mat[5]` |
-| `alpha_r` | `alpha_R` | `50.5` | `50.49954235229017` | `molecules^3` | Fixed (Hill-like binding constant) | Table 1; `common_parameters.mat[6]` (`alphaR_3`) |
-| `alpha_c8` | `alpha_C8` | `8.49` | `8.49056603773585` | `molecules` | Fixed (C8 degradation half-saturation) | Table 1; `common_parameters.mat[7]` |
-| `alpha2_fret` | `alpha_2` | `3e-4` | `0.00030046` | `unitless` | Fixed (FRET cleavage rate) | Table 1; `common_parameters.mat[8]` (`K_FRET`) |
-| `receptor0` | `R(0)` | `3.2e4` | `32000` | `molecules` | Fixed (initial TRAIL receptors) | Table 1; Roux 2015; `Figure_2.m` |
-| `c80` | `C8(0)` | `30` | `30` | `molecules` | Fixed (initial active caspase-8) | Table 1; Roux 2015; `Figure_2.m` |
-| `alpha0_c8` | `alpha_0` | `5.62e2` | `562` | `unitless` | Cell-specific default (range `531.29-649.35`) | Table 1 (Calibration 1 initial guess) |
-| `alpha1_c8` | `alpha_1` | `2.195` | `2.195` | `unitless` | Cell-specific default (range `2.074-2.535`) | Table 1 (Calibration 1 initial guess) |
+| `kon_trail_receptor` | `K1` | `7.3e-3` | `0.007325300696406` | `1/min` | Fixed (time-rescaling constant) | Table 1; Supplement 2 `Figure_2.m` |
+| `kd_trail_receptor` | `K1_hat` | `33.28` | `33.28076739673708` | `unitless` | Fixed (TRAIL-R dissociation ratio) | Table 1; `common_parameters.mat[1]` |
+| `kd_pc8_disc` | `K2_hat` | `119.48` | `119.47849381486571` | `molecules^2` | Fixed (Z1/Z2 dissociation constant) | Table 1; `common_parameters.mat[2]` |
+| `kd_flip_receptor` | `K3_hat` | `26.05` | `26.04512966131379` | `molecules^3` | Fixed (Z3 dissociation constant) | Table 1; `common_parameters.mat[3]` |
+| `ratio_kon_pc8_trail` | `K4_hat` | `4.97` | `4.969178117978374` | `1/molecules^2` | Fixed (pC8/FLIP binding ratio) | Table 1; `common_parameters.mat[4]` |
+| `ratio_kon_flip_trail` | `K5_hat` | `4.4e-3` | `0.004366149794307581` | `1/molecules^3` | Fixed (FLIP-to-Z0 binding ratio) | Table 1; `common_parameters.mat[5]` |
+| `ec50_receptor_binding_cubed` | `alpha_R` | `50.5` | `50.49954235229017` | `molecules^3` | Fixed (Hill-like binding constant) | Table 1; `common_parameters.mat[6]` (`alphaR_3`) |
+| `km_deg_c8` | `alpha_C8` | `8.49` | `8.49056603773585` | `molecules` | Fixed (C8 degradation half-saturation) | Table 1; `common_parameters.mat[7]` |
+| `kcleave_fret` | `alpha_2` | `3e-4` | `0.00030046` | `unitless` | Fixed (FRET cleavage rate) | Table 1; `common_parameters.mat[8]` (`K_FRET`) |
+| `rbase_receptor` | `R(0)` | `3.2e4` | `32000` | `molecules` | Fixed (initial TRAIL receptors) | Table 1; Roux 2015; `Figure_2.m` |
+| `rbase_c8` | `C8(0)` | `30` | `30` | `molecules` | Fixed (initial active caspase-8) | Table 1; Roux 2015; `Figure_2.m` |
+| `kact_c8_disc` | `alpha_0` | `5.62e2` | `562` | `unitless` | Cell-specific default (range `531.29-649.35`) | Table 1 (Calibration 1 initial guess) |
+| `kact_c8_disc_flip` | `alpha_1` | `2.195` | `2.195` | `unitless` | Cell-specific default (range `2.074-2.535`) | Table 1 (Calibration 1 initial guess) |
 | `kdeg_c8` | `K_deg` | `1.15e3` | `1150` | `molecules` | Cell-specific default (range `1245.35-1522.09`) | Table 1 (Calibration 1 initial guess) |
-| `pc80` | `pC8(0)` | `1.5e5` | `150000` | `molecules` | Cell-specific default (range `5e4-4.5e5`) | Table 1 (initial guess) |
-| `flip0` | `FLIP(0)` | `1e4` | `10000` | `molecules` | Cell-specific default (range `3.33e3-4e4`) | Table 1 (initial guess) |
+| `rbase_pc8` | `pC8(0)` | `1.5e5` | `150000` | `molecules` | Cell-specific default (range `5e4-4.5e5`) | Table 1 (initial guess) |
+| `rbase_flip` | `FLIP(0)` | `1e4` | `10000` | `molecules` | Cell-specific default (range `3.33e3-4e4`) | Table 1 (initial guess) |
 
 ## ODE equations and dimensional analysis
 
 In Equation (2) of Fiandaca et al. (2026), all states are written in
-dimensionless time `t_hat = K1 * t`, where `K1` (`k1_scale`) has units `1/min`
+dimensionless time `t_hat = K1 * t`, where `K1` (`kon_trail_receptor`) has units `1/min`
 and actual experimental time is `t = t_hat / K1` (Table 1 footnote). Multiplying
-every dimensionless-time right-hand side by `k1_scale` integrates directly in
+every dimensionless-time right-hand side by `kon_trail_receptor` integrates directly in
 actual minutes (`dY/dt = K1 * dY/dt_hat`) while preserving every parameter's
 exact published numerical value.
 
@@ -130,9 +130,9 @@ exact published numerical value.
 Two published dimensional conventions are preserved verbatim to match Equation
 (2) and `Figure_2.m`:
 
-1. **`alpha_r` units:** Table 1 prints `#` (`molecules`), whereas in Equation
+1. **`ec50_receptor_binding_cubed` units:** Table 1 prints `#` (`molecules`), whereas in Equation
    (2) and `Figure_2.m` the constant is added to `R^3` (`R^3 / (alphaR_3 + R^3)`),
-   requiring units `molecules^3`. The model file labels `alpha_r` as
+   requiring units `molecules^3`. The model file labels `ec50_receptor_binding_cubed` as
    `molecules^3`.
 2. **Reuse of `K4_hat` and `K2_hat` in `Z1 + FLIP <-> Z2`:** Because `K4_hat`
    has units `1/molecules^2` (from the 1:2 recruitment `Z0 + 2 pC8 <-> Z1`),
@@ -213,9 +213,9 @@ Summing the ODEs of Equation (2) yields four exact stoichiometric identities:
 * **Total pC8 balance:**
   `d/dt(pC8 + 2 * (Z1 + Z2)) = -2 * K1 * (alpha_0 * Z1 + alpha_1 * Z2)`.
 
-Setting `alpha1_c8 = 0` shuts off the `Z2` diversion sink, so total TRAIL,
+Setting `kact_c8_disc_flip = 0` shuts off the `Z2` diversion sink, so total TRAIL,
 receptor, and FLIP pools must be strictly conserved to solver tolerance. We
-verify both the exact conservation with `alpha1_c8 = 0` and the monotone
+verify both the exact conservation with `kact_c8_disc_flip = 0` and the monotone
 non-negativity of all states under the full model (`50 ng/mL` = 1500 molecules).
 
 ```{r mass-balance-check}
@@ -232,8 +232,8 @@ sim_full <- rxode2::rxSolve(
 ) |>
   as.data.frame()
 
-# Conservation check with alpha1_c8 = 0 (Z2 diversion disabled)
-mod_no_z2_loss <- mod |> rxode2::ini(alpha1_c8 = 0)
+# Conservation check with kact_c8_disc_flip = 0 (Z2 diversion disabled)
+mod_no_z2_loss <- mod |> rxode2::ini(kact_c8_disc_flip = 0)
 sim_cons <- rxode2::rxSolve(
   mod_no_z2_loss,
   events = ev_mb,
@@ -253,7 +253,7 @@ rel_err_trail <- max(abs(tot_trail_cons / 1500 - 1))
 rel_err_rec <- max(abs(tot_rec_cons / 32000 - 1))
 rel_err_flip <- max(abs(tot_flip_cons / 10000 - 1))
 
-# In the full model (alpha1_c8 > 0), total TRAIL decreases monotonically
+# In the full model (kact_c8_disc_flip > 0), total TRAIL decreases monotonically
 tot_trail_full <- sim_full$trail + sim_full$disc_z0 + sim_full$disc_z1 +
   sim_full$disc_z2 + sim_full$disc_z3
 
@@ -270,9 +270,9 @@ stopifnot(
 
 tibble::tibble(
   Conservation_check = c(
-    "Total TRAIL (alpha1_c8 = 0), max relative error",
-    "Total receptor (alpha1_c8 = 0), max relative error",
-    "Total FLIP (alpha1_c8 = 0), max relative error",
+    "Total TRAIL (kact_c8_disc_flip = 0), max relative error",
+    "Total receptor (kact_c8_disc_flip = 0), max relative error",
+    "Total FLIP (kact_c8_disc_flip = 0), max relative error",
     "Full model total TRAIL remaining at 600 min (of 1500)"
   ),
   Value = c(
@@ -291,14 +291,14 @@ tibble::tibble(
 Supplement 1 proves that after TRAIL depletion, all transient species (`trail`,
 `disc_z0`, `disc_z1`, `disc_z2`, `disc_z3`, `c8`) approach zero, while
 `receptor`, `pc8`, `flip`, and `fret` converge to positive constants that depend
-on the cell's initial state (`pc80`, `flip0`). Below we integrate four
+on the cell's initial state (`rbase_pc8`, `rbase_flip`). Below we integrate four
 representative cells at 50 ng/mL (1500 molecules) out to 50,000 min
 (`t_hat ~ 366`) so even slow release from the c-FLIP-sequestered complex `Z3`
 completes, verifying convergence to the Supplement 1 equilibrium.
 
 ```{r figure-s7}
 s7_cells <- tibble::tribble(
-  ~cell_label,         ~pc80,      ~flip0,    ~alpha0_c8, ~alpha1_c8, ~kdeg_c8,
+  ~cell_label,         ~rbase_pc8,      ~rbase_flip,    ~kact_c8_disc, ~kact_c8_disc_flip, ~kdeg_c8,
   "Tolerant cell 1",    62963.78,   9998.62,   649.3550,   2.535225,   1313.3950,
   "Tolerant cell 2",   450000.00,  17106.02,   531.2904,   2.074275,   1245.3463,
   "Sensitive cell 1",  150035.86,   7701.05,   531.2919,   2.074277,   1522.0875,
@@ -318,7 +318,7 @@ ev_s7 <- dplyr::bind_rows(
   arrange(id, time, desc(evid))
 
 params_s7 <- s7_cells |>
-  select(id, pc80, flip0, alpha0_c8, alpha1_c8, kdeg_c8)
+  select(id, rbase_pc8, rbase_flip, kact_c8_disc, kact_c8_disc_flip, kdeg_c8)
 
 sim_s7 <- rxode2::rxSolve(
   mod,
@@ -385,7 +385,7 @@ experimental IC-RP FRET measurements in Supplement 2 (`FRET_*.mat`).
 
 ```{r figure-2}
 fig2_cells <- tibble::tribble(
-  ~phenotype,  ~dose_ng, ~dose_mol, ~cell_idx, ~tend, ~fret_obs_end, ~pc80,      ~flip0,    ~alpha0_c8, ~alpha1_c8, ~kdeg_c8,
+  ~phenotype,  ~dose_ng, ~dose_mol, ~cell_idx, ~tend, ~fret_obs_end, ~rbase_pc8,      ~rbase_flip,    ~kact_c8_disc, ~kact_c8_disc_flip, ~kdeg_c8,
   "Tolerant",   25L,      750,       1L,        600,   0.41221,       150068.14,   6223.05,  531.3422,   2.472154,   1245.3551,
   "Tolerant",   25L,      750,       2L,        600,   0.76069,        50000.00,   4387.87,  649.3550,   2.535225,   1522.0900,
   "Tolerant",   25L,      750,       3L,        600,   0.56415,        98027.02,   6153.52,  531.2905,   2.074275,   1245.3463,
@@ -433,7 +433,7 @@ ev_fig2 <- dplyr::bind_rows(
 stopifnot(!anyDuplicated(unique(ev_fig2[, c("id", "time", "evid")])))
 
 params_fig2 <- fig2_cells |>
-  select(id, pc80, flip0, alpha0_c8, alpha1_c8, kdeg_c8)
+  select(id, rbase_pc8, rbase_flip, kact_c8_disc, kact_c8_disc_flip, kdeg_c8)
 
 sim_fig2 <- rxode2::rxSolve(
   mod,
@@ -503,10 +503,10 @@ n_cells <- 200L
 # Uniform state-space sampling matching the Supplement 2 sampling.mat bounds
 virtual_cells <- tibble::tibble(
   cell_id   = seq_len(n_cells),
-  pc80      = runif(n_cells, 50000, 450000),
-  flip0     = runif(n_cells, 3333.33, 40000),
-  alpha0_c8 = runif(n_cells, 531.2904, 649.3550),
-  alpha1_c8 = runif(n_cells, 2.074275, 2.535225),
+  rbase_pc8      = runif(n_cells, 50000, 450000),
+  rbase_flip     = runif(n_cells, 3333.33, 40000),
+  kact_c8_disc = runif(n_cells, 531.2904, 649.3550),
+  kact_c8_disc_flip = runif(n_cells, 2.074275, 2.535225),
   kdeg_c8   = runif(n_cells, 1245.3463, 1522.0900)
 )
 
@@ -526,7 +526,7 @@ make_dose_cohort <- function(cells, dose_ng, dose_mol, id_offset) {
               cell_id, dose_ng, dose_label)
   list(
     events = dplyr::bind_rows(doses, obs) |> arrange(id, time, desc(evid)),
-    params = c_df |> select(id, pc80, flip0, alpha0_c8, alpha1_c8, kdeg_c8)
+    params = c_df |> select(id, rbase_pc8, rbase_flip, kact_c8_disc, kact_c8_disc_flip, kdeg_c8)
   )
 }
 
@@ -678,7 +678,7 @@ stopifnot(low_kdeg_sens_100 > 0.85)
 
 ggplot(
   plot_df |> filter(kdeg_c8 > 1345),
-  aes(x = pc80 / 1e5, y = flip0 / 1e4, color = fate)
+  aes(x = rbase_pc8 / 1e5, y = rbase_flip / 1e4, color = fate)
 ) +
   geom_point(alpha = 0.75, size = 1.8) +
   geom_abline(
@@ -707,7 +707,7 @@ ggplot(
   dimensionless time `t_hat = K1 * t`. To keep `units$time = "min"` and allow
   direct simulation on the 0-600 min experimental scale without rescaling the
   tabulated kinetic constants, every ODE right-hand side is multiplied by
-  `k1_scale` (`K1 = 0.007325300696406 1/min`), matching `t = t_hat / K1` in
+  `kon_trail_receptor` (`K1 = 0.007325300696406 1/min`), matching `t = t_hat / K1` in
   Table 1 and `Figure_2.m`. Both the dimensionless-time slope `dFRET_dt_hat`
   (used for Figure 4 fate classification) and the minute-scale slope `dFRET_dt`
   are exported as derived observables.
@@ -716,20 +716,20 @@ ggplot(
   Supplement 2 deposit (`common_parameters.mat` and `Figure_2.m`), which round
   identically to the values printed in Table 1.
 * **Cell-specific parameter defaults and fitting bounds:** The five
-  cell-specific parameters (`alpha0_c8`, `alpha1_c8`, `kdeg_c8`, `pc80`,
-  `flip0`) are left un-fixed so downstream users can vary them across virtual
+  cell-specific parameters (`kact_c8_disc`, `kact_c8_disc_flip`, `kdeg_c8`, `rbase_pc8`,
+  `rbase_flip`) are left un-fixed so downstream users can vary them across virtual
   cells, and default to the Calibration-1 reference values printed in Table 1.
   In Supplement 2 (`*_ind_par.mat` and `sampling.mat`), the actual +/-10%
   optimization windows used for single-cell fitting are centered slightly above
-  the Table 1 initial guesses (`alpha0_c8` in `[531.29, 649.35]`, center
-  `590.32`; `alpha1_c8` in `[2.0743, 2.5352]`, center `2.3048`; `kdeg_c8` in
-  `[1245.35, 1522.09]`, center `1383.72`), and `flip0` reaches `40000`
+  the Table 1 initial guesses (`kact_c8_disc` in `[531.29, 649.35]`, center
+  `590.32`; `kact_c8_disc_flip` in `[2.0743, 2.5352]`, center `2.3048`; `kdeg_c8` in
+  `[1245.35, 1522.09]`, center `1383.72`), and `rbase_flip` reaches `40000`
   (4x `10000`, whereas the Methods text describes 1/3x to 3x). The Figure 2 and
   Figure 4 replications above use the Supplement 2 single-cell values and
   `sampling.mat` bounds directly.
 * **Dimensional notes preserved verbatim:** As noted in the dimensional analysis
-  section, `Z1 + FLIP <-> Z2` reuses `k4_hat` and `k2_hat` from `Z0 + 2 pC8 <->
-  Z1`, and `alpha_r` enters `R^3 / (alpha_r + R^3)` with units `molecules^3`
+  section, `Z1 + FLIP <-> Z2` reuses `ratio_kon_pc8_trail` and `kd_pc8_disc` from `Z0 + 2 pC8 <->
+  Z1`, and `ec50_receptor_binding_cubed` enters `R^3 / (ec50_receptor_binding_cubed + R^3)` with units `molecules^3`
   (Table 1 prints `#`). Both forms match Equation (2) and `Figure_2.m`
   identically.
 * **Deterministic single-cell scope:** The paper fits each cell independently

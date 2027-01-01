@@ -41,7 +41,7 @@ White_2018_vivax_png <- function() {
     "lshape_bs",
     "dur_bs_min",
     "logitp_detect",
-    "lfoi",
+    "lforce_of_infection",
     "lfrelapse",
     "lkhyp_clear"
   )
@@ -101,7 +101,7 @@ White_2018_vivax_png <- function() {
     logitp_detect <- logit(0.44); label("Logit of the genotype detectability q, the probability of detecting a present genotype in a sample (unitless)") # Table 2 row 'Pv detectability', P. vivax PNG: 44% (40%, 49%)
 
     # ---- Genotype-specific force of infection (Additional file 4 Table S4.1) ----
-    lfoi <- log(1.820 / 365); label("Force of infection of the genotype, lambda (1/day)") # Table S4.1 row 'F359.1 / M262.9', P. vivax: 1.820 (1.368, 2.457) per year; /365 to per day
+    lforce_of_infection <- log(1.820 / 365); label("Force of infection of the genotype, lambda (1/day)") # Table S4.1 row 'F359.1 / M262.9', P. vivax: 1.820 (1.368, 2.457) per year; /365 to per day
 
     # ---- Relapses (Table 2) ----
     lfrelapse <- log(1 / 41); label("Relapse frequency f while hypnozoites are present (1/day)") # Table 2 row 'Time to relapse (days)' 1/f, P. vivax PNG: 41 (35, 49)
@@ -111,7 +111,7 @@ White_2018_vivax_png <- function() {
     dur_bs <- exp(ldur_bs)
     shape_bs <- exp(lshape_bs)
     p_detect <- expit(logitp_detect)
-    foi <- exp(lfoi)
+    force_of_infection <- exp(lforce_of_infection)
     frelapse <- exp(lfrelapse)
     khyp_clear <- exp(lkhyp_clear)
     # Additional file 2: 'dBS = 1/r' when blood-stage durations are exponential
@@ -119,10 +119,10 @@ White_2018_vivax_png <- function() {
 
     # ---- Ross-Macdonald relapse model (Additional file 2, Eq. 20) ----
     parasite_free(0) <- 1
-    d/dt(parasite_free) <- -foi * parasite_free + krec * blood_stage + khyp_clear * hypnozoite_carrier
-    d/dt(blood_stage) <- -foi * blood_stage - krec * blood_stage + khyp_clear * blood_stage_hypnozoite
-    d/dt(hypnozoite_carrier) <- -foi * hypnozoite_carrier + krec * blood_stage_hypnozoite - frelapse * hypnozoite_carrier - khyp_clear * hypnozoite_carrier
-    d/dt(blood_stage_hypnozoite) <- foi * (parasite_free + blood_stage + hypnozoite_carrier) - krec * blood_stage_hypnozoite + frelapse * hypnozoite_carrier - khyp_clear * blood_stage_hypnozoite
+    d/dt(parasite_free) <- -force_of_infection * parasite_free + krec * blood_stage + khyp_clear * hypnozoite_carrier
+    d/dt(blood_stage) <- -force_of_infection * blood_stage - krec * blood_stage + khyp_clear * blood_stage_hypnozoite
+    d/dt(hypnozoite_carrier) <- -force_of_infection * hypnozoite_carrier + krec * blood_stage_hypnozoite - frelapse * hypnozoite_carrier - khyp_clear * hypnozoite_carrier
+    d/dt(blood_stage_hypnozoite) <- force_of_infection * (parasite_free + blood_stage + hypnozoite_carrier) - krec * blood_stage_hypnozoite + frelapse * hypnozoite_carrier - khyp_clear * blood_stage_hypnozoite
 
     # ---- Outputs ----
     # Probability of blood-stage infection with the genotype, and of detecting it in a sample
@@ -131,7 +131,7 @@ White_2018_vivax_png <- function() {
     # Probability of carrying hypnozoites of the genotype
     prob_hypnozoite <- hypnozoite_carrier + blood_stage_hypnozoite
     # Proportion of total new infections due to relapse (Additional file 2, Eq. 30)
-    frac_relapse <- frelapse * prob_hypnozoite / (foi + frelapse * prob_hypnozoite)
+    frac_relapse <- frelapse * prob_hypnozoite / (force_of_infection + frelapse * prob_hypnozoite)
 
     # ---- Duration of a single blood-stage infection (Additional file 2, Eq. 6) ----
     # Offset Weibull with mean dur_bs: scale = (dBS - dBS,min) / Gamma(1 + 1/kappa).

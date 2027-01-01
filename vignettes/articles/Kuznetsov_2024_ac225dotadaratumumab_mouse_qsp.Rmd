@@ -87,7 +87,7 @@ source locations.
 
 | Model parameter | Paper symbol | Value | Units | Status | Source location |
 |---|---|---|---|---|---|
-| `lambda_phy` | lambda | 0.07 | 1/day | Fixed (literature) | Table 1 (225Ac half-life ~9.9 days, ref. 26) |
+| `kdecay_physical` | lambda | 0.07 | 1/day | Fixed (literature) | Table 1 (225Ac half-life ~9.9 days, ref. 26) |
 | `lkon` | kon | log(11.15) | L/(nmol*day) | Fixed (literature) | Table 1 (1.3e5 M^-1 s^-1, ref. 32) |
 | `lkel` | kappa_c | log(0.1) | 1/day | Fixed (literature) | Table 1 & Supp S.1.2.1 (half-life ~6.9 days, ref. 33) |
 | `lkel_fragment` | kappa_p | log(1) | 1/day | Fixed (literature) | Table 1 & Supp S.1.2.1 (half-life ~16.6 h) |
@@ -97,14 +97,14 @@ source locations.
 | `frac_self_damage` | ks | 0.3 | fraction | Fixed (baseline) | Table 1 (range 0-1) |
 | `ltumor_exp_growth` | rho (or rho0) | log(0.34) | 1/day | Estimated (hom); fixed/transferred (het) | Table 1, Table S.2, Supp S.1.2.3 Fig. S.2 |
 | `lkdeath` | omega | log(0.05) | 1/day | Estimated (hom); fixed/transferred (het) | Table 1, Supp S.1.2.5 Fig. S.4 |
-| `alpha_radiosens` | alpha | 500 | L/nmol | Estimated (hom only) | Table 1, Supp S.1.2.5 Fig. S.5 (~0.2 Gy^-1) |
+| `radiosensitivity_linear` | alpha | 500 | L/nmol | Estimated (hom only) | Table 1, Supp S.1.2.5 Fig. S.5 (~0.2 Gy^-1) |
 | `weight_unanchored` | kf | 0.05 | unitless | Estimated (hom); fixed/transferred (het) | Table 1, Supp S.1.2.4-S.1.2.5 Fig. S.3 (kf*alpha = 150) |
 | `tumor0` | N0 | 3 | 10^7 cells | Fixed (initial burden) | Table 1, Supp S.1.2.3 (3 x 10^7 cells at injection) |
 | `eta_impurity` | eta | 1780 | unitless | Fixed (formulation) | Table 1, Supp S.1.2.2 (1.85 kBq/ug labeling ratio) |
 | `k_heterogeneity` | kD | 0.6 | unitless | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
 | `ltumor_exp_growth_min` | rhom | log(0.2) | 1/day | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
-| `alpha_radiosens_init` | alpha0 | 2400 | L/nmol | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
-| `alpha_radiosens_min` | alpham | 90 | L/nmol | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
+| `radiosensitivity_linear_init` | alpha0 | 2400 | L/nmol | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
+| `radiosensitivity_linear_min` | alpham | 90 | L/nmol | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
 
 ## ODE equations and dimensional analysis
 
@@ -127,9 +127,9 @@ for every state equation (`1 nmol/L == 1 pmol/mL`).
 | `active_fragment` (`p * V`) | pmol | pmol/day | `(1/day)*(pmol/10^7 cells)*(10^7 cells) = pmol/day`; `(1/day)*pmol` | Main text `p'` x V; `02-Pure-drug.nb` |
 | `viable_cells` (`N`) | 10^7 cells | 10^7 cells/day | `(1/day)*(10^7 cells)` (`rd` has units `(mL/pmol)*(1/day)*(pmol/mL) = 1/day`) | Main text `N'` |
 | `damaged_cells` (`D`) | 10^7 cells | 10^7 cells/day | `(1/day)*(10^7 cells)` | Main text `D'` |
-| `f_free_viable` (`fFN`) | fraction | 1/day | `(fraction)*(1/day)`, `[mL/(pmol*day)]*(pmol/mL)*(fraction) = 1/day` | Main text `fFN'` |
+| `f_receptor_viable_unbound` (`fFN`) | fraction | 1/day | `(fraction)*(1/day)`, `[mL/(pmol*day)]*(pmol/mL)*(fraction) = 1/day` | Main text `fFN'` |
 | `f_active_viable` (`fAN`) | fraction | 1/day | `[mL/(pmol*day)]*(pmol/mL)*(fraction) = 1/day`, `(1/day)*(fraction)` | Main text `fAN'` |
-| `d_free_damaged` (`dF = fFD * D`) | 10^7 cells | 10^7 cells/day | `(1/day)*(fraction)*(10^7 cells)`, `[mL/(pmol*day)]*(pmol/mL)*(10^7 cells)` | Supp S.1.1 p. 2; `02-Pure-drug.nb` `FdF` |
+| `d_receptor_damaged_unbound` (`dF = fFD * D`) | 10^7 cells | 10^7 cells/day | `(1/day)*(fraction)*(10^7 cells)`, `[mL/(pmol*day)]*(pmol/mL)*(10^7 cells)` | Supp S.1.1 p. 2; `02-Pure-drug.nb` `FdF` |
 | `d_active_damaged` (`dA = fAD * D`) | 10^7 cells | 10^7 cells/day | `(1/day)*(fraction)*(10^7 cells)`, `[mL/(pmol*day)]*(pmol/mL)*(10^7 cells)` | Supp S.1.1 p. 2; `02-Pure-drug.nb` `FdA` |
 | `cum_blood_decay` (`ActBlood`) | pmol | pmol/day | `(1/day)*(pmol + pmol) = pmol/day` | `02-Pure-drug.nb` `ActBlood'`; Table 1 `Ablcr` |
 | `tumor_growth_rate` (`rho(t)`, het only) | 1/day | 1/day^2 | `(unitless)*(1/day)*(unitless)*(1/day) = 1/day^2` | Supp S.4.1 Eq. S.14; `04-Impure-drug-Hetero.nb` |
@@ -181,7 +181,7 @@ stopifnot(
   rel_err_hom < 1e-7,
   rel_err_het < 1e-7,
   max(abs(sim_zero_hom$damaged_cells)) < 1e-12,
-  max(abs(sim_zero_hom$f_free_viable - 1)) < 1e-12,
+  max(abs(sim_zero_hom$f_receptor_viable_unbound - 1)) < 1e-12,
   max(abs(sim_zero_het$tumor_growth_rate - 0.34)) < 1e-12
 )
 
@@ -222,8 +222,8 @@ total_accounted <- sim_mb$central + sim_mb$active_fragment + anchored_active +
 mb_rel_err <- max(abs(total_accounted / A0_pmol - 1))
 
 # Receptor fraction sums and non-negativity
-rec_sum_viable <- sim_mb$f_free_viable + sim_mb$f_active_viable + sim_mb$f_inert_viable
-rec_sum_damaged <- sim_mb$f_free_damaged + sim_mb$f_active_damaged + sim_mb$f_inert_damaged
+rec_sum_viable <- sim_mb$f_receptor_viable_unbound + sim_mb$f_active_viable + sim_mb$f_inert_viable
+rec_sum_damaged <- sim_mb$f_receptor_damaged_unbound + sim_mb$f_active_damaged + sim_mb$f_inert_damaged
 
 stopifnot(
   mb_rel_err < 1e-3,
@@ -798,7 +798,7 @@ nca_wide |>
   equivalent, non-singular renormalized equations for `dF = fFD * D` and
   `dA = fAD * D` derived in Supplementary Section S.1.1 (p. 2) and used in the
   authors' published Mathematica notebooks (`02-Pure-drug.nb`,
-  `04-Impure-drug-Hetero.nb`), with `f_free_damaged` and `f_active_damaged`
+  `04-Impure-drug-Hetero.nb`), with `f_receptor_damaged_unbound` and `f_active_damaged`
   recovered algebraically when `damaged_cells > 1e-15`.
 - **Amount-based plasma states and dual-bolus dosing**: To match standard
   `nlmixr2lib` bolus dosing (`units$dosing = "pmol"`), the plasma ODEs are

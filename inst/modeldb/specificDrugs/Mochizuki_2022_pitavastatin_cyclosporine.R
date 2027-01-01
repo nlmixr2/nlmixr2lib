@@ -35,7 +35,7 @@ Mochizuki_2022_pitavastatin_cyclosporine <- function() {
   # Ki,OATP1B1/1B3,app is this paper's apparent inhibition constant of the
   # perpetrator in the hyperbolic AUCR^-1 equation, the same quantity
   # Barnett_2018_coproporphyrin_I.R declares as paper-specific `lki`.
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_oatp1b_cyclosporine")
 
   covariateData <- list(
     CMAX_CYCLOSPORINE_BLOOD = list(
@@ -81,6 +81,8 @@ Mochizuki_2022_pitavastatin_cyclosporine <- function() {
     )
   )
 
+  paper_specific_compartments <- c("aucr_inv")
+
   ini({
     # Mochizuki 2022 Results, 'Estimation of Ki,OATP1B1/1B3,app by nonlinear
     # regression analysis': 'The same approach applied to pitavastatin AUCR
@@ -89,7 +91,7 @@ Mochizuki_2022_pitavastatin_cyclosporine <- function() {
     # Figure S5).' Also the Abstract (109 +/- 35 nM).
     limax <- log(0.943)
     label("Fraction of pitavastatin clearance sensitive to inhibition by cyclosporin A, fCysA (fraction)") # Results, fCysA = 0.943 +/- 0.088 (Figure S5)
-    lki <- log(109)
+    lki_oatp1b_cyclosporine <- log(109)
     label("Apparent cyclosporin A inhibition constant for OATP1B1/1B3 on the total whole-blood scale, Ki,OATP1B1/1B3,app (nM)") # Results and Abstract, Ki,app = 109 +/- 35 nM (Figure S5)
 
     # Least-squares fit of one value per subject and dose; the paper reports
@@ -101,7 +103,7 @@ Mochizuki_2022_pitavastatin_cyclosporine <- function() {
 
   model({
     imax <- exp(limax)
-    ki <- exp(lki)
+    ki_oatp1b_cyclosporine <- exp(lki_oatp1b_cyclosporine)
 
     # Methods, 'Pharmacokinetic analysis in the human clinical study':
     # AUCR^-1 = fCysA * (1 + Cmax,blood,CysA / Ki,app)^-1 + (1 - fCysA),
@@ -109,7 +111,7 @@ Mochizuki_2022_pitavastatin_cyclosporine <- function() {
     # clearance changes in parallel with intrinsic clearance and that CysA
     # acts only on hepatic uptake (pitavastatin hepatic extraction 0.43 in
     # the cited PBPK analysis).
-    aucr_inv <- imax / (1 + CMAX_CYCLOSPORINE_BLOOD / ki) + (1 - imax)
+    aucr_inv <- imax / (1 + CMAX_CYCLOSPORINE_BLOOD / ki_oatp1b_cyclosporine) + (1 - imax)
 
     aucr_inv ~ add(addSd)
   })

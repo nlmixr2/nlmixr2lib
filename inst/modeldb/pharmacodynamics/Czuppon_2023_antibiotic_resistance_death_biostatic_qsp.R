@@ -44,11 +44,8 @@ Czuppon_2023_antibiotic_resistance_death_biostatic_qsp <- function() {
   paper_specific_parameters <- c(
     "kbirth_sensitive",
     "kbirth_resistant",
-    "kdeath_sensitive",
-    "kdeath_resistant",
     "kcomp_sensitive",
     "kcomp_resistant",
-    "mic_fold_resistant",
     "popscale",
     "n_resistant0",
     "u_mut"
@@ -129,7 +126,7 @@ Czuppon_2023_antibiotic_resistance_death_biostatic_qsp <- function() {
     label("Minimum inhibitory concentration of the sensitive strain, mic_S (not stated)") # Table B: mic_S = 0.017; Fig 3 caption
     mic_fold_resistant <- fixed(10)
     label("Resistant MIC as a multiple of the sensitive MIC, mic_R / mic_S (unitless)") # Fig 3 middle column 'intermediate'; code surv_prob_inter.py mic = 0.017*10 (low 5, high 20)
-    psimin <- fixed(-156 * log(10))
+    kgrow_net_min <- fixed(-156 * log(10))
     label("Maximal decline rate under antibiotic on the natural-log scale, psi_min (1/day)") # Table B: psi_min = -156 x log(10); code: log(10)*(-6.5)*24
     hill <- fixed(1.1)
     label("Steepness of the antibiotic response curve, kappa (unitless)") # Table B: kappa = 1.1
@@ -143,8 +140,8 @@ Czuppon_2023_antibiotic_resistance_death_biostatic_qsp <- function() {
 
   model({
     # Maximal growth rate psi_max,j = beta_j - delta_j (main text after Eq. 2)
-    psimax_sensitive <- kbirth_sensitive - kdeath_sensitive
-    psimax_resistant <- kbirth_resistant - kdeath_resistant
+    kgrow_net_max_sensitive <- kbirth_sensitive - kdeath_sensitive
+    kgrow_net_max_resistant <- kbirth_resistant - kdeath_resistant
     mic_resistant <- mic * mic_fold_resistant
 
     # Constant antibiotic concentration during treatment (main text: 'we
@@ -156,10 +153,10 @@ Czuppon_2023_antibiotic_resistance_death_biostatic_qsp <- function() {
     # Antibiotic response curve alpha_j(c), main text Eq. (2) (Regoes 2004)
     ratio_sensitive <- (conc_pos / mic)^hill
     ratio_resistant <- (conc_pos / mic_resistant)^hill
-    kdrug_sensitive <- (psimax_sensitive - psimin) * ratio_sensitive /
-      (ratio_sensitive - psimin / psimax_sensitive)
-    kdrug_resistant <- (psimax_resistant - psimin) * ratio_resistant /
-      (ratio_resistant - psimin / psimax_resistant)
+    kdrug_sensitive <- (kgrow_net_max_sensitive - kgrow_net_min) * ratio_sensitive /
+      (ratio_sensitive - kgrow_net_min / kgrow_net_max_sensitive)
+    kdrug_resistant <- (kgrow_net_max_resistant - kgrow_net_min) * ratio_resistant /
+      (ratio_resistant - kgrow_net_min / kgrow_net_max_resistant)
 
     # Table 1, death competition + biostatic: lambda_j = max(beta_j -
     # alpha_j(c), 0); mu_j = delta_j + gamma_j (x_S + x_R)

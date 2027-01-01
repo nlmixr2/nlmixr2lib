@@ -31,8 +31,6 @@ Grisic_2022_avelumab <- function() {
   paper_specific_etas <- c("etaRUV_Cc", "etaRUV_tumor_size")
   # Claret resistance-type effect-decay constant of KD; the same paper-specific
   # declaration as Schindler_2017_axitinib_os.
-  paper_specific_parameters <- c("llambda")
-
   compartmentData <- list(
     central = list(analyte = "avelumab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "avelumab", units = "mg", specimen = "tissue", verified = TRUE),
@@ -105,8 +103,8 @@ Grisic_2022_avelumab <- function() {
     lrbase <- log(93.5); label("Typical baseline tumor size, sum of longest diameters (mm)") # Table 1 'Baseline TS, mm' = 93.5
     lkkill <- log(0.105); label("Typical tumor shrinkage rate constant KD (1/month)") # Table 1 'KD, month-1' = 0.105
     lkgrow <- log(0.0321); label("Typical tumor growth rate constant KG (1/month)") # Table 1 'KG, month-1' = 0.0321
-    llambda <- log(0.199); label("Typical exponential effect-decay constant of KD at zero concentration, lambda0 (1/month)") # Table 1 'lambda, month-1' = 0.199
-    cov_conc_lambda <- 0.00052; label("Fractional reduction of lambda per ug/mL avelumab concentration (1/(ug/mL))") # Table 1 'Effect of drug concentration on effect decay (Exposureeffect), 1/(ug/mL)' = 0.00052; Eq. 6
+    lkdecay_drug_effect <- log(0.199); label("Typical exponential effect-decay constant of KD at zero concentration, lambda0 (1/month)") # Table 1 'lambda, month-1' = 0.199
+    cov_conc_kdecay_drug_effect <- 0.00052; label("Fractional reduction of lambda per ug/mL avelumab concentration (1/(ug/mL))") # Table 1 'Effect of drug concentration on effect decay (Exposureeffect), 1/(ug/mL)' = 0.00052; Eq. 6
 
     # Box-Cox shape parameters of the etas on baseline TS and lambda0.
     boxcox_lrbase <- -0.391; label("Box-Cox shape of the baseline tumor size eta (unitless)") # Table 1 'Box-Cox for baseline TS' = -0.391
@@ -119,7 +117,7 @@ Grisic_2022_avelumab <- function() {
     etalrbase ~ 0.483 # Table 1 'IIV of baseline TS, variance' = 0.483
     etalkkill ~ 2.9241 # Table 1 'IIV of KD, % CV' = 171 -> 1.71^2
     etalkgrow ~ 0.3969 # Table 1 'IIV of KG, % CV' = 63 -> 0.63^2
-    etallambda ~ 0.415 # Table 1 'IIV of effect decay, variance' = 0.415
+    etalkdecay_drug_effect ~ 0.415 # Table 1 'IIV of effect decay, variance' = 0.415
     etaRUV_Cc ~ 0.2916 # Table 1 'IIV of PK RUV, % CV' = 54 -> 0.54^2
     etaRUV_tumor_size ~ 0.3481 # Table 1 'IIV of TS RUV, % CV' = 59 -> 0.59^2
 
@@ -137,7 +135,7 @@ Grisic_2022_avelumab <- function() {
 
     # Box-Cox transform of the etas (Petersson 2009 form).
     phi_lrbase <- (exp(etalrbase)^boxcox_lrbase - 1) / boxcox_lrbase
-    phi_llambda <- (exp(etallambda)^boxcox_llambda - 1) / boxcox_llambda
+    phi_llambda <- (exp(etalkdecay_drug_effect)^boxcox_llambda - 1) / boxcox_llambda
 
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
@@ -145,7 +143,7 @@ Grisic_2022_avelumab <- function() {
     rbase <- exp(lrbase + phi_lrbase)
     kkill <- exp(lkkill + etalkkill) / month_h
     kgrow <- exp(lkgrow + etalkgrow) / month_h
-    lambda0 <- exp(llambda + phi_llambda) / month_h
+    lambda0 <- exp(lkdecay_drug_effect + phi_llambda) / month_h
 
     Cc <- central / vc
 
@@ -164,12 +162,12 @@ Grisic_2022_avelumab <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Eq. 6: concentration slows the effect decay.
-    lambda <- lambda0 * (1 - cov_conc_lambda * Cc)
+    kdecay_drug_effect <- lambda0 * (1 - cov_conc_kdecay_drug_effect * Cc)
 
     # Eq. 5, as printed: KD * TS * exp(-lambda * t) with t the time since the
     # first dose and lambda evaluated at the current concentration.
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- kgrow * tumor_size - kkill * tumor_size * exp(-lambda * t)
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * tumor_size * exp(-kdecay_drug_effect * t)
 
     # IIV on the magnitude of each endpoint's residual error.
     addSd_i <- addSd * exp(etaRUV_Cc)

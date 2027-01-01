@@ -104,7 +104,7 @@ SzafranskaLeczycka_2025_cart_glioblastoma_delay <- function() {
     # All values are the Table 1 'Ref. value' column; the paper fits nothing,
     # so every value is held fixed. Table 1 gives each a +/- 20 % range for
     # the Morris sensitivity analysis.
-    lp <- fixed(log(0.01))
+    lkgrow_tumor <- fixed(log(0.01))
     label("Tumour net growth rate rho_T (1/day)") # Table 1 rho_T = 0.01 day^-1 (Stein 2019)
     ltsmax <- fixed(log(2e12))
     label("Tumour carrying capacity (maximum tumour size) K (cells)") # Table 1 K = 2 x 10^12 cell (Stein 2019)
@@ -127,7 +127,7 @@ SzafranskaLeczycka_2025_cart_glioblastoma_delay <- function() {
   })
 
   model({
-    p <- exp(lp)
+    kgrow_tumor <- exp(lkgrow_tumor)
     tsmax <- exp(ltsmax)
     kkill <- exp(lkkill)
     kexp_max <- exp(lkexp_max)
@@ -142,7 +142,7 @@ SzafranskaLeczycka_2025_cart_glioblastoma_delay <- function() {
     # T_0 at t = 0) and Equation 7 (no CAR-T cells before the first dose).
     if (t < t_activation_delay) {
       tumor_delayed <- tsmax /
-        (1 - (1 - tsmax / tumor0) * exp(-p * (t - t_activation_delay)))
+        (1 - (1 - tsmax / tumor0) * exp(-kgrow_tumor * (t - t_activation_delay)))
       cart_delayed <- 0
     } else {
       tumor_delayed <- delay(tumor, t_activation_delay)
@@ -150,7 +150,7 @@ SzafranskaLeczycka_2025_cart_glioblastoma_delay <- function() {
     }
 
     # Equation 3.
-    d/dt(tumor) <- p * tumor * (1 - tumor / tsmax) - kkill * cart * tumor
+    d/dt(tumor) <- kgrow_tumor * tumor * (1 - tumor / tsmax) - kkill * cart * tumor
     d/dt(cart) <- kexp_max * tumor_delayed * cart_delayed /
       (tumor50_expansion + tumor_delayed) -
       (kinactivation_max * tumor / (cart50_inactivation + cart) +

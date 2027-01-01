@@ -61,17 +61,17 @@ same provenance as an in-file comment.
 
 | Parameter | Value | Source location |
 |-----------|-------|-----------------|
-| `lambda_c` | 0.272 /day | Table 2 mean (lambda_C) |
-| `cmax` | 1.87e7 cell | Table 2 mean (Cmax) |
+| `kgrow_glioma` | 0.272 /day | Table 2 mean (lambda_C) |
+| `popmax_glioma` | 1.87e7 cell | Table 2 mean (Cmax) |
 | `eta_kill` | 1.84e-7 /day/cell | Table 2 mean (eta) |
 | `a_tcell` | 2.48e6 cell/day | Table 2 mean (a_T) |
 | `s_tcell` | 5.73e6 /day/cell | Table 2 mean (s_T) |
-| `rho_pd` | 0.223 /cell^2 | Table 2 mean (rho) |
-| `epsilon_c` | 37.5 (unitless) | Table 2 mean (epsilon_C) |
+| `slope_inhibition_pdl1_pd1` | 0.223 /cell^2 | Table 2 mean (rho) |
+| `ratio_pdl1_glioma_tcell` | 37.5 (unitless) | Table 2 mean (epsilon_C) |
 | `r_mdsc` | 2.85e-5 /day/cell | Table 2 mean (r) |
 | `d_tcell` | 0.402 /day | Table 2 mean (d_T) |
 | `s_mdsc` | 0.0492 /day | Table 2 mean (s_M) |
-| `alpha_mdsc` | 2.52e8 cell/day | Table 2 mean (alpha) |
+| `vmax_mdsc_expansion` | 2.52e8 cell/day | Table 2 mean (alpha) |
 | `q_mdsc` | 5.09e10 cell | Table 2 mean (q) |
 | `d_mdsc` | 0.258 /day | Table 2 mean (d_M) |
 | `glioma0` | 35,000 cell | Numerical simulations; C(0) = 35,000 |
@@ -86,18 +86,18 @@ must evaluate to cells/day:
 
 | Term | Units | Result |
 |------|-------|--------|
-| `lambda_c * glioma * (1 - glioma/cmax)` | (1/day)(cell)(unitless) | cell/day |
+| `kgrow_glioma * glioma * (1 - glioma/popmax_glioma)` | (1/day)(cell)(unitless) | cell/day |
 | `eta_kill * tcell * glioma` | (1/day/cell)(cell)(cell) | cell/day |
 | `a_tcell` | cell/day | cell/day |
 | `s_tcell * tcell * glioma` | (1/day/cell)(cell)(cell) | cell/day |
-| `rho_pd * tcell * (tcell + epsilon_c*glioma)` | (1/cell^2)(cell)(cell) | unitless |
+| `slope_inhibition_pdl1_pd1 * tcell * (tcell + ratio_pdl1_glioma_tcell*glioma)` | (1/cell^2)(cell)(cell) | unitless |
 | `r_mdsc * tcell * mdsc` | (1/day/cell)(cell)(cell) | cell/day |
 | `d_tcell * tcell` | (1/day)(cell) | cell/day |
 | `s_mdsc * glioma` | (1/day)(cell) | cell/day |
-| `alpha_mdsc * glioma/(q_mdsc + glioma)` | (cell/day)(unitless) | cell/day |
+| `vmax_mdsc_expansion * glioma/(q_mdsc + glioma)` | (cell/day)(unitless) | cell/day |
 | `d_mdsc * mdsc` | (1/day)(cell) | cell/day |
 
-The PD-L1-PD-1 inhibition denominator `1 + rho_pd*tcell*(tcell + epsilon_c*glioma)`
+The PD-L1-PD-1 inhibition denominator `1 + slope_inhibition_pdl1_pd1*tcell*(tcell + ratio_pdl1_glioma_tcell*glioma)`
 is unitless, as required for a saturating fraction, so the T-cell
 activation/stimulation term keeps units of cell/day. All terms are consistent.
 
@@ -197,8 +197,8 @@ stopifnot(
 # Therapeutic targets (Figure 2 bifurcation)
 
 The paper's central result is that only four parameters can drive the tumor to
-extinction: the tumor growth rate `lambda_c`, the T-cell kill rate `eta_kill`,
-the PD-L1-PD-1 inhibition `rho_pd` and the MDSC suppression of T cells
+extinction: the tumor growth rate `kgrow_glioma`, the T-cell kill rate `eta_kill`,
+the PD-L1-PD-1 inhibition `slope_inhibition_pdl1_pd1` and the MDSC suppression of T cells
 `r_mdsc`. Immunotherapy that raises the effective kill rate (anti-PD-1 /
 anti-PD-L1, which relieves checkpoint inhibition; anti-MDSC agents, which
 relieve `r_mdsc`) collapses the tumor. The checks below reproduce that message
@@ -220,7 +220,7 @@ kill_d40 <- day40(data.frame(eta_kill = 1.84e-7 * 20))
 
 # Removing both immunosuppressive mechanisms (ideal checkpoint + MDSC blockade)
 # drives the tumor toward the tumor-free equilibrium.
-free_d40 <- day40(data.frame(rho_pd = 0, r_mdsc = 0))
+free_d40 <- day40(data.frame(slope_inhibition_pdl1_pd1 = 0, r_mdsc = 0))
 
 stopifnot(
   base_d40 > 1e7,                      # untreated: tumorous
@@ -246,17 +246,17 @@ n_sub <- 200
 
 draw_sets <- function(k) {
   data.frame(
-    lambda_c   = rgamma(k, shape = 5.40, scale = 0.050),   # Table 2: Gamma(5.40, 0.050)
-    cmax       = rlogis(k, 1.74e7, 8.89e6),                # Table 2: Logistic(1.74e7, 8.89e6)
+    kgrow_glioma   = rgamma(k, shape = 5.40, scale = 0.050),   # Table 2: Gamma(5.40, 0.050)
+    popmax_glioma = rlogis(k, 1.74e7, 8.89e6),                # Table 2: Logistic(1.74e7, 8.89e6)
     eta_kill   = rweibull(k, shape = 0.999, scale = 1.84e-7), # Table 2: Weibull(1.84e-7, 0.999)
     a_tcell    = rlogis(k, 2.48e6, 8.80e5),                # Table 2: Logistic(2.48e6, 8.80e5)
     s_tcell    = runif(k, 1e2, 1e7),                       # Table 2: Uniform(1e2, 1e7)
-    rho_pd     = rexp(k, 1 / 0.223),                       # Table 2: Exponential(mean 0.223)
-    epsilon_c  = rexp(k, 1 / 37.5),                        # Table 2: Exponential(mean 37.5)
+    slope_inhibition_pdl1_pd1     = rexp(k, 1 / 0.223),                       # Table 2: Exponential(mean 0.223)
+    ratio_pdl1_glioma_tcell  = rexp(k, 1 / 37.5),                        # Table 2: Exponential(mean 37.5)
     r_mdsc     = rgamma(k, shape = 0.801, scale = 3.56e-5),# Table 2: Gamma(0.801, 3.56e-5)
     d_tcell    = rweibull(k, shape = 1.81, scale = 0.447), # Table 2: Weibull(0.447, 1.81)
     s_mdsc     = runif(k, 0, 0.1),                         # Table 2: Uniform(0, 0.1)
-    alpha_mdsc = rlogis(k, 2.52e8, 7.82e7),                # Table 2: Logistic(2.52e8, 7.82e7)
+    vmax_mdsc_expansion = rlogis(k, 2.52e8, 7.82e7),                # Table 2: Logistic(2.52e8, 7.82e7)
     q_mdsc     = runif(k, 1e9, 1e11),                      # Table 2: Uniform(1e9, 1e11)
     d_mdsc     = rnorm(k, 0.258, 0.143)                    # Table 2: Normal(0.258, 0.143)
   )

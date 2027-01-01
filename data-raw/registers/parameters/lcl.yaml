@@ -133,10 +133,6 @@ former_names:
   now: lcl_pinocytosis_per_volume
   models: 2
   step: short-names
-- name: ldcot
-  now: lcl_passive_diffusion
-  models: 1
-  step: short-names
 - name: lmclh
   now: lcl_hepatic_repeated_dose
   models: 2
@@ -265,5 +261,13 @@ former_names:
   now: lcl_glucose_filtration
   models: 1
   step: not-absorption
+- name: lqin
+  now: lcl_brain_influx
+  models: 1
+  step: incoming-models
+- name: lqout
+  now: lcl_brain_efflux
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed total clearance
 section: Log-transformed structural PK parameters

@@ -82,6 +82,8 @@ Kempsford_2014_vilanterol_peak_hr <- function() {
     notes = "PK population of 82 subjects (Results, Demographics). Demographics from Table 1 are for all 85 randomised subjects. Each subject contributes one maximal heart rate per inhaled period: placebo (Cmax = 0), 200/25 ug and 800/100 ug."
   )
 
+  paper_specific_compartments <- c("peak_hr")
+
   ini({
     # Kempsford 2014 Table 5, 'Maximal heart rate' column (NONMEM 7, FOCEI).
     le0 <- log(23.6); label("Intercept of the maximal-heart-rate model (beats/min)") # Table 5 'Intercept' = 23.6 beats min-1 [15.2, 32.0], precision 7.4 CV%

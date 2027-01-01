@@ -1,7 +1,0 @@
-names:
-- apoa1_prebeta
-role: 'Lipid-poor (pre-beta1-migrating) apolipoprotein A-I (mg/dL), the ABCA1 substrate that initiates reverse cholesterol transport. Distinct from `apoa1_hdl`, the ApoA-I on mature alpha-HDL.'
-example_models: Lu_2015_RG7232_qsp.R
-notes: 'Named in <cargo>_<particle> order (cargo first, particle class second), never the reverse, so a later model adding IDL, Lp(a) or an HDL2/HDL3 split extends the pattern (`ce_idl`, `apob_lpa`, `ce_hdl2`) instead of inverting it. The `prebeta` token names the electrophoretic HDL subclass, used here as the particle position of the name.'
-gloss: canonical lipid-poor (pre-beta1) ApoA-I state
-section: Lab values and endogenous biomarker compartments
