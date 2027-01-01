@@ -1270,6 +1270,10 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
+- `checkModelConventions()` now accepts a single algebraic observation output
+  that the model declares in `paper_specific_compartments` (or matches with
+  `paper_specific_compartment_pattern`), as it already did for ODE states.
+
 - Add Cheng 2026 exercise-dose MBMA of BDNF and depressive symptoms (`Cheng_2026_exercise_bdnf_mbma`, `Cheng_2026_exercise_depression_mbma`, `Cheng_2026_exercise_depression_modality_mbma`; [doi:10.1371/journal.pone.0358178](https://doi.org/10.1371/journal.pone.0358178)) -- adults aged 50 years or older with mild cognitive impairment.
 
 - Add Chia 2022 anifrolumab Week-52 BICLA and SRI(4) exposure-response models ([doi:10.1093/rheumatology/keab704](https://doi.org/10.1093/rheumatology/keab704)) -- adults with moderate-to-severe systemic lupus erythematosus (registers `prob_bicla`).

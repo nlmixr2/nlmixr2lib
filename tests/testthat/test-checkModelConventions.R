@@ -3055,6 +3055,71 @@ test_that("a non-canonical single output still warns (check not weakened)", {
   }
 })
 
+.paperSpecificObsModel <- function(declare = NULL, pattern = NULL) {
+  decl <- ""
+  if (!is.null(declare)) {
+    decl <- sprintf("paper_specific_compartments <- %s", deparse(declare))
+  }
+  pat <- ""
+  if (!is.null(pattern)) {
+    pat <- sprintf("paper_specific_compartment_pattern <- %s", deparse(pattern))
+  }
+  body <- sprintf(
+    "{
+      description <- 'Algebraic MBMA effect-size output'
+      reference <- 'R'
+      units <- list(time = 'week', dosing = 'MET-min/week', concentration = 'SD/SD')
+      %s
+      %s
+      paper_specific_parameters <- 'beta1_exercise'
+      covariateData <- list(
+        DOSE_EXERCISE_METMINWK = list(
+          description = 'Weekly exercise dose', units = 'MET-min/week',
+          type = 'continuous', reference_category = NULL, notes = 'n',
+          source_name = 'dose'
+        )
+      )
+      ini({
+        beta1_exercise <- 0.002; label('Linear dose-response coefficient (week/min)')
+        addSd_bdnf_smd <- fixed(0.001); label('Additive residual SD (unitless)')
+      })
+      model({
+        bdnf_smd <- beta1_exercise * DOSE_EXERCISE_METMINWK
+        bdnf_smd ~ add(addSd_bdnf_smd)
+      })
+    }",
+    decl,
+    pat
+  )
+  eval(parse(text = paste0("function() ", body)))
+}
+
+.paperSpecificObsIssues <- function(...) {
+  res <- suppressWarnings(
+    checkModelConventions(.paperSpecificObsModel(...), verbose = FALSE)
+  )
+  res[res$category == "observation", ]
+}
+
+test_that("a single output declared paper-specific raises no observation issue", {
+  expect_equal(nrow(.paperSpecificObsIssues(declare = "bdnf_smd")), 0L)
+  expect_equal(nrow(.paperSpecificObsIssues(pattern = "_smd$")), 0L)
+})
+
+test_that("an undeclared non-canonical single output still warns", {
+  # Without the declaration (or with a declaration naming something else) the
+  # observation check is unchanged.
+  for (decl in list(NULL, "depression_smd")) {
+    iss <- .paperSpecificObsIssues(declare = decl)
+    expect_equal(nrow(iss), 1L)
+    expect_equal(iss$name[[1]], "bdnf_smd")
+    expect_equal(iss$severity[[1]], "warning")
+    expect_match(iss$message[[1]], "is not canonical")
+  }
+  iss <- .paperSpecificObsIssues(pattern = "^smd_")
+  expect_equal(nrow(iss), 1L)
+})
+
 test_that("malformed prob_ spellings are still flagged", {
   # Trailing underscore, doubled underscore and a capitalised endpoint token
   # are NOT canonical -- probOutputRegex requires underscore-separated
