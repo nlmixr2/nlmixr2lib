@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Czuppon 2023 antibiotic resistance emergence QSP models, one per density-regulation and drug-action scenario ([doi:10.1371/journal.pcbi.1011364](https://doi.org/10.1371/journal.pcbi.1011364)) -- theoretical within-host bacterial population (ciprofloxacin / E. coli parameterisation).
+- Add Lewis 2023 vancomycin and daptomycin ([doi:10.1186/s12882-023-03314-y](https://doi.org/10.1186/s12882-023-03314-y)) -- anuric adults on home hemodialysis (Monte Carlo simulation models).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
