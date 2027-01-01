@@ -17098,6 +17098,10 @@ navbar:
         href: articles/Reeves_2023_vrc01.html
       - text: "Vrc01 (Seaton 2023)"
         href: articles/Seaton_2023_vrc01.html
+      - text: "Vrc01 pe 5fold (Huang 2018)"
+        href: articles/Huang_2018_vrc01_pe.html
+      - text: "Vrc01 pe nhp (Huang 2018)"
+        href: articles/Huang_2018_vrc01_pe.html
       - text: "Vupanorsen (Ahn 2023)"
         href: articles/Ahn_2023_vupanorsen.html
       - text: "Vutrisiran (Sten 2023)"
@@ -19538,7 +19542,7 @@ articles:
   - articles/Huang_2008_butyrylcholinesterase_pig
   - articles/Huang_2017_egfr_erk_qsp
   - articles/Huang_2017_vrc01
-  - articles/Huang_2018_tylosin
+  - articles/Huang_2018_vrc01_pe
   - articles/Huang_2019_busulfan
   - articles/Huang_2019_tilmicosin
   - articles/Huang_2020_tilmicosin
