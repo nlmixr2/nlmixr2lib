@@ -26,6 +26,10 @@ FDA_2007_valsartan_sbp <- function() {
     "repeated in Statistical Review, PDF p. 153) and Figure 3 (PDF p. 78 /",
     "p. 154). URL:",
     "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2007/021283Orig1s024.pdf",
+    "The same review is also posted with the pediatric reviews of NDA 021283:",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021283_Valsartan_Clinical_PREA.pdf",
+    "and",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021283_Valsartan_Statistical_PREA.pdf",
     sep = " "
   )
 

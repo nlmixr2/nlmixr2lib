@@ -15,7 +15,9 @@ Oma_2026_pembrolizumab <- function() {
     "Aanerud M, Skrede S.",
     "Population Pharmacokinetics Supports Pembrolizumab De-Escalation While",
     "Meeting Target Exposure in Advanced Non-Small Cell Lung Cancer.",
-    "Pharmacol Res Perspect. 2026;14(6):e70358. doi:10.1002/prp2.70358"
+    "Pharmacol Res Perspect. 2026;14(6):e70358. doi:10.1002/prp2.70358.",
+    "First reported as PAGE 34 (2026) Abstr 12135",
+    "[www.page-meeting.org/?abstract=12135]; the journal paper's values are used."
   )
   vignette <- "Oma_2026_pembrolizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
