@@ -16802,6 +16802,8 @@ navbar:
         href: articles/Chen_2015_voriconazole.html
       - text: "Voriconazole (Friberg 2012)"
         href: articles/Friberg_2012_voriconazole.html
+      - text: "Voriconazole (GautierVeyret 2026)"
+        href: articles/GautierVeyret_2026_voriconazole.html
       - text: "Voriconazole (Han 2010)"
         href: articles/Han_2010_voriconazole.html
       - text: "Voriconazole (Hu 2023)"
@@ -18869,6 +18871,7 @@ articles:
   - articles/Gatti_1996_dapsone
   - articles/Gaurav_2026_favezelimab
   - articles/Gausi_2021_isoniazid_efavirenz
+  - articles/GautierVeyret_2026_voriconazole
   - articles/Gavina_2026_oralContraceptive_qsp
   - articles/GawronskaSzklarz_2012_pantoprazole
   - articles/Gayrard_2021_environmental_contaminants_rabbit

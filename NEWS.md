@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Briki 2026 5-fluorouracil, main and alternative lean-body-mass models ([doi:10.1007/s00280-026-04885-x](https://doi.org/10.1007/s00280-026-04885-x)) -- adults with cancer receiving intravenous 5-FU, pooled from three datasets.
+- Add Gautier-Veyret 2026 voriconazole ([doi:10.1128/aac.00278-26](https://doi.org/10.1128/aac.00278-26)) -- adults on voriconazole with CYP2C19 genotype and CRP, mostly haematological malignancies (linear mixed-effects trough model behind a maintenance-dose algorithm).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
