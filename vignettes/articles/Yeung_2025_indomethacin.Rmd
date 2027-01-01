@@ -152,8 +152,20 @@ figure are about 230 (CMH) and 360 (VUMC) ug*h/mL per mg/kg, pooling the two
 outcome groups at each site.
 
 ```{r pknca}
+# Far below the solver's absolute tolerance the decaying tail is integrator
+# noise and can be a tiny negative, which PKNCA rejects. Assert that it is
+# noise, floor it, and drop the numerically-zero tail after the peak.
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+conc_nca <- sim_pk |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
 conc_obj <- PKNCAconc(
-  sim_pk |> filter(!is.na(Cc)) |> select(id, time, Cc, site),
+  conc_nca |> select(id, time, Cc, site),
   Cc ~ time | site + id
 )
 dose_obj <- PKNCAdose(
