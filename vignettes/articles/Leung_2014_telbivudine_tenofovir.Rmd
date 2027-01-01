@@ -1,0 +1,357 @@
+---
+title: "Telbivudine, tenofovir and their combination: HBV viral kinetics (Leung 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Telbivudine, tenofovir and their combination: HBV viral kinetics (Leung 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+arms <- c(
+  "Telbivudine" = "Leung_2014_telbivudine",
+  "Tenofovir" = "Leung_2014_tenofovir",
+  "Telbivudine plus tenofovir" = "Leung_2014_telbivudine_tenofovir"
+)
+mods <- lapply(arms, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+# Model and source
+
+* Citation: `r mods[[1]]$reference`
+* Article: <https://doi.org/10.1007/s40121-014-0039-5>
+
+Leung et al. (2014) randomised 46 treatment-naive, immunotolerant patients with
+HBeAg-positive chronic hepatitis B to 12 weeks of telbivudine 600 mg, tenofovir
+disoproxil fumarate 300 mg, or both, once daily, and compared the early decline
+of serum HBV DNA with a standard biphasic viral-kinetic model. The model tracks
+free virions V and productively infected hepatocytes I:
+
+```
+V'(t) = (1 - eps) p I(t) - c V(t)
+I'(t) = (1 - eta) beta (Tg - I(t)) V(t) - delta I(t)
+```
+
+with eps the efficiency of blocking virion production, eta the efficiency of
+blocking de novo infection (fixed at 0.5), c the virion clearance rate, delta the
+infected-cell loss rate and Tg the total (infected plus uninfected) target-cell
+pool. The authors fitted c, eps and delta to each patient's HBV DNA by least
+squares in MATLAB; p and beta follow from the pre-treatment steady state.
+
+Each treatment arm is packaged as its own model, with the arm medians of the
+individual estimates (Table 2) as typical values:
+
+* `Leung_2014_telbivudine`
+* `Leung_2014_tenofovir`
+* `Leung_2014_telbivudine_tenofovir`
+
+All three are deterministic: the source reports per-arm medians and ranges of
+individual fits, with no population variability and no residual-error model.
+
+## Packaged form
+
+Setting eps = eta = 0 before treatment and requiring a steady state gives
+p = c V0 / I0 and beta (Tg - I0) = delta I0 / V0. Writing i = I / I0, the
+equations become
+
+```
+V'(t) = (1 - eps) c V0 i(t) - c V(t)
+i'(t) = (1 - eta) delta ((1 - f0 i(t)) / (1 - f0)) V(t) / V0 - delta i(t)
+```
+
+which still depend on f0 = I0 / Tg, the fraction of target cells infected
+before treatment. The paper does not report Tg, I0 or f0. The packaged models
+use the constant-target-cell limit f0 = 0, which removes it:
+
+```
+d/dt(virus)    = (1 - eps) * kel_virus * v0 * infected - kel_virus * virus
+d/dt(infected) = (1 - eps_infect) * delta * virus / v0 - delta * infected
+virus(0) = v0,  infected(0) = 1
+```
+
+The section [Sensitivity to the baseline infected fraction](#f0) shows that
+this choice moves the 12-week HBV DNA prediction by less than 0.05 log10
+copies/mL for any f0 up to 0.9.
+
+# Population
+
+All 46 patients were Chinese adults aged 18-40 years recruited in Hong Kong
+(ClinicalTrials.gov NCT00804622), HBeAg-positive with HBV DNA of at least
+7 log10 copies/mL and ALT at or below the upper limit of normal. One patient in
+the combination arm stopped treatment in week 1 because of nausea and dyspepsia.
+
+```{r population}
+tibble::tribble(
+  ~Characteristic, ~Telbivudine, ~Tenofovir, ~`Telbivudine plus tenofovir`,
+  "N", "16", "14", "16",
+  "Age, mean (SD), years", "28.0 (7.6)", "27.3 (4.9)", "28.9 (5.6)",
+  "Female, n (%)", "7 (44)", "5 (36)", "10 (63)",
+  "Asian (Chinese), n (%)", "16 (100)", "14 (100)", "16 (100)",
+  "Baseline HBV DNA, mean (SD), log10 copies/mL", "8.98 (0.59)", "8.78 (0.87)", "8.89 (0.60)",
+  "Baseline ALT, mean (SD), IU/L", "31.6 (12.8)", "33.9 (18.6)", "33.3 (21.2)"
+) |>
+  knitr::kable(caption = "Patient demographics and baseline characteristics (Leung 2014 Table 1).")
+```
+
+The same information is in each model's `population` metadata, for example
+`readModelDb("Leung_2014_telbivudine")()$population`.
+
+# Source trace
+
+```{r source-trace}
+tibble::tribble(
+  ~Parameter, ~Symbol, ~Telbivudine, ~Tenofovir, ~Combination, ~Source,
+  "lkel_virus", "c (1/day)", "0.97", "1.02", "0.88", "Table 2, median",
+  "ldelta", "delta (1/day)", "0.04", "0.05", "0.05", "Table 2, median",
+  "eps", "epsilon", "0.997", "0.994", "0.995", "Table 2, median (%)",
+  "eps_infect", "eta (fixed)", "0.5", "0.5", "0.5", "Methods, Viral Kinetics",
+  "lrbase", "V0 (copies/mL)", "10^8.98", "10^8.78", "10^8.89", "Table 1, mean log10 HBV DNA",
+  "model()", "V' and I' equations", "", "", "", "Methods, Viral Kinetics (equation)",
+  "model()", "p, beta from steady state", "", "", "", "Methods, Viral Kinetics (text)",
+  "model()", "(Tg - I) held at (Tg - I0)", "", "", "", "Constant-target-cell limit; f0 not reported"
+) |>
+  knitr::kable(caption = "Where each value and equation comes from.")
+```
+
+Every ODE term carries units of state per day: `kel_virus` [1/day] times
+`virus` [copies/mL]; `kel_virus * v0 * infected` [1/day x copies/mL x
+fraction]; `delta * virus / v0` [1/day x fraction].
+
+# Checks against the reported half-lives and first-phase decline
+
+Table 2 also reports the free-virion and infected-cell half-lives. They are the
+medians of ln(2)/c and ln(2)/delta over patients, so they agree closely but not
+exactly with ln(2) of the median rate constants (a median does not commute with
+a nonlinear transform, and delta is rounded to two decimals).
+
+```{r half-lives}
+hl <- tibble::tibble(
+  Arm = names(arms),
+  c = vapply(mods, function(m) exp(m$theta[["lkel_virus"]]), numeric(1)),
+  delta = vapply(mods, function(m) exp(m$theta[["ldelta"]]), numeric(1)),
+  eps = vapply(mods, function(m) m$theta[["eps"]], numeric(1))
+) |>
+  mutate(
+    hl_virus_h = log(2) / c * 24,
+    hl_virus_h_paper = c(17.1, 16.5, 18.9),
+    hl_infected_d = log(2) / delta,
+    hl_infected_d_paper = c(16.2, 12.9, 14.1),
+    first_phase = -log10(1 - eps),
+    first_phase_fig2 = c(2.47, 2.22, 2.22)
+  )
+stopifnot(
+  all(abs(hl$hl_virus_h / hl$hl_virus_h_paper - 1) < 0.05),
+  all(abs(hl$hl_infected_d / hl$hl_infected_d_paper - 1) < 0.10),
+  all(abs(hl$first_phase - hl$first_phase_fig2) < 0.15)
+)
+hl |>
+  select(Arm, hl_virus_h, hl_virus_h_paper, hl_infected_d, hl_infected_d_paper,
+         first_phase, first_phase_fig2) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  rename(
+    "Virion t1/2, model (h)" = hl_virus_h,
+    "Virion t1/2, Table 2 (h)" = hl_virus_h_paper,
+    "Infected-cell t1/2, model (day)" = hl_infected_d,
+    "Infected-cell t1/2, Table 2 (day)" = hl_infected_d_paper,
+    "First-phase log decay, model" = first_phase,
+    "First-phase log decay, Figure 2 median" = first_phase_fig2
+  ) |>
+  knitr::kable(caption = "Derived quantities against Table 2 and Figure 2.")
+```
+
+The first-phase log decay is -log10(1 - eps), the drop that virion production
+blocking alone produces. The Figure 2 medians were read off the box plot by the
+maintainers (about +/- 0.03); the telbivudine arm sits highest, as the paper
+describes.
+
+# Untreated steady state
+
+With both drug efficiencies set to zero the states must stay at their initial
+values, because the initial condition is the pre-treatment steady state.
+
+```{r steady-state}
+grid <- rxode2::et(seq(0, 84, by = 0.25))
+drift <- vapply(mods, function(m) {
+  untreated <- suppressMessages(m |> rxode2::ini(eps = 0, eps_infect = 0))
+  s <- as.data.frame(rxode2::rxSolve(untreated, grid))
+  max(abs(s$virus / s$virus[1] - 1), abs(s$infected - 1))
+}, numeric(1))
+print(signif(drift, 3))
+stopifnot(all(drift < 1e-6))
+```
+
+# HBV DNA decline over 12 weeks (Figure 1)
+
+Day 1 of the study is the pre-dose baseline, so study day N is N - 1 days after
+the first dose: Day 2 is t = 1, Week 3 (Day 22) is t = 21 and Week 12 (Day 85)
+is t = 84.
+
+```{r simulate}
+sim <- bind_rows(lapply(names(arms), function(a) {
+  s <- as.data.frame(rxode2::rxSolve(mods[[a]], grid))
+  tibble::tibble(arm = a, time = s$time, log10_viral_load = s$log10_viral_load,
+                 change = s$log10_viral_load - s$log10_viral_load[1])
+}))
+stopifnot(!anyNA(sim$log10_viral_load))
+
+observed <- tibble::tribble(
+  ~arm, ~time, ~change,
+  "Telbivudine", 1, -0.53,
+  "Tenofovir", 1, -0.58,
+  "Telbivudine plus tenofovir", 1, -0.54,
+  "Telbivudine", 21, -2.9,
+  "Tenofovir", 21, -2.9,
+  "Telbivudine plus tenofovir", 21, -3.1,
+  "Telbivudine", 84, -3.852,
+  "Tenofovir", 84, -4.175,
+  "Telbivudine plus tenofovir", 84, -4.374
+)
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Leung 2014: typical-value HBV DNA change from baseline (lines) against the observed arm means the paper states in the text (points; Day 2, Week 3 and Week 12)."}
+ggplot(sim, aes(time / 7, change, colour = arm, linetype = arm)) +
+  geom_line() +
+  geom_point(data = observed, size = 2.5) +
+  scale_x_continuous(breaks = 0:12) +
+  coord_cartesian(ylim = c(-6, 0)) +
+  labs(x = "Weeks", y = "HBV DNA change from baseline (log10 copies/mL)",
+       colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r compare}
+cmp <- observed |>
+  left_join(sim |> select(arm, time, simulated = change), by = c("arm", "time")) |>
+  mutate(difference = simulated - change)
+stopifnot(
+  all(abs(cmp$difference[cmp$time >= 21]) < 0.4),
+  all(abs(cmp$difference[cmp$time == 1]) < 0.2)
+)
+cmp |>
+  mutate(
+    Visit = c(`1` = "Day 2", `21` = "Week 3", `84` = "Week 12")[as.character(time)],
+    across(c(simulated, difference), \(x) round(x, 2))
+  ) |>
+  select(arm, Visit, change, simulated, difference) |>
+  rename(
+    Arm = arm,
+    "Observed mean change" = change,
+    "Simulated typical change" = simulated,
+    "Simulated - observed" = difference
+  ) |>
+  knitr::kable(caption = "HBV DNA change from baseline (log10 copies/mL), observed means from the Results and Discussion text.")
+```
+
+The typical-value curves reproduce the biphasic shape of Figure 1 -- a rapid
+first phase over about two weeks followed by a slower second phase -- and land
+within 0.4 log10 copies/mL of the observed arm means at Weeks 3 and 12 (0.04 to
+0.38), with the arms in the observed order at Week 12 (combination, then
+tenofovir, then telbivudine). Exact agreement is not expected: the curves are
+built from the median of each parameter over patients, while the points are
+arithmetic means of the observed declines, and the per-arm medians understate
+the slightly larger mean decline of the combination arm. The model also carries
+no delay before the drug acts, and it under-predicts the Day 2 decline by 0.11
+to 0.16 log10 copies/mL.
+
+# Sensitivity to the baseline infected fraction {#f0}
+
+The source equation keeps the target-cell term (Tg - I(t)). Its effect enters
+through f0 = I0 / Tg, which the paper does not report. The chunk below solves
+the normalised form of the printed equations with f0 as a parameter and
+compares it to the packaged f0 = 0 limit for each arm.
+
+```{r f0-model}
+vk_f0 <- rxode2::rxode2({
+  d/dt(virus) <- (1 - eps) * kel_virus * v0 * infected - kel_virus * virus
+  d/dt(infected) <- (1 - eps_infect) * delta * ((1 - f0 * infected) / (1 - f0)) *
+    virus / v0 - delta * infected
+  virus(0) <- v0
+  infected(0) <- 1
+  log10_viral_load <- log10(virus)
+})
+
+f0_values <- c(0, 0.25, 0.5, 0.75, 0.9, 0.99)
+sens <- bind_rows(lapply(names(arms), function(a) {
+  th <- mods[[a]]$theta
+  bind_rows(lapply(f0_values, function(f0) {
+    s <- as.data.frame(rxode2::rxSolve(
+      vk_f0, grid,
+      params = c(kel_virus = exp(th[["lkel_virus"]]), delta = exp(th[["ldelta"]]),
+                 eps = th[["eps"]], eps_infect = th[["eps_infect"]],
+                 v0 = exp(th[["lrbase"]]), f0 = f0)
+    ))
+    tibble::tibble(arm = a, f0 = f0, time = s$time, log10_viral_load = s$log10_viral_load)
+  }))
+}))
+stopifnot(!anyNA(sens$log10_viral_load))
+
+# f0 = 0 in the general form must reproduce the packaged model exactly.
+ref <- sens |> filter(f0 == 0) |> select(arm, time, ref = log10_viral_load)
+chk0 <- ref |> left_join(sim |> select(arm, time, log10_viral_load), by = c("arm", "time"))
+stopifnot(max(abs(chk0$ref - chk0$log10_viral_load)) < 1e-6)
+
+sens_tab <- sens |>
+  left_join(ref, by = c("arm", "time")) |>
+  group_by(arm, f0) |>
+  summarise(
+    max_abs_diff = max(abs(log10_viral_load - ref)),
+    week12_change = log10_viral_load[time == 84] - log10_viral_load[time == 0],
+    .groups = "drop"
+  )
+stopifnot(
+  all(sens_tab$max_abs_diff[sens_tab$f0 <= 0.5] < 0.01),
+  all(sens_tab$max_abs_diff[sens_tab$f0 <= 0.9] < 0.05)
+)
+sens_tab |>
+  mutate(across(c(max_abs_diff, week12_change), \(x) round(x, 3))) |>
+  rename(
+    Arm = arm,
+    "f0 = I0 / Tg" = f0,
+    "Max |difference| from f0 = 0, weeks 0-12 (log10 copies/mL)" = max_abs_diff,
+    "Week 12 change from baseline (log10 copies/mL)" = week12_change
+  ) |>
+  knitr::kable(caption = "Effect of the unreported baseline infected fraction on the predicted HBV DNA trajectory.")
+```
+
+Because eps is above 0.99 in every arm and eta = 0.5 halves new infection, the
+infected-cell pool falls quickly and the target-cell term barely changes over
+12 weeks: the trajectory differs from the f0 = 0 limit by less than 0.01 log10
+copies/mL up to f0 = 0.5 and by less than 0.05 log10 copies/mL up to f0 = 0.9.
+Only when nearly every target cell is infected before treatment (f0 = 0.99) does
+the Week 12 decline shift appreciably, by 0.17 (telbivudine) to 0.42 (tenofovir)
+log10 copies/mL, as the freed target cells allow residual re-infection to slow
+the second phase.
+
+# Assumptions and deviations
+
+* **Constant-target-cell limit.** The printed equation keeps (Tg - I(t)), but
+  neither Tg, I0 nor their ratio f0 is reported. The packaged models use the
+  f0 = 0 limit, in which (Tg - I) stays at its pre-treatment value; the
+  sensitivity table above shows when this would matter.
+* **Scaled infected-cell state.** With p and beta eliminated by the
+  pre-treatment steady state, the absolute size of the infected-cell pool is not
+  identified. `infected` is therefore expressed as a fraction of its
+  pre-treatment level (1 at time 0), and no value of p or beta is carried.
+* **Typical values are arm medians.** Table 2 reports the median and range of
+  the individual least-squares estimates per arm. These medians are used as
+  typical values; the source has no population model, so no between-subject
+  variability or residual error is included.
+* **Baseline HBV DNA.** V0 is set to 10 raised to the arm-mean baseline log10
+  HBV DNA of Table 1. The change from baseline, which is what the paper reports
+  and plots, does not depend on V0.
+* **Drug effect from time 0.** eps and eta act at full strength from the first
+  dose, with no pharmacokinetic delay, and stay constant for the 12 treatment
+  weeks the model was fitted to. The models do not describe the post-treatment
+  follow-up.
+* **Figure 2 values.** The first-phase log-decay medians used in the check
+  above were read off Figure 2 by the maintainers.
+* **No errata.** No erratum or correction to the article was found on PubMed or
+  the publisher's page (checked December 2026).

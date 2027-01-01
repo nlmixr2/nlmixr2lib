@@ -33,7 +33,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Vigan 2014 imiglucerase ([doi:10.1186/1750-1172-9-95](https://doi.org/10.1186/1750-1172-9-95)) -- Gaucher disease patients of the French Gaucher Disease Registry on enzyme replacement therapy (ferritin, chitotriosidase, hemoglobin and platelet response).
+- Add Leung 2014 telbivudine, tenofovir and telbivudine plus tenofovir HBV viral-kinetic models ([doi:10.1007/s40121-014-0039-5](https://doi.org/10.1007/s40121-014-0039-5)) -- treatment-naive immunotolerant adults with HBeAg-positive chronic hepatitis B.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
