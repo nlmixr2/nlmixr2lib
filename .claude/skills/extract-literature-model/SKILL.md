@@ -231,9 +231,33 @@ so the model errors at load and its vignette dies at render, not at write time.
 
 This bites **eta / omega lines specifically**, because those conventionally
 carry no `label()` and are exactly where an author wants to quote a source
-table's row name (`$OMEGA`, "eta CL variance", "POPIIV KA 34.6%"). Lines that
-do carry a `label()` are unaffected — rxode2 does not promote a comment when a
-label is already present.
+table's row name (`$OMEGA`, "eta CL variance", "POPIIV KA 34.6%").
+
+**A `label()` protects the line only when it is written in double quotes.**
+Against `label('…')` in single quotes the comment wins and becomes the label:
+
+```r
+# WRONG - the comment replaces the label, which is silently discarded
+lq <- fixed(log(3)) ; label('Intercompartmental clearance (L/h)') # Table 2 Q fixed
+
+# RIGHT
+lq <- fixed(log(3)) ; label("Intercompartmental clearance (L/h)") # Table 2 Q fixed
+```
+
+Measured on rxode2 5.1.8 with `sys.source(keep.source = TRUE)`: the
+single-quoted line resolves to the label "Table 2 Q fixed", the double-quoted
+one keeps its own text. So a single-quoted label does not merely fail to
+protect the line — it hands the parameter the comment as its label, which then
+trips the unit check ("has no readable unit") and, on a `fixed()` line, the
+redundancy check below.
+
+This is invisible under plain `Rscript`, where `keep.source` is `FALSE`,
+comments are never promoted and a single-quoted label resolves correctly. The
+package's own per-model check and `buildModelDb()` both run that way; the
+shard tests and `R CMD check` keep the source, so the failure appears only
+there. To reproduce a suspected case locally, load the file the way the suite
+does — `sys.source(file, envir = env, keep.source = TRUE)` under
+`options(keep.source = TRUE)` — before calling `checkModelConventions()`.
 
 The enumerating test `no ini() line carries a quoted trailing comment rxode2
 would promote into a broken label` in `tests/testthat/test-checkModelConventions.R`
@@ -246,6 +270,31 @@ rather than only in the test.
 ### Fixed parameters in `ini()`
 
 Wrap fixed values in `fixed()` in `ini()` for ALL parameter types (structural THETAs, allometric exponents, IIVs, residual error, covariate effects). The `log()` goes **inside** `fixed()` for log-transformed parameters (`lcl <- fixed(log(2))`, never `log(fixed(2))`). Failing to encode the fixed status loses load-bearing provenance — a downstream user cannot tell whether the value was estimated or held constant.
+
+**Do not write the word "fixed" in the label of a `fixed()` parameter, or in a
+trailing comment that will become its label.** `fixed()` is the
+machine-readable statement; `checkModelConventions()` raises the
+error-severity `fixed_label_redundant` when the label says it again. Keep the
+provenance and drop the word — "fixed from Rizk 2015" becomes "from Rizk 2015".
+
+Only the whole word "fixed" is matched, in any case
+(`nlmixr2lib:::.redundantFixedPattern`), so the source's own abbreviations are
+safe and should be kept: `# $OMEGA 0.09 FIX`, `# Table 2 Q1 (fix)` and
+`# fix=true` all pass, while "Fixed" and "FIXED" do not. "Fixed effect",
+"fixed dose" and "fixed dosing" are exempted as terms that modify something
+other than this parameter's estimation status. This is why the library carries
+thousands of `FIX` comments without a finding.
+
+The trap is an eta line, which conventionally carries no `label()`, so its
+comment becomes the label under a source-keeping load:
+
+```r
+# WRONG - the comment becomes the label and says "Fixed" beside fixed()
+etalcl ~ fixed(0.6241) # Table 5 IIV 79% Fixed; 0.79^2
+
+# RIGHT
+etalcl ~ fixed(0.6241) # Table 5 IIV 79%; 0.79^2
+```
 
 See `references/parameter-names.md` § "Fixed parameters" for source signals (prose, NONMEM `FIX` flag, allometric exponents without uncertainty, F1 anchors, upstream-inherited parameters) and encoding examples. When in doubt — a $THETA reported with an RSE of 0% but no FIX flag, or a parameter reported to three decimal places with no uncertainty — sidecar-ask the operator before guessing.
 
