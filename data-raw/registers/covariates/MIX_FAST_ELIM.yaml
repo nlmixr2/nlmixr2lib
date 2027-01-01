@@ -30,6 +30,8 @@ example_models:
 - Rossouw_2026_isoniazid.R
 - Ding_2020_isoniazid.R
 - Thorsted_2020_cefuroxime_endotoxin.R
+- FDA_2016_blinatumomab_sponsor.R
+- FDA_2016_blinatumomab_reviewer.R
 notes: 'Pre-named by the `MIX_PDI` register entry''s Notes block ("mixture indicators
   from unrelated dichotomies should register a new canonical name (e.g., `MIX_FAST_ELIM`
   for a fast/slow eliminator mixture)"). Population probability of `MIX_FAST_ELIM

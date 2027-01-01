@@ -1,0 +1,415 @@
+---
+title: "Blinatumomab pediatric popPK (FDA 2016 review of BLA 125557)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Blinatumomab pediatric popPK (FDA 2016 review of BLA 125557)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA pediatric Clinical Pharmacology Review of BLINCYTO (blinatumomab),
+BLA 125557 SDN 127 (pediatric patients and adults under 45 kg; review signed
+2016-08-10, Reference ID 3970500), prints two population PK models fitted to
+the same combined pediatric and adult dataset:
+
+* **`FDA_2016_blinatumomab_sponsor`** -- fitted by the **sponsor** (Amgen),
+  Section 4.1.2 and Table 7 of the review. This is the model developed for the
+  original adult approval (BLA 125557 ORIG-1, 2014-12-03), re-estimated with
+  the pediatric study MT103-205 added. Creatinine clearance (CrCL) is the only
+  covariate (on CL).
+* **`FDA_2016_blinatumomab_reviewer`** -- fitted independently by the **FDA
+  pharmacometrics reviewer** (NONMEM 7.3), Section 4.1.3 and Table 8. The
+  reviewer replaced CrCL with body surface area (BSA) on both CL and V,
+  arguing that blinatumomab elimination is non-renal and that BSA supports
+  the BSA-based pediatric dose.
+
+```{r load-models}
+mod_sp <- rxode2::rxode(readModelDb("FDA_2016_blinatumomab_sponsor"))
+mod_rv <- rxode2::rxode(readModelDb("FDA_2016_blinatumomab_reviewer"))
+```
+
+* Sponsor model: `r mod_sp$description`
+* Reviewer model: `r mod_rv$description`
+* Citation: `r mod_sp$reference`
+
+Both models are one-compartment with linear elimination and a two-class
+mixture on CL, with log-normal IIV on CL and on the magnitude of the residual
+error, and a log-scale additive residual error estimated separately for the
+multicenter sparse-sampling studies (MT103-205 and MT103-211) and for the
+single-site intensive-sampling studies (MT103-104, -202, -206).
+
+A related but different model is already in the library:
+`Clements_2020_blinatumomab` (Clements 2020, Clin Pharmacokinet) is a later
+Amgen analysis of 674 patients from eight studies with BSA on CL and no
+mixture, so it is neither of the two models here.
+
+# Population
+
+The combined dataset held 3125 serum concentrations from 382 patients:
+46 children from MT103-205 (318 samples; 8 infants, 32 children, 6
+adolescents; median age 5.0 years, range 0.62-16.0; median weight 21.2 kg;
+median BSA 0.83 m2, range 0.37-1.77) and 336 adults from MT103-104, -202, -206
+and -211 (median age 44 years, 18-80; median weight 74 kg; median BSA 1.89 m2,
+1.39-2.70). Creatinine clearance was computed by the Schwartz equation in
+children (median 70.7 mL/min, 17.5-150) and by Cockcroft-Gault in adults
+(median 113 mL/min, 38.5-150), and values above 150 mL/min were truncated to
+150. 38 % of patients were female and more than 84 % White (Table 6 and
+review p. 13).
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: one compartment, linear elimination, cIV input, two-class CL mixture | -- | Review p. 13 (Section 4.1.2); p. 18 (Section 4.1.3) |
+| Sponsor `lcl` | 1.56 L/h (subpopulation 1, CrCL 70.7 mL/min) | Table 7 |
+| Sponsor `e_mix_fast_elim_cl` | log(4.75 / 1.56) | Table 7 (subpopulation 2 = 4.75 L/h) |
+| Sponsor mixture proportion | 0.886 in subpopulation 1 | Table 7 |
+| Sponsor `e_crcl_cl`, form `CL (CrCL/70.7)^theta` | 0.532 | Table 7 and its footnote a |
+| CrCL cap at 150 mL/min | -- | Review p. 13; Table 6 footnote 2 |
+| Sponsor `lvc` | 6.03 L | Table 7 |
+| Sponsor `etalcl`, `etaexpSd` and their covariance | 35.8 and 35.1 CV%; R2 = 0.066 | Table 7 |
+| Sponsor `expSd_Cc_mt103_205_211`, `expSd_Cc_mt103_104_202_206` | 56.7 and 40.5 CV% | Table 7 |
+| Reviewer `lcl` | 2.02 L/h (subpopulation 1, BSA 1.84 m2) | Table 8 |
+| Reviewer `e_mix_fast_elim_cl` | log(7.01 / 2.02) | Table 8 |
+| Reviewer mixture proportion | 91.4 % in subpopulation 1 | Table 8 |
+| Reviewer `lvc` | 5.95 L | Table 8 |
+| Reviewer `e_bsa_cl`, `e_bsa_vc`, form `(BSA/1.84)^scaling factor` | 0.716, 0.755 | Table 8; equation and text p. 18 |
+| Reviewer `etalcl`, `etaexpSd` | 37.7 and 34.4 CV% | Table 8 |
+| Reviewer `expSd_Cc_mt103_205_211`, `expSd_Cc_mt103_104_202_206` | 56.7 and 40.1 % | Table 8 |
+| Concentration unit pg/mL | -- | Table 2; Figures 1, 4 and 5 |
+
+# Closed-form checks against the review's own derived numbers
+
+The review states (p. 14) that in the sponsor's model 'a 50% reduction in
+CrCL (ie, from 60 to 30 mL/min) [is] associated with a 31% reduction in
+blinatumomab systemic CL', and (p. 17) that in the reviewer's model the BSA
+exponent on CL is 0.716. The first is an exact check of the CrCL power form.
+
+```{r closed-form}
+th_sp <- mod_sp$theta
+th_rv <- mod_rv$theta
+crcl_drop_pct <- 100 * (1 - (30 / 60)^th_sp[["e_crcl_cl"]])
+crcl_drop_pct
+stopifnot(round(crcl_drop_pct) == 31)
+
+typical <- data.frame(
+  model = c("sponsor", "sponsor", "reviewer", "reviewer"),
+  subpopulation = c(1, 2, 1, 2),
+  cl = c(
+    exp(th_sp[["lcl"]]), exp(th_sp[["lcl"]] + th_sp[["e_mix_fast_elim_cl"]]),
+    exp(th_rv[["lcl"]]), exp(th_rv[["lcl"]] + th_rv[["e_mix_fast_elim_cl"]])
+  ),
+  table_cl = c(1.56, 4.75, 2.02, 7.01)
+)
+knitr::kable(typical, digits = 3, caption = "Typical CL by mixture class (L/h) against Tables 7 and 8.")
+stopifnot(all(abs(typical$cl / typical$table_cl - 1) < 1e-9))
+```
+
+The model reproduces the 31 % reduction exactly (30.8 %).
+
+# Virtual cohort
+
+Table 2 of the review reports observed steady-state concentrations (Css) by
+dose in the pediatric study MT103-205 (BSA-based 5 and 15 ug/m2/day, all ages
+up to 17 years) and in the adult study MT103-211 (fixed 9 and 28 ug/day). The
+cohort reproduces those four arms with 100 subjects each.
+
+Children: BSA log-normal with median 0.83 m2, truncated to 0.37-1.77 m2
+(Table 6). Adults: BSA log-normal with median 1.89 m2, truncated to 1.39-2.70.
+Creatinine clearance follows the near-linear relation with BSA of the review's
+Figure 6 (about 50 mL/min at 0.5 m2 to 140 mL/min at 2.5 m2), scaled to the
+Table 6 medians of each group (70.7 mL/min in children, 113 in adults), with a
+30 % log-normal scatter, and is truncated to 150 mL/min as in the analysis
+dataset. Mixture class is drawn per subject with each model's own printed
+proportion. Both studies are in the multicenter sparse-sampling group
+(`STUDY_MT103_205_211 = 1`).
+
+```{r cohort}
+rxode2::rxSetSeed(20160810)
+n_per_arm <- 100
+
+draw_trunc_lnorm <- function(n, median, sdlog, lo, hi) {
+  x <- exp(rnorm(5 * n, log(median), sdlog))
+  x <- x[x >= lo & x <= hi]
+  stopifnot(length(x) >= n)
+  x[seq_len(n)]
+}
+
+arms <- data.frame(
+  arm = c("Pediatric 5 ug/m2/day", "Pediatric 15 ug/m2/day", "Adult 9 ug/day", "Adult 28 ug/day"),
+  group = c("pediatric", "pediatric", "adult", "adult"),
+  dose_value = c(5, 15, 9, 28),
+  per_m2 = c(TRUE, TRUE, FALSE, FALSE),
+  stringsAsFactors = FALSE
+)
+
+cohort <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+  ped <- arms$group[i] == "pediatric"
+  bsa <- if (ped) {
+    draw_trunc_lnorm(n_per_arm, 0.83, 0.35, 0.37, 1.77)
+  } else {
+    draw_trunc_lnorm(n_per_arm, 1.89, 0.12, 1.39, 2.70)
+  }
+  # Figure 6 regression line, rescaled to the Table 6 median of the group.
+  crcl_line <- 27 + 45 * bsa
+  crcl_med <- if (ped) 70.7 else 113
+  crcl <- crcl_line * crcl_med / (27 + 45 * if (ped) 0.83 else 1.89) * exp(rnorm(n_per_arm, 0, 0.3))
+  data.frame(
+    arm = arms$arm[i], group = arms$group[i], BSA = bsa,
+    CRCL = pmin(crcl, 150),
+    daily_ug = if (arms$per_m2[i]) arms$dose_value[i] * bsa else arms$dose_value[i]
+  )
+}))
+cohort$id <- seq_len(nrow(cohort))
+cohort$mix_sp <- rbinom(nrow(cohort), 1, 1 - 0.886)
+cohort$mix_rv <- rbinom(nrow(cohort), 1, 1 - 0.914)
+cohort$STUDY_MT103_205_211 <- 1
+
+cohort |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    BSA_median = median(BSA),
+    CRCL_median = median(CRCL),
+    fast_sponsor = mean(mix_sp),
+    fast_reviewer = mean(mix_rv)
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort covariates by age group.")
+```
+
+# Simulation
+
+Each subject receives a 7-day continuous infusion, sampled over the last day
+of the infusion and for 24 h after it stops. Observation rows are on the
+`central` compartment; `Cc` (pg/mL, the individual prediction) is returned
+alongside.
+
+```{r simulate}
+inf_h <- 168
+obs_t <- sort(unique(c(0, seq(144, inf_h, by = 2), inf_h + c(0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24))))
+
+make_events <- function(mix_col) {
+  covs <- cohort |>
+    dplyr::transmute(id, arm, BSA, CRCL, STUDY_MT103_205_211, MIX_FAST_ELIM = .data[[mix_col]])
+  dose_rows <- cohort |>
+    dplyr::transmute(id, time = 0, amt = daily_ug * inf_h / 24, rate = daily_ug / 24, evid = 1L, cmt = "central")
+  obs_rows <- cohort |>
+    dplyr::select(id) |>
+    tidyr::crossing(time = obs_t) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::left_join(covs, by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+sim_sp <- rxode2::rxSolve(mod_sp, events = make_events("mix_sp"), keep = "arm", returnType = "data.frame")
+sim_rv <- rxode2::rxSolve(mod_rv, events = make_events("mix_rv"), keep = "arm", returnType = "data.frame")
+sim <- dplyr::bind_rows(
+  dplyr::mutate(sim_sp, model = "sponsor"),
+  dplyr::mutate(sim_rv, model = "reviewer")
+)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+```{r profile-plot}
+sim |>
+  dplyr::filter(time >= 144) |>
+  dplyr::group_by(model, arm, time) |>
+  dplyr::summarise(q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time - inf_h, q50, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~arm, ncol = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Time after end of infusion (h)", y = "Blinatumomab (pg/mL)",
+    caption = "Median and 90% interval of the individual predictions (no residual error)."
+  )
+```
+
+# Replicating Figure 3: clearance against BSA
+
+Figure 3 of the review plots the individual clearance against BSA with the
+reviewer's population prediction line. The typical line for the majority
+subpopulation and the fast-eliminating subpopulation are drawn below, with
+the simulated individual CL of the reviewer's model overlaid.
+
+```{r figure-3}
+bsa_grid <- seq(0.37, 2.7, length.out = 100)
+lines_df <- rbind(
+  data.frame(BSA = bsa_grid, subpopulation = "1 (91.4%)", cl = exp(th_rv[["lcl"]]) * (bsa_grid / 1.84)^th_rv[["e_bsa_cl"]]),
+  data.frame(
+    BSA = bsa_grid, subpopulation = "2 (8.6%)",
+    cl = exp(th_rv[["lcl"]] + th_rv[["e_mix_fast_elim_cl"]]) * (bsa_grid / 1.84)^th_rv[["e_bsa_cl"]]
+  )
+)
+ind_cl <- sim_rv |>
+  dplyr::filter(time == 0) |>
+  dplyr::distinct(id, BSA, cl)
+ggplot() +
+  geom_point(data = ind_cl, aes(BSA, cl), shape = 1, alpha = 0.5) +
+  geom_line(data = lines_df, aes(BSA, cl, linetype = subpopulation)) +
+  scale_y_log10() +
+  labs(x = "BSA (m2)", y = "CL (L/h)", caption = "Replicates the layout of Figure 3 of the review (reviewer's model).")
+```
+
+# NCA with PKNCA
+
+The average concentration over the last 24 h of infusion (144-168 h) is the
+steady-state concentration, and the terminal half-life is estimated from the
+post-infusion samples.
+
+```{r pknca}
+dose_df <- cohort |>
+  dplyr::transmute(id, arm, time = 0, amt = daily_ug * inf_h / 24, duration = inf_h)
+
+run_nca <- function(sim_m) {
+  conc <- sim_m |>
+    dplyr::select(id, arm, time, Cc) |>
+    dplyr::group_by(id) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup() |>
+    as.data.frame()
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id, route = "intravascular", duration = "duration")
+  intervals <- data.frame(
+    start = c(144, inf_h), end = c(inf_h, inf_h + 24),
+    cav = c(TRUE, FALSE), half.life = c(FALSE, TRUE)
+  )
+  nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(nca) |>
+    dplyr::filter(PPTESTCD %in% c("cav", "half.life")) |>
+    dplyr::select(id, arm, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+}
+nca_ind <- dplyr::bind_rows(
+  dplyr::mutate(run_nca(sim_sp), model = "sponsor"),
+  dplyr::mutate(run_nca(sim_rv), model = "reviewer")
+)
+stopifnot(!anyNA(nca_ind$cav), !anyNA(nca_ind$half.life))
+```
+
+# Comparison against the observed Css (Table 2)
+
+Table 2 reports arithmetic means of observed Css, so the simulated individual
+Css values are summarised by the arithmetic mean as well (a pre-aggregated
+frame is passed to `ncaComparisonTable()`). The half-life is compared with the
+pediatric (all ages up to 17 years, 2.19 h) and the combined adult (2.11 h)
+NCA means.
+
+```{r nca-compare}
+ref_css <- data.frame(
+  arm = c("Pediatric 5 ug/m2/day", "Pediatric 15 ug/m2/day", "Adult 9 ug/day", "Adult 28 ug/day"),
+  cav = c(162, 533, 211, 621)
+)
+ref_hl <- data.frame(arm = c("Pediatric", "Adult"), half.life = c(2.19, 2.11))
+
+compare_model <- function(m) {
+  d <- dplyr::filter(nca_ind, model == m)
+  sim_css <- d |>
+    dplyr::group_by(arm) |>
+    dplyr::summarise(cav = mean(cav), .groups = "drop")
+  sim_hl <- d |>
+    dplyr::mutate(arm = sub(" .*", "", arm)) |>
+    dplyr::group_by(arm) |>
+    dplyr::summarise(half.life = mean(half.life), .groups = "drop")
+  out <- rbind(
+    nlmixr2lib::ncaComparisonTable(sim_css, ref_css, by = "arm", units = c(cav = "pg/mL")),
+    nlmixr2lib::ncaComparisonTable(sim_hl, ref_hl, by = "arm", units = c(half.life = "h"))
+  )
+  list(table = out, css = sim_css)
+}
+cmp_sp <- compare_model("sponsor")
+cmp_rv <- compare_model("reviewer")
+knitr::kable(cmp_sp$table, caption = "Sponsor model versus Table 2 (arithmetic means). * differs by >20%.")
+knitr::kable(cmp_rv$table, caption = "Reviewer model versus Table 2 (arithmetic means). * differs by >20%.")
+
+css_diff <- function(css) 100 * (css$cav[match(ref_css$arm, css$arm)] / ref_css$cav - 1)
+diff_sp <- css_diff(cmp_sp$css)
+diff_rv <- css_diff(cmp_rv$css)
+stopifnot(
+  # Structural: a mis-transcribed CL, covariate exponent, reference value or
+  # dose unit moves every arm together by tens of percent.
+  # The sponsor's pediatric arms sit 25-40 % below Table 2 (discussed below),
+  # which moves its median across the four arms to about -20 %.
+  abs(median(diff_sp)) < 30,
+  abs(median(diff_rv)) < 25,
+  # The adult fixed-dose arms carry the most patients (132 and 160) and the
+  # least covariate extrapolation.
+  all(abs(diff_sp[3:4]) < 25),
+  all(abs(diff_rv[3:4]) < 25)
+)
+```
+
+The adult arms of both models agree with Table 2. In the pediatric arms the
+sponsor's model predicts a lower Css than observed: at the pediatric median
+CrCL of 70.7 mL/min its typical CL is 1.56 L/h, while a 0.83 m2 child on a
+BSA-based dose receives less than half the adult dose. The reviewer's BSA model
+lowers CL in small children (about 1.14 L/h at 0.83 m2) and brings the
+pediatric Css closer to Table 2, which is the argument the reviewer made for
+including BSA (review p. 9 and p. 17). The sponsor's pediatric half-life is
+also longer than the NCA value, because its V carries no size effect.
+
+Two features of Table 2 itself widen the pediatric gap. Its means are of
+observed concentrations and so carry the log-scale residual error (56.7 % in
+these studies), which on its own raises an arithmetic mean by about
+`r round(100 * (exp(0.567^2 / 2) - 1))` % over the individual predictions
+summarised here. And the observed Css and NCA CL are summarised separately as
+arithmetic means of skewed values: Table 2's own mean pediatric CL (1.51 L/h)
+at the 15 ug/m2/day dose of a 0.83 m2 child gives a Css of
+`r round(15 * 0.83 * 1e6 / (1.51 * 24 * 1000))` pg/mL, well below the
+533 pg/mL mean Css in the same table, and close to the sponsor model's
+prediction. The pediatric means also rest on 27 and 34 patients.
+
+# Assumptions and deviations
+
+* **Review year.** The task source is the 2016 pediatric supplement review
+  (BLA 125557 SDN 127, signed 2016-08-10), not the 2014 original approval; the
+  files take the 2016 date. The sponsor's model is the original-approval adult
+  model re-estimated on the combined dataset (review p. 13).
+* **%CV of the random effects.** Tables 7 and 8 print the IIV as CV%. They are
+  read as `sqrt(omega^2) x 100`, the convention the sponsor documents for this
+  model lineage (Clements 2020, Electronic Supplementary Material), so
+  `omega^2 = (CV/100)^2`. The exact log-normal conversion `log(1 + CV^2)` would
+  give variances about 6 % smaller.
+* **Sponsor IIV correlation.** Table 7 prints 'Interindividual variability
+  correlation (R2)' for eta CL and eta EPS as 0.066 (bootstrap 95 % CI
+  0.010-0.198). It is read as printed, as a squared correlation, with r =
+  +sqrt(0.066) = 0.257; R2 does not give the sign, and a positive sign is
+  assumed. The covariance is 0.257 x 0.358 x 0.351 = 0.0323. If the row is a
+  misprint for r = 0.066, the covariance would be 0.0083.
+* **Residual error.** Both tables print the residual variability as CV% of a
+  log-scale additive error ('additive on the log scale' in the sponsor's
+  model lineage), so the log-scale SD is CV/100. The IIV on the residual error
+  (`etaexpSd`) multiplies that SD per subject, as in `Clements_2020_blinatumomab`.
+* **Study indicator.** The residual SD is selected by `STUDY_MT103_205_211`
+  (1 = MT103-205 or MT103-211). The review attributes the larger residual error
+  in these two studies to multicenter sparse sampling but defines the groups
+  by study, so the indicator does too.
+* **Mixture.** The mixture class is a covariate, `MIX_FAST_ELIM` (1 = the
+  high-CL subpopulation 2); it is drawn per subject with probability 0.114
+  (sponsor) or 0.086 (reviewer). Neither model attributes the classes to a
+  measured characteristic.
+* **CrCL cap.** The sponsor's model applies the 150 mL/min truncation of the
+  analysis dataset inside `model()`, so raw CrCL can be supplied.
+* **No IIV on V in the reviewer's model.** Table 8 prints no IIV on V,
+  although its footnote lists shrinkage 'for IIV of CL, V1 and residual
+  error'; no IIV on V is encoded.
+* **Virtual cohort.** The review gives only medians and ranges of BSA and CrCL,
+  so the cohort's BSA spread and the CrCL-BSA relation (read approximately from
+  Figure 6) are assumptions of this article.
+* **Exposure-response.** Section 4.1.1 of the review reports exposure-response
+  summaries by exposure quartile only (Tables 3-5), with no fitted model, so
+  nothing is extracted from it.
