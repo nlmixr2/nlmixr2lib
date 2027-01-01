@@ -1,0 +1,538 @@
+---
+title: "VEGFR2-SphK1-calcium-ERK1/2 signalling in endothelial cells (Bazzazi 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VEGFR2-SphK1-calcium-ERK1/2 signalling in endothelial cells (Bazzazi 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bazzazi_2017_vegfr2Erk_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bazzazi_2017_vegfr2Erk_qsp"))$description`
+* Article: [PLoS Comput Biol 2017;13(2):e1005332](https://doi.org/10.1371/journal.pcbi.1005332)
+  (open access, PMC5298229). The supplementary S1 SBML File, S1 BioNetGen Text,
+  S1 Table (parameters) and S2 Table (seed species) are on the article page.
+
+Bazzazi and Popel built a rule-based model of VEGF165a signalling downstream of
+VEGFR2 in endothelial cells. Its distinguishing feature is a positive feedback
+loop through sphingosine kinase 1 (SphK1): ERK2 phosphorylates SphK1, calcium-bound
+CIB1 translocates it to the plasma membrane, and the sphingosine 1-phosphate
+(S1P) it makes activates Ras, which drives the Raf-MEK1/2-ERK1/2 cascade. A
+calcium module (IP3 receptor, SERCA and plasma membrane pumps, CRAC channels)
+controls the translocation step. BioNetGen expands the rules into 208 species and
+931 reactions (the paper says 932). The packaged model is that network, translated reaction by
+reaction from the authors' SBML export. It has no inter-individual variability and
+no residual error.
+
+```{r load-model}
+ui <- rxode2::rxode(readModelDb("Bazzazi_2017_vegfr2Erk_qsp"))
+p0 <- setNames(ui$iniDf$est, ui$iniDf$name)
+length(ui$state)
+```
+
+All solves below use tight tolerances. The network combines receptor
+dephosphorylation at 769 s^-1 and autophosphorylation at 4239 s^-1 with
+hour-long receptor trafficking, so it is stiff.
+
+```{r helpers}
+solve_ctl <- list(atol = 1e-10, rtol = 1e-8, maxsteps = 1e6)
+
+# Solve one parameter set per row of `pars` (a data frame without an id
+# column) and return the solution with an `id` column. rxSolve() names the
+# subject column `sim.id` when the parameters come from a data frame and omits
+# it for a single subject, so normalise it here.
+solve_set <- function(pars, times) {
+  pars$id <- seq_len(nrow(pars))
+  out <- do.call(
+    rxode2::rxSolve,
+    c(list(ui, rxode2::et(times), params = pars, returnType = "data.frame"), solve_ctl)
+  )
+  if ("sim.id" %in% names(out)) out$id <- out$sim.id
+  if (is.null(out$id)) out$id <- 1L
+  stopifnot(!anyNA(out$perk12), setequal(unique(out$id), pars$id))
+  out
+}
+
+# Per parameter set: peak pERK1/2 fraction and peak fractional pVEGFR2.
+peaks <- function(out) {
+  out |>
+    group_by(id) |>
+    summarise(
+      perk_max = max(perk12_frac),
+      pr2_max = max(pvegfr2 / vegfr2_total),
+      .groups = "drop"
+    )
+}
+```
+
+# Population
+
+The model describes a single vascular endothelial cell (surface area 1400 um^2;
+6000 VEGFR2, 2000 VEGFR1 and 40000 NRP1 per cell) stimulated at time 0 with
+VEGF165a. It was fitted by pattern search in MATLAB to published western-blot,
+flow-cytometry and calcium-imaging time courses from human umbilical vein
+endothelial cells (HUVEC) and porcine aortic endothelial cells (Figure 2). The
+default stimulus is 50 ng/mL VEGF165a (`VEGF165a_0` = 1.19e-3 uM).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Model component | Source |
+|---|---|
+| Network topology: 208 species, 931 reactions, mass-action and Michaelis-Menten-type rate laws with BioNetGen statistical factors | S1 SBML File, `listOfReactions` |
+| Functional rate laws `rateLaw1`-`rateLaw26` (VEGF depletion, PLCgamma, IP3/DAG generation, calcium fluxes, CRAC gating, SphK1, Ras, MEK and ERK kinetics) | S1 SBML File assignment rules; S1 BioNetGen Text `begin reaction rules`; S1 Model Description equations 1-15 |
+| Rate-law observables (`vegffrees`, `Cac`, `Caer`, `freepip2`, ...) and outputs | S1 SBML File assignment rules; S1 BioNetGen Text `begin observables` |
+| Parameter values (119, all fixed) | S1 BioNetGen Text `begin parameters` (full precision); S1 Table and S2 Table rows quoted on each `ini()` line |
+| Initial conditions | S1 BioNetGen Text `begin seed species`; S2 Table |
+| States `s1`-`s208` | SBML species `S1`-`S208`; the BioNetGen pattern of each is in the model's `speciesPattern` metadata |
+
+```{r param-table}
+ui$iniDf |>
+  select(Parameter = name, Value = est, Description = label) |>
+  knitr::kable(digits = 6)
+```
+
+The S1 Table disagrees with the deposited model in three values. The model
+uses the deposited value in each case, because that is the version that was
+run (see Assumptions and deviations):
+
+| Parameter | S1 Table | Deposited code (used) |
+|---|---|---|
+| `kpY1175` (VEGFR2 Y1175 autophosphorylation) | 42.39 s^-1 | 4239 s^-1 |
+| `kNRP1VEGFR1off` (NRP1-VEGFR1 dissociation) | 0.1 s^-1 | 840.65 s^-1 |
+| `ktoffSK1` (membrane return of Ca2+/CIB1/SphK1) | 6.67e-4 s^-1 | 6.97e-4 s^-1 |
+
+# Check against the deposited SBML
+
+The table below was produced by solving the authors' S1 SBML File with
+libroadrunner 2.12 (absolute tolerance 1e-14, relative 1e-11). The SBML carries
+the parameter values rounded to 8 significant digits, so the comparison
+tolerance allows for that rounding and nothing else.
+
+```{r oracle}
+oracle <- data.frame(
+  time = c(0, 30, 60, 120, 300, 600, 1200, 2400, 5400, 10800),
+  pvegfr2 = c(0, 2.149716493, 2.284730787, 2.184189234, 1.721753327, 1.137700257, 0.5637892302, 0.2271739606, 0.07741779101, 0.03030088786),
+  vegfr2_total = c(4.29, 4.261024558, 4.18031699, 3.996958135, 3.509510917, 2.923260313, 2.254417654, 1.668065461, 1.136622958, 0.7835419184),
+  pplcg = c(0, 0.0199176137, 0.02475523487, 0.0238655256, 0.01933268597, 0.01319712162, 0.006746670668, 0.002763971483, 0.0009480162244, 0.0003717504445),
+  ca_cyto = c(0.05010232, 0.0630477003, 0.2334537394, 0.2724817882, 0.218234253, 0.1035920405, 0.05968824523, 0.05099460033, 0.05010720466, 0.05010007754),
+  perk1 = c(0, 1.559861719e-06, 0.0001630667198, 0.1433047793, 0.138070137, 0.100145403, 0.03996947051, 0.02019196028, 0.01733670263, 0.01716186629),
+  perk2 = c(0, 3.156761643e-07, 3.719838892e-05, 0.04102013478, 0.03958356948, 0.0271681977, 0.0101273828, 0.005020493895, 0.004299204897, 0.004255193538),
+  sphk1_active = c(0, 5.588640999e-07, 0.0001659952819, 0.08951399985, 0.092277366, 0.08919169273, 0.0755468339, 0.06023750484, 0.05636439217, 0.05610832402),
+  s1p = c(0, 1.01975881e-07, 0.0005829130167, 0.8199130363, 0.3579843863, 0.09421700179, 0.02726545547, 0.01597172957, 0.01445461686, 0.01438617312)
+)
+port <- rxode2::rxSolve(ui, rxode2::et(oracle$time),
+  atol = 1e-12, rtol = 1e-10, maxsteps = 1e6, returnType = "data.frame"
+)
+outs <- setdiff(names(oracle), "time")
+stopifnot(nrow(port) == nrow(oracle), all(port$time == oracle$time))
+rel_err <- sapply(outs, function(o) max(abs(port[[o]] - oracle[[o]])) / max(abs(oracle[[o]])))
+signif(rel_err, 2)
+# Measured differences are 1e-9 to 1e-7 of each output's range: the 8-digit
+# rounding of the SBML values. A wrong rate law or stoichiometry moves an
+# output by orders of magnitude more.
+stopifnot(all(rel_err < 1e-5))
+```
+
+# Reproducing Figure 2: the fitted time courses
+
+```{r base-solve}
+base <- rxode2::rxSolve(ui, rxode2::et(seq(0, 10800, by = 5)),
+  atol = 1e-10, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame"
+)
+stopifnot(!anyNA(base$perk12), !anyNA(base$ca_cyto))
+at <- function(x, tmin) x[match(tmin * 60, base$time)]
+```
+
+```{r fig2, fig.height = 7, fig.cap = "Replicates Figure 2 (panels A, C, D, E, F, G, H, I, J and P) of Bazzazi 2017: response to 50 ng/mL VEGF165a. Panels D, G, H and J are normalised to their own maximum, as in the paper."}
+fig2 <- base |>
+  transmute(
+    time_min = time / 60,
+    `A. Total VEGFR2 (fraction)` = vegfr2_total / p0[["VEGFR2_0"]],
+    `C. Surface VEGFR2 (fraction)` = vegfr2_surface / p0[["VEGFR2_0"]],
+    `D. pVEGFR2 (normalised)` = pvegfr2 / max(pvegfr2),
+    `E. Surface pVEGFR2 / total VEGFR2` = pvegfr2_surface / vegfr2_total,
+    `F. Endosomal pVEGFR2 / total VEGFR2` = pvegfr2_endosome / vegfr2_total,
+    `G. pPLCgamma (normalised)` = pplcg / max(pplcg),
+    `H. Cytosolic calcium (normalised)` = (ca_cyto - ca_cyto[1]) / (max(ca_cyto) - ca_cyto[1]),
+    `I. Cytosolic calcium (uM)` = ca_cyto,
+    `J. pERK1/2 (normalised)` = perk12 / max(perk12),
+    `P. Active SphK1 (uM)` = sphk1_active,
+    `P. S1P (uM)` = s1p
+  ) |>
+  pivot_longer(-time_min, names_to = "panel", values_to = "value") |>
+  mutate(xmax = ifelse(grepl("^(A|C)\\.", panel), 180, 40)) |>
+  filter(time_min <= xmax)
+ggplot(fig2, aes(time_min, value)) +
+  geom_line(colour = "#2166ac") +
+  facet_wrap(~panel, scales = "free", ncol = 4) +
+  labs(x = "Time (min)", y = NULL) +
+  theme_bw(base_size = 9)
+```
+
+The paper states these values for the fitted model:
+
+```{r fig2-values}
+pk <- function(x) c(peak = max(x), t_peak_min = base$time[which.max(x)] / 60)
+fig2_tab <- tibble::tribble(
+  ~quantity, ~paper, ~model,
+  "pERK1/2 peak (nM), Fig 2J", "191", sprintf("%.1f", 1000 * max(base$perk12)),
+  "pERK1/2 peak fraction of total ERK1/2, Fig 2K", "~0.25", sprintf("%.3f", max(base$perk12_frac)),
+  "Cytosolic calcium peak (nM), Results", "~280 at ~1.5 min", sprintf("%.0f at %.2f min", 1000 * pk(base$ca_cyto)[1], pk(base$ca_cyto)[2]),
+  "S1P peak (uM), Results", "~1 at ~2.3 min", sprintf("%.2f at %.2f min", pk(base$s1p)[1], pk(base$s1p)[2]),
+  "Total VEGFR2 left at 180 min, Fig 2A", "~20%", sprintf("%.1f%%", 100 * at(base$vegfr2_total, 180) / p0[["VEGFR2_0"]]),
+  "Surface pVEGFR2 / total VEGFR2 peak, Fig 2E", "~0.2", sprintf("%.3f", max(base$pvegfr2_surface / base$vegfr2_total)),
+  "Endosomal pVEGFR2 / total VEGFR2 peak, Fig 2F", "~0.55", sprintf("%.3f", max(base$pvegfr2_endosome / base$vegfr2_total)),
+  "pVEGFR2 peak (molecules/um^2), Fig 2D annotation", "1.95", sprintf("%.2f", max(base$pvegfr2)),
+  "pPLCgamma peak (nM), Fig 2G annotation", "23", sprintf("%.1f", 1000 * max(base$pplcg))
+)
+knitr::kable(fig2_tab, col.names = c("Quantity", "Paper", "Model"))
+stopifnot(
+  abs(1000 * max(base$perk12) / 191 - 1) < 0.02,
+  abs(max(base$perk12_frac) - 0.25) < 0.01,
+  abs(max(base$ca_cyto) - 0.28) < 0.01, abs(pk(base$ca_cyto)[2] - 1.5) < 0.25,
+  abs(max(base$s1p) - 1) < 0.15, abs(pk(base$s1p)[2] - 2.3) < 0.2,
+  abs(at(base$vegfr2_total, 180) / p0[["VEGFR2_0"]] - 0.2) < 0.03,
+  abs(max(base$pvegfr2_surface / base$vegfr2_total) - 0.2) < 0.03,
+  abs(max(base$pvegfr2_endosome / base$vegfr2_total) - 0.55) < 0.05
+)
+```
+
+The two figure annotations at the bottom of the table are the only Figure 2
+values the deposited model misses: pVEGFR2 by 17% and pPLCgamma by 8%. Both
+agree with the S1 Table value of `kpY1175` (42.39 s^-1), which gives 1.93
+molecules/um^2 and 23.2 nM. With 42.39 s^-1, however, the calcium peak falls to
+225 nM at 2 min, S1P to 0.87 uM at 2.75 min, and the surface pVEGFR2 fraction to
+0.013, against the paper's 280 nM, 1 uM and 0.2. Those statements match the
+deposited 4239 s^-1, so the model keeps it.
+
+Figures 2K and 2L: blocking SphK1 or PKC abolishes ERK1/2 activation.
+
+```{r fig2kl}
+blk <- solve_set(
+  data.frame(kcatSK1Sph = c(p0[["kcatSK1Sph"]], 0, p0[["kcatSK1Sph"]]), kcatPKC = c(p0[["kcatPKC"]], p0[["kcatPKC"]], 0)),
+  seq(0, 2400, by = 10)
+) |> peaks()
+blk$scenario <- c("Control", "SphK1 blocked (kcatSK1Sph = 0)", "PKC blocked (kcatPKC = 0)")
+knitr::kable(blk |> select(scenario, perk_max), digits = 4, col.names = c("Scenario", "Peak pERK1/2 fraction"))
+stopifnot(blk$perk_max[1] > 0.2, all(blk$perk_max[2:3] < 0.01 * blk$perk_max[1]))
+```
+
+# VEGF threshold for ERK1/2 activation (Figures 2O and 3)
+
+The positive feedback gives the maximum pERK1/2 a threshold in VEGF: below it
+ERK1/2 is not activated at all. The paper defines the threshold as the VEGF
+concentration below which pERK1/2 is zero, without naming the time horizon. Here
+it is the lowest VEGF on a log-spaced grid whose 30-minute peak pERK1/2 exceeds
+1% of total ERK1/2. At baseline and with stronger feedback the response jumps
+between adjacent grid points, from under 0.3% to over 14% of total ERK1/2, so the
+cut-off does not matter there. With weak feedback (5 nM SphK1, kcatSK1 3.7
+s^-1, kdpS1P 4.75 s^-1) the rise is graded over about 20% in VEGF. There the
+threshold depends on the cut-off, as the paper notes: "maximum pERK1/2 exhibits a
+threshold response for sufficiently high values of SphK1 concentrations".
+
+```{r thresholds}
+vegf_grid <- exp(seq(log(0.2), log(80), length.out = 70)) # pM
+scen <- tibble::tribble(
+  ~scenario, ~par, ~value, ~paper_pM,
+  "Baseline (SphK1 100 nM, kcatSK1 37.2 1/s)", "SphK_0", p0[["SphK_0"]], 5,
+  "SphK1 5 nM (Fig 3D)", "SphK_0", 0.005, 36,
+  "SphK1 150 nM (Fig 3D)", "SphK_0", 0.15, 3,
+  "kcatSK1 3.7 1/s (Fig 3G)", "kcatSK1Sph", 3.7, 25,
+  "kcatSK1 74.5 1/s (Fig 3G)", "kcatSK1Sph", 74.5, 2,
+  "kdpS1P 0.059 1/s (Fig 3J)", "kdpS1P", 0.059, 1,
+  "kdpS1P 4.75 1/s (Fig 3J)", "kdpS1P", 4.75, 14
+)
+grid <- tidyr::crossing(k = seq_len(nrow(scen)), vegf_pM = vegf_grid)
+pars <- data.frame(
+  VEGF165a_0 = grid$vegf_pM * 1e-6,
+  SphK_0 = p0[["SphK_0"]], kcatSK1Sph = p0[["kcatSK1Sph"]], kdpS1P = p0[["kdpS1P"]]
+)
+for (i in seq_len(nrow(grid))) pars[i, scen$par[grid$k[i]]] <- scen$value[grid$k[i]]
+dr <- bind_cols(grid, solve_set(pars, seq(0, 1800, by = 15)) |> peaks() |> select(-id))
+thr <- dr |>
+  group_by(k) |>
+  summarise(
+    threshold_pM = min(vegf_pM[perk_max > 0.01]),
+    below = max(perk_max[vegf_pM < threshold_pM]),
+    at = perk_max[vegf_pM == threshold_pM],
+    .groups = "drop"
+  ) |>
+  mutate(scenario = scen$scenario[k], paper_pM = scen$paper_pM[k])
+knitr::kable(thr |> select(scenario, paper_pM, threshold_pM, below, at),
+  digits = c(0, 0, 2, 5, 4),
+  col.names = c("Scenario", "Paper threshold (pM)", "Model threshold (pM)",
+    "Peak pERK1/2 one grid step below", "Peak pERK1/2 at threshold"))
+switch_like <- c(1, 3, 5, 6) # baseline, SphK1 150 nM, kcatSK1 74.5, kdpS1P 0.059
+stopifnot(
+  all(is.finite(thr$threshold_pM)),
+  all(thr$below[switch_like] < 0.005), all(thr$at[switch_like] > 0.1)
+)
+# The paper reads its thresholds off coarse VEGF grids; the model agrees within
+# 25% wherever the paper's grid resolves the threshold. For kdpS1P = 0.059 1/s
+# the paper reports 1 pM, the low end of its axis; the model's threshold is
+# below that.
+mid <- thr$paper_pM > 1
+stopifnot(
+  all(abs(thr$threshold_pM[mid] / thr$paper_pM[mid] - 1) < 0.25),
+  thr$threshold_pM[!mid] <= 1,
+  # Monotone in each parameter, as in Figures 3D, 3G and 3J.
+  thr$threshold_pM[2] > thr$threshold_pM[1], thr$threshold_pM[3] < thr$threshold_pM[1],
+  thr$threshold_pM[4] > thr$threshold_pM[1], thr$threshold_pM[5] < thr$threshold_pM[1],
+  thr$threshold_pM[6] < thr$threshold_pM[1], thr$threshold_pM[7] > thr$threshold_pM[1]
+)
+```
+
+```{r fig3c, fig.cap = "Replicates Figures 2O and 3C of Bazzazi 2017: peak pERK1/2 fraction versus VEGF, showing the threshold and its shift with SphK1, kcatSK1 and kdpS1P."}
+ggplot(dr |> mutate(scenario = factor(scen$scenario[k], scen$scenario)), aes(vegf_pM, perk_max, colour = scenario)) +
+  geom_step() +
+  scale_x_log10() +
+  labs(x = "VEGF165a (pM)", y = "Peak pERK1/2 / total ERK1/2", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+# Calcium perturbations (Figure 4)
+
+```{r fig4, fig.cap = "Replicates Figures 4A and 4C of Bazzazi 2017: pERK1/2 time courses with the plasma membrane calcium pump rate (I_PMCAbar) or the CRAC channel amplitude (ICrac) scaled by the factor shown."}
+mult <- c(0, 0.2, 0.5, 1, 2, 4)
+f4 <- bind_rows(
+  data.frame(perturbation = "PMCA rate (Fig 4A)", factor = mult[mult > 0 & mult <= 1],
+    I_PMCAbar = p0[["I_PMCAbar"]] * mult[mult > 0 & mult <= 1], ICrac = p0[["ICrac"]]),
+  data.frame(perturbation = "CRAC amplitude (Fig 4C)", factor = mult,
+    I_PMCAbar = p0[["I_PMCAbar"]], ICrac = p0[["ICrac"]] * mult)
+)
+f4_out <- solve_set(f4 |> select(I_PMCAbar, ICrac), seq(0, 3600, by = 10)) |>
+  left_join(f4 |> mutate(id = row_number()), by = "id", suffix = c("", ".par"))
+ggplot(f4_out, aes(time / 60, perk12_frac, colour = factor(factor))) +
+  geom_line() +
+  facet_wrap(~perturbation) +
+  labs(x = "Time (min)", y = "pERK1/2 / total ERK1/2", colour = "Factor") +
+  theme_bw()
+f4_sum <- f4_out |>
+  group_by(perturbation, factor) |>
+  summarise(peak = max(perk12_frac), at_40min = perk12_frac[time == 2400], .groups = "drop")
+knitr::kable(f4_sum, digits = 4)
+pm <- f4_sum |> filter(perturbation == "PMCA rate (Fig 4A)") |> arrange(factor)
+cr <- f4_sum |> filter(perturbation == "CRAC amplitude (Fig 4C)") |> arrange(factor)
+stopifnot(
+  # PMCA inhibition leaves the peak unchanged and prolongs the plateau.
+  max(pm$peak) / min(pm$peak) < 1.05, all(diff(pm$at_40min) < 0),
+  # More CRAC current prolongs the plateau; no CRAC current abolishes it
+  # (Discussion: "complete inhibition of CRAC channels abolishes the pERK1/2
+  # plateau phase").
+  all(diff(cr$at_40min) > 0), cr$at_40min[cr$factor == 0] < 1e-4
+)
+```
+
+CIB1 (Figure 4D-E): ERK1/2 activation is insensitive to CIB1 above the
+0.5 uM baseline and lost at 5 nM.
+
+```{r fig4d}
+cib <- c(0.005, 0.02, 0.08, 0.2, 0.5, 1)
+cib_out <- solve_set(data.frame(CIB1_0 = cib), seq(0, 2400, by = 10)) |> peaks()
+knitr::kable(data.frame(CIB1_uM = cib, peak_pERK = cib_out$perk_max), digits = 4)
+stopifnot(all(diff(cib_out$perk_max) > 0), cib_out$perk_max[1] < 0.05 * cib_out$perk_max[5],
+  abs(cib_out$perk_max[6] / cib_out$perk_max[5] - 1) < 0.05)
+```
+
+# Receptor-level inhibition and therapy (Figure 5)
+
+The paper simulates anti-angiogenic agents by scaling model inputs: VEGF
+depletion (bevacizumab-like) scales `VEGF165a_0`, a VEGFR2 tyrosine kinase
+inhibitor (sunitinib-like) scales `kpY1175`, and VEGFR2 depletion
+(ramucirumab-like) scales `VEGFR2_0`.
+
+```{r fig5ghi}
+inh <- c(0, 50, 90, 99, 99.5, 99.8, 99.9)
+inh_r2 <- c(0, 30, 50, 60, 64, 65, 66, 67, 68, 70, 80)
+f5 <- bind_rows(
+  data.frame(agent = "VEGF depletion (Fig 5G)", inhibition = inh, VEGF165a_0 = p0[["VEGF165a_0"]] * (1 - inh / 100),
+    kpY1175 = p0[["kpY1175"]], VEGFR2_0 = p0[["VEGFR2_0"]]),
+  data.frame(agent = "Y1175 phosphorylation inhibition (Fig 5H)", inhibition = inh, VEGF165a_0 = p0[["VEGF165a_0"]],
+    kpY1175 = p0[["kpY1175"]] * (1 - inh / 100), VEGFR2_0 = p0[["VEGFR2_0"]]),
+  data.frame(agent = "VEGFR2 depletion (Fig 5I)", inhibition = inh_r2, VEGF165a_0 = p0[["VEGF165a_0"]],
+    kpY1175 = p0[["kpY1175"]], VEGFR2_0 = p0[["VEGFR2_0"]] * (1 - inh_r2 / 100))
+)
+f5$perk_max <- solve_set(f5 |> select(VEGF165a_0, kpY1175, VEGFR2_0), seq(0, 2400, by = 10)) |> peaks() |> pull(perk_max)
+f5_thr <- f5 |>
+  group_by(agent) |>
+  summarise(
+    still_active_at = max(inhibition[perk_max > 0.01]),
+    blocked_at = if (any(perk_max < 0.01)) min(inhibition[perk_max < 0.01]) else NA_real_,
+    .groups = "drop"
+  )
+f5_thr$paper <- c("> 99% (blocked only above 99%)", "> 99%", "66%")[match(f5_thr$agent, unique(f5$agent))]
+knitr::kable(f5_thr, col.names = c("Agent", "Highest inhibition still activating (%)", "Lowest inhibition blocking (%)", "Paper threshold"))
+g <- function(a) f5_thr[f5_thr$agent == a, ]
+stopifnot(
+  g("VEGF depletion (Fig 5G)")$still_active_at >= 99, g("VEGF depletion (Fig 5G)")$blocked_at <= 99.9,
+  g("Y1175 phosphorylation inhibition (Fig 5H)")$still_active_at >= 99.9,
+  g("VEGFR2 depletion (Fig 5I)")$still_active_at == 66, g("VEGFR2 depletion (Fig 5I)")$blocked_at == 67
+)
+```
+
+The VEGF-depletion and VEGFR2-depletion thresholds match the paper (above 99%,
+and 66%). Inhibiting the phosphorylation rate never switches ERK1/2 off up to
+99.9% in the deposited model. The paper puts its threshold at 0.64 s^-1, "1.5% of
+the control value", which is 1.5% of the S1 Table's 42.39 s^-1 and 0.015% of
+the deposited 4239 s^-1. In absolute terms the model's threshold lies between 0.4
+and 0.5 s^-1 (below).
+
+Figures 5A-5D relate the peak pERK1/2 to the peak fraction of phosphorylated
+VEGFR2 across a sweep of `kpY1175`. The model has a threshold pVEGFR2 fraction,
+moved by SphK1 and by S1P dephosphorylation:
+
+```{r fig5bcd}
+kp <- exp(seq(log(0.01), log(50), length.out = 60))
+sc5 <- tibble::tribble(
+  ~scenario, ~SphK_0, ~kdpS1P, ~paper,
+  "Baseline (Fig 5B)", p0[["SphK_0"]], p0[["kdpS1P"]], 0.046,
+  "SphK1 1 uM (Fig 5C)", 1, p0[["kdpS1P"]], 0.008,
+  "SphK1 50 nM (Fig 5C)", 0.05, p0[["kdpS1P"]], 0.09,
+  "kdpS1P x 4 (Fig 5D)", p0[["SphK_0"]], 4 * p0[["kdpS1P"]], 0.15,
+  "kdpS1P / 10 (Fig 5D)", p0[["SphK_0"]], p0[["kdpS1P"]] / 10, 0.008
+)
+g5 <- tidyr::crossing(k = seq_len(nrow(sc5)), kpY1175 = kp)
+pk5 <- solve_set(
+  data.frame(kpY1175 = g5$kpY1175, SphK_0 = sc5$SphK_0[g5$k], kdpS1P = sc5$kdpS1P[g5$k]),
+  seq(0, 2400, by = 10)
+) |> peaks()
+r5 <- bind_cols(g5, pk5 |> select(-id)) |>
+  group_by(k) |>
+  summarise(model = min(pr2_max[perk_max > 0.01]), kp_threshold = min(kpY1175[perk_max > 0.01]), .groups = "drop") |>
+  mutate(scenario = sc5$scenario[k], paper = sc5$paper[k])
+knitr::kable(r5 |> select(scenario, paper, model, kp_threshold), digits = 4,
+  col.names = c("Scenario", "Paper threshold pVEGFR2 fraction", "Model", "Model kpY1175 at threshold (1/s)"))
+stopifnot(
+  all(abs(r5$model[1:4] / r5$paper[1:4] - 1) < 0.15),
+  # Fig 5D: under 1% of receptors need be phosphorylated with slower S1P
+  # dephosphorylation (paper 0.8%; the model is lower still).
+  r5$model[5] < 0.01
+)
+```
+
+```{r fig5b-plot, fig.cap = "Replicates Figure 5B-D of Bazzazi 2017: peak pERK1/2 versus peak fractional pVEGFR2 across a sweep of the Y1175 phosphorylation rate."}
+ggplot(bind_cols(g5, pk5 |> select(-id)) |> mutate(scenario = factor(sc5$scenario[k], sc5$scenario)),
+  aes(pr2_max, perk_max, colour = scenario)) +
+  geom_point(size = 0.8) + geom_line() +
+  scale_x_log10() +
+  labs(x = "Peak pVEGFR2 / total VEGFR2", y = "Peak pERK1/2 / total ERK1/2", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+## Combination therapy (Figures 5J-5L)
+
+The paper models sorafenib as an agent "simultaneously blocking VEGFR2
+phosphorylation and Raf activation". It does not say which Raf parameter it
+scaled. Here sorafenib scales `kpY1175` and Raf's catalytic activity towards MEK1/2
+(`kpMEK12Raf1`, `kpMEK12Raf2`) by the same factor. Ramucirumab scales `VEGFR2_0`
+and the SphK1 inhibitor scales `kcatSK1Sph`.
+
+```{r fig5jkl}
+inh_c <- 0:95
+combo <- tidyr::crossing(regimen = c("Sorafenib (Fig 5J)", "Sorafenib + ramucirumab (Fig 5K)", "Sorafenib + ramucirumab + SphK1 inhibitor (Fig 5L)"),
+  inhibition = inh_c) |>
+  mutate(
+    f = 1 - inhibition / 100,
+    kpY1175 = p0[["kpY1175"]] * f,
+    kpMEK12Raf1 = p0[["kpMEK12Raf1"]] * f,
+    kpMEK12Raf2 = p0[["kpMEK12Raf2"]] * f,
+    VEGFR2_0 = p0[["VEGFR2_0"]] * ifelse(grepl("ramucirumab", regimen), f, 1),
+    kcatSK1Sph = p0[["kcatSK1Sph"]] * ifelse(grepl("SphK1", regimen), f, 1)
+  )
+combo$perk_max <- solve_set(combo |> select(kpY1175, kpMEK12Raf1, kpMEK12Raf2, VEGFR2_0, kcatSK1Sph), seq(0, 2400, by = 10)) |>
+  peaks() |> pull(perk_max)
+combo_thr <- combo |>
+  group_by(regimen) |>
+  summarise(model_block = min(inhibition[perk_max < 0.01]), .groups = "drop") |>
+  mutate(paper_block = c(78, 41, 36)[match(regimen, unique(combo$regimen))]) |>
+  arrange(desc(paper_block))
+knitr::kable(combo_thr, col.names = c("Regimen", "Model: full blockade at (%)", "Paper (%)"))
+ggplot(combo, aes(inhibition, perk_max, colour = regimen)) +
+  geom_line() +
+  labs(x = "Inhibition (%)", y = "Peak pERK1/2 / total ERK1/2", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+stopifnot(
+  # The ordering and the gradual-versus-switch-like contrast are the paper's
+  # conclusions; the exact percentages depend on the unprinted sorafenib encoding.
+  combo_thr$model_block[1] > combo_thr$model_block[2], combo_thr$model_block[2] > combo_thr$model_block[3],
+  all(abs(combo_thr$model_block - combo_thr$paper_block) <= 10)
+)
+```
+
+Under this encoding the combination thresholds are 85, 43 and 37% (paper: 78, 41
+and 36%). Scaling total Raf (`Raf_0`) instead gives 89, 47 and 40%.
+
+# Validation approach
+
+This is a cell-signalling model with no drug pharmacokinetics, so non-compartmental
+analysis does not apply. It is validated by an exact known-answer comparison
+against the authors' SBML network, by the time-course values the paper reports
+for the fitted model (Figure 2), and by the threshold behaviour of Figures 3-5.
+
+# Assumptions and deviations
+
+* **Deposited code over the S1 Table.** Three S1 Table values differ from the
+  deposited BioNetGen file and SBML: `kpY1175` 42.39 vs 4239 s^-1,
+  `kNRP1VEGFR1off` 0.1 vs 840.65 s^-1, and `KtoffSK1` 6.67e-4 vs 6.97e-4 s^-1. The
+  model uses the deposited values. With them, the paper's quoted calcium peak
+  (280 nM at 1.5 min), S1P peak (1 uM at 2.3 min) and surface pVEGFR2 fraction
+  (0.2, Figure 2E) all reproduce; with 42.39 s^-1 they do not. Two figure
+  annotations (pVEGFR2 1.95 molecules/um^2 in Figure 2D, pPLCgamma 23 nM in
+  Figure 2G) and the "1.5% of control" in the Figure 5A text match 42.39 s^-1.
+  They are reported above, not tuned to.
+* **Parameter precision.** Values are the full-precision S1 BioNetGen Text
+  values; the SBML file rounds them to 8 significant digits.
+* **As-run rate constants that differ from the descriptions.** The BioNetGen
+  rules bind VEGF to free VEGFR1 with `kvron` (4.4 /uM/s, the VEGFR2 constant).
+  The S1 Table VEGFR1 value `kvr1on` (22 /uM/s, `kvronvegfr1`) appears only in the
+  free-VEGF depletion rate law. The BioNetGen `Molecules` observable of free
+  VEGF counts each molecule twice (its two identical receptor-binding sites), and
+  that observable feeds the depletion rate laws. One cell's receptors in 2 mL of
+  medium make the depletion negligible either way (`cellarea / fextmolar` is
+  about 1e-12). Both are kept as run.
+* **States not carried.** BioNetGen's constant source species `I()` (fixed at
+  1) is folded into the rate laws. The `Trash()` degradation sink feeds nothing,
+  and RasGDP takes part in no reaction. Neither is a state. Parameters declared
+  in the BioNetGen file but used by no rule (`Volext`, `fcmolar`, `Caext`,
+  `KpmLeak`, `KaCa`, `ksingleR2syn`, `DAG_0`, `IP3_0`, `RasGDP_0`, `S1P_0`,
+  `RasGTP_0`) are omitted; the zero initial values of S1P and RasGTP are the
+  states' default. The calmodulin binding constants in S1 Table belong to no
+  rule of the deposited model.
+* **No receptor synthesis.** The paper says ligand-free receptor numbers are
+  held steady. No synthesis rule appears in the deposit, and `ksingleR2syn` is unused. Without
+  VEGF, surface VEGFR2 therefore declines slowly through ligand-free
+  internalization and degradation, as in the authors' network.
+* **Threshold definition.** The paper does not state the horizon over which it
+  takes the maximum pERK1/2. A 30-minute horizon reproduces Figure 3. The
+  40-minute horizon used for Figure 5 gives a baseline threshold about 15% lower,
+  because near threshold the switch takes 20-35 minutes.
+* **Not reproduced.** The paper reports a lower bound of 0.044 s^-1 on the
+  CIB1/SphK1 translocation rate `ktSK1` for ERK1/2 activation (Figure 4H). In the
+  deposited model the 40-minute peak pERK1/2 fraction is still 0.15 at
+  `ktSK1` = 0.03 s^-1, although the 40-minute plateau is already gone at 0.1 s^-1.
+* **Sorafenib encoding.** The paper does not print which parameters its
+  "generic multi-target tyrosine kinase inhibitor" scales. Raf's catalytic rates
+  towards MEK1/2 are used here; the gate checks the ordering and agreement within
+  10 percentage points.
+* **Units.** Time is in seconds. Surface and internalized receptor species are
+  in molecules/um^2 of cell surface, and every other species is in uM.
+  `perk12_frac` is pERK1 plus pERK2 over total ERK1 plus ERK2 (2 x `ERK12_0`), as in
+  Figures 2K-2L.
