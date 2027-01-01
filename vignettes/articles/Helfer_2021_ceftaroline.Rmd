@@ -1,0 +1,608 @@
+---
+title: "Ceftaroline (Helfer 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftaroline (Helfer 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Helfer_2021_ceftaroline"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Helfer_2021_ceftaroline"))$description`
+* Source: PAGE 29 (2021) Abstract 9704 (<https://www.page-meeting.org/?abstract=9704>).
+  The conference abstract is the sole source for this model extraction.
+* Later full publication (not encoded here): Helfer VE, Zeitlinger M, de Araujo BV,
+  Dalla Costa T, *Antimicrob Agents Chemother* 2022;66(9):e00741-22
+  (<https://doi.org/10.1128/aac.00741-22>), which extended this ceftaroline
+  soft-tissue microdialysis analysis to soft tissue and cerebrospinal fluid.
+
+Ceftaroline fosamil (CPT-F) is the water-soluble N-phosphono prodrug of the
+fifth-generation cephalosporin ceftaroline (CPT), approved for acute bacterial
+skin and skin structure infections and community-acquired bacterial pneumonia.
+Helfer et al. (2021) developed a four-compartment population pharmacokinetic
+model in NONMEM 7.4 (FOCEI) to characterize total plasma concentrations and
+free interstitial concentrations in skeletal muscle and subcutaneous tissue
+measured by microdialysis under two intravenous dosing regimens.
+
+# Population
+
+Data were obtained from **12 healthy male volunteers** (median age 28 years,
+range 24-50 years; median body weight 74.5 kg, range 63-106 kg) from the
+clinical microdialysis study previously reported by Matzneller et al.
+(*Antimicrob Agents Chemother* 2016;60:3617-3625) at the Medical University
+of Vienna. Subjects were allocated equally to two intravenous regimens of
+ceftaroline fosamil:
+
+* **q12h regimen (n = 6):** 600 mg as a 1-hour IV infusion every 12 h for
+  3 doses in total.
+* **q8h regimen (n = 6):** 600 mg as a 2-hour IV infusion every 8 h for
+  4 doses in total.
+
+Total plasma ceftaroline concentrations and free microdialysate concentrations
+in skeletal muscle and subcutaneous tissue were collected after the first and
+last doses (steady-state), yielding **844 observations** in total. None of the
+screened covariates (body weight, age, serum creatinine, creatinine clearance)
+had a substantial effect on ceftaroline exposure, so no covariates were
+retained in the final model.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Helfer_2021_ceftaroline")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Helfer_2021_ceftaroline.R`. Parameter
+estimates in the PAGE 29 abstract are reported as nonparametric bootstrap
+(`n = 1000`) means and 95% confidence intervals.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL) | 13.88 L/h [12.65-15.21] | PAGE 29 Abstr 9704, Results |
+| `lvc` (Vc) | 18.38 L [16.56-20.22] | PAGE 29 Abstr 9704, Results |
+| `lq` (Q) | 5.16 L/h [4.10-6.61] | PAGE 29 Abstr 9704, Results |
+| `lvp` (Vp) | 8.73 L [7.16-10.60] | PAGE 29 Abstr 9704, Results |
+| `lcl_muscle_influx` (CLin,muscle) | 3.89 L/h [3.04-5.16] | PAGE 29 Abstr 9704, Results |
+| `lcl_muscle_efflux` (CLout,muscle) | 7.34 L/h [6.01-9.27] | PAGE 29 Abstr 9704, Results |
+| `lv_muscle` (Vmuscle, fixed) | 2.48 L | PAGE 29 Abstr 9704, Results |
+| `lcl_adipose_influx` (CLin,subcutaneous) | 3.44 L/h [2.47-4.90] | PAGE 29 Abstr 9704, Results |
+| `lcl_adipose_efflux` (CLout,subcutaneous) | 5.85 L/h [4.44-7.62] | PAGE 29 Abstr 9704, Results |
+| `lv_adipose` (Vsubcutaneous, fixed) | 2.31 L | PAGE 29 Abstr 9704, Results |
+| `fu` (fraction unbound, fixed) | 0.8 (from 20% protein binding) | PAGE 29 Abstr 9704, Results |
+| `etalcl` (IIV on CL) | 14.6% CV (`log(1 + 0.146^2)` = 0.02109) | PAGE 29 Abstr 9704, Results |
+| `etalvc` (IIV on Vc) | 15.6% CV (`log(1 + 0.156^2)` = 0.02404) | PAGE 29 Abstr 9704, Results |
+| `etalcl_muscle_influx` (IIV on CLin,muscle) | 28.1% CV (`log(1 + 0.281^2)` = 0.07600) | PAGE 29 Abstr 9704, Results |
+| `etalcl_adipose_influx` (IIV on CLin,subcutaneous) | 31.6% CV (`log(1 + 0.316^2)` = 0.09518) | PAGE 29 Abstr 9704, Results |
+| `propSd`, `propSd_Cmuscle`, `propSd_Cadipose` | `fixed(0)` (not reported in abstract) | PAGE 29 Abstr 9704 (omitted; see Assumptions) |
+| Two-compartment plasma + muscle & SC compartments | n/a | PAGE 29 Abstr 9704, Results |
+| Tissue penetration ratios (`CLin / CLout`) | 0.53 (muscle), 0.59 (subcutaneous) | PAGE 29 Abstr 9704, Results |
+| Excluded covariates (`WT`, `AGE`, `CREAT`, `CRCL`) | Not retained | PAGE 29 Abstr 9704, Results |
+
+# Virtual cohort
+
+Original individual data are not publicly available. The simulation below
+creates a virtual cohort of **100 subjects per dosing regimen** (within the
+200-per-arm cap, with disjoint subject IDs across arms) following the two
+intravenous dosing regimens studied in the abstract:
+
+1. `600 mg q12h, 1-h infusion (3 doses)`: doses at 0, 12, and 24 h, observed
+   through 36 h (covering the first-dose interval 0-12 h and the last-dose
+   interval 24-36 h).
+2. `600 mg q8h, 2-h infusion (4 doses)`: doses at 0, 8, 16, and 24 h, observed
+   through 32 h (covering the first-dose interval 0-8 h and the last-dose
+   interval 24-32 h).
+
+Because no covariates enter `model()`, all inter-individual spread comes from
+the four exponential random effects (`etalcl`, `etalvc`, `etalcl_muscle_influx`,
+`etalcl_adipose_influx`).
+
+```{r cohort}
+set.seed(20219704L)
+n_per_arm <- 100L
+
+make_arm <- function(n, amt, dur, ii, n_doses, t_end, regimen, id_offset = 0L) {
+  obs_times <- sort(unique(c(
+    seq(0, t_end, by = 0.25),
+    seq(0, dur, by = 0.1),
+    seq((n_doses - 1L) * ii, (n_doses - 1L) * ii + dur, by = 0.1)
+  )))
+
+  ev_one <- rxode2::et(
+    amt = amt,
+    dur = dur,
+    ii = ii,
+    addl = n_doses - 1L,
+    cmt = "central"
+  ) |>
+    rxode2::et(obs_times) |>
+    as.data.frame()
+
+  # Multi-endpoint model (three ~ lines): tag observation rows with dvid = 1L.
+  # rxSolve returns Cc, Cu, Cmuscle, and Cadipose as columns on every row.
+  ev_one$dvid <- ifelse(ev_one$evid == 0L, 1L, NA_integer_)
+
+  tidyr::expand_grid(id = id_offset + seq_len(n), ev_one) |>
+    dplyr::mutate(regimen = regimen) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(
+    n = n_per_arm, amt = 600, dur = 1, ii = 12, n_doses = 3L, t_end = 36,
+    regimen = "600 mg q12h (1-h infusion, 3 doses)", id_offset = 0L
+  ),
+  make_arm(
+    n = n_per_arm, amt = 600, dur = 2, ii = 8, n_doses = 4L, t_end = 32,
+    regimen = "600 mg q8h (2-h infusion, 4 doses)", id_offset = n_per_arm
+  )
+)
+
+# Guard against ID collisions across arms.
+stopifnot(
+  length(unique(events$id)) == 2L * n_per_arm,
+  !anyDuplicated(unique(events[, c("id", "time", "evid")]))
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Helfer_2021_ceftaroline")
+
+# Stochastic population simulation across both clinical dosing regimens.
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "regimen",
+  addDosing = FALSE,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$Cu),
+  !anyNA(sim$Cmuscle),
+  !anyNA(sim$Cadipose),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cu >= -1e-6 * max(sim$Cu)),
+  all(sim$Cmuscle >= -1e-6 * max(sim$Cmuscle)),
+  all(sim$Cadipose >= -1e-6 * max(sim$Cadipose))
+)
+
+# Typical-value (zero random effects) trajectories for both regimens.
+mod_typ <- rxode2::zeroRe(mod)
+events_typ <- events |>
+  dplyr::filter(id %in% c(1L, n_per_arm + 1L))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = "regimen",
+  addDosing = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  !anyNA(sim_typ$Cu),
+  !anyNA(sim_typ$Cmuscle),
+  !anyNA(sim_typ$Cadipose)
+)
+```
+
+# Simulated concentration profiles
+
+The PAGE 29 conference abstract does not print numerical figures, so the plots
+below illustrate the packaged model's typical-value and stochastic population
+profiles across total plasma (`Cc`), unbound plasma (`Cu`), free skeletal
+muscle ISF (`Cmuscle`), and free subcutaneous tissue ISF (`Cadipose`) under
+the two clinical regimens.
+
+```{r figure-typical, fig.height = 4.5}
+sim_typ |>
+  dplyr::select(
+    regimen, time,
+    `Total plasma (Cc)` = Cc,
+    `Unbound plasma (Cu)` = Cu,
+    `Muscle ISF (free)` = Cmuscle,
+    `Subcutaneous ISF (free)` = Cadipose
+  ) |>
+  tidyr::pivot_longer(-c(regimen, time), names_to = "matrix", values_to = "conc") |>
+  dplyr::filter(conc > 1e-4) |>
+  ggplot(aes(time, conc, colour = matrix, linetype = matrix)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~regimen, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Ceftaroline concentration (mg/L)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Typical-value plasma and soft-tissue microdialysate profiles",
+    caption = "Simulated from Helfer_2021_ceftaroline (zeroRe); muscle and subcutaneous ISF closely overlap at ~53% and ~59% of unbound plasma."
+  ) +
+  theme(legend.position = "top")
+```
+
+```{r figure-vpc, fig.height = 5.5}
+vpc_df <- sim |>
+  dplyr::select(
+    regimen, id, time,
+    `Total plasma (Cc)` = Cc,
+    `Muscle ISF (free)` = Cmuscle,
+    `Subcutaneous ISF (free)` = Cadipose
+  ) |>
+  tidyr::pivot_longer(-c(regimen, id, time), names_to = "matrix", values_to = "conc") |>
+  dplyr::group_by(regimen, matrix, time) |>
+  dplyr::summarise(
+    Q05 = quantile(conc, 0.05),
+    Q50 = quantile(conc, 0.50),
+    Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(Q05 > 1e-4)
+
+ggplot(vpc_df, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(matrix ~ regimen, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Ceftaroline concentration (mg/L)",
+    title = "Population median and 5th-95th percentile bands by matrix and regimen",
+    caption = "Simulated from Helfer_2021_ceftaroline (n = 100 virtual subjects per arm; residual error fixed at 0)."
+  )
+```
+
+Consistent with the abstract's Conclusions, muscle and subcutaneous tissue
+free concentrations follow very similar trajectories and remain roughly
+50% to 60% of unbound plasma exposure throughout both regimens.
+
+# PKNCA validation
+
+Two PKNCA checks validate the packaged model:
+
+1. **Single-dose mass-balance and disposition check (typical value):** a
+   single 600 mg 1-hour IV infusion observed to 48 h recovers the analytical
+   unbound clearance identity `AUC0-inf(Cu) = Dose / CL = 600 / 13.88 = 43.23 mg*h/L`,
+   total plasma `AUC0-inf(Cc) = 43.23 / 0.8 = 54.03 mg*h/L`, and the exact
+   model-estimated penetration ratios `AUC0-inf(Cmuscle) / AUC0-inf(Cu) = 0.530`
+   and `AUC0-inf(Cadipose) / AUC0-inf(Cu) = 0.588`.
+2. **Multi-dose cohort NCA (first-dose and last-dose intervals):** PKNCA
+   summary of `Cmax`, `Tmax`, `AUClast`, and `Cmin` across both clinical
+   regimens (`| regimen + id`) for total plasma, unbound plasma, muscle ISF,
+   and subcutaneous ISF, together with individual penetration ratios
+   `AUClast(tissue) / AUClast(Cu)`.
+
+```{r pknca-sd, message = FALSE, warning = FALSE}
+# Dense single-dose typical-value simulation to verify AUC0-inf and CLin/CLout.
+ev_sd <- rxode2::et(amt = 600, dur = 1, cmt = "central") |>
+  rxode2::et(seq(0, 48, by = 0.05)) |>
+  as.data.frame()
+ev_sd$dvid <- ifelse(ev_sd$evid == 0L, 1L, NA_integer_)
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  addDosing = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+if (is.null(sim_sd$id)) sim_sd$id <- 1L
+sim_sd$regimen <- "600 mg single dose (1-h infusion)"
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  !anyNA(sim_sd$Cu),
+  !anyNA(sim_sd$Cmuscle),
+  !anyNA(sim_sd$Cadipose)
+)
+
+run_sd_nca <- function(df, conc_col, label) {
+  d <- df |>
+    dplyr::transmute(
+      id,
+      time,
+      Cc = pmax(.data[[conc_col]], 0),
+      regimen
+    ) |>
+    dplyr::group_by(id, regimen) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee time = 0 pre-dose row (Cc = 0 before IV infusion starts).
+  d <- dplyr::bind_rows(
+    d,
+    d |> dplyr::distinct(id, regimen) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, regimen, time)
+
+  dose_sd <- data.frame(
+    id = 1L,
+    time = 0,
+    amt = 600,
+    duration = 1,
+    regimen = "600 mg single dose (1-h infusion)"
+  )
+
+  conc_obj <- PKNCA::PKNCAconc(d, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_sd, amt ~ time | regimen + id, duration = "duration", doseu = "mg")
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result) |>
+    dplyr::mutate(matrix = label)
+}
+
+sd_nca <- dplyr::bind_rows(
+  run_sd_nca(sim_sd, "Cc",       "Total plasma (Cc)"),
+  run_sd_nca(sim_sd, "Cu",       "Unbound plasma (Cu)"),
+  run_sd_nca(sim_sd, "Cmuscle",  "Muscle ISF (free)"),
+  run_sd_nca(sim_sd, "Cadipose", "Subcutaneous ISF (free)")
+)
+
+sd_wide <- sd_nca |>
+  dplyr::select(matrix, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+sd_wide |>
+  dplyr::select(matrix, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, aucinf.obs, half.life), ~round(.x, 3))) |>
+  dplyr::rename(
+    "Matrix"               = matrix,
+    "Cmax (mg/L)"          = cmax,
+    "Tmax (h)"             = tmax,
+    "AUC0-inf (mg*h/L)"    = aucinf.obs,
+    "Half-life (h)"        = half.life
+  ) |>
+  knitr::kable(
+    caption = "Typical-value single-dose PKNCA summary (600 mg, 1-h IV infusion).",
+    align = c("l", "r", "r", "r", "r")
+  )
+
+# Exact analytical identities for the typical-value single-dose profile.
+auc_cu  <- sd_wide$aucinf.obs[sd_wide$matrix == "Unbound plasma (Cu)"]
+auc_cc  <- sd_wide$aucinf.obs[sd_wide$matrix == "Total plasma (Cc)"]
+auc_mus <- sd_wide$aucinf.obs[sd_wide$matrix == "Muscle ISF (free)"]
+auc_adi <- sd_wide$aucinf.obs[sd_wide$matrix == "Subcutaneous ISF (free)"]
+
+stopifnot(
+  abs(auc_cu / (600 / 13.88) - 1) < 0.005,
+  abs(auc_cc / (600 / 13.88 / 0.8) - 1) < 0.005,
+  abs((auc_mus / auc_cu) - (3.89 / 7.34)) < 0.005,
+  abs((auc_adi / auc_cu) - (3.44 / 5.85)) < 0.005
+)
+```
+
+```{r pknca-cohort, message = FALSE, warning = FALSE}
+# Multi-dose cohort NCA over the first-dose and last-dose intervals of each
+# clinical regimen (both regimens finish with the last dose starting at t = 24 h).
+dose_cohort <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, regimen)
+
+intervals_cohort <- tibble::tribble(
+  ~regimen,                               ~start, ~end,
+  "600 mg q12h (1-h infusion, 3 doses)",       0,   12,
+  "600 mg q12h (1-h infusion, 3 doses)",      24,   36,
+  "600 mg q8h (2-h infusion, 4 doses)",        0,    8,
+  "600 mg q8h (2-h infusion, 4 doses)",       24,   32
+) |>
+  dplyr::mutate(
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    cmin = TRUE
+  )
+
+run_cohort_nca <- function(df, conc_col, label) {
+  d <- df |>
+    dplyr::transmute(
+      id,
+      time,
+      Cc = pmax(.data[[conc_col]], 0),
+      regimen
+    )
+
+  # Guarantee time = 0 pre-dose row per (id, regimen).
+  d <- dplyr::bind_rows(
+    d,
+    d |> dplyr::distinct(id, regimen) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, regimen, time)
+
+  conc_obj <- PKNCA::PKNCAconc(d, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_cohort, amt ~ time | regimen + id, duration = "dur", doseu = "mg"
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_cohort))
+  as.data.frame(res$result) |>
+    dplyr::mutate(matrix = label)
+}
+
+cohort_nca <- dplyr::bind_rows(
+  run_cohort_nca(sim, "Cc",       "Total plasma (Cc)"),
+  run_cohort_nca(sim, "Cu",       "Unbound plasma (Cu)"),
+  run_cohort_nca(sim, "Cmuscle",  "Muscle ISF (free)"),
+  run_cohort_nca(sim, "Cadipose", "Subcutaneous ISF (free)")
+)
+
+cohort_summary <- cohort_nca |>
+  dplyr::mutate(
+    occasion = ifelse(start == 0, "First dose", "Last dose (24 h)")
+  ) |>
+  dplyr::group_by(regimen, occasion, matrix, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med)
+
+cohort_summary |>
+  dplyr::select(regimen, occasion, matrix, cmax, tmax, auclast, cmin) |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, auclast, cmin), ~round(.x, 2))) |>
+  dplyr::rename(
+    "Regimen"            = regimen,
+    "Interval"           = occasion,
+    "Matrix"             = matrix,
+    "Median Cmax (mg/L)" = cmax,
+    "Median Tmax (h)"    = tmax,
+    "Median AUCtau (mg*h/L)" = auclast,
+    "Median Cmin (mg/L)" = cmin
+  ) |>
+  knitr::kable(
+    caption = "Simulated cohort median PKNCA metrics across the first-dose and last-dose intervals (n = 100 virtual subjects per arm).",
+    align = c("l", "l", "l", "r", "r", "r", "r")
+  )
+```
+
+## Comparison against published NCA and penetration ratios
+
+The PAGE 29 conference abstract does not tabulate raw Cmax, AUC, or half-life
+NCA numbers from Matzneller et al. (2016), so a full `ncaComparisonTable()`
+across conventional NCA parameters cannot be constructed from the abstract
+alone. The abstract does, however, report the model-estimated plasma-to-tissue
+penetration ratios `CLin / CLout = 0.53` (muscle) and `0.59` (subcutaneous
+tissue) and notes that they agree well with the NCA ratios of Matzneller et al.
+(2016). The table below compares the simulated PKNCA tissue-to-unbound-plasma
+AUC ratios against those two published values.
+
+```{r penetration-compare}
+pen_cohort <- cohort_nca |>
+  dplyr::filter(start == 24, PPTESTCD == "auclast") |>
+  dplyr::select(regimen, id, matrix, PPORRES) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = PPORRES) |>
+  dplyr::mutate(
+    muscle_ratio = `Muscle ISF (free)` / `Unbound plasma (Cu)`,
+    adipose_ratio = `Subcutaneous ISF (free)` / `Unbound plasma (Cu)`
+  )
+
+pen_table <- tibble::tribble(
+  ~tissue,               ~published, ~sim_typ_sd,
+  "Muscle ISF",          0.53,       auc_mus / auc_cu,
+  "Subcutaneous ISF",    0.59,       auc_adi / auc_cu
+) |>
+  dplyr::mutate(
+    sim_med_q12h = c(
+      median(pen_cohort$muscle_ratio[pen_cohort$regimen == "600 mg q12h (1-h infusion, 3 doses)"]),
+      median(pen_cohort$adipose_ratio[pen_cohort$regimen == "600 mg q12h (1-h infusion, 3 doses)"])
+    ),
+    sim_med_q8h = c(
+      median(pen_cohort$muscle_ratio[pen_cohort$regimen == "600 mg q8h (2-h infusion, 4 doses)"]),
+      median(pen_cohort$adipose_ratio[pen_cohort$regimen == "600 mg q8h (2-h infusion, 4 doses)"])
+    ),
+    pct_diff_typ = 100 * (sim_typ_sd - published) / published
+  )
+
+pen_table |>
+  dplyr::mutate(dplyr::across(c(sim_typ_sd, sim_med_q12h, sim_med_q8h), ~round(.x, 3)),
+                pct_diff_typ = round(pct_diff_typ, 2)) |>
+  dplyr::rename(
+    "Tissue"                         = tissue,
+    "Published CLin/CLout"           = published,
+    "Typical-value AUC0-inf ratio"   = sim_typ_sd,
+    "Cohort median last-dose (q12h)" = sim_med_q12h,
+    "Cohort median last-dose (q8h)"  = sim_med_q8h,
+    "% diff (typical vs. published)" = pct_diff_typ
+  ) |>
+  knitr::kable(
+    caption = "Simulated tissue-to-unbound-plasma AUC penetration ratios versus the PAGE 29 abstract values (0.53 muscle, 0.59 subcutaneous tissue).",
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+
+# Cohort medians carry ~30% IIV on CLin with n = 100/arm (SE ~ 3%), so a 15%
+# tolerance holds safely across any random draw and solver thread count while
+# still catching any mis-transcribed clearance or protein-binding error.
+stopifnot(
+  all(abs(pen_table$pct_diff_typ) < 1),
+  all(abs(pen_table$sim_med_q12h / pen_table$published - 1) < 0.15),
+  all(abs(pen_table$sim_med_q8h  / pen_table$published - 1) < 0.15)
+)
+```
+
+# Assumptions and deviations
+
+* **Conference-abstract source.** All numerical parameter values come from the
+  PAGE 29 (2021) conference abstract 9704, which is the sole source for this
+  model file. A subsequent full journal publication by the same authors
+  (Helfer VE et al., *Antimicrob Agents Chemother* 2022;66(9):e00741-22,
+  `doi:10.1128/aac.00741-22`) extended this work to soft-tissue and CSF
+  population PK; that full paper is not encoded here.
+* **Errata -- residual error not reported (`fixed(0)`).** The PAGE 29 abstract
+  does not report the residual unexplained variability structure or magnitudes
+  for total plasma, muscle microdialysate, or subcutaneous tissue
+  microdialysate. Following library convention, no class-typical placeholder
+  values were substituted; `propSd`, `propSd_Cmuscle`, and `propSd_Cadipose`
+  are encoded as `fixed(0)` so that simulated outputs represent individual
+  predictions without artificial residual noise.
+* **Unbound-scale plasma parameterization and 20% protein binding (`fu = 0.8`).**
+  The abstract states that 20% plasma protein binding was assumed to relate
+  total plasma concentrations to free concentrations (`fu = 0.8`), and that
+  tissue concentrations are free microdialysate. Following the consistent
+  microdialysis modeling structure of the UFRGS group (compare
+  `Dias_2022_tobramycin_rat`, `Staudt_2023_voriconazole_rat`, and
+  `Dias_2026_vildagliptin_rat`), the ODE states `central`, `peripheral1`,
+  `muscle`, and `adipose` are parameterized on the unbound scale:
+  `Cu = central / vc`, total plasma `Cc = Cu / fu`, and bidirectional tissue
+  transport `CLin * Cu - CLout * Ctissue`. This parameterization reproduces
+  the abstract's exact penetration ratio `AUC_tissue / AUC_unbound_plasma =
+  CLin / CLout` (0.53 for muscle, 0.59 for subcutaneous tissue) and aligns
+  quantitatively with `Minichmayr_2024_ceftaroline` (which fitted the same
+  12-subject Matzneller 2016 plasma dataset on the total-plasma scale: dividing
+  Minichmayr's total-plasma estimates `CL = 10.9 L/h`, `Vc = 15.3 L`,
+  `Q = 4.82 L/h`, `Vp = 7.82 L` by `fu = 0.8` yields `13.63 L/h`, `19.13 L`,
+  `6.03 L/h`, and `9.78 L`, all within Helfer 2021's bootstrap 95% CIs).
+* **Prodrug conversion (ceftaroline fosamil to ceftaroline).** The abstract
+  states an assumption of 100% conversion of ceftaroline fosamil (CPT-F) into
+  ceftaroline (CPT), without stating a molar-mass conversion factor (contrast
+  `Minichmayr_2024_ceftaroline`, which explicitly reports and applies the
+  CPT-to-CPT-F molar-mass ratio of 0.883 so that 600 mg CPT-F corresponds to
+  529.8 mg CPT). Because no molar-mass factor is printed in the PAGE abstract,
+  none is invented inside `model()`: doses enter `central` directly in mg
+  (`f = 1`). Users dosing 600 mg of CPT-F who wish to apply the molar-mass
+  adjustment may pass `amt = 529.8` mg of active CPT externally; the simulation
+  above passes `amt = 600` mg directly to match the literal dose stated in the
+  abstract (penetration ratios `CLin / CLout` are invariant to dose scaling).
+* **Subcutaneous tissue compartment naming.** The subcutaneous tissue
+  microdialysis compartment is mapped to the library's canonical compartment
+  name `adipose` (consistent with `Zheng_2014_azithromycin` and
+  `Busse_2021_levofloxacin_*`), with volume `lv_adipose`, transport clearances
+  `lcl_adipose_influx` / `lcl_adipose_efflux`, and output `Cadipose`.
+* **Fixed apparent tissue volumes.** As stated in the abstract, the apparent
+  volumes of the muscle (`2.48 L`) and subcutaneous (`2.31 L`) compartments
+  are fixed (`fixed(log(2.48))` and `fixed(log(2.31))`). They enter the tissue
+  concentrations (`Cmuscle = muscle / v_muscle`, `Cadipose = adipose / v_adipose`)
+  and govern tissue equilibration half-lives (`log(2) * V / CLout`, roughly
+  14 min for muscle and 16 min for subcutaneous tissue), whereas the steady-state
+  and single-dose AUC penetration ratios depend only on `CLin / CLout`.
+* **Point estimates and IIV scale.** The abstract reports parameter point
+  estimates as nonparametric bootstrap (`n = 1000`) means with 95% CIs rather
+  than separate NONMEM final estimates; the bootstrap means are used verbatim.
+  Exponential IIV percentages (CV%) are converted to log-scale variances via
+  `omega^2 = log(1 + CV^2)`.
+* **Screened covariates.** Weight, age, serum creatinine, and creatinine
+  clearance were tested and not retained; they are documented in
+  `covariatesDataExcluded` rather than `covariateData`.

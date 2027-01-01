@@ -3074,6 +3074,8 @@ navbar:
         href: articles/Chauzy_2022_ceftaroline.html
       - text: "Ceftaroline (Das 2019)"
         href: articles/Das_2019_ceftaroline.html
+      - text: "Ceftaroline (Helfer 2021)"
+        href: articles/Helfer_2021_ceftaroline.html
       - text: "Ceftaroline (Minichmayr 2024)"
         href: articles/Minichmayr_2024_ceftaroline.html
       - text: "Ceftaroline (Riccobene 2016)"
@@ -19528,6 +19530,7 @@ articles:
   - articles/Hekman_2021_oxytetracycline_pbpk
   - articles/Held_2019_compoundA_rat
   - articles/Held_2019_cortisol_horse
+  - articles/Helfer_2021_ceftaroline
   - articles/Helfer_2026_pentobarbital
   - articles/Hellinga_2023_tapentadol
   - articles/Heming_2011_acetazolamide

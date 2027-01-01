@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Engbers 2021 caffeine ([PAGE 29 Abstr 9692](https://www.page-meeting.org/?abstract=9692)) -- preterm infants with apnea of prematurity.
+- Add Helfer 2021 (PAGE 29 Abstr 9704) four-compartment intravenous ceftaroline plasma, skeletal muscle, and subcutaneous adipose tissue microdialysis population PK model (`Helfer_2021_ceftaroline`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
