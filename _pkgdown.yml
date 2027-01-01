@@ -1910,6 +1910,8 @@ navbar:
         href: articles/Papachristos_2020_bevacizumab_qss.html
       - text: "Bevacizumab renal pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "Bevacizumab tmdd (Stein 2017)"
+        href: articles/Stein_2017_afir_tmdd.html
       - text: "Bevacizumab vanucizumab mouse (Hutchinson 2016)"
         href: articles/Hutchinson_2016_bevacizumab_vanucizumab_mouse.html
       - text: "Bevurogant (Ooi 2023)"
@@ -11136,6 +11138,8 @@ navbar:
         href: articles/Zhu_2023_omalizumab_pediatric.html
       - text: "Omalizumab qsp (Aston 2017)"
         href: articles/Aston_2017_receptor_rebound.html
+      - text: "Omalizumab tmdd (Stein 2017)"
+        href: articles/Stein_2017_afir_tmdd.html
       - text: "Omaveloxolone monkey (Reisman 2019)"
         href: articles/Reisman_2019_omaveloxolone.html
       - text: "Ombitasvir (Mensing 2017)"
@@ -14216,6 +14220,8 @@ navbar:
         href: articles/Cao_2013_siltuximab.html
       - text: "Siltuximab (Nikanjam 2019)"
         href: articles/Nikanjam_2019_siltuximab.html
+      - text: "Siltuximab tmdd (Stein 2017)"
+        href: articles/Stein_2017_afir_tmdd.html
       - text: "SilverNanoparticle34nm pbpk (Yang 2019)"
         href: articles/Yang_2019_silverNanoparticles.html
       - text: "SilverNanoparticle60nm pbpk (Yang 2019)"
@@ -21940,6 +21946,7 @@ articles:
   - articles/Steichert_2025_enalapril_enalaprilat_pediatric
   - articles/Steichert_2025_enalaprilat_angiotensin
   - articles/Stein_2012_everolimus
+  - articles/Stein_2017_afir_tmdd
   - articles/Stein_2018_mAb_nonlinear_PK
   - articles/Stein_2019_Tisagenlecleucel
   - articles/Stein_2025_vedolizumab

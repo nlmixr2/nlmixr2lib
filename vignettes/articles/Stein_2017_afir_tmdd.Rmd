@@ -1,0 +1,625 @@
+---
+title: "Omalizumab, bevacizumab and siltuximab TMDD and the AFIR potency metric (Stein 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omalizumab, bevacizumab and siltuximab TMDD and the AFIR potency metric (Stein 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: Stein AM, Ramakrishna R. AFIR: A Dimensionless Potency Metric for
+  Characterizing the Activity of Monoclonal Antibodies. *CPT Pharmacometrics
+  Syst Pharmacol.* 2017;6(4):258-266. <https://doi.org/10.1002/psp4.12169>
+  (PMC5397564, open access).
+* Supporting Information: the authors' MATLAB R2015a code and digitised data
+  (file 4), which give the parameter values to more digits than Table 1 and
+  the dosing regimens behind each figure.
+
+The paper derives the AFIR potency metric (time-Averaged Free target
+concentration to Initial target concentration Ratio) for a monoclonal antibody
+binding a soluble target, and illustrates it with a full target-mediated drug
+disposition (TMDD) model (Figure 2, Equations 1-3) parameterised for three
+antibodies (Table 1). The three parameter sets are independent, so the library
+carries three model files:
+
+```{r models}
+mods <- c(
+  omalizumab = "Stein_2017_omalizumab_tmdd",
+  bevacizumab = "Stein_2017_bevacizumab_tmdd",
+  siltuximab = "Stein_2017_siltuximab_tmdd"
+)
+m <- lapply(mods, function(x) rxode2::rxode2(readModelDb(x)))
+for (x in names(mods)) cat(x, ":", m[[x]]$description, "\n\n")
+# Explicit ODE systems: confirm none was turned into an analytical linCmt() solve.
+stopifnot(vapply(m, function(x) is.null(x$linCmt), logical(1)))
+```
+
+# Population
+
+Stein 2017 is a theory paper and fits no individual data. For each antibody
+the authors tuned the Table 1 parameters by hand so that the model reproduced
+digitised mean data from one published study ("These parameters were chosen to
+provide good agreement with the data in Figure 1 and, thus, differ slightly
+from the population estimates reported in the literature"):
+
+* **Omalizumab / IgE**: single 90 mg subcutaneous dose; mean total drug, total
+  IgE and free IgE (Meno-Tetang 2005, Figure 5a).
+* **Bevacizumab / VEGF**: single 5 mg/kg intravenous dose; mean total drug and
+  total VEGF (Elmeliegy 2015, Figure 2). Linear PK is Panoilia 2015.
+* **Siltuximab / IL-6**: 6 mg/kg intravenous every 3 weeks; mean total drug and
+  total IL-6 (Puchalski 2010, Figure 1b and Supplementary Figure 2b). Linear PK
+  is Mayer 2015 for a 70 kg adult.
+
+The models are therefore typical-value descriptions: no inter-individual
+variability and no residual error (`propSd` is `fixed(0)` only so that the
+models can be simulated).
+
+```{r population}
+str(readModelDb(mods[["siltuximab"]])()$population)
+```
+
+# Units and the dose conversion
+
+Every concentration is in nM and every dose in nmol, as in the paper. The
+authors' code converts milligram doses with a molecular weight of 150 kDa for
+all three antibodies (`dose * 1e6 / 150e3` nmol) and weight-based doses with a
+70 kg body weight. The same conversion is used here:
+
+```{r units}
+mg_to_nmol <- function(mg) mg * 1e6 / 150e3
+dose_oma <- mg_to_nmol(90) # 90 mg SC
+dose_bev <- mg_to_nmol(5 * 70) # 5 mg/kg IV, 70 kg
+dose_sil <- mg_to_nmol(6 * 70) # 6 mg/kg IV, 70 kg
+c(omalizumab = dose_oma, bevacizumab = dose_bev, siltuximab = dose_sil)
+stopifnot(abs(dose_oma - 600) < 1e-9, abs(dose_bev - 2333.333) < 1e-3, abs(dose_sil - 2800) < 1e-9)
+```
+
+The digitised data in the Supporting Information were converted to nM by the
+authors as follows, and the same factors are applied below: drug in ug/mL
+times 1000/150; VEGF in pg/mL divided by 1000 and by 19.5 kDa; IL-6 in pg/mL
+divided by 1000 and by 175 kDa (the code divides total IL-6 by the molecular
+weight of the complex, 150 + 25 kDa). Omalizumab data were digitised in nM.
+
+# Source trace
+
+| Equation / parameter | Omalizumab | Bevacizumab | Siltuximab | Source location |
+|---|---|---|---|---|
+| `d/dt(depot)`, `f(depot)` | SC depot, F | -- | -- | Eq 1; Table 1 (ka, F) |
+| `d/dt(central)` | free drug | free drug | free drug | Eq 1 (drug in amounts, as in `ode_sc_1cmt_full.m` / `ode_iv_2cmtc_full.m`) |
+| `d/dt(peripheral1)` | -- | free drug | free drug | Eq 2 (first equation) |
+| `d/dt(target)` | free IgE | free VEGF | free IL-6 | Eq 2 (second equation) |
+| `d/dt(complex)` | complex | complex | complex | Eq 3 |
+| `Cc = D + (DT)` | total drug | total drug | total drug | Table 1 'Dtot' |
+| `ttot`, `tfree_ratio` | | | | Table 1 'Ttot'; Eq 4 (T/T0) |
+| `lka` | 0.35 1/d | -- | -- | Table 1 |
+| `lfdepot` | 0.42 | -- | -- | Table 1 |
+| `lcl` | 0.015 L/d | 0.2 L/d | -- | Table 1 (CL) |
+| `lkel` | -- | -- | 0.0584 1/d | Table 1 keD = 0.058; code 0.0584 |
+| `lk12`, `lk21` | -- | -- | 0.138, 0.187 1/d | Table 1 0.14, 0.19; code values |
+| `lvc` | 3 L | 3.14 L | 4.067 L | Table 1 3, 3.1, 4.1; code values (siltuximab 58.1 mL/kg x 70 kg) |
+| `lq`, `lvp` | -- | 0.36 L/d, 2.36 L | -- | Table 1 0.36, 2.4; code values |
+| `lksyn` | 1.4 nM/d | 0.014 nM/d | 0.005 nM/d | Table 1 |
+| `lkdeg` (keT) | 0.9333 1/d | 7 1/d | 40 1/d | Table 1 0.93, 7, 40; code values |
+| `lkint` (keDT) | 0.2 1/d | 0.07 1/d | 0.03 1/d | Table 1 |
+| `lkoff` | 23.3 1/d | 36 1/d | 0.2 1/d | Table 1 23, 36, 0.2; code values |
+| `lkon` | 10 1/(nM d) | 2 1/(nM d) | 10 1/(nM d) | Table 1 |
+
+Where the authors' code carries more digits than Table 1 (omalizumab keT and
+koff; bevacizumab Vc and Vp; siltuximab keD, k12, k21 and Vc) the code value is
+used, because it is the value that produced the paper's figures. The check
+below confirms that every model value rounds to the printed Table 1 entry,
+including the derived rows.
+
+```{r table1}
+tv <- function(x) {
+  p <- rxode2::rxode2(readModelDb(mods[[x]]))$theta
+  e <- exp(p[grepl("^l", names(p))])
+  names(e) <- sub("^l", "", names(e))
+  e
+}
+p_oma <- tv("omalizumab")
+p_bev <- tv("bevacizumab")
+p_sil <- tv("siltuximab")
+derived <- function(p, kel = p[["cl"]] / p[["vc"]], k12 = NA, k21 = NA) {
+  cl <- kel * p[["vc"]]
+  c(
+    keD = kel, Vc = p[["vc"]], CL = cl,
+    Q = if (is.na(k12)) NA else k12 * p[["vc"]],
+    Vp = if (is.na(k12)) NA else k12 * p[["vc"]] / k21,
+    ksyn = p[["ksyn"]], keT = p[["kdeg"]],
+    T0 = p[["ksyn"]] / p[["kdeg"]], keDT = p[["kint"]],
+    Ttotss = p[["ksyn"]] / p[["kint"]], Tacc = p[["kdeg"]] / p[["kint"]],
+    koff = p[["koff"]], kon = p[["kon"]], Kd = p[["koff"]] / p[["kon"]]
+  )
+}
+model_vals <- rbind(
+  omalizumab = derived(p_oma),
+  bevacizumab = derived(p_bev, k12 = p_bev[["q"]] / p_bev[["vc"]], k21 = p_bev[["q"]] / p_bev[["vp"]]),
+  siltuximab = derived(p_sil, kel = p_sil[["kel"]], k12 = p_sil[["k12"]], k21 = p_sil[["k21"]])
+)
+# Table 1 as printed (NA where the row does not apply).
+printed <- rbind(
+  omalizumab = c(0.005, 3, 0.015, NA, NA, 1.4, 0.93, 1.5, 0.2, 7, 4.7, 23, 10, 2.3),
+  bevacizumab = c(0.064, 3.1, 0.2, 0.36, 2.4, 0.014, 7, 0.002, 0.07, 0.2, 100, 36, 2, 18),
+  siltuximab = c(0.058, 4.1, 0.24, 0.56, 3, 0.005, 40, 1.2e-4, 0.03, 0.17, 1.3e3, 0.2, 10, 0.02)
+)
+colnames(printed) <- colnames(model_vals)
+# Half a unit in the last printed digit (two significant figures, one for the
+# single-digit rows), plus a little floating-point room.
+sig <- ifelse(printed >= 1 & printed == round(printed) & printed < 10, 1, 2)
+half_unit <- 0.5 * 10^(floor(log10(printed)) - (sig - 1))
+ok <- abs(model_vals - printed) <= half_unit * (1 + 1e-6)
+knitr::kable(
+  data.frame(
+    parameter = colnames(printed),
+    t(signif(model_vals, 4)),
+    check.names = FALSE
+  ),
+  row.names = FALSE,
+  caption = "Model values (4 significant figures) behind the rounded Table 1 entries."
+)
+stopifnot(all(ok | is.na(printed)))
+```
+
+# Drug-free steady state
+
+With no dose the target must stay at T0 = ksyn/keT and the complex at zero.
+
+```{r steady-state}
+ss <- lapply(names(mods), function(x) {
+  s <- rxode2::rxSolve(m[[x]], rxode2::et(seq(0, 100, by = 10)), returnType = "data.frame")
+  data.frame(drug = x, dev = max(abs(s$tfree_ratio - 1)), cplx = max(abs(s$complex)))
+}) |> bind_rows()
+ss
+# The derivative is zero up to rounding of ksyn/keT; what remains is solver
+# noise, bounded by rxode2's default relative tolerance (1e-6).
+stopifnot(all(ss$dev < 1e-6), all(ss$cplx == 0))
+```
+
+# Structure: the omalizumab model is the library's full TMDD archetype
+
+The one-compartment omalizumab model has exactly the structure of
+`PK_1cmt_tmdd_full` (Mager and Jusko 2001). Loading the archetype with the
+Stein 2017 omalizumab values must give the same free drug, free target and
+complex.
+
+```{r archetype}
+arch <- readModelDb("PK_1cmt_tmdd_full") |>
+  rxode2::ini(
+    lka = log(0.35), lfdepot = log(0.42), lcl = log(0.015), lvc = log(3),
+    lt0 = log(1.4 / 0.9333), lkdeg = log(0.9333), lkint = log(0.2),
+    lkon = log(10), lkoff = log(23.3)
+  ) |>
+  rxode2::zeroRe()
+ev_arch <- rxode2::et(amt = dose_oma, cmt = "depot") |> rxode2::et(seq(0, 63, by = 1))
+s_arch <- rxode2::rxSolve(arch, ev_arch, returnType = "data.frame")
+s_oma <- rxode2::rxSolve(m$omalizumab, ev_arch, returnType = "data.frame")
+# Time zero is left out: free drug and complex are both 0 there, so the ratio is 0/0.
+rel_arch <- max(
+  abs(s_arch$Cc[-1] / s_oma$cfree[-1] - 1),
+  abs(s_arch$target[-1] / s_oma$target[-1] - 1),
+  abs(s_arch$complex[-1] / s_oma$complex[-1] - 1)
+)
+rel_arch
+stopifnot(nrow(s_arch) == nrow(s_oma), rel_arch < 1e-5)
+```
+
+# Figure 1: total drug, total target and free target
+
+Replicates Figure 1 of Stein 2017. Lines are the packaged models; points are
+the digitised data from the Supporting Information. Doses: omalizumab 90 mg SC
+once; bevacizumab 5 mg/kg IV once; siltuximab 6 mg/kg IV every 3 weeks for four
+doses. As in the authors' code every intravenous dose is a bolus.
+
+```{r digitised}
+dig <- function(drug, what, factor, time, value) {
+  data.frame(drug = drug, what = what, time = time, value = value * factor)
+}
+digitised <- dplyr::bind_rows(
+  dig("omalizumab", "Total drug", 1,
+      c(0.6818, 0.6818, 1.136, 2.273, 3.636, 4.091, 4.773, 5.909, 7.045, 7.955, 9.091, 10, 14.09, 21.59, 28.41, 41.36, 56.36),
+      c(8.195, 18.25, 24.72, 44.12, 44.09, 61.4, 61.38, 56.47, 56.44, 74.36, 61.26, 64.71, 56.26, 56.06, 44.81, 28.64, 17.3)),
+  dig("omalizumab", "Total target", 1,
+      c(0.2273, 0.4545, 0.2273, 0.9091, 1.136, 2.273, 3.409, 3.864, 4.773, 5.909, 7.5, 8.182, 9.091, 10, 14.32, 21.59, 28.18, 42.27, 56.36),
+      c(1.123, 1.22, 1.4, 1.563, 1.896, 2.714, 2.713, 3.883, 4.456, 4.453, 4.835, 5.704, 4.571, 4.324, 5.533, 6.158, 5.498, 5.772, 4.473)),
+  dig("omalizumab", "Free target", 1,
+      c(0.2273, 0.4545, 0.6818, 1.818, 2.5, 4.091, 5.227, 6.364, 7.955, 8.864, 10.23, 14.32, 21.14, 28.64, 42.73, 56.14),
+      c(1.48, 0.3153, 0.2027, 0.1717, 0.1495, 0.1623, 0.1714, 0.1861, 0.202, 0.2134, 0.1963, 0.2014, 0.321, 0.3199, 0.4944, 0.63)),
+  dig("bevacizumab", "Total drug", 1000 / 150,
+      c(0.2593, 1.037, 2.074, 6.741, 14, 28, 42, 56, 70, 84),
+      c(112.8, 96.34, 86.03, 51.66, 37.27, 22.94, 14.11, 8.716, 5.39, 3.44)),
+  dig("bevacizumab", "Total target", 1 / 1000 / 19.5,
+      c(0.1113, 0.2157, 0.966, 1.901, 6.877, 13.88, 27.88, 42.13, 56.08, 70.16, 84.1),
+      c(38.46, 85.97, 380.1, 565.6, 660.6, 563.3, 398.2, 257.9, 185.5, 113.1, 70.14)),
+  dig("siltuximab", "Total drug", 1000 / 150,
+      c(-0.6118, 0.1529, 2.141, 3.212, 7.035, 14.53, 21.11, 21.41, 28.29, 35.02, 42.06, 42.06, 49.25, 56.13, 63.01, 63.47, 70.2, 77.24),
+      c(84.83, 72.39, 61.78, 50, 44.2, 30.53, 26.05, 103, 58.59, 40.47, 33.93, 136.5, 66.29, 57.57, 49.13, 149.1, 76.32, 68.66)),
+  dig("siltuximab", "Total target", 1 / 1000 / 175,
+      c(-0.2155, 2.063, 3.073, 7.326, 14, 20.66, 20.94, 25.91, 27.9, 35.41, 42.07, 49.02, 55.97, 63.33, 70.13, 77.23),
+      c(851.1, 1660, 5252, 5765, 13540, 13880, 10530, 20550, 19640, 16360, 17160, 22670, 23780, 18070, 12520, 21300))
+)
+```
+
+```{r figure1, fig.height = 4}
+fig1_events <- list(
+  omalizumab = rxode2::et(amt = dose_oma, cmt = "depot") |>
+    rxode2::et(seq(0, 63, by = 0.1)),
+  bevacizumab = rxode2::et(amt = dose_bev, cmt = "central") |>
+    rxode2::et(seq(0, 90, by = 0.1)),
+  siltuximab = rxode2::et(amt = dose_sil, cmt = "central", ii = 21, addl = 3) |>
+    rxode2::et(seq(0, 90, by = 0.1))
+)
+fig1 <- lapply(names(mods), function(x) {
+  s <- rxode2::rxSolve(m[[x]], fig1_events[[x]], returnType = "data.frame")
+  stopifnot(!anyNA(s$Cc), !anyNA(s$ttot), !anyNA(s$tfree))
+  data.frame(drug = x, time = s$time, `Total drug` = s$Cc, `Total target` = s$ttot,
+             `Free target` = s$tfree, check.names = FALSE)
+}) |>
+  bind_rows() |>
+  pivot_longer(c("Total drug", "Total target", "Free target"), names_to = "what")
+fig1$drug <- factor(fig1$drug, levels = names(mods))
+digitised$drug <- factor(digitised$drug, levels = names(mods))
+
+ggplot(fig1, aes(time / 7, value, colour = what)) +
+  geom_line() +
+  geom_point(data = digitised, shape = 1) +
+  facet_wrap(~drug, nrow = 1) +
+  scale_y_log10(limits = c(1e-6, 2e3)) +
+  labs(x = "Week", y = "Concentration (nM)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The fit is checked against the digitised points: for each antibody and
+analyte the geometric-mean fold error of the model at the digitised times.
+Points digitised before 0.1 day are left out, because the digitisation puts
+the siltuximab peak slightly before the dose.
+
+```{r figure1-check}
+fit <- digitised |>
+  filter(time >= 0.1) |>
+  group_by(drug, what) |>
+  group_modify(function(d, key) {
+    x <- as.character(key$drug)
+    ev <- rxode2::et(fig1_events[[x]]$get.dosing()) |> rxode2::et(sort(unique(d$time)))
+    s <- rxode2::rxSolve(m[[x]], ev, returnType = "data.frame")
+    col <- c("Total drug" = "Cc", "Total target" = "ttot", "Free target" = "tfree")[[as.character(key$what)]]
+    pred <- s[[col]][match(d$time, s$time)]
+    stopifnot(!anyNA(pred))
+    data.frame(n = nrow(d), gmfe = exp(mean(abs(log(pred / d$value)))))
+  }) |>
+  ungroup()
+knitr::kable(fit, digits = 2, caption = "Geometric-mean fold error of the model against the digitised Figure 1 data.")
+stopifnot(all(fit$gmfe < 1.6))
+```
+
+# AFIR and TFIR at the paper's central regimens
+
+The paper computes AFIR numerically as the mean of T/T0 over the last dosing
+interval and TFIR as its maximum, after repeated dosing, and compares them with
+the theory (Equations 11-14):
+
+AFIR = Kd x Tacc x CL x tau / (F x Dose),   TFIR = Kd x Tacc / Cmin.
+
+The central regimens of the sensitivity analyses are those of the authors'
+code: omalizumab 150 mg every 4 weeks, bevacizumab 5 mg/kg every 2 weeks and
+siltuximab 3 mg/kg every 3 weeks, simulated to day 392 (14 months of 28 days).
+
+```{r afir-function}
+afir_sim <- function(mod, amt, tau, cmt, tend = 392, params = NULL) {
+  dose_times <- seq(0, tend - 1e-9, by = tau)
+  ev <- rxode2::et(amt = amt, cmt = cmt, time = dose_times) |>
+    rxode2::et(sort(unique(c(seq(tend - tau, tend, by = 0.02)))))
+  s <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame")
+  stopifnot(!anyNA(s$tfree_ratio))
+  w <- s[s$time >= tend - tau - 1e-9, ]
+  auc <- sum(diff(w$time) * (head(w$tfree_ratio, -1) + tail(w$tfree_ratio, -1)) / 2)
+  c(afir = auc / (max(w$time) - min(w$time)), tfir = max(w$tfree_ratio))
+}
+afir_theory <- function(p, amt, tau, f = 1) {
+  cl <- if ("cl" %in% names(p)) p[["cl"]] else p[["kel"]] * p[["vc"]]
+  (p[["koff"]] / p[["kon"]]) * (p[["kdeg"]] / p[["kint"]]) * cl * tau / (f * amt)
+}
+```
+
+```{r afir-centre}
+centre <- data.frame(
+  drug = names(mods),
+  amt = c(mg_to_nmol(150), mg_to_nmol(5 * 70), mg_to_nmol(3 * 70)),
+  tau = c(28, 14, 21),
+  cmt = c("depot", "central", "central"),
+  f = c(p_oma[["fdepot"]], 1, 1)
+)
+pars <- list(omalizumab = p_oma, bevacizumab = p_bev, siltuximab = p_sil)
+centre_res <- centre |>
+  rowwise() |>
+  mutate(
+    sim = list(afir_sim(m[[drug]], amt, tau, cmt)),
+    afir_numeric = sim[["afir"]],
+    tfir_numeric = sim[["tfir"]],
+    afir_theory = afir_theory(pars[[drug]], amt, tau, f)
+  ) |>
+  ungroup() |>
+  select(drug, tau, afir_numeric, afir_theory, tfir_numeric)
+knitr::kable(centre_res, digits = 4)
+```
+
+For siltuximab the theory and the simulation agree closely, as the paper
+reports for the centre of Figure 3. For bevacizumab at 5 mg/kg every 2 weeks
+the theory gives an AFIR above 1, which cannot be: the Supplementary Material
+names exactly this regimen as one where the dose is too small for total VEGF to
+reach its plateau, so that the basic AFIR formula overestimates AFIR.
+
+```{r afir-centre-check}
+sil <- centre_res[centre_res$drug == "siltuximab", ]
+bev <- centre_res[centre_res$drug == "bevacizumab", ]
+stopifnot(
+  abs(sil$afir_numeric / sil$afir_theory - 1) < 0.15,
+  sil$afir_numeric < 0.3,
+  bev$afir_theory > 1, bev$afir_numeric < bev$afir_theory
+)
+```
+
+# Figure 3: basic sensitivity analysis of AFIR and TFIR for siltuximab
+
+Replicates the AFIR and TFIR rows of Figure 3. Each parameter is varied about
+the 3 mg/kg every 3 weeks centre, 4-fold either way for CL and tau and 10-fold
+either way for the others (the authors' code uses a 100-fold range for dose).
+Points are the numerical estimates from the simulation; lines are the theory.
+
+```{r figure3}
+fold <- function(r) r^seq(-1, 1, length.out = 9)
+sweep <- list(
+  dose = fold(100), tau = fold(4), CL = fold(4), kon = fold(10),
+  koff = fold(10), ksyn = fold(10), keT = fold(10), keDT = fold(10)
+)
+base_amt <- mg_to_nmol(3 * 70)
+fig3 <- lapply(names(sweep), function(prm) {
+  lapply(sweep[[prm]], function(fx) {
+    p <- p_sil
+    amt <- base_amt
+    tau <- 21
+    if (prm == "dose") amt <- amt * fx
+    if (prm == "tau") tau <- tau * fx
+    if (prm == "CL") p[["kel"]] <- p[["kel"]] * fx
+    if (prm == "kon") p[["kon"]] <- p[["kon"]] * fx
+    if (prm == "koff") p[["koff"]] <- p[["koff"]] * fx
+    if (prm == "ksyn") p[["ksyn"]] <- p[["ksyn"]] * fx
+    if (prm == "keT") p[["kdeg"]] <- p[["kdeg"]] * fx
+    if (prm == "keDT") p[["kint"]] <- p[["kint"]] * fx
+    params <- c(
+      lkel = log(p[["kel"]]), lkon = log(p[["kon"]]), lkoff = log(p[["koff"]]),
+      lksyn = log(p[["ksyn"]]), lkdeg = log(p[["kdeg"]]), lkint = log(p[["kint"]])
+    )
+    r <- afir_sim(m$siltuximab, amt, tau, "central", params = params)
+    data.frame(
+      parameter = prm, fold = fx, afir = r[["afir"]], tfir = r[["tfir"]],
+      afir_theory = afir_theory(p, amt, tau)
+    )
+  }) |> bind_rows()
+}) |> bind_rows()
+fig3$parameter <- factor(fig3$parameter, levels = names(sweep))
+
+ggplot(fig3, aes(fold)) +
+  geom_line(aes(y = afir_theory), colour = "darkgreen", linetype = 2) +
+  geom_point(aes(y = afir)) +
+  facet_wrap(~parameter, nrow = 2) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Fold change from the centre", y = "AFIR (mean T/T0 over the last interval)") +
+  theme_bw()
+```
+
+The paper's statements about Figure 3 are checked directly:
+
+* target synthesis does not change AFIR (Equation 13 has no ksyn);
+* AFIR falls as the dose rises and as the dosing interval shortens;
+* near the centre of the sweep (within two-fold of the Table 1 values) the
+  numerical AFIR tracks the theory closely;
+* the simulation stays above the theory where koff is small (keT > koff), where
+  binding approaches the irreversible limit and the quasi-equilibrium
+  approximation breaks down.
+
+The theory does diverge from the simulation at the extremes of several sweeps,
+as the paper notes: when the dose is too small or the complex turns over too
+fast (large keDT), the total target never reaches its plateau, so the Tacc used
+by the theory overestimates the true accumulation. Those extremes are therefore
+not asserted on.
+
+```{r figure3-check}
+f3 <- function(prm) fig3[fig3$parameter == prm, ]
+# ksyn invariance: Equation 13 has no ksyn, so AFIR is flat across its sweep.
+ksyn_spread <- diff(range(f3("ksyn")$afir)) / f3("ksyn")$afir[5]
+ksyn_spread
+# Central agreement: within two-fold of the Table 1 values.
+inner <- fig3[abs(log10(fig3$fold)) <= 0.3001, ]
+inner_err <- max(abs(inner$afir / inner$afir_theory - 1))
+inner_err
+low_koff <- f3("koff")[f3("koff")$fold < 1, ]
+stopifnot(
+  ksyn_spread < 0.01,
+  all(diff(f3("dose")$afir) < 0),
+  all(diff(f3("tau")$afir) > 0),
+  inner_err < 0.3,
+  all(low_koff$afir > low_koff$afir_theory)
+)
+```
+
+# Figure 5a: increasing the dose of siltuximab
+
+Replicates Figure 5a: siltuximab every 3 weeks at doses from 0.01 to 100 mg/kg.
+Total IL-6 plateaus above about 1 mg/kg, while free IL-6 keeps falling with dose.
+
+```{r figure5a}
+doses_mpk <- 10^seq(-2, 2, by = 1)
+fig5a <- lapply(doses_mpk, function(d) {
+  ev <- rxode2::et(amt = mg_to_nmol(d * 70), cmt = "central", ii = 21, addl = 5) |>
+    rxode2::et(seq(0, 126, by = 0.25))
+  s <- rxode2::rxSolve(m$siltuximab, ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$Cc))
+  data.frame(dose = paste(d, "mg/kg"), time = s$time, Cc = s$Cc, ttot = s$ttot, ratio = s$tfree_ratio)
+}) |> bind_rows()
+fig5a$dose <- factor(fig5a$dose, levels = paste(doses_mpk, "mg/kg"))
+fig5a |>
+  pivot_longer(c("Cc", "ttot", "ratio"), names_to = "what") |>
+  mutate(what = factor(what, c("Cc", "ttot", "ratio"), c("Total drug (nM)", "Total target (nM)", "T/T0"))) |>
+  ggplot(aes(time / 7, value, colour = dose)) +
+  geom_line() +
+  facet_wrap(~what, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Week", y = NULL, colour = "Dose") +
+  theme_bw()
+
+# Averages over the sixth interval (days 105-126).
+last6 <- fig5a |>
+  filter(time >= 105) |>
+  group_by(dose) |>
+  summarise(ttot = mean(ttot), ratio = mean(ratio))
+last6
+stopifnot(
+  last6$ttot[5] / last6$ttot[4] < 1.1, # plateau from 10 to 100 mg/kg
+  last6$ratio[5] < 0.2 * last6$ratio[4], # free target still falls about 10-fold
+  all(diff(last6$ratio) < 0)
+)
+```
+
+# Figure 5b and the identifiability of Kd / T0
+
+The paper notes that when the baseline target is below the assay limit only
+Kd/T0 is identifiable, and gives Kd/T0 = 160 for siltuximab. With everything
+else fixed, Kd/T0 = koff / (kon x T0) stays fixed when kon x T0 is held
+constant, so raising T0 by a factor while lowering kon by the same factor
+leaves the total-drug and T/T0 profiles nearly unchanged (here T0 is raised by
+lowering keT = ksyn/T0, with ksyn fixed). Replicates Figure 5b (single 3 mg/kg
+dose).
+
+```{r figure5b}
+stopifnot(abs((p_sil[["koff"]] / p_sil[["kon"]]) / (p_sil[["ksyn"]] / p_sil[["kdeg"]]) - 160) < 1e-6)
+fig5b <- lapply(c(0.1, 1, 10), function(fx) {
+  # T0 scales by fx (keT = ksyn/T0 scales by 1/fx); kon scales by 1/fx so that
+  # kon x T0, and hence Kd/T0, is unchanged.
+  params <- c(lkdeg = log(p_sil[["kdeg"]] / fx), lkon = log(p_sil[["kon"]] / fx))
+  ev <- rxode2::et(amt = mg_to_nmol(3 * 70), cmt = "central") |> rxode2::et(seq(0, 84, by = 0.25))
+  s <- rxode2::rxSolve(m$siltuximab, ev, params = params, returnType = "data.frame")
+  data.frame(T0_fold = fx, time = s$time, Cc = s$Cc, ttot = s$ttot, ratio = s$tfree_ratio)
+}) |> bind_rows()
+ggplot(fig5b, aes(time / 7, ratio, colour = factor(T0_fold))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Week", y = "T/T0", colour = "T0 fold (kon x 1/fold)") +
+  theme_bw()
+ref <- fig5b[fig5b$T0_fold == 1, ]
+hi <- fig5b[fig5b$T0_fold == 10, ]
+lo <- fig5b[fig5b$T0_fold == 0.1, ]
+late <- ref$time >= 7
+dev5b <- c(
+  drug = max(abs(hi$Cc / ref$Cc - 1), abs(lo$Cc / ref$Cc - 1)),
+  ratio = max(abs(hi$ratio[late] / ref$ratio[late] - 1), abs(lo$ratio[late] / ref$ratio[late] - 1))
+)
+dev5b
+stopifnot(dev5b[["drug"]] < 0.01, dev5b[["ratio"]] < 0.05)
+```
+
+# PKNCA on total drug after one dose
+
+Total drug after a single dose of each Figure 1 regimen. For bevacizumab and
+siltuximab the target pool is tiny next to the dose (thousandths of a nM of
+target against hundreds of nM of drug), so almost all drug clears through the
+linear route and total-drug AUC to infinity matches the linear value
+F x Dose / CL. Omalizumab is different: its IgE target accumulates to several nM
+(Ttot,ss = 7 nM) and the complex is eliminated 40 times faster than free drug
+(keDT = 0.2/day vs keD = 0.005/day), so complex-mediated elimination removes a
+large share of the dose and the total-drug AUC is well below F x Dose / CL. That
+shortfall is a feature of target-mediated disposition, not a defect.
+
+```{r pknca}
+nca_events <- list(
+  omalizumab = rxode2::et(amt = dose_oma, cmt = "depot"),
+  bevacizumab = rxode2::et(amt = dose_bev, cmt = "central"),
+  siltuximab = rxode2::et(amt = dose_sil, cmt = "central")
+)
+obs_times <- c(0, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 42, 56, 84, 112, 168, 224, 280, 365)
+sim_nca <- lapply(names(mods), function(x) {
+  s <- rxode2::rxSolve(m[[x]], nca_events[[x]] |> rxode2::et(obs_times), returnType = "data.frame")
+  data.frame(treatment = x, id = 1L, time = s$time, Cc = s$Cc)
+}) |> bind_rows()
+stopifnot(!anyNA(sim_nca$Cc), all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+dose_nca <- data.frame(
+  treatment = names(mods), id = 1L, time = 0,
+  amt = c(dose_oma, dose_bev, dose_sil),
+  route = c("extravascular", "intravascular", "intravascular")
+)
+o_conc <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, route = "route")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab$auc_linear <- c(
+  omalizumab = p_oma[["fdepot"]] * dose_oma / p_oma[["cl"]],
+  bevacizumab = dose_bev / p_bev[["cl"]],
+  siltuximab = dose_sil / (p_sil[["kel"]] * p_sil[["vc"]])
+)[nca_tab$treatment]
+nca_tab$auc_ratio <- nca_tab$aucinf.obs / nca_tab$auc_linear
+nca_tab |>
+  dplyr::rename(
+    "Antibody" = treatment, "Cmax (nM)" = cmax, "Tmax (day)" = tmax,
+    "AUC0-inf (nM*day)" = aucinf.obs, "t1/2 (day)" = half.life,
+    "F x Dose / CL (nM*day)" = auc_linear, "AUC ratio" = auc_ratio
+  ) |>
+  knitr::kable(digits = 3)
+ratio <- setNames(nca_tab$auc_ratio, nca_tab$treatment)
+stopifnot(
+  # Negligible target: total-drug AUC equals the linear value.
+  ratio[["bevacizumab"]] > 0.99 & ratio[["bevacizumab"]] < 1.02,
+  ratio[["siltuximab"]] > 0.99 & ratio[["siltuximab"]] < 1.02,
+  # Non-negligible target plus fast complex elimination: AUC falls well short.
+  ratio[["omalizumab"]] < 0.5
+)
+```
+
+The paper reports no NCA, so there is no published table to compare against.
+
+# Assumptions and deviations
+
+* **Code values over rounded Table 1 values.** Table 1 prints two significant
+  figures. Where the authors' MATLAB code holds more digits (omalizumab keT
+  0.9333 and koff 23.3; bevacizumab Vc 3.14 and Vp 2.36; siltuximab keD 0.0584,
+  k12 0.138, k21 0.187 and Vc = 58.1 mL/kg x 70 kg), the code value is used.
+  Siltuximab keT is 40.00001 1/d in the code and 40 in Table 1; 40 is used.
+* **Parameterisation.** Bevacizumab is carried as CL, Vc, Q, Vp (the Panoilia
+  2015 values in the code) and siltuximab as keD, k12, k21, Vc (the Mayer 2015
+  micro-constants in the code); the omalizumab CL is keD x Vc = 0.015 L/d
+  exactly. The target is carried as ksyn and keT and the binding as kon and
+  koff for all three; T0, Ttot,ss, Tacc and Kd are derived in `model()`, as
+  in Table 1.
+* **Drug in amounts.** Equations 1-3 are written in concentrations; the models
+  carry the drug (depot, central, peripheral) in nmol and the target and
+  complex in nM, as the authors' code does. The two forms are identical.
+* **Full binding model for every antibody.** The models follow Figure 2 and
+  Equations 1-3, which the paper uses for all analyses. The authors' code
+  draws the bevacizumab and siltuximab curves of Figure 1 with the
+  quasi-equilibrium approximation of the same model; the full model is used
+  here throughout.
+* **Intravenous doses are boluses,** as in the authors' code.
+* **Molecular weight and body weight.** 150 kDa for each antibody and 70 kg,
+  as in the code. These are not printed in the paper.
+* **No variability.** The parameters were tuned by hand to mean data, so there
+  is no inter-individual variability and no residual error.
+* **Alternative AFIR formulas** (AFIRavg, AFIRQE, AFIRIB, Supplementary
+  Material) are closed-form approximations, not model structures, and are not
+  part of the model files.
