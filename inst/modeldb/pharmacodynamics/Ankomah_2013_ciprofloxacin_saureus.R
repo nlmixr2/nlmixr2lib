@@ -1,0 +1,84 @@
+Ankomah_2013_ciprofloxacin_saureus <- function() {
+  description <- "In vitro (Staphylococcus aureus Newman). Pharmacodynamic net-growth Hill model (Regoes 2004) for the single antibiotic Ciprofloxacin against Staphylococcus aureus Newman in Ankomah 2013's in-vitro time-kill assay. The net bacterial growth rate psi(a) = psimax - (psimax - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax) (equation 1, following Regoes 2004), where a is the antibiotic concentration in Cidal Units (xCU; multiples of the CLSI MIC), drives bacterial density as d/dt(bacteria) = psi * bacteria with psi on the natural-log scale (per hour; dN/dt = psi * N, so d(ln N)/dt = psi). zmic is the realized MIC (rMIC, Hill-estimated) at which net growth is zero, hill (kappa) the steepness, psimax the drug-free net growth rate and psimin the saturating net kill rate (signed negative). Parameters are the fitted estimates from Ankomah 2013 Table S2, row 'Ciprofloxacin'; the Hill function was fit to the exponential kill phase (0 to 4 h). Single in-vitro organism: Ankomah 2013 reports estimates with standard errors but no between-replicate variability or residual-error magnitude for the Hill fit, so there are no eta terms and addSd is held at zero for typical-value simulation."
+  reference <- paste(
+    "Ankomah P, Levin BR. (2013).",
+    "The pharmaco-, population and evolutionary dynamics of multi-drug therapy:",
+    "experiments with S. aureus and E. coli and computer simulations.",
+    "PLoS Pathogens 9(4):e1003300.",
+    "doi:10.1371/journal.ppat.1003300. PMID: 23593006. PMCID: PMC3617031.",
+    "Pharmacodynamic Hill function: equation 1 (Materials and Methods), following",
+    "Regoes RR et al., Antimicrob Agents Chemother 2004;48:3670-3676.",
+    "Parameter estimates (psimax, psimin, kappa, rMIC) and standard errors from",
+    "Table S2 of the supplement (row 'Ciprofloxacin').",
+    sep = " "
+  )
+  vignette <- "Ankomah_2013_antibiotic_timekill"
+  units <- list(
+    time = "h",
+    dosing = "multiples of the CLSI MIC (antibiotic concentration in Cidal Units, dosed into the static central compartment)",
+    concentration = "log10 CFU/mL (observation)"
+  )
+
+  compartmentData <- list(
+    central = list(
+      analyte = "Ciprofloxacin",
+      units = "multiples of MIC (xCU)",
+      specimen = "culture medium",
+      verified = TRUE
+    ),
+    bacteria = list(
+      analyte = "Staphylococcus aureus Newman",
+      units = "CFU/mL",
+      specimen = "culture medium",
+      verified = TRUE
+    )
+  )
+
+  population <- list(
+    species = "in vitro (Staphylococcus aureus Newman)",
+    n_subjects = NA_integer_,
+    n_studies = 1L,
+    organism = "Staphylococcus aureus Newman in Mueller-Hinton II (MHII) broth at 37 C with shaking (200 rpm); starting density approximately 1e7 CFU/mL",
+    disease_state = "Not applicable (in-vitro culture)",
+    dose_range = "antibiotic concentration gradient 0, 0.1-0.2x, 0.5x, 1x, 2.5x, 5x and 10x MIC; this fit is the single antibiotic Ciprofloxacin",
+    sampling = "viable CFU plated over the exponential kill phase (0 to 4 h)",
+    notes = "Concentrations are expressed in Cidal Units (xCU): for a single drug 1 xCU = 1x its CLSI broth-microdilution MIC, and for a pair 1 xCU is the sum of equal fractions of each drug's CLSI MIC (Loewe additivity). zmic (the realized MIC) is in the same xCU units (Ankomah 2013 Materials and Methods, 'Pharmacodynamic functions'). The absolute CLSI MIC values in ug/mL are not tabulated in the paper."
+  )
+
+  ini({
+    zmic <- 0.34
+    label("Realized MIC (rMIC) where net growth is zero, in multiples of MIC/xCU (unitless)") # Table S2, row 'Ciprofloxacin', MIC or rMIC = 0.34 +/- 0.07; multiples of the CLSI MIC
+    hill <- 1.55
+    label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Table S2, row 'Ciprofloxacin', kappa = 1.55 +/- 0.48
+    psimax <- 1.53
+    label("Drug-free net bacterial growth rate psimax = psi(0), natural-log-scale net rate (1/h)") # Table S2, row 'Ciprofloxacin', psimax = 1.53 +/- 0.27 per h; dN/dt = psi * N on the natural-log scale
+    psimin <- -3.01
+    label("Saturating net kill rate psimin = psi(Inf), negative, natural-log-scale net rate (1/h)") # Table S2, row 'Ciprofloxacin', psimin = -3.01 +/- 0.26 per h
+
+    log10_cfu0 <- fixed(7)
+    label("log10 starting bacterial density (log10 CFU/mL)") # Methods: cultures grown to approximately 1e7 cells/mL before antibiotic addition
+
+    addSd <- fixed(0)
+    label("Additive residual SD on log10 CFU/mL; not reported for the Hill fit (log10 CFU/mL)") # Table S2 reports estimates +/- SE only, no residual SD
+  })
+
+  model({
+    # Antibiotic concentration a, held static in the central compartment (no PK);
+    # expressed in Cidal Units (multiples of the CLSI MIC).
+    conc <- central
+    ratio <- (conc / zmic)^hill
+
+    # Regoes (2004) four-parameter net-growth Hill function (equation 1). psi is
+    # the net per-capita growth rate on the natural-log scale (per hour).
+    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
+    psi <- psimax - mu
+
+    d/dt(central) <- 0
+    # Net growth / kill: dN/dt = psi * N (Regoes natural-log-scale rate).
+    d/dt(bacteria) <- psi * bacteria
+    bacteria(0) <- 10^log10_cfu0
+
+    log_cfu <- log10(bacteria)
+    log_cfu ~ add(addSd)
+  })
+}

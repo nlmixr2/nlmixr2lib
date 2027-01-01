@@ -1,0 +1,369 @@
+---
+title: "Antibiotic and two-drug time-kill pharmacodynamics in E. coli and S. aureus (Ankomah 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antibiotic and two-drug time-kill pharmacodynamics in E. coli and S. aureus (Ankomah 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ankomah and Levin (2013) measured in-vitro time-kill curves of *Escherichia
+coli* CAB1 and *Staphylococcus aureus* Newman exposed to four antibiotics
+each, singly and in all six pairwise combinations, and fitted each treatment's
+net bacterial growth rate against concentration with the Regoes (2004)
+four-parameter pharmacodynamic Hill function. There are **20 independent fits**
+(per organism: 4 single drugs and 6 two-drug combinations), each packaged here
+as its own model file sharing one structural form.
+
+* Citation: `r rxode2::rxode(readModelDb("Ankomah_2013_ciprofloxacin_ecoli"))$reference`
+* Example model description: `r rxode2::rxode(readModelDb("Ankomah_2013_ciprofloxacin_ecoli"))$description`
+* Article: <https://doi.org/10.1371/journal.ppat.1003300>
+* Supplement Tables S1 (E. coli) and S2 (S. aureus) hold every parameter used here.
+
+The structural pharmacodynamic function (Ankomah 2013 equation 1, following
+Regoes 2004) is
+
+$$\psi(a) = \psi_{max} - (\psi_{max} - \psi_{min})\,\frac{(a/zMIC)^\kappa}{(a/zMIC)^\kappa - \psi_{min}/\psi_{max}},$$
+
+where `a` is the antibiotic concentration expressed in **Cidal Units (xCU)** --
+for a single drug, multiples of its CLSI broth-microdilution MIC; for a pair,
+the sum of equal multiples of each component drug's CLSI MIC (Loewe additivity).
+`zMIC` (carried here as `zmic`, the realized MIC / rMIC) is the concentration at
+which net growth is zero, `kappa` (`hill`) is the Hill steepness, `psimax` the
+drug-free net growth rate and `psimin` the saturating net kill rate (negative).
+
+Unlike the antimicrobial-peptide sibling `Yu_2016_antimicrobial_peptides`, which
+fit the same Regoes function on the **log10** scale, Ankomah 2013 reports the
+rates on the **natural-log** scale (Table 1 gives the standard growth rate
+`psimax` as 1.5 h^-1, i.e. a ~28 min doubling time for *E. coli*). The net
+growth rate therefore drives the bacterial density directly as
+`d/dt(bacteria) = psi * bacteria` (so `d(ln N)/dt = psi`), and `log10(bacteria)`
+changes at `psi / ln(10)` per hour. A static `central` compartment
+(`d/dt(central) = 0`) holds the antibiotic(s) concentration, in xCU.
+
+# Population
+
+*E. coli* CAB1 (O18:K1:H7) was grown in lysogeny broth and *S. aureus* Newman in
+Mueller-Hinton II broth, both at 37 C with shaking, to a starting density of
+about 1e7 CFU/mL before antibiotic addition. The Hill function was fit to the
+exponential kill phase: 0-1 h for *E. coli*, 0-4 h for *S. aureus*. The four
+pharmacodynamic parameters per treatment were estimated with standard errors
+(Regoes-style fit; Materials and Methods, "Pharmacodynamic functions").
+
+```{r population}
+str(readModelDb("Ankomah_2013_ciprofloxacin_ecoli")()$population)
+str(readModelDb("Ankomah_2013_vancomycin_saureus")()$population)
+```
+
+# Source trace
+
+Every model's four estimated parameters are the fitted estimates of Ankomah 2013
+Table S1 (*E. coli*) or Table S2 (*S. aureus*); the concentration axis and
+`zmic` are both in multiples of the CLSI MIC (xCU). Each file also fixes
+`log10_cfu0 = 7` (the ~1e7 CFU/mL starting inoculum, Methods) and `addSd = 0`
+(no residual-error magnitude is reported for the Hill fit). The structural
+equation is equation 1 of Materials and Methods.
+
+```{r source-trace}
+fit_tab <- tibble::tribble(
+  ~model, ~organism, ~label, ~n_drug, ~psimax, ~psimin, ~hill, ~zmic,
+  "Ankomah_2013_ciprofloxacin_ecoli", "E. coli", "Ciprofloxacin", 1L, 1.59, -15.7, 1.42, 0.70,
+  "Ankomah_2013_ampicillin_ecoli", "E. coli", "Ampicillin", 1L, 1.57, -1.16, 4.53, 3.47,
+  "Ankomah_2013_tetracycline_ecoli", "E. coli", "Tetracycline", 1L, 1.30, -8.32, 1.46, 0.92,
+  "Ankomah_2013_tobramycin_ecoli", "E. coli", "Tobramycin", 1L, 1.08, -16.6, 2.67, 1.20,
+  "Ankomah_2013_ciprofloxacin_ampicillin_ecoli", "E. coli", "Cipro + Amp", 2L, 1.98, -18.0, 1.29, 1.68,
+  "Ankomah_2013_ciprofloxacin_tetracycline_ecoli", "E. coli", "Cipro + Tet", 2L, 1.91, -5.69, 2.56, 2.22,
+  "Ankomah_2013_ciprofloxacin_tobramycin_ecoli", "E. coli", "Cipro + Tob", 2L, 1.43, -15.2, 1.30, 0.34,
+  "Ankomah_2013_ampicillin_tetracycline_ecoli", "E. coli", "Amp + Tet", 2L, 1.24, -5.96, 0.61, 1.15,
+  "Ankomah_2013_ampicillin_tobramycin_ecoli", "E. coli", "Amp + Tob", 2L, 1.41, -15.1, 1.58, 0.38,
+  "Ankomah_2013_tetracycline_tobramycin_ecoli", "E. coli", "Tet + Tob", 2L, 1.48, -9.68, 1.45, 0.92,
+  "Ankomah_2013_ciprofloxacin_saureus", "S. aureus", "Ciprofloxacin", 1L, 1.53, -3.01, 1.55, 0.34,
+  "Ankomah_2013_gentamicin_saureus", "S. aureus", "Gentamicin", 1L, 1.28, -4.06, 1.62, 0.23,
+  "Ankomah_2013_oxacillin_saureus", "S. aureus", "Oxacillin", 1L, 1.51, -1.04, 1.42, 1.56,
+  "Ankomah_2013_vancomycin_saureus", "S. aureus", "Vancomycin", 1L, 1.07, -1.53, 2.43, 0.56,
+  "Ankomah_2013_ciprofloxacin_gentamicin_saureus", "S. aureus", "Cipro + Gen", 2L, 1.66, -4.26, 1.74, 0.42,
+  "Ankomah_2013_ciprofloxacin_oxacillin_saureus", "S. aureus", "Cipro + Oxy", 2L, 1.50, -2.88, 2.05, 0.49,
+  "Ankomah_2013_ciprofloxacin_vancomycin_saureus", "S. aureus", "Cipro + Van", 2L, 1.46, -1.23, 1.82, 0.70,
+  "Ankomah_2013_gentamicin_oxacillin_saureus", "S. aureus", "Gen + Oxy", 2L, 1.41, -3.67, 2.33, 0.62,
+  "Ankomah_2013_gentamicin_vancomycin_saureus", "S. aureus", "Gen + Van", 2L, 1.50, -3.85, 1.86, 0.47,
+  "Ankomah_2013_oxacillin_vancomycin_saureus", "S. aureus", "Oxy + Van", 2L, 1.41, -0.095, 3.00, 0.81,
+)
+
+fit_tab |>
+  dplyr::rename(
+    "Model" = model, "Organism" = organism, "Treatment" = label, "# drugs" = n_drug,
+    "psimax (1/h)" = psimax, "psimin (1/h)" = psimin, "kappa" = hill, "rMIC (xCU)" = zmic
+  ) |>
+  knitr::kable(caption = "Ankomah 2013 Tables S1-S2 (all 20 fits) and the packaged model each row maps to.")
+```
+
+The packaged registry must contain exactly these 20 models with exactly these
+values.
+
+```{r registry-fidelity}
+stopifnot(all(fit_tab$model %in% nlmixr2lib::modeldb$name))
+
+read_par <- function(nm) {
+  th <- rxode2::rxode(readModelDb(nm))$theta
+  c(
+    psimax = th[["psimax"]], psimin = th[["psimin"]],
+    hill = th[["hill"]], zmic = th[["zmic"]], log10_cfu0 = th[["log10_cfu0"]]
+  )
+}
+pars <- t(vapply(fit_tab$model, read_par, numeric(5)))
+stopifnot(
+  all(abs(pars[, "psimax"] - fit_tab$psimax) < 1e-9),
+  all(abs(pars[, "psimin"] - fit_tab$psimin) < 1e-9),
+  all(abs(pars[, "hill"] - fit_tab$hill) < 1e-9),
+  all(abs(pars[, "zmic"] - fit_tab$zmic) < 1e-9),
+  all(abs(pars[, "log10_cfu0"] - 7) < 1e-9)
+)
+cat("All 20 packaged models carry their Table S1/S2 parameters exactly.\n")
+```
+
+# Validation: the net-growth curve has the right shape for all 20 fits
+
+The Regoes function has three defining properties: at zero concentration the net
+growth rate is `psimax`; at `a = zMIC` it is exactly zero (the definition of the
+realized MIC); and at saturating concentration it tends to `psimin`. The closed
+form below evaluates `psi(a)` for every fit at `a = 0`, `a = zMIC` and
+`a -> Inf`.
+
+```{r asymptotes-closedform}
+psi_fun <- function(a, zmic, hill, psimax, psimin) {
+  ratio <- (a / zmic)^hill
+  psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
+}
+shape <- fit_tab |>
+  dplyr::mutate(
+    psi_at_0 = psi_fun(0, zmic, hill, psimax, psimin),
+    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
+    # Push far past zMIC so the shallowest-Hill fit (kappa = 0.61) also
+    # converges to psimin; psi(a) - psimin = (psimax - psimin)(-psimin/psimax) /
+    # (a/zMIC)^kappa, so a small kappa needs a larger concentration.
+    psi_at_inf = psi_fun(1e15 * zmic, zmic, hill, psimax, psimin)
+  )
+stopifnot(
+  all(abs(shape$psi_at_0 - shape$psimax) < 1e-9), # psi(0) = psimax
+  all(abs(shape$psi_at_zmic) < 1e-9), # psi(zMIC) = 0 (defines rMIC)
+  all(abs(shape$psi_at_inf - shape$psimin) < 1e-6) # psi(Inf) = psimin
+)
+cat(sprintf(
+  "All %d fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n",
+  nrow(shape)
+))
+```
+
+The next chunk confirms the packaged **ODE** (not just the closed form)
+reproduces `psi(a)` as the slope of `log_cfu`, for four fits spanning the
+parameter range: the most and least cidal `psimin` (Cipro+Amp E. coli, -18.0;
+Oxy+Van S. aureus, -0.095), the steepest `kappa` (Oxy+Van, 3.00) and the largest
+`zmic` (Ampicillin E. coli, 3.47). Because the concentration is static,
+`d(log10 bacteria)/dt` equals `psi(a) / ln(10)`.
+
+```{r asymptotes-ode}
+psi_slope <- function(mod, a, dt = 0.05) {
+  ev <- data.frame(
+    id = 1L, time = c(0, 0, dt),
+    amt = c(a, 0, 0), evid = c(1, 0, 0),
+    cmt = c("central", "central", "central")
+  )
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+  slope_log10 <- (s$log_cfu[s$time == dt] - s$log_cfu[s$time == 0]) / dt
+  slope_log10 * log(10) # back to the natural-log-scale psi
+}
+reps <- c(
+  "Ankomah_2013_ciprofloxacin_ampicillin_ecoli",
+  "Ankomah_2013_oxacillin_vancomycin_saureus",
+  "Ankomah_2013_ampicillin_ecoli"
+)
+for (nm in reps) {
+  p <- fit_tab[fit_tab$model == nm, ]
+  mod <- readModelDb(nm)
+  stopifnot(
+    abs(psi_slope(mod, 0) - p$psimax) < 1e-3,
+    abs(psi_slope(mod, p$zmic)) < 1e-3,
+    abs(psi_slope(mod, 1e6 * p$zmic) - p$psimin) < 0.02
+  )
+}
+cat("ODE reproduces psi(a) for the representative fits.\n")
+```
+
+# Figures 2 and 3: net-growth pharmacodynamic curves
+
+Ankomah 2013 Figures 2 (*E. coli*) and 3 (*S. aureus*) plot the net growth rate
+against concentration for each single drug and combination. The curves below
+reproduce them for all 20 fits (the concentration axis is in xCU).
+
+```{r figures23}
+curve_one <- function(nm) {
+  p <- fit_tab[fit_tab$model == nm, ]
+  a <- 10^seq(-2, 1.5, length.out = 120) # xCU
+  data.frame(
+    organism = p$organism, label = p$label, n_drug = p$n_drug,
+    a = a, psi = psi_fun(a, p$zmic, p$hill, p$psimax, p$psimin)
+  )
+}
+curves <- dplyr::bind_rows(lapply(fit_tab$model, curve_one))
+
+ggplot(curves, aes(a, psi, group = label, colour = factor(n_drug))) +
+  geom_hline(yintercept = 0, colour = "grey70") +
+  geom_line() +
+  facet_wrap(~organism) +
+  scale_x_log10() +
+  scale_colour_manual(values = c("1" = "grey50", "2" = "firebrick"),
+                      labels = c("single drug", "two-drug")) +
+  labs(
+    x = "Antibiotic(s) concentration (xCU, multiples of MIC)",
+    y = expression("Net growth rate " * psi * " (1/h)"),
+    colour = NULL,
+    caption = "Reproduces Figures 2-3 of Ankomah 2013: net growth falls from psimax to psimin, crossing zero at the realized MIC."
+  )
+```
+
+# Published qualitative interaction findings
+
+Ankomah 2013's central result is that drug-drug interactions (synergy,
+antagonism, suppression) cannot be predicted from single-drug pharmacodynamics
+and must be measured. The fitted `psimin` (the maximal net kill rate) encodes the
+interaction type; the checks below pin the paper's headline statements.
+
+```{r interactions}
+g <- function(nm) fit_tab$psimin[fit_tab$model == nm]
+
+stopifnot(
+  # E. coli: tobramycin is the most cidal single drug (most negative psimin),
+  # tetracycline is more cidal than ampicillin (Discussion, Pharmacodynamics).
+  g("Ankomah_2013_tobramycin_ecoli") < g("Ankomah_2013_ciprofloxacin_ecoli"),
+  g("Ankomah_2013_tetracycline_ecoli") < g("Ankomah_2013_ampicillin_ecoli"),
+  # S. aureus suppression: vancomycin + oxacillin together are LESS cidal than
+  # either drug alone -- "two individually bactericidal drugs became
+  # bacteriostatic" (Results). psimin of the pair is closest to zero.
+  g("Ankomah_2013_oxacillin_vancomycin_saureus") > g("Ankomah_2013_oxacillin_saureus"),
+  g("Ankomah_2013_oxacillin_vancomycin_saureus") > g("Ankomah_2013_vancomycin_saureus"),
+  # S. aureus: oxacillin + vancomycin is the least cidal of all S. aureus fits.
+  g("Ankomah_2013_oxacillin_vancomycin_saureus") ==
+    max(fit_tab$psimin[fit_tab$organism == "S. aureus"])
+)
+cat("Interaction findings reproduced: tobramycin most cidal in E. coli; oxacillin+vancomycin suppressed in S. aureus.\n")
+```
+
+# Simulated time-kill curves
+
+The typical-value time-kill curves below show viable CFU over the exponential
+kill phase at a range of concentrations, driven by `d/dt(bacteria) = psi *
+bacteria`. *E. coli* under tobramycin (a highly cidal drug) is driven down
+sharply within the hour; *S. aureus* under the suppressed oxacillin+vancomycin
+pair barely changes.
+
+```{r timekill}
+sim_kill <- function(nm, tmax, conc_levels) {
+  mod <- readModelDb(nm)
+  make_arm <- function(a) {
+    obs <- data.frame(
+      id = which(conc_levels == a)[1], time = seq(0, tmax, length.out = 61),
+      amt = 0, evid = 0, cmt = "central"
+    )
+    dose <- data.frame(
+      id = which(conc_levels == a)[1], time = 0, amt = a, evid = 1, cmt = "central"
+    )
+    out <- dplyr::bind_rows(dose, obs)
+    out$conc <- a
+    out
+  }
+  ev <- dplyr::bind_rows(lapply(conc_levels, make_arm)) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  sim <- rxode2::rxSolve(mod, ev, keep = "conc", returnType = "data.frame",
+                         addlKeepsCov = FALSE)
+  stopifnot(!anyNA(sim$log_cfu))
+  sim$model <- nm
+  sim
+}
+conc_levels <- c(0, 0.5, 1, 2.5, 5, 10)
+tk <- dplyr::bind_rows(
+  sim_kill("Ankomah_2013_tobramycin_ecoli", 1, conc_levels),
+  sim_kill("Ankomah_2013_oxacillin_vancomycin_saureus", 4, conc_levels)
+)
+tk$panel <- ifelse(grepl("ecoli", tk$model),
+                   "E. coli, tobramycin (0-1 h)",
+                   "S. aureus, oxacillin + vancomycin (0-4 h)")
+
+ggplot(tk, aes(time, log_cfu, group = conc, colour = factor(conc))) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Time (h)", y = "log10 CFU/mL", colour = "xCU",
+    caption = "Highly cidal tobramycin clears E. coli within the hour; the suppressed oxacillin+vancomycin pair leaves S. aureus near-static."
+  )
+
+# Known-answer checks on the kill curves.
+tob_end <- tk$log_cfu[tk$model == "Ankomah_2013_tobramycin_ecoli" &
+                        tk$conc == 10 & tk$time == 1]
+ov_end <- tk$log_cfu[tk$model == "Ankomah_2013_oxacillin_vancomycin_saureus" &
+                       tk$conc == 10 & tk$time == 4]
+stopifnot(
+  # Tobramycin at 10 xCU drives E. coli down by several logs within the hour.
+  tob_end < 7 - 3,
+  # Oxacillin+vancomycin at 10 xCU barely moves S. aureus over 4 h (psimin ~ 0).
+  abs(ov_end - 7) < 1
+)
+```
+
+# Assumptions and deviations
+
+- **Natural-log rate scale.** Ankomah 2013 reports `psimax`/`psimin` on the
+  natural-log scale (per hour; `dN/dt = psi * N`), so the packaged ODE is
+  `d/dt(bacteria) = psi * bacteria` with **no** `log(10)` factor. This differs
+  from the log10-scale `Yu_2016_antimicrobial_peptides` sibling, which uses the
+  same Regoes function but `d/dt(bacteria) = log(10) * psi * bacteria`. The
+  reading is confirmed by Table 1, which lists the standard `psimax` as
+  1.5 h^-1 -- a ~28 min *E. coli* doubling time on the natural scale, versus an
+  implausible ~12 min on the log10 scale.
+- **Concentration units.** The concentration axis `a` and `zmic` are both in
+  Cidal Units (xCU): multiples of the CLSI broth-microdilution MIC for a single
+  drug, and the sum of equal multiples of each component MIC (Loewe additivity)
+  for a pair. The absolute CLSI MIC values in ug/mL are not tabulated in the
+  paper, so simulations are in xCU.
+- **rMIC vs measured MIC.** `zmic` is the realized MIC (rMIC) estimated from the
+  Hill fit (Table S1/S2 column "MIC or rMIC"), i.e. the concentration at which
+  net growth is zero -- not a separately measured CLSI MIC.
+- **Starting inoculum.** `log10_cfu0` is fixed at 7 (cultures grown to ~1e7
+  CFU/mL before antibiotic addition, Methods). The inoculum sets the absolute
+  CFU level of a time-kill simulation but not the fitted rates.
+- **Fit window.** The Hill function was fit to the exponential kill phase only
+  (0-1 h for *E. coli*, 0-4 h for *S. aureus*); this monophasic model does not
+  describe the subsequent persister-dominated plateau the paper discusses
+  separately, and carries no carrying-capacity term, so time-kill simulations
+  are kept within the fit window.
+- **No variability.** Each treatment is a single in-vitro Hill fit. Ankomah 2013
+  reports estimates with standard errors but no between-replicate variability and
+  no residual-error magnitude for the Hill fit, so the models carry no `eta`
+  terms and `addSd = 0`. Simulations are typical-value.
+- **Within-host evolutionary-dynamics model not packaged.** The paper also
+  presents a within-host population- and evolutionary-dynamics simulation
+  (Table 1; Figures 6-8; Text S1) coupling these pharmacodynamics to resource
+  limitation, stochastic persister formation, stochastic mutation to resistance
+  and a spatial refuge. That model is a stochastic Monte-Carlo simulation (run
+  in Berkeley Madonna) whose defining behaviour -- the stochastic emergence of
+  resistance -- is not faithfully representable in rxode2's deterministic
+  ODE / random-effects framework, and its full equation set (Text S1) is only
+  available as MathType equation images. Only the in-vitro pharmacodynamic Hill
+  fits, which are the empirical core that model consumes, are packaged here.
+- **Static concentration.** There is no pharmacokinetic model: `a` is the fixed
+  well concentration, held in the `central` compartment with
+  `d/dt(central) = 0` and set by a bolus dose. The observation is
+  `log_cfu = log10(bacteria)`.
+- No erratum or correction notice was found for this article (checked
+  2026-12-30).
+```
