@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Maheshwari 2019 protein-bound uremic toxin removal by hemodialysis, hemodiafiltration, membrane adsorption and binding competition ([doi:10.1038/s41598-018-37195-1](https://doi.org/10.1038/s41598-018-37195-1)) -- QSP comparison in a generic end-stage-kidney-disease hemodialysis patient (indoxyl sulfate and p-cresyl sulfate).
+- Add Ghaffari 2019 tretinoin (all-trans retinoic acid) thrombomodulin-upregulation QSP model ([doi:10.1186/s12976-019-0099-z](https://doi.org/10.1186/s12976-019-0099-z)) -- cancer patients receiving oral retinoic acid (two-compartment PK coupled to a TM gene-expression and soluble-TM release model).
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
