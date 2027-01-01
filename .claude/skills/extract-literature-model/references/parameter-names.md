@@ -1,5 +1,12 @@
 # Parameter naming for nlmixr2lib models
 
+> **This file is the naming CONVENTIONS, not the list of registered names.** The list is
+> `data-raw/registers/parameters/`, one YAML file per entry, which is what
+> `checkModelConventions()` enforces. A name absent from this file may still be
+> registered, so check the register before concluding a name is new:
+> `grep -rl '^- <name>$' data-raw/registers/parameters/`. The names below appear only to
+> illustrate a rule.
+
 **Machine-readable source of truth:** `data-raw/registers/parameters/` in the `nlmixr2lib` package -- one YAML file per entry, validated against that directory's `_schema.yaml`. `buildYamlDb()` compiles it into the `parameterRegister` package data, which seeds the canonical `pkParams`, `pkBareParams`, and `paperNamedParams` lists used by `checkModelConventions()`. New canonical parameter names MUST be added there. This skill reference is the user-facing summary of them. Companion references: `vignettes/create-model-library.Rmd` (narrative). Covers structural PK parameters, transform prefixes, fixed parameters, IIV, covariate-effect parameters, endogenous / mechanistic parameters, residual error, and file-level metadata.
 
 **Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting).** A name this document does not carry takes one of three routes, chosen by how far the concept reaches -- not by how many names are involved:
