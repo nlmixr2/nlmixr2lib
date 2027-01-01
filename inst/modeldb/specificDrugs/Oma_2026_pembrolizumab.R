@@ -1,14 +1,24 @@
 Oma_2026_pembrolizumab <- function() {
-  description <- "One-compartment population PK model for intravenous pembrolizumab (humanized anti-PD-1 IgG4) with sigmoid time-dependent decrease in clearance and allometric body-weight scaling on clearance and volume, in 28 Norwegian adults with advanced non-small cell lung cancer on standard dosing (Oma 2026, PAGE abstract)"
-  reference <- "Oma AK, Dreesen E, Hallin EI, Roblitz S, Serkland TT, Aanerud M, Tilseth RH, Skrede S. Population pharmacokinetics supports pembrolizumab de-escalation while meeting target exposure in advanced non-small cell lung cancer. PAGE 34 (2026) Abstr 12135 [www.page-meeting.org/?abstract=12135]."
+  description <- paste(
+    "One-compartment population PK model for intravenous pembrolizumab in",
+    "Norwegian adults with advanced non-small cell lung cancer treated in",
+    "routine care with 200 mg every 3 weeks or 400 mg every 6 weeks",
+    "(Oma 2026). Clearance declines over time since the first dose as a",
+    "sigmoid function of time on the log scale (CL0 x exp(IMAX x",
+    "t^Hill / (TI50^Hill + t^Hill))), with the Hill coefficient fixed from",
+    "Li et al. 2017. Clearance and volume are allometrically scaled on body",
+    "weight (fixed exponents 0.75 and 1, reference 70 kg). IIV on V",
+    "(log-normal) and an additive IIV on IMAX; proportional residual error."
+  )
+  reference <- paste(
+    "Oma AK, Dreesen E, Hallin EI, Roblitz S, Serkland TT, Tilseth RH,",
+    "Aanerud M, Skrede S.",
+    "Population Pharmacokinetics Supports Pembrolizumab De-Escalation While",
+    "Meeting Target Exposure in Advanced Non-Small Cell Lung Cancer.",
+    "Pharmacol Res Perspect. 2026;14(6):e70358. doi:10.1002/prp2.70358"
+  )
   vignette <- "Oma_2026_pembrolizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
-
-  # Pembrolizumab was measured in serum (Oma 2026 Methods: 'Serum
-  # concentrations, dosing histories and clinical covariates').
-  compartmentData <- list(
-    central = list(analyte = "pembrolizumab", units = "mg", specimen = "serum", verified = TRUE)
-  )
 
   covariateData <- list(
     WT = list(
@@ -16,20 +26,19 @@ Oma_2026_pembrolizumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Allometric scaling (WT / 70)^0.75 on clearance and (WT / 70)^1 on volume of distribution. The abstract states that 'allometric scaling (body weight) was instead included on clearance and volume of distribution' but prints neither the exponents nor the reference weight; the theory-based exponents 0.75 / 1 and a 70 kg reference are assumed (see the vignette Errata). The cohort mean weight was 76.4 kg (SD 15.2).",
-      source_name = "body weight"
+      notes = paste(
+        "Allometric power on CL (fixed exponent 0.75) and on V (fixed",
+        "exponent 1), reference 70 kg (Supporting Information 2 NONMEM code:",
+        "(WT/70)**THETA(3) and (WT/70)**THETA(4)). The dataset carries WT",
+        "per record; missing values were imputed by within-patient last/next",
+        "observation carried forward/backward or the cohort median."
+      ),
+      source_name = "WT"
     )
   )
 
-  covariatesDataExcluded <- list(
-    BSA = list(
-      description = "Body surface area",
-      units = "m^2",
-      type = "continuous",
-      reference_category = NULL,
-      notes = "Stepwise covariate modelling identified BSA as a covariate on Imax, but the authors did not retain it, choosing allometric body-weight scaling on CL and V instead 'to aid interpretability' (Oma 2026 Results). No coefficient is reported.",
-      source_name = "body surface area"
-    )
+  compartmentData <- list(
+    central = list(analyte = "pembrolizumab", units = "mg", specimen = "serum", verified = TRUE)
   )
 
   population <- list(
@@ -37,67 +46,84 @@ Oma_2026_pembrolizumab <- function() {
     n_subjects = 28L,
     n_studies = 1L,
     n_observations = 91L,
-    weight_mean_sd = "76.4 +/- 15.2 kg",
-    sex_female_pct = 43,
-    disease_state = "Advanced non-small cell lung cancer receiving standard pembrolizumab therapy (prospective observational study)",
-    dose_range = "Standard intravenous pembrolizumab, mostly 200 mg Q3W (n = 20); other standard regimens (e.g. 400 mg Q6W) in the remainder",
-    regions = "Norway (Haukeland University Hospital, Bergen; Forde Hospital)",
-    notes = "91 serum concentrations (median 4 per patient, range 1-6); 46 troughs with median 35.9 ug/mL (range 14.3-80). Covariates screened by SCM: body weight, BSA, BMI, sex, ECOG performance status, serum albumin and LDH. Age range, race and baseline laboratory values are not reported in the abstract."
+    age_range = "54-87 years (Table 1 labels this 'IQR'; the bounds are the observed range)",
+    age_median = "74.5 years",
+    weight_range = "51.0-110 kg (Table 1 labels this 'IQR')",
+    weight_median = "73.9 kg",
+    sex_female_pct = 42.9,
+    disease_state = paste(
+      "Advanced non-small cell lung cancer; 13 (46.4%) on pembrolizumab",
+      "monotherapy, 15 (53.6%) in combination with chemotherapy (mostly",
+      "pemetrexed with or without carboplatin). PD-L1 TPS high (>50%) in",
+      "35.7%, low (1-49%) in 35.7%, negative in 25.0%."
+    ),
+    dose_range = paste(
+      "Pembrolizumab 200 mg IV every 3 weeks (n = 20) or 400 mg IV every 6",
+      "weeks (n = 8), 30-minute infusions; two participants switched regimen",
+      "during the study. Median 5 infusions (range 1-9) before inclusion."
+    ),
+    regions = "Norway (Haukeland University Hospital, Bergen; Forde Hospital, Forde).",
+    assay = "LC-MS/MS in serum, LLOQ 2 ug/mL (validated range 2-256 ug/mL).",
+    sampling_window = paste(
+      "Peak (shortly after the infusion) and trough (immediately before the",
+      "next infusion) samples over two consecutive dosing intervals: 46",
+      "trough and 45 peak samples, median 4 per participant (range 1-6);",
+      "70 samples taken > 10 weeks after the first dose."
+    ),
+    notes = paste(
+      "Table 1 of Oma 2026 (prospective observational cohort, N = 28).",
+      "Estimation: NONMEM 7.5, FOCE-I; 2000-run nonparametric bootstrap."
+    )
   )
 
   ini({
-    # Structural parameters for a 70 kg patient (reference weight assumed; see
-    # covariateData$WT). Pembrolizumab dose in mg and volume in L give
-    # concentrations in mg/L = ug/mL.
-    lcl <- log(0.187); label("Initial clearance at t = 0 for a 70 kg patient (L/day)") # Oma 2026 Results: 'typical value of the initial clearance was 0.187 L/day (4% RSE)'
-    lvc <- log(2.86); label("Volume of distribution for a 70 kg patient (L)") # Oma 2026 Results: 'volume of distribution was 2.86 L (5%)'
+    # Typical values: Oma 2026 Table 3 (final model, estimate (%RSE)). The
+    # Supporting Information 2 NONMEM code carries the initial estimates
+    # (CL 0.171, V 2.84, IMAX -0.522, TI50 65.9); the Table 3 finals are used.
+    lcl <- log(0.187)
+    label("Baseline clearance at the start of therapy for a 70 kg patient (L/day)") # Table 3: CL = 0.187 L/day (4% RSE)
+    lvc <- log(2.86)
+    label("Volume of distribution for a 70 kg patient (L)") # Table 3: V = 2.86 L (5% RSE)
 
-    # Sigmoid time-dependent clearance in the form of the cited Li 2017
-    # pembrolizumab model (Oma 2026 reference 6, from which the Hill
-    # coefficient is taken):
-    #   CL(t) = CL0 * exp(Imax * t^gamma / (TI50^gamma + t^gamma))
-    # with t the time since the first dose. The abstract does not print the
-    # equation; the exponential form is used because the linear-fractional
-    # alternative CL0 * (1 + Imax * f(t)) drives clearance negative for about
-    # 10% of virtual patients under the reported Imax variability, while the
-    # exponential form reproduces the six simulated 5th-percentile Cmin values
-    # the abstract reports. See the vignette Errata.
-    cl_time_max <- -0.614; label("Imax; maximal change in log-clearance as t >> TI50 (unitless)") # Oma 2026 Results: 'Estimated Imax ... -0.614 (12%)'
-    lcl_t50 <- log(61.7); label("TI50; time since first dose to half of the maximal clearance change (day)") # Oma 2026 Results: 'TI50 ... 61.7 days (12%)'
-    cl_time_hill <- fixed(3.07); label("Hill coefficient of the time-dependent clearance change (unitless)") # Oma 2026 Results: 'the Hill coefficient was fixed to 3.07[6]' (Li 2017)
+    e_wt_cl <- fixed(0.75)
+    label("Allometric exponent of body weight on CL (unitless)") # Table 3: 'Body weight on CL' = 0.75 (Fixed)
+    e_wt_vc <- fixed(1)
+    label("Allometric exponent of body weight on V (unitless)") # Table 3: 'Body weight on V' = 1 (Fixed)
 
-    # Allometric exponents: not printed in the abstract; theory-based values
-    # assumed and fixed (see covariateData$WT and the vignette Errata).
-    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)") # assumed theory-based value; abstract states allometric scaling on CL without printing the exponent
-    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume (unitless)") # assumed theory-based value; abstract states allometric scaling on V without printing the exponent
+    # Sigmoid time-dependent clearance (Eq. 1; Supporting Information 2
+    # TDCL = EXP((IMAX*TIME**HILL)/(TI50**HILL+TIME**HILL))). IMAX is the log
+    # of CLss/CL0, so CLss = 0.187 x exp(-0.614) = 0.101 L/day.
+    cl_time_max <- -0.614
+    label("Log-scale maximal change in clearance, log(CLss/CL0) (unitless)") # Table 3: IMAX = -0.614 (12% RSE)
+    lcl_t50 <- log(61.7)
+    label("Time since first dose to 50% of IMAX (day)") # Table 3: TI50 = 61.7 days (12% RSE)
+    cl_time_hill <- fixed(3.07)
+    label("Hill coefficient of time on clearance (unitless)") # Table 3: Hill coefficient = 3.07 (Fixed, from Li et al. 2017)
 
-    # IIV. Log-normal on V: omega^2 = log(1 + CV^2). Additive (normal) eta on
-    # the natural-scale Imax, as in Li 2017; the reported 29.9% CV is
-    # converted with the same log(1 + CV^2) rule (omega SD 0.293).
-    etalvc ~ 0.04156 # Oma 2026 Results: 'Interindividual variability was 20.6% (coefficient of variation; CV) on volume of distribution'; log(1 + 0.206^2)
-    etacl_time_max ~ 0.08563 # Oma 2026 Results: '29.9% on Imax'; log(1 + 0.299^2)
+    # Between-subject variability (Table 3, variances). V is log-normal
+    # (V = TVV*EXP(ETA(1))); IMAX carries an additive eta
+    # (IMAX = THETA(5) + ETA(2)). No IIV on CL0; no correlation.
+    etalvc ~ 0.0417 # Table 3: BSV 'On V' = 0.0417 (38% RSE) [21% shrinkage]
+    etacl_time_max ~ 0.0856 # Table 3: BSV 'On IMAX' = 0.0856 (27% RSE) [10% shrinkage]
 
-    propSd <- 0.106; label("Proportional residual error (fraction)") # Oma 2026 Results: 'A proportional error model (10.6%)'
+    propSd <- 0.106
+    label("Proportional residual error (fraction)") # Table 3: proportional error = 10.6% (19% RSE)
   })
 
   model({
-    # Allometric body-weight scaling (reference 70 kg).
-    wt_cl <- (WT / 70)^cov_wt_cl
-    wt_vc <- (WT / 70)^cov_wt_vc
-
-    # Time-dependent clearance; t is time since the first dose (day). The
-    # multiplier is 1 at t = 0 and tends to exp(Imax_i) for t >> TI50.
+    # t is time since the first pembrolizumab dose (NONMEM TIME); CL0 is the
+    # clearance at the start of therapy (Oma 2026 Eq. 1).
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl_t50 <- exp(lcl_t50)
-    td_cl <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
+    cl_time_frac <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
-    cl <- exp(lcl) * wt_cl * td_cl
-    vc <- exp(lvc + etalvc) * wt_vc
+    cl <- exp(lcl) * (WT / 70)^e_wt_cl * cl_time_frac
+    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
 
     kel <- cl / vc
+    d / dt(central) <- -kel * central
 
-    d/dt(central) <- -kel * central
-
+    # mg / L = ug/mL
     Cc <- central / vc
     Cc ~ prop(propSd)
   })
