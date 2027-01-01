@@ -42,7 +42,10 @@
     The rxode2 build that CI installs solves across a covariate that changes
     between records again (rxode2 issue 3282): liblsoda no longer fails at
     the restart that rxode2 PR 3239 introduced.
-  holding_branch: hold/rxode2-3282-ohashi-rieger-yeung
+  holding_branch: hold/rxode2-3282-ohashi-rieger
+  held_dois:
+    - 10.1038/s41540-018-0051-6
+    - 10.3389/fphar.2022.910789
   affected_files:
     - inst/modeldb/endogenous/Ohashi_2018_insulinCpeptideClearance.R
     - inst/modeldb/endogenous/Rieger_2022_liver_lipid_qsp.R
