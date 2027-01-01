@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jun 2021 propofol probability-of-loss-of-consciousness model ([doi:10.1371/journal.pone.0254520](https://doi.org/10.1371/journal.pone.0254520)) -- three arms of surgical patients (normal kidney function, end-stage kidney disease, and ESKD with a cervical epidural block), each with its own effect-site Ce50 and a shared Hill exponent (founds the `STUDYARM_` within-trial arm-indicator covariate family and the `prob_loc` output).
+- Add Duke 2021 within-host CMV infection dynamics ([doi:10.3390/v13112292](https://doi.org/10.3390/v13112292)) — untreated cytomegalovirus viraemia after allogeneic haematopoietic cell transplantation.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
