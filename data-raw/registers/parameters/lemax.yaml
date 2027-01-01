@@ -17,8 +17,7 @@ example_models:
 notes: Documented 2026-09-01 alongside `lrbase`, for the same reason -- an established
   convention (181 models) that had no register entry. Pairs with `lec50` (half-maximal
   concentration) and `lhill` (Hill exponent). An effect on another model parameter
-  takes that parameter's bare name as suffix, `lemax_<parameter>` (`lemax_vldl_prod`
-  in `Rieger_2022_liver_lipid_qsp.R`; `lemax_bmax` in `Ibrahim_2026_paclitaxel_rodent.R`,
+  takes that parameter's bare name as suffix, `lemax_<parameter>` (`lemax_bmax` in `Ibrahim_2026_paclitaxel_rodent.R`,
   the maximum fractional increase in the binding capacity, `bmax * (1 + emax_bmax
   * AUC^h / (AUC50^h + AUC^h))`). **Do not use `lemax` when the source paper estimates
   the attained plateau level rather than the increment** -- that is `lrmax_<output>`;

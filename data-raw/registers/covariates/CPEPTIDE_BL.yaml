@@ -23,7 +23,6 @@ example_models:
 - Liu_2026_empagliflozin_cpeptide.R
 - Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
 - Liu_2026_dorzagliatin_cpeptide.R
-- Ohashi_2018_insulinCpeptideClearance.R
 notes: Spelled-out analyte token (`CPEPTIDE`, not the `CPEP` truncation), paralleling
   the `INS_BL` / `FPG` baseline-state anchors. Companion to `INS_BL` (baseline plasma
   insulin) and `FPG`. Supply a measured fasting value in pmol/L; a NONMEM dataset

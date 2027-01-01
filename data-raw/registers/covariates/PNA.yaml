@@ -24,10 +24,6 @@ example_models:
 - Bardhi_2026_ampicillin_foal.R
 - Wu_2022_meropenem.R
 - vanderVeer_2025_amikacin.R
-- Yeung_2025_indomethacin_cmh.R
-- Yeung_2025_indomethacin_vumc.R
-- Yeung_2025_indomethacin_ivh.R
-- Yeung_2025_indomethacin_pda.R
 - OHanlon_2024_milrinone.R
 - Kang_2026_abacavir.R
 notes: Sub-daily postnatal ages are legitimate members of this canonical -- Bardhi
