@@ -3864,6 +3864,8 @@ navbar:
         href: articles/Jost_2019_cytarabine.html
       - text: "Cytarabine cpx351 (Wang 2019)"
         href: articles/Wang_2019_cpx351.html
+      - text: "D2 receptor binding (Budda 2026)"
+        href: articles/Budda_2026_d2_receptor_occupancy.html
       - text: "D4 human (Luu 2001)"
         href: articles/Luu_2001_d4_siloxane.html
       - text: "D4 rat (Luu 2001)"
@@ -17750,6 +17752,7 @@ articles:
   - articles/Brussee_2019_midazolam_sildenafil
   - articles/Bucher_2011_atorvastatin_qsp
   - articles/BuchwalderCsajka_1999_angiotensin
+  - articles/Budda_2026_d2_receptor_occupancy
   - articles/Budha_2015_rg7652
   - articles/Budha_2023_tislelizumab
   - articles/Budiansah_2025_dotatate_pbpk
