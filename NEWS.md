@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lochman 2025 rifampicin PXR gene-expression and metabolic-activity QSP model ([doi:10.1371/journal.pcbi.1012886](https://doi.org/10.1371/journal.pcbi.1012886)) -- in vitro 3D spheroids of primary human hepatocytes from three donors.
+- Add Krupinsky 2025 *Mycobacterium tuberculosis* lymph node granuloma multi-scale QSP model ([doi:10.1371/journal.pcbi.1013033](https://doi.org/10.1371/journal.pcbi.1013033)) — nonhuman primate (Cynomolgus macaque).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
