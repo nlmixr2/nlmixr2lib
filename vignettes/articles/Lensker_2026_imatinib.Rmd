@@ -1,0 +1,429 @@
+---
+title: "Imatinib (Lensker 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imatinib (Lensker 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Lensker P, Gottschalk A, Zerjatke T, Roeder I, Fromm MF, Dorje F,
+  Suttorp M, Rauh M, Glauche I, Metzler M. Therapeutic Drug Monitoring of
+  Imatinib in Paediatric Chronic Myeloid Leukaemia: Towards Practical
+  Implementation and Interpretation of Measured Plasma Concentrations. Clin
+  Pharmacokinet. 2026.
+* Article: <https://doi.org/10.1007/s40262-026-01644-2> (open access,
+  [PMC13356057](https://pmc.ncbi.nlm.nih.gov/articles/PMC13356057/))
+* Parameter estimates: Supplementary Table S2 (linear mixed models) and
+  Eqs. 1 and 3 of the article.
+
+Lensker 2026 analysed routine imatinib therapeutic drug monitoring in
+children and adolescents with chronic myeloid leukaemia (CML). Most samples
+were not drawn at the intended 24 h trough, so the authors first moved each
+measured concentration to 24 h with a mono-exponential correction
+(Eqs. 1 and 3),
+
+$$k_e = \frac{10.8\,(BW/70)^{0.75}}{284\,(BW/70)} \approx 0.11\,BW^{-0.25}\ \text{(1/h)},
+\qquad
+c_{pred24} = c_{meas}(\Delta t)\, e^{-k_e (24 - \Delta t)} = c_{meas}(\Delta t)\,\gamma ,$$
+
+where the clearance and volume are the 70 kg values of the paediatric
+population PK model of Menon-Andersen 2009 (doi:10.1007/s00280-008-0730-x),
+and then fitted linear mixed models with a patient random intercept to the
+natural-log 24 h trough concentrations. The final model (Table S2, model a)
+retained only the dose per body-surface area:
+
+$$\log c_{trough24,ij} = \beta_0 + \beta_1 \log(\text{dose}_{ij}) + b_j + \varepsilon_{ij},
+\qquad b_j \sim N(0, 0.3255^2),\ \varepsilon_{ij} \sim N(0, 0.3802^2).$$
+
+The packaged model is that regression, with the correction factor run in
+reverse so that it also gives the expected concentration at any time
+`T_LASTDOSE` after the last intake:
+
+$$C_c = c_{trough24} / \gamma(\text{WT}, \text{T\_LASTDOSE}).$$
+
+With `T_LASTDOSE = 24` the factor is 1 and `Cc` is the 24 h trough the
+regression describes. The model is algebraic: it has no compartments and
+takes no dose records; the dose enters as the covariate
+`DOSE_IMATINIB_MGM2`. The paper's other analyses (Spearman correlations of
+trough with the BCR::ABL1 slope, the ROC threshold, univariate models on age,
+BSA, sex, treatment duration, leucocytes and haemoglobin) were not retained
+in the final model and are not packaged.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Lensker_2026_imatinib"))
+mod$iniDf[, c("name", "est", "fix")]
+```
+
+# Population
+
+72 patients of the multicentre German CML-PAED-II study and its follow-on
+registry (2006-2024) contributed 269 imatinib concentrations, a median of 3
+(range 1-13) per patient (Table 1, Results). Median age at diagnosis was
+13.5 years (range 0-17), 44.4% were female and 95.8% were in chronic phase at
+diagnosis. At the first sample the median body-surface area was 1.6 m^2
+(0.4-2.1) and the median dose 269.6 mg/m^2 (127.6-501.3). Only 57 samples
+were real troughs (24 +/- 0.5 h after the last intake); the other 212
+(median 21 h, range 7.7-39 h after intake) were corrected to 24 h before
+fitting. Body weight is not summarised in the paper.
+
+The same information is available programmatically via
+`readModelDb("Lensker_2026_imatinib")()$population`.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lctrough` | 1.8646 | Table S2 model a, intercept |
+| `e_dose_ctrough` | 0.9111 | Table S2 model a, log(dose); Results beta = 0.911 (0.595, 1.227) |
+| `etalctrough` | 0.3255^2 | Table S2 model a, patients (SD) |
+| `expSd` | 0.3802 | Table S2 model a, residual (SD) |
+| `lcl` | log(10.8 L/h), fixed | Eq. 1 (Menon-Andersen 2009) |
+| `lvc` | log(284 L), fixed | Eq. 1 (Menon-Andersen 2009) |
+| `e_wt_cl` | 0.75, fixed | Eq. 1 |
+| `e_wt_vc` | 1, fixed | Eq. 1 |
+| log-linear trough model | -- | Supplementary Eq. S2; Table S2 model a |
+| `kel = cl / vc` | -- | Eq. 1 |
+| `corr_factor`, `Cc = ctrough24 / corr_factor` | -- | Eq. 3; Figure 2a |
+| Population | -- | Table 1; Results |
+
+```{r source-trace}
+printed <- c(
+  lctrough = 1.8646, e_dose_ctrough = 0.9111, lcl = log(10.8),
+  lvc = log(284), e_wt_cl = 0.75, e_wt_vc = 1, expSd = 0.3802
+)
+th <- setNames(mod$iniDf$est, mod$iniDf$name)
+stopifnot(
+  setequal(names(th), c(names(printed), "etalctrough")),
+  all(abs(th[names(printed)] - printed) < 1e-12),
+  abs(th[["etalctrough"]] - 0.3255^2) < 1e-12
+)
+```
+
+The correction-factor constants of Eq. 1 are the 70 kg clearance, volume
+and allometric exponents of the Menon-Andersen 2009 model, which the library
+also ships as `MenonAndersen_2009_imatinib`:
+
+```{r menon-andersen}
+ma <- rxode2::rxode2(readModelDb("MenonAndersen_2009_imatinib"))
+th_ma <- setNames(ma$iniDf$est, ma$iniDf$name)
+shared <- c("lcl", "lvc", "e_wt_cl", "e_wt_vc")
+rbind(Lensker_2026 = th[shared], MenonAndersen_2009 = th_ma[shared])
+stopifnot(all(abs(th[shared] - th_ma[shared]) < 1e-12))
+```
+
+## The random-effect rows are standard deviations
+
+Table S2 prints the `patients` and `residual` rows in a column headed
+"std. error". The printed coefficients of determination settle what they
+are. With Nakagawa's definitions, the conditional minus the marginal R^2 is
+the random-intercept share of the total variance and one minus the
+conditional R^2 is the residual share, so their ratio is the variance ratio
+of the two random terms.
+
+```{r r2-check}
+r2_cond <- 0.503
+r2_marg <- 0.139
+ratio_r2 <- (r2_cond - r2_marg) / (1 - r2_cond)
+ratio_if_sd <- 0.3255^2 / 0.3802^2
+ratio_if_var <- 0.3255 / 0.3802
+c(from_R2 = ratio_r2, rows_as_SD = ratio_if_sd, rows_as_variance = ratio_if_var)
+stopifnot(
+  abs(ratio_if_sd / ratio_r2 - 1) < 0.01,
+  abs(ratio_if_var / ratio_r2 - 1) > 0.1
+)
+```
+
+Read as standard deviations the rows reproduce the R^2 ratio to within
+0.1%; read as variances they miss it by 17%. The same identity gives the
+variance of the fixed-effect prediction, `r2_marg / (1 - r2_cond)` times the
+residual variance, from which the standard deviation of log dose in the
+analysis set follows:
+
+```{r implied-dose-sd}
+var_fixed <- r2_marg / (1 - r2_cond) * 0.3802^2
+sd_log_dose <- sqrt(var_fixed) / 0.9111
+sd_log_dose
+```
+
+That value is used below to build the virtual cohort.
+
+# Known-answer check: Supplementary Table S1
+
+Table S1 tabulates the correction factor `gamma` for 20 body-weight bands and
+sampling times 14-34 h after intake. The packaged model reproduces every one
+of the 400 printed cells, rounded to two decimals, when evaluated at the
+midpoint of each weight band with the full Eq. 1 constants (the shortened
+`0.11 * BW^-0.25` misses two cells by one in the last digit). The table below
+is copied from the supplement.
+
+```{r table-s1}
+table_s1 <- read.table(header = TRUE, text = "
+wt_band h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h25 h26 h27 h28 h29 h30 h31 h32 h33 h34
+0-5 0.42 0.46 0.50 0.54 0.59 0.65 0.70 0.77 0.84 0.92 1.09 1.19 1.30 1.42 1.55 1.69 1.84 2.01 2.20 2.40
+gt5-10 0.51 0.55 0.59 0.63 0.67 0.72 0.77 0.82 0.88 0.94 1.07 1.14 1.22 1.30 1.39 1.49 1.59 1.70 1.82 1.94
+gt10-15 0.56 0.59 0.63 0.66 0.70 0.75 0.79 0.84 0.89 0.94 1.06 1.12 1.19 1.26 1.34 1.42 1.51 1.60 1.69 1.79
+gt15-20 0.58 0.62 0.65 0.69 0.72 0.76 0.81 0.85 0.90 0.95 1.06 1.11 1.18 1.24 1.31 1.38 1.46 1.54 1.62 1.71
+gt20-25 0.60 0.63 0.67 0.70 0.74 0.78 0.82 0.86 0.90 0.95 1.05 1.11 1.16 1.22 1.29 1.35 1.42 1.50 1.58 1.66
+gt25-30 0.62 0.65 0.68 0.71 0.75 0.79 0.83 0.87 0.91 0.95 1.05 1.10 1.16 1.21 1.27 1.33 1.40 1.47 1.54 1.62
+gt30-35 0.63 0.66 0.69 0.72 0.76 0.79 0.83 0.87 0.91 0.95 1.05 1.10 1.15 1.20 1.26 1.32 1.38 1.45 1.51 1.59
+gt35-40 0.64 0.67 0.70 0.73 0.77 0.80 0.84 0.88 0.91 0.96 1.05 1.09 1.14 1.19 1.25 1.31 1.36 1.43 1.49 1.56
+gt40-45 0.65 0.68 0.71 0.74 0.77 0.81 0.84 0.88 0.92 0.96 1.04 1.09 1.14 1.19 1.24 1.29 1.35 1.41 1.47 1.54
+gt45-50 0.66 0.69 0.72 0.75 0.78 0.81 0.85 0.88 0.92 0.96 1.04 1.09 1.13 1.18 1.23 1.29 1.34 1.40 1.46 1.52
+gt50-55 0.66 0.69 0.72 0.75 0.78 0.82 0.85 0.88 0.92 0.96 1.04 1.09 1.13 1.18 1.23 1.28 1.33 1.39 1.44 1.50
+gt55-60 0.67 0.70 0.73 0.76 0.79 0.82 0.85 0.89 0.92 0.96 1.04 1.08 1.13 1.17 1.22 1.27 1.32 1.38 1.43 1.49
+gt60-65 0.68 0.70 0.73 0.76 0.79 0.82 0.86 0.89 0.92 0.96 1.04 1.08 1.12 1.17 1.22 1.26 1.32 1.37 1.42 1.48
+gt65-70 0.68 0.71 0.74 0.76 0.79 0.83 0.86 0.89 0.93 0.96 1.04 1.08 1.12 1.17 1.21 1.26 1.31 1.36 1.41 1.47
+gt70-75 0.69 0.71 0.74 0.77 0.80 0.83 0.86 0.89 0.93 0.96 1.04 1.08 1.12 1.16 1.21 1.25 1.30 1.35 1.40 1.46
+gt75-80 0.69 0.72 0.74 0.77 0.80 0.83 0.86 0.89 0.93 0.96 1.04 1.08 1.12 1.16 1.20 1.25 1.30 1.35 1.40 1.45
+gt80-85 0.69 0.72 0.75 0.77 0.80 0.83 0.86 0.90 0.93 0.96 1.04 1.08 1.12 1.16 1.20 1.24 1.29 1.34 1.39 1.44
+gt85-90 0.70 0.72 0.75 0.78 0.81 0.84 0.87 0.90 0.93 0.96 1.04 1.07 1.11 1.15 1.20 1.24 1.29 1.33 1.38 1.43
+gt90-95 0.70 0.73 0.75 0.78 0.81 0.84 0.87 0.90 0.93 0.97 1.04 1.07 1.11 1.15 1.19 1.24 1.28 1.33 1.38 1.43
+gt95-100 0.70 0.73 0.76 0.78 0.81 0.84 0.87 0.90 0.93 0.97 1.04 1.07 1.11 1.15 1.19 1.23 1.28 1.32 1.37 1.42
+")
+s1_long <- table_s1 |>
+  pivot_longer(-wt_band, names_to = "tad", values_to = "gamma_printed") |>
+  mutate(
+    tad = as.numeric(sub("h", "", tad)),
+    wt_lo = as.numeric(sub("gt", "", sub("-.*", "", wt_band))),
+    wt_hi = as.numeric(sub(".*-", "", wt_band)),
+    WT = (wt_lo + wt_hi) / 2
+  )
+stopifnot(nrow(s1_long) == 400)
+
+ev_s1 <- s1_long |>
+  transmute(
+    id = seq_len(n()), time = 0, evid = 0, amt = 0,
+    WT, T_LASTDOSE = tad, DOSE_IMATINIB_MGM2 = 300
+  )
+sim_s1 <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_s1, returnType = "data.frame")
+stopifnot(!anyNA(sim_s1$corr_factor), nrow(sim_s1) == 400)
+s1_long$gamma_model <- sim_s1$corr_factor
+s1_long$match <- abs(round(s1_long$gamma_model, 2) - s1_long$gamma_printed) < 1e-9
+stopifnot(all(s1_long$match))
+sum(s1_long$match)
+```
+
+The figure reproduces Figure 2a of Lensker 2026 (correction factor against
+weight and time after intake), with the Table S1 values as points.
+
+```{r fig-2a, fig.width = 7, fig.height = 4.5}
+grid <- expand.grid(WT = seq(2.5, 100, by = 2.5), T_LASTDOSE = c(14, 18, 22, 26, 30, 34))
+ev_grid <- grid |>
+  mutate(id = seq_len(n()), time = 0, evid = 0, amt = 0, DOSE_IMATINIB_MGM2 = 300)
+sim_grid <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_grid, returnType = "data.frame")
+stopifnot(!anyNA(sim_grid$corr_factor))
+grid$gamma <- sim_grid$corr_factor
+ggplot(grid, aes(WT, gamma, colour = factor(T_LASTDOSE))) +
+  geom_line() +
+  geom_point(
+    data = filter(s1_long, tad %in% unique(grid$T_LASTDOSE)),
+    aes(WT, gamma_printed, colour = factor(tad)), inherit.aes = FALSE, size = 1
+  ) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  labs(
+    x = "Body weight (kg)", y = "Correction factor gamma",
+    colour = "Hours after\nlast intake",
+    caption = "Replicates Figure 2a of Lensker 2026; points are Supplementary Table S1."
+  ) +
+  theme_bw()
+```
+
+# Typical trough against dose
+
+The final model is a power function of the dose per body-surface area. The
+Results state that a 10% higher dose raises the trough by 9%, and the
+algorithm (Figure 5) targets a trough of at least 1000 ng/mL.
+
+```{r typical-dose}
+doses <- c(127.6, 200, 250, 269.6, 300, 340, 400, 501.3)
+ev_dose <- data.frame(
+  id = seq_along(doses), time = 0, evid = 0, amt = 0,
+  DOSE_IMATINIB_MGM2 = doses, WT = 50, T_LASTDOSE = 24
+)
+sim_dose <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_dose, returnType = "data.frame")
+stopifnot(!anyNA(sim_dose$Cc), all(abs(sim_dose$corr_factor - 1) < 1e-12))
+typ <- data.frame(dose = doses, trough = sim_dose$Cc)
+knitr::kable(
+  typ |> dplyr::rename("Dose (mg/m^2)" = dose, "Typical 24 h trough (ng/mL)" = trough),
+  digits = 0
+)
+
+# Closed form of the regression, and the paper's 10% -> 9% statement.
+stopifnot(
+  all(abs(typ$trough / exp(1.8646 + 0.9111 * log(doses)) - 1) < 1e-10),
+  abs((1.1^0.9111 - 1) - 0.09) < 0.005
+)
+dose_for_1000 <- exp((log(1000) - 1.8646) / 0.9111)
+dose_for_1000
+```
+
+The typical patient reaches the 1000 ng/mL target at about
+`r round(dose_for_1000)` mg/m^2, below the paediatric standard of
+300 mg/m^2 (typical trough `r round(typ$trough[typ$dose == 300])` ng/mL).
+
+# Virtual cohort and stochastic simulation
+
+200 virtual patients receive a dose per body-surface area drawn log-normally
+around the paper's median first dose, 269.6 mg/m^2, with the
+log-dose standard deviation implied by the printed R^2 above
+(`r round(sd_log_dose, 3)`), redrawn until it lies in the Table 1 range
+127.6-501.3 mg/m^2. Each patient gives three 24 h troughs at the same dose.
+Body weight does not affect a 24 h trough and is set to 50 kg.
+
+```{r cohort}
+rxode2::rxSetSeed(20261644)
+set.seed(20261644)
+n_sub <- 200
+draw_dose <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    d <- exp(rnorm(n, log(269.6), sd_log_dose))
+    out <- c(out, d[d >= 127.6 & d <= 501.3])
+  }
+  out[seq_len(n)]
+}
+cohort <- data.frame(id = seq_len(n_sub), DOSE_IMATINIB_MGM2 = draw_dose(n_sub))
+ev_sim <- cohort[rep(seq_len(n_sub), each = 3), ] |>
+  mutate(time = rep(0:2, n_sub), evid = 0, amt = 0, WT = 50, T_LASTDOSE = 24)
+sim <- rxode2::rxSolve(mod, events = ev_sim, returnType = "data.frame")
+stopifnot(!anyNA(sim$sim), all(sim$sim > 0), nrow(sim) == 3 * n_sub)
+```
+
+`rxSolve()` returns the individual prediction (random intercept, no
+residual) as `Cc` and the simulated observation, with the residual, as
+`sim`; the checks below use `sim`.
+
+The simulated log troughs should centre on the typical value at the median
+dose and spread with the variance the R^2 identity implies, the sum of the
+fixed-effect, random-intercept and residual variances (about
+`r round(var_fixed + 0.3255^2 + 0.3802^2, 3)`). Within a patient only the
+residual varies.
+
+```{r cohort-checks}
+lc <- log(sim$sim)
+typ_median <- 1.8646 + 0.9111 * log(269.6)
+within_var <- sim |>
+  group_by(id) |>
+  summarise(v = var(log(sim)), .groups = "drop")
+summary_tab <- data.frame(
+  quantity = c(
+    "median log trough", "SD of log trough",
+    "mean within-patient variance", "fraction of troughs < 1000 ng/mL"
+  ),
+  simulated = c(median(lc), sd(lc), mean(within_var$v), mean(sim$sim < 1000)),
+  expected = c(typ_median, sqrt(var_fixed + 0.3255^2 + 0.3802^2), 0.3802^2, NA)
+)
+knitr::kable(summary_tab, digits = 3)
+stopifnot(
+  abs(median(lc) - typ_median) < 0.15,
+  abs(sd(lc) / sqrt(var_fixed + 0.3255^2 + 0.3802^2) - 1) < 0.15,
+  abs(mean(within_var$v) / 0.3802^2 - 1) < 0.2
+)
+```
+
+The paper reports a median first trough of 1232.4 ng/mL (range
+242.0-3976.0) and 28 of 57 real troughs below 1000 ng/mL (Methods, Table 1).
+Those are observed values; the simulated median at the median dose,
+`r round(exp(median(lc)))` ng/mL, is of the same order, and
+`r round(100 * mean(sim$sim < 1000))`% of the simulated troughs fall below
+1000 ng/mL.
+
+```{r fig-3a, fig.width = 6, fig.height = 4.5}
+band <- data.frame(dose = exp(seq(log(120), log(520), length.out = 60))) |>
+  mutate(
+    typical = exp(1.8646 + 0.9111 * log(dose)),
+    lo = typical * exp(-1.96 * sqrt(0.3255^2 + 0.3802^2)),
+    hi = typical * exp(1.96 * sqrt(0.3255^2 + 0.3802^2))
+  )
+ggplot() +
+  geom_ribbon(data = band, aes(dose, ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_point(data = sim, aes(DOSE_IMATINIB_MGM2, sim), alpha = 0.3, size = 0.8) +
+  geom_line(data = band, aes(dose, typical)) +
+  geom_hline(yintercept = 1000, linetype = "dashed") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Imatinib dose (mg/m^2)", y = "24 h trough concentration (ng/mL)",
+    caption = paste(
+      "Compare Figure 3a of Lensker 2026. Line: typical value; band: 95%",
+      "prediction interval of a single trough at a given dose."
+    )
+  ) +
+  theme_bw()
+```
+
+# Concentration at other sampling times
+
+Set `T_LASTDOSE` to the hours since the last intake to get the expected
+concentration of an off-time sample, the inverse of the paper's correction.
+For the typical 300 mg/m^2 patient weighing 40 kg, an early sample is higher
+and a late one lower than the trough, and multiplying each by its Table S1
+factor returns the 24 h trough.
+
+```{r off-time}
+ev_tad <- data.frame(
+  id = 1:3, time = 0, evid = 0, amt = 0, DOSE_IMATINIB_MGM2 = 300,
+  WT = 40, T_LASTDOSE = c(16, 24, 30)
+)
+sim_tad <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_tad, returnType = "data.frame")
+stopifnot(!anyNA(sim_tad$Cc))
+knitr::kable(
+  data.frame(
+    hours = ev_tad$T_LASTDOSE, Cc = sim_tad$Cc, gamma = sim_tad$corr_factor,
+    back_to_24h = sim_tad$Cc * sim_tad$corr_factor
+  ) |>
+    dplyr::rename(
+      "Hours after intake" = hours, "Expected concentration (ng/mL)" = Cc,
+      "Correction factor" = gamma, "Corrected to 24 h (ng/mL)" = back_to_24h
+    ),
+  digits = 3
+)
+stopifnot(
+  sim_tad$Cc[1] > sim_tad$Cc[2], sim_tad$Cc[3] < sim_tad$Cc[2],
+  all(abs(sim_tad$Cc * sim_tad$corr_factor - sim_tad$Cc[2]) < 1e-8)
+)
+```
+
+# NCA
+
+Non-compartmental analysis does not apply: the model has no time course
+after a dose, only a 24 h trough and its mono-exponential extrapolation to
+other sampling times. Validation is therefore by the known-answer table,
+the closed-form regression and the variance identities above.
+
+# Assumptions and deviations
+
+* **Natural logarithm.** Table S2 writes `log()` without a base. The natural
+  log is the one consistent with the data: it puts the typical trough at the
+  median dose at about 1060 ng/mL, against an observed median first trough
+  of 1232 ng/mL, while a base-10 reading would give about 12 000 ng/mL.
+* **Random-effect rows as standard deviations.** Shown above from the
+  printed R^2 values; read as variances they contradict them.
+* **Dose units.** `DOSE_IMATINIB_MGM2` is the once-daily dose divided by the
+  Mosteller body-surface area, as in the paper; it enters uncentred, so the
+  intercept is the log trough at 1 mg/m^2.
+* **Correction-factor constants.** The model uses the full Eq. 1 constants
+  (CL/F 10.8 L/h and V/F 284 L at 70 kg, from Menon-Andersen 2009), not the
+  rounded `0.11 * BW^-0.25`; the full form is the one that reproduces all of
+  Table S1. The paper states the correction is not intended beyond
+  24 +/- 10 h after intake, and the model does not restrict `T_LASTDOSE`.
+* **The correction carries no variability.** The fitted residual and random
+  intercept describe corrected troughs; the paper's sensitivity analysis
+  (Figure S3) shows that clearance varies more between patients than body
+  weight explains, which the mono-exponential factor does not represent.
+* **Virtual cohort.** The dose distribution (log-normal around 269.6 mg/m^2,
+  standard deviation implied by the printed R^2, truncated to the Table 1
+  range) is the maintainers' construction; the paper gives only the median
+  and range.
