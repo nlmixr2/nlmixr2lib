@@ -71,7 +71,7 @@ Hansson 2013a / DDMODEL00000197 indirect-response covariates
 | `auc <- DOSE / CLI` and `svegfr3` indirect-response turnover | Methods 'Total oral plasma clearance ... obtained from a population PK model' + Hansson_2013a structural form |
 | `svegfr3_rel = (BAS_SVEGFR3 - svegfr3) / BAS_SVEGFR3` | Methods 'sVEGFR-3 REL ... a more pronounced reduction' |
 | `lanc0 = log(4.94)` (10^9/L; non-Japanese) | Hansson 2013 Table 2 row 'ANC0' = 4.94 (RSE 2.8%) |
-| `e_japanese_anc0 = log(3.69 / 4.94) = -0.292` | Hansson 2013 Table 2 row 'ANC0: Study 45' = 3.69 (RSE 6.9%) |
+| `cov_japanese_anc0 = log(3.69 / 4.94) = -0.292` | Hansson 2013 Table 2 row 'ANC0: Study 45' = 3.69 (RSE 6.9%) |
 | `lmtt = log(248)` (h) | Hansson 2013 Table 2 row 'MTT' = 248 h (RSE 3.6%) |
 | `lanc_emax = log(0.520)` | Hansson 2013 Table 2 row 'ANC Emax' = 0.520 (RSE 9.1%) |
 | `lanc_ec50 = log(0.552)` | Hansson 2013 Table 2 row 'ANC EC50' = 0.552 (RSE 17%) |

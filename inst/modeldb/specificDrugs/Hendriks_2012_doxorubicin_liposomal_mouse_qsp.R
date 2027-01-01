@@ -34,7 +34,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
   dosing <- c("central", "central_lipo")
 
   # Mechanistic tumor / heart sub-compartments of the Hendriks 2012 model
-  # with no canonical analogue in inst/references/compartment-names.md.
+  # with no canonical analogue in data-raw/registers/compartments/.
   # cap = capillary blood, int = interstitium, cell_* = tumor or heart cells
   # (ol / il = outer / inner membrane leaflet, cyt = cytosol, dna = free
   # DNA binding sites, doxdna = DNA-bound doxorubicin, lipo / lipid =

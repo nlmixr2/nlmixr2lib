@@ -73,7 +73,7 @@ collects them.
 | `lka` | log(55) 1/day, fixed | Table 2 (X) |
 | `lkel`, `lkel_gefitinib` | log(7.56), log(3.87) 1/day | Table 2 |
 | `lvc`, `lvc_gefitinib` | log(0.127), log(1.40) L | Table 2 |
-| `e_cohdose_vc` (I) | 0.00772 L per mg/kg (gefitinib; 0 for erlotinib) | Table 2, Equation 3, Methods 'Covariates' |
+| `cov_cohdose_vc` (I) | 0.00772 L per mg/kg (gefitinib; 0 for erlotinib) | Table 2, Equation 3, Methods 'Covariates' |
 | Sensitive cells `d/dt(cycling_cells)` | - | Equation 10 |
 | Damaged cells `d/dt(damaged_cells1..3)` | - | Equations 11-13 |
 | Resistant cells `d/dt(resistant_cells)` | - | Equations 14, 15, 17; supplement S5 code |

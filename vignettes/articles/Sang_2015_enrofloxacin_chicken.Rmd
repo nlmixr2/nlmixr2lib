@@ -293,7 +293,7 @@ Table 4 also prints the AUC24h/MIC needed for bacteriostatic (`E = 0`),
 bactericidal (`E = -3`) and eradication (`E = -4`) activity. Inverting the
 sigmoid gives
 
-$$I = EC_{50} \left( \frac{f}{1-f} \right)^{1/N}, \qquad f = \frac{e_0 - E}{e_0 - e_{max}}$$
+$$I = EC_{50} \left( \frac{f}{1-f} \right)^{1/N}, \qquad f = \frac{e_0 - E}{e_0 - cov_{max}}$$
 
 ```{r targets}
 target_for <- function(E, e0, emax, ec50, hill) {

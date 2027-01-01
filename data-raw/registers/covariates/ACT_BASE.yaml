@@ -32,7 +32,7 @@ notes: 'Reference: subject-specific measured baseline. Document the per-model si
   by group and are one of that paper''s findings. **The bare token `ACT` must NOT
   be used as the canonical column name.** A heparin PK-PD model''s own observation
   variable is the paper-named `ACT` (following the `aPTT` / `ECT` precedent for non-PK
-  paper-named outputs in `compartment-names.md`), so a covariate column called `ACT`
+  paper-named outputs in `data-raw/registers/compartments/`), so a covariate column called `ACT`
   would collide with the observable inside `model()`. The `_BASE` suffix follows the
   established `<ANALYTE>_BASE` family (`WT_BASE`, `BSA_BASE`, `CRCL_BASE`, `TBILI_BASE`,
   `INR_BASE`, `NPT_BASE`, `ALP_BASE`) and is what disambiguates the two. The plain

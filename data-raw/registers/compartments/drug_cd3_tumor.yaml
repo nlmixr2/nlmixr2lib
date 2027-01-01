@@ -12,7 +12,7 @@ source_aliases:
 example_models: Betts_2019_pf_06671008_qsp.R
 notes: Founding example Betts 2019 (Eq 14 dDCD3t/dt). CD3 concentration is derived
   from a T-cell density (cells/L) and per-cell receptor count, divided by Avogadro;
-  see `parameter-names.md` § "Receptor densities". Sibling `drug_pcad_tumor` and `trimer`
+  see `data-raw/registers/parameters/` § "Receptor densities". Sibling `drug_pcad_tumor` and `trimer`
   complete the CD3 x TAA binding triad.
 gloss: canonical drug-CD3 dimer in tumor
 section: CD3 bispecific / trispecific binding states (tumor microenvironment)

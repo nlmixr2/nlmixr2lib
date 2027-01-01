@@ -164,8 +164,8 @@ Sood_2026_lu177dotatate_dosimetry_pooled <- function() {
     # adolescent median creatinine clearance.
     # ==================================================================
     lrbase_absDoseKidney     <- log(4.37) ; label("Typical kidney absorbed dose per cycle at 7.4 GBq and 99 mL/min creatinine clearance in the adult studies (Gy)")  # Table 5 'A pop, kidney baseline' = 4.37 (%RSE 7.22); printed inside Eq. 5 as the leading multiplier
-    e_activity_absDoseKidney <- 0.65      ; label("Power exponent of administered activity on the kidney absorbed dose per cycle (unitless)")                        # Table 5 'B pop, activity effect on kidney' = 0.65 (%RSE 22.0); Eq. 5 exponent on (activity / 7.4)
-    e_crcl_absDoseKidney     <- -0.55     ; label("Power exponent of creatinine clearance on the kidney absorbed dose per cycle in the adult studies (unitless)")    # Table 5 'C pop, CrCL effect on kidney' = -0.55 (%RSE 35.1); Eq. 5 exponent on (CrCL / 99) for the reference (adult) studies
+    cov_activity_absDoseKidney <- 0.65      ; label("Power exponent of administered activity on the kidney absorbed dose per cycle (unitless)")                        # Table 5 'B pop, activity effect on kidney' = 0.65 (%RSE 22.0); Eq. 5 exponent on (activity / 7.4)
+    cov_crcl_absDoseKidney     <- -0.55     ; label("Power exponent of creatinine clearance on the kidney absorbed dose per cycle in the adult studies (unitless)")    # Table 5 'C pop, CrCL effect on kidney' = -0.55 (%RSE 35.1); Eq. 5 exponent on (CrCL / 99) for the reference (adult) studies
 
     # Study effect: an ADDITIVE shift of the creatinine-clearance
     # exponent, not a multiplier on the absorbed dose. It takes the
@@ -174,7 +174,7 @@ Sood_2026_lu177dotatate_dosimetry_pooled <- function() {
     # 'For kidney, "study" was added as a covariate to address differing
     # CrCL effects, which showed an opposite trend in adolescents
     # (dosimetry increased with CrCL).'
-    e_study_netter_p_crcl_absDoseKidney <- 1.58 ; label("Additive shift of the creatinine-clearance exponent on kidney absorbed dose for the NETTER-P adolescent cohort versus the adult studies (unitless)")  # Table 5 'beta_C_STUDY_NETTER_P, CrCL effect on kidney dosimetry based on adult or adolescent populations' = 1.58 (%RSE 37.5); printed inside Eq. 5 as '[+1.58 if study is NETTER-P]'
+    cov_study_netter_p_crcl_absDoseKidney <- 1.58 ; label("Additive shift of the creatinine-clearance exponent on kidney absorbed dose for the NETTER-P adolescent cohort versus the adult studies (unitless)")  # Table 5 'beta_C_STUDY_NETTER_P, CrCL effect on kidney dosimetry based on adult or adolescent populations' = 1.58 (%RSE 37.5); printed inside Eq. 5 as '[+1.58 if study is NETTER-P]'
 
     # ==================================================================
     # Bone marrow absorbed dose per cycle -- Table 5, written out as
@@ -188,8 +188,8 @@ Sood_2026_lu177dotatate_dosimetry_pooled <- function() {
     # added.'
     # ==================================================================
     lrbase_absDoseBoneMarrow     <- log(0.24) ; label("Typical bone marrow absorbed dose per cycle at 7.4 GBq and 99 mL/min creatinine clearance (Gy)")  # Table 5 'D pop, bone marrow baseline' = 0.24 (%RSE 8.90); printed inside Eq. 6 as the leading multiplier
-    e_activity_absDoseBoneMarrow <- 0.52      ; label("Power exponent of administered activity on the bone marrow absorbed dose per cycle (unitless)")   # Table 5 'E pop, activity effect on bone marrow' = 0.52 (%RSE 37.8); Eq. 6 exponent on (activity / 7.4)
-    e_crcl_absDoseBoneMarrow     <- -1.18     ; label("Power exponent of creatinine clearance on the bone marrow absorbed dose per cycle (unitless)")    # Table 5 'F pop, CrCL effect on bone marrow' = -1.18 (%RSE 19.7); Eq. 6 exponent on (CrCL / 99)
+    cov_activity_absDoseBoneMarrow <- 0.52      ; label("Power exponent of administered activity on the bone marrow absorbed dose per cycle (unitless)")   # Table 5 'E pop, activity effect on bone marrow' = 0.52 (%RSE 37.8); Eq. 6 exponent on (activity / 7.4)
+    cov_crcl_absDoseBoneMarrow     <- -1.18     ; label("Power exponent of creatinine clearance on the bone marrow absorbed dose per cycle (unitless)")    # Table 5 'F pop, CrCL effect on bone marrow' = -1.18 (%RSE 19.7); Eq. 6 exponent on (CrCL / 99)
 
     # ==================================================================
     # Residual error. Each organ was fitted by nonlinear regression
@@ -210,21 +210,21 @@ Sood_2026_lu177dotatate_dosimetry_pooled <- function() {
 
     # Eq. 5 -- the creatinine-clearance exponent is shifted for the
     # NETTER-P adolescent cohort, reversing its sign.
-    crclExpKidney <- e_crcl_absDoseKidney +
-      e_study_netter_p_crcl_absDoseKidney * STUDY_NETTER_P
+    crclExpKidney <- cov_crcl_absDoseKidney +
+      cov_study_netter_p_crcl_absDoseKidney * STUDY_NETTER_P
 
     # Eq. 5 -- per-cycle kidney absorbed dose (Gy). Multiply by the
     # number of identical cycles to obtain the cumulative absorbed dose
     # the 23 Gy / 29 Gy external-beam thresholds are compared against.
     absDoseKidney <- exp(lrbase_absDoseKidney) *
-      activityRatio^e_activity_absDoseKidney *
+      activityRatio^cov_activity_absDoseKidney *
       crclRatio^crclExpKidney
 
     # Eq. 6 -- per-cycle red bone marrow absorbed dose (Gy), compared
     # against the conservative 2 Gy threshold after 4 cycles.
     absDoseBoneMarrow <- exp(lrbase_absDoseBoneMarrow) *
-      activityRatio^e_activity_absDoseBoneMarrow *
-      crclRatio^e_crcl_absDoseBoneMarrow
+      activityRatio^cov_activity_absDoseBoneMarrow *
+      crclRatio^cov_crcl_absDoseBoneMarrow
 
     absDoseKidney ~ prop(propSd_absDoseKidney)
     absDoseBoneMarrow ~ prop(propSd_absDoseBoneMarrow)

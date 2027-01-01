@@ -119,9 +119,9 @@ Pai_2023_gentamicin <- function() {
     # (no race factor, no BSA indexation). Figure 1 labels this column the
     # final model.
     lvc <- log(23.83); label("Volume of distribution at 80 kg (L)") # Table 3, 2021 CKD-EPI (ml/min): V_pop = 23.83 L (RSE 2.34%)
-    e_wt_vc <- 0.72; label("Power exponent of total body weight (reference 80 kg) on V (unitless)") # Table 3, 2021 CKD-EPI (ml/min): Theta1 - V = 0.72 (RSE 10.8%)
+    cov_wt_vc <- 0.72; label("Power exponent of total body weight (reference 80 kg) on V (unitless)") # Table 3, 2021 CKD-EPI (ml/min): Theta1 - V = 0.72 (RSE 10.8%)
     lcl <- log(3.22); label("Clearance at eGFR 90 mL/min (L/h)") # Table 3, 2021 CKD-EPI (ml/min): CL_pop = 3.22 L/h (RSE 1.80%)
-    e_crcl_cl <- 0.86; label("Power exponent of absolute 2021 CKD-EPI eGFR (reference 90 mL/min) on CL (unitless)") # Table 3, 2021 CKD-EPI (ml/min): Theta2 - CL = 0.86 (RSE 4.68%)
+    cov_crcl_cl <- 0.86; label("Power exponent of absolute 2021 CKD-EPI eGFR (reference 90 mL/min) on CL (unitless)") # Table 3, 2021 CKD-EPI (ml/min): Theta2 - CL = 0.86 (RSE 4.68%)
 
     # Table 3 reports the 'Standard deviation of the random effects' (Monolix
     # omega on the log scale); squared here to the variance nlmixr2 uses.
@@ -136,8 +136,8 @@ Pai_2023_gentamicin <- function() {
 
   model({
     # Table 3 footnote covariate equations
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

@@ -1,0 +1,458 @@
+---
+title: "Mirabegron (Ribera Armengol 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mirabegron (Ribera Armengol 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("RiberaArmengol_2022_mirabegron"))$reference`
+* Description: `r rxode2::rxode(readModelDb("RiberaArmengol_2022_mirabegron"))$description`
+* Source: [PAGE 30 (2022) Abstr 10012](https://www.page-meeting.org/?abstract=10012).
+  The PAGE conference abstract is the sole source for this model; no companion
+  journal article or supplementary control stream is published for this
+  parameterisation.
+
+Ribera Armengol and Chappell (2022) developed a 5-compartment, 7-parameter
+linear population PK model in Monolix 2020R1 to characterise mirabegron plasma
+concentrations and infer drug exposure in the bladder detrusor after a 50 mg
+oral controlled-release tablet. Structural identifiability analysis confirmed
+at least local identifiability from plasma observations alone. This 5-compartment
+model is distinct from the same group's 3-compartment mirabegron model presented
+at PAGE 31 (2023) Abstr 10543.
+
+# Population
+
+The model was fitted to pooled published plasma concentration-time profiles
+from seven clinical studies of a 50 mg oral controlled-release mirabegron
+tablet: Rittig et al. (2020, pediatric/adolescent neurogenic detrusor
+overactivity or idiopathic overactive bladder), Iitsuka et al. (2014, healthy
+Japanese males), Krauwinkel et al. (2012, healthy young and elderly men and
+women), Iitsuka et al. (2015, healthy East Asian subjects), Lee et al. (2013,
+healthy adults, food-effect crossover), Eltink et al. (2012, healthy adults,
+single-dose and absolute bioavailability), and Malik et al. (2012, healthy
+subjects, thorough QT study).
+
+The conference abstract does not report the pooled subject count, observation
+count, age/weight distributions, sex split, or covariate effects. The available
+study metadata is stored in
+`rxode2::rxode(readModelDb("RiberaArmengol_2022_mirabegron"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside `ini()` in
+`inst/modeldb/specificDrugs/RiberaArmengol_2022_mirabegron.R`. The table below
+collects every structural parameter, random-effect variance, residual-error
+setting, and ODE equation against the PAGE 30 (2022) Abstr 10012 text.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lk_depot_transit1` (`ka1`, depot to transit1) | `log(0.75)` (0.75 1/h) | PAGE 30 (2022) Abstr 10012, Results |
+| `lk_transit1_transit2` (`ka2`, transit1 to transit2) | `log(2.26)` (2.26 1/h) | PAGE 30 (2022) Abstr 10012, Results (max fixed-effect RSE 33.8%) |
+| `lk_transit2_central` (`ka3`, transit2 to plasma) | `log(0.88)` (0.88 1/h) | PAGE 30 (2022) Abstr 10012, Results |
+| `lk12` (`k45`, plasma to detrusor) | `log(0.25)` (0.25 1/h) | PAGE 30 (2022) Abstr 10012, Results |
+| `lk21` (`k54`, detrusor to plasma) | `log(0.067)` (0.067 1/h) | PAGE 30 (2022) Abstr 10012, Results |
+| `lkel` (`kel`, elimination from plasma) | `log(0.095)` (0.095 1/h) | PAGE 30 (2022) Abstr 10012, Results |
+| `lvc` (`Vi`, volume of plasma compartment) | `log(3.5)` (3.5 L) | PAGE 30 (2022) Abstr 10012, Results |
+| `etalk_depot_transit1` (IIV on `ka1`) | `0.039221` (20% IIV) | PAGE 30 (2022) Abstr 10012, Results; `log(0.20^2 + 1)` |
+| `etalk_transit1_transit2` (IIV on `ka2`) | `0.950731` (126% IIV) | PAGE 30 (2022) Abstr 10012, Results; `log(1.26^2 + 1)` |
+| `etalk_transit2_central` (IIV on `ka3`) | `0.148420` (40% IIV) | PAGE 30 (2022) Abstr 10012, Results; `log(0.40^2 + 1)` |
+| `etalk12` (IIV on `k45`) | `0.025278` (16% IIV) | PAGE 30 (2022) Abstr 10012, Results (RE SD RSE 121%); `log(0.16^2 + 1)` |
+| `etalk21` (IIV on `k54`) | `0.334255` (63% IIV) | PAGE 30 (2022) Abstr 10012, Results; `log(0.63^2 + 1)` |
+| `etalkel` (IIV on `kel`) | `0.148420` (40% IIV) | PAGE 30 (2022) Abstr 10012, Results (RE SD RSE 56.9%); `log(0.40^2 + 1)` |
+| `etalvc` (IIV on `Vi`) | `0.921437` (123% IIV) | PAGE 30 (2022) Abstr 10012, Results; `log(1.23^2 + 1)` |
+| `propSd` (proportional residual error) | `fixed(0)` | Not reported in abstract; encoded as 0 (see Assumptions and deviations) |
+| `d/dt(depot)` through `d/dt(peripheral1)` | Linear 5-compartment ODEs | PAGE 30 (2022) Abstr 10012, Methods and Results |
+| `Cc = central / vc` | Plasma concentration (mg/L) | PAGE 30 (2022) Abstr 10012, Methods and Results |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available, and the
+model includes no covariates. We construct two event tables for a single 50 mg
+oral controlled-release mirabegron tablet administered into `depot`:
+
+1. A deterministic single-subject event table over 0 to 360 h (more than 8
+   terminal half-lives) to verify closed-form PK identities and visualise both
+   plasma concentration and detrusor amount kinetics.
+2. A 200-subject virtual cohort over 0 to 240 h to illustrate the population
+   between-subject variability reported in the abstract and compute PKNCA
+   summary metrics.
+
+```{r cohort}
+set.seed(20221012L)
+
+obs_times_typ <- sort(unique(c(
+  seq(0, 12, by = 0.25),
+  seq(12, 48, by = 1),
+  seq(48, 360, by = 4)
+)))
+
+obs_times_pop <- sort(unique(c(
+  seq(0, 12, by = 0.5),
+  seq(12, 48, by = 2),
+  seq(48, 240, by = 6)
+)))
+
+make_cohort <- function(n, dose_mg = 50, obs_times, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    treatment = label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      treatment = label
+    )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_typ <- make_cohort(
+  n = 1L,
+  dose_mg = 50,
+  obs_times = obs_times_typ,
+  label = "50 mg oral (typical)"
+)
+
+events_pop <- make_cohort(
+  n = 200L,
+  dose_mg = 50,
+  obs_times = obs_times_pop,
+  label = "50 mg oral (n = 200)"
+)
+
+stopifnot(!anyDuplicated(events_pop[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("RiberaArmengol_2022_mirabegron")
+
+# Deterministic typical-value trajectory with tight solver tolerances for
+# analytic verification of AUC0-inf and terminal half-life.
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (!"id" %in% names(sim_typ)) sim_typ$id <- 1L
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Stochastic population simulation (n = 200 virtual subjects) with all seven
+# reported log-normal IIV variances active and residual error fixed at 0.
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = events_pop,
+  keep = "treatment",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pop$Cc),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc))
+)
+```
+
+# Predicted plasma and detrusor kinetics
+
+The PAGE 30 (2022) conference abstract contains no published figure to overlay.
+The two plots below show (1) the simulated population median and 5th-95th
+percentile plasma mirabegron concentration-time profile alongside the
+typical-value curve, and (2) the typical-value drug mass time course across the
+absorption chain, plasma (`central`), and bladder detrusor (`peripheral1`).
+
+```{r figure-plasma-vpc}
+vpc_summary <- sim_pop |>
+  group_by(time, treatment) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(aes(y = Q50, linetype = "Population median (n = 200)"), color = "steelblue", linewidth = 0.9) +
+  geom_line(
+    data = sim_typ |> filter(time <= 240),
+    aes(y = Cc, linetype = "Typical value (zeroRe)"),
+    color = "black",
+    linewidth = 0.8
+  ) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(
+    x = "Time (h)",
+    y = "Mirabegron plasma Cc (mg/L)",
+    linetype = NULL,
+    title = "Simulated mirabegron plasma concentration after 50 mg oral dose",
+    caption = "Shaded band: 5th-95th percentile across 200 virtual subjects (residual error fixed to 0)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-compartments}
+sim_typ |>
+  filter(time <= 96) |>
+  mutate(absorption_chain = depot + transit1 + transit2) |>
+  select(time, absorption_chain, central, peripheral1) |>
+  pivot_longer(
+    cols = c(absorption_chain, central, peripheral1),
+    names_to = "compartment",
+    values_to = "amount_mg"
+  ) |>
+  mutate(
+    compartment = factor(
+      compartment,
+      levels = c("absorption_chain", "central", "peripheral1"),
+      labels = c("Absorption chain (depot + transit1 + transit2)", "Plasma (central)", "Detrusor (peripheral1)")
+    )
+  ) |>
+  ggplot(aes(x = time, y = amount_mg, color = compartment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (h)",
+    y = "Mirabegron amount (mg)",
+    color = NULL,
+    title = "Typical-value mirabegron distribution across compartments (50 mg oral)",
+    caption = "Detrusor amount (peripheral1) peaks at approximately 12 h (~54% of dose)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Because this 5-compartment model is strictly linear with first-order elimination
+from `central` (`kel = 0.095 1/h`, `vc = 3.5 L`) and reversible exchange with
+`peripheral1` (`k12 = 0.25 1/h`, `k21 = 0.067 1/h`), its deterministic
+typical-value PK metrics satisfy exact closed-form identities:
+
+* Apparent clearance `CL = kel * Vi = 0.095 * 3.5 = 0.3325 L/h`, giving
+  `AUC0-inf = Dose / CL = 50 / 0.3325 = 150.376 mg*h/L`.
+* The disposition eigenvalues satisfy `lambda^2 - (kel + k12 + k21) * lambda + kel * k21 = 0`,
+  yielding terminal rate constant `beta = 0.016080 1/h` and terminal half-life
+  `t1/2 = log(2) / beta = 43.105 h`.
+
+We verify both the deterministic typical-value trajectory and the 200-subject
+virtual cohort using PKNCA.
+
+```{r pknca, message = FALSE, warning = FALSE}
+prep_nca_conc <- function(df) {
+  stopifnot(
+    !anyNA(df$Cc),
+    all(df$Cc >= -1e-6 * max(df$Cc))
+  )
+  out <- df |>
+    mutate(Cc = pmax(Cc, 0)) |>
+    select(id, time, Cc, treatment) |>
+    group_by(id, treatment) |>
+    filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    ungroup()
+
+  bind_rows(
+    out,
+    out |>
+      distinct(id, treatment) |>
+      mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, treatment, time, .keep_all = TRUE) |>
+    arrange(id, treatment, time)
+}
+
+run_pknca <- function(sim_df, ev_df) {
+  conc_df <- prep_nca_conc(sim_df)
+  dose_df <- ev_df |>
+    filter(evid == 1L) |>
+    select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_typ <- run_pknca(sim_typ, events_typ)
+nca_pop <- run_pknca(sim_pop, events_pop)
+
+# Verify deterministic PKNCA against closed-form identities.
+kel_tv <- 0.095
+k12_tv <- 0.25
+k21_tv <- 0.067
+vc_tv <- 3.5
+aucinf_exact <- 50 / (kel_tv * vc_tv)
+k_sum <- kel_tv + k12_tv + k21_tv
+beta_exact <- (k_sum - sqrt(k_sum^2 - 4 * kel_tv * k21_tv)) / 2
+thalf_exact <- log(2) / beta_exact
+
+typ_res <- as.data.frame(nca_typ$result)
+aucinf_typ <- typ_res$PPORRES[typ_res$PPTESTCD == "aucinf.obs"]
+thalf_typ <- typ_res$PPORRES[typ_res$PPTESTCD == "half.life"]
+cmax_typ <- typ_res$PPORRES[typ_res$PPTESTCD == "cmax"]
+tmax_typ <- typ_res$PPORRES[typ_res$PPTESTCD == "tmax"]
+
+stopifnot(
+  length(aucinf_typ) == 1L,
+  length(thalf_typ) == 1L,
+  abs(aucinf_typ / aucinf_exact - 1) < 0.01,
+  abs(thalf_typ / thalf_exact - 1) < 0.01
+)
+
+# Combined NCA summary table (friendly parameter labels via ncaParamLabel).
+pop_res <- as.data.frame(nca_pop$result)
+stopifnot(
+  !anyNA(pop_res$PPORRES[pop_res$PPTESTCD %in% c("cmax", "tmax", "auclast")]),
+  mean(is.na(pop_res$PPORRES[pop_res$PPTESTCD == "half.life"])) < 0.05,
+  mean(is.na(pop_res$PPORRES[pop_res$PPTESTCD == "aucinf.obs"])) < 0.05
+)
+
+nca_summary <- pop_res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    Median = median(PPORRES, na.rm = TRUE),
+    Q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    Q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  left_join(
+    typ_res |>
+      filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+      select(PPTESTCD, Typical = PPORRES),
+    by = "PPTESTCD"
+  ) |>
+  mutate(
+    Parameter = nlmixr2lib::ncaParamLabel(PPTESTCD),
+    Unit = case_when(
+      PPTESTCD == "cmax" ~ "mg/L",
+      PPTESTCD %in% c("auclast", "aucinf.obs") ~ "mg*h/L",
+      TRUE ~ "h"
+    )
+  ) |>
+  select(Parameter, Unit, Typical, Median, Q05, Q95) |>
+  rename(
+    "NCA parameter" = Parameter,
+    "Typical value" = Typical,
+    "Population median" = Median,
+    "5th percentile" = Q05,
+    "95th percentile" = Q95
+  )
+
+knitr::kable(
+  nca_summary,
+  digits = 3,
+  caption = paste0(
+    "PKNCA summary after a single 50 mg oral mirabegron dose ",
+    "(analytic typical-value AUC0-inf = ", round(aucinf_exact, 2),
+    " mg*h/L; analytic terminal half-life = ", round(thalf_exact, 2), " h)."
+  )
+)
+```
+
+## Comparison against published NCA
+
+The PAGE 30 (2022) conference abstract does not tabulate numerical NCA summary
+statistics (Cmax, Tmax, AUC, or half-life); it reports only that the average
+relative error between overall observed and predicted AUC values across the
+pooled literature datasets was 0.096. Consequently, there is no published NCA
+table to pass to `nlmixr2lib::ncaComparisonTable()`. The typical-value PKNCA
+metrics closely match the closed-form linear-system identities (`AUC0-inf`
+within 1% of `150.38 mg*h/L` and terminal half-life within 1% of `43.10 h`),
+and the absorption timing (`Tmax` = `r round(tmax_typ, 2)` h) and terminal
+half-life (`r round(thalf_typ, 1)` h) align with the published kinetics of the
+50 mg controlled-release mirabegron tablet, whereas absolute plasma
+concentration scaling reflects the reported `Vi = 3.5 L` with `F = 1` (see
+Assumptions and deviations below).
+
+# Assumptions and deviations
+
+* **Conference-abstract-only source.** All model equations and parameter values
+  are taken verbatim from PAGE 30 (2022) Abstr 10012
+  (<https://www.page-meeting.org/?abstract=10012>). No journal publication or
+  supplementary model code is available for this 5-compartment model.
+* **Errata -- residual error not reported (`propSd = fixed(0)`).** The abstract
+  does not report the residual unexplained variability model or its magnitude.
+  Per library convention, proportional residual error is encoded as
+  `propSd <- fixed(0)` rather than substituting a class-typical placeholder.
+* **Errata -- bioavailability and plasma volume scaling (`F = 1`, `Vi = 3.5 L`).**
+  Oral bioavailability `F` and concentration units are not stated in the
+  abstract, so `F` is taken as 1 and `Cc = central / vc` carries units of
+  `mg/L` (`50 mg / 3.5 L`). Notably, `Vi = 3.5 L` matches physiological human
+  plasma volume rather than mirabegron's large apparent volume of distribution
+  (~1670 L, with ~35% oral bioavailability at 50 mg in Eltink et al. 2012). As a
+  result, simulating a 50 mg dose with `F = 1` and `Vi = 3.5 L` yields typical
+  plasma `Cmax` (~6.36 mg/L) and `AUC0-inf` (~150.4 mg*h/L) roughly 200-500-fold
+  higher than published clinical plasma exposures (~20-45 ng/mL and ~200-400
+  ng*h/mL) in the cited trials [3]-[9] -- a discrepancy consistent with either
+  an unstated bioavailability / dose-scaling factor or a mg-vs-ug input scaling
+  in the original Monolix fit (where `150.4 ng*h/mL` would fall directly inside
+  the clinical range). No scaling factor is invented here; the abstract's
+  reported `Vi = 3.5 L` and `50 mg` dose are preserved verbatim.
+* **Absorption chain topology.** The abstract describes a 5-compartment,
+  7-parameter linear model with an absorption input chain (`ka1`, `ka2`, `ka3`),
+  plasma compartment 4 (`Vi`, `kel`), and plasma-detrusor exchange (`k45`,
+  `k54`) with compartment 5. The sequential chain topology
+  `depot -> transit1 -> transit2 -> central` (`1 -> 2 -> 3 -> 4`) with `ka3`
+  entering `central` is inferred from that compartment numbering and parameter
+  description.
+* **Unobserved detrusor compartment.** Compartment 5 (the bladder detrusor) is
+  encoded as `peripheral1` with `specimen = "tissue"` in `compartmentData`.
+  Only plasma concentrations were observed in the pooled literature datasets,
+  and no detrusor volume is reported, so `peripheral1` tracks drug amount (mg).
+* **IIV variance conversion and independence.** The abstract reports percentage
+  IIV from Monolix 2020R1 without stating whether percentages represent exact
+  log-normal CV% (`100 * sqrt(exp(omega^2) - 1)`) or `100 * omega`, and reports
+  no random-effect correlations. Each value is converted via the standard exact
+  log-normal relation `omega^2 = log(CV^2 + 1)` with a diagonal OMEGA matrix.
+  High IIV on `ka2` (126%) and `Vi` (123%), and high RE SD RSEs noted in the
+  abstract for `kel` (56.9%) and `k45` (121%), produce wide right-skewed
+  population intervals.
+* **Distinct from PAGE 2023 Abstr 10543.** Ribera Armengol and Chappell later
+  presented a 3-compartment mirabegron model at PAGE 31 (2023) Abstr 10543; the
+  present model encodes only the 2022 5-compartment model.

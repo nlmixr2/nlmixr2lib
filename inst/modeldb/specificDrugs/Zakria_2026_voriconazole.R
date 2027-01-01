@@ -113,7 +113,7 @@ Zakria_2026_voriconazole <- function() {
     # age <= 65 years reference: CL = 6.46 * (1 - 0.519) = 3.11 L/h for
     # subjects older than 65 years, matching the 3.11 L/h quoted in the
     # Abstract, Results and Discussion.
-    e_agegt65_cl <- -0.519; label("Additive-fractional effect of age > 65 years vs age <= 65 years on CL (unitless)")  # Zakria 2026 Table 2 (row CL-AGE_GROUP 2) and Eq 2
+    cov_agegt65_cl <- -0.519; label("Additive-fractional effect of age > 65 years vs age <= 65 years on CL (unitless)")  # Zakria 2026 Table 2 (row CL-AGE_GROUP 2) and Eq 2
 
     # IIV. Zakria 2026 reports interindividual variability on CL only; the
     # Limitations paragraph states "the interindividual variability was
@@ -138,7 +138,7 @@ Zakria_2026_voriconazole <- function() {
   model({
     # Age-group effect on CL as an additive-fractional multiplier
     # (Zakria 2026 Eqs 1 and 2). AGE_GT65 = 0 recovers Eq 1 exactly.
-    age_factor <- 1 + e_agegt65_cl * AGE_GT65
+    age_factor <- 1 + cov_agegt65_cl * AGE_GT65
 
     # Individual parameters. Exponential IIV on CL only.
     cl <- exp(lcl + etalcl) * age_factor

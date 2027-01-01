@@ -80,8 +80,8 @@ Franken_2026_guanabenz_map <- function() {
     lcl <- log(105); label("Apparent oral clearance CL/F at 15 kg (L/h)")                      # Table 1 final: Cl 7 L/h/kg * 15 kg
     lvc <- log(823.5); label("Apparent central volume Vc/F at 15 kg (L)")                       # Table 1 final: Vd 54.9 L/kg * 15 kg
     lka <- log(1.16); label("First-order absorption rate constant ka (1/h)")                    # Table 1 final: KA 1.16 /h
-    e_wt_cl <- 0.764; label("Allometric exponent on CL (unitless)")                             # Table 1 final: WT on CL 0.764
-    e_wt_vc <- 1.02; label("Allometric exponent on Vc (unitless)")                              # Table 1 final: WT on Vd 1.02
+    cov_wt_cl <- 0.764; label("Allometric exponent on CL (unitless)")                             # Table 1 final: WT on CL 0.764
+    cov_wt_vc <- 1.02; label("Allometric exponent on Vc (unitless)")                              # Table 1 final: WT on Vd 1.02
     etalcl ~ 0.1362; label("IIV on CL (var)")                                                   # Table 1 final: CV% CL 38.2
     etalvc ~ 0.1755; label("IIV on Vc (var)")                                                   # Table 1 final: CV% Vd 43.8
     etalka ~ 0.4820; label("IIV on ka (var)")                                                   # Table 1 final: CV% Ka 78.7
@@ -95,7 +95,7 @@ Franken_2026_guanabenz_map <- function() {
     # Exposure-driven tolerance exponent (Eq. 5): EC50 grows as
     # (cumulative AUC + 1)^TOL, so the antihypertensive effect wanes with
     # continued dosing. Modelled on cumulative plasma AUC (auc_central, ug*h/L).
-    e_exposure_ec50 <- 0.43; label("Power of cumulative exposure on EC50, TOL (unitless)")      # Table 3 MAP: TOL 0.43 (3% RSE)
+    cov_exposure_ec50 <- 0.43; label("Power of cumulative exposure on EC50, TOL (unitless)")      # Table 3 MAP: TOL 0.43 (3% RSE)
 
     # IIV, Table 3 CV% back-transformed as omega^2 = log(CV%^2 + 1):
     #   MAPBL 6.9%  -> 0.00475
@@ -121,8 +121,8 @@ Franken_2026_guanabenz_map <- function() {
   model({
     # 1. PK individual parameters with allometric weight scaling (reference 15 kg).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 15)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 15)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 15)^cov_wt_vc
     kel <- cl / vc
 
     # 2. PD individual parameters.
@@ -145,7 +145,7 @@ Franken_2026_guanabenz_map <- function() {
     d/dt(effect) <- ke0 * (Cc - effect)
 
     # 6. Exposure-driven tolerance on EC50 (Eq. 5) and the Emax effect (Eq. 3).
-    ec50 <- ec50bl * (auc_central + 1)^e_exposure_ec50
+    ec50 <- ec50bl * (auc_central + 1)^cov_exposure_ec50
     eff <- emax * effect / (ec50 + effect)
     MAP <- mapbl * (1 - eff)
 

@@ -71,8 +71,8 @@ The same information is in the model's `population` metadata.
 | `lkout` | log(0.0160064) 1/day | supplement `$THETA(3)`; Table 2 kout 0.02 |
 | `lemax` | log(35.1538) | supplement `$THETA(4)`; Table 2 Emax 35.2 |
 | `led50` | log(0.811751) mg | supplement `$THETA(5)`; Table 2 ED50 0.81 |
-| `e_conmed_cyclophosphamide_emax` | 0.381171 | supplement `$THETA(7)`; Table 2 covCYC 0.38 |
-| `e_conmed_mtx_emax` | 0.657277 | supplement `$THETA(8)`; Table 2 covMTX 0.66 |
+| `cov_conmed_cyclophosphamide_emax` | 0.381171 | supplement `$THETA(7)`; Table 2 covCYC 0.38 |
+| `cov_conmed_mtx_emax` | 0.657277 | supplement `$THETA(8)`; Table 2 covMTX 0.66 |
 | `etalkel` | 0.54598 | supplement `$OMEGA`; Table 2 BSV 73.88% = 100 * sqrt(0.54598) |
 | `etalrbase` | 0.96308 | supplement `$OMEGA`; Table 2 BSV 98.13% |
 | `etalkout` | 0.803053 | supplement `$OMEGA`; Table 2 BSV 89.61% |

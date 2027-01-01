@@ -111,7 +111,7 @@ Zhang_2026_tebipenem <- function() {
         "2.3, final paragraph, and the deposited virtual-population script in",
         "Appendix S1, 'Randomly generate Ccr from normal distribution').",
         "The effect on CL/F is additive linear with no centering:",
-        "cl = mwRatio * (exp(lcl) + e_crcl_cl * CRCL) * WT.",
+        "cl = mwRatio * (exp(lcl) + cov_crcl_cl * CRCL) * WT.",
         "Zhang 2026 Equation (6) prints the equivalent form with CrCl supplied",
         "in L/h/kg and the slope multiplied by 1000/60; this file uses Sato's",
         "native mL/min/kg so the published slope 0.104 applies directly."
@@ -211,7 +211,7 @@ Zhang_2026_tebipenem <- function() {
     # estimate theta2 = 0.363 +/- 0.138. Deposited stream: $PARAM TVCL = 0.363.
     # Reproduced as the bracketed intercept of Zhang 2026 Equation (6).
 
-    e_crcl_cl <- fixed(0.104)
+    cov_crcl_cl <- fixed(0.104)
     label("Slope of weight-normalized creatinine clearance on weight-normalized CL/F ((L/h/kg)/((mL/min/kg)))")
     # Sato 2008 Table 4 (same equation as lcl); Table 5 final estimate
     # theta3 = 0.104 +/- 0.0354. Deposited stream: the literal 0.104 in
@@ -225,12 +225,12 @@ Zhang_2026_tebipenem <- function() {
     # Sato 2008 Table 4: Vd/F (L/kg) = 1.18 x Age^-0.132; Table 5 final
     # estimate theta5 = 1.18 +/- 0.141. Deposited stream: $PARAM TVV = 1.18.
 
-    e_age_vc <- fixed(-0.132)
+    cov_age_vc <- fixed(-0.132)
     label("Power exponent of age (years) on weight-normalized V/F (unitless)")
     # Sato 2008 Table 4 prints the exponent with the minus sign inside the
     # equation (Age^-0.132) and Table 5 reports the magnitude as
     # theta6 = 0.132 +/- 0.0885. Stored here with the sign carried by the
-    # coefficient so model() can write AGE^e_age_vc. Deposited stream:
+    # coefficient so model() can write AGE^cov_age_vc. Deposited stream:
     # "-0.132 * log(AGE)" inside the exp() for V.
 
     ltlag <- fixed(log(0.239))
@@ -307,9 +307,9 @@ Zhang_2026_tebipenem <- function() {
     # mL/min/kg, the unit in which Sato 2008's slope 0.104 is defined, so
     # the 1000/60 factor printed in Equation (6) (which converts a L/h/kg
     # input) is not required here.
-    cl   <- mwRatio * (exp(lcl) + e_crcl_cl * CRCL) * WT * exp(etalcl)
+    cl   <- mwRatio * (exp(lcl) + cov_crcl_cl * CRCL) * WT * exp(etalcl)
     # V/F (L). Zhang 2026 Equation (7); AGE in years.
-    vc   <- mwRatio * exp(lvc + etalvc) * AGE^e_age_vc * WT
+    vc   <- mwRatio * exp(lvc + etalvc) * AGE^cov_age_vc * WT
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

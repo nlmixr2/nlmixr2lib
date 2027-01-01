@@ -391,7 +391,7 @@ knitr::kable(
   female effect `F = 1 * 1.48^SEX`, without resolving the absolute
   bioavailability. The packaged model sets `lfdepot <- fixed(log(1))`
   in ini() and applies the female multiplier as
-  `fdepot = exp(lfdepot + e_sexf_fdepot * SEXF)`, reproducing the
+  `fdepot = exp(lfdepot + cov_sexf_fdepot * SEXF)`, reproducing the
   paper's parameterization exactly (a male subject sees `F = 1`; a
   female subject sees `F = 1.48`).
 - **Lag-time only applies when ritonavir is co-administered.** The

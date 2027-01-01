@@ -144,8 +144,8 @@ Li_2025_polymyxinB <- function() {
 
     # Covariate effects -- Table 2 rows 'AGE on V3' and 'ALB on CL3'; power form
     # on the Table 1 medians (see covariateData notes and the vignette).
-    e_age_v_elf <- 1.28; label("Power exponent of (AGE / 66 years) on V3 (unitless)") # Table 2: AGE on V3 = 1.28 (RSE 23%)
-    e_alb_cl_elf <- -0.893; label("Power exponent of (ALB / 32.1 g/L) on CL3 (unitless)") # Table 2: ALB on CL3 = -0.893 (RSE 17%)
+    cov_age_v_elf <- 1.28; label("Power exponent of (AGE / 66 years) on V3 (unitless)") # Table 2: AGE on V3 = 1.28 (RSE 23%)
+    cov_alb_cl_elf <- -0.893; label("Power exponent of (ALB / 32.1 g/L) on CL3 (unitless)") # Table 2: ALB on CL3 = -0.893 (RSE 17%)
 
     # Inter-individual variability -- Table 2 prints omega^2 (variances);
     # shrinkage in parentheses. No IIV on CL2, V2, CL4, V4, Q or F (Discussion).
@@ -166,8 +166,8 @@ Li_2025_polymyxinB <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    cl_elf <- exp(lcl_elf + etalcl_elf) * (ALB / 32.1)^e_alb_cl_elf
-    v_elf <- exp(lv_elf + etalv_elf) * (AGE / 66)^e_age_v_elf
+    cl_elf <- exp(lcl_elf + etalcl_elf) * (ALB / 32.1)^cov_alb_cl_elf
+    v_elf <- exp(lv_elf + etalv_elf) * (AGE / 66)^cov_age_v_elf
     q_elf_lung <- exp(lq_elf_lung)
     v_lung <- exp(lv_lung)
     q_elf <- exp(lq_elf)

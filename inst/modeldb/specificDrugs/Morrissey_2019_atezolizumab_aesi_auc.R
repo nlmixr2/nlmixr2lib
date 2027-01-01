@@ -104,7 +104,7 @@ Morrissey_2019_atezolizumab_aesi_auc <- function() {
     # range; only differences across the plotted range are supported.
     # ==================================================================
     logit_ref <- -1.052; label("Logit of the probability of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) at AUC_ATEZO = 0 (unitless)")  # digitised from Figure 3b (see comment block above)
-    e_auc_atezo_logit <- -0.02988; label("Log-odds of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 3b; printed Wald P = 0.7194 (not significant)
+    cov_auc_atezo_logit <- -0.02988; label("Log-odds of an adverse event of special interest (any grade; conditions suggestive of autoimmune disorder) per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 3b; printed Wald P = 0.7194 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -115,7 +115,7 @@ Morrissey_2019_atezolizumab_aesi_auc <- function() {
 
   model({
     # Linear predictor, linear and uncentred in the exposure metric.
-    logit_aesi <- logit_ref + e_auc_atezo_logit * (AUC_ATEZO / 1000)
+    logit_aesi <- logit_ref + cov_auc_atezo_logit * (AUC_ATEZO / 1000)
 
     prob_aesi <- expit(logit_aesi)
 

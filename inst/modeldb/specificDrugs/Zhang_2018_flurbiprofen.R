@@ -101,8 +101,8 @@ Zhang_2018_flurbiprofen <- function() {
 
     # Covariate-effect coefficients on Ke - linear-multiplicative form (Zhang 2018 Eq. 3 and final model equations)
     # Ke = theta_Ke * [1 + theta_weight * (WT - 68.5)] * [1 + theta_height * (HT - 165)] * exp(eta_Ke)
-    e_wt_keo <- -0.0080; label("Linear coefficient on (WT - 68.5 kg) for Ke (1/kg)")   # Zhang 2018 Table 2 final model: theta_weight = -0.0080 (95% CI -0.0081 to -0.0080)
-    e_ht_keo <- -0.0162; label("Linear coefficient on (HT - 165 cm) for Ke (1/cm)")    # Zhang 2018 Table 2 final model: theta_height = -0.0162 (95% CI -0.0162 to -0.0162)
+    cov_wt_keo <- -0.0080; label("Linear coefficient on (WT - 68.5 kg) for Ke (1/kg)")   # Zhang 2018 Table 2 final model: theta_weight = -0.0080 (95% CI -0.0081 to -0.0080)
+    cov_ht_keo <- -0.0162; label("Linear coefficient on (HT - 165 cm) for Ke (1/cm)")    # Zhang 2018 Table 2 final model: theta_height = -0.0162 (95% CI -0.0162 to -0.0162)
 
     # IIV - exponential (log-normal) per Zhang 2018 Methods Eq. 1: P_i = theta * exp(eta_i).
     # Paper reports omega values as CV (fraction) under the Estimate column in Table 2; the row labels include "(%)".
@@ -131,8 +131,8 @@ Zhang_2018_flurbiprofen <- function() {
     # Effect-site equilibration rate with linear-multiplicative covariate effects (Zhang 2018 Eq. 3 + final equations).
     # Median weight = 68.5 kg, median height = 165 cm (Zhang 2018 Table 1).
     keo <- exp(lkeo + etalkeo) *
-           (1 + e_wt_keo * (WT - 68.5)) *
-           (1 + e_ht_keo * (HT - 165))
+           (1 + cov_wt_keo * (WT - 68.5)) *
+           (1 + cov_ht_keo * (HT - 165))
 
     # Micro-rate constant
     kel <- cl / vc

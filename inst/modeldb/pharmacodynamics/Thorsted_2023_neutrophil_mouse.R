@@ -186,7 +186,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     kn_max <- exp(lkn_max)
@@ -258,9 +258,9 @@ Thorsted_2023_neutrophil_mouse <- function() {
     km <- km_kill * (circ / circ0) * exp(-km_loss * tsince)
 
     bact_ext <- bact_susceptible + bact_resting
-    ksr <- bact_ext * (kgrowth - kdeath) / bmax
+    ksr <- bact_ext * (kgrow - kdeath) / bmax
 
-    d/dt(bact_susceptible) <- -kdeath * bact_susceptible - kn_phag * bact_susceptible - km * bact_susceptible - ksr * bact_susceptible + kgrowth * bact_susceptible
+    d/dt(bact_susceptible) <- -kdeath * bact_susceptible - kn_phag * bact_susceptible - km * bact_susceptible - ksr * bact_susceptible + kgrow * bact_susceptible
     d/dt(bact_resting) <- -kdeath * bact_resting - kn_phag * bact_resting - km * bact_resting + ksr * bact_susceptible
     d/dt(bact_phagocytosed) <- kn_phag * bact_ext - kn_dig * bact_phagocytosed
     d/dt(bact_phagocytosed_mac) <- km * bact_ext - km * bact_phagocytosed_mac

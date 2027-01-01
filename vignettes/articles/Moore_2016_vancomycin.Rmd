@@ -55,9 +55,9 @@ place for review.
 | `lvc` (V1)                      | 24.2 L          | Table 2, row "V1 (L)" (RSE 14.5%)                      |
 | `lq` (Q)                        | 11.2 L/h        | Table 2, row "Q (L/hr)" (RSE 15%)                      |
 | `lvp` (V2)                      | 32.3 L          | Table 2, row "V2 (L)" (RSE 11.8%)                      |
-| `e_crcl_cl` (CLCRCL)            | 0.0154 L/h per mL/min  | Table 2, row "CLCRCL" (RSE 21.3%)               |
-| `e_wt_vc` (V1WT)                | 0.00638 L per kg | Table 2, row "V1WT" (RSE 98%)                         |
-| `e_wt_vp` (V2WT)                | 0.0169 L per kg | Table 2, row "V2WT" (RSE 14.6%)                        |
+| `cov_crcl_cl` (CLCRCL)            | 0.0154 L/h per mL/min  | Table 2, row "CLCRCL" (RSE 21.3%)               |
+| `cov_wt_vc` (V1WT)                | 0.00638 L per kg | Table 2, row "V1WT" (RSE 98%)                         |
+| `cov_wt_vp` (V2WT)                | 0.0169 L per kg | Table 2, row "V2WT" (RSE 14.6%)                        |
 | `etalcl` (77% CV on CL)         | 0.4656          | Table 2, "Intersubject variability" column on CL       |
 | `etalvc` (34% CV on V1)         | 0.1094          | Table 2, "Intersubject variability" column on V1       |
 | `propSd` (proportional error)   | 0.08185         | Table 2, row "Proportional error (r^2) = 0.0067"       |
@@ -311,9 +311,9 @@ paragraph 4).
   linear additive effects of CRCL on CL and of WT on V1 and V2, each
   centered on the cohort median (84 mL/min and 95 kg, respectively).
   The packaged model implements these as
-  `cl = (exp(lcl) + e_crcl_cl * (CRCL - 84)) * exp(etalcl)`,
-  `vc = (exp(lvc) + e_wt_vc * (WT - 95)) * exp(etalvc)`, and
-  `vp =  exp(lvp) + e_wt_vp * (WT - 95)`. This is a linear-on-the-
+  `cl = (exp(lcl) + cov_crcl_cl * (CRCL - 84)) * exp(etalcl)`,
+  `vc = (exp(lvc) + cov_wt_vc * (WT - 95)) * exp(etalvc)`, and
+  `vp =  exp(lvp) + cov_wt_vp * (WT - 95)`. This is a linear-on-the-
   parameter form, not the more common power form `(WT/ref)^exponent`
   used in many vancomycin popPK papers (e.g., Goti 2018). The packaged
   model preserves the Moore 2016 source convention rather than

@@ -74,7 +74,7 @@ Yoneyama_2017_emicizumab <- function() {
     #   * at DIS_HEALTHY = 0, WT = 70, ADA_POS = 0 (patient typical):
     #       CL/F = exp(lcl) = 0.222 * exp(0.232) = 0.280 L/day
     #       Vd/F = exp(lvc) = 10.2  * exp(0.175) = 12.15 L
-    #   * the e_dis_healthy_* coefficients in the model() block subtract
+    #   * the cov_dis_healthy_* coefficients in the model() block subtract
     #     0.232 / 0.175 (i.e., apply exp(-0.232) / exp(-0.175)) to recover
     #     the paper's HV typicals at DIS_HEALTHY = 1.
     # Half-life of absorption t_(1/2),abs = 1.56 days -> ka = ln(2) / 1.56
@@ -85,18 +85,18 @@ Yoneyama_2017_emicizumab <- function() {
     lvc <- log(10.2) + 0.175          ; label("Apparent central volume Vd/F; patient typical at WT = 70 kg (L)")                   # Yoneyama 2017 Table 2: Vd/F = 10.2 L (HV-typical) + log of paper's PATIENT effect 0.175
 
     # Allometric body-weight scaling - exponents fixed at theoretical values.
-    e_wt_cl <- fixed(0.75)            ; label("Allometric exponent on CL/F (unitless)")                                            # Yoneyama 2017 Table 2: Effect of BW on CL/F = 0.75 (fixed)
-    e_wt_vc <- fixed(1)               ; label("Allometric exponent on Vd/F (unitless)")                                            # Yoneyama 2017 Table 2: Effect of BW on Vd/F = 1 (fixed)
+    cov_wt_cl <- fixed(0.75)            ; label("Allometric exponent on CL/F (unitless)")                                            # Yoneyama 2017 Table 2: Effect of BW on CL/F = 0.75 (fixed)
+    cov_wt_vc <- fixed(1)               ; label("Allometric exponent on Vd/F (unitless)")                                            # Yoneyama 2017 Table 2: Effect of BW on Vd/F = 1 (fixed)
 
     # Categorical covariate effects (paper Eq. 2 form: P_i = P_TV * exp(Cov * theta)).
     # Coefficients are negated relative to the paper because DIS_HEALTHY = 1 - paper's PATIENT.
-    e_dis_healthy_cl <- -0.232        ; label("Effect of DIS_HEALTHY = 1 on log-CL/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on CL/F = 0.232 (PATIENT flag = 1 - DIS_HEALTHY)
-    e_dis_healthy_vc <- -0.175        ; label("Effect of DIS_HEALTHY = 1 on log-Vd/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on Vd/F = 0.175 (PATIENT flag = 1 - DIS_HEALTHY)
+    cov_dis_healthy_cl <- -0.232        ; label("Effect of DIS_HEALTHY = 1 on log-CL/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on CL/F = 0.232 (PATIENT flag = 1 - DIS_HEALTHY)
+    cov_dis_healthy_vc <- -0.175        ; label("Effect of DIS_HEALTHY = 1 on log-Vd/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on Vd/F = 0.175 (PATIENT flag = 1 - DIS_HEALTHY)
 
     # Anti-emicizumab NAb effect on CL/F - exponential form per paper Eq. 2,
     # with onset time tclchange (paper tNab) post the first SC dose (MTIME parameterisation in
     # NONMEM; see Yoneyama 2017 Methods 'PopPK Modeling').
-    e_ada_pos_cl <- 2.01              ; label("Effect of ADA_POS = 1 (NAb-positive) on log-CL/F once the NAb effect is active (unitless)")  # Yoneyama 2017 Table 2: Effect of NAb positivity on CL/F = 2.01
+    cov_ada_pos_cl <- 2.01              ; label("Effect of ADA_POS = 1 (NAb-positive) on log-CL/F once the NAb effect is active (unitless)")  # Yoneyama 2017 Table 2: Effect of NAb positivity on CL/F = 2.01
     ltclchange   <- log(33.4)         ; label("Onset time of the NAb effect on CL/F after the first SC dose of emicizumab (day)")          # Yoneyama 2017 Table 2: Onset time of NAb effect = 33.4 days
 
     # ----------------------------------------------------------------------
@@ -134,10 +134,10 @@ Yoneyama_2017_emicizumab <- function() {
     # form) and Eq. 2 (categorical covariate, exponential form) combined
     # multiplicatively.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + e_dis_healthy_cl * DIS_HEALTHY + e_ada_pos_cl * nab_active) *
-          (WT / 70) ^ e_wt_cl
-    vc <- exp(lvc + etalvc + e_dis_healthy_vc * DIS_HEALTHY) *
-          (WT / 70) ^ e_wt_vc
+    cl <- exp(lcl + etalcl + cov_dis_healthy_cl * DIS_HEALTHY + cov_ada_pos_cl * nab_active) *
+          (WT / 70) ^ cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_dis_healthy_vc * DIS_HEALTHY) *
+          (WT / 70) ^ cov_wt_vc
 
     # Elimination rate constant for the one-compartment system.
     kel <- cl / vc

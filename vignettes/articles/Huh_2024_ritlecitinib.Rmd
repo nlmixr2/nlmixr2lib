@@ -116,14 +116,14 @@ location in the source.
 | `kin1 = kout1`, `kin2 = kout2` | -- | Huh 2024 Section 3.2 ("Separate ... estimation was not supported") |
 | `base_nonatau` | 1.92 | Table 2, "BASE for non-AT/AU" |
 | `base_atau` | 11.6 | Table 2, "BASE for AT/AU" |
-| `e_study_b7981032_base` | -0.645 | Table 2, "B7981032 effect on BASE for non-AT/AU"; multiplicative form confirmed by Section 3.2 ("0.68") |
+| `cov_study_b7981032_base` | -0.645 | Table 2, "B7981032 effect on BASE for non-AT/AU"; multiplicative form confirmed by Section 3.2 ("0.68") |
 | `pmax_nonatau` | 0 (fixed) | Table 2, "Pmax for non-AT/AU: 0 fix"; Section 3.2 |
 | `pmax_atau` | 2.75 | Table 2, "Pmax for AT/AU" |
 | `thalfrec_pbo` | 1.93 wk (fixed) | Table 2, "kout1 half-life (wk): 1.93 fix" and footnote b |
 | `emax` | 15.8 | Table 2, "Emax" |
 | `ec50` | 53.6 ng/mL | Table 2, "EC50 (ng/mL)" |
 | `thalfrec_drug` | 7.80 wk | Table 2, "kout2 half-life (wk)" |
-| `e_atau_thalfrec_drug` | -0.601 | Table 2, "AT/AU effect on kout2 half-life (wk)"; multiplicative form confirmed by Section 3.2 ("3.11 weeks") |
+| `cov_atau_thalfrec_drug` | -0.601 | Table 2, "AT/AU effect on kout2 half-life (wk)"; multiplicative form confirmed by Section 3.2 ("3.11 weeks") |
 | `alpha` | 1.19 | Table 2, "Transformation factor" |
 | `addSd` | 1.18 | Table 2, "Residual error" |
 | `var(etalbase)` | 0.225 | Table 2, "omega^2 BASE" |

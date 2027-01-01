@@ -80,7 +80,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally. Static time-kill: held at 4, 8, 32, or 128 mg/L for monotherapy and at 8, 16, or 32 mg/L for simultaneous combinations with linezolid. Sequential combinations: held at 8 or 32 mg/L for the 1.5-h pretreatment then set to 0 at ~1.75 h. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
+      notes = "Time-varying covariate supplied externally. Static time-kill: held at 4, 8, 32, or 128 mg/L for monotherapy and at 8, 16, or 32 mg/L for simultaneous combinations with linezolid. Sequential combinations: held at 8 or 32 mg/L for the 1.5-h pretreatment then set to 0 at ~1.75 h. In-vitro experimental input -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Nisin concentration (paper Methods, Combinations and Time-kill experiments)"
     ),
     CONC_LINEZOLID_MGL = list(
@@ -88,7 +88,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally. Static time-kill: held at 2, 8, or 32 mg/L for monotherapy. Simultaneous combinations: 2, 8, or 32 mg/L throughout. Sequential combinations: 0 during the 1.5-h nisin pretreatment then 8 or 32 mg/L after resuspension at ~1.75 h. In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Time-varying covariate supplied externally. Static time-kill: held at 2, 8, or 32 mg/L for monotherapy. Simultaneous combinations: 2, 8, or 32 mg/L throughout. Sequential combinations: 0 during the 1.5-h nisin pretreatment then 8 or 32 mg/L after resuspension at ~1.75 h. In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Linezolid concentration (paper Methods, Combinations and Time-kill experiments)"
     )
   )

@@ -21,7 +21,7 @@ Silva_2023_perampanel <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Enters the volume of distribution as (BMI/25.1)^e_bmi_vc where 25.1 kg/m^2 is the sample median reported by Silva 2023 (Table 1 median 25.14, rounded to 25.1 in the model equation on page 6 and Table S5 model 3). Studied range 15.76-36.20 kg/m^2.",
+      notes = "Time-fixed. Enters the volume of distribution as (BMI/25.1)^cov_bmi_vc where 25.1 kg/m^2 is the sample median reported by Silva 2023 (Table 1 median 25.14, rounded to 25.1 in the model equation on page 6 and Table S5 model 3). Studied range 15.76-36.20 kg/m^2.",
       source_name = "BMI"
     ),
     CONMED_EIAED = list(
@@ -29,7 +29,7 @@ Silva_2023_perampanel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant EIAED)",
-      notes = "Silva 2023 Section 2.4.2 defines the EIAED bucket as carbamazepine, oxcarbazepine, phenobarbital, and phenytoin. 20 of 44 patients (45.5%) were co-prescribed at least one EIAED (Section 3, page 5). Multiplicative effect on apparent clearance (cl *= e_eiaed_cl^CONMED_EIAED) with e_eiaed_cl = 2.76 (Table 2 final model).",
+      notes = "Silva 2023 Section 2.4.2 defines the EIAED bucket as carbamazepine, oxcarbazepine, phenobarbital, and phenytoin. 20 of 44 patients (45.5%) were co-prescribed at least one EIAED (Section 3, page 5). Multiplicative effect on apparent clearance (cl *= cov_eiaed_cl^CONMED_EIAED) with cov_eiaed_cl = 2.76 (Table 2 final model).",
       source_name = "IND"
     )
   )
@@ -72,8 +72,8 @@ Silva_2023_perampanel <- function() {
     # V/F centred at the sample median (25.1 kg/m^2) with a
     # positive-direction exponent of 2.12.
     # ------------------------------------------------------------------
-    e_eiaed_cl <- 2.76; label("Multiplicative effect of concomitant EIAED on perampanel clearance (unitless)")  # Silva 2023 Table 2 final-model IND_CL = 2.76
-    e_bmi_vc   <- 2.12; label("Power-function exponent of BMI (centred at 25.1 kg/m^2) on V/F (unitless)")     # Silva 2023 Table 2 final-model BMI_V = 2.12
+    cov_eiaed_cl <- 2.76; label("Multiplicative effect of concomitant EIAED on perampanel clearance (unitless)")  # Silva 2023 Table 2 final-model IND_CL = 2.76
+    cov_bmi_vc   <- 2.12; label("Power-function exponent of BMI (centred at 25.1 kg/m^2) on V/F (unitless)")     # Silva 2023 Table 2 final-model BMI_V = 2.12
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Silva 2023 modelled IPV
@@ -95,11 +95,11 @@ Silva_2023_perampanel <- function() {
 
   model({
     # 1. Individual PK parameters
-    #    CL_i = TVCL * e_eiaed_cl^CONMED_EIAED * exp(eta_lcl)
-    #    V_i  = TVV  * (BMI / 25.1)^e_bmi_vc
+    #    CL_i = TVCL * cov_eiaed_cl^CONMED_EIAED * exp(eta_lcl)
+    #    V_i  = TVV  * (BMI / 25.1)^cov_bmi_vc
     #    Silva 2023 Equations (1) and (2) / Table S5 model 3.
-    cl <- exp(lcl + etalcl) * e_eiaed_cl^CONMED_EIAED
-    vc <- exp(lvc) * (BMI / 25.1)^e_bmi_vc
+    cl <- exp(lcl + etalcl) * cov_eiaed_cl^CONMED_EIAED
+    vc <- exp(lvc) * (BMI / 25.1)^cov_bmi_vc
 
     # 2. Micro-constant
     kel <- cl / vc

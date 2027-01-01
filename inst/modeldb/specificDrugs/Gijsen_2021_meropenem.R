@@ -150,13 +150,13 @@ Gijsen_2021_meropenem <- function() {
 
     # Allometric exponents on (WT/70), all fixed (Table 2 'FIX'; File S3
     # THETA(5)-THETA(8) '0.75 FIX', '1.00 FIX', '1.00 FIX', '0.75 FIX').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearance (unitless)")                   # Table 2 'BWT on CL' = 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on central volume (unitless)")                 # Table 2 'BWT on Vc' = 1 FIX
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT on intercompartmental clearance (unitless)") # Table 2 'BWT on Q' = 0.75 FIX
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT on peripheral volume (unitless)")              # Table 2 'BWT on Vp' = 1 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearance (unitless)")                   # Table 2 'BWT on CL' = 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on central volume (unitless)")                 # Table 2 'BWT on Vc' = 1 FIX
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT on intercompartmental clearance (unitless)") # Table 2 'BWT on Q' = 0.75 FIX
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT on peripheral volume (unitless)")              # Table 2 'BWT on Vp' = 1 FIX
 
     # Power exponent of CKD-EPI eGFR (normalised to 105 mL/min/1.73 m^2) on CL.
-    e_crcl_cl <- 1.29; label("Power exponent of CRCL on clearance (unitless)") # Table 2 'eGFRCKD-EPI on CL' = 1.29 (RSE 16%); Equation 1; File S3 THETA(9) = 1.29
+    cov_crcl_cl <- 1.29; label("Power exponent of CRCL on clearance (unitless)") # Table 2 'eGFRCKD-EPI on CL' = 1.29 (RSE 16%); Equation 1; File S3 THETA(9) = 1.29
 
     # Interindividual variability, exponential (File S3: CL = TVCL*EXP(ETA(1)),
     # V1 = TVV1*EXP(ETA(2))). File S3 $OMEGA BLOCK(2) variances 0.219 and 0.38
@@ -174,10 +174,10 @@ Gijsen_2021_meropenem <- function() {
 
   model({
     # 1. Individual PK parameters (File S3 $PK; Equation 1 for CL).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 105)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 105)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     # 2. Micro-constants (File S3: K = CL/V1, K12 = Q/V1, K21 = Q/V2).
     kel <- cl / vc

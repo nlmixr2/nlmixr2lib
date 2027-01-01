@@ -71,13 +71,13 @@ times `omega_i * omega_j`.
 | `lvp2` (V3, L) | log(8.20430) | `V3_pop` |
 | Age centering `log(AGE/36.6299)` | 36.6299 years | Main text, covariate section; `PK_16.mlxtran` `[COVARIATE]` |
 | LBM centering `log(LBM/55.1554)` | 55.1554 kg | `PK_16.mlxtran` `[COVARIATE]` |
-| `e_age_cl` | -0.320405 | `beta_Cl_logtAGE` |
-| `e_lbm_cl` | 0.410657 | `beta_Cl_logtLBM` |
-| `e_lbm_vc` | 1.26150 | `beta_V1_logtLBM` |
-| `e_age_q` | -0.950579 | `beta_Q2_logtAGE` |
-| `e_age_q2` | -0.869000 | `beta_Q3_logtAGE` |
-| `e_age_vp2` | -0.462430 | `beta_V3_logtAGE` |
-| `e_sex_vp2` (male vs female, log scale) | 0.271176 | `beta_V3_SEX_1`; SEX coding 1 = male, 0 = female from Supinfo 1 'Data set' |
+| `cov_age_cl` | -0.320405 | `beta_Cl_logtAGE` |
+| `cov_lbm_cl` | 0.410657 | `beta_Cl_logtLBM` |
+| `cov_lbm_vc` | 1.26150 | `beta_V1_logtLBM` |
+| `cov_age_q` | -0.950579 | `beta_Q2_logtAGE` |
+| `cov_age_q2` | -0.869000 | `beta_Q3_logtAGE` |
+| `cov_age_vp2` | -0.462430 | `beta_V3_logtAGE` |
+| `cov_sex_vp2` (male vs female, log scale) | 0.271176 | `beta_V3_SEX_1`; SEX coding 1 = male, 0 = female from Supinfo 1 'Data set' |
 | `etalcl`, `etalq2`, `etalvp2` block | omega 0.142692, 0.412362, 0.313035; r(Q3,Cl) 0.675947, r(V3,Cl) 0.709079, r(V3,Q3) 0.821229 | `omega_Cl`, `omega_Q3`, `omega_V3`, `corr_*`; main text Table 1 rows PK_12, PK_13 |
 | `etalq`, `etalvp` block | omega 0.385790, 0.853822; r 0.650297 | `omega_Q2`, `omega_V2`, `corr_V2_Q2`; main text Table 1 row PK_15 |
 | `etalvc` | omega 0.264638 | `omega_V1` |
@@ -402,11 +402,11 @@ variability; its larger Cmax difference is not a sign of misfit.
 th <- rxode2::rxode(mod)$theta
 typical <- expand.grid(AGE = c(20, 40, 60, 80), SEXF = c(1, 0)) |>
   mutate(
-    CL = exp(th[["lcl"]]) * (AGE / 36.6299)^th[["e_age_cl"]],
-    Q2 = exp(th[["lq"]]) * (AGE / 36.6299)^th[["e_age_q"]],
-    Q3 = exp(th[["lq2"]]) * (AGE / 36.6299)^th[["e_age_q2"]],
-    V3 = exp(th[["lvp2"]]) * (AGE / 36.6299)^th[["e_age_vp2"]] *
-      exp(th[["e_sex_vp2"]] * (1 - SEXF)),
+    CL = exp(th[["lcl"]]) * (AGE / 36.6299)^th[["cov_age_cl"]],
+    Q2 = exp(th[["lq"]]) * (AGE / 36.6299)^th[["cov_age_q"]],
+    Q3 = exp(th[["lq2"]]) * (AGE / 36.6299)^th[["cov_age_q2"]],
+    V3 = exp(th[["lvp2"]]) * (AGE / 36.6299)^th[["cov_age_vp2"]] *
+      exp(th[["cov_sex_vp2"]] * (1 - SEXF)),
     Sex = ifelse(SEXF == 1, "female", "male")
   )
 typical |>
@@ -430,7 +430,7 @@ typical |>
 * **Sex encoding.** The data set codes SEX as 1 = male and 0 = female
   (Supinfo 1), and Monolix estimates the effect for SEX = 1 with female as
   the reference. The model stores the canonical `SEXF` (1 = female) and
-  applies `exp(e_sex_vp2 * (1 - SEXF))`. The known-answer check above
+  applies `exp(cov_sex_vp2 * (1 - SEXF))`. The known-answer check above
   includes subjects of both sexes and reproduces the Monolix predictions.
 * **Lean body mass.** The tutorial does not state how LBM was derived. The
   data set's LBM column reproduces the James formula from weight, height and

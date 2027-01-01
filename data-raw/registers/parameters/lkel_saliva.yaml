@@ -30,6 +30,6 @@ notes: 'The compartment suffix is what makes this name necessary rather than a c
   towards plasma and `kel_saliva` leaves the system, and it is their sum that sets
   the saliva disposition rate while the RATIO to `kin_saliva` sets the steady-state
   saliva:plasma exposure ratio. Ratified 2026-09-02 with the Nguyen 2026 extraction;
-  see `saliva` in `compartment-names.md`.'
+  see `saliva` in `data-raw/registers/compartments/`.'
 gloss: canonical irreversible salivary elimination rate constant
 section: Paper-named mechanistic parameters

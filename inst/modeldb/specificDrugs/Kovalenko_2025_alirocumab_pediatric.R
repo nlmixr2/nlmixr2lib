@@ -152,8 +152,8 @@ Kovalenko_2025_alirocumab_pediatric <- function() {
     lkoff <- fixed(log(106)); label("Dissociation rate constant koff (1/day)") # Table S11 'koff (1/day)' 106 (fixed, Biacore)
 
     # ---- Covariate effects (Table 2) ----
-    e_wt_vc <- 0.724; label("Power exponent of body weight (WT / 50 kg) on Vc (unitless)") # Table 2 'Vc ~ weight' pediatric 0.724
-    e_conmed_statin_hi_ksyn <- 0.576; label("Exponential effect of high-dose statin on ksyn, exp(theta * HDS) (unitless)") # Table 2 'ksyn ~ HDS' pediatric 0.576
+    cov_wt_vc <- 0.724; label("Power exponent of body weight (WT / 50 kg) on Vc (unitless)") # Table 2 'Vc ~ weight' pediatric 0.724
+    cov_conmed_statin_hi_ksyn <- 0.576; label("Exponential effect of high-dose statin on ksyn, exp(theta * HDS) (unitless)") # Table 2 'ksyn ~ HDS' pediatric 0.576
 
     # ---- Between-subject variability (Table 2 SD of log-parameter, squared) ----
     etalvc ~ 0.011664 # Table 2 'SD(ln[Vc])' pediatric 0.108 -> variance 0.108^2
@@ -180,10 +180,10 @@ Kovalenko_2025_alirocumab_pediatric <- function() {
     fdepot <- exp(lfdepot)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc
     kel <- exp(lkel + etalkel)
     kint <- exp(lkint + etalkint)
-    ksyn <- exp(lksyn + etalksyn) * exp(e_conmed_statin_hi_ksyn * CONMED_STATIN_HI)
+    ksyn <- exp(lksyn + etalksyn) * exp(cov_conmed_statin_hi_ksyn * CONMED_STATIN_HI)
     r0 <- exp(lr0 + etalr0)
     kon <- exp(lkon)
     koff <- exp(lkoff)

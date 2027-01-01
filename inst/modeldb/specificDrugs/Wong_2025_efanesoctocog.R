@@ -93,9 +93,9 @@ Wong_2025_efanesoctocog <- function() {
     lcl <- log(0.433); label("Clearance at 78.3 kg in a non-Asian patient (dL/h)") # Table S4 'Typical value of CL' = 0.433 dL/h (RSE 1.43%)
     lvc <- log(30.2); label("Central volume of distribution at 78.3 kg (dL)") # Table S4 'Typical value of V' = 30.2 dL (RSE 1.04%)
 
-    e_wt_cl <- 0.677; label("Power exponent of body weight on CL, centred at 78.3 kg (unitless)") # Table S4 'Power of coefficient of body weight on CL' = 0.677 (RSE 3.91%)
-    e_wt_vc <- 0.791; label("Power exponent of body weight on V, centred at 78.3 kg (unitless)") # Table S4 'Power of coefficient of body weight on V' = 0.791 (RSE 3.15%)
-    e_race_asian_cl <- log(0.896); label("Log fold change in CL for Asian vs non-Asian patients (unitless)") # Table S4 'Proportional coefficient of Asian race on CL' = 0.896 (RSE 2.56%); main-text equation (0.896)^Asian
+    cov_wt_cl <- 0.677; label("Power exponent of body weight on CL, centred at 78.3 kg (unitless)") # Table S4 'Power of coefficient of body weight on CL' = 0.677 (RSE 3.91%)
+    cov_wt_vc <- 0.791; label("Power exponent of body weight on V, centred at 78.3 kg (unitless)") # Table S4 'Power of coefficient of body weight on V' = 0.791 (RSE 3.15%)
+    cov_race_asian_cl <- log(0.896); label("Log fold change in CL for Asian vs non-Asian patients (unitless)") # Table S4 'Proportional coefficient of Asian race on CL' = 0.896 (RSE 2.56%); main-text equation (0.896)^Asian
 
     # Table S4 IIV block. 0.0354 and 0.0209 are log-scale VARIANCES:
     # sqrt(exp(0.0354) - 1) = 19.0% and sqrt(exp(0.0209) - 1) = 14.5%
@@ -117,8 +117,8 @@ Wong_2025_efanesoctocog <- function() {
     # Main-text equations (Results, PopPK Model Development):
     #   CL = 0.433 * (WT/78.3)^0.677 * 0.896^Asian * exp(eta1)
     #   V  = 30.2  * (WT/78.3)^0.791 * exp(eta2)
-    cl <- exp(lcl + etalcl + e_race_asian_cl * RACE_ASIAN) * (WT / 78.3)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 78.3)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_race_asian_cl * RACE_ASIAN) * (WT / 78.3)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 78.3)^cov_wt_vc
 
     kel <- cl / vc
 

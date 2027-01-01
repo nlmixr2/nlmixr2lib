@@ -120,7 +120,7 @@ Loprete_2016_safinamide_ontime <- function() {
         "INTPLAC, and not retained. Model 931 put LEVO on SLOPPLAC with an effect of ",
         "-0.779 and an OFV drop of 7.6 points, but the authors traced that signal to 8 ",
         "patients with LEVO < 200 mg/24 h and found the effect disappeared without them, ",
-        "so it was rejected. Not registered in inst/references/covariate-columns.md ",
+        "so it was rejected. Not registered in data-raw/registers/covariates/ ",
         "because it is screened-only and never referenced in model()."
       ),
       source_name = "LEVO / LEVR"
@@ -141,7 +141,7 @@ Loprete_2016_safinamide_ontime <- function() {
         "100 mg/day dose divided by a CL/F of 4.96 L/h gives an average concentration near ",
         "840 ng/mL -- so the reference value appears to carry a unit or scale error; this ",
         "has no effect on the final model, which contains no SAAV term. Not registered in ",
-        "inst/references/covariate-columns.md because it is screened-only and never ",
+        "data-raw/registers/covariates/ because it is screened-only and never ",
         "referenced in model()."
       ),
       source_name = "SAAV"

@@ -26,7 +26,7 @@ notes: 'Primary hyperoxaluria is a group of three genetically distinct disorders
   severe. Register a sibling `DIS_PH2` / `DIS_PH3` only if a future paper distinguishes
   those subtypes as their own indicators rather than pooling them into the reference
   category. Covariate-effect parameters drop the `DIS_` prefix per the `DIS_CANCER`
-  -> `e_cancer_*` convention; use `e_ph1_<param>`. Scope: specific because the reference
+  -> `cov_cancer_*` convention; use `cov_ph1_<param>`. Scope: specific because the reference
   category is paper-defined (whether healthy volunteers, PH2 patients, or both are
   pooled into it varies by analysis). Distinct from `DIS_HEALTHY`, which is a healthy-volunteer
   cohort indicator: a PH2 patient is neither `DIS_PH1 = 1` nor `DIS_HEALTHY = 1`.'

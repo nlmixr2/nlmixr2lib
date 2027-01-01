@@ -73,14 +73,14 @@ below collects them in one place for review.
 | `lka` (ka, fixed)    | log(4.48) (1/h) | Cirrincione-Dall 2011 Table 2, fixed per Results paragraph (literature reference [5]) |
 | `lcl` (CL/F)         | log(25.8) (L/h) | Cirrincione-Dall 2011 Table 2 theta_1 |
 | `lvc` (V/F)          | log(2490) (L)   | Cirrincione-Dall 2011 Table 2 theta_2 |
-| `e_wt_cl` (allometric CL exponent, fixed) | 0.75 | Cirrincione-Dall 2011 Results paragraph (theory-based, fixed) |
-| `e_wt_vc` (allometric V exponent, fixed)  | 1.0  | Cirrincione-Dall 2011 Results paragraph (theory-based, fixed) |
-| `e_pod_cl` (POD exponent)        | 0.409   | Cirrincione-Dall 2011 Table 2 theta_4 |
-| `e_cyp3a5_cl` (CYP3A5 base)      | 1.24    | Cirrincione-Dall 2011 Table 2 theta_5 |
-| `e_ast_cl` (AST exponent)        | -0.0364 | Cirrincione-Dall 2011 Table 2 theta_6 |
-| `e_alb_cl` (ALB exponent)        | -0.357  | Cirrincione-Dall 2011 Table 2 theta_7 |
-| `e_hct_cl` (HCT base)            | 0.993   | Cirrincione-Dall 2011 Table 2 theta_8 |
-| `e_age_cl` (AGE exponent)        | -0.0310 | Cirrincione-Dall 2011 Table 2 theta_9 |
+| `cov_wt_cl` (allometric CL exponent, fixed) | 0.75 | Cirrincione-Dall 2011 Results paragraph (theory-based, fixed) |
+| `cov_wt_vc` (allometric V exponent, fixed)  | 1.0  | Cirrincione-Dall 2011 Results paragraph (theory-based, fixed) |
+| `cov_pod_cl` (POD exponent)        | 0.409   | Cirrincione-Dall 2011 Table 2 theta_4 |
+| `cov_cyp3a5_cl` (CYP3A5 base)      | 1.24    | Cirrincione-Dall 2011 Table 2 theta_5 |
+| `cov_ast_cl` (AST exponent)        | -0.0364 | Cirrincione-Dall 2011 Table 2 theta_6 |
+| `cov_alb_cl` (ALB exponent)        | -0.357  | Cirrincione-Dall 2011 Table 2 theta_7 |
+| `cov_hct_cl` (HCT base)            | 0.993   | Cirrincione-Dall 2011 Table 2 theta_8 |
+| `cov_age_cl` (AGE exponent)        | -0.0310 | Cirrincione-Dall 2011 Table 2 theta_9 |
 | IIV CL/F (log-scale variance)    | 0.554   | Cirrincione-Dall 2011 Table 2 Omega_1,1 |
 | IIV V/F  (log-scale variance)    | 0.803   | Cirrincione-Dall 2011 Table 2 Omega_2,2 |
 | Proportional residual SD         | sqrt(0.135) = 0.3674 | Cirrincione-Dall 2011 Table 2 Sigma_1,1 (variance 0.135) |
@@ -177,13 +177,13 @@ typ <- list(
   ast_ref    = 510.5,
   alb_ref    = 28,
   age_ref    = 2,
-  e_wt_cl    = 0.75,
-  e_pod_cl   = 0.409,
+  cov_wt_cl    = 0.75,
+  cov_pod_cl   = 0.409,
   e_cyp3a5   = 1.24,
-  e_ast_cl   = -0.0364,
-  e_alb_cl   = -0.357,
-  e_hct_cl   = 0.993,
-  e_age_cl   = -0.0310
+  cov_ast_cl   = -0.0364,
+  cov_alb_cl   = -0.357,
+  cov_hct_cl   = 0.993,
+  cov_age_cl   = -0.0310
 )
 
 # Typical CL/F at the cohort-median covariates (the denominator for the
@@ -197,13 +197,13 @@ ref_cov <- list(
 
 cl_typ <- function(cov) {
   typ$cl_ref *
-    (cov$WT  / typ$wt_ref)  ^ typ$e_wt_cl *
-    (cov$POD / typ$pod_ref) ^ typ$e_pod_cl *
+    (cov$WT  / typ$wt_ref)  ^ typ$cov_wt_cl *
+    (cov$POD / typ$pod_ref) ^ typ$cov_pod_cl *
     typ$e_cyp3a5            ^ cov$CYP3A5_EXPR *
-    (cov$AST / typ$ast_ref) ^ typ$e_ast_cl *
-    (cov$ALB / typ$alb_ref) ^ typ$e_alb_cl *
-    typ$e_hct_cl            ^ cov$HCT *
-    (cov$AGE / typ$age_ref) ^ typ$e_age_cl
+    (cov$AST / typ$ast_ref) ^ typ$cov_ast_cl *
+    (cov$ALB / typ$alb_ref) ^ typ$cov_alb_cl *
+    typ$cov_hct_cl            ^ cov$HCT *
+    (cov$AGE / typ$age_ref) ^ typ$cov_age_cl
 }
 
 cl_ref_value <- cl_typ(ref_cov)

@@ -22,7 +22,7 @@ Sutter_2026_gadoquatrane_adult <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on CL and Q (shared exponent e_lbm_cl) and on Vc and Vp (shared exponent e_lbm_vc), centred on the adult analysis-population median 51.0 kg (Sutter 2026 Table S8; Results text). The paper cites Hallynck et al. (Br J Clin Pharmacol 1981;11:523-526) for LBM, i.e. the James formulae: female 1.07 * WT - 148 * (WT / HT)^2, male 1.1 * WT - 128 * (WT / HT)^2 (WT kg, HT cm). Adult cohort median 51.0 kg, range 30.6-85.2, P5-P95 38.7-69.7 kg.",
+      notes = "Power scaling on CL and Q (shared exponent cov_lbm_cl) and on Vc and Vp (shared exponent cov_lbm_vc), centred on the adult analysis-population median 51.0 kg (Sutter 2026 Table S8; Results text). The paper cites Hallynck et al. (Br J Clin Pharmacol 1981;11:523-526) for LBM, i.e. the James formulae: female 1.07 * WT - 148 * (WT / HT)^2, male 1.1 * WT - 128 * (WT / HT)^2 (WT kg, HT cm). Adult cohort median 51.0 kg, range 30.6-85.2, P5-P95 38.7-69.7 kg.",
       source_name = "LBM"
     ),
     CRCL = list(
@@ -46,7 +46,7 @@ Sutter_2026_gadoquatrane_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "female (SEXF = 1)",
-      notes = "The source codes sex as a binary covariate whose estimated factor theta applies to the value-1 group (males); females are the reference. Encoded here as e_sex_cl^(1 - SEXF) and e_sex_vc^(1 - SEXF), so CL is 14.1% and Vc 10.9% lower in males.",
+      notes = "The source codes sex as a binary covariate whose estimated factor theta applies to the value-1 group (males); females are the reference. Encoded here as cov_sex_cl^(1 - SEXF) and cov_sex_vc^(1 - SEXF), so CL is 14.1% and Vc 10.9% lower in males.",
       source_name = "SEX"
     )
   )
@@ -119,12 +119,12 @@ Sutter_2026_gadoquatrane_adult <- function() {
     lq2 <- log(0.215); label("Intercompartmental clearance Q3 to the deep peripheral compartment (L/h)") # Table 1 adult: TVQ3 = 0.215 L/h
     lvp2 <- log(1.10); label("Deep peripheral volume V3 (L)") # Table 1 adult: TVV3 = 1.10 L
 
-    e_lbm_cl <- 1.06; label("Power exponent of LBM on CL and Q2 (unitless)") # Table 1 adult: 'LBM on CL/Q2' = 1.06
-    e_lbm_vc <- 1.16; label("Power exponent of LBM on V1 and V2 (unitless)") # Table 1 adult: 'LBM on V1/V2' = 1.16
-    e_crcl_cl <- 0.815; label("Power exponent of eGFR on CL (unitless)") # Table 1 adult: 'eGFR on CL' = 0.815
-    e_age_cl <- -0.120; label("Power exponent of age on CL (unitless)") # Table 1 adult: 'AGE on CL' = -0.120
-    e_sex_cl <- 0.859; label("Multiplicative factor on CL for males relative to females (unitless)") # Table 1 adult: 'SEX on CL' = 0.859
-    e_sex_vc <- 0.891; label("Multiplicative factor on V1 for males relative to females (unitless)") # Table 1 adult: 'SEX on V1' = 0.891
+    cov_lbm_cl <- 1.06; label("Power exponent of LBM on CL and Q2 (unitless)") # Table 1 adult: 'LBM on CL/Q2' = 1.06
+    cov_lbm_vc <- 1.16; label("Power exponent of LBM on V1 and V2 (unitless)") # Table 1 adult: 'LBM on V1/V2' = 1.16
+    cov_crcl_cl <- 0.815; label("Power exponent of eGFR on CL (unitless)") # Table 1 adult: 'eGFR on CL' = 0.815
+    cov_age_cl <- -0.120; label("Power exponent of age on CL (unitless)") # Table 1 adult: 'AGE on CL' = -0.120
+    cov_sex_cl <- 0.859; label("Multiplicative factor on CL for males relative to females (unitless)") # Table 1 adult: 'SEX on CL' = 0.859
+    cov_sex_vc <- 0.891; label("Multiplicative factor on V1 for males relative to females (unitless)") # Table 1 adult: 'SEX on V1' = 0.891
 
     # Independent log-normal IIV; Table 1 prints omega^2 (variances).
     etalcl ~ 0.0490 # Table 1 adult: omega^2 CL = 0.0490 (CV 22.4%)
@@ -138,13 +138,13 @@ Sutter_2026_gadoquatrane_adult <- function() {
   model({
     lbm_ratio <- LBM / 51.0
     cl <- exp(lcl + etalcl) *
-      lbm_ratio^e_lbm_cl *
-      (CRCL / 95.1)^e_crcl_cl *
-      (AGE / 55)^e_age_cl *
-      e_sex_cl^(1 - SEXF)
-    vc <- exp(lvc + etalvc) * lbm_ratio^e_lbm_vc * e_sex_vc^(1 - SEXF)
-    q <- exp(lq + etalq) * lbm_ratio^e_lbm_cl
-    vp <- exp(lvp) * lbm_ratio^e_lbm_vc
+      lbm_ratio^cov_lbm_cl *
+      (CRCL / 95.1)^cov_crcl_cl *
+      (AGE / 55)^cov_age_cl *
+      cov_sex_cl^(1 - SEXF)
+    vc <- exp(lvc + etalvc) * lbm_ratio^cov_lbm_vc * cov_sex_vc^(1 - SEXF)
+    q <- exp(lq + etalq) * lbm_ratio^cov_lbm_cl
+    vp <- exp(lvp) * lbm_ratio^cov_lbm_vc
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 

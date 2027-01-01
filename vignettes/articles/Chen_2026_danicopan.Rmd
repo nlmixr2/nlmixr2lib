@@ -72,21 +72,21 @@ standard meal (Table 1, last column).
 | `ld1`, `ld1_lfc` | 3.2 (tablet), 1.7 (LFC) h | Table 2; D1 equation |
 | `ltlag`, `ltlag_highfat` | 0.278 h (tablet, standard meal), 0.293 h (tablet, high-fat meal), both held | Table 2; Tlag equation |
 | `lfdepot` | 1 (tablet, standard meal, 200 mg) | F equation; Table 2 abbreviations |
-| `e_form_danicopan_lfc_fdepot` | 1.29 | Table 2; F equation |
-| `e_dose_fdepot` | -0.232, on (DOSE/200) | Table 2; F equation |
-| `e_fasted_fdepot`, `e_fed_highfat_fdepot` | -0.143, 0.101 (exponential) | Table 2; F equation |
-| `e_fasted_d1`, `e_fed_highfat_d1` | 0.0787, -0.661 held (exponential) | Table 2; D1 equation |
-| `e_fasted_ka` | +30.9 1/h (additive) | Table 2; Ka equation |
-| `e_fed_highfat_ka` | 1.09 held (exponential) | Table 2; Ka equation |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.645, 0.876 (reference 75 kg) | Table 2; PK equations |
-| `e_sexf_cl`, `e_renalimp_sev_cl` | -0.221, -0.433 | Table 2; CL/F equation |
+| `cov_form_danicopan_lfc_fdepot` | 1.29 | Table 2; F equation |
+| `cov_dose_fdepot` | -0.232, on (DOSE/200) | Table 2; F equation |
+| `cov_fasted_fdepot`, `cov_fed_highfat_fdepot` | -0.143, 0.101 (exponential) | Table 2; F equation |
+| `cov_fasted_d1`, `cov_fed_highfat_d1` | 0.0787, -0.661 held (exponential) | Table 2; D1 equation |
+| `cov_fasted_ka` | +30.9 1/h (additive) | Table 2; Ka equation |
+| `cov_fed_highfat_ka` | 1.09 held (exponential) | Table 2; Ka equation |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.645, 0.876 (reference 75 kg) | Table 2; PK equations |
+| `cov_sexf_cl`, `cov_renalimp_sev_cl` | -0.221, -0.433 | Table 2; CL/F equation |
 | `etalcl`, `etalvc` | 0.0634, 0.412; covariance 0.0774 | Table 2 |
 | `etalvp`, `etalka` | 0.141, 2.1 | Table 2 |
 | `propSd`, `addSd` | 0.435, 0.254 ng/mL | Table 2; control stream `$ERROR` |
 | `Cc` | `central / vc * 1000` (ng/mL) | control stream `S2 = V2/1000` |
 | PK-PD structure | AP = AP0 - (AP0 - Imax) * C / (IC50 + C) | AP equation; PK-PD control stream `$PRED` |
 | `e0` | AP0 29.1% | Table 4; AP0 equation |
-| `e_wt_e0`, `e_region_eastasia_e0` | 1.29 (reference 69 kg), -0.460 | Table 4; AP0 equation |
+| `cov_wt_e0`, `cov_region_eastasia_e0` | 1.29 (reference 69 kg), -0.460 | Table 4; AP0 equation |
 | `lic50` | 12.0 ng/mL | Table 4 |
 | `lrmax_alternative_pathway_activity` | Imax 3.05% | Table 4 |
 | `etae0` | 91.1, additive | Table 4 footnote a |

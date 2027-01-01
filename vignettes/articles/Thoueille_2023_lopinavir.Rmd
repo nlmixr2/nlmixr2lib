@@ -71,8 +71,8 @@ collects them in one place for review.
 | `lka` (`ka`) | 0.76 1/h (RSE 3%) | Table 2, "Final model / Estimate", row `k_a (h-1)` |
 | `lvc` (`V_LPV/F`) | 78.9 L (RSE 2%) | Table 2, row `V_LPV (L)` |
 | `lcl` (`CL_LPV/F`) | 4.02 L/h (RSE 3%) | Table 2, row `CL_LPV (L/h)` |
-| `e_wt_cl` (`theta_BW`) | 0.447 (RSE 14%) | Table 2, row `theta_BW`; reference weight 70 kg per the Table 2 footnote |
-| `cl <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 70) / 70)` | n/a | "Final model" equation printed immediately beneath Table 2: `TVCL_LPV = CL_LPV * [1 + theta_BW * (BW - 70) / 70]` |
+| `cov_wt_cl` (`theta_BW`) | 0.447 (RSE 14%) | Table 2, row `theta_BW`; reference weight 70 kg per the Table 2 footnote |
+| `cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 70) / 70)` | n/a | "Final model" equation printed immediately beneath Table 2: `TVCL_LPV = CL_LPV * [1 + theta_BW * (BW - 70) / 70]` |
 | `etalcl` (BSV on CL) | 28.5% CV, encoded as `omega^2 = log(1 + 0.285^2) = 0.078095` | Table 2, `BSV (%)` column on the `CL_LPV` row (RSE 14%) |
 | No BSV on `V_LPV` or `ka` | n/a | Results: "The assignment of IIV on V_LPV and k_a did not improve data description (delta-OFV = 0, p > 0.05)" |
 | `propSd` | 33.3% (RSE 11%) | Table 2, row `sigma_prop (%)` |
@@ -105,7 +105,7 @@ about them. These are exact, grid-independent checks on the transcription.
 ka_final <- 0.76
 vc       <- 78.9
 cl_final <- 4.02
-e_wt_cl  <- 0.447
+cov_wt_cl  <- 0.447
 
 # Base-model parameters quoted in the Results / Table S1 "In-house" row.
 ka_base <- 0.743
@@ -135,8 +135,8 @@ stopifnot(abs(round(tmax_of(ka_base, cl_base), 1) - 3.9) < 1e-8)
 # of "a 19% higher CL_LPV in a person of 100 kg vs 70 kg" (Results). The
 # allometric alternative the authors say fit "equally well" would give +17.3%,
 # so this check also discriminates the retained functional form.
-wt_effect_100kg <- e_wt_cl * (100 - 70) / 70
-allometric_alt  <- (100 / 70)^e_wt_cl - 1
+wt_effect_100kg <- cov_wt_cl * (100 - 70) / 70
+allometric_alt  <- (100 / 70)^cov_wt_cl - 1
 stopifnot(abs(round(100 * wt_effect_100kg) - 19) < 1e-8)
 stopifnot(abs(round(100 * allometric_alt) - 19) > 0.5)
 cat(sprintf("Linear form: +%.1f%% (paper: 19%%). Allometric alternative: +%.1f%%.\n",
@@ -477,14 +477,14 @@ stopifnot(abs(auc_70_800 / auc_70_400 - 2) < 1e-3)
 # Identity 3: the body-weight effect. A 100 kg subject has CL 19.16% higher than
 # a 70 kg subject, so exposure is lower by exactly that factor. This is the
 # covariate equation reduced to an exposure ratio.
-stopifnot(abs(auc_70_400 / auc_100_400 - (1 + e_wt_cl * (100 - 70) / 70)) < 1e-3)
+stopifnot(abs(auc_70_400 / auc_100_400 - (1 + cov_wt_cl * (100 - 70) / 70)) < 1e-3)
 
 tibble::tibble(
   Check = c("AUC0-tau (70 kg, 400 mg) vs Dose/CL",
             "AUC0-tau ratio 800 mg / 400 mg",
             "AUC0-tau ratio 70 kg / 100 kg"),
   Simulated = c(auc_70_400, auc_70_800 / auc_70_400, auc_70_400 / auc_100_400),
-  Expected  = c(auc_expected, 2, 1 + e_wt_cl * (100 - 70) / 70)
+  Expected  = c(auc_expected, 2, 1 + cov_wt_cl * (100 - 70) / 70)
 ) |>
   knitr::kable(digits = 4,
                caption = "Exact steady-state identities (typical-value arms, no variability).")

@@ -123,9 +123,9 @@ Zhang_2024_vancomycin <- function() {
 
     # Covariate effects on CL (Table 2 equation):
     # CL = TVCL * (CKDEPI/75)^theta1 * [1 + theta2 * (TBW - 90)] * FICU
-    e_crcl_cl <- 0.658; label("Power exponent of (CRCL/75) on CL (unitless)") # Table 2: theta1 = 0.658 (RSE 3.10%)
-    e_wt_cl <- 0.0106; label("Linear slope of (WT - 90) on CL (1/kg)") # Table 2: theta2 = 0.0106 (RSE 13.8%)
-    e_dis_critill_cl <- 0.845; label("Multiplicative factor on CL for ICU patients (unitless)") # Table 2: FICU = 0.845 (RSE 2.30%)
+    cov_crcl_cl <- 0.658; label("Power exponent of (CRCL/75) on CL (unitless)") # Table 2: theta1 = 0.658 (RSE 3.10%)
+    cov_wt_cl <- 0.0106; label("Linear slope of (WT - 90) on CL (1/kg)") # Table 2: theta2 = 0.0106 (RSE 13.8%)
+    cov_dis_critill_cl <- 0.845; label("Multiplicative factor on CL for ICU patients (unitless)") # Table 2: FICU = 0.845 (RSE 2.30%)
 
     # IIV: Table 2 reports variances on the log scale.
     etalcl ~ 0.0730 # Table 2: IIV CL variance = 0.0730 (RSE 10.5%)
@@ -139,8 +139,8 @@ Zhang_2024_vancomycin <- function() {
 
   model({
     # Individual parameters (Table 2 equation); DIS_CRITILL = 0 gives FICU = 1.
-    cl <- exp(lcl + etalcl) * (CRCL / 75)^e_crcl_cl * (1 + e_wt_cl * (WT - 90)) *
-      e_dis_critill_cl^DIS_CRITILL
+    cl <- exp(lcl + etalcl) * (CRCL / 75)^cov_crcl_cl * (1 + cov_wt_cl * (WT - 90)) *
+      cov_dis_critill_cl^DIS_CRITILL
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

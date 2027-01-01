@@ -69,7 +69,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
   covariateData <- list()
 
   # Compartment vocabulary. `transit1`, `plasma` and `urine` are canonical
-  # (inst/references/compartment-names.md). `is_liver<n>` (hepatic
+  # (data-raw/registers/compartments/). `is_liver<n>` (hepatic
   # extracellular / sinusoidal space) and `int_liver<n>` (hepatocyte space)
   # follow the three registered models of this same Sugiyama-laboratory
   # framework -- Toshimoto_2017_irinotecan_pbpk.R,

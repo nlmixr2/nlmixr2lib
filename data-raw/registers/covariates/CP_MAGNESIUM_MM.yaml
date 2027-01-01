@@ -1,0 +1,27 @@
+names:
+- CP_MAGNESIUM_MM
+type: continuous
+scope: specific
+units: mmol/L
+description: 'Instantaneous concentration of magnesium ions (Mg2+) supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  In the founding ex-vivo neocortical brain-slice model, this carries the artificial
+  cerebrospinal fluid (aCSF) perfusion bath MgCl2 concentration driving effect-site
+  diffusion into the tissue slice. The column is defined generally so a serum or
+  extracellular magnesium concentration driving a PD model can reuse the same name;
+  each model''s `covariateData` entry states which matrix is required. Units: mmol/L
+  (equivalent to mM).'
+source_aliases:
+- alias: Cp
+  note: '`Cp` (Voss 2013 Methods 2.6 Eq. 1, "aCSF concentration of the drug"; normal
+    aCSF contains 1 mM MgCl2 per Methods 2.2).'
+  from: bullet
+example_models:
+- Voss_2013_magnesium_mouse.R
+notes: 'Reference: set to 0 for no-magnesium aCSF baseline and washout; normal aCSF
+  perfusate concentration 1 mmol/L (1 mM) MgCl2 in Voss 2013 (Methods 2.2 and 2.5).
+  Specific scope; magnesium-specific. Follows the established `CP_<drug>_<units>`
+  family (`CP_RIF_UM`, `CP_BMS911543_UM`, `CP_TUVUSERTIB_NGML`).'
+gloss: canonical for instantaneous magnesium ion concentration supplied as a time-varying
+  covariate (mmol/L)
+section: Drug exposure metrics

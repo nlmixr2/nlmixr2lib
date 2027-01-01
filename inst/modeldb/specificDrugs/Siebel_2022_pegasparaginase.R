@@ -175,20 +175,20 @@ Siebel_2022_pegasparaginase <- function() {
     # ---- Body surface area -------------------------------------------------
     # Linear and centred on 0.79 m^2, one slope on V and one shared by
     # CLinitial and Qtr (ESM Section 3: SCV1 = THETA(5), SCCL = THETA(6)).
-    e_bsa_vc   <- 1.60; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                 # Table 3 final covariate model (FBSA on V 1.60, RSE 2.1%; bootstrap 1.60, 95% CI 1.54-1.67)
-    e_bsa_cl_q <- 1.49; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)") # Table 3 final covariate model (FBSA on CLinitial + Qtr 1.49, RSE 2.1%; bootstrap 1.49, 95% CI 1.43-1.55)
+    cov_bsa_vc   <- 1.60; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                 # Table 3 final covariate model (FBSA on V 1.60, RSE 2.1%; bootstrap 1.60, 95% CI 1.54-1.67)
+    cov_bsa_cl_q <- 1.49; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)") # Table 3 final covariate model (FBSA on CLinitial + Qtr 1.49, RSE 2.1%; bootstrap 1.49, 95% CI 1.43-1.55)
 
     # ---- Treatment-phase fractional changes --------------------------------
     # Multiplicative (1 + F) factors relative to the first induction dose,
     # Table 3 footnote (b).
-    e_piad26_vc <- -0.158; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")          # Table 3 final covariate model (F(V Induction 2.admin) -0.158, RSE 6.7%; bootstrap -0.157, 95% CI -0.179 to -0.136)
-    e_piid8_vc  <- -0.288; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")               # Table 3 final covariate model (F(V Reinduction) -0.288, RSE 3.7%; bootstrap -0.287, 95% CI -0.306 to -0.265)
-    e_piad26_cl <- -0.107; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")  # Table 3 final covariate model (F(CLinitial induction 2.admin) -0.107, RSE 12.8%; bootstrap -0.108, 95% CI -0.135 to -0.078)
-    e_piid8_cl  <- -0.438; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")       # Table 3 final covariate model (F(CLinitial reinduction) -0.438, RSE 3.4%; bootstrap -0.439, 95% CI -0.469 to -0.407)
+    cov_piad26_vc <- -0.158; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")          # Table 3 final covariate model (F(V Induction 2.admin) -0.158, RSE 6.7%; bootstrap -0.157, 95% CI -0.179 to -0.136)
+    cov_piid8_vc  <- -0.288; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")               # Table 3 final covariate model (F(V Reinduction) -0.288, RSE 3.7%; bootstrap -0.287, 95% CI -0.306 to -0.265)
+    cov_piad26_cl <- -0.107; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")  # Table 3 final covariate model (F(CLinitial induction 2.admin) -0.107, RSE 12.8%; bootstrap -0.108, 95% CI -0.135 to -0.078)
+    cov_piid8_cl  <- -0.438; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")       # Table 3 final covariate model (F(CLinitial reinduction) -0.438, RSE 3.4%; bootstrap -0.439, 95% CI -0.469 to -0.407)
 
     # ---- Age and sex on initial clearance ----------------------------------
-    e_age_cl  <- 0.011;  label("Linear slope of age above 8 years on CLinitial (1/year)") # Table 3 final covariate model (F(age > 8 years) 0.011, RSE 38.8%; bootstrap 0.011, 95% CI 0.003-0.021)
-    e_sexf_cl <- -0.070; label("Fractional change in CLinitial for females (unitless)")   # Table 3 final covariate model (F(sex) -0.070, RSE 23.4%; bootstrap -0.070, 95% CI -0.101 to -0.036)
+    cov_age_cl  <- 0.011;  label("Linear slope of age above 8 years on CLinitial (1/year)") # Table 3 final covariate model (F(age > 8 years) 0.011, RSE 38.8%; bootstrap 0.011, 95% CI 0.003-0.021)
+    cov_sexf_cl <- -0.070; label("Fractional change in CLinitial for females (unitless)")   # Table 3 final covariate model (F(sex) -0.070, RSE 23.4%; bootstrap -0.070, 95% CI -0.101 to -0.036)
 
     # ---- Pre-existing anti-PEG IgM on initial clearance (hockey stick) -----
     # ESM Section 3: CP = THETA(19); IF(OCC.EQ.2.AND.IGMPLOG.GT.CP)
@@ -197,7 +197,7 @@ Siebel_2022_pegasparaginase <- function() {
     # cut point is on the natural-log scale, which is exactly the log of the
     # hinge on the linear MFI scale (exp(1.30) = 3.67), so it is stored
     # directly as the log-form hinge parameter.
-    e_abpeg_igm_cl   <- 0.414; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose; per log unit (unitless)") # Table 3 final covariate model (F(IgMPrior induction 1.admin > CP) 0.414, RSE 18.0%; bootstrap 0.416, 95% CI 0.237-0.831)
+    cov_abpeg_igm_cl   <- 0.414; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose; per log unit (unitless)") # Table 3 final covariate model (F(IgMPrior induction 1.admin > CP) 0.414, RSE 18.0%; bootstrap 0.416, 95% CI 0.237-0.831)
     labpeg_igm_hinge <- 1.30;  label("Cut point of the anti-PEG IgM hockey stick, natural log of mean fluorescence intensity; log MFI (unitless)")              # Table 3 final covariate model (CP 1.30 on log scale, RSE 2.5%; bootstrap 1.30, 95% CI 0.984-1.68); Section 3.2.1 'MFI = 3.67 instead of 2; linear scale'
 
     # ---- Inter-individual variability --------------------------------------
@@ -239,20 +239,20 @@ Siebel_2022_pegasparaginase <- function() {
     # Control stream: TVV1 = THETA(1)*(1 + SCV1*(BSA - 0.79)). ini() holds the
     # value printed for BSA = 1 m^2, so each factor is divided by its own value
     # at BSA = 1 m^2 (1 + slope*0.21).
-    fbsa_vc <- (1 + e_bsa_vc * (BSA - 0.79)) / (1 + e_bsa_vc * 0.21)
-    fbsa_cl <- (1 + e_bsa_cl_q * (BSA - 0.79)) / (1 + e_bsa_cl_q * 0.21)
+    fbsa_vc <- (1 + cov_bsa_vc * (BSA - 0.79)) / (1 + cov_bsa_vc * 0.21)
+    fbsa_cl <- (1 + cov_bsa_cl_q * (BSA - 0.79)) / (1 + cov_bsa_cl_q * 0.21)
 
     # ---- Age, sex, treatment phase and anti-PEG IgM on CLinitial -----------
-    fage_cl <- 1 + e_age_cl * (AGE - 8) * (AGE > 8)
-    fsex_cl <- 1 + e_sexf_cl * SEXF
+    fage_cl <- 1 + cov_age_cl * (AGE - 8) * (AGE > 8)
+    fsex_cl <- 1 + cov_sexf_cl * SEXF
 
-    fphase_vc <- 1 + occ2 * e_piad26_vc + occ3 * e_piid8_vc
-    fphase_cl <- 1 + occ2 * e_piad26_cl + occ3 * e_piid8_cl
+    fphase_vc <- 1 + occ2 * cov_piad26_vc + occ3 * cov_piid8_vc
+    fphase_cl <- 1 + occ2 * cov_piad26_cl + occ3 * cov_piid8_cl
 
     # Hockey stick on the natural-log IgM level, no effect at or below the
     # cut point, first induction dose only.
     abpeg_igm_log <- log(ABPEG_IGM)
-    fabm_cl <- 1 + e_abpeg_igm_cl * max(abpeg_igm_log - labpeg_igm_hinge, 0) * occ1
+    fabm_cl <- 1 + cov_abpeg_igm_cl * max(abpeg_igm_log - labpeg_igm_hinge, 0) * occ1
 
     # ---- Individual parameters ---------------------------------------------
     vc <- exp(lvc + iov_vc) * fbsa_vc * fphase_vc

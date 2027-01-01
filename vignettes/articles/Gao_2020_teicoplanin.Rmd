@@ -49,10 +49,10 @@ The same information is available programmatically via
 | `lvp` (V2) | 16.19 L | Table 4, theta V2 |
 | `lcl` (CL) | 0.13 L/h | Table 4, theta CL |
 | `lq` (Q) | 0.23 L/h | Table 4, theta Q |
-| `e_lnwt_vc` | 0.14 | Table 4, theta 1; Eq. 15 `V1 = thetaV1 * (lnWT/2.3)^theta1` |
-| `e_wt_vp` | 0.19 | Table 4, theta 2; Eq. 16 `V2 = thetaV2 * (WT/10)^theta2` |
-| `e_wt_cl` | 0.74 | Table 4, theta 3; Eq. 17 `CL = thetaCL * (WT/10)^theta3 * (eGFR/118.99)^theta4` |
-| `e_crcl_cl` | 0.60 | Table 4, theta 4; Eq. 17 |
+| `cov_lnwt_vc` | 0.14 | Table 4, theta 1; Eq. 15 `V1 = thetaV1 * (lnWT/2.3)^theta1` |
+| `cov_wt_vp` | 0.19 | Table 4, theta 2; Eq. 16 `V2 = thetaV2 * (WT/10)^theta2` |
+| `cov_wt_cl` | 0.74 | Table 4, theta 3; Eq. 17 `CL = thetaCL * (WT/10)^theta3 * (eGFR/118.99)^theta4` |
+| `cov_crcl_cl` | 0.60 | Table 4, theta 4; Eq. 17 |
 | Q without covariates | n/a | Eq. 18 `Q = thetaQ`; Table 3 step 7 (Q-WT removed in backward elimination) |
 | `etalvc` | 1.0543^2 = 1.1116 | Table 4, omega V1 = 105.43% |
 | `etalvp` | 0.1958^2 = 0.0383 | Table 4, omega V2 = 19.58% |

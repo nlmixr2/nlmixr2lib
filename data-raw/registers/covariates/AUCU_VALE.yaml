@@ -44,7 +44,7 @@ notes: 'Reference: enters centred and scaled as `(AUCU_VALE - 375) / 250`, where
   extraction from the companion popPK paper, honouring the `AUC_EMPA` entry''s standing
   instruction to register a parallel canonical rather than overload an existing one;
   it also makes the free-vs-total distinction visible at every use site, the same
-  load-bearing distinction that separates `IGE_FREE` from `IGE` and `PRED_CMAX_FREE`
+  load-bearing distinction that separates `IGE_FREE` from `IMMUNOGLOBULIN_E` and `PRED_CMAX_FREE`
   from a total-concentration metric. A consuming model must not mix the two: the Fukae
   2024 coefficients are calibrated to unbound exposure and would be badly mis-scaled
   if fed a total AUCss.'

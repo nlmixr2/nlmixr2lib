@@ -79,7 +79,7 @@ Li_2026_midazolam <- function() {
     lvp <- log(326); label("Apparent peripheral volume Vp/F (L)") # Table S4 MDZ VT/F 326 (RSE 19.9%)
     lq <- log(44.1); label("Apparent intercompartmental clearance Q/F (L/h)") # Table S4 MDZ Q/F 44.1 (RSE 16.2%)
 
-    e_gut_salmonella_pct_cl <- 0.124; label("Power exponent of Salmonella/0.187 on CL/F (unitless)") # Table S4 'Salmonella on CL/F' 0.124 (RSE 32.7%); Eq. 1
+    cov_gut_salmonella_pct_cl <- 0.124; label("Power exponent of Salmonella/0.187 on CL/F (unitless)") # Table S4 'Salmonella on CL/F' 0.124 (RSE 32.7%); Eq. 1
 
     etalcl ~ 0.102 # Table S4 MDZ omega^2 (CL/F) 0.102 (RSE 44.3%)
 
@@ -87,7 +87,7 @@ Li_2026_midazolam <- function() {
   })
   model({
     # Eq. 1: CL/F = 57.2 x (Salmonella / 0.187)^0.124
-    salm_cl <- (GUT_SALMONELLA_PCT / 0.187)^e_gut_salmonella_pct_cl
+    salm_cl <- (GUT_SALMONELLA_PCT / 0.187)^cov_gut_salmonella_pct_cl
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * salm_cl

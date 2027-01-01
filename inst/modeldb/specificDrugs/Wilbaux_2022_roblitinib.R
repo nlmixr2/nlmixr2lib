@@ -42,7 +42,7 @@ Wilbaux_2022_roblitinib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Wilbaux 2022 Methods, 'Data' section: 'food effect cohorts, where patients received FGF401 doses within 30 minutes following a light meal, were allowed to be opened in parallel in the dose escalation part.' Table 1 reports Tk0 = 0.811 h fasted and Tk0 = 1.58 h fed; encoded as fractional multiplier on Tk0: fed_d1 = 1 + e_fed_d1 * FED, with e_fed_d1 = 1.58/0.811 - 1 = 0.948.",
+      notes = "Wilbaux 2022 Methods, 'Data' section: 'food effect cohorts, where patients received FGF401 doses within 30 minutes following a light meal, were allowed to be opened in parallel in the dose escalation part.' Table 1 reports Tk0 = 0.811 h fasted and Tk0 = 1.58 h fed; encoded as fractional multiplier on Tk0: fed_d1 = 1 + cov_fed_d1 * FED, with cov_fed_d1 = 1.58/0.811 - 1 = 0.948.",
       source_name = "FED"
     ),
     SEXF = list(
@@ -50,7 +50,7 @@ Wilbaux_2022_roblitinib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Wilbaux 2022 Table 1 reports separate typical values for female subgroups: CL/F female = 15.1 L/h vs non-Asian male 19.7 L/h; V1/F female = 84.5 L vs non-Asian male 110 L. Encoded as fractional multipliers: e_sexf_cl = 15.1/19.7 - 1 = -0.234 (23.4% lower CL/F in females); e_sexf_v1 = 84.5/110 - 1 = -0.232 (23.2% lower V1/F in females).",
+      notes = "Wilbaux 2022 Table 1 reports separate typical values for female subgroups: CL/F female = 15.1 L/h vs non-Asian male 19.7 L/h; V1/F female = 84.5 L vs non-Asian male 110 L. Encoded as fractional multipliers: cov_sexf_cl = 15.1/19.7 - 1 = -0.234 (23.4% lower CL/F in females); cov_sexf_v1 = 84.5/110 - 1 = -0.232 (23.2% lower V1/F in females).",
       source_name = "SEX"
     ),
     RACE_ASIAN = list(
@@ -58,7 +58,7 @@ Wilbaux_2022_roblitinib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-Asian)",
-      notes = "Wilbaux 2022 Table 1 reports separate typical values for Asian subgroups: CL/F Asian = 16.3 L/h vs non-Asian male 19.7 L/h; V1/F Asian = 84.5 L vs non-Asian male 110 L. Encoded as fractional multipliers: e_asian_cl = 16.3/19.7 - 1 = -0.173 (17.3% lower CL/F in Asians); e_asian_v1 = 84.5/110 - 1 = -0.232 (23.2% lower V1/F in Asians).",
+      notes = "Wilbaux 2022 Table 1 reports separate typical values for Asian subgroups: CL/F Asian = 16.3 L/h vs non-Asian male 19.7 L/h; V1/F Asian = 84.5 L vs non-Asian male 110 L. Encoded as fractional multipliers: cov_asian_cl = 16.3/19.7 - 1 = -0.173 (17.3% lower CL/F in Asians); cov_asian_v1 = 84.5/110 - 1 = -0.232 (23.2% lower V1/F in Asians).",
       source_name = "RACE"
     )
   )
@@ -90,20 +90,20 @@ Wilbaux_2022_roblitinib <- function() {
     # subgroup has multiplier 1 and the alternate subgroup has multiplier
     # 1 + effect). Coefficients derived from the Wilbaux 2022 Table 1
     # subgroup typical values (non-Asian male / fasted reference).
-    e_fed_d1   <-  0.948 ; label("Fractional change in Tk0 for fed vs fasted (unitless)")             # Wilbaux 2022 Table 1: Tk0 fed = 1.58 h vs fasted 0.811 h -> (1.58/0.811 - 1) = 0.948
-    e_sexf_cl  <- -0.234 ; label("Fractional change in CL/F for female vs male (unitless)")           # Wilbaux 2022 Table 1: CL/F female = 15.1 vs non-Asian male 19.7 -> (15.1/19.7 - 1) = -0.234
-    e_asian_cl <- -0.173 ; label("Fractional change in CL/F for Asian vs non-Asian (unitless)")       # Wilbaux 2022 Table 1: CL/F Asian = 16.3 vs non-Asian male 19.7 -> (16.3/19.7 - 1) = -0.173
-    e_sexf_vc  <- -0.232 ; label("Fractional change in V1/F for female vs male (unitless)")           # Wilbaux 2022 Table 1: V1/F female = 84.5 vs non-Asian male 110 -> (84.5/110 - 1) = -0.232
-    e_asian_vc <- -0.232 ; label("Fractional change in V1/F for Asian vs non-Asian (unitless)")       # Wilbaux 2022 Table 1: V1/F Asian = 84.5 vs non-Asian male 110 -> (84.5/110 - 1) = -0.232
+    cov_fed_d1   <-  0.948 ; label("Fractional change in Tk0 for fed vs fasted (unitless)")             # Wilbaux 2022 Table 1: Tk0 fed = 1.58 h vs fasted 0.811 h -> (1.58/0.811 - 1) = 0.948
+    cov_sexf_cl  <- -0.234 ; label("Fractional change in CL/F for female vs male (unitless)")           # Wilbaux 2022 Table 1: CL/F female = 15.1 vs non-Asian male 19.7 -> (15.1/19.7 - 1) = -0.234
+    cov_asian_cl <- -0.173 ; label("Fractional change in CL/F for Asian vs non-Asian (unitless)")       # Wilbaux 2022 Table 1: CL/F Asian = 16.3 vs non-Asian male 19.7 -> (16.3/19.7 - 1) = -0.173
+    cov_sexf_vc  <- -0.232 ; label("Fractional change in V1/F for female vs male (unitless)")           # Wilbaux 2022 Table 1: V1/F female = 84.5 vs non-Asian male 110 -> (84.5/110 - 1) = -0.232
+    cov_asian_vc <- -0.232 ; label("Fractional change in V1/F for Asian vs non-Asian (unitless)")       # Wilbaux 2022 Table 1: V1/F Asian = 84.5 vs non-Asian male 110 -> (84.5/110 - 1) = -0.232
 
     # Continuous covariate power exponents. The source paper reports the
     # exponents in Table 1 but does not report the centering (reference)
     # values used during fitting; standard rounded reference values are
     # used here (WT 70 kg, BMI 25 kg/m^2, DOSE 100 mg). See vignette
     # Assumptions and deviations.
-    e_bmi_d1  <- -1.66  ; label("Power exponent of BMI on Tk0; reference 25 kg/m^2 (unitless)")      # Wilbaux 2022 Table 1: BMI effect on Tk0 = -1.66, RSE 25%
-    e_dose_d1 <-  0.983 ; label("Power exponent of DOSE on Tk0; reference 100 mg (unitless)")       # Wilbaux 2022 Table 1: Dose effect on Tk0 = 0.983, RSE 28%
-    e_wt_vc   <-  0.332 ; label("Power exponent of WT on V1/F; reference 70 kg (unitless)")          # Wilbaux 2022 Table 1: Weight effect on V1/F = 0.332, RSE 33%
+    cov_bmi_d1  <- -1.66  ; label("Power exponent of BMI on Tk0; reference 25 kg/m^2 (unitless)")      # Wilbaux 2022 Table 1: BMI effect on Tk0 = -1.66, RSE 25%
+    cov_dose_d1 <-  0.983 ; label("Power exponent of DOSE on Tk0; reference 100 mg (unitless)")       # Wilbaux 2022 Table 1: Dose effect on Tk0 = 0.983, RSE 28%
+    cov_wt_vc   <-  0.332 ; label("Power exponent of WT on V1/F; reference 70 kg (unitless)")          # Wilbaux 2022 Table 1: Weight effect on V1/F = 0.332, RSE 33%
 
     # Inter-individual variability. Wilbaux 2022 Table 1 column header
     # is "IIV: SD of random effect (% RSE)", so the tabulated values are
@@ -127,16 +127,16 @@ Wilbaux_2022_roblitinib <- function() {
 
   model({
     # Categorical covariate multipliers (fractional-change form).
-    fed_d1   <- 1 + e_fed_d1   * FED
-    sexf_cl  <- 1 + e_sexf_cl  * SEXF
-    asian_cl <- 1 + e_asian_cl * RACE_ASIAN
-    sexf_vc  <- 1 + e_sexf_vc  * SEXF
-    asian_vc <- 1 + e_asian_vc * RACE_ASIAN
+    fed_d1   <- 1 + cov_fed_d1   * FED
+    sexf_cl  <- 1 + cov_sexf_cl  * SEXF
+    asian_cl <- 1 + cov_asian_cl * RACE_ASIAN
+    sexf_vc  <- 1 + cov_sexf_vc  * SEXF
+    asian_vc <- 1 + cov_asian_vc * RACE_ASIAN
 
     # Continuous covariate power multipliers (rounded-standard centering).
-    bmi_d1  <- (BMI  / 25)  ^ e_bmi_d1
-    dose_d1 <- (DOSE / 100) ^ e_dose_d1
-    wt_vc   <- (WT   / 70)  ^ e_wt_vc
+    bmi_d1  <- (BMI  / 25)  ^ cov_bmi_d1
+    dose_d1 <- (DOSE / 100) ^ cov_dose_d1
+    wt_vc   <- (WT   / 70)  ^ cov_wt_vc
 
     # Individual PK parameters.
     tlag_i <- exp(ltlag + etaltlag)

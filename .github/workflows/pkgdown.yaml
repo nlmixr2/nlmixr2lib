@@ -349,7 +349,14 @@ jobs:
         if: (github.event_name != 'pull_request' && github.event_name != 'pull_request_review' && github.event_name != 'issue_comment')
         uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
         with:
-          clean: false
+          # Publish exactly what this run built: a page the build no longer
+          # produces (the article of a renamed or removed model, a superseded
+          # copy of a library under deps/) is removed from gh-pages instead of
+          # staying reachable for good. Safe because the "Verify every article
+          # arrived" step above has already failed the job if docs/ is
+          # incomplete, and the site keeps nothing on gh-pages that the build
+          # does not write (no dev/ subsite, no hand-placed files).
+          clean: true
           branch: gh-pages
           folder: docs
 

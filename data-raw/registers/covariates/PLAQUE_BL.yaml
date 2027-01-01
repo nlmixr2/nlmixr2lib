@@ -20,7 +20,9 @@ source_aliases:
   note: '`Baseline_Plaque` -- printed name in van Maanen 2025 Eq 5 (initial condition
     line `Plaque_{t=0} = Baseline_Plaque`).'
   from: bullet
-example_models: vanMaanen_2025_amyloid.R
+example_models:
+- vanMaanen_2025_amyloid.R
+- vanMaanen_2025_amyloid_page11724.R
 notes: 'Reference: subject-level baseline supplied as a covariate column. Reference
   values observed: 70-104 CL across the van Maanen 2025 modelling cohorts (Table S2);
   71.2 CL median in the APECS individual analysis dataset. Amyloid-positivity threshold

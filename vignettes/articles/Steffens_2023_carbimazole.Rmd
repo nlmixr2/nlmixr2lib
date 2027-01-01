@@ -78,14 +78,14 @@ Every `ini()` value carries an in-file comment in
 | `limax` (Imax) | log(0.9), fixed | Table 3 |
 | `lic50` (IC50) | log(0.024) mg/L | Table 3 |
 | `lv_t4_serum` (fVT4) | log(20.3) L | Table 3 |
-| `e_wt_v_t4_serum` (beta) | 0.7 | Table 3 |
-| `e_age_diagnosis_kin_t4_serum` | 0.464 | Table 3; covariate equation (AGERef = 8.98 years) |
-| `e_graves_sev_kin_t4_serum` (Cat 1) | 0.52 | Table 3 |
-| `e_graves_mod_kin_t4_serum` (Cat 2) | 0.16 | Table 3 |
+| `cov_wt_v_t4_serum` (beta) | 0.7 | Table 3 |
+| `cov_age_diagnosis_kin_t4_serum` | 0.464 | Table 3; covariate equation (AGERef = 8.98 years) |
+| `cov_graves_sev_kin_t4_serum` (Cat 1) | 0.52 | Table 3 |
+| `cov_graves_mod_kin_t4_serum` (Cat 2) | 0.16 | Table 3 |
 | `etalkin_t4_serum` | 0.04^2 = 0.0016 | Table 3 (SD 0.04) |
 | `etalic50` | 0.77^2 = 0.5929 | Table 3 (SD 0.77) |
 | `etalv_t4_serum` | 0.1^2 = 0.01, fixed | Table 3 (SD 0.1 fix) |
-| `etae_wt_v_t4_serum` | 0.25^2 = 0.0625, fixed | Table 3 (SD 0.25 fix) |
+| `etacov_wt_v_t4_serum` | 0.25^2 = 0.0625, fixed | Table 3 (SD 0.25 fix) |
 | `propSd` | 0.344 | Table 3 |
 | `d/dt(depot)`, `d/dt(central)` | n/a | Equations 1-2 |
 | `d/dt(central_mmz)`, `d/dt(peripheral1_mmz)`, `Cc_mmz` | n/a | Equations 3-5 |

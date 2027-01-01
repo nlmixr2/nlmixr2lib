@@ -162,13 +162,13 @@ Rower_2023_tacrolimus <- function() {
     lka  <- fixed(log(3.43))                                                 ; label("First-order absorption rate constant, from Rower 2017 (1/h)")  # Table 2, Final Model: Ka (theta3) = 3.43 1/hr (fixed)
 
     # Covariate effects on ke (Equation 1, Table 2, Final Model column)
-    e_crcl_kel               <- 0.232                                        ; label("Power exponent of creatinine clearance on elimination rate constant (unitless)")  # Table 2, Final Model: Ke:CRCL (theta4) = 0.232 (RSE 43%; bootstrap 0.241, 95% CI 0.031-0.434)
-    e_wt_kel                 <- -0.471                                       ; label("Power exponent of body weight on elimination rate constant (unitless)")  # Table 2, Final Model: Ke:WEIGHT (theta5) = -0.471 (RSE 21%; bootstrap -0.470, 95% CI -0.653 to -0.289)
-    e_conmed_fluconazole_kel <- fixed(0.657)                                 ; label("Multiplicative factor of concomitant fluconazole on elimination rate constant, from Rower 2017 (unitless)")  # Table 2, Final Model: Ke:FLUCONAZOLE (theta6) = 0.657 (fixed); retained from Rower 2017 due to limited fluconazole use
+    cov_crcl_kel               <- 0.232                                        ; label("Power exponent of creatinine clearance on elimination rate constant (unitless)")  # Table 2, Final Model: Ke:CRCL (theta4) = 0.232 (RSE 43%; bootstrap 0.241, 95% CI 0.031-0.434)
+    cov_wt_kel                 <- -0.471                                       ; label("Power exponent of body weight on elimination rate constant (unitless)")  # Table 2, Final Model: Ke:WEIGHT (theta5) = -0.471 (RSE 21%; bootstrap -0.470, 95% CI -0.653 to -0.289)
+    cov_conmed_fluconazole_kel <- fixed(0.657)                                 ; label("Multiplicative factor of concomitant fluconazole on elimination rate constant, from Rower 2017 (unitless)")  # Table 2, Final Model: Ke:FLUCONAZOLE (theta6) = 0.657 (fixed); retained from Rower 2017 due to limited fluconazole use
 
     # Covariate effects on Vd (Equation 2, Table 2, Final Model column)
-    e_age_vc <- 0.353                                                        ; label("Power exponent of age on apparent central volume (unitless)")  # Table 2, Final Model: Vd:AGE (theta7) = 0.353 (RSE 63%; bootstrap 0.330, 95% CI -0.003 to 0.708)
-    e_wt_vc  <- 0.025                                                        ; label("Linear slope of body weight on apparent central volume (1/kg)")  # Table 2, Final Model: Vd:WEIGHT (theta8) = 0.025 (RSE 33%; bootstrap 0.025, 95% CI 0.013-0.037)
+    cov_age_vc <- 0.353                                                        ; label("Power exponent of age on apparent central volume (unitless)")  # Table 2, Final Model: Vd:AGE (theta7) = 0.353 (RSE 63%; bootstrap 0.330, 95% CI -0.003 to 0.708)
+    cov_wt_vc  <- 0.025                                                        ; label("Linear slope of body weight on apparent central volume (1/kg)")  # Table 2, Final Model: Vd:WEIGHT (theta8) = 0.025 (RSE 33%; bootstrap 0.025, 95% CI 0.013-0.037)
 
     # Between-subject variability (Table 2, Final Model column; independent diagonal omegas)
     etalkel ~ 0.118                                                          # Table 2, Final Model: 'omega_Ke^2' = 0.118 (RSE 25%, shrinkage 43%; bootstrap 0.114, 95% CI 0.055-0.181)
@@ -180,11 +180,11 @@ Rower_2023_tacrolimus <- function() {
 
   model({
     # 1. Derived covariate terms (Equations 1 and 2, Results)
-    crcl_kel <- (CRCL / 115.6)^e_crcl_kel
-    wt_kel   <- (WT / 32.3)^e_wt_kel
-    fluc_kel <- e_conmed_fluconazole_kel^CONMED_FLUCONAZOLE
-    age_vc   <- (AGE / 5.7)^e_age_vc
-    wt_vc    <- 1 + e_wt_vc * (WT - 32.3)
+    crcl_kel <- (CRCL / 115.6)^cov_crcl_kel
+    wt_kel   <- (WT / 32.3)^cov_wt_kel
+    fluc_kel <- cov_conmed_fluconazole_kel^CONMED_FLUCONAZOLE
+    age_vc   <- (AGE / 5.7)^cov_age_vc
+    wt_vc    <- 1 + cov_wt_vc * (WT - 32.3)
 
     # 2. Individual PK parameters (author's ke, Vd parameterization)
     ka  <- exp(lka)

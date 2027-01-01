@@ -1,0 +1,22 @@
+names:
+- SNP_UGT1A9_RS17868320_HET
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *UGT1A9* -2152 C>T promoter polymorphism
+  (rs17868320), which is associated with increased UGT1A9 expression and higher glucuronidation
+  rates. 1 = heterozygous (C/T); 0 = wild type (C/C). Time-fixed per subject (germline
+  genotype).'
+reference_category: 0 (C/C wild type).
+source_aliases:
+- alias: RS20
+  note: '`RS20` -- used in `Marshall_2021_ertugliflozin_ugt1a9_auc.R` (0 = C/C, 1 = C/T).'
+  from: bullet
+example_models:
+- Marshall_2021_ertugliflozin_ugt1a9_auc.R
+notes: 'No homozygous (T/T) carriers were present in the founding data set (Marshall
+  2021), so no paired `_HOM` indicator was needed there; a source that models T/T
+  carriers should register `SNP_UGT1A9_RS17868320_HOM` alongside this entry rather
+  than recoding this column.'
+gloss: canonical for UGT1A9 -2152 C>T heterozygote indicator
+section: Pharmacogenomic SNPs

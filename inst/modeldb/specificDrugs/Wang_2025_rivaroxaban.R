@@ -127,8 +127,8 @@ Wang_2025_rivaroxaban <- function() {
     # Cov_median = 1.188:
     #   CL/F (L/h) = 5.64 * (AST/ALT / 1.188)^-0.074
     #   V/F  (L)   = 41.7 * (AST/ALT / 1.188)^ 0.213
-    e_astalt_cl <- -0.074; label("AST/ALT ratio power exponent on CL/F (unitless)")  # Table 5 fCL/F-AST/ALT = -0.074 (RSE -14.74%); Equation 7
-    e_astalt_vc <-  0.213; label("AST/ALT ratio power exponent on V/F (unitless)")   # Table 5 fV/F-AST/ALT  =  0.213 (RSE  15.87%); Equation 8
+    cov_astalt_cl <- -0.074; label("AST/ALT ratio power exponent on CL/F (unitless)")  # Table 5 fCL/F-AST/ALT = -0.074 (RSE -14.74%); Equation 7
+    cov_astalt_vc <-  0.213; label("AST/ALT ratio power exponent on V/F (unitless)")   # Table 5 fV/F-AST/ALT  =  0.213 (RSE  15.87%); Equation 8
 
     # IIV, log-normal (Methods: "a log-normal distribution was assumed for the
     # interindividual variability (IIV) of the PK parameters", Equation 1).
@@ -153,8 +153,8 @@ Wang_2025_rivaroxaban <- function() {
 
     # Individual parameters (Equation 6: power covariate x log-normal IIV).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * astalt_ratio^e_astalt_cl
-    vc <- exp(lvc + etalvc) * astalt_ratio^e_astalt_vc
+    cl <- exp(lcl + etalcl) * astalt_ratio^cov_astalt_cl
+    vc <- exp(lvc + etalvc) * astalt_ratio^cov_astalt_vc
 
     kel <- cl / vc
 

@@ -8,7 +8,8 @@ role: >-
   `slope_placebo`, `slope_disab`, `slope_regrow`). Units are per model and are
   stated in the parameter's `label()`.
 example_models:
-- Jost_2023_aspirin_platelet.R
+- Bokor_2025_procalcitonin.R
+- Guiastrennec_2018_bile_acids.R
 notes: >-
   Registered as a shape rather than an enumeration because the token is the
   paper's own process label and not a member of a closed set. Ten members were

@@ -1,0 +1,9 @@
+names:
+- v_spleen_time_krate
+type: paper-named-param
+role: Rate constant controlling the steepness at inflection in the logistic adaptive
+example_models: Willmer_2021_clofazimine_mouse_logistic.R
+notes: Ratified 2026-12-07.
+  Paper symbols, too generic to register as source aliases -- `M2` -- Willmer 2021 Figure 1B and Table 1 ('Variable 2' for Basic Logistic Function).
+gloss: canonical logistic steepness rate of an adaptive spleen volume expansion
+section: Bare structural PK parameters

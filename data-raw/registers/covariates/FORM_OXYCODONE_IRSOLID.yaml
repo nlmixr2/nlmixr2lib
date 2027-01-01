@@ -1,0 +1,15 @@
+names:
+- FORM_OXYCODONE_IRSOLID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oxycodone dose was an immediate-release oral tablet or capsule;
+  0 = another oral oxycodone formulation. Per-dose-record indicator.
+reference_category: 0 (reformulated OxyContin, ORF, when all three `FORM_OXYCODONE_*`
+  indicators are 0).
+example_models: FDA_2015_oxycodone.R
+notes: Sibling of `FORM_OXYCODONE_IRLIQUID`, whose Notes apply here; selects the `irsolid`
+  level.
+gloss: canonical for the immediate-release oral oxycodone solid (tablet or capsule)
+  formulation indicator
+section: In-vitro signaling-network perturbation inputs

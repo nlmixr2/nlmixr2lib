@@ -1,0 +1,657 @@
+---
+title: "Ciprofloxacin (El Hassani 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofloxacin (El Hassani 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("ElHassani_2026_ciprofloxacin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("ElHassani_2026_ciprofloxacin"))$description`
+* Abstract: [PAGE 34 (2026) Abstr 12009](https://www.page-meeting.org/?abstract=12009)
+
+This implementation is extracted strictly from the PAGE 34 (2026) conference
+abstract (Poster: Methodology - Study Design), which is the sole source used
+here. A later full journal article describing this model has been published
+(El Hassani M et al., *J Antimicrob Chemother* 2026;81(9),
+<https://doi.org/10.1093/jac/dkag283>), and was not consulted for this
+extraction; all parameter values, structural assumptions, and study-design
+results below trace directly to the PAGE abstract.
+
+# Population
+
+The model was developed from a prospective pilot study of hospitalized adults
+aged >=75 years at a tertiary care teaching center (University of Montreal,
+Canada). Fifteen patients receiving oral ciprofloxacin contributed 42 plasma
+concentrations (three samples per patient, collected at typical times of 1.5,
+6.0, and 12 h post-dose as part of a shared multi-antibiotic sampling
+schedule). Baseline cohort medians reported in the abstract Results section
+were:
+
+* Age: median 82 years (inclusion criterion >=75 years; exact range not reported).
+* Body weight: median 75 kg (range not reported).
+* Renal function: median Cockcroft-Gault creatinine clearance 46 mL/min.
+* Comorbidity burden: median Charlson Comorbidity Index 7.
+
+Sex distribution, race/ethnicity breakdown, and the specific oral ciprofloxacin
+dose levels administered in the pilot cohort were not reported in the abstract.
+Population modelling was performed in NONMEM v7.6 using stochastic
+approximation expectation-maximization (SAEM) and importance-sampling (IMP)
+with prior information (`$PRIOR`) to stabilize estimation on the sparse pilot
+dataset. Stepwise covariate screening evaluated age, sex, body weight, serum
+creatinine, creatinine clearance, and C-reactive protein (among other
+covariates), with objective-function changes interpreted descriptively due to
+`$PRIOR` and retention requiring a meaningful reduction in inter-individual
+variability (IIV); no covariates were retained in the final model.
+
+The same population summary is stored programmatically in
+`rxode2::rxode(readModelDb("ElHassani_2026_ciprofloxacin"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/ElHassani_2026_ciprofloxacin.R`.
+The table below collects every model parameter, equation, and screened
+covariate in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`ka`) | `fixed(log(2.5))` (2.5 1/h) | PAGE 34 (2026) Abstr 12009, Results: absorption rate constant not identifiable and fixed to 2.5 h-1 (citing Junkert et al., *Br J Clin Pharmacol* 2024;90(2):528-547) |
+| `lcl` (`CL/F`) | `log(14.3)` (14.3 L/h) | PAGE 34 (2026) Abstr 12009, Results: typical apparent clearance = 14.3 L/h |
+| `lvc` (`V/F`) | `log(247)` (247 L) | PAGE 34 (2026) Abstr 12009, Results: typical apparent volume of distribution = 247 L |
+| `etalka` (IIV on `ka`) | `fixed(0)` | PAGE 34 (2026) Abstr 12009, Results: IIV on `ka` not reported in abstract; encoded as `fixed(0)` (see Assumptions and deviations) |
+| `etalcl` (IIV on `CL/F`) | `0.448208` (75.2% CV) | PAGE 34 (2026) Abstr 12009, Methods & Results: exponential IIV on clearance = 75.2%, converted via `omega^2 = log(1 + 0.752^2)` |
+| `etalvc` (IIV on `V/F`) | `0.121864` (36.0% CV) | PAGE 34 (2026) Abstr 12009, Methods & Results: exponential IIV on volume = 36.0%, converted via `omega^2 = log(1 + 0.360^2)` |
+| `propSd` (residual error) | `0.161` (16.1%) | PAGE 34 (2026) Abstr 12009, Results: proportional residual error model = 16.1% |
+| Structural ODEs (`depot`, `central`) | 1-cmt, 1st-order abs. & elim. | PAGE 34 (2026) Abstr 12009, Methods & Results: one-compartment model with first-order absorption and elimination |
+| Screened covariates (`AGE`, `SEXF`, `WT`, `CREAT`, `CRCL`, `CRP`) | None retained | PAGE 34 (2026) Abstr 12009, Methods & Results: explored via stepwise approach; none retained; recorded in `covariatesDataExcluded` |
+| Pilot vs. D-optimal sampling times | 1.5, 6.0, 12 h vs. 0.40, 2.05, 12 h | PAGE 34 (2026) Abstr 12009, Results: `$DESIGN` D-optimality evaluation and 1000-subproblem sensitivity analysis (0.36 [0.21-0.55], 1.99 [1.46-2.63], 12 [12-12] h) |
+
+# Virtual cohort
+
+Original patient-level observations and pilot dose levels are not reported in
+the abstract. Because no covariates enter the final model, virtual cohorts
+below evaluate three clinically standard oral ciprofloxacin dose levels
+(250 mg, 500 mg, and 750 mg) as single oral doses (200 virtual patients per
+dose arm) to characterize exposure distributions, verify linear dose
+proportionality, and check exact one-compartment oral PK identities. A
+companion steady-state multiple-dose simulation (500 mg PO every 12 h for 6
+days) evaluates steady-state exposure over a 12 h dosing interval (`tau = 12 h`,
+matching the 12 h terminal sample of both the pilot and D-optimal schedules).
+
+```{r cohort}
+# `set.seed()` seeds R's RNG; rxode2's per-thread simulation RNG varies with
+# solver thread count. Downstream assertions on stochastic quantities are
+# written to hold across any cohort the model can produce, while deterministic
+# assertions check exact analytical 1-compartment identities.
+set.seed(20261209L)
+
+n_per_arm <- 200L
+
+# Dense observation grid through 72 h (~6 typical half-lives, t1/2 ~= 12.0 h),
+# with fine resolution across the absorption phase and Tmax (~1.54 h) so PKNCA
+# resolves Cmax, Tmax, AUC0-inf, and terminal half-life accurately.
+obs_times_sd <- sort(unique(c(
+  0,
+  seq(0.05, 3.0, by = 0.05),
+  seq(3.25, 12.0, by = 0.25),
+  seq(13.0, 24.0, by = 1.0),
+  seq(26.0, 72.0, by = 2.0)
+)))
+
+make_sd_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble(
+    id        = ids,
+    time      = 0,
+    amt       = dose_mg,
+    evid      = 1L,
+    cmt       = "depot",
+    treatment = label,
+    dose_mg   = dose_mg
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times_sd) |>
+    mutate(
+      amt       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = label,
+      dose_mg   = dose_mg
+    )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_sd <- bind_rows(
+  make_sd_cohort(n_per_arm, 250, "250 mg PO", id_offset = 0L),
+  make_sd_cohort(n_per_arm, 500, "500 mg PO", id_offset = n_per_arm),
+  make_sd_cohort(n_per_arm, 750, "750 mg PO", id_offset = 2L * n_per_arm)
+)
+
+# Regression guard: confirm subject IDs are disjoint across dose arms.
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Typical-value single-dose event table (one subject per dose level).
+events_typ <- bind_rows(
+  make_sd_cohort(1L, 250, "250 mg PO", id_offset = 0L),
+  make_sd_cohort(1L, 500, "500 mg PO", id_offset = 1L),
+  make_sd_cohort(1L, 750, "750 mg PO", id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# Steady-state multiple-dose event table: 500 mg PO q12h for 12 doses (144 h;
+# 11 full dosing intervals before the final 12 h window [132, 144] h, >10
+# typical half-lives so typical-value accumulation reaches steady state).
+tau_ss <- 12
+dose_times_ss <- seq(0, 132, by = tau_ss)
+obs_times_ss <- sort(unique(c(
+  0,
+  seq(132, 135, by = 0.05),
+  seq(135.25, 144, by = 0.25)
+)))
+
+make_ss_cohort <- function(n, dose_mg = 500, label = "500 mg PO q12h", id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = dose_times_ss) |>
+    mutate(
+      amt       = dose_mg,
+      evid      = 1L,
+      cmt       = "depot",
+      treatment = label,
+      dose_mg   = dose_mg
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times_ss) |>
+    mutate(
+      amt       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = label,
+      dose_mg   = dose_mg
+    )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_ss_typ <- make_ss_cohort(1L, dose_mg = 500, label = "500 mg PO q12h")
+events_ss_pop <- make_ss_cohort(n_per_arm, dose_mg = 500, label = "500 mg PO q12h")
+```
+
+# Simulation
+
+The model is solved both stochastically (including the published exponential
+IIV on `CL/F` and `V/F`) and deterministically (`rxode2::zeroRe()` with tight
+ODE tolerances) to verify exact agreement with the analytical one-compartment
+first-order oral Bateman equation.
+
+```{r simulate}
+mod <- readModelDb("ElHassani_2026_ciprofloxacin")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Stochastic single-dose simulation (n = 200 per dose arm)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+# Deterministic typical-value single-dose simulation (tight ODE tolerances)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Analytical Bateman-equation check against the typical-value ODE solve
+ka_typ <- 2.5
+cl_typ <- 14.3
+vc_typ <- 247
+kel_typ <- cl_typ / vc_typ
+
+sim_typ_check <- sim_typ |>
+  mutate(
+    Cc_analytic = (dose_mg / vc_typ) *
+      (ka_typ / (ka_typ - kel_typ)) *
+      (exp(-kel_typ * time) - exp(-ka_typ * time)),
+    abs_err = abs(Cc - Cc_analytic),
+    rel_err = ifelse(Cc_analytic > 1e-6, abs_err / Cc_analytic, abs_err)
+  )
+
+max_rel_err <- max(sim_typ_check$rel_err)
+# Measured ~1e-9 on the numeric ODE path at rtol = 1e-10, atol = 1e-12;
+# bound 1e-6 leaves generous headroom while catching any structural/unit bug.
+stopifnot(max_rel_err < 1e-6)
+
+# Steady-state 500 mg PO q12h solves (typical-value and stochastic cohort)
+sim_ss_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_ss_typ,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (!"id" %in% names(sim_ss_typ)) sim_ss_typ$id <- 1L
+stopifnot(!anyNA(sim_ss_typ$Cc), all(sim_ss_typ$Cc >= -1e-6 * max(sim_ss_typ$Cc)))
+
+sim_ss_pop <- rxode2::rxSolve(
+  mod,
+  events = events_ss_pop,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ss_pop$Cc), all(sim_ss_pop$Cc >= -1e-6 * max(sim_ss_pop$Cc)))
+```
+
+The deterministic ODE solution matches the closed-form Bateman equation across
+all three single-dose arms with a maximum relative error of
+`r signif(max_rel_err, 2)`.
+
+# Predicted concentration-time profiles and sampling design
+
+The PAGE 34 conference abstract is text-only and does not print figures to
+replicate numerically. The two figures below illustrate (1) the stochastic
+single-dose concentration-time predictions across 250, 500, and 750 mg PO,
+highlighting the wide exposure variability driven by 75.2% IIV on `CL/F`, and
+(2) the typical-value 500 mg profile overlaid with the abstract's pilot
+sampling times (1.5, 6.0, and 12 h) versus D-optimal sampling times (0.40,
+2.05, and 12 h).
+
+```{r figure-vpc}
+vpc_df <- sim_sd |>
+  mutate(
+    treatment = factor(treatment, levels = c("250 mg PO", "500 mg PO", "750 mg PO"))
+  ) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  filter(time <= 48)
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3B7EA1", alpha = 0.25) +
+  geom_line(color = "#1B4F72", linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time post-dose (h)",
+    y = "Ciprofloxacin plasma concentration Cc (mg/L)",
+    title = "Simulated single-dose oral ciprofloxacin profiles (n = 200 per arm)",
+    subtitle = "Solid line: median; shaded band: 5th-95th prediction interval (IIV: CL/F 75.2%, V/F 36.0%).",
+    caption = "Simulated from ElHassani_2026_ciprofloxacin (PAGE 34, 2026, Abstr 12009)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-design}
+# Typical-value 500 mg PO profile over the 12 h dosing interval, contrasting
+# the pilot sampling times (1.5, 6.0, 12 h) with the D-optimal times (0.40,
+# 2.05, 12 h) and sensitivity-analysis 95% intervals reported in Results.
+prof_500 <- sim_typ |>
+  filter(treatment == "500 mg PO", time <= 12)
+
+eval_typ <- function(t_vec) {
+  (500 / vc_typ) * (ka_typ / (ka_typ - kel_typ)) *
+    (exp(-kel_typ * t_vec) - exp(-ka_typ * t_vec))
+}
+
+design_pts <- tibble(
+  schedule = c(
+    rep("Pilot schedule (1.5, 6.0, 12 h)", 3),
+    rep("D-optimal schedule (0.40, 2.05, 12 h)", 3)
+  ),
+  time = c(1.5, 6.0, 12.0, 0.40, 2.05, 12.0),
+  Cc   = eval_typ(c(1.5, 6.0, 12.0, 0.40, 2.05, 12.0))
+)
+
+sens_bands <- tibble(
+  xmin = c(0.21, 1.46),
+  xmax = c(0.55, 2.63),
+  ymin = 0,
+  ymax = Inf
+)
+
+tmax_typ <- log(ka_typ / kel_typ) / (ka_typ - kel_typ)
+
+ggplot(prof_500, aes(x = time, y = Cc)) +
+  geom_rect(
+    data = sens_bands,
+    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+    inherit.aes = FALSE,
+    fill = "#D95F02",
+    alpha = 0.12
+  ) +
+  geom_vline(xintercept = tmax_typ, linetype = "dashed", color = "grey45") +
+  geom_line(color = "#1B4F72", linewidth = 0.9) +
+  geom_point(
+    data = design_pts,
+    aes(x = time, y = Cc, color = schedule, shape = schedule),
+    size = 3.2
+  ) +
+  scale_color_manual(
+    values = c(
+      "Pilot schedule (1.5, 6.0, 12 h)" = "#7570B3",
+      "D-optimal schedule (0.40, 2.05, 12 h)" = "#D95F02"
+    )
+  ) +
+  labs(
+    x = "Time post-dose (h)",
+    y = "Typical plasma concentration Cc (mg/L)",
+    color = NULL,
+    shape = NULL,
+    title = "Typical 500 mg PO profile with pilot vs. D-optimal sampling times",
+    subtitle = sprintf(
+      "Dashed line: typical Tmax = %.2f h; orange bands: 2.5th-97.5th sensitivity ranges for samples 1 and 2.",
+      tmax_typ
+    ),
+    caption = "Sampling designs from El Hassani et al. PAGE 34 (2026) Abstr 12009 Results."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Notice how the model's typical `Tmax` (`r sprintf("%.2f h", tmax_typ)`) falls
+directly on the pilot study's first sampling time (`1.5 h`), explaining why
+`ka` had an expected RSE of 180% under the pilot schedule and had to be fixed
+to `2.5 1/h`. Moving the first sample to `0.40 h` (`= 1 / ka`) places it on
+the steep ascending absorption limb, reducing the expected RSE of `ka` below
+30% even at `n = 15`.
+
+# PKNCA validation
+
+Single-dose NCA parameters (`Cmax`, `Tmax`, `AUClast`, `AUC0-inf (obs)`, and
+terminal `t1/2`) are computed with `PKNCA` for both the typical-value profiles
+and the 200-patient-per-arm stochastic cohorts, alongside steady-state
+multiple-dose NCA (`500 mg PO q12h`, final interval `[132, 144] h`).
+
+```{r pknca, message = FALSE, warning = FALSE}
+prep_nca_conc <- function(df) {
+  stopifnot(
+    !anyNA(df$Cc),
+    all(df$Cc >= -1e-6 * max(df$Cc))
+  )
+  out <- df |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0, Cc = 0 pre-dose row per (id, treatment).
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+# 1. Typical-value single-dose PKNCA
+conc_typ <- PKNCA::PKNCAconc(
+  prep_nca_conc(sim_typ),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  events_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = intervals_sd))
+
+# 2. Stochastic single-dose PKNCA (n = 200 per dose arm)
+conc_sd <- PKNCA::PKNCAconc(
+  prep_nca_conc(sim_sd),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  events_sd |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd))
+
+# Verify typical-value PKNCA against exact 1-compartment analytical identities
+thalf_analytic <- log(2) / kel_typ
+cmax_analytic_500 <- eval_typ(tmax_typ)
+
+typ_wide <- as.data.frame(nca_typ$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mg       = c("250 mg PO" = 250, "500 mg PO" = 500, "750 mg PO" = 750)[treatment],
+    auc_analytic  = dose_mg / cl_typ,
+    cmax_analytic = cmax_analytic_500 * (dose_mg / 500),
+    tmax_analytic = tmax_typ,
+    thalf_analytic = thalf_analytic
+  )
+
+# Assert tight agreement between PKNCA and analytical 1-cmt formulas
+stopifnot(
+  all(abs(typ_wide$aucinf.obs / typ_wide$auc_analytic - 1) < 0.005),
+  all(abs(typ_wide$half.life / typ_wide$thalf_analytic - 1) < 0.005),
+  all(abs(typ_wide$cmax / typ_wide$cmax_analytic - 1) < 0.005),
+  all(abs(typ_wide$tmax - typ_wide$tmax_analytic) <= 0.05)
+)
+
+# 3. Steady-state 500 mg PO q12h PKNCA over the final dosing interval [132, 144] h
+intervals_ss <- data.frame(
+  start   = 132,
+  end     = 144,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+conc_ss_typ <- PKNCA::PKNCAconc(
+  sim_ss_typ |> dplyr::mutate(Cc = pmax(Cc, 0)) |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss_typ <- PKNCA::PKNCAdose(
+  events_ss_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_ss_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_typ, dose_ss_typ, intervals = intervals_ss))
+
+ss_typ_vals <- as.data.frame(nca_ss_typ$result) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# At steady state, AUC0-tau equals single-dose AUC0-inf = Dose / (CL/F).
+stopifnot(abs(ss_typ_vals$auclast / (500 / cl_typ) - 1) < 0.01)
+
+conc_ss_pop <- PKNCA::PKNCAconc(
+  sim_ss_pop |> dplyr::mutate(Cc = pmax(Cc, 0)) |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss_pop <- PKNCA::PKNCAdose(
+  events_ss_pop |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_ss_pop <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_pop, dose_ss_pop, intervals = intervals_ss))
+
+# Summarize stochastic single-dose PKNCA results by dose arm
+sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.2f (%.2f-%.2f)",
+      median(PPORRES),
+      quantile(PPORRES, 0.05),
+      quantile(PPORRES, 0.95)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("250 mg PO", "500 mg PO", "750 mg PO"))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+sd_summary |>
+  dplyr::rename(
+    "Regimen"                 = treatment,
+    "Cmax (mg/L)"             = cmax,
+    "Tmax (h)"                = tmax,
+    "AUClast (mg*h/L)"        = auclast,
+    "AUC0-inf, obs (mg*h/L)"  = aucinf.obs,
+    "t1/2 (h)"                = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose oral ciprofloxacin NCA: median (5th-95th percentile) across n = 200 virtual patients per dose arm."
+  )
+```
+
+## Comparison against published NCA
+
+The PAGE 34 (2026) conference abstract does not report observed NCA summary
+statistics (`Cmax`, `Tmax`, `AUC`, `t1/2`) for the 15-patient pilot cohort, so
+a published-vs.-simulated `ncaComparisonTable()` cannot be constructed. Instead,
+the table below verifies the typical-value PKNCA outputs directly against the
+exact analytical one-compartment oral values implied by the abstract's final
+parameters (`ka = 2.5 1/h`, `CL/F = 14.3 L/h`, `V/F = 247 L`).
+
+```{r nca_compare}
+typ_compare <- typ_wide |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("250 mg PO", "500 mg PO", "750 mg PO"))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::transmute(
+    treatment = treatment,
+    cmax_str = sprintf("%.3f / %.3f", cmax, cmax_analytic),
+    tmax_str = sprintf("%.2f / %.2f", tmax, tmax_analytic),
+    auc_str  = sprintf("%.2f / %.2f", aucinf.obs, auc_analytic),
+    thalf_str = sprintf("%.2f / %.2f", half.life, thalf_analytic)
+  )
+
+typ_compare |>
+  dplyr::rename(
+    "Regimen"                                = treatment,
+    "Cmax: PKNCA / Analytic (mg/L)"          = cmax_str,
+    "Tmax: PKNCA / Analytic (h)"             = tmax_str,
+    "AUC0-inf: PKNCA / Analytic (mg*h/L)"    = auc_str,
+    "t1/2: PKNCA / Analytic (h)"             = thalf_str
+  ) |>
+  knitr::kable(
+    caption = "Typical-value single-dose PKNCA vs. analytical one-compartment theoretical values."
+  )
+```
+
+For the steady-state 500 mg PO q12h regimen, typical-value PKNCA over the final
+12 h interval yields `Cmax,ss` = `r sprintf("%.2f mg/L", ss_typ_vals$cmax)`,
+`Cmin,ss` = `r sprintf("%.2f mg/L", ss_typ_vals$cmin)`, and `AUC0-12,ss` =
+`r sprintf("%.2f mg*h/L", ss_typ_vals$auclast)` (corresponding to a typical
+daily `AUC0-24,ss` = `r sprintf("%.1f mg*h/L", 2 * ss_typ_vals$auclast)`),
+matching the exact theoretical `Dose / (CL/F)` = `r sprintf("%.2f mg*h/L", 500 / cl_typ)`.
+Across the 200-patient stochastic steady-state cohort, the large 75.2% IIV on
+`CL/F` produces a wide 5th-95th percentile range in `AUC0-12,ss`
+(`r sprintf("%.1f-%.1f mg*h/L", quantile(as.data.frame(nca_ss_pop$result)$PPORRES[as.data.frame(nca_ss_pop$result)$PPTESTCD == "auclast"], 0.05), quantile(as.data.frame(nca_ss_pop$result)$PPORRES[as.data.frame(nca_ss_pop$result)$PPTESTCD == "auclast"], 0.95))`),
+consistent with the abstract's conclusion that exposure in older adults aged
+>=75 years is highly variable and motivates prospective precision-dosing
+studies.
+
+# Assumptions and deviations
+
+* **Conference-abstract source and later full paper.** This model is extracted
+  solely from PAGE 34 (2026) Abstr 12009
+  (<https://www.page-meeting.org/?abstract=12009>), which has no DOI. A later
+  full journal article on this study has been published (El Hassani M et al.,
+  *J Antimicrob Chemother* 2026;81(9), <https://doi.org/10.1093/jac/dkag283>);
+  that article was not used for this extraction. All parameter values and
+  modeling assumptions here reflect the PAGE abstract.
+* **Erratum -- unreported IIV on `ka` (`etalka ~ fixed(0)`).** The abstract
+  fixes `ka = 2.5 1/h` (from Junkert et al., *Br J Clin Pharmacol*
+  2024;90(2):528-547) because `ka` was not identifiable with the pilot sampling
+  schedule, and reports exponential IIV only for `CL/F` (75.2%) and `V/F`
+  (36.0%). No IIV on `ka` is reported; rather than substituting a class-typical
+  placeholder, `etalka` is encoded as `fixed(0)` so simulations do not invent
+  absorption variability.
+* **Erratum -- `$PRIOR` specification omitted.** The abstract states that
+  NONMEM v7.6 estimation (SAEM/IMP) incorporated `$PRIOR` to stabilize
+  parameter estimation on 42 samples from 15 patients and that covariate
+  objective-function changes were interpreted descriptively because of
+  `$PRIOR`. The prior parameter means, variances, and degrees of freedom are
+  not reported in the abstract; the packaged model encodes only the final
+  typical-value and variance estimates reported in the Results section.
+* **Erratum -- unreported IIV covariance and estimation uncertainty.** No
+  off-diagonal `CL/F`-`V/F` IIV covariance and no empirical estimation RSEs or
+  bootstrap confidence intervals are tabulated in the abstract (only expected
+  RSE thresholds from the `$DESIGN` evaluation are reported). Therefore
+  `etalcl` and `etalvc` are encoded as independent diagonal variances.
+* **IIV percentage-to-variance conversion.** The abstract reports exponential
+  IIV as percentages (75.2% for `CL/F`, 36.0% for `V/F`) without printing the
+  conversion formula. Following the standard log-normal relationship
+  `omega^2 = log(1 + CV^2)`, these are encoded as `etalcl ~ 0.448208` and
+  `etalvc ~ 0.121864`. If the authors instead reported the small-variance
+  approximation `CV% = 100 * sqrt(omega^2)`, the corresponding variances would
+  be `0.5655` and `0.1296`.
+* **Screened covariates not retained.** Age, sex, body weight, serum
+  creatinine, creatinine clearance, and C-reactive protein were explicitly
+  named in Methods as explored via stepwise selection, and none were retained
+  in the final model. They are documented in `covariatesDataExcluded` using
+  canonical names (`AGE`, `SEXF`, `WT`, `CREAT`, `CRCL`, `CRP`) while
+  `covariateData` is empty and no covariates enter `model()`.
+* **Pilot dosing levels and concentration units.** The abstract does not report
+  the exact oral ciprofloxacin doses given in the 15-patient pilot cohort or
+  explicit plasma concentration units. The model declares `dosing = "mg"` and
+  `concentration = "mg/L"` (`= ug/mL`), which are dimensionally consistent with
+  the reported `CL/F` (`L/h`) and `V/F` (`L`), and the validation simulations
+  illustrate standard clinical oral doses of 250, 500, and 750 mg.

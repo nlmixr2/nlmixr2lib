@@ -116,9 +116,9 @@ Chiang_2024_ondansetron_female_rat <- function() {
     # kPgp,TRQ; each is encoded as the log-ratio to the ondansetron-alone
     # value so that exp(l<param> + e * CONMED_TARIQUIDAR) returns the printed
     # OT estimate exactly.
-    e_conmed_tariquidar_vc <- log(11.3 / 13.3); label("Log-ratio of V1,TRQ to V1 (unitless)") # Table III V1,TRQ = 11.3 mL (CV 7%)
-    e_conmed_tariquidar_kel <- log(3.02 / 5.06); label("Log-ratio of kel,TRQ to kel (unitless)") # Table III kel,TRQ = 3.02 1/h (CV 11%)
-    e_conmed_tariquidar_k_cns_central_pgp <- log(0.0001 / 101); label("Log-ratio of kPgp,TRQ to kPgp (unitless)") # Table III kPgp,TRQ = 0.0001 1/h (CV 59%)
+    cov_conmed_tariquidar_vc <- log(11.3 / 13.3); label("Log-ratio of V1,TRQ to V1 (unitless)") # Table III V1,TRQ = 11.3 mL (CV 7%)
+    cov_conmed_tariquidar_kel <- log(3.02 / 5.06); label("Log-ratio of kel,TRQ to kel (unitless)") # Table III kel,TRQ = 3.02 1/h (CV 11%)
+    cov_conmed_tariquidar_k_cns_central_pgp <- log(0.0001 / 101); label("Log-ratio of kPgp,TRQ to kPgp (unitless)") # Table III kPgp,TRQ = 0.0001 1/h (CV 59%)
 
     # Residual error: Table III var_P = 0.03 (CV 19%). Chiang 2020 Methods
     # defines the Ubiquity variance model as VAR_i = sigma1 * Yhat_i^2, i.e.
@@ -130,8 +130,8 @@ Chiang_2024_ondansetron_female_rat <- function() {
     propSd_Ccsf <- sqrt(0.03); label("Proportional residual SD, CSF (fraction)") # Table III var_P = 0.03 (shared)
   })
   model({
-    vc <- exp(lvc + e_conmed_tariquidar_vc * CONMED_TARIQUIDAR)
-    kel <- exp(lkel + e_conmed_tariquidar_kel * CONMED_TARIQUIDAR)
+    vc <- exp(lvc + cov_conmed_tariquidar_vc * CONMED_TARIQUIDAR)
+    kel <- exp(lkel + cov_conmed_tariquidar_kel * CONMED_TARIQUIDAR)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     k_central_brain <- exp(lk_central_brain)
@@ -143,7 +143,7 @@ Chiang_2024_ondansetron_female_rat <- function() {
     k_cns_csf <- exp(lk_cns_csf)
     k_csf_cns <- exp(lk_csf_cns)
     # Pgp efflux is absent in knockout rats (Methods: 'set to zero in KO rats').
-    k_cns_central_pgp <- exp(lk_cns_central_pgp + e_conmed_tariquidar_k_cns_central_pgp * CONMED_TARIQUIDAR) * (1 - STRAIN_ABCB1A_KO)
+    k_cns_central_pgp <- exp(lk_cns_central_pgp + cov_conmed_tariquidar_k_cns_central_pgp * CONMED_TARIQUIDAR) * (1 - STRAIN_ABCB1A_KO)
     v_brain <- exp(lv_brain)
     v_spinal_cord <- exp(lv_spinal_cord)
     v_csf <- exp(lv_csf)

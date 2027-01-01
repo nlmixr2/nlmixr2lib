@@ -82,9 +82,9 @@ Badawi_2024_venetoclax_orr <- function() {
 
   ini({
     # Badawi 2024 Supplementary Table S2, 'AUCss ORR' block. Uncentred model:
-    #   logit(p) = logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    #   logit(p) = logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     logit_ref <- 0.743; label("Logit of the probability of overall response at zero venetoclax exposure (Kd control) (unitless)") # Table S2 'AUCss ORR' Intercept = 0.743
-    e_auc_logit <- 1.767; label("Log-odds of overall response per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S2 'AUCss ORR' log(1+AUCss) = 1.767, p = 0.0297
+    cov_auc_logit <- 1.767; label("Log-odds of overall response per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S2 'AUCss ORR' log(1+AUCss) = 1.767, p = 0.0297
 
     # Logistic regression: Bernoulli likelihood, no random effects and no
     # residual error. The tiny additive residual exists only so rxode2 has
@@ -94,7 +94,7 @@ Badawi_2024_venetoclax_orr <- function() {
   })
 
   model({
-    logit_orr <- logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    logit_orr <- logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     prob_orr <- expit(logit_orr)
 
     prob_orr ~ add(addSd_prob_orr)

@@ -2,7 +2,7 @@ names:
 - prob_phlebotomy
 role: 'Probability in `[0, 1]` that a clinician performs a phlebotomy before the next
   blood sample, given the current hematocrit of a polycythemia vera patient. Algebraic
-  in the hematocrit: `prob_phlebotomy <- expit(logit_ref + e_hct_logit * HCT%)` at
+  in the hematocrit: `prob_phlebotomy <- expit(logit_ref + cov_hct_logit * HCT%)` at
   or above the 45% threshold and 0 below it.'
 source_aliases:
 - alias: p_HCT
@@ -10,7 +10,7 @@ source_aliases:
   from: header
 example_models: Tosca_2024_givinostat.R
 notes: 'Describes the clinical DECISION, not the procedure: the procedure itself is
-  the time-varying covariate `PHLEBOTOMY_ACTIVE` in `covariate-columns.md`. The source
+  the time-varying covariate `PHLEBOTOMY_ACTIVE` in `data-raw/registers/covariates/`. The source
   fits the logistic model to OBSERVED hematocrit, so a simulation that draws the decision
   should feed it the hematocrit including residual error, as the source''s trial simulator
   does. Distinct from a complete-hematologic-response probability such as `prob_chr`,

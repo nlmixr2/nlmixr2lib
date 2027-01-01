@@ -95,7 +95,7 @@ table below collects them in one place.
 | `lksyn` <-> KS (ug mmolCR-1 day-1)                                              | log(255.00)    | Pillai 2004 Table 4 (KS)                                                      |
 | `lkdeg` <-> KD (1/day)                                                          | log(1.06)      | Pillai 2004 Table 4 (KD)                                                      |
 | `lkel` <-> KDE no-supp reference (1/day)                                        | log(0.112)     | Pillai 2004 Table 4 (KDE MF9853, no supplementation)                          |
-| `e_cavitd_kel` <-> log(KDE_supp / KDE_no_supp)                                  | log(0.014/0.112) = -2.079 | Pillai 2004 Table 4 (KDE MF4361/MF4411, with supplementation) = 0.014 /day  |
+| `cov_cavitd_kel` <-> log(KDE_supp / KDE_no_supp)                                  | log(0.014/0.112) = -2.079 | Pillai 2004 Table 4 (KDE MF4361/MF4411, with supplementation) = 0.014 /day  |
 | `ledk50` <-> EKD50 (ug/day)                                                     | log(17.20)     | Pillai 2004 Table 4 (EKD50)                                                   |
 | `lhill` <-> Hill coefficient                                                    | log(0.913)     | Pillai 2004 Table 4 (HILL)                                                    |
 | `lvit` <-> VIT (max supplement-induced suppression fraction)                    | log(0.314)     | Pillai 2004 Table 4 (VIT)                                                     |

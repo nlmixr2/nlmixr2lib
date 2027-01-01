@@ -26,6 +26,6 @@ notes: 'Not an ODE state, so no `compartmentData` entry is required. Use it only
   which needs a volume and an absorption rate the source does not estimate (`Yukawa_1990_phenytoin.R`
   took that route with literature-assumed constants). A daily dose supplied as an
   INPUT covariate is a different concept and uses the drug-specific `DOSE_<drug>_MGD`
-  covariate columns in `covariate-columns.md`.'
+  covariate columns in `data-raw/registers/covariates/`.'
 gloss: canonical model-predicted steady-state total daily dose output
 section: Steady-state dose-prediction outputs

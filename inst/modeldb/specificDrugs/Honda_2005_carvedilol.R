@@ -83,7 +83,7 @@ Honda_2005_carvedilol <- function() {
         "'Genotyping of CYP2D6'). Cohort distribution: 5 *1/*1, 1 *1/*2,",
         "12 *1/*10, 3 *2/*10, 2 *10/*10. No null alleles (*5 or *14)",
         "detected. The broader canonical CYP2D6_PM (poor-metabolizer",
-        "indicator) in inst/references/covariate-columns.md is used here",
+        "indicator) in data-raw/registers/covariates/ is used here",
         "as documentation only; downstream users who want the *10-carrier",
         "stratification effect can post-process the Bayes-estimate output",
         "rather than re-fit with CYP2D6 as a covariate."

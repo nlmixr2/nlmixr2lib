@@ -1,0 +1,17 @@
+names:
+- lk21_ratio
+type: paper-named-param
+role: Log of the unitless factor by which the TYPICAL central-to-peripheral rate constant
+  is multiplied to give the peripheral-to-central rate constant, `k21 <- exp(lk12
+  + lk21_ratio)`. Used when the source estimates k21 as a fraction or multiple of k12
+  rather than as a free rate constant. Because the ratio multiplies the typical `lk12`,
+  any IIV on `k12` does not carry over to `k21` unless the source says so. Bare counterpart
+  inside `model()` is `k21_ratio`.
+example_models:
+- FDA_2014_levetiracetam.R
+notes: 'Founding example FDA_2014_levetiracetam.R: FDA review of NDA 21-872/S-016,
+  Table 2, prints `k21 = thetak12 * thetascal,k21` with thetascal,k21 = 0.633 and
+  143.5% IIV on k12 only. Named after the numerator, like [[lvp_ratio]]; use `lk21`
+  instead whenever the source estimates k21 as its own parameter. Ratified 2026-12-29.'
+gloss: canonical log-transformed ratio of k21 to the typical k12
+section: Log-transformed structural PK parameters

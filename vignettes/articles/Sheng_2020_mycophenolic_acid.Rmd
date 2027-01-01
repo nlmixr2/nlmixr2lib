@@ -56,13 +56,13 @@ The same information is available programmatically via
 | `lcl` (CLuMPA/F) | 851 L/h | Table 2 |
 | `lvc` (VCuMPA/F) | 718 L | Table 2 |
 | `lq` (QuMPA/F at 70 kg) | 857 L/h | Table 2, footnote c |
-| `e_wt_q` | 2.11 | Table 2, footnote c |
+| `cov_wt_q` | 2.11 | Table 2, footnote c |
 | `lvp` (VPuMPA/F) | 34,300 L (fixed) | Results; Table 3 |
 | `fm` (MPA to MPAG) | 0.87 (fixed) | Methods assumption 2; Figure 1 (k24 87%, k20 13%) |
 | `lkns` (kB at ALB 40 g/L) | 53.4 | Table 2, footnote d; Eq 1 |
-| `e_alb_kns` | 1 (fixed) | Results; footnote d |
+| `cov_alb_kns` | 1 (fixed) | Results; footnote d |
 | `lcl_mpag` (CLuMPAG/F at GFR 80 mL/min) | 5.71 L/h | Table 2, footnote e |
-| `e_crcl_cl_mpag` | 0.865 | Table 2, footnote e |
+| `cov_crcl_cl_mpag` | 0.865 | Table 2, footnote e |
 | `lvc_mpag` (VCuMPAG/F) | 29.9 L | Table 2 |
 | `fu_mpag` | 0.18 (fixed) | Methods |
 | `lehcp` (%EHC / 100) | 0.0553 | Table 2; Eq 4 `%EHC = kGG / (kGG + ke0) * 100` |

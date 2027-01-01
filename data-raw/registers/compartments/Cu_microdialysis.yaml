@@ -16,6 +16,6 @@ example_models:
 notes: 'Ratified 2026-12-10. Intravascular only: microdialysate from a tissue (muscle,
   subcutis, brain) is a tissue concentration (`Cu_brain`, `isf`), not this output.
   Residual errors take the output suffix (`propSd_Cu_microdialysis`, `addSd_Cu_microdialysis`).
-  Pairs with `fu_microdialysis` (parameter-names.md).'
+  Pairs with `fu_microdialysis` (data-raw/registers/parameters/).'
 gloss: canonical unbound plasma concentration measured by intravascular microdialysis
 section: Standard drug-disposition compartments

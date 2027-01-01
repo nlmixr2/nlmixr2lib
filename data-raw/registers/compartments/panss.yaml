@@ -28,6 +28,6 @@ notes: Follows the lowercase run-together convention of `ipss` / `pasi` / `das28
   / `cows`. `Ivaturi_2017_RBP_7000.R` and `Cantillon_2018_brilaroxazine.R` predate
   this entry and carry the same quantity as the uppercase second output `PANSS` beside
   `Cc`. The score is discrete but is modelled as continuous. The observed baseline
-  score used as a covariate is the separate column `PANSS_BL` in `covariate-columns.md`.
+  score used as a covariate is the separate column `PANSS_BL` in `data-raw/registers/covariates/`.
 gloss: canonical Positive and Negative Syndrome Scale total-score output
 section: PANSS schizophrenia symptom score

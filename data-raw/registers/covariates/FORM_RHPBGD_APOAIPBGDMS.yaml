@@ -1,0 +1,16 @@
+names:
+- FORM_RHPBGD_APOAIPBGDMS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal received the recombinant human ApoAI-PBGD I129M/N340S double-mutant
+  fusion protein (`rhApoAI-PBGDMS`, ApoAI linked to the amino terminus of catalytic-variant
+  PBGD); 0 = another rhPBGD fusion protein (`rhPBGD-ApoAI` reference or `rhApoAI-PBGD`)
+  or untreated control. Subject-level (time-fixed).
+reference_category: 0 (`rhPBGD-ApoAI` carboxy-terminal ApoAI fusion protein when both
+  `FORM_RHPBGD_APOAIPBGD` and `FORM_RHPBGD_APOAIPBGDMS` are 0).
+example_models: VeraYunca_2022_rhPBGD_mouse_qsp.R
+notes: Member of the `FORM_<drug>_<formulation>` family; mutually exclusive with `FORM_RHPBGD_APOAIPBGD`.
+gloss: canonical for the catalytic-variant fusion protein rhApoAI-PBGDMS formulation
+  indicator
+section: In-vitro signaling-network perturbation inputs

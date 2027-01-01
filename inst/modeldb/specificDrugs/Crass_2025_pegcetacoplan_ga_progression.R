@@ -119,19 +119,19 @@ Crass_2025_pegcetacoplan_ga_progression <- function() {
     # (1 + effect * INDICATOR) per the Data S1 equations for INIT_i,study
     # and SLOPE_i,study, so a value of -0.151 means a 15.1% lower slope.
     # ------------------------------------------------------------------
-    e_unilat_rbase_study    <- -0.169 ; label("Proportional shift in study-eye initial lesion area for unilateral vs bilateral GA (fraction)")
+    cov_unilat_rbase_study    <- -0.169 ; label("Proportional shift in study-eye initial lesion area for unilateral vs bilateral GA (fraction)")
     # Table S4 "Unilateral GA on study eye initial lesion area" = -0.169 (95% CI -0.258, -0.079; ASE 0.0458; %RSE 27.1); Data S1 theta_11
 
-    e_unilat_slope_study    <- -0.151 ; label("Proportional shift in study-eye progression rate for unilateral vs bilateral GA (fraction)")
+    cov_unilat_slope_study    <- -0.151 ; label("Proportional shift in study-eye progression rate for unilateral vs bilateral GA (fraction)")
     # Table S4 "Unilateral GA on study eye time slope" = -0.151 (95% CI -0.257, -0.046; ASE 0.0538; %RSE 35.5); Data S1 theta_12
 
-    e_nonsubfov_slope_study <-  0.179 ; label("Proportional shift in study-eye progression rate for nonsubfoveal vs subfoveal GA (fraction)")
+    cov_nonsubfov_slope_study <-  0.179 ; label("Proportional shift in study-eye progression rate for nonsubfoveal vs subfoveal GA (fraction)")
     # Table S4 "No subfoveal involvement on time slope" = 0.179 (95% CI 0.083, 0.276; ASE 0.0493; %RSE 27.5); Data S1 theta_19
 
-    e_unifocal_slope_study  <- -0.156 ; label("Proportional shift in study-eye progression rate for unifocal vs multifocal GA (fraction)")
+    cov_unifocal_slope_study  <- -0.156 ; label("Proportional shift in study-eye progression rate for unifocal vs multifocal GA (fraction)")
     # Table S4 "Unifocal GA on time slope" = -0.156 (95% CI -0.230, -0.083; ASE 0.0376; %RSE 24.0); Data S1 theta_20
 
-    e_drusen_slope_study    <- -0.147 ; label("Proportional shift in study-eye progression rate for more than 20 vs 20 or fewer intermediate/large drusen groups (fraction)")
+    cov_drusen_slope_study    <- -0.147 ; label("Proportional shift in study-eye progression rate for more than 20 vs 20 or fewer intermediate/large drusen groups (fraction)")
     # Table S4 "More (>20) intermediate/large drusen groups on time slope" = -0.147 (95% CI -0.218, -0.075; ASE 0.0365; %RSE 24.9); Data S1 theta_21
 
     # ------------------------------------------------------------------
@@ -206,13 +206,13 @@ Crass_2025_pegcetacoplan_ga_progression <- function() {
     #                                * (1 + UNIFOC   * theta_20)
     #                                * (1 + MOREDR   * theta_21) * exp(ETSS_i)
     rbaseStudy <- exp(lrbase_study + etatr_rbase_study) *
-      (1 + e_unilat_rbase_study * DIS_GA_UNILATERAL)
+      (1 + cov_unilat_rbase_study * DIS_GA_UNILATERAL)
 
     slopeStudy <- exp(lslope_study + etatr_slope_study) *
-      (1 + e_unilat_slope_study    * DIS_GA_UNILATERAL) *
-      (1 + e_nonsubfov_slope_study * DIS_GA_NONSUBFOVEAL) *
-      (1 + e_unifocal_slope_study  * DIS_GA_UNIFOCAL) *
-      (1 + e_drusen_slope_study    * DRUSEN_GT20)
+      (1 + cov_unilat_slope_study    * DIS_GA_UNILATERAL) *
+      (1 + cov_nonsubfov_slope_study * DIS_GA_NONSUBFOVEAL) *
+      (1 + cov_unifocal_slope_study  * DIS_GA_UNIFOCAL) *
+      (1 + cov_drusen_slope_study    * DRUSEN_GT20)
 
     # Individual fellow-eye parameters. The fellow eye is untreated and
     # carries no covariate effects. Data S1:

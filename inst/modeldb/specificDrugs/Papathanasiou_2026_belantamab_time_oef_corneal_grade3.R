@@ -73,12 +73,12 @@ Papathanasiou_2026_belantamab_time_oef_corneal_grade3 <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_cav_haz <- log(1.34) / 2; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Time to first grade >=3 corneal exam finding (KVA scale)' Cavg HR 1.34 (1.19, 1.52) per 2 ug/mL
-    e_region_europe_haz <- log(0.624); label("Log hazard ratio shift for residing in Europe (unitless)") # Supplementary Table 7 same endpoint 'Residing in Europe' HR 0.624 (0.481, 0.809)
+    cov_cav_haz <- log(1.34) / 2; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Time to first grade >=3 corneal exam finding (KVA scale)' Cavg HR 1.34 (1.19, 1.52) per 2 ug/mL
+    cov_region_europe_haz <- log(0.624); label("Log hazard ratio shift for residing in Europe (unitless)") # Supplementary Table 7 same endpoint 'Residing in Europe' HR 0.624 (0.481, 0.809)
   })
   model({
-    lhr <- e_cav_haz * (CAV - 7.8318) +
-      e_region_europe_haz * REGION_EUROPE
+    lhr <- cov_cav_haz * (CAV - 7.8318) +
+      cov_region_europe_haz * REGION_EUROPE
     hr <- exp(lhr)
   })
 }

@@ -132,15 +132,15 @@ FDA_2020_ofatumumab <- function() {
     lkoff         <- fixed(log(5.53));         label("Drug-target dissociation rate constant koff (1/day)")                                          # Table 2-1, p. 12 (fixed)
 
     # ---- Covariate effects (FDA Review Table 2-1, p. 12; PDF p. 352) --------
-    e_wt_ka       <- -0.768; label("Power exponent of (WT/70) on ka (unitless)")                           # Table 2-1, p. 12
-    e_sexf_fdepot <- -0.152; label("Female sex shift on logit SC bioavailability F (unitless)")            # Table 2-1, p. 12
-    e_wt_cl       <-  1.47;  label("Power exponent of (WT/70) on CL (unitless)")                           # Table 2-1, p. 12
-    e_wt_q        <-  2.33;  label("Power exponent of (WT/70) on Q (unitless)")                            # Table 2-1, p. 12
-    e_wt_vc       <-  0.767; label("Power exponent of (WT/70) on Vc (unitless)")                           # Table 2-1, p. 12
-    e_wt_kep      <-  0.936; label("Power exponent of (WT/70) on ke(P) (unitless)")                        # Table 2-1, p. 12
-    e_ai_kep      <-  0.495; label("Exponential effect of autoinjector on ke(P) (unitless)")               # Table 2-1, p. 12
-    e_wt_ksyn0    <- -0.387; label("Power exponent of (WT/70) on ksyn0 (unitless)")                        # Table 2-1, p. 12
-    e_iv_ksyn0    <-  1.68;  label("Exponential effect of IV administration on ksyn0 (unitless)")          # Table 2-1, p. 12
+    cov_wt_ka       <- -0.768; label("Power exponent of (WT/70) on ka (unitless)")                           # Table 2-1, p. 12
+    cov_sexf_fdepot <- -0.152; label("Female sex shift on logit SC bioavailability F (unitless)")            # Table 2-1, p. 12
+    cov_wt_cl       <-  1.47;  label("Power exponent of (WT/70) on CL (unitless)")                           # Table 2-1, p. 12
+    cov_wt_q        <-  2.33;  label("Power exponent of (WT/70) on Q (unitless)")                            # Table 2-1, p. 12
+    cov_wt_vc       <-  0.767; label("Power exponent of (WT/70) on Vc (unitless)")                           # Table 2-1, p. 12
+    cov_wt_kep      <-  0.936; label("Power exponent of (WT/70) on ke(P) (unitless)")                        # Table 2-1, p. 12
+    cov_ai_kep      <-  0.495; label("Exponential effect of autoinjector on ke(P) (unitless)")               # Table 2-1, p. 12
+    cov_wt_ksyn0    <- -0.387; label("Power exponent of (WT/70) on ksyn0 (unitless)")                        # Table 2-1, p. 12
+    cov_iv_ksyn0    <-  1.68;  label("Exponential effect of IV administration on ksyn0 (unitless)")          # Table 2-1, p. 12
 
     # ---- Inter-individual variability (FDA Review Table 2-1, p. 12) ---------
     # Monolix reports IIV as SD of the random effect; variances are SD^2.
@@ -169,16 +169,16 @@ FDA_2020_ofatumumab <- function() {
 
   model({
     # ---- Individual structural parameters -----------------------------------
-    ka           <- exp(lka + etalka) * (WT / 70)^e_wt_ka
-    logit_f      <- logitfdepot + etalogitfdepot + e_sexf_fdepot * SEXF
+    ka           <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
+    logit_f      <- logitfdepot + etalogitfdepot + cov_sexf_fdepot * SEXF
     fdepot       <- expit(logit_f)
-    cl           <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    q            <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vc           <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl           <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    q            <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vc           <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp           <- exp(lvp)
-    kep          <- exp(lkep + etalkep) * (WT / 70)^e_wt_kep * exp(e_ai_kep * DEVICE_AI)
+    kep          <- exp(lkep + etalkep) * (WT / 70)^cov_wt_kep * exp(cov_ai_kep * DEVICE_AI)
     rbase_target <- exp(lrbase_target + etalrbase_target)
-    ksyn0        <- exp(lksyn0 + etalksyn0) * (WT / 70)^e_wt_ksyn0 * exp(e_iv_ksyn0 * ROUTE_IV)
+    ksyn0        <- exp(lksyn0 + etalksyn0) * (WT / 70)^cov_wt_ksyn0 * exp(cov_iv_ksyn0 * ROUTE_IV)
     ksyninf      <- exp(lksyninf)
     kdes         <- exp(lkdes + etalkdes)
     kd           <- exp(lkd)

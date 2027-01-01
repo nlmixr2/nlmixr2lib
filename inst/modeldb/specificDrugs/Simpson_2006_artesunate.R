@@ -198,10 +198,10 @@ Simpson_2006_artesunate <- function() {
 
     # ---- Apparent clearance (per kg) -------------------------------------
     # Table 5 prints both sex-specific typical values; 2.03 + 1.14 = 3.17
-    # exactly, so lcl is the female reference and e_male_cl the male increment.
+    # exactly, so lcl is the female reference and cov_male_cl the male increment.
     lcl <- log(2.03)
     label("Apparent DHA clearance for a female (L/kg/h)")  # Simpson 2006 Table 5: "CL/F (l/kg/h) for a: Female" = 2.03
-    e_male_cl <- 1.14
+    cov_male_cl <- 1.14
     label("Additive increase in apparent DHA clearance for a male; CL/F, applied as (1 - SEXF) (L/kg/h)")  # Simpson 2006 Table 5: "Increase in CL/F (l/kg/h) for a male" = 1.14 (SE 0.40); Abstract 95% CI 0.36-1.92
 
     # ---- Apparent volume of distribution (per kg) ------------------------
@@ -210,7 +210,7 @@ Simpson_2006_artesunate <- function() {
     # (15 kg -> 1.81, 30 kg -> 3.04, 60 kg -> 5.52, 70 kg -> 6.34 L/kg).
     lvc <- log(0.57)
     label("Intercept of the apparent DHA volume of distribution (L/kg)")  # Simpson 2006 Table 5: "Intercept" = 0.57 (SE 1.68)
-    e_wt_vc <- 5.77
+    cov_wt_vc <- 5.77
     label("Increase in apparent DHA volume of distribution per unit of WT/70 (L/kg)")  # Simpson 2006 Table 5: "Increase in V/F per unit (l/70 kg)" = 5.77 (SE 0.55)
 
     # ---- Inter-individual variability ------------------------------------
@@ -244,12 +244,12 @@ Simpson_2006_artesunate <- function() {
     # 1. Typical (covariate-adjusted) per-kilogram disposition parameters.
     #    Both CL/F and V/F are reported per kilogram of body weight and both
     #    covariate effects are ADDITIVE on that per-kilogram scale, so the
-    #    log-transformed ini() terms are the intercepts and the e_* terms are
+    #    log-transformed ini() terms are the intercepts and the cov_* terms are
     #    absolute (not fractional) offsets.
     #      CL/F (L/kg/h) = 2.03 + 1.14 * male
     #      V/F  (L/kg)   = 0.57 + 5.77 * (WT / 70)
-    clkg <- (exp(lcl) + e_male_cl * (1 - SEXF)) * exp(etalcl)
-    vckg <- (exp(lvc) + e_wt_vc * (WT / 70)) * exp(etalvc)
+    clkg <- (exp(lcl) + cov_male_cl * (1 - SEXF)) * exp(etalcl)
+    vckg <- (exp(lvc) + cov_wt_vc * (WT / 70)) * exp(etalvc)
 
     # 2. Absolute individual parameters for a dose expressed in mg.
     cl <- clkg * WT

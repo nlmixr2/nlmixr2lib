@@ -1,0 +1,23 @@
+names:
+- FORM_DONEPEZIL_SR1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the donepezil dose was the SR-1 (fast-release) HPMC matrix sustained-release
+  tablet of Lee 2022 (5 mg donepezil); 0 = any other donepezil tablet. Per-dose-record
+  indicator.
+reference_category: 0. `FORM_DONEPEZIL_SR1 = FORM_DONEPEZIL_SR3 = 0` selects the SR-2
+  (medium-release) tablet, the model reference. The immediate-release (IR) tablet
+  is dosed directly into the gut compartment and does not use these indicators.
+example_models: Lee_2022_donepezil_dog.R
+notes: Member of the `FORM_<drug>_<formulation>` family, with sibling `FORM_DONEPEZIL_SR3`;
+  the two (plus the SR-2 reference) are mutually exclusive. The three SR tablets are
+  laboratory formulations made for the founding study, not marketed products, differing
+  in the HPMC 2208 (100 cps and 4000 cps) release-modifier fractions with lactose
+  balancing (Table 2). SR-2 is used as the reference rather than the IR tablet because
+  the model selects per-SR-tablet in vivo dissolution rates, a quantity the IR tablet
+  (instantaneous release) does not have. The companion `Lee_2022_donepezil_dog_doe_ivivc.R`
+  computes the dissolution rate from the composition itself and so carries no formulation
+  indicator columns. Analogous to the Kim 2019 sildenafil `FORM_SILDENAFIL_SR*` family.
+gloss: canonical for the donepezil 'SR-1' fast-release sustained-release tablet indicator
+section: In-vitro signaling-network perturbation inputs

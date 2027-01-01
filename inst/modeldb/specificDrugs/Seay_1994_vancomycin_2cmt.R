@@ -183,8 +183,8 @@ Seay_1994_vancomycin_2cmt <- function() {
     # Vss (L)   = 0.764 * WT
     # where z1 = CONMED_DOPAMINE and z2 = (GA <= 32).
     lcl <- log(0.0590); label("Clearance per kg in neonates with GA > 32 weeks and no dopamine (L/h/kg)") # Table IV, theta1 = 0.0590 L/hr/kg (RSE 7.5%, 95% CI 0.0503-0.0677)
-    e_conmed_dopamine_cl <- 0.460; label("Multiplicative factor on CL for concurrent dopamine exposure (unitless)") # Table IV, theta2 = 0.460 (RSE 13.5%, 95% CI 0.338-0.582); Abstract p. 169 and Table VI confirm dopamine (Table IV footnote transposed z1/z2)
-    e_ga_cl <- 0.643; label("Multiplicative factor on CL for gestational age <= 32 weeks (unitless)") # Table IV, theta3 = 0.643 (RSE 8.7%, 95% CI 0.553-0.753); Abstract p. 169 and Table VI confirm GA <= 32 weeks
+    cov_conmed_dopamine_cl <- 0.460; label("Multiplicative factor on CL for concurrent dopamine exposure (unitless)") # Table IV, theta2 = 0.460 (RSE 13.5%, 95% CI 0.338-0.582); Abstract p. 169 and Table VI confirm dopamine (Table IV footnote transposed z1/z2)
+    cov_ga_cl <- 0.643; label("Multiplicative factor on CL for gestational age <= 32 weeks (unitless)") # Table IV, theta3 = 0.643 (RSE 8.7%, 95% CI 0.553-0.753); Abstract p. 169 and Table VI confirm GA <= 32 weeks
     lvc <- log(0.440); label("Central volume of distribution per kg (L/kg)") # Table IV, theta4 = 0.440 L/kg (RSE 4.2%, 95% CI 0.404-0.476)
     lq <- log(0.0313); label("Intercompartmental clearance per kg (L/h/kg)") # Table IV, theta5 = 0.0313 L/hr/kg (RSE 39.0%, 95% CI 0.00739-0.0552)
     lvss <- log(0.764); label("Steady-state volume of distribution per kg (L/kg)") # Table IV, theta6 = 0.764 L/kg (RSE 7.4%, 95% CI 0.654-0.874)
@@ -207,7 +207,7 @@ Seay_1994_vancomycin_2cmt <- function() {
     ga_le32 <- ifelse(GA <= 32, 1, 0)
 
     # 2. Individual PK parameters
-    cl  <- exp(lcl + etalcl) * WT * (e_conmed_dopamine_cl^CONMED_DOPAMINE) * (e_ga_cl^ga_le32)
+    cl  <- exp(lcl + etalcl) * WT * (cov_conmed_dopamine_cl^CONMED_DOPAMINE) * (cov_ga_cl^ga_le32)
     vc  <- exp(lvc + etalvc) * WT
     q   <- exp(lq) * WT
     vss <- exp(lvss + etalvss) * WT

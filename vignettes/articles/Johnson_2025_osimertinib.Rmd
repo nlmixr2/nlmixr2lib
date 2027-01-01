@@ -102,17 +102,17 @@ collects the same provenance for review.
 | `lcl_az5104` (CLmetabolite/F) | log(31.3 L/h) | Johnson 2025 Table 2 |
 | `lvc_az5104` (Vmetabolite/F) | log(143 L) | Johnson 2025 Table 2 |
 | `fm_az5104` | 0.25, fixed | Johnson 2025 Discussion ("the conversion of osimertinib to metabolite was fixed at 25%") |
-| `e_wt_cl` | 0.421 | Johnson 2025 Table 2 |
-| `e_alb_cl` | 0.825 | Johnson 2025 Table 2 |
-| `e_wt_vc` | 0.814 | Johnson 2025 Table 2 |
-| `e_alb_vc` | 2.27 | Johnson 2025 Table 2 |
-| `e_wt_cl_az5104` | 0.822 | Johnson 2025 Table 2 |
-| `e_alb_cl_az5104` | 0.928 | Johnson 2025 Table 2 |
-| `e_alb_vc_az5104` | -0.831 | Johnson 2025 Table 2 |
-| `e_race_asian_oth_cl_az5104` | 0.182 | Johnson 2025 Table 2 |
-| `e_race_chinese_cl_az5104` | 0.076 | Johnson 2025 Table 2 |
-| `e_race_japanese_cl_az5104` | 0.184 | Johnson 2025 Table 2 |
-| `e_race_other_cl_az5104` | 0.090 | Johnson 2025 Table 2 |
+| `cov_wt_cl` | 0.421 | Johnson 2025 Table 2 |
+| `cov_alb_cl` | 0.825 | Johnson 2025 Table 2 |
+| `cov_wt_vc` | 0.814 | Johnson 2025 Table 2 |
+| `cov_alb_vc` | 2.27 | Johnson 2025 Table 2 |
+| `cov_wt_cl_az5104` | 0.822 | Johnson 2025 Table 2 |
+| `cov_alb_cl_az5104` | 0.928 | Johnson 2025 Table 2 |
+| `cov_alb_vc_az5104` | -0.831 | Johnson 2025 Table 2 |
+| `cov_race_asian_oth_cl_az5104` | 0.182 | Johnson 2025 Table 2 |
+| `cov_race_chinese_cl_az5104` | 0.076 | Johnson 2025 Table 2 |
+| `cov_race_japanese_cl_az5104` | 0.184 | Johnson 2025 Table 2 |
+| `cov_race_other_cl_az5104` | 0.090 | Johnson 2025 Table 2 |
 | IIV CLparent/F | 44.9 percent CV (variance 0.183655) | Johnson 2025 Table 2 |
 | IIV CLmetabolite/F | 49.7 percent CV (variance 0.220748) | Johnson 2025 Table 2 |
 | IIV Vparent/F | 90.9 percent CV (variance 0.602282) | Johnson 2025 Table 2 |

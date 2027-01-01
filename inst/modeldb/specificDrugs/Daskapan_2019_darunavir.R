@@ -81,7 +81,7 @@ Daskapan_2019_darunavir <- function() {
     CRCL = list(
       description = paste(
         "Creatinine clearance estimated with the CKD-EPI equation.",
-        "Multiplied by the fixed renal fraction e_crcl_cl_renal, which the",
+        "Multiplied by the fixed renal fraction cov_crcl_cl_renal, which the",
         "source set to zero, so this column is INERT in the final model."
       ),
       units = "mL/min/1.73 m^2",
@@ -92,14 +92,14 @@ Daskapan_2019_darunavir <- function() {
         "CL = CLm * (WT / 70) + fr * CLcr, with CLcr from the CKD-EPI formula",
         "converted to L/h (Methods, CL equation). The model file converts the",
         "canonical mL/min/1.73 m^2 column to L/h inside model() by the factor",
-        "0.06 and carries fr as e_crcl_cl_renal.",
+        "0.06 and carries fr as cov_crcl_cl_renal.",
         "fr was FIXED AT ZERO in the final model: Supplement 4 grid-searched",
         "fr = 0.12 (the darunavir SPC renal fraction) against fr = 0 and the",
         "latter gave the lower AIC (1584.89 vs 1611.08), which the Discussion",
         "attributes to darunavir being ~80% hepatically eliminated. The arm is",
         "retained in the model file so the tested-and-rejected renal pathway",
         "stays visible and a user can restore fr = 0.12 by overriding",
-        "e_crcl_cl_renal; at the published value of 0 the CRCL column has no",
+        "cov_crcl_cl_renal; at the published value of 0 the CRCL column has no",
         "effect on any prediction.",
         "Serum creatinine (the CKD-EPI input) was recorded at the drug-level",
         "visit or within 15 days of it; hospital A median 83.5 umol/L,",
@@ -209,14 +209,14 @@ Daskapan_2019_darunavir <- function() {
     # best AIC that also stayed inside the paper's own 2-point selection
     # threshold. See the vignette Errata for the negative-LBMc domain bound
     # this value creates.
-    e_wt_vd <- fixed(5)
+    cov_wt_vd <- fixed(5)
     label("Fat-distribution factor fd weighting (WT - LBM) inside LBMc; unitless interpolation coefficient, not an exponent (unitless)") # Table 2 'Fat distribution' = 5; Supplement 4 AIC grid 1:1 3743.29, 1:2 3676.84, 1:5 3603.29, 1:10 3630.27, 1:20 3602.20; Discussion 'a ratio of fat distribution (fd) of 5 ... provided better AIC scores'
 
     # fr, the ratio of darunavir renal clearance to creatinine clearance,
     # i.e. the slope of the renal clearance arm on CLcr. Fixed at zero in
     # the final model, so the CRCL covariate is inert; see
     # covariateData$CRCL$notes.
-    e_crcl_cl_renal <- fixed(0)
+    cov_crcl_cl_renal <- fixed(0)
     label("Ratio fr of darunavir renal clearance to creatinine clearance; slope of the renal CL arm on CLcr in L/h (unitless)") # Table 2, Model 2, fr = 0; Supplement 4 renal-fraction grid fr = 0.12 AIC 1611.08 vs fr = 0 AIC 1584.89
 
     # IIV. Log-scale variances from the Table 2 natural-scale
@@ -254,7 +254,7 @@ Daskapan_2019_darunavir <- function() {
 
     # Fat-corrected lean body mass (kg), the size descriptor for the
     # volume. Methods, V equation: 'LBMc = LBM + (BW - LBM) * fd'.
-    lbmc <- lbm + (WT - lbm) * e_wt_vd
+    lbmc <- lbm + (WT - lbm) * cov_wt_vd
 
     # Creatinine clearance on the paper's scale. The canonical CRCL column
     # is mL/min/1.73 m^2; the published equation wants L/h, so convert by
@@ -270,7 +270,7 @@ Daskapan_2019_darunavir <- function() {
     # are summed into `cl` so that the total -- not one arm -- is the
     # quantity driving elimination.
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)
-    cl_renal <- e_crcl_cl_renal * clcr
+    cl_renal <- cov_crcl_cl_renal * clcr
     cl <- cl_nonrenal + cl_renal
 
     # Methods, V equation: V = V1 * LBMc, with V1 (Table 2 'Vd') in

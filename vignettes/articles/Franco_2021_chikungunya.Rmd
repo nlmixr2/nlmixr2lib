@@ -1,0 +1,404 @@
+---
+title: "Chikungunya + favipiravir / interferon alpha / ribavirin (Franco 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chikungunya + favipiravir / interferon alpha / ribavirin (Franco 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Franco_2021_chikungunya_HT1080")()$reference`
+* Article: [Microorganisms 9(2):307](https://doi.org/10.3390/microorganisms9020307)
+
+This is the in vitro mechanism-based pharmacodynamic (MBM) model of Franco et
+al. (2021) describing chikungunya virus (CHIKV) replication and its inhibition
+by favipiravir (FAV), interferon alpha (IFN), and ribavirin (RBV) across three
+clinically relevant human cell lines: HT-1080 (connective tissue /
+fibrosarcoma), SK-N-MC (neuronal / neuroepithelioma), and HFF-1 (skin /
+foreskin fibroblast). It refines the authors' earlier Zika MBM
+(`PiresdeMello_2018_zika_FAV_IFN_RBV`) for CHIKV.
+
+The MBM is **not** a population PK model. Drug concentrations enter as static
+covariates, mimicking the in vitro experimental setup where culture-medium
+concentrations were held nominal for the sampling window. The twelve-state
+structure captures host-cell infection, a five-stage infected-cell transit
+chain (whose last stage dies at virus egress), a five-stage intracellular-virus
+maturation chain, and egress to the extracellular pool (the observation,
+log10 PFU/mL). IFN inhibits the transformation of uninfected to infected cells;
+FAV and RBV competitively inhibit the vi4 -> vi5 maturation transit; RBV adds
+first-order host-cell cytotoxicity.
+
+Because the three cell lines were fit separately (Table 1 reports a distinct
+parameter column per cell line), each is packaged as its own model file:
+
+* `Franco_2021_chikungunya_HT1080` -- connective tissue; FAV, IFN, RBV active.
+* `Franco_2021_chikungunya_SKNMC` -- neuronal; FAV, IFN, RBV active.
+* `Franco_2021_chikungunya_HFF1` -- skin; IFN and RBV only. FAV did not
+  penetrate HFF-1 cells (neither FAV nor FAV-RTP was detected), so Table 1
+  reports FAV entries as n/a and the HFF-1 model carries no FAV effect.
+
+Each cell line's experiments were run in two assay batches with distinct viral
+growth kinetics; a `STUDY_SLOWGROWTH` indicator (0 = fast-growth batch,
+reference; 1 = slow-growth batch) switches the infection rate (`kinfect`) and
+synthesis rate (`ksyn`) between the two Table 1 columns.
+
+Since the model is in vitro and uses static covariates instead of dosing
+events, the validation below mirrors the **endogenous / mechanistic-model
+pattern** rather than the PKNCA-NCA recipe used for popPK extractions: figure
+replication under the paper's tested static drug concentrations plus
+mechanistic sanity checks.
+
+# Population
+
+The model was fit to a single experiment per drug regimen with three
+independent replicate plaque-assay samples per time point. All cell lines were
+infected with the CHIKV vaccine strain 181/clone 25 (BEI Resources). To
+maintain comparable replication kinetics, the three cell lines were infected at
+different multiplicities of infection (0.1 for HT-1080; 0.01 for SK-N-MC; 0.001
+for HFF-1). The plaque-assay limit of detection corresponds to the dashed line
+in the paper's figures. Viral burden was quantified by plaque assay on Vero
+cells and reported as log10 PFU/mL.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Franco_2021_chikungunya_HT1080")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an inline comment pointing to the source table or
+equation; the table below collects the structural equations and the HT-1080
+parameter column in one place. SK-N-MC and HFF-1 use the same equations with
+their own Table 1 columns.
+
+| Equation / parameter | HT-1080 value | Source location |
+|----------------------|---------------|-----------------|
+| Eq 1 (dU/dt host-cell loss)              | n/a | Methods Eq 1 |
+| Eq 2 (dIi1/dt infection + transit)       | n/a | Methods Eq 2 |
+| Eqs 3-6 (Ii2..Ii5 transit)               | n/a | Methods Eqs 3-6 |
+| Eq 7 (k_cytotox RBV Hill, Hill = 1)      | n/a | Methods Eq 7 |
+| Eq 8 (dvi1/dt, ksyn*100, keq = 100)      | n/a | Methods Eq 8 |
+| Eqs 9-12 (vi2..vi5 transit + INH)        | n/a | Methods Eqs 9-12 |
+| Eq 13 (dvextra/dt extracellular)         | n/a | Methods Eq 13 |
+| Eq 14 (INH_IFN Hill)                     | n/a | Methods Eq 14 |
+| Eqs 15-17 (competitive FAV+RBV INH)      | n/a | Methods Eqs 15-17 |
+| `log10(kinfect)` fast / slow             | -8.53 / -7.91 | Table 1 |
+| `ksyn` fast / slow (1/h)                 | 31.3 / 5.83 | Table 1 |
+| `TDelay = 5/ktr` (h)                     | 0.965 (ktr = 5.18) | Table 1 |
+| `MSTVirus = 1/kloss` (h)                 | 18.7 (kloss = 0.0535) | Table 1 |
+| `Log_U` (fixed)                          | 6.30 | Table 1 |
+| `Log_I` (ICI1)                           | 4.73 | Table 1 |
+| `ICVextra` (PFU/mL)                      | 2330 | Table 1 |
+| `IC50_IFN` (IU/mL)                       | 4.86 | Table 1 |
+| `Hill_IFN`                               | 0.902 | Table 1 |
+| `IC50_FAV` (ug/mL)                       | 24.6 | Table 1 |
+| `Hill_FAV`                               | 1.04 | Table 1 |
+| `IC50_RBV` (ug/mL)                       | 294 | Table 1 |
+| `Hill_RBV`                               | 1.08 | Table 1 |
+| `kmaxRBV` (1/h, fixed)                   | 0.1 | Table 1 |
+| `SC50_RBV` (ug/mL, fixed)                | 150 | Table 1 |
+| `SDin` (log10 additive)                  | 0.420 | Table 1 |
+
+The Imax parameters for IFN, FAV, and RBV were all fixed to 1 (Methods,
+Parameter variability model; Results, Mathematical Modeling).
+
+# Simulation engine
+
+```{r model}
+mod_ht <- readModelDb("Franco_2021_chikungunya_HT1080")
+mod_sk <- readModelDb("Franco_2021_chikungunya_SKNMC")
+mod_hf <- readModelDb("Franco_2021_chikungunya_HFF1")
+rx_ht <- rxode2::rxode2(mod_ht())
+rx_sk <- rxode2::rxode2(mod_sk())
+rx_hf <- rxode2::rxode2(mod_hf())
+```
+
+A helper that solves a single in vitro tube with static drug concentrations.
+All four covariate columns are supplied; a model that does not reference one
+(e.g. HFF-1 ignores `CONC_FAV_UGML`) simply disregards it.
+
+```{r helper}
+sim_tube <- function(rxmod, fav = 0, ifn = 0, rbv = 0, slow = 0,
+                     t_end_h = 72, dt_h = 2) {
+  ev <- as.data.frame(rxode2::et(seq(0, t_end_h, by = dt_h)))
+  ev$CONC_FAV_UGML <- fav
+  ev$CONC_IFN_IUML <- ifn
+  ev$CONC_RBV_UGML <- rbv
+  ev$STUDY_SLOWGROWTH <- slow
+  s <- as.data.frame(rxode2::rxSolve(rxmod, ev))
+  s$fav <- fav
+  s$ifn <- ifn
+  s$rbv <- rbv
+  s
+}
+
+peak_log10 <- function(s) max(s$log10_viral_load, na.rm = TRUE)
+```
+
+# Replicate Figure 1 (monotherapy)
+
+Figure 1 of Franco 2021 shows FAV, IFN, and RBV monotherapy dose-response
+across the three cell lines (fast-growth batch). The nominal legend
+concentrations are FAV {0, 9.82, 19.64, 39.28, 78.55, 157.10} ug/mL,
+IFN {0, 1, 10, 100, 1000, 10000} IU/mL, and RBV {0, 0.1, 1, 10, 100, 1000}
+ug/mL.
+
+```{r fig1-data}
+fav_doses <- c(0, 9.82, 19.64, 39.28, 78.55, 157.10)
+ifn_doses <- c(0, 1, 10, 100, 1000, 10000)
+rbv_doses <- c(0, 0.1, 1, 10, 100, 1000)
+
+cell_mods <- list(`HT-1080` = rx_ht, `SK-N-MC` = rx_sk, `HFF-1` = rx_hf)
+
+build_drug <- function(drug, doses) {
+  bind_rows(lapply(names(cell_mods), function(cl) {
+    rxm <- cell_mods[[cl]]
+    # HFF-1 has no FAV effect; skip the FAV panel for that cell line.
+    if (drug == "FAV" && cl == "HFF-1") {
+      return(NULL)
+    }
+    bind_rows(lapply(doses, function(d) {
+      args <- list(rxmod = rxm)
+      args[[switch(drug, FAV = "fav", IFN = "ifn", RBV = "rbv")]] <- d
+      s <- do.call(sim_tube, args)
+      s$cell <- cl
+      s$drug <- drug
+      s$dose <- d
+      s
+    }))
+  }))
+}
+
+fig1 <- bind_rows(
+  build_drug("FAV", fav_doses),
+  build_drug("IFN", ifn_doses),
+  build_drug("RBV", rbv_doses)
+)
+fig1$cell <- factor(fig1$cell, levels = c("HT-1080", "SK-N-MC", "HFF-1"))
+fig1$drug <- factor(fig1$drug, levels = c("FAV", "IFN", "RBV"))
+```
+
+```{r fig1-plot, fig.height = 6}
+ggplot(
+  fig1,
+  aes(time / 24, log10_viral_load, colour = factor(dose), group = dose)
+) +
+  geom_line(linewidth = 0.6) +
+  facet_grid(drug ~ cell) +
+  labs(
+    x = "Time (days)", y = "log10 PFU/mL", colour = "Concentration",
+    title = "Figure 1 replication: FAV / IFN / RBV monotherapy",
+    caption = "FAV absent from HFF-1 (no penetration). Fast-growth batch."
+  ) +
+  coord_cartesian(ylim = c(0, 9)) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Quantitative check against the paper's reported monotherapy reductions
+(day-2 viral burden relative to the no-treatment control):
+
+```{r fig1-numeric}
+check <- tibble::tribble(
+  ~cell, ~drug, ~rxmod, ~dose, ~paper_note,
+  "HT-1080", "IFN", "ht", 100, "IFN >=100 IU/mL: >=3 log10 reduction",
+  "HT-1080", "RBV", "ht", 1000, "RBV 1000 ug/mL: 3.38 log10 reduction (day 2)",
+  "SK-N-MC", "RBV", "sk", 1000, "RBV 1000 ug/mL: 3.98 log10 reduction (day 2)",
+  "HFF-1", "IFN", "hf", 100, "IFN 100 IU/mL: ~4.4 log10 reduction",
+  "HFF-1", "IFN", "hf", 10000, "IFN 10000 IU/mL: ~5.2 log10 reduction"
+)
+rx_lookup <- list(ht = rx_ht, sk = rx_sk, hf = rx_hf)
+day2 <- function(s) s$log10_viral_load[which.min(abs(s$time - 48))]
+check$sim_reduction_log10 <- vapply(seq_len(nrow(check)), function(i) {
+  rxm <- rx_lookup[[check$rxmod[i]]]
+  ctrl <- day2(sim_tube(rxm))
+  args <- list(rxmod = rxm)
+  args[[switch(check$drug[i], FAV = "fav", IFN = "ifn", RBV = "rbv")]] <-
+    check$dose[i]
+  trt <- day2(do.call(sim_tube, args))
+  ctrl - trt
+}, numeric(1))
+check |>
+  dplyr::select(cell, drug, dose, sim_reduction_log10, paper_note) |>
+  dplyr::rename(
+    "Cell line" = cell, "Drug" = drug, "Conc" = dose,
+    "Simulated day-2 reduction (log10)" = sim_reduction_log10,
+    "Paper" = paper_note
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Replicate Figure 2 (FAV + IFN combination, HT-1080)
+
+HT-1080 cells were most susceptible to the enhanced activity of FAV + IFN
+combinations. The heatmap below shows simulated day-2 viral burden across the
+FAV x IFN grid; the paper reports that the clinically achievable 39.3 ug/mL
+FAV + 100 IU/mL IFN combination yields roughly a 50-fold (~1.7 log10) reduction
+relative to control.
+
+```{r fig2-combo}
+fav_combo <- c(0, 9.82, 19.64, 39.28, 78.55, 157.10)
+ifn_combo <- c(0, 1, 10, 100, 1000, 10000)
+grid <- expand.grid(fav = fav_combo, ifn = ifn_combo, KEEP.OUT.ATTRS = FALSE)
+grid$d2 <- vapply(seq_len(nrow(grid)), function(i) {
+  day2(sim_tube(rx_ht, fav = grid$fav[i], ifn = grid$ifn[i]))
+}, numeric(1))
+
+ggplot(grid, aes(factor(round(ifn)), factor(round(fav, 1)), fill = d2)) +
+  geom_tile() +
+  geom_text(aes(label = sprintf("%.1f", d2)), size = 3) +
+  scale_fill_viridis_c(option = "C", direction = -1,
+                       name = "log10\nPFU/mL\n(day 2)") +
+  labs(
+    x = "IFN (IU/mL)", y = "FAV (ug/mL)",
+    title = "Figure 2a replication: FAV + IFN combination at 48 h (HT-1080)"
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# Mechanistic sanity checks
+
+## Control growth peaks near the published fits
+
+In the absence of drug, each cell line should amplify CHIKV to the peak shown
+by the control (0-concentration) line in Figure 1 (roughly 7-8 log10 PFU/mL at
+day 2).
+
+```{r control-growth}
+ctrl_peaks <- sapply(cell_mods, function(rxm) peak_log10(sim_tube(rxm)))
+print(round(ctrl_peaks, 2))
+stopifnot(all(ctrl_peaks > 6.5 & ctrl_peaks < 9))
+```
+
+## The slow-growth batch amplifies more slowly than the fast-growth batch
+
+`STUDY_SLOWGROWTH = 1` selects the slow-growth batch estimates of `kinfect`
+and `ksyn`, which produce lower early viral burden than the fast-growth
+reference.
+
+```{r batch-check}
+batch_tbl <- bind_rows(lapply(names(cell_mods), function(cl) {
+  rxm <- cell_mods[[cl]]
+  tibble(
+    cell = cl,
+    fast_day1 = sim_tube(rxm, slow = 0)$log10_viral_load[
+      which.min(abs(sim_tube(rxm, slow = 0)$time - 24))],
+    slow_day1 = sim_tube(rxm, slow = 1)$log10_viral_load[
+      which.min(abs(sim_tube(rxm, slow = 1)$time - 24))]
+  )
+}))
+batch_tbl |>
+  dplyr::rename("Cell line" = cell, "Fast batch (day 1)" = fast_day1,
+                "Slow batch (day 1)" = slow_day1) |>
+  knitr::kable(digits = 2)
+stopifnot(all(batch_tbl$slow_day1 < batch_tbl$fast_day1))
+```
+
+## IFN is far more potent in HFF-1 than in SK-N-MC
+
+The IC50_IFN estimates (0.0841 IU/mL in HFF-1 vs 5.44 IU/mL in SK-N-MC) imply
+a much stronger IFN response in HFF-1 at a shared clinically relevant 100
+IU/mL.
+
+```{r ifn-potency}
+ifn_red <- function(rxm) {
+  ctrl <- peak_log10(sim_tube(rxm))
+  trt <- peak_log10(sim_tube(rxm, ifn = 100))
+  ctrl - trt
+}
+red_hf <- ifn_red(rx_hf)
+red_sk <- ifn_red(rx_sk)
+cat(sprintf("IFN 100 IU/mL peak reduction: HFF-1 = %.2f, SK-N-MC = %.2f log10\n",
+            red_hf, red_sk))
+stopifnot(red_hf > red_sk)
+```
+
+## FAV has no effect in HFF-1
+
+The HFF-1 model carries no FAV covariate, so supplying a FAV concentration
+leaves the viral burden unchanged (FAV did not penetrate HFF-1 cells).
+
+```{r hff-fav}
+no_fav <- peak_log10(sim_tube(rx_hf, fav = 0))
+hi_fav <- peak_log10(sim_tube(rx_hf, fav = 157.1))
+stopifnot(abs(no_fav - hi_fav) < 1e-6)
+cat(sprintf("HFF-1 peak with FAV 0 vs 157.1 ug/mL: %.3f vs %.3f (identical)\n",
+            no_fav, hi_fav))
+```
+
+# Assumptions and deviations
+
+* **No inter-curve (eta) variability is encoded.** Franco 2021 fixed the
+  between-curve variability for all parameters to a final coefficient of
+  variation of 10% (because replicate variability was small). This describes
+  day-to-day variability of separate in vitro curves, not subject-level IIV.
+  Consistent with the `PiresdeMello_2018_zika_FAV_IFN_RBV` and
+  `Clewe_2018_TB_MTP_GPDI_invitro` in vitro precedents in this registry, the
+  model files use the typical-value point estimates; a user needing stochastic
+  between-curve draws can wrap an outer simulation perturbing the rate
+  constants by 10% CV.
+
+* **Three cell lines, three model files.** Table 1 reports a separate parameter
+  column per cell line; the three fits are independent, so each is a self-
+  contained `.R` file. This vignette walks the paper as a unit.
+
+* **FAV is absent from the HFF-1 model.** FAV did not penetrate HFF-1 cells
+  (neither FAV nor FAV-RTP was detected; Supplemental Figure S1), so Table 1
+  gives FAV entries as n/a for HFF-1 and no FAV effect was estimated. The
+  HFF-1 model therefore omits the FAV covariate and uses an RBV-only form of
+  the competitive inhibition expression (which, with FAV absent, reduces to
+  the RBV Hill function).
+
+* **Batch effect encoded as a STUDY_SLOWGROWTH covariate.** The paper estimated
+  separate `kinfect` and `ksyn` means for the fast- and slow-growth assay
+  batches (Batch-to-batch variability of viral replication). Both reported
+  values are preserved; `STUDY_SLOWGROWTH` (default 0, fast-growth) selects
+  between them, so no reported estimate is dropped.
+
+* **Rapid-equilibrium device.** The methods synchronise intracellular virus
+  release with infected-cell death using an equilibration rate constant
+  `keq = 100 1/h` applied to vi1 together with a factor of 100 on `ksyn`
+  (Methods, Viral replication). Both are encoded as literal structural
+  constants in `model()` rather than estimated parameters, matching the paper.
+
+* **Imax parameters fixed to 1.** The maximum extents of inhibition for IFN,
+  FAV, and RBV were all fixed to 1 (essentially complete inhibition at high
+  concentrations), per the Methods and Results. They are retained in `ini()`
+  as `fixed(1)` for provenance.
+
+* **Plaque-assay limit of detection / Beal M3.** The original fit used the
+  Beal M3 method (S-ADAPT) to handle below-quantification samples. The M3
+  censoring is not enforced during simulation here; a user fitting new data
+  would re-enable M3 in their own control script. The residual error is
+  additive on the log10 PFU/mL scale (`SDin` per cell line).
+
+* **No PK models are included.** The paper's Figure 5 simulations drive the PD
+  model with FAV and IFN plasma concentration-time profiles taken from the
+  authors' previously published PK model (reference [23], the Zika paper).
+  Those human PK input functions are not part of this PD MBM. Users who need
+  the Figure 5 human-regimen simulations should drive `CONC_FAV_UGML` and
+  `CONC_IFN_IUML` from external PK profiles via a time-varying covariate
+  column.
+
+* **Numerical floors never drive observed dynamics.** The `1e-30` added to
+  each `CONC_*` and to `vextra` inside `log10()` only guards 0^0 / log(0)
+  hazards; it is far below the natural scale (vextra peaks near 1e7-1e8
+  PFU/mL) and never displaces a real observation.
+
+# References
+
+Franco EJ, Rodriquez JL, Pomeroy JJ, Hanrahan KC, Brown AN (2021). Combination
+regimens of favipiravir plus interferon alpha inhibit chikungunya virus
+replication in clinically relevant human cell lines. *Microorganisms* 9(2):307.
+[doi:10.3390/microorganisms9020307](https://doi.org/10.3390/microorganisms9020307).

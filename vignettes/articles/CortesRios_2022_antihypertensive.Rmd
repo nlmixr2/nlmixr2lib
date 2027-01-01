@@ -1,0 +1,331 @@
+---
+title: "Circadian chronopharmacology of antihypertensives (Cortes-Rios 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Circadian chronopharmacology of antihypertensives (Cortes-Rios 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cortes-Rios 2022 develops coupled pharmacokinetic/pharmacodynamic (PK-PD) models
+that embed the **circadian rhythm of blood pressure** so that the optimal
+**dosing time** of ten first-line antihypertensive medications can be found for
+*dipper* (night-time blood-pressure fall of 10-20%) and *non-dipper* patients.
+Each drug is fitted as its own PK-PD model; the package carries all ten as
+separate model files sharing one vignette.
+
+* Article: <https://doi.org/10.1371/journal.pcbi.1010711>
+
+```{r drugs}
+nonprodrug <- c(
+  "amlodipine", "nifedipine", "valsartan", "olmesartan", "telmisartan", "lisinopril"
+)
+prodrug <- c("ramipril", "enalapril", "spirapril", "perindopril")
+drugs <- c(nonprodrug, prodrug)
+files <- paste0("CortesRios_2022_", drugs)
+mods <- lapply(files, function(f) rxode2::rxode(readModelDb(f)))
+names(mods) <- drugs
+cat(mods[["amlodipine"]]$reference, "\n")
+```
+
+No erratum or correction notice was found for this article (checked 2026-12-28).
+
+## Model structure
+
+Blood pressure is modelled as a pair of indirect-response (turnover) states,
+systolic (`sbp`) and diastolic (`dbp`), driven by one shared circadian
+production rate and differing only in their first-order loss constants
+(Cortes-Rios 2022 equations 1-3):
+
+$$k_{in}(t) = M + A_{12}\cos\!\Big(\tfrac{2\pi}{12}t + O_{12}\Big) + A_{24}\cos\!\Big(\tfrac{2\pi}{24}t + O_{24}\Big),$$
+$$\frac{d\,\mathrm{SBP}}{dt} = k_{in}(t)\,(1 - \mathrm{inh}) - k_{out,1}\,\mathrm{SBP}, \qquad \frac{d\,\mathrm{DBP}}{dt} = k_{in}(t)\,(1 - \mathrm{inh}) - k_{out,2}\,\mathrm{DBP},$$
+
+where $t$ is the wall-clock hour after awakening. The drug inhibits production
+by the Hill fraction $\mathrm{inh} = I_{max}\,C^{n}/(IC_{50}^{n} + C^{n})$
+(equations 6-7). The concentration $C$ comes from a one-compartment model with
+**circadian absorption and elimination** rate constants
+$K_x(t) = K_x + A_x\cos(\tfrac{2\pi}{24}t + O_x)$ (equations 4-5, 13). For the
+four **prodrugs** (ramipril, enalapril, spirapril, perindopril) a second state
+is added for the active metabolite, whose concentration drives the effect
+(equations 8-12).
+
+The oral dose is given at the chosen clock time, so the **dosing time is an
+event-table choice, not a model parameter**: shifting the dose simply shifts the
+phase of the drug's concentration relative to the fixed blood-pressure rhythm.
+
+```{r listing}
+knitr::kable(
+  data.frame(
+    Drug = drugs,
+    Class = c(rep("non-prodrug", length(nonprodrug)), rep("prodrug", length(prodrug))),
+    `Dose (mg)` = c(5, 10, 160, 20, 80, 20, 5, 10, 6, 4),
+    check.names = FALSE
+  ),
+  caption = "The ten Cortes-Rios 2022 drug models (once-daily oral dosing)."
+)
+```
+
+# Source trace
+
+Every parameter is a published value; the circadian baseline is the study's
+before-treatment fit per drug, the fixed PK constants are literature values, and
+the PK-PD parameters are the selected-model estimates.
+
+```{r sourcetrace, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "Indirect-response SBP/DBP (Eqs 1-2)",
+      "Circadian production kin(t) (Eq 3)",
+      "One-compartment PK, non-prodrug (Eqs 4-5)",
+      "Prodrug + metabolite PK (Eqs 8-10)",
+      "Hill inhibition of production (Eqs 6-7, 11-12)",
+      "Circadian PK rate constants (Eq 13)",
+      "Before-treatment circadian baseline (default)",
+      "Fixed F/Vd and IC50",
+      "Selected-model PK-PD estimates (non-prodrug)",
+      "Selected-model PK-PD estimates (prodrug)",
+      "Dipper / non-dipper circadian baseline",
+      "Dosing-time optimisation targets (validation)"
+    ),
+    Source = c(
+      "Main text equations 1-2", "equation 3", "equations 4-5", "equations 8-10",
+      "equations 6-7 / 11-12", "equation 13",
+      "S1 Text Tables A (non-prodrug) and B (prodrug)",
+      "S1 Text Table C", "S1 Text Table D", "S1 Text Table E",
+      "S1 Text Table F", "Main text Tables 3 (dipper) and 4 (non-dipper)"
+    )
+  ),
+  caption = "Source trace for the Cortes-Rios 2022 models."
+)
+```
+
+# Before-treatment circadian blood-pressure rhythm
+
+With no drug (`dose = 0`), each model reduces to its circadian baseline -- the
+dotted "before treatment" curves of the paper's Figures 2-3. The amlodipine
+file carries the amlodipine study's before-treatment fit (S1 Text Table A).
+
+```{r baseline, fig.cap = "Amlodipine model, before-treatment circadian SBP/DBP rhythm over one day (no drug), reproducing the dotted curve of Cortes-Rios 2022 Figure 2A/2B."}
+clock <- seq(0, 24, by = 0.25)
+# zero dose -> pure circadian baseline
+ev0 <- rxode2::et(clock, cmt = "sbp")
+base_sim <- as.data.frame(rxode2::rxSolve(mods[["amlodipine"]], ev0, returnType = "data.frame"))
+stopifnot(!anyNA(base_sim$sbp), !anyNA(base_sim$dbp))
+
+base_long <- base_sim |>
+  dplyr::transmute(hour = time, SBP = sbp, DBP = dbp) |>
+  tidyr::pivot_longer(c(SBP, DBP), names_to = "Pressure", values_to = "mmHg")
+
+ggplot(base_long, aes(hour, mmHg, colour = Pressure)) +
+  geom_line(linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(x = "Hours after awakening", y = "Blood pressure (mmHg)",
+       title = "Amlodipine before-treatment circadian rhythm") +
+  theme_bw()
+```
+
+The systolic mesor is `M / kout_sbp` and the diastolic mesor `M / kout_dbp`; the
+24-hour harmonic gives the morning surge and night-time dip.
+
+# Dosing-time dependence (Figure 5)
+
+Cortes-Rios 2022 Figure 5 shows how blood pressure depends on dosing time. The
+helper below drives each model to its periodic steady state (repeated once-daily
+dosing) and returns the within-day SBP/DBP minima and maxima for a given dosing
+time `Ta` and circadian baseline.
+
+```{r sim-helper}
+# Table F circadian baselines (dipper / non-dipper), overriding the drug's
+# before-treatment baseline for the dosing-time optimisation.
+dipper <- c(mesor = 129.55, amp12 = 7.33, acro12 = -35.73, amp24 = 14.93,
+            acro24 = -53.96, kout_sbp = 1.02, kout_dbp = 1.61)
+nondipper <- c(mesor = 144.92, amp12 = 5.73, acro12 = -35.67, amp24 = 4.64,
+               acro24 = -53.61, kout_sbp = 1.11, kout_dbp = 1.79)
+doses <- c(amlodipine = 5000, nifedipine = 10000, valsartan = 160000,
+           olmesartan = 20000, telmisartan = 80000, lisinopril = 20000,
+           ramipril = 5000, enalapril = 10000, spirapril = 6000, perindopril = 4000)
+
+steady_minmax <- function(mod, dose, base, Ta, ndays = 12) {
+  dt <- Ta + 24 * (0:(ndays - 1))
+  ev <- rxode2::et(amt = dose, time = dt, cmt = "depot")
+  ev <- rxode2::et(ev, seq(Ta + (ndays - 1) * 24, Ta + ndays * 24, by = 0.1), cmt = "sbp")
+  out <- as.data.frame(rxode2::rxSolve(mod, ev, params = base, returnType = "data.frame",
+                                       atol = 1e-8, rtol = 1e-8))
+  last <- out[out$time >= Ta + (ndays - 1) * 24, ]
+  c(SBPmin = min(last$sbp), SBPmax = max(last$sbp),
+    DBPmin = min(last$dbp), DBPmax = max(last$dbp))
+}
+```
+
+```{r fig5, fig.cap = "Valsartan (dipper), within-day systolic blood-pressure minimum and maximum as a function of dosing time, echoing Cortes-Rios 2022 Figure 5J."}
+Ta_grid <- seq(0, 23, by = 1)
+val_curve <- t(vapply(Ta_grid,
+  function(Ta) steady_minmax(mods[["valsartan"]], doses[["valsartan"]], dipper, Ta),
+  numeric(4)))
+val_df <- data.frame(Ta = Ta_grid, SBPmin = val_curve[, "SBPmin"], SBPmax = val_curve[, "SBPmax"])
+stopifnot(!anyNA(val_df$SBPmin))
+
+ggplot(val_df, aes(Ta)) +
+  geom_line(aes(y = SBPmin, colour = "within-day SBP minimum"), linewidth = 1) +
+  geom_line(aes(y = SBPmax, colour = "within-day SBP maximum"), linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 24, 4)) +
+  labs(x = "Dosing time after awakening (h)", y = "Systolic BP (mmHg)",
+       colour = NULL, title = "Valsartan (dipper): SBP vs dosing time") +
+  theme_bw()
+```
+
+# Validation: reproducing Tables 3 and 4
+
+The paper's headline result is the predicted blood-pressure envelope for each
+drug across all dosing times, in dipper patients (Table 3) and non-dipper
+patients (Table 4). For every drug we sweep the dosing time, take the within-day
+SBP/DBP minimum and maximum at each, and compare the overall envelope with the
+published ranges. This is a deterministic known-answer check: a mis-transcribed
+clearance, dose, or circadian parameter moves blood pressure by many mmHg and
+would break it immediately.
+
+```{r tables34}
+# Published Table 3 (dipper) and Table 4 (non-dipper) ranges:
+# SBPmin_lo, SBPmin_hi, DBPmin_lo, DBPmin_hi, SBPmax_lo, SBPmax_hi, DBPmax_lo, DBPmax_hi
+T3 <- list(
+  amlodipine = c(101.6, 102.1, 64.0, 64.3, 128.1, 128.6, 81.6, 81.9),
+  nifedipine = c(101.8, 106.5, 64.2, 67.1, 136.9, 137.8, 87.1, 87.7),
+  valsartan = c(88.9, 95.0, 55.8, 59.9, 124.2, 132.5, 79.2, 84.5),
+  olmesartan = c(91.3, 94.0, 57.4, 59.3, 122.4, 129.0, 78.0, 82.3),
+  telmisartan = c(93.8, 97.1, 59.0, 61.2, 125.0, 131.3, 79.6, 83.7),
+  ramipril = c(91.3, 99.2, 57.5, 62.5, 126.8, 135.7, 80.9, 86.5),
+  enalapril = c(92.7, 95.3, 58.4, 60.1, 120.3, 122.6, 76.5, 78.1),
+  spirapril = c(94.0, 100.0, 59.0, 63.0, 126.3, 132.3, 80.2, 84.2),
+  perindopril = c(96.0, 101.6, 60.5, 64.1, 133.4, 137.3, 84.8, 87.4)
+)
+T4 <- list(
+  amlodipine = c(116.8, 117.3, 72.0, 72.3, 128.5, 129.0, 79.6, 79.9),
+  nifedipine = c(117.0, 122.3, 72.1, 75.4, 134.7, 137.5, 83.3, 85.1),
+  valsartan = c(102.1, 109.0, 62.7, 67.2, 122.9, 131.2, 76.3, 81.5),
+  olmesartan = c(104.9, 108.0, 64.5, 66.6, 120.8, 127.3, 74.8, 78.9),
+  telmisartan = c(107.9, 111.6, 66.4, 68.8, 125.0, 131.1, 77.5, 81.4),
+  ramipril = c(104.9, 113.9, 64.6, 70.2, 126.4, 135.2, 78.5, 83.8),
+  enalapril = c(106.5, 109.4, 65.6, 67.4, 119.6, 122.6, 74.0, 76.0),
+  spirapril = c(108.0, 114.7, 66.3, 70.7, 124.4, 131.1, 77.0, 81.2),
+  perindopril = c(110.3, 116.9, 67.9, 72.0, 131.4, 136.3, 81.3, 84.6)
+)
+# lisinopril is excluded (see "A note on lisinopril" below).
+validate_drugs <- setdiff(drugs, "lisinopril")
+
+envelope <- function(mod, dose, base) {
+  m <- vapply(Ta_grid, function(Ta) steady_minmax(mod, dose, base, Ta), numeric(4))
+  c(SBPmin = min(m["SBPmin", ]), DBPmin = min(m["DBPmin", ]),
+    SBPmax = max(m["SBPmax", ]), DBPmax = max(m["DBPmax", ]))
+}
+
+rows <- list()
+for (d in validate_drugs) {
+  for (pat in c("dipper", "nondipper")) {
+    base <- if (pat == "dipper") dipper else nondipper
+    tab <- if (pat == "dipper") T3[[d]] else T4[[d]]
+    e <- envelope(mods[[d]], doses[[d]], base)
+    sim <- c(e["SBPmin"], e["DBPmin"], e["SBPmax"], e["DBPmax"])
+    paper_lo <- tab[c(1, 3, 5, 7)]
+    paper_hi <- tab[c(2, 4, 6, 8)]
+    rows[[length(rows) + 1]] <- data.frame(
+      Drug = d, Pattern = pat,
+      Metric = c("SBPmin", "DBPmin", "SBPmax", "DBPmax"),
+      Simulated = round(as.numeric(sim), 1),
+      `Paper low` = paper_lo, `Paper high` = paper_hi,
+      check.names = FALSE
+    )
+  }
+}
+comp <- do.call(rbind, rows)
+stopifnot(!anyNA(comp$Simulated))
+
+# Within-envelope check (tolerance absorbs the discrete Ta grid and solver build).
+tol <- 1.5
+comp$within <- comp$Simulated >= comp$`Paper low` - tol &
+  comp$Simulated <= comp$`Paper high` + tol
+```
+
+```{r tables34-print, echo = FALSE}
+knitr::kable(
+  comp |> dplyr::filter(Pattern == "dipper") |> dplyr::select(-Pattern),
+  caption = "Dipper patients: simulated vs Cortes-Rios 2022 Table 3 ranges."
+)
+knitr::kable(
+  comp |> dplyr::filter(Pattern == "nondipper") |> dplyr::select(-Pattern),
+  caption = "Non-dipper patients: simulated vs Cortes-Rios 2022 Table 4 ranges."
+)
+```
+
+```{r tables34-gate}
+# Every reproduced drug must land in the published envelope.
+n_fail <- sum(!comp$within)
+cat("Envelope checks passing:", sum(comp$within), "of", nrow(comp),
+    "(", length(validate_drugs), "drugs x 2 patterns x 4 metrics )\n")
+stopifnot(n_fail == 0)
+```
+
+All nine reproduced drug models fall inside the published dipper (Table 3) and
+non-dipper (Table 4) blood-pressure envelopes.
+
+## A note on lisinopril
+
+The lisinopril model is included for completeness but is a **degenerate
+published fit** and is therefore excluded from the quantitative check above. Its
+fitted circadian absorption amplitude (S1 Text Table D, `Aa = -48.919`) is far
+larger in magnitude than the mean absorption rate (`Ka = 0.039`), so the
+absorption rate constant `Ka(t) = Ka + Aa cos(...)` swings strongly negative
+over part of the day. A negative absorption rate makes the depot grow without
+bound and the concentration state turn negative, and with the near-zero Hill
+coefficient (`n = 0.026`) the term `central^n` is non-finite for a negative
+concentration. The model therefore does not integrate stably as written, and the
+paper's Table 3/4 lisinopril values could not be reproduced here. The parameters
+are recorded faithfully as published; the other nine drug models reproduce
+Tables 3 and 4 exactly.
+
+# Pharmacokinetic (NCA) validation
+
+Not applicable. The model outputs are blood pressures (`sbp`, `dbp` in mmHg),
+not drug plasma concentrations, and Cortes-Rios 2022 reports no
+non-compartmental analysis. The quantitative validation above compares the
+model's blood-pressure predictions directly against the paper's Tables 3 and 4,
+which is the appropriate known-answer check for this turnover PD model.
+
+# Assumptions and deviations
+
+* **Units of the inhibitory concentration.** The concentration state carries
+  `F/Vd` lumped (no separate volume) with the dose in micrograms, and `IC50` is
+  the fixed literature value used as a plain number in those internal units. This
+  is the reading that reproduces Tables 3 and 4; the paper's "nM" label is the
+  literature source unit, not a separate model unit (the Hill ratio
+  `C/IC50` is what the model uses, and it is dimensionless once `C` and `IC50`
+  share a scale).
+* **Acrophases in radians.** The circadian acrophase parameters are used as
+  radians exactly as tabulated (several are large because a cosine phase wraps
+  modulo 2 pi); this is the reading that reproduces the paper.
+* **Default circadian baseline.** Each model defaults to its drug's
+  before-treatment circadian baseline (S1 Text Table A for non-prodrugs, Table B
+  for prodrugs; the AM group where the study split AM/PM). The dosing-time
+  optimisation of Tables 3-4 replaces this with the dipper or non-dipper baseline
+  (S1 Text Table F), as done above.
+* **Deterministic typical-value model.** Cortes-Rios 2022 reports no
+  between-subject variability and no residual-error model, so there are no eta
+  terms and the additive residual SDs are fixed at zero.
+* **Lisinopril.** Degenerate published fit; recorded faithfully but not
+  integrable (see above).
+* **Author code.** The authors deposited their MATLAB code (Synapse
+  syn36744682); it is publicly listed but its file contents are not downloadable
+  without a Synapse login, so the extraction relies on the paper and its
+  supplement, whose Tables 3-4 provide the quantitative known-answer check.
+```

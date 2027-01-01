@@ -88,20 +88,20 @@ collects them in one place for review.
 | power covariate model on WT | n/a | Equation 14 |
 | exponential categorical covariate model | n/a | Equation 15 |
 | `lka` (patients) | 0.0078 1/h | Table 3, `ka_PMO` |
-| `e_healthy_ka` | log(0.014 / 0.0078) | Table 3, `ka` (HV) vs `ka_PMO` |
+| `cov_healthy_ka` | log(0.014 / 0.0078) | Table 3, `ka` (HV) vs `ka_PMO` |
 | `lvc` | 1.58 L | Table 3, `VC/F` |
-| `e_wt_vc` | 1.50 | Table 3, body weight on `VC/F` |
+| `cov_wt_vc` | 1.50 | Table 3, body weight on `VC/F` |
 | `lvp` | 6.06 L | Table 3, `VP/F` |
-| `e_wt_vp` | 0.52 | Table 3, body weight on `VP/F` |
+| `cov_wt_vp` | 0.52 | Table 3, body weight on `VP/F` |
 | `lq` (patients) | 0.20 L/h | Table 3, `Q/F_PMO` |
-| `e_healthy_q` | log(1.13 / 0.20) | Table 3, `Q/F` (HV) vs `Q/F_PMO` |
+| `cov_healthy_q` | log(1.13 / 0.20) | Table 3, `Q/F` (HV) vs `Q/F_PMO` |
 | `lcl` (Caucasian) | 0.006 L/h | Table 3, `CL/F in Caucasian` |
-| `e_wt_cl` | 0.93 | Table 3, body weight on `CL/F` |
-| `e_black_cl` | log(0.0069 / 0.006) | Table 3, `CL/F on Black` |
-| `e_asian_cl` | log(0.0074 / 0.006) | Table 3, `CL/F on Asian` |
-| `e_sb16_cl` | log(0.9982) | Results 3.3 (implemented CL/F ratio SB16 : DEN) |
+| `cov_wt_cl` | 0.93 | Table 3, body weight on `CL/F` |
+| `cov_black_cl` | log(0.0069 / 0.006) | Table 3, `CL/F on Black` |
+| `cov_asian_cl` | log(0.0074 / 0.006) | Table 3, `CL/F on Asian` |
+| `cov_sb16_cl` | log(0.9982) | Results 3.3 (implemented CL/F ratio SB16 : DEN) |
 | `lrbase_target` (patients) | 15.23 nmol/L | Table 3, `R0_PMO` |
-| `e_healthy_rbase_target` | log(0.98 / 15.23) | Table 3, `R0` (HV) vs `R0_PMO` |
+| `cov_healthy_rbase_target` | log(0.98 / 15.23) | Table 3, `R0` (HV) vs `R0_PMO` |
 | `lksyn` | 0.01 nmol/L/h | Table 3, `ksyn` |
 | `lkint` | 0.022 1/h | Table 3, `kint` |
 | `lkss` | 1.56 nmol/L | Table 3, `KSS` |

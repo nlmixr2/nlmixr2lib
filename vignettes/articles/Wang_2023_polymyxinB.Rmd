@@ -74,11 +74,11 @@ str(readModelDb("Wang_2023_polymyxinB_aki"))
 |---|---|---|
 | Multivariable AKI model | `logit(p) = -4.623 + 0.116 * WBC + 0.040 * AUC` | Wang 2023 Equation 4 |
 | `logit_ref` (`_aki`) | -4.623 | Equation 4 |
-| `e_wbc_logit` | 0.116 per 10^9/L (OR 1.123, 95% CI 1.000-1.260) | Equation 4; Table 2 |
-| `e_auc_logit` | 0.040 per ug*h/mL (OR 1.040, 95% CI 1.013-1.068) | Equation 4; Table 2 |
+| `cov_wbc_logit` | 0.116 per 10^9/L (OR 1.123, 95% CI 1.000-1.260) | Equation 4; Table 2 |
+| `cov_auc_logit` | 0.040 per ug*h/mL (OR 1.040, 95% CI 1.013-1.068) | Equation 4; Table 2 |
 | Univariate AKI model | `logit(p) = -2.742 + 0.845 * C1/2t` | Wang 2023 Equation 5 |
 | `logit_ref` (`_aki_cmid`) | -2.742 | Equation 5 |
-| `e_cmid_logit` | 0.845 per ug/mL | Equation 5 |
+| `cov_cmid_logit` | 0.845 per ug/mL | Equation 5 |
 | AUC estimator for `AUC_POLYMYXINB` | `Ke = ln(C1/C2)/t`; `AUC = t'(Ceoi + Ct)/2 + (Ceoi - Ct)/Ke` | Equations 2-3 (after Pai 2014) |
 | `addSd_prob_aki` | fixed 0.001 | Not from source (Bernoulli likelihood); see Assumptions |
 | Observed group summaries used below | WBC, C1/2t, AUC, Cmax, Cmin by AKI status | Table 1 |
@@ -118,9 +118,9 @@ theta_aki <- rxode2::rxode(readModelDb("Wang_2023_polymyxinB_aki"))$theta
 theta_cmid <- rxode2::rxode(readModelDb("Wang_2023_polymyxinB_aki_cmid"))$theta
 
 landmarks <- c(
-  or_wbc = exp(theta_aki[["e_wbc_logit"]]),
-  or_auc = exp(theta_aki[["e_auc_logit"]]),
-  cmid_at_p50 = -theta_cmid[["logit_ref"]] / theta_cmid[["e_cmid_logit"]],
+  or_wbc = exp(theta_aki[["cov_wbc_logit"]]),
+  or_auc = exp(theta_aki[["cov_auc_logit"]]),
+  cmid_at_p50 = -theta_cmid[["logit_ref"]] / theta_cmid[["cov_cmid_logit"]],
   p_at_3.24 = prob_aki(mod_cmid, data.frame(CMID_INTERVAL = 3.24))
 )
 round(landmarks, 4)

@@ -114,9 +114,9 @@ Bausch_2024_cefazolin <- function() {
     # legend gloss is a leftover from the earlier kd-only variant that
     # Table S3 shows the authors tried and rejected.
     # ----------------------------------------------------------------
-    e_crcl_cl <- 1.2;        label("Exponent on (CRCL / 80.1634) for unbound clearance (unitless)")            # Table S2 GFR_CL = 1.2 [5.0% RSE]; bootstrap median 1.2, 95% CI 0.9-1.4
-    e_wt_vc   <- fixed(1.0); label("Exponent on (WT / 70) for unbound volume of distribution (unitless)")      # Table S2 "Weight_V (fixed)" = 1.0; no RSE, bootstrap n/a
-    e_alb_ns  <- 2.4;        label("Exponent on (ALB / 24.0844) for the non-saturable constant NS (unitless)") # Table S2 Albumin_NS = 2.4 [12.0% RSE]; bootstrap median 2.8, 95% CI 1.8-3.9
+    cov_crcl_cl <- 1.2;        label("Exponent on (CRCL / 80.1634) for unbound clearance (unitless)")            # Table S2 GFR_CL = 1.2 [5.0% RSE]; bootstrap median 1.2, 95% CI 0.9-1.4
+    cov_wt_vc   <- fixed(1.0); label("Exponent on (WT / 70) for unbound volume of distribution (unitless)")      # Table S2 "Weight_V (fixed)" = 1.0; no RSE, bootstrap n/a
+    cov_alb_ns  <- 2.4;        label("Exponent on (ALB / 24.0844) for the non-saturable constant NS (unitless)") # Table S2 Albumin_NS = 2.4 [12.0% RSE]; bootstrap median 2.8, 95% CI 1.8-3.9
 
     # ----------------------------------------------------------------
     # Inter-individual variability (Bausch 2024 Supplementary Table S2,
@@ -187,15 +187,15 @@ Bausch_2024_cefazolin <- function() {
     #    creatinine-clearance power term and its occasion-specific IOV
     #    eta but no IIV eta; V carries the weight power term (exponent
     #    fixed at 1) and its IIV eta.
-    cl <- exp(lcl + iov_cl) * (CRCL / 80.1634)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + iov_cl) * (CRCL / 80.1634)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 3. Albumin-binding constants. Bmax carries IIV; NS carries the
     #    albumin power term and its occasion-specific IOV eta; kd is a
     #    typical value with no random effect and no covariate.
     bmax_pb <- exp(lbmax_pb + etalbmax_pb)
     kd_pb   <- exp(lkd_pb)
-    ns_pb   <- exp(lns_pb + iov_ns) * (ALB / 24.0844)^e_alb_ns
+    ns_pb   <- exp(lns_pb + iov_ns) * (ALB / 24.0844)^cov_alb_ns
 
     # 4. Micro-constant. Elimination acts on the unbound concentration,
     #    CL * Cu = (CL / V) * central, so the amount kinetics stay

@@ -58,7 +58,7 @@ PK/PD model as -0.414**, and the surrounding narrative confirms the
 direction: "Inter-compartmental clearance (Q) was lower in patients
 with mutant type gene VEGF-A rs699947" (paper section 2.4, paragraph
 before the equation). The packaged model uses **Table 3's -0.414**;
-the in-file source-trace comment for `e_vegfa_rs699947_q` flags the
+the in-file source-trace comment for `cov_vegfa_rs699947_q` flags the
 text-vs-table discrepancy.
 
 No formal corrigendum has been published at the time of extraction
@@ -97,9 +97,9 @@ The same metadata is available programmatically via
 | `le0` (E0, ng/L)                  | log(684)   | Papachristos 2020 Table 3, E0pop                         |
 | `imax_vegf` (Imax, fraction)          | 0.951      | Papachristos 2020 Table 3, Imaxpop                       |
 | `lic50` (IC50, mg/L)              | log(29.1)  | Papachristos 2020 Table 3, IC50pop                       |
-| `e_wt_cl` (allometric exponent)   | 0.78       | Papachristos 2020 Table 3, "log(weight/70) on CL"        |
-| `e_icam1_rs1799969_cl`            | -0.423     | Papachristos 2020 Table 3, "ICAM-1 rs1799969 mutant on CL" |
-| `e_vegfa_rs699947_q`              | -0.414     | Papachristos 2020 Table 3, "VEGF-A rs699947 mutant on Q" — supersedes the text typo "0.378" in section 2.4 |
+| `cov_wt_cl` (allometric exponent)   | 0.78       | Papachristos 2020 Table 3, "log(weight/70) on CL"        |
+| `cov_icam1_rs1799969_cl`            | -0.423     | Papachristos 2020 Table 3, "ICAM-1 rs1799969 mutant on CL" |
+| `cov_vegfa_rs699947_q`              | -0.414     | Papachristos 2020 Table 3, "VEGF-A rs699947 mutant on Q" — supersedes the text typo "0.378" in section 2.4 |
 | `etalcl` variance                 | 0.11424    | Papachristos 2020 Table 3, ω_CL = 0.338 (var = SD²)      |
 | `etalq` variance                  | 0.36120    | Papachristos 2020 Table 3, ω_Q = 0.601                   |
 | `cov(etalcl, etalq)`              | -0.19891   | Papachristos 2020 Table 3, ρ(Q,CL) = -0.979 × 0.338 × 0.601 |
@@ -347,7 +347,7 @@ mechanism), yield larger V1 and (in the PK/PD case) larger CL.
   in the PK/PD model, and the surrounding paragraph confirms the
   *negative* direction ("Q ... was lower"). The packaged model uses
   Table 3's -0.414. See the *Errata note* section above and the
-  in-file `e_vegfa_rs699947_q` source-trace comment.
+  in-file `cov_vegfa_rs699947_q` source-trace comment.
 - **Imax distributional assumption.** Per paper section 4.6, Imax was
   modelled with a logit-normal distribution constrained to (0, 1)
   during fitting. Table 3 reports no ω_Imax random-effect SD, so the

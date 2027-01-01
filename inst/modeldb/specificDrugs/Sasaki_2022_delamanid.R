@@ -155,19 +155,19 @@ Sasaki_2022_delamanid <- function() {
     label("Typical fraction of delamanid clearance forming DM-6705; reference >= 6 years (fraction)") # Results: 'FM was fixed to 1.0 (estimation would render the model structurally unidentifiable)'
 
     # Covariate effects (Sasaki 2022 Table 2 and footnote c).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q/F, CLM/F and QM/F (unitless)") # Table 2 'Allometric exponent for wt on CL/F, Q/F, CLM/F, and QM/F' = 0.75 Fixed
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric exponent of body weight on Vc/F, Vp/F, VcM/F and VpM/F (unitless)") # Table 2 'Allometric exponent for wt on Vc/F, Vp/F, VcM/F, and VpM/F' = 1.00 Fixed
-    e_form_dt_mtt <- fixed(0.495)
+    cov_form_dt_mtt <- fixed(0.495)
     label("Fractional change in mean absorption time for the dispersible tablet (unitless)") # Table 2 'Formulation (dispersible tablet) on MAT' = 0.495 Fixed (footnote a: from the model including adult trial 245)
-    e_form_dt_fdepot <- fixed(-0.158)
+    cov_form_dt_fdepot <- fixed(-0.158)
     label("Fractional change in F1 for the dispersible tablet (unitless)") # Table 2 'Formulation (dispersible tablet) on F1' = -0.158 Fixed (footnote a)
-    e_age_fdepot <- 0.201
+    cov_age_fdepot <- 0.201
     label("Linear decrease in F1 per year of age below 2 years (1/year)") # Table 2 'Age on F1: linear slope below 2 yrs (1/yrs)' = 0.201 (RSE 35.5%)
-    e_dose_le50_fdepot <- fixed(0.580)
+    cov_dose_le50_fdepot <- fixed(0.580)
     label("Fractional increase in F1 for doses of 50 mg or less (unitless)") # Table 2 'Dose on F1: increase dose = 50 mg and lower' = 0.580 Fixed (footnote b: adult model, 50-400 mg)
-    e_age_fm <- 0.0654
+    cov_age_fm <- 0.0654
     label("Linear decrease in the fraction metabolised per year of age below 6 years (1/year)") # Table 2 'Age on FM: linear slope below 6 yrs (1/yrs)' = 0.0654 (RSE 17.9%)
 
     # Inter-individual variability. Table 2 reports CV%; variances are
@@ -210,8 +210,8 @@ Sasaki_2022_delamanid <- function() {
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2 + oc3 * etaiov_mtt_3 + oc4 * etaiov_mtt_4
 
     # Allometric scaling around 33.5 kg (Table 2 footnote c).
-    wt_cl <- (WT / 33.5)^e_wt_cl
-    wt_v <- (WT / 33.5)^e_wt_vc
+    wt_cl <- (WT / 33.5)^cov_wt_cl
+    wt_v <- (WT / 33.5)^cov_wt_vc
 
     # Delamanid disposition.
     cl <- exp(lcl + etalcl) * wt_cl
@@ -227,19 +227,19 @@ Sasaki_2022_delamanid <- function() {
 
     # Absorption: dose into depot, then three transit compartments, all
     # with the same rate constant; MAT spans the four first-order steps.
-    mtt <- exp(lmtt + iov_mtt) * (1 + e_form_dt_mtt * FORM_DELAMANID_DT)
+    mtt <- exp(lmtt + iov_mtt) * (1 + cov_form_dt_mtt * FORM_DELAMANID_DT)
     ktr <- 4 / mtt
 
     # Bioavailability (Table 2 footnote c): linear age effect below 2 years,
     # dispersible-tablet effect and low-dose (<= 50 mg) effect.
-    f_age <- 1 - e_age_fdepot * (2 - AGE) * (AGE < 2)
-    f_form <- 1 + e_form_dt_fdepot * FORM_DELAMANID_DT
-    f_dose <- 1 + e_dose_le50_fdepot * (DOSE_DELAMANID_MG <= 50)
+    f_age <- 1 - cov_age_fdepot * (2 - AGE) * (AGE < 2)
+    f_form <- 1 + cov_form_dt_fdepot * FORM_DELAMANID_DT
+    f_dose <- 1 + cov_dose_le50_fdepot * (DOSE_DELAMANID_MG <= 50)
     fdepot <- exp(lfdepot + iov_fdepot) * f_age * f_form * f_dose
 
     # Fraction of delamanid clearance forming DM-6705 (linear age effect
     # below 6 years).
-    age_fm <- 1 - e_age_fm * (6 - AGE) * (AGE < 6)
+    age_fm <- 1 - cov_age_fm * (6 - AGE) * (AGE < 6)
     fm <- exp(lfm + etalfm) * age_fm
 
     kel <- cl / vc

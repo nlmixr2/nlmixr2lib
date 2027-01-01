@@ -51,7 +51,7 @@ Aoki_2024_bosentan_pbpk <- function() {
   # The liver is a five-compartment tandem dispersion model, so the
   # hepatic states carry a 1..5 index that no canonical compartment name
   # covers. The stems follow the canonical PBPK sub-compartment
-  # vocabulary of inst/references/compartment-names.md
+  # vocabulary of data-raw/registers/compartments/
   # (`pbpkSubCompartmentRegex`): `is_liver` is the hepatic extracellular
   # (sinusoidal) space and `int_liver` is the intracellular
   # (hepatocyte) space; only the 1..5 dispersion index is

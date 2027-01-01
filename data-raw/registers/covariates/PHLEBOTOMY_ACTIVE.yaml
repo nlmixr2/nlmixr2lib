@@ -35,7 +35,7 @@ notes: 'Named `ACTIVE` rather than `STATUS` on the same split as `APHERESIS_LIPO
   such as `rxSolve(..., hmax = 1)`; LSODA otherwise steps over the window and returns
   no drop. Distinct from `APHERESIS_LIPO_ACTIVE`, which removes lipoproteins from
   plasma and returns the cells; a phlebotomy removes whole blood. Distinct from the
-  phlebotomy-probability output `prob_phlebotomy` in `compartment-names.md`, which
+  phlebotomy-probability output `prob_phlebotomy` in `data-raw/registers/compartments/`, which
   is the chance that a clinician orders a phlebotomy at a given hematocrit rather
   than the procedure itself.'
 gloss: canonical for phlebotomy-active indicator (time-varying per-procedure gate)

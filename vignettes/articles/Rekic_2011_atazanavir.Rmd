@@ -57,7 +57,7 @@ collects them in one place for review.
 | Allometric exponent on V/F | 1 (FIXED a priori) | Rekic 2011 Methods, Eq. 1 |
 | IIV V/F | 53.1% CV (RSE 43.6%) | Rekic 2011 Table I PK IIV column |
 | IIV CL/F | 43.8% CV (RSE 19.5%) | Rekic 2011 Table I PK IIV column |
-| PK proportional residual | 51.0% (95% CI 42.7-59.3%) | Rekic 2011 Table I PD row, `sigma_prop` column (paper labels the PK proportional residual at the head of the PD row) |
+| PK residual SD on the log scale | 51.0% (95% CI 42.7-59.3%) | Rekic 2011 Table I PD row, `sigma_prop` column (paper labels the PK residual at the head of the PD row); concentrations were natural-log transformed (Methods "Data Analysis") |
 | Bilirubin baseline | 7.69 umol/L (95% CI 6.99-8.39) | Rekic 2011 Table I PD row |
 | `kout` | 0.420 1/h (95% CI 0.36-0.48) | Rekic 2011 Table I PD row |
 | `Imax` | 91.0% (95% CI 87-94%) | Rekic 2011 Table I PD row |

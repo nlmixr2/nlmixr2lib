@@ -100,7 +100,7 @@ Du_2022_busulfan <- function() {
     ffat_cl <- 0.692;  label("Fraction of fat mass contributing to NFM on CL (unitless)")           # Table 2 Ffat_CL = 0.692
 
     # Allometric exponent on CL fixed to the theory-based value in Model III.
-    e_nfm_cl <- fixed(0.75);  label("Allometric exponent of NFM on CL (unitless)")                  # Methods; Table 1 Model III k1 = 0.75 (fixed)
+    cov_nfm_cl <- fixed(0.75);  label("Allometric exponent of NFM on CL (unitless)")                  # Methods; Table 1 Model III k1 = 0.75 (fixed)
 
     # Sigmoid maturation of CL on postmenstrual age (Supplementary Equation S5).
     tm50_mat <- 31.0;  label("Postmenstrual age at which CL reaches 50% of the adult value (week)") # Table 2 TM50 = 31.0 weeks
@@ -130,7 +130,7 @@ Du_2022_busulfan <- function() {
     fmat <- 1 / (1 + (pma / tm50_mat)^(-hill_mat))
 
     # Equation 1 (CL) and Equation 2 (V; exponent 1, Ffat_V = 0 so NFM = FFM).
-    cl <- exp(lcl + etalcl) * (nfm_cl / nfm_std_cl)^e_nfm_cl * fmat
+    cl <- exp(lcl + etalcl) * (nfm_cl / nfm_std_cl)^cov_nfm_cl * fmat
     vc <- exp(lvc + etalvc) * (FFM / 56.1)
 
     kel <- cl / vc

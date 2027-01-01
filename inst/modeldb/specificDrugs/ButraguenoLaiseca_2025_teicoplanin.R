@@ -305,8 +305,8 @@ ButraguenoLaiseca_2025_teicoplanin <- function() {
     # Body weight was NOT retained on V2 or CLD ("including body weight as a
     # covariate in V2 and CLD did not improve model fit").
     # -----------------------------------------------------------------------
-    e_wt_cl_renal <- fixed(0.75); label("Allometric exponent on (WT/8) for CLR (unitless)")  # Results, Covariate selection: exponent 0.75 on CLR
-    e_wt_vc       <- fixed(1);    label("Allometric exponent on (WT/8) for V1 (unitless)")   # Results, Covariate selection: exponent 1 on V1
+    cov_wt_cl_renal <- fixed(0.75); label("Allometric exponent on (WT/8) for CLR (unitless)")  # Results, Covariate selection: exponent 0.75 on CLR
+    cov_wt_vc       <- fixed(1);    label("Allometric exponent on (WT/8) for V1 (unitless)")   # Results, Covariate selection: exponent 1 on V1
 
     # -----------------------------------------------------------------------
     # HAEMOFILTER-SIZE EFFECT ON THE CKRT CLEARANCE ARM -- Table 2:
@@ -318,14 +318,14 @@ ButraguenoLaiseca_2025_teicoplanin <- function() {
     #   Large  (1.2 m^2) = 5.04  (RSE 14%; SIR 95% CI 3.80-6.26)
     #
     # Encoded as a pair of mutually exclusive binary indicators applied as
-    # e_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
-    # e_filt_sa_large_cl_hemodialysis^FILT_SA_LARGE so that the small filter
+    # cov_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
+    # cov_filt_sa_large_cl_hemodialysis^FILT_SA_LARGE so that the small filter
     # (both indicators 0) recovers the reference multiplier of 1. This is the
     # same power-encoding precedent used by Goti 2018 vancomycin and by
     # Patel 2011 fluconazole for binary multiplicative covariate factors.
     # -----------------------------------------------------------------------
-    e_filt_sa_med_cl_hemodialysis   <- 3.58; label("Multiplicative factor on CLKRT for a medium 0.6 m2 filter; vs small (unitless)")  # Table 2: theta_FILT Med = 3.58
-    e_filt_sa_large_cl_hemodialysis <- 5.04; label("Multiplicative factor on CLKRT for a large 1.2 m2 filter; vs small (unitless)")   # Table 2: theta_FILT Large = 5.04
+    cov_filt_sa_med_cl_hemodialysis   <- 3.58; label("Multiplicative factor on CLKRT for a medium 0.6 m2 filter; vs small (unitless)")  # Table 2: theta_FILT Med = 3.58
+    cov_filt_sa_large_cl_hemodialysis <- 5.04; label("Multiplicative factor on CLKRT for a large 1.2 m2 filter; vs small (unitless)")   # Table 2: theta_FILT Large = 5.04
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Table 2, "IIV (%) (RSE, %)" column.
@@ -386,15 +386,15 @@ ButraguenoLaiseca_2025_teicoplanin <- function() {
     # the renal arm is zero (Table 2 footnote a) and the total clearance is
     # the filter-size-adjusted haemofilter clearance.
     # -------------------------------------------------------------------
-    cl_renal <- (1 - RRT_CRRT_ACTIVE) * exp(lcl_renal + etalcl_renal) * (WT / 8)^e_wt_cl_renal
+    cl_renal <- (1 - RRT_CRRT_ACTIVE) * exp(lcl_renal + etalcl_renal) * (WT / 8)^cov_wt_cl_renal
 
     cl_hemodialysis <-
       RRT_CRRT_ACTIVE * exp(lcl_hemodialysis + etalcl_hemodialysis) *
-      e_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
-      e_filt_sa_large_cl_hemodialysis^FILT_SA_LARGE
+      cov_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
+      cov_filt_sa_large_cl_hemodialysis^FILT_SA_LARGE
 
     cl <- cl_renal + cl_hemodialysis
-    vc <- exp(lvc + etalvc) * (WT / 8)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 8)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 

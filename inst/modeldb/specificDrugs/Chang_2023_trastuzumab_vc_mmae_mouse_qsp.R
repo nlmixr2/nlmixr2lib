@@ -85,7 +85,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
   # (IT) dose, 0 = intravenous or subcutaneous. Gates the FIT retained-fraction
   # bioavailability on IT doses placed in the central compartment (the escaped
   # ~25% of an IT dose that immediately reaches plasma). See
-  # inst/references/covariate-columns.md (ROUTE_IT).
+  # data-raw/registers/covariates/ (ROUTE_IT).
   covariateData <- list(
     ROUTE_IT = list(
       description = "Intratumoral-vs-IV administration route indicator (1 = IT, 0 = IV/SC)",

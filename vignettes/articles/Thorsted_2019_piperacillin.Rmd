@@ -48,8 +48,8 @@ present in 87% of episodes and bacteraemia in 11% (Table 1).
 | `lvc` | log(16.0 L) at 70 kg | Table 2 |
 | `lq` | log(0.237 L/h) at 70 kg | Table 2 |
 | `lvp` | log(3.40 L) at 70 kg | Table 2 |
-| `e_wt_cl`, `e_wt_q` | fixed 0.75 | Methods 'Pharmacokinetic modelling'; Table 2 footnote b |
-| `e_wt_vc`, `e_wt_vp` | fixed 1.0 | Methods 'Pharmacokinetic modelling'; Table 2 footnote b |
+| `cov_wt_cl`, `cov_wt_q` | fixed 0.75 | Methods 'Pharmacokinetic modelling'; Table 2 footnote b |
+| `cov_wt_vc`, `cov_wt_vp` | fixed 1.0 | Methods 'Pharmacokinetic modelling'; Table 2 footnote b |
 | Allometric reference weight | 70 kg | Table 2 footnote b |
 | `etaiov_cl_1` ... `etaiov_cl_4` | log(1 + 0.166^2) = 0.027183 | Table 2 'CV%CL' 16.6%, inter-fever-episode variability |
 | No IIV on any parameter | -- | Results: IIV 'became insignificant' once IOV was added |

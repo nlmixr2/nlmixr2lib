@@ -6,7 +6,7 @@ Papathanasiou_2026_belantamab_plt_decrease <- function() {
     "belantamab mafodotin, bortezomib and dexamethasone; fitted to the",
     "pooled belantamab mafodotin + bortezomib + dexamethasone (BVd)",
     "arms of DREAMM-6 Arm B and DREAMM-7 (n = 349) (Papathanasiou",
-    "2026). logit(prob_plt_decrease) = logite0 + e_plt_logit * PLT. No",
+    "2026). logit(prob_plt_decrease) = logite0 + cov_plt_logit * PLT. No",
     "exposure measure was retained. Supplementary Table 7 prints only",
     "the odds ratio (0.684 per 25 x 10^9/L); the slope is log(OR)/25.",
     "The intercept is NOT printed: it was back-solved from the",
@@ -72,7 +72,7 @@ Papathanasiou_2026_belantamab_plt_decrease <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- 4.1262; label("Logit of the probability with every covariate at zero (unitless)") # back-solved: logistic score equation (mean fitted probability = 264/348 = 75.9%, Supplementary Table 6) over a lognormal baseline platelet distribution with the Table 1 mean 183 and SD 69.9 x 10^9/L; not printed
-    e_plt_logit <- log(0.684) / 25; label("Log-odds change per unit of baseline platelet count (1/(10^9/L))") # Supplementary Table 7 'Probability of occurrence of grade >=3 thrombocytopenia' baseline platelet count OR 0.684 (0.607, 0.763) per 25 x 10^9/L
+    cov_plt_logit <- log(0.684) / 25; label("Log-odds change per unit of baseline platelet count (1/(10^9/L))") # Supplementary Table 7 'Probability of occurrence of grade >=3 thrombocytopenia' baseline platelet count OR 0.684 (0.607, 0.763) per 25 x 10^9/L
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -81,7 +81,7 @@ Papathanasiou_2026_belantamab_plt_decrease <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_plt_logit * PLT
+      cov_plt_logit * PLT
     prob_plt_decrease <- expit(logit_p)
     prob_plt_decrease ~ add(addSd_prob_plt_decrease)
   })

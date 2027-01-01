@@ -108,16 +108,16 @@ Li_2019_abatacept <- function() {
     # published estimates for the 10 covariate effects retained in the final
     # model (MTX was dropped by backward elimination and is not included in
     # the Methods/Results final-model equation).
-    e_wt_cl    <-  0.651;  label("Power exponent of (WT/70 kg) on CL (unitless)")                              # Li 2019 Table 1B: CL~BWT = 0.651
-    e_wt_vc    <-  0.452;  label("Power exponent of (WT/70 kg) on VC (unitless)")                              # Li 2019 Table 1B: VC~BWT = 0.452
-    e_wt_vp    <-  0.457;  label("Power exponent of (WT/70 kg) on VP (unitless)")                              # Li 2019 Table 1B: VP~BWT = 0.457
-    e_age_cl   <- -0.186;  label("Power exponent of (AGE/50 yr) on CL (unitless)")                             # Li 2019 Table 1B: CL~AGE = -0.186
-    e_alb_cl   <- -0.687;  label("Power exponent of (ALB/4.0 g/dL) on CL (unitless)")                          # Li 2019 Table 1B: CL~ALB = -0.687 (reference 4.0 g/dL; paper typo 'mg/dL')
-    e_crcl_cl  <-  0.162;  label("Power exponent of (CRCL/90 mL/min/1.73m^2) on CL (unitless)")                # Li 2019 Table 1B: CL~cGFR = 0.162
-    e_swol_cl  <-  0.0965; label("Power exponent of ((SWOL_28JOINT+1)/(16+1)) on CL (unitless)")               # Li 2019 Table 1B: CL~SWOL = 0.0965
-    e_sexf_cl  <- -0.0722; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")             # Li 2019 Table 1B: CL~SEX = -0.0722
-    e_nsaid_cl <-  0.0640; label("Exponential coefficient on CL for concomitant NSAID use (unitless)")          # Li 2019 Table 1B: CL~NSAID = 0.0640
-    e_form_f   <- -1.16;   label("Additive coefficient on logit-F for SC phase-2 formulation (unitless)")       # Li 2019 Table 1B: F~FORM = -1.16
+    cov_wt_cl    <-  0.651;  label("Power exponent of (WT/70 kg) on CL (unitless)")                              # Li 2019 Table 1B: CL~BWT = 0.651
+    cov_wt_vc    <-  0.452;  label("Power exponent of (WT/70 kg) on VC (unitless)")                              # Li 2019 Table 1B: VC~BWT = 0.452
+    cov_wt_vp    <-  0.457;  label("Power exponent of (WT/70 kg) on VP (unitless)")                              # Li 2019 Table 1B: VP~BWT = 0.457
+    cov_age_cl   <- -0.186;  label("Power exponent of (AGE/50 yr) on CL (unitless)")                             # Li 2019 Table 1B: CL~AGE = -0.186
+    cov_alb_cl   <- -0.687;  label("Power exponent of (ALB/4.0 g/dL) on CL (unitless)")                          # Li 2019 Table 1B: CL~ALB = -0.687 (reference 4.0 g/dL; paper typo 'mg/dL')
+    cov_crcl_cl  <-  0.162;  label("Power exponent of (CRCL/90 mL/min/1.73m^2) on CL (unitless)")                # Li 2019 Table 1B: CL~cGFR = 0.162
+    cov_swol_cl  <-  0.0965; label("Power exponent of ((SWOL_28JOINT+1)/(16+1)) on CL (unitless)")               # Li 2019 Table 1B: CL~SWOL = 0.0965
+    cov_sexf_cl  <- -0.0722; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")             # Li 2019 Table 1B: CL~SEX = -0.0722
+    cov_nsaid_cl <-  0.0640; label("Exponential coefficient on CL for concomitant NSAID use (unitless)")          # Li 2019 Table 1B: CL~NSAID = 0.0640
+    cov_form_f   <- -1.16;   label("Additive coefficient on logit-F for SC phase-2 formulation (unitless)")       # Li 2019 Table 1B: F~FORM = -1.16
 
     # Inter-individual variability - Li 2019 Table 1A reports variances
     # (omega^2) with SDs in parentheses. Full-block matrix on CL, VC, Q, VP;
@@ -151,15 +151,15 @@ Li_2019_abatacept <- function() {
     # 70 kg, alb_gdL 4.0 g/dL (paper typo 'mg/dL'), cGFR 90 mL/min/1.73 m^2,
     # swollen joint count 16, not on NSAIDs, phase-3 SC formulation.
     cl <- exp(lcl + etalcl) *
-          (WT / 70)^e_wt_cl *
-          (AGE / 50)^e_age_cl *
-          (alb_gdL / 4.0)^e_alb_cl *
-          (CRCL / 90)^e_crcl_cl *
-          ((SWOL_28JOINT + 1) / (16 + 1))^e_swol_cl *
-          exp(SEXF * e_sexf_cl + CONMED_NSAID * e_nsaid_cl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+          (WT / 70)^cov_wt_cl *
+          (AGE / 50)^cov_age_cl *
+          (alb_gdL / 4.0)^cov_alb_cl *
+          (CRCL / 90)^cov_crcl_cl *
+          ((SWOL_28JOINT + 1) / (16 + 1))^cov_swol_cl *
+          exp(SEXF * cov_sexf_cl + CONMED_NSAID * cov_nsaid_cl)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # KA is parameterised per Li 2019 to ensure KA > k_el (flip-flop
     # prevention): KA_i = KA_TV * exp(etaKA) + CL_i / VC_i.
@@ -169,7 +169,7 @@ Li_2019_abatacept <- function() {
     # Logit-scale SC bioavailability with independent IIV; the phase-2
     # formulation indicator is additive on the logit scale. F_abs is bounded
     # in (0, 1) via the inverse logit.
-    logit_f <- logitfdepot + etalogitfdepot + FORM_ABA_PHASE2 * e_form_f
+    logit_f <- logitfdepot + etalogitfdepot + FORM_ABA_PHASE2 * cov_form_f
     fdepot  <- expit(logit_f)
 
     # Two-compartment PK; IV doses go directly to central, SC doses to depot

@@ -72,9 +72,9 @@ the main publication.
 | Equation / parameter   | Value      | Source location |
 |------------------------|-----------:|-----------------|
 | `e0_bmi` (typical BMI at age 70.8, male, non-T/T) | 22.6 kg/m^2 | s010 .lst THETA(1) E0 |
-| `e_age_bmi` (power exponent on AGE/70.8)          | -0.0709     | s010 .lst THETA(2) Age |
-| `e_sexf_bmi` (female multiplier)                  | 0.968       | s010 .lst THETA(3) Gender |
-| `e_dsbal_tt_bmi` (additive shift for DsbA-L T/T)  | 1.50 kg/m^2 | s010 .lst THETA(4) DsbA-L |
+| `cov_age_bmi` (power exponent on AGE/70.8)          | -0.0709     | s010 .lst THETA(2) Age |
+| `cov_sexf_bmi` (female multiplier)                  | 0.968       | s010 .lst THETA(3) Gender |
+| `cov_dsbal_tt_bmi` (additive shift for DsbA-L T/T)  | 1.50 kg/m^2 | s010 .lst THETA(4) DsbA-L |
 | `etae0_bmi` IIV variance on E0                    | 0.0150      | s010 .lst OMEGA(1,1) |
 | `expSd` log-normal residual variance              | 6.59e-4     | s010 .lst SIGMA(1,1) |
 | Model form: BMI = E0 * A(SEXF) * (AGE/70.8)^p + B(DSBAL_TT) | n/a | Eq. 1 / s010 $PRED |
@@ -87,12 +87,12 @@ the main publication.
 | `bmi50_m17` (BMI50 - 17 at reference covariates)  | 6.42 kg/m^2 | s011 .lst THETA(2) LGT50 |
 | `logit_max_base` (Emax of logit at reference)     | 4.17        | s011 .lst THETA(3) LGTMAX |
 | `hill_bmi` (Hill exponent on BMI - 17)            | 3.43        | s011 .lst THETA(4) GAMMA |
-| `e_pnpla3_cg_bmi50` (PNPLA3 C/G factor on BMI50-17) | 0.761     | s011 .lst THETA(5) PNPLA3=1 |
-| `e_pnpla3_gg_bmi50` (PNPLA3 G/G factor on BMI50-17) | 0.592     | s011 .lst THETA(6) PNPLA3=2 |
-| `e_sexf_lmax` (female shift on logit_max)         | 1.02        | s011 .lst THETA(7) GENDER |
-| `e_hdlc_lmax` (HDLC slope on logit_max, /mg/dL)   | -0.0603     | s011 .lst THETA(8) HDL |
-| `e_hba1c_bmi50` (HBA1C power exponent on BMI50-17)| -3.34       | s011 .lst THETA(9) HbA1c |
-| `e_ldlc_lmax` (LDLC slope on logit_max, /mg/dL)   | 0.00922     | s011 .lst THETA(10) LDL |
+| `cov_pnpla3_cg_bmi50` (PNPLA3 C/G factor on BMI50-17) | 0.761     | s011 .lst THETA(5) PNPLA3=1 |
+| `cov_pnpla3_gg_bmi50` (PNPLA3 G/G factor on BMI50-17) | 0.592     | s011 .lst THETA(6) PNPLA3=2 |
+| `cov_sexf_lmax` (female shift on logit_max)         | 1.02        | s011 .lst THETA(7) GENDER |
+| `cov_hdlc_lmax` (HDLC slope on logit_max, /mg/dL)   | -0.0603     | s011 .lst THETA(8) HDL |
+| `cov_hba1c_bmi50` (HBA1C power exponent on BMI50-17)| -3.34       | s011 .lst THETA(9) HbA1c |
+| `cov_ldlc_lmax` (LDLC slope on logit_max, /mg/dL)   | 0.00922     | s011 .lst THETA(10) LDL |
 | `etalgt_nafld` IIV variance (FIXED 0)             | 0 (FIX)     | s011 .lst $OMEGA 0 FIX |
 | Model form: P = expit(BASE + LGTMAX * (BMI_A-17)^g / (LGT50^g + (BMI_A-17)^g)) | n/a | Eqs. 2-4 / s011 $PRED |
 | BMI clamp to [17, 30]                             | n/a         | s011 $INPUT BMI_A note |

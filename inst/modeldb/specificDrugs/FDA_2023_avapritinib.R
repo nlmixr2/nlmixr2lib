@@ -25,7 +25,7 @@ FDA_2023_avapritinib <- function() {
         "Time-fixed baseline lean body weight; body-composition formula not",
         "stated in the FDA review (Table 54 overall dataset median 54 kg,",
         "mean 53.3 kg, range 28-85.5 kg; Figure 23 ISM reference median 47.6 kg).",
-        "Enters Vc/F as (LBM / 54)^e_lbm_vc."
+        "Enters Vc/F as (LBM / 54)^cov_lbm_vc."
       ),
       source_name = "LBW"
     ),
@@ -265,14 +265,14 @@ FDA_2023_avapritinib <- function() {
     lfdepot <- fixed(log(1)); label("Reference relative bioavailability for ISM and healthy volunteers (fraction)")  # Structural anchor F1 = 1 for ISM and healthy volunteers; Table 55
 
     # Covariate effects (Table 55, p. 119 / PDF p. 161)
-    e_tumtp_sm_advanced_cl <- 1.3; label("Multiplicative effect of AdvSM on CL/F (unitless)")  # Table 55 'Covariate Effect of AdvSM on CL/F (Fold)' = 1.3 (RSE 5.5%, 95% CI 1.16-1.44)
-    e_lbm_vc <- 0.354; label("Power exponent of lean body mass on Vc/F (unitless)")  # Table 55 'Covariate Effect of LBW on Vc/F' = 0.354 (RSE 39.9%, 95% CI 0.077-0.631); centered at Table 54 dataset median 54 kg
-    e_form_capsule_ktr <- 3.78 / 3.41; label("Capsule-to-tablet ratio of transit absorption rate constant (unitless)")  # Table 55 'Rate of Transit Absorption for Capsules (KTR_C, 1/h)' = 3.78 (RSE 2.0%, 95% CI 3.63-3.93) divided by KTR_T = 3.41
-    e_tumtp_sm_advanced_ktr <- 1.19; label("Multiplicative effect of AdvSM on transit absorption rate constant (unitless)")  # Table 55 'Covariate Effect of AdvSM on KTR (Fold)' = 1.19 (RSE 3.2%, 95% CI 1.11-1.26)
-    e_conmed_ppi_ktr <- 0.869; label("Multiplicative effect of concomitant PPI use on transit absorption rate constant (unitless)")  # Table 55 'Covariate Effect of PPI Use on KTR (Fold)' = 0.869 (RSE 3.4%, 95% CI 0.81-0.928)
-    e_tumtp_sm_advanced_fdepot <- 0.667; label("Relative bioavailability for AdvSM patients (fraction)")  # Table 55 'Relative Bioavailability for AdvSM Patients (Fold)' = 0.667 (RSE 4.1%, 95% CI 0.614-0.721)
-    e_tumtp_gist_fdepot <- 0.856; label("Relative bioavailability for GIST patients (fraction)")  # Table 55 'Relative Bioavailability for GIST Patients (Fold)' = 0.856 (RSE 3.1%, 95% CI 0.804-0.908)
-    e_conmed_ppi_fdepot <- 0.833; label("Multiplicative effect of concomitant PPI use on relative bioavailability (fraction)")  # Table 55 'Covariate Effect of PPI Comedication on F (Fold)' = 0.833 (RSE 3.4%, 95% CI 0.777-0.889)
+    cov_tumtp_sm_advanced_cl <- 1.3; label("Multiplicative effect of AdvSM on CL/F (unitless)")  # Table 55 'Covariate Effect of AdvSM on CL/F (Fold)' = 1.3 (RSE 5.5%, 95% CI 1.16-1.44)
+    cov_lbm_vc <- 0.354; label("Power exponent of lean body mass on Vc/F (unitless)")  # Table 55 'Covariate Effect of LBW on Vc/F' = 0.354 (RSE 39.9%, 95% CI 0.077-0.631); centered at Table 54 dataset median 54 kg
+    cov_form_capsule_ktr <- 3.78 / 3.41; label("Capsule-to-tablet ratio of transit absorption rate constant (unitless)")  # Table 55 'Rate of Transit Absorption for Capsules (KTR_C, 1/h)' = 3.78 (RSE 2.0%, 95% CI 3.63-3.93) divided by KTR_T = 3.41
+    cov_tumtp_sm_advanced_ktr <- 1.19; label("Multiplicative effect of AdvSM on transit absorption rate constant (unitless)")  # Table 55 'Covariate Effect of AdvSM on KTR (Fold)' = 1.19 (RSE 3.2%, 95% CI 1.11-1.26)
+    cov_conmed_ppi_ktr <- 0.869; label("Multiplicative effect of concomitant PPI use on transit absorption rate constant (unitless)")  # Table 55 'Covariate Effect of PPI Use on KTR (Fold)' = 0.869 (RSE 3.4%, 95% CI 0.81-0.928)
+    cov_tumtp_sm_advanced_fdepot <- 0.667; label("Relative bioavailability for AdvSM patients (fraction)")  # Table 55 'Relative Bioavailability for AdvSM Patients (Fold)' = 0.667 (RSE 4.1%, 95% CI 0.614-0.721)
+    cov_tumtp_gist_fdepot <- 0.856; label("Relative bioavailability for GIST patients (fraction)")  # Table 55 'Relative Bioavailability for GIST Patients (Fold)' = 0.856 (RSE 3.1%, 95% CI 0.804-0.908)
+    cov_conmed_ppi_fdepot <- 0.833; label("Multiplicative effect of concomitant PPI use on relative bioavailability (fraction)")  # Table 55 'Covariate Effect of PPI Comedication on F (Fold)' = 0.833 (RSE 3.4%, 95% CI 0.777-0.889)
 
     # Inter-individual variability (BSV; Table 55, p. 119 / PDF p. 161)
     # Converted via omega^2 = log(CV^2 + 1) and cov = r * sqrt(var_cl * var_vc).
@@ -312,19 +312,19 @@ FDA_2023_avapritinib <- function() {
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl) *
-      (e_tumtp_sm_advanced_cl^TUMTP_SM_ADVANCED) *
+      (cov_tumtp_sm_advanced_cl^TUMTP_SM_ADVANCED) *
       td_cl
-    vc <- exp(lvc + etalvc) * (LBM / 54)^e_lbm_vc
+    vc <- exp(lvc + etalvc) * (LBM / 54)^cov_lbm_vc
     vp <- exp(lvp)
     q  <- exp(lq)
     ktr <- exp(lktr + etalktr + iov_ktr) *
-      (e_form_capsule_ktr^FORM_CAPSULE) *
-      (e_tumtp_sm_advanced_ktr^TUMTP_SM_ADVANCED) *
-      (e_conmed_ppi_ktr^CONMED_PPI)
+      (cov_form_capsule_ktr^FORM_CAPSULE) *
+      (cov_tumtp_sm_advanced_ktr^TUMTP_SM_ADVANCED) *
+      (cov_conmed_ppi_ktr^CONMED_PPI)
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (e_tumtp_sm_advanced_fdepot^TUMTP_SM_ADVANCED) *
-      (e_tumtp_gist_fdepot^TUMTP_GIST) *
-      (e_conmed_ppi_fdepot^CONMED_PPI)
+      (cov_tumtp_sm_advanced_fdepot^TUMTP_SM_ADVANCED) *
+      (cov_tumtp_gist_fdepot^TUMTP_GIST) *
+      (cov_conmed_ppi_fdepot^CONMED_PPI)
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -55,7 +55,7 @@ Kolanczyk_2024_phenol_rainbowtrout <- function() {
   # A microsomal incubation has no body compartments, so each chemical species
   # in the incubation is a state named after the species itself. HQ, CAT and PG
   # are not registered metabolite suffixes, so the parent + metabolite
-  # <canonical>_<metab> scheme in compartment-names.md does not apply.
+  # <canonical>_<metab> scheme in data-raw/registers/compartments/ does not apply.
   paper_specific_compartments <- c(
     "phenol",
     "hydroquinone",

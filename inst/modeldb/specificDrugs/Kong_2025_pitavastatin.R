@@ -89,8 +89,8 @@ Kong_2025_pitavastatin <- function() {
     lvp <- log(76.1); label("Apparent peripheral volume Vp/F (L)") # Table 3 PTV Vp/F 76.1 (RSE 9.90%)
     lq <- log(8.01); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 PTV Q/F 8.01 (RSE printed 0; bootstrap 8.1 (6.6, 9.4))
 
-    e_renalimp_esrd_cl <- -0.381; label("Fractional change in CL/F in ESRD (fraction)") # Table 3 'DISPTV on CL/F' -0.381 (RSE 10.8%); Eq. 1 (1 + DIS_PTV)
-    e_gut_veillonella_pct_cl <- -0.677; label("Exponent of exp(Veil)/1.08 on CL/F (unitless)") # Table 3 'Veil on CL/F' -0.677 (RSE 21.7%); Eq. 1
+    cov_renalimp_esrd_cl <- -0.381; label("Fractional change in CL/F in ESRD (fraction)") # Table 3 'DISPTV on CL/F' -0.381 (RSE 10.8%); Eq. 1 (1 + DIS_PTV)
+    cov_gut_veillonella_pct_cl <- -0.677; label("Exponent of exp(Veil)/1.08 on CL/F (unitless)") # Table 3 'Veil on CL/F' -0.677 (RSE 21.7%); Eq. 1
 
     etalcl ~ log(1 + 0.096^2) # Table 3 PTV CL/F IIV 9.60% (RSE 37.6%); omega^2 = log(1 + CV^2)
     etalq ~ log(1 + 0.076^2) # Table 3 PTV Q/F IIV 7.60% (RSE not reported); omega^2 = log(1 + CV^2)
@@ -99,8 +99,8 @@ Kong_2025_pitavastatin <- function() {
   })
   model({
     # Eq. 1: CL/F = TVCL x e^eta x (e^Veil / 1.08)^theta_Veil x (1 + DIS_PTV)
-    veil_cl <- (exp(GUT_VEILLONELLA_PCT) / 1.08)^e_gut_veillonella_pct_cl
-    esrd_cl <- 1 + e_renalimp_esrd_cl * RENALIMP_ESRD
+    veil_cl <- (exp(GUT_VEILLONELLA_PCT) / 1.08)^cov_gut_veillonella_pct_cl
+    esrd_cl <- 1 + cov_renalimp_esrd_cl * RENALIMP_ESRD
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * veil_cl * esrd_cl

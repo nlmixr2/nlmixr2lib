@@ -40,7 +40,7 @@ Jones_2019_olaratumab_os_cavg <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Multiplies the baseline hazard by (1 + e_ecog_ge1_haz * ECOG_GE1); Jones 2019 Results: 'Patients with an ECOG PS >= 1 have a predicted 86.2% increase in the baseline hazard' (the Cmin1-model value; the Cavg-model estimate is 0.802).",
+      notes = "Multiplies the baseline hazard by (1 + cov_ecog_ge1_haz * ECOG_GE1); Jones 2019 Results: 'Patients with an ECOG PS >= 1 have a predicted 86.2% increase in the baseline hazard' (the Cmin1-model value; the Cavg-model estimate is 0.802).",
       source_name = "EGRP (ECOG group)"
     ),
     LINE_1L = list(
@@ -48,7 +48,7 @@ Jones_2019_olaratumab_os_cavg <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Multiplies the baseline hazard by (1 + e_line1l_haz * LINE_1L); Jones 2019 Results: 'patients who had received no prior lines of treatment had a 58.3% decrease in the baseline hazard' (the Cmin1-model value; the Cavg-model estimate is -0.535). Randomisation was stratified by 0 versus >= 1 prior lines.",
+      notes = "Multiplies the baseline hazard by (1 + cov_line1l_haz * LINE_1L); Jones 2019 Results: 'patients who had received no prior lines of treatment had a 58.3% decrease in the baseline hazard' (the Cmin1-model value; the Cavg-model estimate is -0.535). Randomisation was stratified by 0 versus >= 1 prior lines.",
       source_name = "PRVTRT (number of prior treatments)"
     )
   )
@@ -74,8 +74,8 @@ Jones_2019_olaratumab_os_cavg <- function() {
     limax <- log(0.756); label("Maximum fractional decrease of the hazard by olaratumab (unitless)") # Table 2 OS EMAX, Cavg model = 0.756 (9.07 %SEE)
     lec50 <- log(134); label("Cavg giving half the maximal hazard decrease, ECavg50 (ug/mL)") # Table 2 OS ECavg50 = 134 ug/mL (6.72 %SEE)
     lhill <- fixed(log(8)); label("Hill coefficient of the olaratumab effect (unitless)") # Table 2 OS Hill = 8 (fixed)
-    e_ecog_ge1_haz <- 0.802; label("Fractional change in baseline hazard for ECOG >= 1 (unitless)") # Table 2 OS EGRPBase, Cavg model = 0.802 (44.0 %SEE)
-    e_line1l_haz <- -0.535; label("Fractional change in baseline hazard for no prior line of treatment (unitless)") # Table 2 OS PRVTRTBase, Cavg model = -0.535 (19.1 %SEE)
+    cov_ecog_ge1_haz <- 0.802; label("Fractional change in baseline hazard for ECOG >= 1 (unitless)") # Table 2 OS EGRPBase, Cavg model = 0.802 (44.0 %SEE)
+    cov_line1l_haz <- -0.535; label("Fractional change in baseline hazard for no prior line of treatment (unitless)") # Table 2 OS PRVTRTBase, Cavg model = -0.535 (19.1 %SEE)
   })
   model({
     haz_base <- exp(lhaz_base)
@@ -87,7 +87,7 @@ Jones_2019_olaratumab_os_cavg <- function() {
     # decrease of the hazard (Jones 2019 Methods and Figure 1b).
     hr_drug <- 1 - imax * CAV^hill / (ec50^hill + CAV^hill)
 
-    hazard <- haz_base * (1 + e_ecog_ge1_haz * ECOG_GE1) * (1 + e_line1l_haz * LINE_1L) * hr_drug
+    hazard <- haz_base * (1 + cov_ecog_ge1_haz * ECOG_GE1) * (1 + cov_line1l_haz * LINE_1L) * hr_drug
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

@@ -27,7 +27,7 @@ Kloft_2004_sibrotuzumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear covariate centered at 75 kg, applied as `param * (1 + e_wt_<param> * (WT - 75))` on linear CL, central volume V1, peripheral volume V2, and Michaelis-Menten Vmax. Reference WT = 75 kg per the DDMORE Executable_sibrotuzumab.mdl GROUP_VARIABLES block. The four `BETA_*_WT` effect coefficients are declared `fix = true` in the .mdl PARAMETERS block (i.e., not estimated alongside the other thetas in this DDMORE encoding).",
+      notes = "Linear covariate centered at 75 kg, applied as `param * (1 + cov_wt_<param> * (WT - 75))` on linear CL, central volume V1, peripheral volume V2, and Michaelis-Menten Vmax. Reference WT = 75 kg per the DDMORE Executable_sibrotuzumab.mdl GROUP_VARIABLES block. The four `BETA_*_WT` effect coefficients are declared `fix = true` in the .mdl PARAMETERS block (i.e., not estimated alongside the other thetas in this DDMORE encoding).",
       source_name = "WT"
     )
   )
@@ -59,10 +59,10 @@ Kloft_2004_sibrotuzumab <- function() {
     # Body-weight covariate effects (linear form, centered at 75 kg). All four are declared
     # `fix = true` in Executable_sibrotuzumab.mdl PARAMETERS, so they are fixed at the values
     # below rather than estimated.
-    e_wt_cl   <- fixed(0.0182)   ; label("Linear WT effect on CL: cl   = cl   * (1 + e_wt_cl   * (WT - 75)) (1/kg)")  # BETA_CLL_WT  in .mdl PARAMETERS (fix = true)
-    e_wt_vc   <- fixed(0.0125)   ; label("Linear WT effect on V1: vc   = vc   * (1 + e_wt_vc   * (WT - 75)) (1/kg)")  # BETA_V1_WT   in .mdl PARAMETERS (fix = true)
-    e_wt_vp   <- fixed(0.0105)   ; label("Linear WT effect on V2: vp   = vp   * (1 + e_wt_vp   * (WT - 75)) (1/kg)")  # BETA_V2_WT   in .mdl PARAMETERS (fix = true)
-    e_wt_vmax <- fixed(0.00934)  ; label("Linear WT effect on Vmax: vmax = vmax * (1 + e_wt_vmax * (WT - 75)) (1/kg)") # BETA_Vmax_WT in .mdl PARAMETERS (fix = true)
+    cov_wt_cl   <- fixed(0.0182)   ; label("Linear WT effect on CL: cl   = cl   * (1 + cov_wt_cl   * (WT - 75)) (1/kg)")  # BETA_CLL_WT  in .mdl PARAMETERS (fix = true)
+    cov_wt_vc   <- fixed(0.0125)   ; label("Linear WT effect on V1: vc   = vc   * (1 + cov_wt_vc   * (WT - 75)) (1/kg)")  # BETA_V1_WT   in .mdl PARAMETERS (fix = true)
+    cov_wt_vp   <- fixed(0.0105)   ; label("Linear WT effect on V2: vp   = vp   * (1 + cov_wt_vp   * (WT - 75)) (1/kg)")  # BETA_V2_WT   in .mdl PARAMETERS (fix = true)
+    cov_wt_vmax <- fixed(0.00934)  ; label("Linear WT effect on Vmax: vmax = vmax * (1 + cov_wt_vmax * (WT - 75)) (1/kg)") # BETA_Vmax_WT in .mdl PARAMETERS (fix = true)
 
     # Inter-individual variability. The DDMORE bundle reports each PPV as a standard deviation
     # on the log-normal eta scale (`type is sd` in .mdl VARIABILITY); the corresponding
@@ -89,10 +89,10 @@ Kloft_2004_sibrotuzumab <- function() {
   })
   model({
     # Individual PK parameters with the linear body-weight covariate centered at 75 kg.
-    cl   <- exp(lcl   + etalcl)   * (1 + e_wt_cl   * (WT - 75))
-    vc   <- exp(lvc   + etalvc)   * (1 + e_wt_vc   * (WT - 75))
-    vp   <- exp(lvp   + etalvp)   * (1 + e_wt_vp   * (WT - 75))
-    vmax <- exp(lvmax + etalvmax) * (1 + e_wt_vmax * (WT - 75))
+    cl   <- exp(lcl   + etalcl)   * (1 + cov_wt_cl   * (WT - 75))
+    vc   <- exp(lvc   + etalvc)   * (1 + cov_wt_vc   * (WT - 75))
+    vp   <- exp(lvp   + etalvp)   * (1 + cov_wt_vp   * (WT - 75))
+    vmax <- exp(lvmax + etalvmax) * (1 + cov_wt_vmax * (WT - 75))
     q    <- exp(lq)
     km   <- exp(lkm)
 

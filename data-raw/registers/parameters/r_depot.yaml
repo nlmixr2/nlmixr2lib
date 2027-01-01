@@ -12,5 +12,9 @@ source_aliases:
 - alias: lr_depot
   note: '`r1` (retired 2026-12-02, see `lr_depot`).'
   from: header
+example_models:
+- Brekkan_2018_pegfilgrastim.R
+- Lin_2021_asparaginaseErwiniaRecombinant.R
+- Lin_2023_asparaginaseErwiniaRecombinant.R
 gloss: canonical bare zero-order input rate, named for the compartment it feeds
 section: Log-transformed structural PK parameters

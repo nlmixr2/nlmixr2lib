@@ -174,29 +174,29 @@ Darwish_2025b_trofinetide <- function() {
     # (0.805 - 0.616)/0.616 = 30.7%). Only the FUNCTIONAL FORM is taken from
     # the footnote equations; every coefficient below comes from the table.
     lcl          <- log(11.7);   label("Clearance at the reference covariate values (L/h)")                          # Table 2: CL = 11.7 L/h (RSE 1.99%)
-    e_wt_cl      <- 0.486;       label("Power exponent on (WT/58) for clearance (unitless)")                         # Table 2: Covariate exponent of weight on CL = 0.486 (RSE 7.40%)
-    e_crcl_cl    <- 0.272;       label("Power exponent on (CRCL/124) for clearance (unitless)")                      # Table 2: Covariate exponent of GFR on CL = 0.272 (RSE 19.9%)
-    e_rett_cl    <- -0.146;      label("Proportional shift in clearance for Rett syndrome (fraction)")               # Table 2: Shift in CL for RTT = 1 is -0.146 (RSE 29.4%)
-    e_tbi_cl     <- 0.229;       label("Proportional shift in clearance for traumatic brain injury (fraction)")      # Table 2: Shift in CL for TBI = 1 is 0.229 (RSE 17.8%)
+    cov_wt_cl      <- 0.486;       label("Power exponent on (WT/58) for clearance (unitless)")                         # Table 2: Covariate exponent of weight on CL = 0.486 (RSE 7.40%)
+    cov_crcl_cl    <- 0.272;       label("Power exponent on (CRCL/124) for clearance (unitless)")                      # Table 2: Covariate exponent of GFR on CL = 0.272 (RSE 19.9%)
+    cov_rett_cl    <- -0.146;      label("Proportional shift in clearance for Rett syndrome (fraction)")               # Table 2: Shift in CL for RTT = 1 is -0.146 (RSE 29.4%)
+    cov_tbi_cl     <- 0.229;       label("Proportional shift in clearance for traumatic brain injury (fraction)")      # Table 2: Shift in CL for TBI = 1 is 0.229 (RSE 17.8%)
 
     lvc          <- log(25.0);   label("Central volume of distribution at the reference age (L)")                    # Table 2: Vc = 25.0 L (RSE 3.78%)
-    e_age_vc     <- 0.556;       label("Power exponent on (AGE/22.4) for central volume (unitless)")                 # Table 2: Covariate exponent of age on Vc = 0.556 (RSE 7.98%)
-    e_fxs_vc     <- 1.16;        label("Proportional shift in central volume for fragile X syndrome (fraction)")     # Table 2: Shift in Vc for FXS = 1 is 1.16 (RSE 20.0%)
+    cov_age_vc     <- 0.556;       label("Power exponent on (AGE/22.4) for central volume (unitless)")                 # Table 2: Covariate exponent of age on Vc = 0.556 (RSE 7.98%)
+    cov_fxs_vc     <- 1.16;        label("Proportional shift in central volume for fragile X syndrome (fraction)")     # Table 2: Shift in Vc for FXS = 1 is 1.16 (RSE 20.0%)
 
     lq           <- log(1.42);   label("Intercompartmental clearance (L/h)")                                         # Table 2: Q = 1.42 L/h (RSE 5.97%)
 
     lvp          <- log(35.4);   label("Peripheral volume of distribution (L)")                                      # Table 2: Vp = 35.4 L (RSE 5.69%)
-    e_rett_vp    <- 0.805;       label("Proportional shift in peripheral volume for Rett syndrome (fraction)")       # Table 2: Shift in Vp for RTT = 1 is 0.805 (RSE 23.4%)
-    e_tbi_vp     <- -0.753;      label("Proportional shift in peripheral volume for traumatic brain injury (fraction)") # Table 2: Shift in Vp for TBI = 1 is -0.753 (RSE 4.43%)
+    cov_rett_vp    <- 0.805;       label("Proportional shift in peripheral volume for Rett syndrome (fraction)")       # Table 2: Shift in Vp for RTT = 1 is 0.805 (RSE 23.4%)
+    cov_tbi_vp     <- -0.753;      label("Proportional shift in peripheral volume for traumatic brain injury (fraction)") # Table 2: Shift in Vp for TBI = 1 is -0.753 (RSE 4.43%)
 
     lka          <- log(0.394);  label("First-order absorption rate constant in the fasted state (1/h)")             # Table 2: ka = 0.394 1/h (RSE 4.00%)
-    e_fed_ka     <- -0.0969;     label("Proportional shift in ka for the fed state (fraction)")                      # Table 2: Shift in ka for FED = -0.0969 (RSE 23.6%)
+    cov_fed_ka     <- -0.0969;     label("Proportional shift in ka for the fed state (fraction)")                      # Table 2: Shift in ka for FED = -0.0969 (RSE 23.6%)
 
     lfdepot      <- log(0.832);  label("Oral bioavailability in the fasted, therapeutic-dose, diarrhea-free reference state (fraction)") # Table 2: F1 = 0.832 (RSE 3.59%)
-    e_fed_f      <- -0.133;      label("Proportional shift in bioavailability for the fed state (fraction)")         # Table 2: Shift in F1 for FED = -0.133 (RSE 7.28%)
-    e_dose18g_f  <- -0.132;      label("Proportional shift in bioavailability for the 18 g dose level (fraction)")   # Table 2: Shift in F1 for 18 g dose = -0.132 (RSE 20.0%)
-    e_dose24g_f  <- -0.284;      label("Proportional shift in bioavailability for the 24 g dose level (fraction)")   # Table 2: Shift in F1 for 24 g dose = -0.284 (RSE 5.65%)
-    e_diarrhea_f <- -0.157;      label("Proportional shift in bioavailability during diarrhea (fraction)")           # Table 2: Shift in F1 for diarrhea = -0.157 (RSE 19.5%)
+    cov_fed_f      <- -0.133;      label("Proportional shift in bioavailability for the fed state (fraction)")         # Table 2: Shift in F1 for FED = -0.133 (RSE 7.28%)
+    cov_dose18g_f  <- -0.132;      label("Proportional shift in bioavailability for the 18 g dose level (fraction)")   # Table 2: Shift in F1 for 18 g dose = -0.132 (RSE 20.0%)
+    cov_dose24g_f  <- -0.284;      label("Proportional shift in bioavailability for the 24 g dose level (fraction)")   # Table 2: Shift in F1 for 24 g dose = -0.284 (RSE 5.65%)
+    cov_diarrhea_f <- -0.157;      label("Proportional shift in bioavailability during diarrhea (fraction)")           # Table 2: Shift in F1 for diarrhea = -0.157 (RSE 19.5%)
 
     # IIV -- Darwish 2025b Table 2 reports interindividual variability twice:
     # the "Interindividual variability" block near the bottom holds the NONMEM
@@ -232,12 +232,12 @@ Darwish_2025b_trofinetide <- function() {
     # categorical effect enters as a proportional shift of the form
     # (1 + theta * indicator), with theta carrying the sign printed in the
     # Table 2 "Population mean estimate" column.
-    cl <- exp(lcl + etalcl) * (WT / 58)^e_wt_cl * (CRCL / 124)^e_crcl_cl *
-      (1 + e_tbi_cl * DIS_TBI) * (1 + e_rett_cl * DIS_RETT)
-    vc <- exp(lvc + etalvc) * (AGE / 22.4)^e_age_vc * (1 + e_fxs_vc * DIS_FXS)
+    cl <- exp(lcl + etalcl) * (WT / 58)^cov_wt_cl * (CRCL / 124)^cov_crcl_cl *
+      (1 + cov_tbi_cl * DIS_TBI) * (1 + cov_rett_cl * DIS_RETT)
+    vc <- exp(lvc + etalvc) * (AGE / 22.4)^cov_age_vc * (1 + cov_fxs_vc * DIS_FXS)
     q  <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (1 + e_rett_vp * DIS_RETT) * (1 + e_tbi_vp * DIS_TBI)
-    ka <- exp(lka) * (1 + e_fed_ka * FED)
+    vp <- exp(lvp + etalvp) * (1 + cov_rett_vp * DIS_RETT) * (1 + cov_tbi_vp * DIS_TBI)
+    ka <- exp(lka) * (1 + cov_fed_ka * FED)
 
     # Micro-constants
     kel <- cl / vc
@@ -252,9 +252,9 @@ Darwish_2025b_trofinetide <- function() {
     # diarrhea effects. Applied to the depot so intravenous dosing (directly
     # into `central`) is unaffected, matching the source dataset in which F1
     # was identifiable only because IV data were pooled with oral data.
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_fed_f * FED) *
-      (1 + e_dose18g_f * DOSE_18G) * (1 + e_dose24g_f * DOSE_24G) *
-      (1 + e_diarrhea_f * AE_DIARRHEA)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_fed_f * FED) *
+      (1 + cov_dose18g_f * DOSE_18G) * (1 + cov_dose24g_f * DOSE_24G) *
+      (1 + cov_diarrhea_f * AE_DIARRHEA)
     f(depot) <- fdepot
 
     # `central` is in mg and `vc` in L, so central/vc is mg/L = ug/mL, the

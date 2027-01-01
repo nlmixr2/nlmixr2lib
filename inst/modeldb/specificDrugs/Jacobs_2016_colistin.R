@@ -25,7 +25,7 @@ Jacobs_2016_colistin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (interdialytic / no dialysis running)",
-      notes = "Time-varying within subject. Gates the fixed hemodialysis-clearance contributions for CMS (90 mL/min) and colistin (137 mL/min) -- those terms are zero when RRT_HEMODIAL_ACTIVE = 0. The Jacobs 2016 PK sampling was performed between HD sessions, so RRT_HEMODIAL_ACTIVE = 0 throughout the data the model was fit to (Methods, Sample collection); HD-active dynamics are exercised in the paper's HD simulation scenarios (Methods, Simulations; Figure 4) where 4-h sessions are imposed at user-chosen times. For non-HD patients leave RRT_HEMODIAL_ACTIVE = 0 throughout. The source paper's data column was named `DIAL`; renamed to the canonical `RRT_HEMODIAL_ACTIVE` per inst/references/covariate-columns.md.",
+      notes = "Time-varying within subject. Gates the fixed hemodialysis-clearance contributions for CMS (90 mL/min) and colistin (137 mL/min) -- those terms are zero when RRT_HEMODIAL_ACTIVE = 0. The Jacobs 2016 PK sampling was performed between HD sessions, so RRT_HEMODIAL_ACTIVE = 0 throughout the data the model was fit to (Methods, Sample collection); HD-active dynamics are exercised in the paper's HD simulation scenarios (Methods, Simulations; Figure 4) where 4-h sessions are imposed at user-chosen times. For non-HD patients leave RRT_HEMODIAL_ACTIVE = 0 throughout. The source paper's data column was named `DIAL`; renamed to the canonical `RRT_HEMODIAL_ACTIVE` per data-raw/registers/covariates/.",
       source_name = "DIAL"
     )
   )

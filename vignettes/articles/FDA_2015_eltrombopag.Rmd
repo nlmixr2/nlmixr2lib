@@ -58,11 +58,11 @@ The per-parameter provenance is recorded inline in `inst/modeldb/specificDrugs/F
 | `lvp` (`V3/F`, 70 kg) | `log(21.5)` L | Table 10, p. 20 (`Theta4 = 21.5`, 7.81% RSE; units confirmed L on p. 4) |
 | `lka` (`Ka`) | `log(0.189)` 1/h | Table 10, p. 20 (`Theta5 = 0.189`, 9.74% RSE) |
 | `lfdepot` (tablet `F1` anchor) | `fixed(log(1))` | Table 10, p. 20 (structural reference for `PfOS~F1`) |
-| `e_wt_cl_q` (`BWT~CL/F,Q/F`) | `0.691` | Table 10, p. 20 (`Theta6 = 0.691`, 11.3% RSE) |
-| `e_wt_vc_vp` (`BWT~V2/F,V3/F`) | `0.791` | Table 10, p. 20 (`Theta7 = 0.791`, 12.5% RSE) |
-| `e_sexf_cl` (`FEM~CL/F`) | `0.796` | Table 10, p. 20 (`Theta8 = 0.796`, 6.54% RSE; `0.796^SEXF`) |
-| `e_race_asian_east_se_cl` (`RACE~CL/F`) | `0.696` | Table 10, p. 20 (`Theta9 = 0.696`, 8.22% RSE; `0.696^RACE_ASIAN_EAST_SE`) |
-| `e_form_powder_fdepot` (`PfOS~F1`) | `0.707` | Table 10, p. 20 (`Theta10 = 0.707`, 9.68% RSE; p. 24: 29% lower F vs tablet) |
+| `cov_wt_cl_q` (`BWT~CL/F,Q/F`) | `0.691` | Table 10, p. 20 (`Theta6 = 0.691`, 11.3% RSE) |
+| `cov_wt_vc_vp` (`BWT~V2/F,V3/F`) | `0.791` | Table 10, p. 20 (`Theta7 = 0.791`, 12.5% RSE) |
+| `cov_sexf_cl` (`FEM~CL/F`) | `0.796` | Table 10, p. 20 (`Theta8 = 0.796`, 6.54% RSE; `0.796^SEXF`) |
+| `cov_race_asian_east_se_cl` (`RACE~CL/F`) | `0.696` | Table 10, p. 20 (`Theta9 = 0.696`, 8.22% RSE; `0.696^RACE_ASIAN_EAST_SE`) |
+| `cov_form_powder_fdepot` (`PfOS~F1`) | `0.707` | Table 10, p. 20 (`Theta10 = 0.707`, 9.68% RSE; p. 24: 29% lower F vs tablet) |
 | `etalcl` (`omega^2_CL/F`) | `0.0920` (30.3% CV) | Table 10, p. 20 (`Omega1`, 17.5% RSE) |
 | `etalvc` (`omega^2_V2/F`) | `0.521` (72.2% CV) | Table 10, p. 20 (`Omega2`, 40.1% RSE) |
 | `etalq` (`omega^2_Q/F`) | `0.316` (56.2% CV) | Table 10, p. 20 (`Omega3`, 31.1% RSE) |

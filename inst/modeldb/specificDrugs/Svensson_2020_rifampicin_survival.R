@@ -127,9 +127,9 @@ Svensson_2020_rifampicin_survival <- function() {
     label("Base hazard of death at time zero for the typical patient without rifampicin effect (1/day)")  # Table 2 BASE 0.0286 1/day (RSE 41%); $THETA (0,0.0285801) ; 1 Base hazard [per day]
     lkdec <- log(0.0333392)
     label("Rate constant of the exponential decline in hazard (1/day)")                                    # Table 2 k 0.0333 1/day (17%); $THETA (0,0.0333392,5) ; 2 coefficient exponential decline
-    e_gcs_haz <- -0.255676
+    cov_gcs_haz <- -0.255676
     label("Linear effect of baseline Glasgow Coma Scale on the hazard, per point above 13 (unitless)")      # Table 2 theta GCS -0.256 (28%); $THETA (-0.5,-0.255676,5) ; 3 GCSB effect linear
-    e_age_haz <- 1.0438
+    cov_age_haz <- 1.0438
     label("Power exponent of age / 30 years on the hazard (unitless)")                                     # Table 2 theta age 1.04 (39%); $THETA (-1,1.0438,5) ; 4 AGE effect power
     lec50_auc <- log(171.358)
     label("Day-2 rifampicin plasma AUC0-24 giving half of the maximal (100%) hazard reduction (mg*h/L)")   # Table 2 theta RIF EC50 171 mg/L*h (86%); $THETA (0,171.358) ; 5 RIF EC50 effect
@@ -152,8 +152,8 @@ Svensson_2020_rifampicin_survival <- function() {
     # h(t) = BASE*exp(-k*t)*(1 + thGCS*(GCS - 13))*(AGE/30)^thAGE*
     #        (1 - AUC/(EC50 + AUC))
     eff_rif <- 1 - AUC_RIF / (ec50_auc + AUC_RIF)
-    hazard <- base * exp(-kdec * t) * (1 + e_gcs_haz * (SCORE_GCS - 13)) *
-      (AGE / 30)^e_age_haz * eff_rif
+    hazard <- base * exp(-kdec * t) * (1 + cov_gcs_haz * (SCORE_GCS - 13)) *
+      (AGE / 30)^cov_age_haz * eff_rif
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

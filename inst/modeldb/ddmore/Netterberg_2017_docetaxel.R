@@ -43,7 +43,7 @@ Netterberg_2017_docetaxel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Multiplicative effect on baseline ANC: BACOV *= (1 + e_sexf_ba * SEXF). Female subjects have ~12.1% lower baseline ANC than males (Kloft 2006 / Netterberg 2017 .mod THETA(11) = -0.121451). Source NM-TRAN column `SEX` uses Kloft 2006's 1 = male, 2 = female encoding; decompose to canonical SEXF via `SEXF = as.integer(SEX == 2)`. Time-fixed per subject.",
+      notes = "Multiplicative effect on baseline ANC: BACOV *= (1 + cov_sexf_ba * SEXF). Female subjects have ~12.1% lower baseline ANC than males (Kloft 2006 / Netterberg 2017 .mod THETA(11) = -0.121451). Source NM-TRAN column `SEX` uses Kloft 2006's 1 = male, 2 = female encoding; decompose to canonical SEXF via `SEXF = as.integer(SEX == 2)`. Time-fixed per subject.",
       source_name = "SEX"
     ),
     ECOG_GE1 = list(
@@ -51,7 +51,7 @@ Netterberg_2017_docetaxel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ECOG = 0; fully active / asymptomatic)",
-      notes = "Multiplicative effect on baseline ANC: BACOV *= (1 + e_ecogge1_ba * ECOG_GE1). Subjects with ECOG >= 1 have ~13.0% higher baseline ANC than ECOG = 0 subjects (Kloft 2006 / Netterberg 2017 .mod THETA(8) = 0.130406). Source NM-TRAN column `PERF` is the ordinal ECOG / WHO performance score; the .mod's $PK block binarizes via `IF(PERF.EQ.0.OR.PERF.EQ.-99) BAPERF = 0; IF(PERF.GE.1) BAPERF = THETA(8)`. Decompose to canonical via `ECOG_GE1 = as.integer(PERF >= 1)`. Time-fixed per subject.",
+      notes = "Multiplicative effect on baseline ANC: BACOV *= (1 + cov_ecogge1_ba * ECOG_GE1). Subjects with ECOG >= 1 have ~13.0% higher baseline ANC than ECOG = 0 subjects (Kloft 2006 / Netterberg 2017 .mod THETA(8) = 0.130406). Source NM-TRAN column `PERF` is the ordinal ECOG / WHO performance score; the .mod's $PK block binarizes via `IF(PERF.EQ.0.OR.PERF.EQ.-99) BAPERF = 0; IF(PERF.GE.1) BAPERF = THETA(8)`. Decompose to canonical via `ECOG_GE1 = as.integer(PERF >= 1)`. Time-fixed per subject.",
       source_name = "PERF"
     ),
     PRIOR_ANTICANCER = list(
@@ -59,7 +59,7 @@ Netterberg_2017_docetaxel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (treatment-naive)",
-      notes = "Multiplicative effect on baseline ANC: BACOV *= (1 + e_pc_ba * PRIOR_ANTICANCER). Subjects with prior anticancer therapy have ~14.7% lower baseline ANC than treatment-naive subjects (Kloft 2006 / Netterberg 2017 .mod THETA(7) = -0.146837). Source NM-TRAN column `PC` (0 = no prior anticancer therapy, 1 = had prior anticancer therapy) maps directly. Time-fixed per subject.",
+      notes = "Multiplicative effect on baseline ANC: BACOV *= (1 + cov_pc_ba * PRIOR_ANTICANCER). Subjects with prior anticancer therapy have ~14.7% lower baseline ANC than treatment-naive subjects (Kloft 2006 / Netterberg 2017 .mod THETA(7) = -0.146837). Source NM-TRAN column `PC` (0 = no prior anticancer therapy, 1 = had prior anticancer therapy) maps directly. Time-fixed per subject.",
       source_name = "PC"
     ),
     AAG = list(
@@ -67,7 +67,7 @@ Netterberg_2017_docetaxel <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Two distinct effects per Kloft 2006: (a) a piecewise-linear effect on baseline ANC with breakpoint at the cohort median 1.34 g/L (separate slopes e_aag_low_ba = 0.175 for AAG <= 1.34 and e_aag_high_ba = 0.495 for AAG > 1.34, applied as `BACOV *= (1 + slope * (AAG - 1.34))`); (b) a linear effect on the drug-effect slope SL (e_aag_sl = -0.351 applied as `SL *= (1 + e_aag_sl * (AAG - 1.34))`). Reference value 1.34 g/L is the Kloft 2006 cohort median. Source NM-TRAN column `AAG` (g/L) maps directly. Time-fixed per subject.",
+      notes = "Two distinct effects per Kloft 2006: (a) a piecewise-linear effect on baseline ANC with breakpoint at the cohort median 1.34 g/L (separate slopes cov_aag_low_ba = 0.175 for AAG <= 1.34 and cov_aag_high_ba = 0.495 for AAG > 1.34, applied as `BACOV *= (1 + slope * (AAG - 1.34))`); (b) a linear effect on the drug-effect slope SL (cov_aag_sl = -0.351 applied as `SL *= (1 + cov_aag_sl * (AAG - 1.34))`). Reference value 1.34 g/L is the Kloft 2006 cohort median. Source NM-TRAN column `AAG` (g/L) maps directly. Time-fixed per subject.",
       source_name = "AAG"
     ),
     CP_MGL = list(
@@ -125,12 +125,12 @@ Netterberg_2017_docetaxel <- function() {
     # piecewise-linear AAG effect on BACOV uses two separate slopes around
     # the cohort median 1.34 g/L.
     # ------------------------------------------------------------------
-    e_sexf_ba       <- -0.121451;  label("Multiplicative effect of female sex on baseline ANC (unitless)")                          # .mod $THETA(11); .lst FINAL TH11 = -0.121
-    e_ecogge1_ba    <-  0.130406;  label("Multiplicative effect of ECOG performance status >= 1 on baseline ANC (unitless)")        # .mod $THETA(8);  .lst FINAL TH 8 =  0.130
-    e_pc_ba         <- -0.146837;  label("Multiplicative effect of prior anticancer therapy on baseline ANC (unitless)")            # .mod $THETA(7);  .lst FINAL TH 7 = -0.147
-    e_aag_low_ba    <-  0.174677;  label("Piecewise-linear AAG slope on baseline ANC for AAG <= 1.34 g/L (1/(g/L))")                 # .mod $THETA(9);  .lst FINAL TH 9 =  0.175
-    e_aag_high_ba   <-  0.494618;  label("Piecewise-linear AAG slope on baseline ANC for AAG  > 1.34 g/L (1/(g/L))")                 # .mod $THETA(10); .lst FINAL TH10 =  0.495
-    e_aag_sl        <- -0.350693;  label("Linear AAG slope on the drug-effect slope SL, centered at AAG = 1.34 g/L (1/(g/L))")       # .mod $THETA(6);  .lst FINAL TH 6 = -0.351
+    cov_sexf_ba       <- -0.121451;  label("Multiplicative effect of female sex on baseline ANC (unitless)")                          # .mod $THETA(11); .lst FINAL TH11 = -0.121
+    cov_ecogge1_ba    <-  0.130406;  label("Multiplicative effect of ECOG performance status >= 1 on baseline ANC (unitless)")        # .mod $THETA(8);  .lst FINAL TH 8 =  0.130
+    cov_pc_ba         <- -0.146837;  label("Multiplicative effect of prior anticancer therapy on baseline ANC (unitless)")            # .mod $THETA(7);  .lst FINAL TH 7 = -0.147
+    cov_aag_low_ba    <-  0.174677;  label("Piecewise-linear AAG slope on baseline ANC for AAG <= 1.34 g/L (1/(g/L))")                 # .mod $THETA(9);  .lst FINAL TH 9 =  0.175
+    cov_aag_high_ba   <-  0.494618;  label("Piecewise-linear AAG slope on baseline ANC for AAG  > 1.34 g/L (1/(g/L))")                 # .mod $THETA(10); .lst FINAL TH10 =  0.495
+    cov_aag_sl        <- -0.350693;  label("Linear AAG slope on the drug-effect slope SL, centered at AAG = 1.34 g/L (1/(g/L))")       # .mod $THETA(6);  .lst FINAL TH 6 = -0.351
 
     # ------------------------------------------------------------------
     # Inter-individual variability - Kloft 2006 docetaxel arm.
@@ -161,15 +161,15 @@ Netterberg_2017_docetaxel <- function() {
     # Composite baseline-ANC covariate factor - Kloft 2006 .mod $PK BACOV
     # block: BACOV = (1 + BASEX) * (1 + BAPERF) * (1 + BAPC) * (1 + BAAAG)
     aag_dev <- AAG - 1.34
-    ba_aag_eff <- ifelse(aag_dev <= 0, e_aag_low_ba * aag_dev, e_aag_high_ba * aag_dev)
+    ba_aag_eff <- ifelse(aag_dev <= 0, cov_aag_low_ba * aag_dev, cov_aag_high_ba * aag_dev)
     ba_cov <-
-      (1 + e_sexf_ba    * SEXF) *
-      (1 + e_ecogge1_ba * ECOG_GE1) *
-      (1 + e_pc_ba      * PRIOR_ANTICANCER) *
+      (1 + cov_sexf_ba    * SEXF) *
+      (1 + cov_ecogge1_ba * ECOG_GE1) *
+      (1 + cov_pc_ba      * PRIOR_ANTICANCER) *
       (1 + ba_aag_eff)
 
     # Drug-effect-slope covariate factor - Kloft 2006 .mod $PK SLCOV block
-    sl_cov <- 1 + e_aag_sl * aag_dev
+    sl_cov <- 1 + cov_aag_sl * aag_dev
 
     # Individual parameters (PD layer - the only layer in this PD-only model)
     ba <- exp(lba + etalba) * ba_cov

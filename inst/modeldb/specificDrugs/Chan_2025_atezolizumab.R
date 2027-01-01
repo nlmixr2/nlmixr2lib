@@ -336,14 +336,14 @@ Chan_2025_atezolizumab <- function() {
     # exponential. Chan 2025 Table 2 calls them "additive effect", which
     # is ambiguous; the control stream is explicit -- see the ADA_POS and
     # SEXF covariateData notes.
-    e_alb_cl <- fixed(-1.12); label("Power exponent of baseline albumin on CL, normalized to 40 g/L (unitless)")        # Chan 2025 Table 2 "Albumin on CL (ALB/40 in g/L) -1.12 FIX"; control stream CLALBU=((ALB/40.00)**THETA(5)), $THETA "-1.12 FIX"
-    e_ada_cl <- fixed(0.159); label("Fractional increase in CL for ADA-positive patients (unitless)")                   # Chan 2025 Table 2 "ADA status on CL (additive effect for positive ADA) 0.159 FIX"; control stream IF(ATAG.EQ.1) CLATAG=( 1 + THETA(6)), $THETA "0.159 FIX"
-    e_tumsz_cl <- fixed(0.125); label("Power exponent of baseline tumor burden on CL, normalized to 63 mm (unitless)")  # Chan 2025 Table 2 "Tumor burden on CL (Tumor burden/63mm) 0.125 FIX"; control stream CLBSLD=((BSLD/63.00)**THETA(7)), $THETA "0.125 FIX"
-    e_wt_cl <- fixed(0.808); label("Power exponent of baseline body weight on CL, normalized to 77 kg (unitless)")      # Chan 2025 Table 2 "Bodyweight on CL (BWT/77 in kg) 0.808 FIX"; control stream CLBWT=((BWT/77)**THETA(8)), $THETA "0.808 FIX"
-    e_alb_vc <- fixed(-0.350); label("Power exponent of baseline albumin on Vc, normalized to 40 g/L (unitless)")       # Chan 2025 Table 2 "Albumin on Vc (ALB/40 in g/L) -0.350 FIX"; control stream V2ALBU=((ALB/40.00)**THETA(9)), $THETA "-0.35 FIX"
-    e_wt_vc <- fixed(0.559); label("Power exponent of baseline body weight on Vc, normalized to 77 kg (unitless)")      # Chan 2025 Table 2 "Bodyweight on Vc (BWT/77 in kg) 0.559 FIX"; control stream V2BWT=((BWT/77)**THETA(10)), $THETA "0.559 FIX"
-    e_sexf_vc <- fixed(-0.129); label("Fractional change in Vc for female sex (unitless)")                              # Chan 2025 Table 2 "Sex on Vc (additive effect for female) -0.129 FIX"; control stream IF(SEX.EQ.2) V2SEX=( 1 + THETA(11)), $THETA "-0.129 FIX"
-    e_sexf_vp <- fixed(-0.272); label("Fractional change in Vp for female sex (unitless)")                              # Chan 2025 Table 2 "Sex on Vp (additive effect for female) -0.272 FIX"; control stream IF(SEX.EQ.2) V3SEX=( 1 + THETA(12)), $THETA "-0.272 FIX"
+    cov_alb_cl <- fixed(-1.12); label("Power exponent of baseline albumin on CL, normalized to 40 g/L (unitless)")        # Chan 2025 Table 2 "Albumin on CL (ALB/40 in g/L) -1.12 FIX"; control stream CLALBU=((ALB/40.00)**THETA(5)), $THETA "-1.12 FIX"
+    cov_ada_cl <- fixed(0.159); label("Fractional increase in CL for ADA-positive patients (unitless)")                   # Chan 2025 Table 2 "ADA status on CL (additive effect for positive ADA) 0.159 FIX"; control stream IF(ATAG.EQ.1) CLATAG=( 1 + THETA(6)), $THETA "0.159 FIX"
+    cov_tumsz_cl <- fixed(0.125); label("Power exponent of baseline tumor burden on CL, normalized to 63 mm (unitless)")  # Chan 2025 Table 2 "Tumor burden on CL (Tumor burden/63mm) 0.125 FIX"; control stream CLBSLD=((BSLD/63.00)**THETA(7)), $THETA "0.125 FIX"
+    cov_wt_cl <- fixed(0.808); label("Power exponent of baseline body weight on CL, normalized to 77 kg (unitless)")      # Chan 2025 Table 2 "Bodyweight on CL (BWT/77 in kg) 0.808 FIX"; control stream CLBWT=((BWT/77)**THETA(8)), $THETA "0.808 FIX"
+    cov_alb_vc <- fixed(-0.350); label("Power exponent of baseline albumin on Vc, normalized to 40 g/L (unitless)")       # Chan 2025 Table 2 "Albumin on Vc (ALB/40 in g/L) -0.350 FIX"; control stream V2ALBU=((ALB/40.00)**THETA(9)), $THETA "-0.35 FIX"
+    cov_wt_vc <- fixed(0.559); label("Power exponent of baseline body weight on Vc, normalized to 77 kg (unitless)")      # Chan 2025 Table 2 "Bodyweight on Vc (BWT/77 in kg) 0.559 FIX"; control stream V2BWT=((BWT/77)**THETA(10)), $THETA "0.559 FIX"
+    cov_sexf_vc <- fixed(-0.129); label("Fractional change in Vc for female sex (unitless)")                              # Chan 2025 Table 2 "Sex on Vc (additive effect for female) -0.129 FIX"; control stream IF(SEX.EQ.2) V2SEX=( 1 + THETA(11)), $THETA "-0.129 FIX"
+    cov_sexf_vp <- fixed(-0.272); label("Fractional change in Vp for female sex (unitless)")                              # Chan 2025 Table 2 "Sex on Vp (additive effect for female) -0.272 FIX"; control stream IF(SEX.EQ.2) V3SEX=( 1 + THETA(12)), $THETA "-0.272 FIX"
 
     # ==================================================================
     # ABSORPTION -- the layer Chan 2025 actually estimated.
@@ -365,8 +365,8 @@ Chan_2025_atezolizumab <- function() {
     # eta ADDS to the covariate-scaled logit; it is not itself scaled.
     logitfdepot <- log(0.718 / (1 - 0.718)); label("Logit of subcutaneous bioavailability at reference hemoglobin; expit gives F1 = 0.718 (unitless)")  # Chan 2025 Table 2 "F1 0.718, RSE 1.8"; control stream $THETA (0,0.7,1) ; F1 thigh/abdomen (initial estimate), transformed by LF1 = LOG(THETA(14)/(1-THETA(14)))
 
-    e_alb_ka <- 0.795; label("Power exponent of baseline albumin on KA, normalized to 40 g/L (unitless)")               # Chan 2025 Table 2 "Albumin on KA (ALB/40 in g/L) 0.795, RSE 33.1"; control stream KAALB=((ALB/40.00)**THETA(16))
-    e_hgb_logitfdepot <- 1.76; label("Power exponent of baseline hemoglobin on the MULTIPLIER of logit(F1), normalized to 123 g/L (unitless)")  # Chan 2025 Table 2 "Hemoglobin on F1 On logit scale (HGB/123 in g/L) 1.76, RSE 37.8"; control stream F1HGB=((HGB/123)**THETA(19))
+    cov_alb_ka <- 0.795; label("Power exponent of baseline albumin on KA, normalized to 40 g/L (unitless)")               # Chan 2025 Table 2 "Albumin on KA (ALB/40 in g/L) 0.795, RSE 33.1"; control stream KAALB=((ALB/40.00)**THETA(16))
+    cov_hgb_logitfdepot <- 1.76; label("Power exponent of baseline hemoglobin on the MULTIPLIER of logit(F1), normalized to 123 g/L (unitless)")  # Chan 2025 Table 2 "Hemoglobin on F1 On logit scale (HGB/123 in g/L) 1.76, RSE 37.8"; control stream F1HGB=((HGB/123)**THETA(19))
 
     # ==================================================================
     # BETWEEN-SUBJECT VARIABILITY
@@ -433,16 +433,16 @@ Chan_2025_atezolizumab <- function() {
     # printed inside those expressions and repeated in Chan 2025 Table 2.
     # ------------------------------------------------------------------
     cl <- exp(lcl + etalcl) *
-      (ALB / 40)^e_alb_cl *
-      (1 + e_ada_cl * ADA_POS) *
-      (TUMSZ / 63)^e_tumsz_cl *
-      (WT / 77)^e_wt_cl
+      (ALB / 40)^cov_alb_cl *
+      (1 + cov_ada_cl * ADA_POS) *
+      (TUMSZ / 63)^cov_tumsz_cl *
+      (WT / 77)^cov_wt_cl
     vc <- exp(lvc + etalvc) *
-      (ALB / 40)^e_alb_vc *
-      (WT / 77)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF)
+      (ALB / 40)^cov_alb_vc *
+      (WT / 77)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF)
     vp <- exp(lvp + etalvp) *
-      (1 + e_sexf_vp * SEXF)
+      (1 + cov_sexf_vp * SEXF)
     q <- exp(lq)
 
     # ------------------------------------------------------------------
@@ -451,8 +451,8 @@ Chan_2025_atezolizumab <- function() {
     # stream. At HGB = 123 g/L the multiplier is exactly 1, so a typical
     # patient returns expit(logit(0.718)) = 0.718.
     # ------------------------------------------------------------------
-    ka <- exp(lka + etalka) * (ALB / 40)^e_alb_ka
-    fdepot <- expit(logitfdepot * (HGB / 123)^e_hgb_logitfdepot + etalogitfdepot)
+    ka <- exp(lka + etalka) * (ALB / 40)^cov_alb_ka
+    fdepot <- expit(logitfdepot * (HGB / 123)^cov_hgb_logitfdepot + etalogitfdepot)
 
     # ------------------------------------------------------------------
     # Micro-constants (control stream $SUBROUTINE ADVAN4 TRANS4, which

@@ -12,7 +12,7 @@ source_aliases:
   from: bullet
 example_models: FDA_2006_celecoxib_er_dose.R
 notes: 'Reference: enters a linear slope on the logit of the JRA-30 DOI response probability,
-  `e_dose_logit * DOSE_CELECOXIB_MG` (FDA 2006 celecoxib pharmacometrics review, E-R
+  `cov_dose_logit * DOSE_CELECOXIB_MG` (FDA 2006 celecoxib pharmacometrics review, E-R
   Model 8, slope 0.006 per mg). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
   family. In the source JRA trial the suspension was given as fixed weight-band doses
   (25, 50, 75, 100 or 150 mg BID in the 3 mg/kg arm; 50, 100, 150, 200 or 300 mg BID

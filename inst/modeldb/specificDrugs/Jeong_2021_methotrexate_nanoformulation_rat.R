@@ -46,10 +46,10 @@ Jeong_2021_methotrexate_nanoformulation_rat <- function() {
 
     # Nanoformulation effects -- Jeong 2021 Table 3 and Equations (1), (2),
     # (4), (5): P = tvP * (1 + dPdFormulation * FORM_MTX_NANO) * exp(eta).
-    e_form_mtx_nano_vc <- 0.429; label("Linear-deviation effect of nanoformulation on V (fraction)") # Table 3 dVdFormulation = 0.429
-    e_form_mtx_nano_cl <- -0.355; label("Linear-deviation effect of nanoformulation on CL (fraction)") # Table 3 dCLdFormulation = -0.355
-    e_form_mtx_nano_ka <- 10.883; label("Linear-deviation effect of nanoformulation on ka (fraction)") # Table 3 dKadFormulation = 10.883
-    e_form_mtx_nano_fdepot <- 4.246; label("Linear-deviation effect of nanoformulation on F (fraction)") # Table 3 dFdFormulation = 4.246
+    cov_form_mtx_nano_vc <- 0.429; label("Linear-deviation effect of nanoformulation on V (fraction)") # Table 3 dVdFormulation = 0.429
+    cov_form_mtx_nano_cl <- -0.355; label("Linear-deviation effect of nanoformulation on CL (fraction)") # Table 3 dCLdFormulation = -0.355
+    cov_form_mtx_nano_ka <- 10.883; label("Linear-deviation effect of nanoformulation on ka (fraction)") # Table 3 dKadFormulation = 10.883
+    cov_form_mtx_nano_fdepot <- 4.246; label("Linear-deviation effect of nanoformulation on F (fraction)") # Table 3 dFdFormulation = 4.246
 
     # IIV -- exponential (Jeong 2021 Section 2.3). Table 3 prints omega^2 to
     # three decimals and its IIV (%) column is 100 * sqrt(omega^2) (CL:
@@ -69,10 +69,10 @@ Jeong_2021_methotrexate_nanoformulation_rat <- function() {
     # Individual parameters (Jeong 2021 Equations (1), (2), (4), (5)). The
     # absorption lag time (Equation (3)) is omitted: Table 3 prints
     # tvTlag = 0.000 h with SE 0.000, so the lag is below 0.0005 h.
-    vc <- exp(lvc + etalvc) * (1 + e_form_mtx_nano_vc * FORM_MTX_NANO)
-    cl <- exp(lcl + etalcl) * (1 + e_form_mtx_nano_cl * FORM_MTX_NANO)
-    ka <- exp(lka + etalka) * (1 + e_form_mtx_nano_ka * FORM_MTX_NANO)
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_form_mtx_nano_fdepot * FORM_MTX_NANO)
+    vc <- exp(lvc + etalvc) * (1 + cov_form_mtx_nano_vc * FORM_MTX_NANO)
+    cl <- exp(lcl + etalcl) * (1 + cov_form_mtx_nano_cl * FORM_MTX_NANO)
+    ka <- exp(lka + etalka) * (1 + cov_form_mtx_nano_ka * FORM_MTX_NANO)
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_form_mtx_nano_fdepot * FORM_MTX_NANO)
 
     kel <- cl / vc
 

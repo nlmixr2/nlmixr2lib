@@ -4,7 +4,9 @@ role: Probability (0..1) that a patient reports a renal disorder as a treatment-
   adverse event, in a static landmark exposure-safety logistic model. A grouped term
   covering investigator-reported renal impairment, acute kidney injury and related
   preferred terms rather than a single preferred term.
-example_models: Sun_2025_maribavir_renal_disorder.R
+example_models:
+- Sun_2025_maribavir_renal_disorder.R
+- RuizGarcia_2021_glasdegib_renal_toxicity.R
 notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
   on first sighting as a well-formed member of the explicitly extensible adverse-event-term
   family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED

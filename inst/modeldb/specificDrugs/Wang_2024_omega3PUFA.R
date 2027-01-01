@@ -66,9 +66,9 @@ Wang_2024_omega3PUFA <- function() {
     # Ka = 1.175 * (HDL/1.38)^0.007  * exp(etaKa)
     # V  = 26.151 * (HDL/1.38)^-0.535 * exp(etaV)
     # CL = 0.411 * (HDL/1.38)^0.285  * exp(etaCL)
-    e_hdlc_ka <-  0.007; label("HDL-C power exponent on Ka (unitless)")   # Wang 2024 p. 3, printed Ka equation
-    e_hdlc_vc <- -0.535; label("HDL-C power exponent on V/F (unitless)")  # Wang 2024 p. 3, printed V equation (exponent is negative)
-    e_hdlc_cl <-  0.285; label("HDL-C power exponent on CL/F (unitless)") # Wang 2024 p. 3, printed CL equation
+    cov_hdlc_ka <-  0.007; label("HDL-C power exponent on Ka (unitless)")   # Wang 2024 p. 3, printed Ka equation
+    cov_hdlc_vc <- -0.535; label("HDL-C power exponent on V/F (unitless)")  # Wang 2024 p. 3, printed V equation (exponent is negative)
+    cov_hdlc_cl <-  0.285; label("HDL-C power exponent on CL/F (unitless)") # Wang 2024 p. 3, printed CL equation
 
     # ---- Direct-effect inhibitory Imax PD on HbA1c ----------------------------
     # Wang 2024 Table 2, "Final model (CV%)" column. Imax is an ABSOLUTE maximal
@@ -108,9 +108,9 @@ Wang_2024_omega3PUFA <- function() {
     # degenerate (it would abolish all IIV for any subject at HDL-C = 1.38, since
     # 1^x = 1), so the standard Phoenix NLME form theta * (cov/ref)^theta_cov *
     # exp(eta) is used. See the vignette "Assumptions and deviations".
-    ka <- exp(lka + etalka) * (HDLC / 1.38)^e_hdlc_ka
-    vc <- exp(lvc + etalvc) * (HDLC / 1.38)^e_hdlc_vc
-    cl <- exp(lcl + etalcl) * (HDLC / 1.38)^e_hdlc_cl
+    ka <- exp(lka + etalka) * (HDLC / 1.38)^cov_hdlc_ka
+    vc <- exp(lvc + etalvc) * (HDLC / 1.38)^cov_hdlc_vc
+    cl <- exp(lcl + etalcl) * (HDLC / 1.38)^cov_hdlc_cl
 
     kel <- cl / vc
 

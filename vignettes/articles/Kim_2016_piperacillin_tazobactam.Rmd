@@ -734,7 +734,7 @@ the text. It is reproduced exactly as printed. By contrast the V1 reference of
   gates above validate against the equations the paper does print.
 - **Glasgow Coma Scale.** GCS was screened as a candidate covariate (Methods
   section 4) and not retained. It has no canonical covariate-column name in
-  `inst/references/covariate-columns.md`, and this extraction does not introduce
+  `data-raw/registers/covariates/`, and this extraction does not introduce
   one because no model uses it; it is recorded in the models'
   `population$notes` rather than in `covariatesDataExcluded`. The other screened
   and non-retained covariates (age, sex, blood urea nitrogen, APACHE II score)

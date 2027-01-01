@@ -70,12 +70,12 @@ to week 12 gave 3348 non-contaminated cultures, 57% of them positive.
 | Structure `ttp = e0 * exp(kttp * time)` | -- | Equation 1; Supplementary H `$PRED` |
 | `le0` (B0TTP, no cavitation, none/scanty smear) | log(12.0658) day | Supplementary H `$THETA(1)`; Table 2 (12.1 days) |
 | `lkttp` (kTTP, no cavitation, age 38, log2 AUC 4.61) | log(0.0555681) 1/day | Supplementary H `$THETA(2)`; Table 2 (0.389/week) |
-| `e_lung_cavity_e0` | -0.184286 | Supplementary H `$THETA(5)`/`$THETA(1)` - 1; Table 2 (-18.7%) |
-| `e_lung_cavity_kttp` | -0.334964 | Supplementary H `$THETA(6)`/`$THETA(2)` - 1; Table 2 (-33.2%) |
-| `e_age_kttp`, centred at 38 years | -0.0102128 per year | Supplementary H `$THETA(7)`, `SLOPE_AGE`; Table 2 (-10.2%/10 y) |
-| `e_auc_rif_kttp`, centred at log2 AUC 4.61 | 0.15603 per doubling | Supplementary H `$THETA(8)`, `SLOPE_RIF_AUC_LOG2`; Table 2 (+15.6%/doubling) |
-| `e_sputum_smear_1plus_e0` | -0.302469 | Supplementary H `$THETA(9)`; Table 2 (-30.2%) |
-| `e_sputum_smear_ge2plus_e0` | -0.416236 | Supplementary H `$THETA(10)`; Table 2 (-41.6%) |
+| `cov_lung_cavity_e0` | -0.184286 | Supplementary H `$THETA(5)`/`$THETA(1)` - 1; Table 2 (-18.7%) |
+| `cov_lung_cavity_kttp` | -0.334964 | Supplementary H `$THETA(6)`/`$THETA(2)` - 1; Table 2 (-33.2%) |
+| `cov_age_kttp`, centred at 38 years | -0.0102128 per year | Supplementary H `$THETA(7)`, `SLOPE_AGE`; Table 2 (-10.2%/10 y) |
+| `cov_auc_rif_kttp`, centred at log2 AUC 4.61 | 0.15603 per doubling | Supplementary H `$THETA(8)`, `SLOPE_RIF_AUC_LOG2`; Table 2 (+15.6%/doubling) |
+| `cov_sputum_smear_1plus_e0` | -0.302469 | Supplementary H `$THETA(9)`; Table 2 (-30.2%) |
+| `cov_sputum_smear_ge2plus_e0` | -0.416236 | Supplementary H `$THETA(10)`; Table 2 (-41.6%) |
 | `etale0` variance | 0.057891 | Supplementary H `$OMEGA` 1; Table 2 (24.1 %CV) |
 | `etalkttp` variance | 0.291819 | Supplementary H `$OMEGA` 2; Table 2 (54.0 %CV) |
 | `propSd` | 0.288261 | Supplementary H `$THETA(3)`, `$SIGMA 1 FIX`, additive `$THETA(4)` 0 FIX; Table 2 (28.8%) |
@@ -99,9 +99,9 @@ tab2 <- data.frame(
   table2 = c(12.1, 0.389, 28.8, -18.7, -33.2, -10.2, 15.6, -30.2, -41.6, 24.1, 54.0),
   model = c(
     exp(th[["le0"]]), 7 * exp(th[["lkttp"]]), 100 * th[["propSd"]],
-    100 * th[["e_lung_cavity_e0"]], 100 * th[["e_lung_cavity_kttp"]],
-    1000 * th[["e_age_kttp"]], 100 * th[["e_auc_rif_kttp"]],
-    100 * th[["e_sputum_smear_1plus_e0"]], 100 * th[["e_sputum_smear_ge2plus_e0"]],
+    100 * th[["cov_lung_cavity_e0"]], 100 * th[["cov_lung_cavity_kttp"]],
+    1000 * th[["cov_age_kttp"]], 100 * th[["cov_auc_rif_kttp"]],
+    100 * th[["cov_sputum_smear_1plus_e0"]], 100 * th[["cov_sputum_smear_ge2plus_e0"]],
     100 * sqrt(om[["etale0"]]), 100 * sqrt(om[["etalkttp"]])
   )
 )
@@ -330,12 +330,12 @@ sim$uloq <- sim$ttp_obs >= 42
 # each subject's day-0 and day-84 TTP by hand from the drawn parameters.
 hand <- merge(cohort, params, by = "id") |>
   dplyr::mutate(
-    e0 = exp(le0) * (1 + th[["e_lung_cavity_e0"]] * LUNG_CAVITY) *
-      (1 + th[["e_sputum_smear_1plus_e0"]] * SPUTUM_SMEAR_1PLUS +
-        th[["e_sputum_smear_ge2plus_e0"]] * SPUTUM_SMEAR_GE2PLUS),
-    kttp = exp(lkttp) * (1 + th[["e_lung_cavity_kttp"]] * LUNG_CAVITY) *
-      (1 + th[["e_age_kttp"]] * (AGE - 38)) *
-      (1 + th[["e_auc_rif_kttp"]] * (log2(AUC_RIF) - 4.61))
+    e0 = exp(le0) * (1 + th[["cov_lung_cavity_e0"]] * LUNG_CAVITY) *
+      (1 + th[["cov_sputum_smear_1plus_e0"]] * SPUTUM_SMEAR_1PLUS +
+        th[["cov_sputum_smear_ge2plus_e0"]] * SPUTUM_SMEAR_GE2PLUS),
+    kttp = exp(lkttp) * (1 + th[["cov_lung_cavity_kttp"]] * LUNG_CAVITY) *
+      (1 + th[["cov_age_kttp"]] * (AGE - 38)) *
+      (1 + th[["cov_auc_rif_kttp"]] * (log2(AUC_RIF) - 4.61))
   ) |>
   dplyr::arrange(id)
 stopifnot(

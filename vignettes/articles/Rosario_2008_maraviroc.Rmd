@@ -139,7 +139,7 @@ maps to the following locations in the source paper.
 | IIV K23 (24% CV)                                        | Table 2, IIV column for K23        | omega^2 = log(1+0.24^2) = 0.0560 |
 | IIV KD (21% CV)                                         | Table 2, IIV column for KD         | omega^2 = log(1+0.21^2) = 0.0432 |
 | IIV E0 (28% CV)                                         | Table 2, IIV column for E0         | omega^2 = log(1+0.28^2) = 0.0755 |
-| Proportional residual error on maraviroc plasma (38% CV)| Table 2, EPS1 row                  | propSd = 0.38                    |
+| Log-scale residual SD on maraviroc plasma (38% CV)      | Table 2, EPS1 row                  | expSd = 0.38                     |
 | Additive residual error on receptor occupancy (11%)     | Table 2, EPS2 row                  | addSd_Occ = 11 %                 |
 
 The model file additionally records: F1 = 1.00 for the 100 mg dose group is

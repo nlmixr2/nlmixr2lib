@@ -91,7 +91,7 @@ Keutzer_2023_linezolid_neuropathy <- function() {
     label("Shape factor gamma of the Gompertz peripheral-neuropathy hazard (1/day)")
     # Table 3 row 'gamma Shape factor of the Gompertz distribution' Peripheral Neuropathy = -0.0011 (-0.0060 to 0.0032)
 
-    e_ctrough_haz <- 0.464
+    cov_ctrough_haz <- 0.464
     label("Power exponent of the linezolid trough concentration (CTROUGH in mg/L) in the neuropathy hazard (unitless)")
     # Table 3 row 'betaER (Cmin)' Peripheral Neuropathy = 0.464 (0.355-0.751); printed unit '(mg/L)-1', but Results 2.2.1 states a power function and the exponent form reproduces the published targets (vignette)
   })
@@ -107,7 +107,7 @@ Keutzer_2023_linezolid_neuropathy <- function() {
     # drug exposure is 0 mg/L, the hazard is 0'). This form reproduces the
     # Table 6 and Table S2 targets and the Results 2.2.4 dose-group
     # probabilities.
-    hazard <- lam_haz * exp(gomp_haz * t) * (exp(CTROUGH^e_ctrough_haz) - 1)
+    hazard <- lam_haz * exp(gomp_haz * t) * (exp(CTROUGH^cov_ctrough_haz) - 1)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

@@ -269,7 +269,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     e_spleen    <- c_spleen    / (kp_spleen    / bpr)
     e_stomach   <- c_stomach   / (kp_stomach   / bpr)
     e_adipose   <- c_adipose2  / (kp_adipose   / bpr)
-    e_kidney    <- c_kidney    / (kp_kidney    / bpr)
+    cov_kidney    <- c_kidney    / (kp_kidney    / bpr)
     e_intestine <- c_intestine / (kp_intestine / bpr)
     e_liver     <- c_liver     / (kp_liver     / bpr)
 
@@ -304,7 +304,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # ================================================================
     # 7. Eliminating organs (Equations 14-16).
     # ================================================================
-    d/dt(kidney)    <- q_kidney    * (c_arterial - e_kidney)    - elim_kidney
+    d/dt(kidney)    <- q_kidney    * (c_arterial - cov_kidney)    - elim_kidney
     d/dt(intestine) <- q_intestine * (c_arterial - e_intestine) - elim_intestine
     d/dt(liver)     <- q_hepart * c_arterial +
                        q_stomach   * e_stomach +
@@ -323,7 +323,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
                       q_muscle   * e_muscle +
                       q_skin     * e_skin +
                       q_other    * e_other +
-                      q_kidney   * e_kidney +
+                      q_kidney   * cov_kidney +
                       q_adipose  * c_adipose1 +
                       q_liver    * e_liver -
                       q_total    * c_venous

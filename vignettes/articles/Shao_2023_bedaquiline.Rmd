@@ -94,9 +94,9 @@ collects them in one place for review.
 | `ld2` (DUR2)   | 1.48 h, fixed | Table 2, "DUR2 (h)" (no RSE / CI); Methods 2.2 |
 | `ltlag` (Tlag) | 1.00 h      | Table 2, "Tlag (h)" (RSE 9.1%, 95% CI 0.82-1.18) |
 | `ltlag_add` (Tlag,add) | 2.76 h | Table 2, "Tlag, add (h)" (RSE 21.0%, 95% CI 1.62-3.90) |
-| `e_wt_cl`      | 0.75, fixed | Table 2, "Weight effect on CL"; Results 3.2 (allometric) |
-| `e_wt_vc`      | 1, fixed    | Table 2, "Weight effect on Vc"; Results 3.2 (allometric) |
-| `e_alb_cl`     | 3.76        | Table 2, "Albumin effect on CL" (RSE 14.2%, 95% CI 2.71-4.80); Eq. 5 |
+| `cov_wt_cl`      | 0.75, fixed | Table 2, "Weight effect on CL"; Results 3.2 (allometric) |
+| `cov_wt_vc`      | 1, fixed    | Table 2, "Weight effect on Vc"; Results 3.2 (allometric) |
+| `cov_alb_cl`     | 3.76        | Table 2, "Albumin effect on CL" (RSE 14.2%, 95% CI 2.71-4.80); Eq. 5 |
 | `etalvc`       | omega^2 = 0.38 | Table 2, "omega^2 V" (RSE 67.99%) |
 | `etalcl`       | omega^2 = 1.33 | Table 2, "omega^2 CL" (RSE 166.76%) |
 | `propSd`       | sqrt(0.23) = 0.4796 | Table 2 residual variance 0.23 (RSE 2.75%, 95% CI 0.22-0.24); Results 3.2, "A proportional error model was used" |

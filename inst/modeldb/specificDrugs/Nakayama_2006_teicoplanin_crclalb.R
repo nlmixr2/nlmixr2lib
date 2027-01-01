@@ -34,7 +34,7 @@ Nakayama_2006_teicoplanin_crclalb <- function() {
         "Nakayama 2006 section I.5: Ccr computed from serum creatinine with the Cockcroft-Gault",
         "equation (ref. 11), in mL/min with no 1.73 m^2 normalisation; the weight used inside",
         "Cockcroft-Gault is not stated. Enters CL only through the ratio Ccr/Alb (Alb in g/dL),",
-        "as the raw additive slope e_crcl_alb_ratio_cl x CRCL / Alb with no centring (Table 3,",
+        "as the raw additive slope cov_crcl_alb_ratio_cl x CRCL / Alb with no centring (Table 3,",
         "model 7). Cohort mean 49.7 (SD 23.8),",
         "range 5.3-154.3 mL/min (Table 1). Haemodialysis patients were excluded.",
         sep = " "
@@ -47,7 +47,7 @@ Nakayama_2006_teicoplanin_crclalb <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL as the raw additive slope e_wt_cl x WT with no centring (Table 3, model 7).",
+        "Enters CL as the raw additive slope cov_wt_cl x WT with no centring (Table 3, model 7).",
         "Cohort mean 45.1 (SD 8.8), range 27.0-75.0 kg (Table 1). Scaling Vc by weight",
         "(Table 2, models 11-13) did not lower the objective function and was not retained.",
         sep = " "
@@ -107,9 +107,9 @@ Nakayama_2006_teicoplanin_crclalb <- function() {
   ini({
     # Fixed effects -- Nakayama 2006 Table 3, model 7 column. The paper's
     # NONMEM run (ADVAN3, PREDPP) estimated CL, V, k12 and k21 directly.
-    e_crcl_alb_ratio_cl <- 0.0117
+    cov_crcl_alb_ratio_cl <- 0.0117
     label("Additive slope of CL on the ratio Ccr in mL/min over albumin in g/dL (L/h*(g/dL)/(mL/min))") # Table 3 model 7: theta_slope_Ccr/Alb = 0.0117
-    e_wt_cl <- 0.00468
+    cov_wt_cl <- 0.00468
     label("Additive slope of CL on body weight (L/h/kg)") # Table 3 model 7: theta_slope_wt = 0.00468
     lvc <- log(10.3)
     label("Central volume of distribution V (L)") # Table 3 model 7: V = 10.3 L (RSE 35.3%)
@@ -137,7 +137,7 @@ Nakayama_2006_teicoplanin_crclalb <- function() {
     # Ccr in mL/min (Cockcroft-Gault), Alb in g/dL, wt in kg; no intercept,
     # no centring. ALB is supplied in g/L (canonical) and converted here.
     alb_gdl <- ALB / 10
-    cl <- (e_crcl_alb_ratio_cl * CRCL / alb_gdl + e_wt_cl * WT) * exp(etalcl)
+    cl <- (cov_crcl_alb_ratio_cl * CRCL / alb_gdl + cov_wt_cl * WT) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     k12_i <- exp(lk12)
     k21_i <- exp(lk21 + etalk21)

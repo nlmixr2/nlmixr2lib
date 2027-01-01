@@ -60,7 +60,7 @@ readModelDb("Wang_2021_tetracosactide")()$population |> str()
 | `ltlag` (lag of the first-order input) | 1 h | Table S1 |
 | `ld1` (duration of the zero-order input) | 0.2 h | Table S1 |
 | `logitffo` | logit(1 - 0.3) | Table S1, F0 = 0.3 (zero-order fraction) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table S1 covariate expressions |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table S1 covariate expressions |
 | `etalcl`, `etalvc`, `etalka`, `etalogitffo` | 29%, 38%, 22%, 24% | Table S1 BSV column |
 | `etaiov_cl_1`, `etaiov_cl_2` | 27% | Table S1 IOV column (day 1 / day 5) |
 | `propSd`, `addSd` | 26%, 0.2 pg/mL | Table S1 residual rows |

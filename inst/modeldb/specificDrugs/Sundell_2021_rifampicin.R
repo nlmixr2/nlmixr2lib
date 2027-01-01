@@ -187,11 +187,11 @@ Sundell_2021_rifampicin <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability, ART-naive reference (fraction)") # Table 3 'Relative F' = 1 fix
 
-    e_conmed_efv_cl <- 1.44
+    cov_conmed_efv_cl <- 1.44
     label("Fractional change in rifampicin CL/F with efavirenz-based ART (fraction)") # Table 3 'Effect of ART on CLRIF' = +1.44 (RSE 39.6%)
-    e_conmed_efv_cl_desacetylrif <- 1.09
+    cov_conmed_efv_cl_desacetylrif <- 1.09
     label("Fractional change in 25-desacetylrifampicin clearance with efavirenz-based ART (fraction)") # Table 3 'Effect of ART on CLDERIF' = +1.09 (RSE 44.3%)
-    e_conmed_efv_fdepot <- -0.42
+    cov_conmed_efv_fdepot <- -0.42
     label("Fractional change in relative bioavailability with efavirenz-based ART (fraction)") # Table 3 'Effect of ART on F' = -0.42 (RSE 42.7%)
 
     # Table 3 prints IIV as %CV; variance = log(1 + CV^2) for the
@@ -219,18 +219,18 @@ Sundell_2021_rifampicin <- function() {
     mw_desacetylrif <- 780.92
 
     cl <- exp(lcl + etalcl) * (WT / 50)^0.75 *
-      (1 + e_conmed_efv_cl * CONMED_EFV)
+      (1 + cov_conmed_efv_cl * CONMED_EFV)
     vc <- exp(lvc + etalvc) * (WT / 50)
     mtt <- exp(lmtt + etalmtt)
     cl_desacetylrif <- exp(lcl_desacetylrif) * (WT / 50)^0.75 *
-      (1 + e_conmed_efv_cl_desacetylrif * CONMED_EFV)
+      (1 + cov_conmed_efv_cl_desacetylrif * CONMED_EFV)
     # Table 3 prints no 25-desacetylrifampicin volume. The metabolite volume
     # is set equal to the individual rifampicin volume; this reproduces the
     # Results NCA AUC0-8 metabolite/parent ratio (0.11 ART-naive) for a
     # typical patient (see the vignette).
     vc_desacetylrif <- vc
     fdepot <- exp(lfdepot + etalfdepot) *
-      (1 + e_conmed_efv_fdepot * CONMED_EFV)
+      (1 + cov_conmed_efv_fdepot * CONMED_EFV)
 
     # One transit compartment with ka equal to the transit rate, so the
     # dose passes two first-order steps at ktr before central and the mean

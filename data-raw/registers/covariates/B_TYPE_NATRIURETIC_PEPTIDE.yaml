@@ -1,5 +1,4 @@
-names:
-- B_TYPE_NATRIURETIC_PEPTIDE
+names: B_TYPE_NATRIURETIC_PEPTIDE
 type: continuous
 scope: general
 units: pg/mL
@@ -17,7 +16,9 @@ source_aliases:
   note: '`BNP` -- the standard abbreviation; not used as the column name because new
     canonicals spell the analyte out (as `PARATHYROID_HORMONE` over `PTH`).'
   from: bullet
-example_models: Koomen_2021_atrasentan_hf_edema.R
+example_models:
+- Koomen_2021_atrasentan_hf_edema.R
+- Hahn_2020_ringerLactate.R
 notes: 'Reference: continuous. Reference values observed: 51 pg/mL (Koomen 2021 SONAR
   double-blind baseline centring value, used as the uncentred linear ratio `B_TYPE_NATRIURETIC_PEPTIDE
   / 51` in the log hazard). pg/mL (equivalently ng/L) is the near-universal clinical

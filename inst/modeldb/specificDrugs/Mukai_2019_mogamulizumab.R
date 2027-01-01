@@ -91,16 +91,16 @@ Mukai_2019_mogamulizumab <- function() {
     lq  <- log(0.0532); label("Intercompartmental clearance (L/h)") # Table 5, Q
 
     # Covariate effects on CL
-    e_alb_cl  <- -1.81; label("ALB effect on CL; power exponent, reference 4.0 g/dL (unitless)") # Table 5
-    e_ast_cl  <-  0.282; label("AST power exponent on CL, reference 24 U/L (unitless)") # Table 5
-    e_hepimp  <-  1.14; label("Hepatic impairment multiplicative factor on CL for mild or moderate vs normal (unitless)") # Table 5, HI on CL
-    e_sexf    <-  0.768; label("Female sex multiplicative factor on CL vs the male reference (unitless)") # Table 5, SEX on CL
+    cov_alb_cl  <- -1.81; label("ALB effect on CL; power exponent, reference 4.0 g/dL (unitless)") # Table 5
+    cov_ast_cl  <-  0.282; label("AST power exponent on CL, reference 24 U/L (unitless)") # Table 5
+    cov_hepimp  <-  1.14; label("Hepatic impairment multiplicative factor on CL for mild or moderate vs normal (unitless)") # Table 5, HI on CL
+    cov_sexf    <-  0.768; label("Female sex multiplicative factor on CL vs the male reference (unitless)") # Table 5, SEX on CL
 
     # Covariate effect on V1 (central volume)
-    e_bsa_vc  <-  0.884; label("BSA power exponent on V1, reference 1.82 m^2 (unitless)") # Table 5, BSA on V1
+    cov_bsa_vc  <-  0.884; label("BSA power exponent on V1, reference 1.82 m^2 (unitless)") # Table 5, BSA on V1
 
     # Covariate effect on V2 (peripheral volume)
-    e_alb_vp  <- -1.47; label("ALB effect on V2; power exponent, reference 4.0 g/dL (unitless)") # Table 5, ALB on V2
+    cov_alb_vp  <- -1.47; label("ALB effect on V2; power exponent, reference 4.0 g/dL (unitless)") # Table 5, ALB on V2
 
     # Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1))
     # Table 5 reports SD%: CL 50.5%, V1 20.5%, V2 72.7%
@@ -109,8 +109,8 @@ Mukai_2019_mogamulizumab <- function() {
     etalvc ~ log(1 + 0.205^2)  # 20.5% CV
     etalvp ~ 0.424  # 72.7% CV
 
-    # Residual error (log-additive, equivalent to proportional on back-transform)
-    propSd <- 0.261; label("Proportional residual error SD, CV (fraction)") # Table 5, residual error
+    # Residual error: additive on log-transformed concentrations
+    expSd <- 0.261; label("Residual SD on the log scale (unitless)") # Table 5, residual error
   })
 
   model({
@@ -125,12 +125,12 @@ Mukai_2019_mogamulizumab <- function() {
     bsa_ref <- 1.82  # m^2
 
     # Covariate effects
-    alb_cl_effect    <- (alb_gdL / alb_ref)^e_alb_cl
-    ast_cl_effect    <- (AST / ast_ref)^e_ast_cl
-    hepimp_cl_effect <- 1 + (e_hepimp - 1) * HEPIMP  # 1 when HEPIMP=0, 1.14 when HEPIMP=1
-    sex_cl_effect    <- 1 + (e_sexf - 1) * SEXF      # 1 when SEXF=0 (male), 0.768 when SEXF=1 (female)
-    bsa_vc_effect    <- (BSA / bsa_ref)^e_bsa_vc
-    alb_vp_effect    <- (alb_gdL / alb_ref)^e_alb_vp
+    alb_cl_effect    <- (alb_gdL / alb_ref)^cov_alb_cl
+    ast_cl_effect    <- (AST / ast_ref)^cov_ast_cl
+    hepimp_cl_effect <- 1 + (cov_hepimp - 1) * HEPIMP  # 1 when HEPIMP=0, 1.14 when HEPIMP=1
+    sex_cl_effect    <- 1 + (cov_sexf - 1) * SEXF      # 1 when SEXF=0 (male), 0.768 when SEXF=1 (female)
+    bsa_vc_effect    <- (BSA / bsa_ref)^cov_bsa_vc
+    alb_vp_effect    <- (alb_gdL / alb_ref)^cov_alb_vp
 
     # Individual PK parameters
     cl <- exp(lcl + etalcl) * alb_cl_effect * ast_cl_effect * hepimp_cl_effect * sex_cl_effect
@@ -149,6 +149,6 @@ Mukai_2019_mogamulizumab <- function() {
 
     # Concentration (dose in mg, volume in L -> mg/L = ug/mL)
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

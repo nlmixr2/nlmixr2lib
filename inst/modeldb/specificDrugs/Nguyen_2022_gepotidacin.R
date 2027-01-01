@@ -66,8 +66,8 @@ Nguyen_2022_gepotidacin <- function() {
     # Allometric exponents (Table S2 footnote: CL = 38.0*(WT/70)^0.75;
     # V1, Q2, V2, Q3 and V3 each scale linearly with WT/70). No uncertainty is
     # reported, so they are fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table S2 footnote: (WT/70)^0.75
-    e_wt_vc_q_vp_q2_vp2 <- fixed(1); label("Allometric exponent of body weight on V1, Q2, V2, Q3 and V3 (unitless)") # Table S2 footnote: (WT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table S2 footnote: (WT/70)^0.75
+    cov_wt_vc_q_vp_q2_vp2 <- fixed(1); label("Allometric exponent of body weight on V1, Q2, V2, Q3 and V3 (unitless)") # Table S2 footnote: (WT/70)
 
     # Paediatric maturation of clearance (Section 2.2.2 equation), constants
     # fixed from the paracetamol population PK model of the paper's ref 22.
@@ -97,12 +97,12 @@ Nguyen_2022_gepotidacin <- function() {
       fmat <- 1
     }
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    q <- exp(lq + etalq) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    q2 <- exp(lq2 + etalq2) * wt_ratio^e_wt_vc_q_vp_q2_vp2
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vc_q_vp_q2_vp2
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    q <- exp(lq + etalq) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    q2 <- exp(lq2 + etalq2) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc_q_vp_q2_vp2
 
     kel <- cl / vc
     k12 <- q / vc

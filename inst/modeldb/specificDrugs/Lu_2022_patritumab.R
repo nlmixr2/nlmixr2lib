@@ -56,7 +56,7 @@ Lu_2022_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) per the canonical SEXF column. Lu 2022 also uses male as the reference category and reports the female effect.",
-      notes = "Time-fixed. Multiplicative fractional effect e_female_cl on CLlin of DXd-conjugated antibody applied as (1 + e_female_cl * SEXF) so SEXF = 1 yields the paper-reported 0.865 multiplier (e_female_cl = -0.135) and SEXF = 0 yields multiplier 1 (male reference, unchanged). Lu 2022 Table 2 reports 'Female-CLlin = 0.865' (relative-to-reference female multiplier; Table S2 row Sex states the reference is male and the covariate function is PV = PVref * theta^i for indicator i).",
+      notes = "Time-fixed. Multiplicative fractional effect cov_female_cl on CLlin of DXd-conjugated antibody applied as (1 + cov_female_cl * SEXF) so SEXF = 1 yields the paper-reported 0.865 multiplier (cov_female_cl = -0.135) and SEXF = 0 yields multiplier 1 (male reference, unchanged). Lu 2022 Table 2 reports 'Female-CLlin = 0.865' (relative-to-reference female multiplier; Table S2 row Sex states the reference is male and the covariate function is PV = PVref * theta^i for indicator i).",
       source_name = "Sex"
     ),
     TUMTP_BREAST = list(
@@ -64,7 +64,7 @@ Lu_2022_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = NSCLC or colorectal cancer pooled. NSCLC is the implicit reference category in Lu 2022; colorectal cancer was tested and found insignificant relative to NSCLC and is therefore pooled into the reference (Lu 2022 Results: 'the colorectal cancer effect was insignificant relative to the reference NSCLC').",
-      notes = "Time-fixed. Multiplicative fractional effect e_bc_cl on CLlin of DXd-conjugated antibody applied as (1 + e_bc_cl * TUMTP_BREAST); TUMTP_BREAST = 1 yields the paper-reported 0.811 multiplier (e_bc_cl = -0.189) and TUMTP_BREAST = 0 yields multiplier 1. Lu 2022 Table 2 reports 'Breast cancer-CLlin = 0.811'. CRC was retained at the covariate-evaluation stage and dropped on backward elimination.",
+      notes = "Time-fixed. Multiplicative fractional effect cov_bc_cl on CLlin of DXd-conjugated antibody applied as (1 + cov_bc_cl * TUMTP_BREAST); TUMTP_BREAST = 1 yields the paper-reported 0.811 multiplier (cov_bc_cl = -0.189) and TUMTP_BREAST = 0 yields multiplier 1. Lu 2022 Table 2 reports 'Breast cancer-CLlin = 0.811'. CRC was retained at the covariate-evaluation stage and dropped on backward elimination.",
       source_name = "Tumor type (breast cancer level)"
     ),
     HEPIMP_MILD = list(
@@ -72,7 +72,7 @@ Lu_2022_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (normal hepatic function, NCI ODWG group 1; mutually exclusive with HEPIMP_MOD_OR_MISSING).",
-      notes = "Time-fixed. Multiplicative fractional effect e_hepmild_cl_dxd on CLDXd of unconjugated DXd applied as (1 + e_hepmild_cl_dxd * HEPIMP_MILD); HEPIMP_MILD = 1 yields the paper-reported 0.706 multiplier (e_hepmild_cl_dxd = -0.294). Lu 2022 Table 3 reports 'Hepatic impairment mild-CLDXd = 0.706'. Categorization per the National Cancer Institute Organ Dysfunction Working Group: mild = total bilirubin <= ULN with AST > ULN, OR total bilirubin > 1.0 to 1.5 x ULN with any AST.",
+      notes = "Time-fixed. Multiplicative fractional effect cov_hepmild_cl_dxd on CLDXd of unconjugated DXd applied as (1 + cov_hepmild_cl_dxd * HEPIMP_MILD); HEPIMP_MILD = 1 yields the paper-reported 0.706 multiplier (cov_hepmild_cl_dxd = -0.294). Lu 2022 Table 3 reports 'Hepatic impairment mild-CLDXd = 0.706'. Categorization per the National Cancer Institute Organ Dysfunction Working Group: mild = total bilirubin <= ULN with AST > ULN, OR total bilirubin > 1.0 to 1.5 x ULN with any AST.",
       source_name = "Hepatic function (mild impairment)"
     ),
     HEPIMP_MOD_OR_MISSING = list(
@@ -80,7 +80,7 @@ Lu_2022_patritumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (normal hepatic function or mild impairment; mutually exclusive with HEPIMP_MILD when both indicators are zero, the patient is in the normal-function reference).",
-      notes = "Time-fixed. Multiplicative fractional effect e_hepmod_cl_dxd on CLDXd of unconjugated DXd applied as (1 + e_hepmod_cl_dxd * HEPIMP_MOD_OR_MISSING); HEPIMP_MOD_OR_MISSING = 1 yields the paper-reported 0.532 multiplier (e_hepmod_cl_dxd = -0.468). Lu 2022 Table 3 reports 'Hepatic impairment moderate/data missing-CLDXd = 0.532' as a single pooled coefficient because the moderate-impairment subgroup (n = 6 per Lu 2022 Table S5) and the missing/unknown subgroup (n = 6 per Table S5) were both individually too small to estimate as separate effects. Lu 2022 Discussion notes that 'the effect of moderate hepatic function was not estimated, as the relevant data were too limited (n = 6) for the evaluation to be reliable using the population PK approach' - the reported 0.532 effect is therefore not a moderate-only estimate but a moderate-plus-missing composite.",
+      notes = "Time-fixed. Multiplicative fractional effect cov_hepmod_cl_dxd on CLDXd of unconjugated DXd applied as (1 + cov_hepmod_cl_dxd * HEPIMP_MOD_OR_MISSING); HEPIMP_MOD_OR_MISSING = 1 yields the paper-reported 0.532 multiplier (cov_hepmod_cl_dxd = -0.468). Lu 2022 Table 3 reports 'Hepatic impairment moderate/data missing-CLDXd = 0.532' as a single pooled coefficient because the moderate-impairment subgroup (n = 6 per Lu 2022 Table S5) and the missing/unknown subgroup (n = 6 per Table S5) were both individually too small to estimate as separate effects. Lu 2022 Discussion notes that 'the effect of moderate hepatic function was not estimated, as the relevant data were too limited (n = 6) for the evaluation to be reliable using the population PK approach' - the reported 0.532 effect is therefore not a moderate-only estimate but a moderate-plus-missing composite.",
       source_name = "Hepatic function (moderate impairment OR data missing)"
     ),
     CYCLE = list(
@@ -131,14 +131,14 @@ Lu_2022_patritumab <- function() {
     # Table S2 covariate-function header). Continuous covariates use
     # power-of-ratio scaling (PV = PVref * (cov / cov_ref)^theta);
     # categorical covariates use fractional multipliers (1 + theta * indicator)
-    # so that e_female_cl = -0.135 reproduces the paper-reported 0.865
-    # multiplier when SEXF = 1, and e_bc_cl = -0.189 reproduces the
+    # so that cov_female_cl = -0.135 reproduces the paper-reported 0.865
+    # multiplier when SEXF = 1, and cov_bc_cl = -0.189 reproduces the
     # paper-reported 0.811 multiplier when TUMTP_BREAST = 1.
-    e_wt_cl     <-  0.911;  label("Power exponent of WT on CLlin (unitless)")                                       # Lu 2022 Table 2: Weight-CLlin = 0.911
-    e_alb_cl    <- -0.795;  label("Power exponent of ALB on CLlin (unitless)")                                      # Lu 2022 Table 2: Albumin-CLlin = -0.795
-    e_female_cl <- -0.135;  label("Fractional multiplicative effect of female sex on CLlin (unitless)")             # Lu 2022 Table 2: Female-CLlin = 0.865 -> multiplier (1 - 0.135) = 0.865
-    e_bc_cl     <- -0.189;  label("Fractional multiplicative effect of breast-cancer tumor type on CLlin (unitless)") # Lu 2022 Table 2: Breast cancer-CLlin = 0.811 -> multiplier (1 - 0.189) = 0.811
-    e_wt_vc     <-  0.654;  label("Power exponent of WT on Vc (unitless)")                                          # Lu 2022 Table 2: Weight-Vc = 0.654
+    cov_wt_cl     <-  0.911;  label("Power exponent of WT on CLlin (unitless)")                                       # Lu 2022 Table 2: Weight-CLlin = 0.911
+    cov_alb_cl    <- -0.795;  label("Power exponent of ALB on CLlin (unitless)")                                      # Lu 2022 Table 2: Albumin-CLlin = -0.795
+    cov_female_cl <- -0.135;  label("Fractional multiplicative effect of female sex on CLlin (unitless)")             # Lu 2022 Table 2: Female-CLlin = 0.865 -> multiplier (1 - 0.135) = 0.865
+    cov_bc_cl     <- -0.189;  label("Fractional multiplicative effect of breast-cancer tumor type on CLlin (unitless)") # Lu 2022 Table 2: Breast cancer-CLlin = 0.811 -> multiplier (1 - 0.189) = 0.811
+    cov_wt_vc     <-  0.654;  label("Power exponent of WT on Vc (unitless)")                                          # Lu 2022 Table 2: Weight-Vc = 0.654
 
     # IIV on DXd-conjugated antibody. Lu 2022 Table 2 'Variance of CLlin
     # IIV', 'Variance of Vc IIV', and 'Covariance of Vc and CLlin'
@@ -159,9 +159,9 @@ Lu_2022_patritumab <- function() {
     lbeta    <- log(0.180 * 24);   label("Exponential decline rate constant beta of factor 2 within each dosing cycle; converted from 0.180 1/h (1/day)") # Lu 2022 Table 3: beta = 0.180 1/h
 
     # Covariate effects on unconjugated DXd (Lu 2022 Table 3).
-    e_wt_krel         <- -0.467;  label("Power exponent of WT on Krel (unitless)")                                                                          # Lu 2022 Table 3: Weight-Krel = -0.467
-    e_hepmild_cl_dxd  <- -0.294;  label("Fractional multiplicative effect of mild hepatic impairment on CLDXd (unitless)")                                  # Lu 2022 Table 3: Hep mild-CLDXd = 0.706 -> multiplier (1 - 0.294) = 0.706
-    e_hepmod_cl_dxd   <- -0.468;  label("Fractional multiplicative effect of moderate-or-data-missing hepatic impairment on CLDXd (unitless)")              # Lu 2022 Table 3: Hep moderate/missing-CLDXd = 0.532 -> multiplier (1 - 0.468) = 0.532
+    cov_wt_krel         <- -0.467;  label("Power exponent of WT on Krel (unitless)")                                                                          # Lu 2022 Table 3: Weight-Krel = -0.467
+    cov_hepmild_cl_dxd  <- -0.294;  label("Fractional multiplicative effect of mild hepatic impairment on CLDXd (unitless)")                                  # Lu 2022 Table 3: Hep mild-CLDXd = 0.706 -> multiplier (1 - 0.294) = 0.706
+    cov_hepmod_cl_dxd   <- -0.468;  label("Fractional multiplicative effect of moderate-or-data-missing hepatic impairment on CLDXd (unitless)")              # Lu 2022 Table 3: Hep moderate/missing-CLDXd = 0.532 -> multiplier (1 - 0.468) = 0.532
 
     # IIV on unconjugated DXd. Lu 2022 Table 3 reports omega^2 / cov on
     # the log scale directly (Var(Krel IIV) = 0.194, Var(CLDXd IIV) = 0.360,
@@ -204,12 +204,12 @@ Lu_2022_patritumab <- function() {
     # power-of-ratio; categorical covariates enter as fractional
     # multipliers so SEXF = 0 and TUMTP_BREAST = 0 yield multiplier 1.
     cl <- exp(lcl + etalcl) *
-      (WT  / 60)^e_wt_cl *
-      (ALB / 39)^e_alb_cl *
-      (1 + e_female_cl * SEXF) *
-      (1 + e_bc_cl     * TUMTP_BREAST)
+      (WT  / 60)^cov_wt_cl *
+      (ALB / 39)^cov_alb_cl *
+      (1 + cov_female_cl * SEXF) *
+      (1 + cov_bc_cl     * TUMTP_BREAST)
 
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
 
     vmax <- exp(lvmax)
     km   <- exp(lkm)
@@ -219,10 +219,10 @@ Lu_2022_patritumab <- function() {
     # ============================================================
     # Individual PK parameters for unconjugated DXd
     # ============================================================
-    krel  <- exp(lkrel  + etalkrel) * (WT / 60)^e_wt_krel
+    krel  <- exp(lkrel  + etalkrel) * (WT / 60)^cov_wt_krel
     cl_dxd <- exp(lcl_dxd + etalcl_dxd) *
-      (1 + e_hepmild_cl_dxd * HEPIMP_MILD) *
-      (1 + e_hepmod_cl_dxd  * HEPIMP_MOD_OR_MISSING)
+      (1 + cov_hepmild_cl_dxd * HEPIMP_MILD) *
+      (1 + cov_hepmod_cl_dxd  * HEPIMP_MOD_OR_MISSING)
     theta_factor1 <- exp(ltheta)
     beta_pir      <- exp(lbeta)
 

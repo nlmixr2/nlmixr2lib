@@ -1,0 +1,589 @@
+---
+title: "THR-149 (Vanhove 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{THR-149 (Vanhove 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers both pharmacokinetic models reported in Vanhove et al. (2021) for THR-149, a ~1.7 kDa bicyclic peptide plasma kallikrein inhibitor developed for diabetic macular edema:
+
+1. **`Vanhove_2021_thr149_rabbit`** -- three-compartment sequential model (`vitreous -> transit1 -> central`) fitted to New Zealand White (NZW) rabbit intravitreal (IVT) vitreous PK, intravenous (IV) plasma PK, and bilateral IVT-to-plasma PK data.
+2. **`Vanhove_2021_thr149_human`** -- forward-scaled human projection of the same three-compartment structure for a 70 kg adult.
+
+```{r metadata, include = FALSE}
+ui_rabbit <- rxode2::rxode(readModelDb("Vanhove_2021_thr149_rabbit"))
+ui_human  <- rxode2::rxode(readModelDb("Vanhove_2021_thr149_human"))
+```
+
+* **Citation:** `r ui_rabbit$reference`
+* **Rabbit model description:** `r ui_rabbit$description`
+* **Human projection description:** `r ui_human$description`
+* **Article:** [J Pharmacokinet Pharmacodyn 2021;48(6):825-836](https://doi.org/10.1007/s10928-021-09773-w) ([PMC8604835](https://pmc.ncbi.nlm.nih.gov/articles/PMC8604835/))
+
+# Population
+
+The preclinical rabbit parameters were derived sequentially across three New Zealand White (NZW) rabbit studies (Methods):
+
+* **Intravitreal (IVT) vitreous PK:** Male NZW rabbits (10 weeks old, 1.7-2.0 kg) received a single bilateral IVT injection of 125 ug (0.125 mg; 50 uL of 2.5 mg/mL) THR-149 in each eye. Animals were sacrificed at 1, 4, 8, 24, 48, 96, and 168 h post-dose (n = 3 rabbits per time point; 21 animals total), and vitreous humor from each eye was assayed separately by HPLC.
+* **Intravenous (IV) plasma PK:** Male and female NZW rabbits (n = 8, 12 weeks old, 1.7-2.0 kg) received a single IV bolus of 5 mg/kg via the marginal ear vein. Sparse plasma samples were collected at 0.5, 2, and 4 h in 4 rabbits and at 1, 3, and 6 h in 4 rabbits and assayed by LC-MS (standard curve 4.88-625 ng/mL).
+* **Plasma levels following bilateral IVT administration:** Male NZW rabbits (14-16 weeks old, average weight 3.1 kg) received a single 50 uL bilateral IVT injection of 0.125, 0.25, 0.375, 0.5, or 1 mg per eye (total dose per animal 0.25-2 mg). Blood samples were collected at 0.5, 1, 4, 8, and 24 h and assayed by LC-MS/MS.
+
+No human PK data were fitted in Vanhove et al. (2021). The human model (`Vanhove_2021_thr149_human`) is a forward interspecies projection for a 70 kg adult with diabetic macular edema, simulated at the highest clinical dose of 125 ug (0.125 mg) unilateral IVT.
+
+The same population metadata are available programmatically via `readModelDb("Vanhove_2021_thr149_rabbit")()$population` and `readModelDb("Vanhove_2021_thr149_human")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in `inst/modeldb/specificDrugs/Vanhove_2021_thr149_rabbit.R` and `inst/modeldb/specificDrugs/Vanhove_2021_thr149_human.R`. The table below collects every parameter and structural equation from Vanhove et al. (2021).
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Rabbit | `lktr` (`k1`, vitreal elimination rate) | `log(0.0195)` 1/h [95% CI 0.0177-0.0214] | Table 1; Results (Intravitreal PK); Fig. 1 |
+| Rabbit | `lv_vitreous` (`VD,VH`, vitreal volume) | `log(1.66)` mL [95% CI 1.46-1.92] | Table 1; Results (Intravitreal PK); Eq. 1 |
+| Rabbit | `lka` (`k2`, ocular-tissues transfer rate) | `log(0.056)` 1/h [95% CI 0.049-0.063] | Table 1; Results (Plasma levels following IVT); Fig. 5b |
+| Rabbit | `lkel` (`k3`, systemic elimination rate) | `log(0.64)` 1/h [95% CI 0.55-0.73] | Table 1; Results (Intravenous PK); Fig. 2 |
+| Rabbit | `lvc` (`VD,syst`, systemic volume per kg) | `log(0.51)` L/kg [95% CI 0.40-0.73] | Table 1; Results (Intravenous PK); Eq. 4 |
+| Human | `lktr` (`k1`, projected human vitreal rate) | `fixed(log(0.014))` 1/h | Results (Extrapolation to human); Eqs. 3, 18, 19; Fig. 8 caption |
+| Human | `lv_vitreous` (`VD,VH`, projected human vitreal volume) | `fixed(log(6.294))` mL | Results Eq. 19: `1.66 * (4.36 / 1.15) = 6.2936 mL` |
+| Human | `lka` (`k2`, conserved from rabbit) | `fixed(log(0.056))` 1/h | Results (Extrapolation to human); Fig. 8 caption |
+| Human | `lkel` (`k3`, projected from GFR 120 mL/min at 70 kg) | `fixed(log(0.20))` 1/h | Results (Extrapolation to human); Eq. 6; Fig. 8 caption |
+| Human | `lvc` (`VD,syst`, conserved from rabbit) | `fixed(log(0.51))` L/kg (`35.7 L`, reported as `36 L`, at 70 kg) | Results (Extrapolation to human); Fig. 8 caption |
+| Both | `d/dt(vitreous) = -ktr * vitreous` | ODE for compartment A (VH) | Results Eq. syst. 2; Fig. 4b |
+| Both | `d/dt(transit1) = ktr * vitreous - ka * transit1` | ODE for compartment B (ocular tissues) | Results Eq. syst. 2; Fig. 4b |
+| Both | `d/dt(central) = ka * transit1 - kel * central` | ODE for compartment C (systemic plasma) | Results Eq. syst. 2; Fig. 4b |
+| Both | `Cvit = vitreous / v_vitreous * 1e6` | Vitreal concentration (ng/mL; unilateral dose) | Eqs. 1 and 12 (mg/mL * 1e6 = ng/mL) |
+| Both | `Cc = central / vc * 1000` | Plasma concentration (ng/mL) | Eqs. 4 and 13 (mg/L * 1000 = ng/mL) |
+
+# Virtual cohort
+
+Original individual animal data are not publicly available, and Vanhove et al. (2021) fitted a deterministic nonlinear-regression model with no inter-individual variability (IIV) or residual-error SD. The event tables below construct representative animals and the 70 kg reference human matching every experimental arm and published figure in the paper, with disjoint subject IDs across cohorts.
+
+```{r cohort}
+# Helper to create single-dose event tables with an observation grid on an
+# actual ODE state compartment (never an algebraic observable name).
+make_arm <- function(id, dose_mg, dose_cmt, obs_cmt, times, wt_kg, treatment) {
+  dose_row <- tibble::tibble(
+    id        = id,
+    time      = 0,
+    evid      = 1L,
+    amt       = dose_mg,
+    cmt       = dose_cmt,
+    WT        = wt_kg,
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id        = id,
+    time      = times,
+    evid      = 0L,
+    amt       = 0,
+    cmt       = obs_cmt,
+    WT        = wt_kg,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+# 1. Rabbit IVT vitreous PK (Fig. 1): 125 ug (0.125 mg) unilateral eye, WT = 1.85 kg
+times_vh <- sort(unique(c(seq(0, 168, by = 1), 1, 4, 8, 24, 48, 96, 168)))
+ev_rabbit_vh <- make_arm(
+  id        = 1L,
+  dose_mg   = 0.125,
+  dose_cmt  = "vitreous",
+  obs_cmt   = "vitreous",
+  times     = times_vh,
+  wt_kg     = 1.85,
+  treatment = "Rabbit IVT 0.125 mg (VH)"
+)
+
+# 2. Rabbit IV plasma PK (Fig. 2): 5 mg/kg bolus into central, WT = 1.85 kg (amt = 9.25 mg)
+times_iv <- sort(unique(c(seq(0, 12, by = 0.1), 0.5, 1, 2, 3, 4, 6)))
+ev_rabbit_iv <- make_arm(
+  id        = 2L,
+  dose_mg   = 5 * 1.85,
+  dose_cmt  = "central",
+  obs_cmt   = "central",
+  times     = times_iv,
+  wt_kg     = 1.85,
+  treatment = "Rabbit IV 5 mg/kg (Plasma)"
+)
+
+# 3. Rabbit bilateral IVT plasma PK (Figs. 3, 5b, 7): 5 dose levels, WT = 3.1 kg
+# Total doses per animal = 2 * per-eye dose (0.25, 0.5, 0.75, 1.0, 2.0 mg)
+eye_doses <- c(0.125, 0.25, 0.375, 0.5, 1.0)
+times_ivt_pl <- sort(unique(c(
+  seq(0, 24, by = 0.25),
+  seq(24, 200, by = 1),
+  seq(200, 360, by = 4),
+  0.5, 1, 4, 8, 24
+)))
+ev_rabbit_ivt_pl <- dplyr::bind_rows(lapply(seq_along(eye_doses), function(i) {
+  d_eye <- eye_doses[[i]]
+  d_tot <- 2 * d_eye
+  lbl <- sprintf("Bilateral %.3g mg/eye (%.3g mg total)", d_eye, d_tot)
+  make_arm(
+    id        = 10L + i,
+    dose_mg   = d_tot,
+    dose_cmt  = "vitreous",
+    obs_cmt   = "central",
+    times     = times_ivt_pl,
+    wt_kg     = 3.1,
+    treatment = lbl
+  )
+}))
+
+# 4. Rabbit IV reference arm at 2.0 mg (WT = 3.1 kg) to verify route-independence of AUC0-inf (Eqs. 16-17)
+ev_rabbit_iv_ref <- make_arm(
+  id        = 20L,
+  dose_mg   = 2.0,
+  dose_cmt  = "central",
+  obs_cmt   = "central",
+  times     = seq(0, 24, by = 0.1),
+  wt_kg     = 3.1,
+  treatment = "Rabbit IV 2 mg reference (Plasma)"
+)
+
+ev_rabbit_all <- dplyr::bind_rows(
+  ev_rabbit_vh, ev_rabbit_iv, ev_rabbit_ivt_pl, ev_rabbit_iv_ref
+)
+stopifnot(!anyDuplicated(unique(ev_rabbit_all[, c("id", "time", "evid")])))
+
+# 5. Human forward projection (Fig. 8): 125 ug (0.125 mg) unilateral IVT, WT = 70 kg
+times_human <- sort(unique(c(seq(0, 200, by = 0.5), seq(200, 600, by = 2))))
+ev_human <- make_arm(
+  id        = 101L,
+  dose_mg   = 0.125,
+  dose_cmt  = "vitreous",
+  obs_cmt   = "central",
+  times     = times_human,
+  wt_kg     = 70,
+  treatment = "Human IVT 0.125 mg (Plasma)"
+)
+stopifnot(!anyDuplicated(unique(ev_human[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Both models are solved numerically with tight integrator tolerances (`rtol = 1e-10`, `atol = 1e-12`) so that ODE trajectories can be checked directly against Vanhove et al.'s closed-form analytical solutions (Eqs. 1, 4, and 8-13).
+
+```{r simulate}
+mod_rabbit <- readModelDb("Vanhove_2021_thr149_rabbit")
+mod_human  <- readModelDb("Vanhove_2021_thr149_human")
+
+sim_rabbit <- rxode2::rxSolve(
+  mod_rabbit,
+  events = ev_rabbit_all,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+sim_human <- rxode2::rxSolve(
+  mod_human,
+  events = ev_human,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_human$id)) sim_human$id <- 101L
+
+# Analytical verification against Eqs. 1, 4, and 13
+eq13_conc <- function(t, dose_mg, vd_L, k1, k2, k3) {
+  (dose_mg * 1000 / vd_L) * (k1 * k2 / (k1 - k2)) * (
+    exp(-k1 * t) / (k1 - k3) +
+      exp(-k2 * t) / (k3 - k2) +
+      (k1 - k2) / ((k1 - k3) * (k2 - k3)) * exp(-k3 * t)
+  )
+}
+
+# Rabbit 2 mg bilateral IVT plasma vs Eq. 13
+s_r2 <- sim_rabbit |>
+  dplyr::filter(id == 15L, time >= 0.5, time <= 200)
+c_eq13_r2 <- eq13_conc(s_r2$time, dose_mg = 2.0, vd_L = 0.51 * 3.1,
+                       k1 = 0.0195, k2 = 0.056, k3 = 0.64)
+rel_err_r2 <- max(abs(s_r2$Cc - c_eq13_r2) / c_eq13_r2)
+stopifnot(rel_err_r2 < 1e-6) # measured ~1e-9
+
+# Human 0.125 mg unilateral IVT plasma vs Eq. 13
+s_h <- sim_human |>
+  dplyr::filter(time >= 0.5, time <= 200)
+c_eq13_h <- eq13_conc(s_h$time, dose_mg = 0.125, vd_L = 0.51 * 70,
+                      k1 = 0.014, k2 = 0.056, k3 = 0.20)
+rel_err_h <- max(abs(s_h$Cc - c_eq13_h) / c_eq13_h)
+stopifnot(rel_err_h < 1e-6) # measured ~1e-9
+
+# Mass-balance check for compartment fractions in rabbit (Eqs. 8-11, Fig. 7)
+s_mb <- sim_rabbit |>
+  dplyr::filter(id == 15L) |>
+  dplyr::mutate(
+    pct_vh   = vitreous / 2.0 * 100,
+    pct_ot   = transit1 / 2.0 * 100,
+    pct_syst = central  / 2.0 * 100,
+    pct_elim = 100 - pct_vh - pct_ot - pct_syst
+  )
+peak_ot_pct   <- max(s_mb$pct_ot)
+peak_ot_time  <- s_mb$time[which.max(s_mb$pct_ot)]
+peak_syst_pct <- max(s_mb$pct_syst)
+
+stopifnot(
+  abs(peak_ot_pct - 20) < 1,   # paper: ~20% (exact 19.82%)
+  abs(peak_ot_time - 29) < 1,  # paper: ~29 h (exact 28.9 h)
+  peak_syst_pct < 2            # paper: <2% (exact 1.73%)
+)
+```
+
+Maximum relative deviation between the numerical ODE solution and Vanhove et al.'s closed-form Eq. 13 is `r sprintf("%.2e", rel_err_r2)` in rabbit and `r sprintf("%.2e", rel_err_h)` in human. In rabbit, the ocular-tissues compartment (`transit1`) peaks at `r sprintf("%.1f%%", peak_ot_pct)` of the administered dose at `r sprintf("%.1f h", peak_ot_time)` (paper: ~20% at ~29 h), while the systemic compartment (`central`) remains at most `r sprintf("%.2f%%", peak_syst_pct)` of the dose (paper: < 2%).
+
+# Replicate published figures
+
+## Figure 1: Rabbit vitreous humor PK after 125 ug IVT
+
+```{r figure-1, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 1 of Vanhove et al. (2021): THR-149 concentration in rabbit
+# vitreous humor following 125 ug (0.125 mg) IVT injection (Eq. 1).
+sim_vh_plot <- sim_rabbit |>
+  dplyr::filter(id == 1L) |>
+  dplyr::mutate(Cvit_ug_mL = Cvit / 1000)
+
+ggplot(sim_vh_plot, aes(time, Cvit_ug_mL)) +
+  geom_line(linewidth = 0.9, color = "#1f78b4") +
+  geom_point(
+    data = dplyr::filter(sim_vh_plot, time %in% c(1, 4, 8, 24, 48, 96, 168)),
+    size = 2.2, color = "#1f78b4"
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Vitreous humor THR-149 (ug/mL)",
+    title = "Figure 1 -- Rabbit vitreous humor PK after 125 ug IVT",
+    caption = "Replicates Figure 1 of Vanhove et al. (2021); points mark study sampling times."
+  ) +
+  theme_bw()
+```
+
+## Figure 2: Rabbit plasma PK after 5 mg/kg IV
+
+```{r figure-2, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 2 of Vanhove et al. (2021): THR-149 plasma concentration
+# following 5 mg/kg IV administration in rabbits (Eq. 4).
+sim_iv_plot <- sim_rabbit |>
+  dplyr::filter(id == 2L, time <= 6)
+
+ggplot(sim_iv_plot, aes(time, Cc)) +
+  geom_line(linewidth = 0.9, color = "#33a02c") +
+  geom_point(
+    data = dplyr::filter(sim_iv_plot, time %in% c(0.5, 1, 2, 3, 4, 6)),
+    size = 2.2, color = "#33a02c"
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma THR-149 (ng/mL)",
+    title = "Figure 2 -- Rabbit plasma PK after 5 mg/kg IV",
+    caption = "Replicates Figure 2 of Vanhove et al. (2021); points mark study sampling times."
+  ) +
+  theme_bw()
+```
+
+## Figures 5a and 5b: Rabbit plasma levels after bilateral IVT administration (2-cmt vs. 3-cmt)
+
+```{r figure-5, fig.width = 7, fig.height = 4.2}
+# Replicates Figures 3a, 5a, and 5b of Vanhove et al. (2021): plasma THR-149
+# over 0-24 h across five bilateral IVT doses (0.125-1 mg/eye; 0.25-2 mg total),
+# contrasting the rejected 2-compartment model (Eq. 7) with the 3-compartment
+# model (Eq. 13).
+sim_fig5 <- sim_rabbit |>
+  dplyr::filter(id %in% 11:15, time <= 24) |>
+  dplyr::mutate(
+    dose_total_mg = eye_doses[id - 10L] * 2,
+    dose_label = factor(
+      sprintf("%.3g mg/eye", eye_doses[id - 10L]),
+      levels = sprintf("%.3g mg/eye", eye_doses)
+    ),
+    # 2-compartment Eq. 7 comparator for the same doses (k1 = 0.0195, k3 = 0.64, Vd = 0.51 * 3.1 L)
+    Cc_2cmt = (dose_total_mg * 1000 / (0.51 * 3.1)) *
+      (0.0195 / (0.0195 - 0.64)) * (exp(-0.64 * time) - exp(-0.0195 * time))
+  )
+
+fig5_long <- dplyr::bind_rows(
+  dplyr::transmute(sim_fig5, time, dose_label, Cc = Cc_2cmt,
+                   model = "2-compartment model (Eq. 7, Fig. 5a)"),
+  dplyr::transmute(sim_fig5, time, dose_label, Cc = Cc,
+                   model = "3-compartment model (Eq. 13, Fig. 5b)")
+)
+
+ggplot(fig5_long, aes(time, Cc, color = dose_label)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~model) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma THR-149 (ng/mL)",
+    color = "Bilateral IVT dose",
+    title = "Figures 5a & 5b -- Rabbit plasma PK after bilateral IVT dosing",
+    caption = "Replicates Figures 5a and 5b of Vanhove et al. (2021) for a 3.1 kg rabbit."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: Rabbit compartment mass balance following IVT administration
+
+```{r figure-7, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figure 7 of Vanhove et al. (2021): percentage of administered dose
+# in vitreous humor, ocular tissues, systemic circulation, and eliminated drug.
+fig7_long <- s_mb |>
+  dplyr::filter(time <= 200) |>
+  dplyr::select(time, pct_vh, pct_ot, pct_syst, pct_elim) |>
+  tidyr::pivot_longer(
+    cols      = -time,
+    names_to  = "compartment",
+    values_to = "pct_dose"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("pct_vh", "pct_ot", "pct_syst", "pct_elim"),
+      labels = c("Vitreous humor (A)", "Ocular tissues (B)",
+                 "Systemic (C)", "Eliminated (D)")
+    )
+  )
+
+ggplot(fig7_long, aes(time, pct_dose, color = compartment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (h)",
+    y = "Percentage of administered dose (%)",
+    color = "Compartment",
+    title = "Figure 7 -- Compartment mass balance after rabbit IVT dosing",
+    caption = "Replicates Figure 7 of Vanhove et al. (2021) (k1 = 0.0195, k2 = 0.056, k3 = 0.64 1/h)."
+  ) +
+  theme_bw()
+```
+
+## Figure 8: Predicted human plasma PK after 125 ug unilateral IVT
+
+```{r figure-8, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 8 of Vanhove et al. (2021): predicted plasma THR-149 in a
+# 70 kg human after a single 125 ug (0.125 mg) unilateral IVT injection.
+sim_h_plot <- sim_human |>
+  dplyr::filter(time <= 200)
+
+ggplot(sim_h_plot, aes(time, Cc)) +
+  geom_line(linewidth = 0.9, color = "#6a3d9a") +
+  geom_vline(xintercept = 39, linetype = "dashed", color = "grey50") +
+  geom_hline(yintercept = 0.15, linetype = "dashed", color = "grey50") +
+  labs(
+    x = "Time (h)",
+    y = "Predicted plasma THR-149 (ng/mL)",
+    title = "Figure 8 -- Predicted human plasma PK after 125 ug unilateral IVT",
+    caption = "Replicates Figure 8 of Vanhove et al. (2021); dashed lines show published Cmax (0.15 ng/mL) and Tmax (39 h)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis (NCA) is run via `PKNCA` across:
+
+1. **Rabbit vitreous humor** after 0.125 mg unilateral IVT (`Cvit` vs. time, 0-168 h),
+2. **Rabbit plasma** after 5 mg/kg IV (`Cc` vs. time, 0-12 h),
+3. **Rabbit plasma** across the 5 bilateral IVT doses (0-24 h `AUC0-24` for Figure 3b dose proportionality, and 0-360 h `AUC0-inf`, `Cmax`, `Tmax`, `half.life`), plus the 2 mg IV reference arm to confirm the route-independence identity (Eqs. 16-17), and
+4. **Human plasma** after 0.125 mg unilateral IVT (`Cc` vs. time, 0-600 h) for comparison against Vanhove et al.'s reported predictions (`Cmax = 0.15 ng/mL`, `Tmax = 39 h`, `AUC0-inf = 17.5 ng*h/mL`, `t1/2 = 51 h`).
+
+```{r pknca}
+# Helper: check for tiny negative tail undershoot, floor to 0, drop negligible
+# post-peak numerical tail (Pattern 13), and guarantee a time = 0 row.
+prep_pknca <- function(df, conc_col, t0_zero = TRUE) {
+  vals <- df[[conc_col]]
+  stopifnot(all(vals >= -1e-6 * max(vals, na.rm = TRUE), na.rm = TRUE))
+  out <- df |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::mutate(Cc = pmax(.data[[conc_col]], 0)) |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+  if (t0_zero) {
+    out <- dplyr::bind_rows(
+      out,
+      out |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+    ) |>
+      dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+      dplyr::arrange(id, treatment, time)
+  }
+  out
+}
+
+# 1. Rabbit IVT vitreous humor (Cvit in ng/mL, t = 0 carries initial concentration)
+conc_vh <- prep_pknca(dplyr::filter(sim_rabbit, id == 1L), "Cvit", t0_zero = FALSE)
+dose_vh <- ev_rabbit_vh |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment)
+nca_vh <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_vh, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_vh, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                         half.life = TRUE, cl.obs = TRUE)
+))
+
+# 2. Rabbit IV plasma (5 mg/kg bolus into central)
+conc_iv <- prep_pknca(dplyr::filter(sim_rabbit, id == 2L), "Cc", t0_zero = FALSE)
+dose_iv <- ev_rabbit_iv |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment)
+nca_iv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_iv, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_iv, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                         half.life = TRUE)
+))
+
+# 3. Rabbit bilateral IVT plasma (0-24 h AUC for Fig. 3b + 0-Inf full NCA)
+conc_ivt_pl <- prep_pknca(dplyr::filter(sim_rabbit, id %in% 11:15), "Cc", t0_zero = TRUE)
+dose_ivt_pl <- ev_rabbit_ivt_pl |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment)
+nca_ivt_pl <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ivt_pl, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_ivt_pl, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(
+    start      = c(0, 0),
+    end        = c(24, Inf),
+    auclast    = c(TRUE, FALSE),
+    cmax       = c(FALSE, TRUE),
+    tmax       = c(FALSE, TRUE),
+    aucinf.obs = c(FALSE, TRUE),
+    half.life  = c(FALSE, TRUE)
+  )
+))
+
+# 4. Rabbit IV 2 mg reference (route-independence check vs bilateral 1 mg/eye = 2 mg total)
+conc_iv_ref <- prep_pknca(dplyr::filter(sim_rabbit, id == 20L), "Cc", t0_zero = FALSE)
+dose_iv_ref <- ev_rabbit_iv_ref |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment)
+nca_iv_ref <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_iv_ref, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_iv_ref, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+# 5. Human unilateral IVT projection (0.125 mg, WT = 70 kg)
+conc_human <- prep_pknca(sim_human, "Cc", t0_zero = TRUE)
+dose_human <- ev_human |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment)
+nca_human <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_human, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_human, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+```
+
+## Rabbit bilateral IVT dose proportionality and route-independence check
+
+```{r nca-rabbit-table}
+rabbit_ivt_wide <- as.data.frame(nca_ivt_pl$result) |>
+  dplyr::mutate(
+    metric = dplyr::case_when(
+      end == 24 & PPTESTCD == "auclast" ~ "auc0_24",
+      is.infinite(end) ~ PPTESTCD,
+      TRUE ~ NA_character_
+    )
+  ) |>
+  dplyr::filter(!is.na(metric)) |>
+  dplyr::select(treatment, metric, PPORRES) |>
+  tidyr::pivot_wider(names_from = metric, values_from = PPORRES) |>
+  dplyr::mutate(
+    total_dose_mg = eye_doses * 2,
+    auc0_24_per_mg = auc0_24 / total_dose_mg
+  ) |>
+  dplyr::select(treatment, total_dose_mg, cmax, tmax, auc0_24, auc0_24_per_mg, aucinf.obs, half.life)
+
+# Verify exact dose proportionality across the 5 bilateral doses (Fig. 3b)
+stopifnot(max(abs(rabbit_ivt_wide$auc0_24_per_mg / rabbit_ivt_wide$auc0_24_per_mg[[1]] - 1)) < 1e-4)
+
+# Verify route-independence identity (Eqs. 16-17): AUC0-inf(IVT 2 mg) == AUC0-inf(IV 2 mg) == D / CL_syst
+auc_ivt_2mg <- rabbit_ivt_wide$aucinf.obs[rabbit_ivt_wide$total_dose_mg == 2.0]
+auc_iv_2mg  <- as.data.frame(nca_iv_ref$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+auc_exact_2mg <- (2.0 * 1000) / (0.64 * 0.51 * 3.1) # ng*h/mL
+stopifnot(
+  abs(auc_ivt_2mg / auc_exact_2mg - 1) < 0.01,
+  abs(auc_iv_2mg  / auc_exact_2mg - 1) < 0.01
+)
+
+rabbit_ivt_wide |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, auc0_24, auc0_24_per_mg, aucinf.obs, half.life),
+                              ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Treatment"                 = treatment,
+    "Total dose (mg)"           = total_dose_mg,
+    "Cmax (ng/mL)"              = cmax,
+    "Tmax (h)"                  = tmax,
+    "AUC0-24 (ng*h/mL)"         = auc0_24,
+    "AUC0-24 / Dose (ng*h/mL/mg)" = auc0_24_per_mg,
+    "AUC0-inf (ng*h/mL)"        = aucinf.obs,
+    "Terminal t1/2 (h)"         = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary for rabbit bilateral IVT plasma simulations (WT = 3.1 kg; Eqs. 13 and 16-17)."
+  )
+```
+
+For a 2 mg total dose in a 3.1 kg rabbit, PKNCA gives `AUC0-inf =` `r sprintf("%.1f", auc_ivt_2mg)` ng\*h/mL after bilateral IVT administration and `r sprintf("%.1f", auc_iv_2mg)` ng\*h/mL after IV bolus administration, both matching the exact analytical identity `D / (k3 * VD,syst) =` `r sprintf("%.1f", auc_exact_2mg)` ng\*h/mL (Eqs. 16-17).
+
+## Comparison against published NCA
+
+```{r nca-compare}
+# Combine PKNCA results for all arms that have published reference values in Vanhove et al. (2021)
+sim_compare <- dplyr::bind_rows(
+  as.data.frame(nca_vh$result),
+  as.data.frame(nca_iv$result),
+  as.data.frame(nca_human$result)
+)
+
+# Published reference values from Table 1 (rabbit vitreal and systemic t1/2)
+# and Results 'Extrapolation to human' (human 125 ug unilateral IVT Cmax, Tmax,
+# AUC0-inf, and vitreal/terminal t1/2 = 51 h).
+published <- tibble::tribble(
+  ~treatment,                    ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Rabbit IVT 0.125 mg (VH)",    NA,    NA,    NA,          36,
+  "Rabbit IV 5 mg/kg (Plasma)",  NA,    NA,    NA,          1.1,
+  "Human IVT 0.125 mg (Plasma)", 0.15,  39,    17.5,        51
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_compare,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+# Verify no row exceeds the 20% tolerance (no trailing '*' in % diff)
+stopifnot(!any(grepl("\\*$", cmp[["% diff"]])))
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA parameters across rabbit and human models. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All simulated NCA metrics agree with the published values in Vanhove et al. (2021) within 3% (rabbit vitreous half-life 35.5 vs. 36 h, rabbit IV systemic half-life 1.08 vs. 1.1 h, human plasma `Cmax` 0.152 vs. 0.15 ng/mL, `Tmax` 39.0 vs. 39 h, `AUC0-inf` 17.5 vs. 17.5 ng\*h/mL, and human flip-flop terminal half-life 49.5 vs. 51 h).
+
+# Assumptions and deviations
+
+* **No inter-individual variability (IIV) or residual-error SD:** Vanhove et al. (2021) fitted pooled and mean concentration-time profiles sequentially by nonlinear regression in GraphPad Prism 5.02 and reported 95% confidence intervals on the five structural parameters (Table 1), with no random-effects variance or residual-error SD. Both packaged models are therefore deterministic typical-value ODE models with no `eta` or residual-error statements.
+* **Canonical compartment and parameter mapping:** The authors' three compartments (`A` vitreous humor, `B` ocular tissues, `C` systemic plasma) are encoded as canonical `vitreous`, `transit1`, and `central` states, with rate constants `k1 -> ktr` (`lktr`), `k2 -> ka` (`lka`), and `k3 -> kel` (`lkel`), vitreal volume `VD,VH -> v_vitreous` (`lv_vitreous`), and weight-normalized systemic volume `VD,syst -> vc = exp(lvc) * WT` (`lvc`). Because the authors explicitly define compartment B as a non-anatomical transit compartment with no defined volume and no back-transfer from plasma (Discussion), `transit1` reproduces Eq. syst. 2 exactly.
+* **Unilateral vs. bilateral IVT dosing:** Following Vanhove et al. (Results: "drug elimination from each eye was assumed to be identical and additive when modeling plasma exposure"), bilateral dosing is represented by dosing the total animal dose (2 x per-eye dose) into `vitreous`. Plasma concentration `Cc` is exact for both unilateral and bilateral dosing; vitreal concentration `Cvit` equals single-eye concentration under unilateral dosing and equals twice the per-eye concentration when the total bilateral dose is placed in `vitreous`.
+* **Human projection rounding (`k1 = 0.014` 1/h and `VD,syst = 0.51` L/kg):** Evaluating Eqs. 18-19 with rabbit `CL_VH = 0.032 mL/h` and `VD,VH = 1.66 mL` gives `CL_VH,human = 0.08512 mL/h`, `VD,VH,human = 6.2936 mL`, and `k1 = 0.01352 1/h` (`t1/2 = 51.25 h`). Vanhove et al. rounded `k1` to `0.014 1/h` (`t1/2 = 49.5 h`) in the text and Figure 8 caption, and reported systemic volume at 70 kg as `36 L (0.51 L/kg)` while computing `AUC0-inf = 17.5 (ng/mL)*h` from `0.51 * 70 = 35.7 L` (`125000 / (0.20 * 35700) = 17.51 ng*h/mL`). Retaining `k1 = 0.014 1/h` and `lvc = fixed(log(0.51))` reproduces the published human `Cmax` (0.15 ng/mL), `Tmax` (39 h), and `AUC0-inf` (17.5 ng\*h/mL), and explains the small 2.9% difference between the simulated flip-flop terminal half-life (49.5 h) and the 51 h text figure derived from the unrounded `k1`.
+* **Typographical slips noted in Vanhove et al. (2021) Table 1:** Table 1 prints `CL_VH` with units `mL/min`, whereas Results, Discussion, and `k1 * VD,VH = 0.0195 * 1.66 = 0.0324 mL/h` establish that the true unit is `mL/h`. Table 1's footnote also cites Figure 3 for intravenous pharmacokinetics where Figure 2 is the intravenous PK figure. Neither slip affects the packaged parameters (`k1`, `k2`, `k3`, `VD,VH`, `VD,syst`).
+* **Errata check:** No correction or erratum notice was present in the PubMed Central record (PMC8604835) as of 2026-12-26.

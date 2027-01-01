@@ -34,7 +34,7 @@ Maritaz_2025_nivolumab <- function() {
         "monotherapy throughout (Supplement Table S4). Because Supplementary",
         "Table S10 names the row 'Beta_Cl_infusion modality (IV)' (Table S11:",
         "'Beta_Cl_IV') with estimate 0.82, the effect is applied in model() as",
-        "exp(e_conmed_ipi_any_cl * (1 - CONMED_IPI_ANY)), preserving the printed",
+        "exp(cov_conmed_ipi_any_cl * (1 - CONMED_IPI_ANY)), preserving the printed",
         "coefficient on IV-only monotherapy (CONMED_IPI_ANY = 0). Time-varying",
         "coding within NIVIPIT (1 during Cycles 1-4, 0 from Cycle 5 onward) is",
         "required so this covariate is not collinear with TUMTP_MEL."
@@ -81,7 +81,7 @@ Maritaz_2025_nivolumab <- function() {
         "0.59 (RSE 19.2%) without stating the reference category. Cross-checking",
         "against Main Table 2 (NIVOREN 75.2% male, median CL = 6.0 mL/h) and",
         "Bajaj 2017 identifies female as reference (0) and male as 1. Applied in",
-        "model() as exp(e_sexf_cl * (1 - SEXF)) to preserve the canonical SEXF",
+        "model() as exp(cov_sexf_cl * (1 - SEXF)) to preserve the canonical SEXF",
         "(1 = female) column and the printed coefficient 0.59."
       ),
       source_name = "Sex"
@@ -222,10 +222,10 @@ Maritaz_2025_nivolumab <- function() {
 
     # Covariate effects on CL -- Supplement Table S10 (Monolix log-linear form:
     # CL = Cl_pop * exp(sum beta_k * X_k)).
-    e_conmed_ipi_any_cl <- 0.82; label("Exponential effect of IV monotherapy vs intratumoral ipilimumab combination on CL; applied as (1 - CONMED_IPI_ANY) (unitless)") # Supplement Table S10 'Beta_Cl_infusion modality (IV)' = 0.82 (SE 0.2, RSE 24.5%)
-    e_tumtp_mel_cl <- 1.21; label("Exponential effect of melanoma tumor type vs RCC on CL (unitless)") # Supplement Table S10 'Beta_Cl_Tumor type' = 1.21 (SE 0.18, RSE 14.7%)
-    e_ecog_ge1_cl <- 0.38; label("Exponential effect of ECOG performance status >= 1 vs 0 on CL (unitless)") # Supplement Table S10 'Beta_Cl_ECOG PS' = 0.38 (SE 0.18, RSE 47.3%)
-    e_sexf_cl <- 0.59; label("Exponential effect of male sex vs female on CL; applied as (1 - SEXF) (unitless)") # Supplement Table S10 'Beta_Cl_Sex' = 0.59 (SE 0.11, RSE 19.2%)
+    cov_conmed_ipi_any_cl <- 0.82; label("Exponential effect of IV monotherapy vs intratumoral ipilimumab combination on CL; applied as (1 - CONMED_IPI_ANY) (unitless)") # Supplement Table S10 'Beta_Cl_infusion modality (IV)' = 0.82 (SE 0.2, RSE 24.5%)
+    cov_tumtp_mel_cl <- 1.21; label("Exponential effect of melanoma tumor type vs RCC on CL (unitless)") # Supplement Table S10 'Beta_Cl_Tumor type' = 1.21 (SE 0.18, RSE 14.7%)
+    cov_ecog_ge1_cl <- 0.38; label("Exponential effect of ECOG performance status >= 1 vs 0 on CL (unitless)") # Supplement Table S10 'Beta_Cl_ECOG PS' = 0.38 (SE 0.18, RSE 47.3%)
+    cov_sexf_cl <- 0.59; label("Exponential effect of male sex vs female on CL; applied as (1 - SEXF) (unitless)") # Supplement Table S10 'Beta_Cl_Sex' = 0.59 (SE 0.11, RSE 19.2%)
 
     # Inter-individual variability -- Supplement Table S10 reports Monolix SDs
     # of lognormal random effects; nlmixr2 ini() takes variances (SD^2).
@@ -277,10 +277,10 @@ Maritaz_2025_nivolumab <- function() {
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl + iov_cl) *
-      exp(e_conmed_ipi_any_cl * iv_only) *
-      exp(e_tumtp_mel_cl * TUMTP_MEL) *
-      exp(e_ecog_ge1_cl * ECOG_GE1) *
-      exp(e_sexf_cl * sex_male)
+      exp(cov_conmed_ipi_any_cl * iv_only) *
+      exp(cov_tumtp_mel_cl * TUMTP_MEL) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1) *
+      exp(cov_sexf_cl * sex_male)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

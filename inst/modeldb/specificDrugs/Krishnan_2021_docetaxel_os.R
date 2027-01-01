@@ -106,11 +106,11 @@ Krishnan_2021_docetaxel_os <- function() {
     label("Weibull scale parameter of the baseline hazard of death, lambda_OS (1/week)") # Table S2: lambda_OS = 1.55 (RSE 49%), read as 1.55e-3 /week
     lalfa_haz <- log(0.993)
     label("Weibull shape parameter of the baseline hazard of death, alpha_OS (unitless)") # Table S2: alpha_OS = 0.993 (RSE 17%)
-    e_new_lesion_haz <- 0.927
+    cov_new_lesion_haz <- 0.927
     label("Change in the log hazard of death after a new lesion (unitless)") # Table S2: beta New_lesion = 0.927 (RSE 27%)
-    e_ttg_sld_haz <- -0.0134
+    cov_ttg_sld_haz <- -0.0134
     label("Change in the log hazard of death per week of time to tumor growth of the SLD (1/week)") # Table S2: beta TTG = -0.0134 (RSE 36%)
-    e_sld_haz <- 0.311
+    cov_sld_haz <- 0.311
     label("Change in the log hazard of death per unit log of the predicted SLD in mm (unitless)") # Table S2: beta TS(t)_SLD = 0.311 (RSE 40%)
 
     # The likelihood is the survival / event density; the placeholder residual
@@ -128,8 +128,8 @@ Krishnan_2021_docetaxel_os <- function() {
     # keeps the power finite at t = 0.
     del <- 1e-6
     hazard <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
-      exp(e_new_lesion_haz * NEW_LESION + e_ttg_sld_haz * TTG_SLD +
-        e_sld_haz * log(SLD_PRED))
+      exp(cov_new_lesion_haz * NEW_LESION + cov_ttg_sld_haz * TTG_SLD +
+        cov_sld_haz * log(SLD_PRED))
 
     cumhaz(0) <- 0
     d/dt(cumhaz) <- hazard

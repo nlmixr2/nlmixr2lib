@@ -62,11 +62,11 @@ The per-parameter origin is recorded inline next to each `ini()` entry in `inst/
 | `lcl_bbb_influx` (Qin)                | `log(1.75)` mL/min| Paper Table 3: Qin = 1.75 mL/min (SE 0.26)                                                  |
 | `lcl_bbb_efflux` (Qout)              | `log(1.81)` mL/min| Paper Table 3: Qout = 1.81 mL/min (SE 0.283)                                                |
 | `lq_brain` (Qbr)                | `log(0.692)` mL/min| Paper Table 3: Qbr = 0.692 mL/min (SE 0.143)                                               |
-| `e_conmed_tariquidar_vp`    | `log(1.20)`       | Paper Table 3: tariquidar covariate on Vp1 = 1.20 (SE 0.119); theta^COV form                |
-| `e_conmed_tariquidar_v_brain_1`  | `log(2.41)`       | Paper Table 3: tariquidar covariate on Vbr1 = 2.41 (SE 0.505)                               |
-| `e_conmed_tariquidar_cl_bbb_influx`   | `log(12.0)`       | Paper Table 3: tariquidar covariate on Qin = 12.0 (SE 0.554)                                |
-| `e_dis_postse_kainate_v_brain_1` | `log(1.32)`       | Paper Table 3: kainate (rat-group) covariate on Vbr1 = 1.32 (SE 0.416)                      |
-| `e_wt_cl`                   | `1.98`            | Paper Table 3 + Equation 4: weight allometric exponent on CL = 1.98, ref WT = 0.3084 kg     |
+| `cov_conmed_tariquidar_vp`    | `log(1.20)`       | Paper Table 3: tariquidar covariate on Vp1 = 1.20 (SE 0.119); theta^COV form                |
+| `cov_conmed_tariquidar_v_brain_1`  | `log(2.41)`       | Paper Table 3: tariquidar covariate on Vbr1 = 2.41 (SE 0.505)                               |
+| `cov_conmed_tariquidar_cl_bbb_influx`   | `log(12.0)`       | Paper Table 3: tariquidar covariate on Qin = 12.0 (SE 0.554)                                |
+| `cov_dis_postse_kainate_v_brain_1` | `log(1.32)`       | Paper Table 3: kainate (rat-group) covariate on Vbr1 = 1.32 (SE 0.416)                      |
+| `cov_wt_cl`                   | `1.98`            | Paper Table 3 + Equation 4: weight allometric exponent on CL = 1.98, ref WT = 0.3084 kg     |
 | `etalvc`                    | `0.175`           | Paper Table 3: IIV(Vc) variance = 0.175 (SE 0.085)                                          |
 | `etalvp2`                   | `0.036`           | Paper Table 3: IIV(Vp2) variance = 0.036 (SE 0.034)                                         |
 | `etalcl`                    | `0.065`           | Paper Table 3: IIV(CL) variance = 0.065 (SE 0.016)                                          |

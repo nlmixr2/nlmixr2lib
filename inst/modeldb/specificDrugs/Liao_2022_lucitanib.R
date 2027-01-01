@@ -200,9 +200,9 @@ Liao_2022_lucitanib <- function() {
     ld1 <- log(0.814); label("Duration of the zero-order release into the depot D1, capsule (h)") # Table 4 'Duration of constant release into depot for capsule, D1 (h)' = 0.814
 
     # --- Covariate effects -----------------------------------------------------
-    e_form_tablet_d1 <- 0.299; label("Multiplicative factor on D1 for the tablet versus the capsule (unitless)") # Table 4 'Effect of formulation on D1 (tablet to capsule ratio)' = 0.299; 0.814 * 0.299 = 0.243 h, the tablet D1 of the Abstract and Figure 1
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Table 4 'Fixed exponent of 0.75'; Section 2.2
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Table 4 'Fixed exponent of 1'; Section 2.2
+    cov_form_tablet_d1 <- 0.299; label("Multiplicative factor on D1 for the tablet versus the capsule (unitless)") # Table 4 'Effect of formulation on D1 (tablet to capsule ratio)' = 0.299; 0.814 * 0.299 = 0.243 h, the tablet D1 of the Abstract and Figure 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Table 4 'Fixed exponent of 0.75'; Section 2.2
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Table 4 'Fixed exponent of 1'; Section 2.2
 
     # --- Inter-individual variability (Table 4) --------------------------------
     # Table 4 reports BSV as 'log-proportional, %' (a CV on the exponential
@@ -223,12 +223,12 @@ Liao_2022_lucitanib <- function() {
 
   model({
     # 1. Individual parameters (Supplemental File control stream $PK) -----------
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    d1 <- exp(ld1 + etald1) * e_form_tablet_d1^FORM_TABLET
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    d1 <- exp(ld1 + etald1) * cov_form_tablet_d1^FORM_TABLET
 
     # 2. Micro-constants ---------------------------------------------------------
     kel <- cl / vc

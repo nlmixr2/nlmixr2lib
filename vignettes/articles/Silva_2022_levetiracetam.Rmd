@@ -1,0 +1,644 @@
+---
+title: "Levetiracetam in refractory epilepsy (Silva 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam in refractory epilepsy (Silva 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Silva 2022 applied clinical pharmacokinetic monitoring to assess adherence to
+oral levetiracetam in 115 Portuguese adults with refractory epilepsy admitted
+for video-electroencephalography (VEEG) monitoring at the Refractory Epilepsy
+Centre of the Centro Hospitalar e Universitario de Coimbra, EPE. During
+hospitalization, antiseizure therapy was withdrawn on admission day to
+precipitate seizures and then reintroduced under nurse supervision; two
+steady-state plasma samples (30 min pre-dosing and 1 h post-dosing) were
+collected on the final hospitalization day to represent optimal adherence.
+
+Each patient was fitted **individually** by non-linear least squares in the
+Abbottbase Pharmacokinetic System (PKS System, version 1.10) with a
+one-compartment model with first-order absorption and elimination, holding the
+absorption rate constant fixed at `ka = 2.44 1/h` (from Rhee et al. 2017). The
+paper reports whole-cohort medians, quartiles, and ranges of weight-normalized
+apparent volume of distribution (`Vd/F`, L/kg), oral clearance (`CL/F`,
+L/h/kg), elimination half-life (`t1/2`, h), and average steady-state plasma
+concentration (`CAV,SS`, mg/L) in Table 2, and uses each patient's individual
+parameters to predict the admission-day pre-dose concentration and classify
+adherence (`|%Deviation| <= 30%`).
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Silva_2022_levetiracetam"))
+```
+
+* Citation: `r mod$reference`
+* Article: [Biomedicines 2022;10(9):2127](https://doi.org/10.3390/biomedicines10092127)
+* Supplement: [Supplementary Tables S1-S3](https://www.mdpi.com/article/10.3390/biomedicines10092127/s1)
+
+```{r description}
+cat(strwrap(mod$description, 76), sep = "\n")
+```
+
+The packaged model is a **weight-normalized typical-value model** at the
+whole-cohort medians (`CL/F = 0.059 L/h/kg`, `Vd/F = 0.607 L/kg`, `ka = 2.44
+1/h`), multiplied by body weight `WT` (kg) so doses in mg yield plasma
+concentrations in mg/L. Because Silva 2022 did not fit a population mixed-
+effects model, there is no between-subject variability (`omega`) and no
+reported residual-error magnitude (`propSd` is fixed at 0).
+
+# Population
+
+A total of `r mod$population$n_subjects` Portuguese patients with refractory
+epilepsy were enrolled between January 2018 and December 2021 (Table 1): 47
+males (40.9%) and 68 females (59.1%), median age 38.00 years (Q1-Q3
+25.00-47.00; range 18-76 years in Table S1), mean MDRD eGFR 108.65 +/- 18.89
+mL/min/1.73 m^2. Patient body weights are not reported in Silva 2022. Most
+patients had focal epilepsy (n = 88, 76.5%; temporal lobe in 53), with 6
+(5.2%) generalized and 21 (18.3%) unknown or not established.
+
+The median prescribed daily dose of oral levetiracetam was 2000 mg (Q1-Q3
+1500-3000 mg; range 500-4500 mg in Table S1 and Table S3), administered twice
+daily (BID) in 96 patients (83.5%), three times daily (TID) in 17 (14.8%), and
+once daily (QD) in 2 (1.7%). Twenty-one patients (18.3%) received
+levetiracetam monotherapy and 94 (81.7%) received polytherapy (2 to 5
+antiseizure drugs; median antiseizure drug load 2.83, Q1-Q3 1.67-3.85), most
+commonly alongside carbamazepine (24), valproic acid (24), perampanel (23),
+and eslicarbazepine acetate (22). Based on the admission-day concentration
+deviation, 66 patients (57.4%) were classified as adherent, 30 (26.1%) as
+non-adherent under-consumers, and 19 (16.5%) as non-adherent over-consumers.
+
+The same information is available programmatically via `readModelDb("Silva_2022_levetiracetam")()$population`.
+
+```{r population}
+str(mod$population[c("n_subjects", "n_observations", "sex_female_pct", "dose_range")])
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Silva_2022_levetiracetam.R` and collected below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 1-compartment, first-order absorption and elimination | -- | Methods 2.1 |
+| `lka` | `fixed(log(2.44))` (1/h) | Methods 2.1 ('ka was fixed at 2.44 h-1 in accordance with Rhee et al. [36]') |
+| `lcl` | `fixed(log(0.059))` (L/h/kg) | Table 2, CL/F median (Q1-Q3 0.048-0.073; min-max 0.020-0.170) |
+| `lvc` | `fixed(log(0.607))` (L/kg) | Table 2, Vd/F median (Q1-Q3 0.508-0.783; min-max 0.218-2.140) |
+| `propSd` | `fixed(0)` (fraction) | Methods 2.1 (Abbottbase PKS residual error not reported) |
+| `cl <- exp(lcl) * WT` | L/h | Dimensional conversion from Table 2 L/h/kg using WT (kg) |
+| `vc <- exp(lvc) * WT` | L | Dimensional conversion from Table 2 L/kg using WT (kg) |
+| `kel <- cl / vc` | 1/h | Standard 1-compartment elimination rate constant |
+| `d/dt(depot) <- -ka * depot` | mg/h | Methods 2.1, first-order oral absorption |
+| `d/dt(central) <- ka * depot - kel * central` | mg/h | Methods 2.1, first-order elimination |
+| `Cc <- central / vc` | mg/L | Table 2 and Methods 2.1 (plasma concentrations in mg/L) |
+| `%Deviation = 100 * (Cobs - Cpred) / Cpred` | +/-30% threshold | Methods 2.2, Equation (1) |
+| Published `t1/2` and `CAV,SS` summaries | 7.44 h; 21.45 mg/L | Table 2 (whole cohort, n = 115) |
+| Adherence-group daily doses and `CAV,SS` | 2500 / 2000 / 1500 mg; 22.05 / 27.28 / 17.50 mg/L | Abstract, Results, Figure 4, Table S1, Table S3 |
+
+# Virtual cohort
+
+Because the packaged model is deterministic (no between-subject variability)
+and Silva 2022 does not report patient body weights, we evaluate typical adult
+profiles at a standard reference weight of `WT = 70 kg` (with a 60-80 kg
+sensitivity sweep for `CAV,SS`). Note that elimination half-life (`t1/2 =
+ln(2) * Vd/F / (CL/F) = 7.13 h`) is independent of `WT` because both `CL/F`
+and `Vd/F` scale linearly with body weight.
+
+Two deterministic event tables are constructed with disjoint subject IDs:
+
+1. **Steady-state and single-dose NCA cohort (`events_nca`)**: four BID
+   steady-state arms matching the median daily doses of the whole cohort
+   (2000 mg/day), adherent patients (2500 mg/day), non-adherent
+   under-consumers (2000 mg/day), and non-adherent over-consumers (1500
+   mg/day) at `WT = 70 kg` (14 doses at `tau = 12 h` to ensure steady state),
+   plus matching 60 kg and 80 kg sensitivity arms and a 1000 mg single-dose
+   arm (`0-72 h`) to evaluate terminal half-life via PKNCA.
+2. **Hospitalization VEEG trajectory cohort (`events_hosp`)**: replicates the
+   sampling and washout schedule of Figure 1 for a 70 kg patient on 2000 mg/day
+   (1000 mg BID) under adherent (100% home dose), under-consuming (50% home
+   dose), and over-consuming (150% home dose) pre-admission scenarios,
+   followed by 72 h inpatient discontinuation and nurse-supervised
+   reintroduction.
+
+```{r cohort}
+# 1. Steady-state BID dosing regimens + single-dose arm for PKNCA
+tau <- 12
+n_doses <- 14
+t_last <- (n_doses - 1) * tau # 156 h
+
+ss_specs <- tibble::tribble(
+  ~id, ~treatment,                              ~daily_dose, ~WT,
+   1L, "Whole cohort (2000 mg/day BID)",               2000,  70,
+   2L, "Adherent (2500 mg/day BID)",                   2500,  70,
+   3L, "Under-consumers (2000 mg/day BID)",            2000,  70,
+   4L, "Over-consumers (1500 mg/day BID)",             1500,  70,
+   5L, "Whole cohort 60 kg (2000 mg/day BID)",         2000,  60,
+   6L, "Whole cohort 80 kg (2000 mg/day BID)",         2000,  80,
+   7L, "Adherent 60 kg (2500 mg/day BID)",             2500,  60,
+   8L, "Adherent 80 kg (2500 mg/day BID)",             2500,  80,
+   9L, "Under-consumers 60 kg (2000 mg/day BID)",      2000,  60,
+  10L, "Under-consumers 80 kg (2000 mg/day BID)",      2000,  80,
+  11L, "Over-consumers 60 kg (1500 mg/day BID)",       1500,  60,
+  12L, "Over-consumers 80 kg (1500 mg/day BID)",       1500,  80
+)
+
+doses_ss <- ss_specs |>
+  tidyr::crossing(time = seq(0, t_last, by = tau)) |>
+  dplyr::mutate(amt = daily_dose / 2, evid = 1L, cmt = "depot") |>
+  dplyr::select(id, time, amt, evid, cmt, WT, treatment)
+
+obs_ss <- ss_specs |>
+  tidyr::crossing(time = sort(unique(c(
+    0,
+    seq(t_last, t_last + tau, by = 0.25),
+    t_last + 1
+  )))) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central") |>
+  dplyr::select(id, time, amt, evid, cmt, WT, treatment)
+
+# Single-dose arm (disjoint id = 101L) for terminal half-life estimation
+doses_sd <- tibble::tibble(
+  id = 101L, time = 0, amt = 1000, evid = 1L, cmt = "depot",
+  WT = 70, treatment = "Single dose (1000 mg)"
+)
+obs_sd <- tibble::tibble(
+  id = 101L,
+  time = sort(unique(c(seq(0, 6, by = 0.25), seq(6, 72, by = 1)))),
+  amt = 0, evid = 0L, cmt = "central",
+  WT = 70, treatment = "Single dose (1000 mg)"
+)
+
+events_nca <- dplyr::bind_rows(doses_ss, obs_ss, doses_sd, obs_sd) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+# 2. Hospitalization VEEG washout and reintroduction schedule (Figure 1)
+# Pre-admission steady state: t = 0..60 h (6 doses, 1000 mg BID)
+# Admission: t = 72 h (Mon 08:00; morning dose withheld for VEEG washout)
+# Reintroduction: t = 144 h (Thu 08:00; 1000 mg BID through Sun 20:00)
+# Final-day samples: t = 215.5 h (30 min pre-dose) and t = 217.0 h (1 h post-dose)
+hosp_specs <- tibble::tribble(
+  ~id, ~scenario,                            ~home_scale,
+  201L, "Adherent (100% home dose)",                 1.0,
+  202L, "Under-consumer (50% home dose)",            0.5,
+  203L, "Over-consumer (150% home dose)",            1.5
+)
+
+home_times <- seq(0, 60, by = 12)
+hosp_times <- seq(144, 240, by = 12)
+
+doses_hosp <- dplyr::bind_rows(
+  hosp_specs |>
+    tidyr::crossing(time = home_times) |>
+    dplyr::mutate(amt = 1000 * home_scale),
+  hosp_specs |>
+    tidyr::crossing(time = hosp_times) |>
+    dplyr::mutate(amt = 1000)
+) |>
+  dplyr::mutate(evid = 1L, cmt = "depot", WT = 70) |>
+  dplyr::select(id, time, amt, evid, cmt, WT, scenario)
+
+obs_hosp <- hosp_specs |>
+  tidyr::crossing(time = sort(unique(c(
+    seq(0, 252, by = 0.5),
+    71.5,   # Admission pre-dose sample (30 min before missed Mon 08:00 dose)
+    215.5,  # Final-day pre-dose sample (30 min before Sun 08:00 dose)
+    217.0   # Final-day 1 h post-dose sample (Sun 09:00)
+  )))) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central", WT = 70) |>
+  dplyr::select(id, time, amt, evid, cmt, WT, scenario)
+
+events_hosp <- dplyr::bind_rows(doses_hosp, obs_hosp) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_hosp[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+solve_det <- function(mod, events, keep) {
+  withCallingHandlers(
+    rxode2::rxSolve(
+      mod,
+      events = events,
+      keep = keep,
+      rtol = 1e-10,
+      atol = 1e-12,
+      returnType = "data.frame"
+    ),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+sim_nca <- solve_det(mod, events_nca, keep = c("treatment", "WT"))
+sim_hosp <- solve_det(mod, events_hosp, keep = c("scenario", "WT"))
+
+# Verify non-negativity and exact parameter scaling for WT = 70 kg
+stopifnot(
+  all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc, na.rm = TRUE)),
+  all(sim_hosp$Cc >= -1e-6 * max(sim_hosp$Cc, na.rm = TRUE)),
+  isTRUE(all.equal(unique(sim_nca$cl[sim_nca$WT == 70]), 0.059 * 70)),
+  isTRUE(all.equal(unique(sim_nca$vc[sim_nca$WT == 70]), 0.607 * 70))
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Hospitalization washout, reintroduction, and adherence sampling
+
+Figure 1 of Silva 2022 shows the levetiracetam concentration-time profile
+before, during, and after VEEG hospitalization, highlighting the admission-day
+pre-dose sample (30 min before the missed morning dose, orange) and the two
+optimal-adherence samples on the final day of hospitalization (30 min pre-dose
+and 1 h post-dose, yellow). The simulation below reproduces this timeline for
+a typical 70 kg patient prescribed 1000 mg BID and overlays the +/-30%
+adherence threshold from Equation (1) around the optimal-adherence admission-day
+prediction.
+
+```{r figure-1}
+admit_t <- 71.5
+ss_sample_t <- c(215.5, 217.0)
+
+adherent_hosp <- sim_hosp |>
+  dplyr::filter(scenario == "Adherent (100% home dose)")
+
+c_admit_pred <- adherent_hosp$Cc[adherent_hosp$time == admit_t]
+admit_pts <- sim_hosp |>
+  dplyr::filter(time == admit_t) |>
+  dplyr::mutate(
+    dev_pct = 100 * (Cc - c_admit_pred) / c_admit_pred
+  )
+
+ss_pts <- adherent_hosp |>
+  dplyr::filter(time %in% ss_sample_t)
+
+# Exact adherence-classification check on the three illustrative home scenarios
+stopifnot(
+  abs(admit_pts$dev_pct[admit_pts$scenario == "Adherent (100% home dose)"]) < 1e-6,
+  admit_pts$dev_pct[admit_pts$scenario == "Under-consumer (50% home dose)"] <= -30,
+  admit_pts$dev_pct[admit_pts$scenario == "Over-consumer (150% home dose)"] >= 30
+)
+
+ggplot(sim_hosp, aes(x = (time - 72) / 24, y = Cc, colour = scenario, linetype = scenario)) +
+  geom_vline(xintercept = c(0, 6.5), linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = admit_pts |> dplyr::filter(scenario == "Adherent (100% home dose)"),
+    aes(x = (time - 72) / 24, y = Cc),
+    colour = "#E66100", size = 3, inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = ss_pts,
+    aes(x = (time - 72) / 24, y = Cc),
+    colour = "#E6AB02", size = 3, inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = tibble::tibble(
+      x = (admit_t - 72) / 24,
+      ymin = 0.7 * c_admit_pred,
+      ymax = 1.3 * c_admit_pred
+    ),
+    aes(x = x, ymin = ymin, ymax = ymax),
+    width = 0.25, colour = "black", linewidth = 0.7, inherit.aes = FALSE
+  ) +
+  annotate("text", x = 0.1, y = max(sim_hosp$Cc) * 0.96, label = "Admission", hjust = 0, size = 3.2) +
+  annotate("text", x = 6.4, y = max(sim_hosp$Cc) * 0.96, label = "Discharge", hjust = 1, size = 3.2) +
+  labs(
+    x = "Time relative to hospital admission (days)",
+    y = "Levetiracetam plasma concentration (mg/L)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Simulated VEEG hospitalization profile and TDM sampling points (70 kg, 1000 mg BID)",
+    caption = paste(
+      "Replicates Figure 1 of Silva 2022. Orange point: admission-day pre-dose sample",
+      "(with +/-30% adherence bracket). Yellow points: final-day pre-dose and 1 h post-dose",
+      "steady-state samples."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` across all 12 steady-state
+BID arms (`WT = 60, 70, 80 kg`, last dosing interval `[156 h, 168 h]`) and on
+the 1000 mg single-dose profile (`[0 h, 72 h]`) to recover the terminal
+elimination half-life.
+
+```{r pknca}
+# 1. Steady-state PKNCA across all 12 BID arms (60, 70, and 80 kg)
+nca_conc_ss <- sim_nca |>
+  dplyr::filter(!is.na(Cc), treatment != "Single dose (1000 mg)", time >= t_last) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+nca_dose_ss <- doses_ss |>
+  dplyr::filter(time == t_last) |>
+  dplyr::select(id, treatment, time, amt)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  nca_conc_ss, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj_ss <- PKNCA::PKNCAdose(
+  nca_dose_ss, amt ~ time | treatment + id,
+  route = "extravascular", doseu = "mg"
+)
+intervals_ss <- data.frame(
+  start = t_last,
+  end = t_last + tau,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_res_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss)
+)
+
+# 2. Single-dose PKNCA for terminal half-life (time = 0 row guaranteed)
+nca_conc_sd <- sim_nca |>
+  dplyr::filter(!is.na(Cc), treatment == "Single dose (1000 mg)") |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+nca_conc_sd <- dplyr::bind_rows(
+  nca_conc_sd,
+  nca_conc_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  nca_conc_sd, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  doses_sd |> dplyr::select(id, treatment, time, amt),
+  amt ~ time | treatment + id,
+  route = "extravascular", doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd)
+)
+
+# Steady-state mass-balance check across all 12 arms: AUC0-tau == (daily_dose / 2) / (0.059 * WT)
+ss_wide_all <- as.data.frame(nca_res_ss$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(ss_specs |> dplyr::select(treatment, daily_dose, WT), by = "treatment")
+
+stopifnot(
+  nrow(ss_wide_all) == 12L,
+  all(abs(ss_wide_all$auclast / ((ss_wide_all$daily_dose / 2) / (0.059 * ss_wide_all$WT)) - 1) < 0.01)
+)
+
+# Terminal half-life check against exact analytical ln(2) * Vd/F / (CL/F)
+sd_hl <- as.data.frame(nca_res_sd$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+
+stopifnot(
+  length(sd_hl) == 1L,
+  abs(sd_hl / (log(2) * 0.607 / 0.059) - 1) < 0.01
+)
+
+ss_wide_all |>
+  dplyr::filter(WT == 70) |>
+  dplyr::select(treatment, cmax, tmax, cmin, cav, auclast) |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, cmin, cav, auclast), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Regimen (WT = 70 kg)" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "Cav,ss (mg/L)" = cav,
+    "AUC0-12 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(caption = "Simulated steady-state PKNCA metrics at WT = 70 kg.")
+```
+
+## Figure 4: Steady-state average concentrations across adherence groups
+
+Figure 4 of Silva 2022 displays the median and interquartile range (25th-75th
+percentiles) of `CAV,SS` for adherent patients (`22.05 [16.62-29.81] mg/L`,
+median dose `2500 mg/day`), non-adherent under-consumers (`27.28
+[15.33-36.36] mg/L`, median dose `2000 mg/day`), and non-adherent
+over-consumers (`17.50 [10.69-24.37] mg/L`, median dose `1500 mg/day`). The
+plot below overlays the PKNCA-derived `CAV,SS` at each group's median daily
+dose for `WT = 70 kg` (with the `60-80 kg` weight range) against the published
+Figure 4 summaries.
+
+```{r figure-4}
+pub_fig4 <- tibble::tribble(
+  ~group,                           ~daily_dose, ~pub_med, ~pub_q25, ~pub_q75,
+  "Adherent\n(2500 mg/day)",               2500,    22.05,    16.62,    29.81,
+  "Under-consumers\n(2000 mg/day)",        2000,    27.28,    15.33,    36.36,
+  "Over-consumers\n(1500 mg/day)",         1500,    17.50,    10.69,    24.37
+) |>
+  dplyr::mutate(
+    group = factor(group, levels = c(
+      "Adherent\n(2500 mg/day)",
+      "Under-consumers\n(2000 mg/day)",
+      "Over-consumers\n(1500 mg/day)"
+    ))
+  )
+
+model_fig4 <- tibble::tribble(
+  ~group,                           ~treatment_70,                         ~treatment_60,                                ~treatment_80,
+  "Adherent\n(2500 mg/day)",        "Adherent (2500 mg/day BID)",          "Adherent 60 kg (2500 mg/day BID)",           "Adherent 80 kg (2500 mg/day BID)",
+  "Under-consumers\n(2000 mg/day)", "Under-consumers (2000 mg/day BID)",   "Under-consumers 60 kg (2000 mg/day BID)",    "Under-consumers 80 kg (2000 mg/day BID)",
+  "Over-consumers\n(1500 mg/day)",  "Over-consumers (1500 mg/day BID)",    "Over-consumers 60 kg (1500 mg/day BID)",     "Over-consumers 80 kg (1500 mg/day BID)"
+)
+
+fig4_cmp <- pub_fig4 |>
+  dplyr::left_join(model_fig4, by = "group") |>
+  dplyr::mutate(
+    sim_70 = ss_wide_all$cav[match(treatment_70, ss_wide_all$treatment)],
+    sim_60 = ss_wide_all$cav[match(treatment_60, ss_wide_all$treatment)],
+    sim_80 = ss_wide_all$cav[match(treatment_80, ss_wide_all$treatment)]
+  )
+
+ggplot(fig4_cmp, aes(x = group)) +
+  geom_crossbar(
+    aes(y = pub_med, ymin = pub_q25, ymax = pub_q75),
+    width = 0.35, fill = "#56B4E9", alpha = 0.55, colour = "#0072B2"
+  ) +
+  geom_pointrange(
+    aes(y = sim_70, ymin = sim_80, ymax = sim_60),
+    position = position_nudge(x = 0.28),
+    colour = "#D55E00", size = 0.7, linewidth = 0.8
+  ) +
+  labs(
+    x = NULL,
+    y = "Average steady-state plasma concentration CAV,SS (mg/L)",
+    title = "Published Figure 4 IQR vs. simulated CAV,SS at each group's median daily dose",
+    caption = paste(
+      "Replicates Figure 4 of Silva 2022. Blue boxes: published median and Q1-Q3.",
+      "Orange points and bars: packaged model PKNCA Cav,ss at WT = 70 kg (range 60-80 kg)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Comparison against published NCA
+
+Table 2 reports the whole-cohort median elimination half-life (`7.44 h`, Q1-Q3
+`6.13-8.69 h`) and average steady-state concentration (`21.45 mg/L`, Q1-Q3
+`15.29-29.83 mg/L`), while Figure 4 and Table S2 report the median `CAV,SS`
+for each adherence group (`22.05`, `27.28`, and `17.50 mg/L`). Combining the
+simulated single-dose `half.life` (which is independent of `WT`) with the
+steady-state `cav` estimates at `WT = 70 kg` yields one unified side-by-side
+comparison table.
+
+```{r nca-compare}
+ss_arms_70 <- c(
+  "Whole cohort (2000 mg/day BID)",
+  "Adherent (2500 mg/day BID)",
+  "Under-consumers (2000 mg/day BID)",
+  "Over-consumers (1500 mg/day BID)"
+)
+
+sim_combined <- dplyr::bind_rows(
+  as.data.frame(nca_res_ss$result) |>
+    dplyr::filter(treatment %in% ss_arms_70),
+  as.data.frame(nca_res_sd$result) |>
+    dplyr::filter(PPTESTCD == "half.life") |>
+    dplyr::mutate(treatment = "Whole cohort (2000 mg/day BID)")
+)
+
+published <- tibble::tribble(
+  ~treatment,                          ~half.life, ~cav,
+  "Whole cohort (2000 mg/day BID)",          7.44, 21.45,
+  "Adherent (2500 mg/day BID)",                NA, 22.05,
+  "Under-consumers (2000 mg/day BID)",         NA, 27.28,
+  "Over-consumers (1500 mg/day BID)",          NA, 17.50
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_combined,
+  reference = published,
+  by = "treatment",
+  params = c("half.life", "cav"),
+  units = c(half.life = "h", cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+cmp |>
+  dplyr::rename(Group = treatment) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated (WT = 70 kg typical patient) vs. published Table 2 and Figure 4",
+      "medians. * marks a difference above 20%."
+    )
+  )
+
+# Quantitative checks on whole-cohort t1/2 and Cav,ss, plus adherent and over-consumer Cav,ss
+cmp_chk <- sim_combined |>
+  dplyr::filter(PPTESTCD %in% c("half.life", "cav")) |>
+  dplyr::select(treatment, PPTESTCD, sim = PPORRES) |>
+  dplyr::inner_join(
+    published |>
+      tidyr::pivot_longer(c(half.life, cav), names_to = "PPTESTCD", values_to = "ref") |>
+      dplyr::filter(!is.na(ref)),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct = 100 * (sim / ref - 1))
+
+stopifnot(
+  nrow(cmp_chk) == 5L,
+  abs(cmp_chk$pct[cmp_chk$PPTESTCD == "half.life"]) < 10,
+  abs(cmp_chk$pct[cmp_chk$treatment == "Whole cohort (2000 mg/day BID)" & cmp_chk$PPTESTCD == "cav"]) < 10,
+  abs(cmp_chk$pct[cmp_chk$treatment == "Adherent (2500 mg/day BID)"]) < 20,
+  abs(cmp_chk$pct[cmp_chk$treatment == "Over-consumers (1500 mg/day BID)"]) < 20
+)
+```
+
+For the whole cohort, the simulated elimination half-life (`7.13 h`, invariant
+to `WT`) agrees with the Table 2 median (`7.44 h`) within `-4.1%`, and the
+simulated steady-state average concentration at `2000 mg/day` and `WT = 70 kg`
+(`20.2 mg/L`) agrees with the Table 2 median (`21.45 mg/L`) within `-6.1%`.
+The adherent (`+14.2%`) and over-consumer (`-13.6%`) subgroups also sit within
+20% of the published medians.
+
+The one starred row (`*`) is **non-adherent under-consumers** (`-26.1%`:
+`20.2 mg/L` simulated at the whole-cohort median `CL/F` vs. `27.28 mg/L`
+published). This divergence reflects the clinical finding highlighted in
+Section 4 of Silva 2022: although under-consumers received a lower median daily
+dose (`2000 mg/day`) than adherent patients (`2500 mg/day`), they exhibited
+higher optimal-adherence steady-state plasma concentrations (`27.28` vs.
+`22.05 mg/L`), indicating lower individual apparent oral clearance (from Table
+S1 individual doses and `CAV,SS`, median implied `CL/F` is `3.99 L/h` in
+under-consumers vs. `4.28 L/h` in adherent patients and `4.49 L/h` in
+over-consumers). Because the packaged model fixes `CL/F` at the whole-cohort
+median (`0.059 L/h/kg`), it does not capture subgroup-specific clearance
+differences.
+
+# Assumptions and deviations
+
+* **Typical-value model from summary statistics.** Silva 2022 fitted each
+  patient individually by non-linear least squares in Abbottbase PKS and
+  reported only the medians, quartiles, and ranges of the 115 individual
+  estimates (Table 2). The quartiles (`CL/F` `0.048-0.073 L/h/kg`, `Vd/F`
+  `0.508-0.783 L/kg`) conflate true between-patient variability with
+  estimation error from two samples per patient, so no between-subject
+  variability (`omega`) was derived.
+* **Weight-normalized parameters and assumed validation body weight.** Table 2
+  reports only weight-normalized `Vd/F` (`L/kg`) and `CL/F` (`L/h/kg`), and
+  patient body weights are not tabulated in Silva 2022. The packaged model
+  scales `cl <- exp(lcl) * WT` and `vc <- exp(lvc) * WT` using body weight
+  `WT` (kg) as a covariate. Validation simulations use a standard 70 kg adult
+  reference weight (with a 60-80 kg sensitivity band in the Figure 4 plot);
+  the elimination half-life (`7.13 h`) is independent of `WT`.
+* **Absorption rate and bioavailability.** `ka = 2.44 1/h` is fixed as in the
+  paper (taken from Rhee et al. 2017); oral bioavailability is not separately
+  identifiable, so `CL/F` and `Vd/F` are apparent parameters.
+* **Residual error.** The Abbottbase PKS weighting and residual-error
+  magnitude are not reported; `propSd` is fixed at `0`.
+* **Supplementary Table S2 daily-dose discrepancy.** In Supplementary Table
+  S2, the daily-dose cells for non-adherent under-consumers (`1500
+  [1000-2000] mg`) and non-adherent over-consumers (`2000 [1500-3000] mg`) are
+  transposed relative to the main text (Abstract, Results, Discussion), raw
+  individual patient data (Table S1), and Table S3, all of which agree that
+  non-adherent under-consumers received a median of `2000 (1500-3000) mg/day`
+  and non-adherent over-consumers received `1500 (1000-2000) mg/day`. This
+  vignette uses the confirmed values (`2000 mg/day` and `1500 mg/day`).
+* **Dosing frequency in simulations.** Steady-state simulations use BID dosing
+  (`tau = 12 h`), matching 96 of 115 patients (83.5%); 17 patients took TID
+  and 2 took QD.
+* **Cohort overlap with Silva 2020.** Enrollment at the Centro Hospitalar e
+  Universitario de Coimbra spans January 2018 to December 2021 (`n = 115`),
+  overlapping the earlier `Silva_2020_levetiracetam` cohort from the same
+  center (January 2018 to December 2019, `n = 48`).
+* **Erratum check.** No correction notice or erratum tag is present in the
+  article XML (`article-version 1`) as of 2026-12-27.

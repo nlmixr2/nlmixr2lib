@@ -1,0 +1,26 @@
+names:
+- lvacc_pow_h1n1pdm09
+- lvacc_pow_h3n2
+- lvacc_pow_bvictoria
+- lvacc_pow_byamagata
+type: paper-named-param
+role: Log-transformed dimensionless exponents governing the preventive inhibitory
+  effect of preseasonal hemagglutination-inhibition antibody seropositivity on transmission
+  of each circulating seasonal influenza strain (`A/H1pdm09`, `A/H3N2`, `B/Victoria`,
+  `B/Yamagata`) in the SIR-plus-vaccination preventive-effect sum `sum_i (INFLUENZA_STRAIN_FRACTION_i
+  * (1 - INFLUENZA_SEROPOSITIVE_FRACTION_i))^vacc_pow_i`. Inside `model()` the bare
+  names are `vacc_pow_h1n1pdm09`, `vacc_pow_h3n2`, `vacc_pow_bvictoria`, and `vacc_pow_byamagata`.
+source_aliases:
+- alias: thetabac1
+  note: '`thetabac1`, `thetabac2`, `thetabac3`, `thetabac4`, `theta_virus_1`..`theta_virus_4`
+    -- used in `Otani_2022_influenza.R` (Table 1 and Supplementary Material 1 Phoenix
+    NLME code).'
+  from: bullet
+example_models: Otani_2022_influenza.R
+notes: Ratified by the maintainers 2026-12-07. In Otani 2022, the influenza A exponents
+  (`lvacc_pow_h1n1pdm09`, `lvacc_pow_h3n2`) carry exponential inter-seasonal random
+  effects while the influenza B exponents (`lvacc_pow_bvictoria`, `lvacc_pow_byamagata`)
+  have no random effects.
+gloss: canonical log-transformed strain-specific influenza vaccination preventive-effect
+  exponents
+section: Paper-named mechanistic parameters

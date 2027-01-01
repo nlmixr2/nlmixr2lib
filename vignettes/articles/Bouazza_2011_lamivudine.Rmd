@@ -56,8 +56,8 @@ collects them in one place for review.
 | `lvp` (Vp/F, L, 70 kg) | 129 | Table 1 |
 | `tmat50_cl` (PMA50, weeks) | 59 | Table 1; Discussion paragraph 2 |
 | `gamma_cl` (Hill exponent on PMA) | 3.02 | Table 1, "gamma" |
-| `e_wt_cl_q` (allometric exponent on CL, Q) | fixed(0.75) | Methods, "from allometric scaling theory these are typically 0.75 for clearance parameters" |
-| `e_wt_vc_vp` (allometric exponent on Vc, Vp) | fixed(1) | Methods, "and 1 for volumes of distribution" |
+| `cov_wt_cl_q` (allometric exponent on CL, Q) | fixed(0.75) | Methods, "from allometric scaling theory these are typically 0.75 for clearance parameters" |
+| `cov_wt_vc_vp` (allometric exponent on Vc, Vp) | fixed(1) | Methods, "and 1 for volumes of distribution" |
 | `etalcl` (IIV variance on log CL/F) | 0.32^2 = 0.1024 | Table 1, omega_CL/F = 0.32 |
 | `etalvc` (IIV variance on log Vc/F) | 0.77^2 = 0.5929 | Table 1, omega_Vc/F = 0.77 |
 | `propSd` (proportional residual SD) | 0.5 | Table 1, sigma proportional |

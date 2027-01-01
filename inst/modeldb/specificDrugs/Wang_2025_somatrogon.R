@@ -43,7 +43,7 @@ Wang_2025_somatrogon <- function() {
         "Time-varying: the article's ADAT column is the ADA status at each",
         "observation, dichotomized positive (1) / negative (0) (Methods, 'Modeling",
         "approach'). ADA-positive occasions carry both a proportional shift in CL/F",
-        "(e_ada_cl) and an additional gated between-subject random effect on CL/F",
+        "(cov_ada_cl) and an additional gated between-subject random effect on CL/F",
         "(etalcl_ada). In Data S5 both factors sit inside a single",
         "`if (ADAT[i] == 1 && ADAS[i] == 1)` branch, where ADAS is the subject-level",
         "'ever ADA-positive' flag; because ADAT can only be 1 for a subject who is",
@@ -127,8 +127,8 @@ Wang_2025_somatrogon <- function() {
     # Table 5 rows are labelled ("Weight effect on CL/F and Q/F", "Weight effect
     # on Vc/F and Vp/F") and as Data S5 applies them (thetaWT1 to theta[,1] and
     # theta[,2]; thetaWT2 to theta[,3] and theta[,4]).
-    e_wt_cl_q  <- 1.258; label("Allometric (WT) exponent shared across CL/F and Q/F (unitless)")   # Wang 2025 Table 5 'Weight effect on CL/F and Q/F', uniform prior set posterior mean 1.258 (90% CrI 0.83, 1.715)
-    e_wt_vc_vp <- 1.341; label("Allometric (WT) exponent shared across Vc/F and Vp/F (unitless)")  # Wang 2025 Table 5 'Weight effect on Vc/F and Vp/F', uniform prior set posterior mean 1.341 (90% CrI 0.722, 2.004)
+    cov_wt_cl_q  <- 1.258; label("Allometric (WT) exponent shared across CL/F and Q/F (unitless)")   # Wang 2025 Table 5 'Weight effect on CL/F and Q/F', uniform prior set posterior mean 1.258 (90% CrI 0.83, 1.715)
+    cov_wt_vc_vp <- 1.341; label("Allometric (WT) exponent shared across Vc/F and Vp/F (unitless)")  # Wang 2025 Table 5 'Weight effect on Vc/F and Vp/F', uniform prior set posterior mean 1.341 (90% CrI 0.722, 2.004)
 
     # Proportional change in CL/F on ADA-positive occasions. Parameterization is
     # P_i = P_pop * (1 + theta_ADAT * ADAT), the displayed (unnumbered) equation
@@ -136,7 +136,7 @@ Wang_2025_somatrogon <- function() {
     # occasions have LOWER apparent clearance. The 90% CrI spans zero, which the
     # authors attribute to the small Study 004 sample; the effect is retained
     # here because it is a structural component of the fitted model.
-    e_ada_cl <- -0.111; label("Proportional change in CL/F when ADA-positive (fraction)")  # Wang 2025 Table 5 'ADAT effect on CL/F', uniform prior set posterior mean -0.111 (90% CrI -0.267, 0.063)
+    cov_ada_cl <- -0.111; label("Proportional change in CL/F when ADA-positive (fraction)")  # Wang 2025 Table 5 'ADAT effect on CL/F', uniform prior set posterior mean -0.111 (90% CrI -0.267, 0.063)
 
     # =========================================================================
     # Inter-individual variability: a full 4x4 covariance matrix on CL/F, Vc/F,
@@ -197,18 +197,18 @@ Wang_2025_somatrogon <- function() {
   model({
     # Individual parameters. Allometric scaling is on WT/15 (see covariateData).
     ka  <- exp(lka + etalka)
-    vc  <- exp(lvc + etalvc) * (WT / 15)^e_wt_vc_vp
-    vp  <- exp(lvp)          * (WT / 15)^e_wt_vc_vp
-    q   <- exp(lq)           * (WT / 15)^e_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 15)^cov_wt_vc_vp
+    vp  <- exp(lvp)          * (WT / 15)^cov_wt_vc_vp
+    q   <- exp(lq)           * (WT / 15)^cov_wt_cl_q
 
     # CL/F carries three multiplicative terms beyond the reference value:
-    # allometric weight scaling, the proportional ADA effect (1 + e_ada_cl) and
+    # allometric weight scaling, the proportional ADA effect (1 + cov_ada_cl) and
     # the ADA-gated extra random effect. The latter two are active only on
     # ADA-positive occasions, so with ADA_POS = 0 both collapse to 1 and CL/F
-    # reduces to exp(lcl + etalcl) * (WT/15)^e_wt_cl_q -- exactly the two
+    # reduces to exp(lcl + etalcl) * (WT/15)^cov_wt_cl_q -- exactly the two
     # branches of the `if (ADAT == 1 && ADAS == 1)` conditional in Data S5.
-    cl  <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl_q *
-      (1 + e_ada_cl * ADA_POS) * exp(etalcl_ada * ADA_POS)
+    cl  <- exp(lcl + etalcl) * (WT / 15)^cov_wt_cl_q *
+      (1 + cov_ada_cl * ADA_POS) * exp(etalcl_ada * ADA_POS)
 
     kel <- cl / vc
     k12 <- q  / vc

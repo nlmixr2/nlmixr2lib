@@ -37,7 +37,7 @@ notes: 'Ratified 2026-12-10. `hyaluronidase` is the lower-cased remainder of the
   indicator `CONMED_HYALURONIDASE`, and `nohyaluronidase` its complement. Use the
   levels only when the source prints a value per subgroup; a source that estimates
   a factor on the no-hyaluronidase value keeps the reference parameter and a covariate
-  effect on it (`e_edp_fdepot`, `e_edp_cl` in `Mahomed_2025_CAP256V2LS.R`). Not a
+  effect on it (`cov_edp_fdepot`, `cov_edp_cl` in `Mahomed_2025_CAP256V2LS.R`). Not a
   route level: the covariate records the adjuvant, and the route is carried by the
   dosing compartment. Only this co-medication is ratified as a stratifier; another
   `CONMED_<X>` split needs its own ruling rather than reading `CONMED_<X>` as a family.

@@ -64,8 +64,8 @@ Every `ini()` value and structural equation is traced in-file in `inst/modeldb/s
 |-------|----------------------|---------------|--------------|-----------------|
 | Pooled (N = 57) | `lcl` | `log(0.0146)` | `0.0146 L/h` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
 | Pooled (N = 57) | `lvc` | `log(6.14)` | `6.14 L` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
-| Pooled (N = 57) | `e_wt_cl` | `0.669` | `0.669` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
-| Pooled (N = 57) | `e_wt_vc` | `0.722` | `0.722` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `cov_wt_cl` | `0.669` | `0.669` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
+| Pooled (N = 57) | `cov_wt_vc` | `0.722` | `0.722` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
 | Pooled (N = 57) | `lcl_plasma_exchange` | `log(3.66)` | `3.66 L/h` during PE | FDA Review Table 6 fn d & Section 2.4 (p. 15); Sponsor Table 7 fn d (p. 27); Appendix 2 Table 4 fn d (p. 9) |
 | Pooled (N = 57) | `etalcl` | `0.108784` | BSV 33.9% (`log(0.339^2 + 1)`) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
 | Pooled (N = 57) | `etalvc` | `0.042754` | BSV 20.9% (`log(0.209^2 + 1)`) | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
@@ -74,13 +74,13 @@ Every `ini()` value and structural equation is traced in-file in `inst/modeldb/s
 | Pooled (N = 57) | `propSd` | `0.319` | `31.9%` | FDA Review Table 6 (p. 15); Sponsor Table 7 (p. 27); Appendix 2 Table 4 (p. 9) |
 | Prospective (N = 37) | `lcl` | `log(0.0139)` | `0.0139 L/h` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
 | Prospective (N = 37) | `lvc` | `log(5.95)` | `5.95 L` (70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
-| Prospective (N = 37) | `e_wt_cl` | `0.764` | `0.764` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
-| Prospective (N = 37) | `e_wt_vc` | `0.143` | `0.143` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `cov_wt_cl` | `0.764` | `0.764` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
+| Prospective (N = 37) | `cov_wt_vc` | `0.143` | `0.143` (ref 70 kg) | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
 | Prospective (N = 37) | `lcl_plasma_exchange` | `log(3.35)` | `3.35 L/h` during PE | FDA Review Table 6 fn d (p. 15); Sponsor Table 6 fn b (p. 25) & Table 7 fn d (p. 27) |
 | Prospective (N = 37) | `etalcl + etalvc` | `c(0.083988, 0.033062, 0.062044)` | BSV CL 29.6%, Vc 25.3%, corr 45.8% | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
 | Prospective (N = 37) | `addSd` | `fixed(0)` | `0 Fix` | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
 | Prospective (N = 37) | `propSd` | `0.307` | `30.7%` | FDA Review Table 6 (p. 15); Sponsor Table 6 (p. 25) & Table 7 (p. 27) |
-| Both | `cl` switch equation | `(1 - APHERESIS_PLASMA_ACTIVE) * exp(lcl + etalcl) * (WT / 70)^e_wt_cl + APHERESIS_PLASMA_ACTIVE * cl_plasma_exchange` | Replacement-rule PE clearance | FDA Review Table 6 fn d (p. 15); Appendix 2 Table 4 fn d (p. 9) |
+| Both | `cl` switch equation | `(1 - APHERESIS_PLASMA_ACTIVE) * exp(lcl + etalcl) * (WT / 70)^cov_wt_cl + APHERESIS_PLASMA_ACTIVE * cl_plasma_exchange` | Replacement-rule PE clearance | FDA Review Table 6 fn d (p. 15); Appendix 2 Table 4 fn d (p. 9) |
 | Both | `d/dt(central)` | `-kel * central` (`kel = cl / vc`, `Cc = central / vc`) | 1-cmt IV model with first-order elimination | FDA Review Section 2.4 (p. 14); Sponsor Section 11.1.1 (p. 25) |
 
 # Virtual cohort
@@ -453,9 +453,9 @@ ev_cmp <- make_typical_ev(wt_demo)
 
 sim_cmp <- dplyr::bind_rows(
   rxode2::rxSolve(rxode2::zeroRe(ui_pooled), ev_cmp, keep = "wt_label", returnType = "data.frame") |>
-    dplyr::mutate(model = "Pooled (N = 57; e_wt_vc = 0.722)"),
+    dplyr::mutate(model = "Pooled (N = 57; cov_wt_vc = 0.722)"),
   rxode2::rxSolve(rxode2::zeroRe(ui_prosp), ev_cmp, keep = "wt_label", returnType = "data.frame") |>
-    dplyr::mutate(model = "Prospective (N = 37; e_wt_vc = 0.143)")
+    dplyr::mutate(model = "Prospective (N = 37; cov_wt_vc = 0.143)")
 )
 
 ggplot(sim_cmp, aes(time, Cc, colour = model, linetype = model)) +

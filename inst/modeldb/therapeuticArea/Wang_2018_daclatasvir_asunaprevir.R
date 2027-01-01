@@ -57,7 +57,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
       type = "binary",
       reference_category = "0 (capsule or tablet; the reference formulation in the Wang 2018 ASV PK fit).",
       notes = "Per-dose-occasion covariate in principle (a participant could in principle receive both formulations across study occasions), but in the Wang 2018 trials each subject received a single ASV formulation. Switches the structural absorption fraction-via-zero-order route FK between fk_cap_asv (0.184) and fk_sol_asv (0.334). Both values were estimated with a SHARED IAV CV of 65.0 percent (Table 3); the shared variance is encoded as a single eta `eta_study_lfk_asv` on the logit of FK so the same study-arm random effect applies regardless of formulation. Reference: Wang 2018 Table 3 footnote (FK Cap/Tab and FK Sus/Sol IAV both 65.0 percent).",
-      source_name = "Formulation column in Table 1 (values 'Suspension' / 'Solution' map to FORM_ASV_LIQUID = 1; 'Capsule' / 'Tablet' map to 0). Registered as a specific-scope canonical in inst/references/covariate-columns.md alongside this model."
+      source_name = "Formulation column in Table 1 (values 'Suspension' / 'Solution' map to FORM_ASV_LIQUID = 1; 'Capsule' / 'Tablet' map to 0). Registered as a specific-scope canonical in data-raw/registers/covariates/ alongside this model."
     )
   )
 
@@ -231,17 +231,19 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # sigma^2 for the residuals; we interpret the table values as the
     # estimated VARIANCE of the underlying epsilon on the log-transformed-
     # observation scale (the model's Equation 2 carries the residual as
-    # additive on ln(Cobs)). Linear-space SD therefore equals sqrt(variance)
-    # and is used as the proportional-residual / additive-residual magnitude
-    # in nlmixr2's ~ prop(...) + add(...) syntax. The Table 3 ASV row carries
-    # both a sigma^2_prop AND a sigma^2_add component; we map them to a
-    # combined error model on the linear-space ASV concentration. VD
+    # additive on ln(Cobs)), so each SD is sqrt(variance). DCV is
+    # lnorm(expSd). The ASV row carries both a sigma^2_prop and a
+    # sigma^2_add component; the source gives no weight expression, and the
+    # usual log-scale SD sqrt(prop^2 + add^2 / Cc^2) is assumed, i.e.
+    # lnorm(expSd_asv) + pow(addSd_asv, -1). VD
     # residuals (Table 4) are additive on log10(viral load) per Equation 12.
     # =========================================================================
-    propSd     <- sqrt(0.422)
-    label("DCV proportional residual SD on plasma concentration; sqrt of sigma^2_Prop (fraction)")  # Wang 2018 Table 3 DCV: sigma^2_Prop = 0.422
-    propSd_asv <- sqrt(0.495)
-    label("ASV proportional residual SD on plasma concentration; sqrt of sigma^2_Prop (fraction)")  # Wang 2018 Table 3 ASV: sigma^2_Prop = 0.495
+    expSd     <- sqrt(0.422)
+    label("Residual SD on the log scale, DCV plasma concentration; sqrt of sigma^2_Prop (unitless)")  # Wang 2018 Table 3 DCV: sigma^2_Prop = 0.422
+    expSd_asv <- sqrt(0.495)
+    label("Residual SD on the log scale, ASV plasma concentration, proportional part; sqrt of sigma^2_Prop (unitless)")  # Wang 2018 Table 3 ASV: sigma^2_Prop = 0.495
+    powExp_asv <- fixed(-1)
+    label("Exponent of the additive arm of the log-scale residual SD, ASV (unitless)")
     addSd_asv  <- sqrt(0.217)
     label("ASV additive residual SD on plasma concentration; sqrt of sigma^2_Add (ug/L)")           # Wang 2018 Table 3 ASV: sigma^2_Add = 0.217
 
@@ -449,8 +451,8 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     Cc_asv <- cc_asv_ugL
     log10_viral_load <- log10(virus + 1e-12)
 
-    Cc     ~ prop(propSd)
-    Cc_asv ~ add(addSd_asv) + prop(propSd_asv)
+    Cc     ~ lnorm(expSd)
+    Cc_asv ~ lnorm(expSd_asv) + pow(addSd_asv, powExp_asv)
     log10_viral_load ~ add(addSd_log10_viral_load)
   })
 }

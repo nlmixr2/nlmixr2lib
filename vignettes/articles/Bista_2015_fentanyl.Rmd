@@ -53,8 +53,8 @@ below collects them for review.
 | `lka` (ka)           | `log(0.013)` 1/h | Table 3 final model: ka = 0.013 (RSE 21.1%); 90% bootstrap CI 0.008-0.018 |
 | `lcl` (CL/F at 70 kg)| `log(122)` L/h   | Table 3 final model: CL/F = 122 L/h/70kg (RSE 9.4%); 90% bootstrap CI 104.9-142.7 |
 | `lvc` (V/F at 70 kg) | `fix(log(350))` L | Table 3 final model + Table 2 footnote: V/F fixed to 350 L/70kg (Janssen Durogesic Product Information; ref 26 of Bista 2015) |
-| `e_wt_cl`            | `fix(0.75)`      | Table 2 footnote (a priori, theoretical allometric exponent on CL/F) |
-| `e_wt_vc`            | `fix(1)`         | Table 2 footnote (a priori linear weight scaling on V/F) |
+| `cov_wt_cl`            | `fix(0.75)`      | Table 2 footnote (a priori, theoretical allometric exponent on CL/F) |
+| `cov_wt_vc`            | `fix(1)`         | Table 2 footnote (a priori linear weight scaling on V/F) |
 | `etalcl` IIV CL      | `log(1 + 0.385^2)` | Table 3 final model: BSV CL = 38.5% CV (RSE 19.5%); 90% bootstrap CI 24.9-50.0% |
 | `propSd`             | `0.363`          | Table 3 final model: proportional residual error 36.3% (RSE 10.2%); 90% bootstrap CI 21.9-40.8% |
 | Concentration units  | ug/L             | Methods (HPLC-MS/MS assay accuracy >97%, imprecision <15.5% over 0.02-10 ug/L) |

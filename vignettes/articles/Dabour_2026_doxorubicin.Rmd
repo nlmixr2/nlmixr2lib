@@ -90,8 +90,8 @@ estimates, which Dabour 2026 held fixed; they are wrapped in `fixed()`.
 | `lkout_gdf15` (Kout, 1/h) | 1.012 | Dabour 2026 Table 2 |
 | `lemax_gdf15` (Emax) | 16.837 | Dabour 2026 Table 2 |
 | `lec50_gdf15` (EC50, ug/mL) | 0.0385 | Dabour 2026 Table 2 |
-| `e_dose_doxorubicin_cum_mgm2_rbase_gdf15` | 0.352 | Dabour 2026 Table 2 (beta1), Equation 4 |
-| `e_bmi_rbase_gdf15` | 0.956 | Dabour 2026 Table 2 (beta2), Equation 4 |
+| `cov_dose_doxorubicin_cum_mgm2_rbase_gdf15` | 0.352 | Dabour 2026 Table 2 (beta1), Equation 4 |
+| `cov_bmi_rbase_gdf15` | 0.956 | Dabour 2026 Table 2 (beta2), Equation 4 |
 | IIV CL, Vc, Q2, V2 | 8.33, 10.5, 15.4, 26.7 %CV | Liang 2016 Table 2 |
 | IIV CL/fm, V/fm (doxorubicinol) | 18.5, 37.3 %CV | Liang 2016 Table 2 |
 | IOV CL; CL/fm, V/fm | 3.86; 11.9, 9.39 %CV | Liang 2016 Table 2 |

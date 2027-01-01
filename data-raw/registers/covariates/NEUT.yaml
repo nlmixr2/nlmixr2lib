@@ -18,7 +18,7 @@ source_aliases:
 - alias: ANC
   note: '`ANC` -- the absolute-neutrophil-count source-column spelling (10^9/L); time-varying
     hazard modulator in `Hansson_2013_sunitinib_os.R` (the overall-survival Weibull
-    hazard term `exp(e_anc_haz * ANC +...)`). No value transformation beyond the per-paper
+    hazard term `exp(cov_anc_haz * ANC +...)`). No value transformation beyond the per-paper
     unit (document `10^9/L` in `covariateData`ANC`$units`).'
   from: bullet
 - alias: Neutrophil

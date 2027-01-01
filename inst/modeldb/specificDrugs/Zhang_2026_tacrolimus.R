@@ -170,8 +170,8 @@ Zhang_2026_tacrolimus <- function() {
     # Allometric exponents. Methods, Equation (5): 'F was the allometric
     # coefficient: 0.75 for the CL/F and 1 for the V/F', citing Anderson &
     # Holford 2008. Asserted, not estimated -- neither appears in Table 3.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70 (unitless)")  # Methods Eq. 5 and Results Eq. 8 exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70 (unitless)")  # Methods Eq. 5 and Results Eq. 9 exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70 (unitless)")  # Methods Eq. 5 and Results Eq. 8 exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70 (unitless)")  # Methods Eq. 5 and Results Eq. 9 exponent 1
 
     # Between-subject variability. Methods Equation (1): A_i = TV(A) * exp(eta_i).
     # Table 3 labels the row 'omega_CL/F' (not omega^2); 0.480 is read as the
@@ -194,8 +194,8 @@ Zhang_2026_tacrolimus <- function() {
     #   CL/F = 20.3 * (weight/70)^0.75
     #   V/F  = 1920 * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

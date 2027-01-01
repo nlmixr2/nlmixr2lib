@@ -388,7 +388,7 @@ nca_summary |>
   fixed-dose regimen and does not affect the PD structure that is the
   primary focus of van Hasselt 2013.
 - **CONMED_GCSF is a new canonical.** `CONMED_GCSF` was registered as a new
-  canonical binary covariate in `inst/references/covariate-columns.md` (a
+  canonical binary covariate in `data-raw/registers/covariates/` (a
   maintainers' decision). It follows the well-established `CONMED_<drug>`
   pattern.
 - **Table 5 incidence comparison caveat -- reference-covariate simulation

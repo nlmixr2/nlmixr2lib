@@ -79,7 +79,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
       units = "(count)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Hong 2013 Table I reports IOV on CLG (31.8% CV) and VG (9.22% CV) across the two HGC occasions. Decomposed inside model() into the binary indicators oc1 / oc2 that select the per-occasion eta slots, following the occasion-indicator expansion registered in inst/references/parameter-names.md as `etaiov_<param>_<occ>`. Supply an integer 1 or 2 per record; a single-occasion simulation can set OCC = 1 throughout.",
+      notes = "Hong 2013 Table I reports IOV on CLG (31.8% CV) and VG (9.22% CV) across the two HGC occasions. Decomposed inside model() into the binary indicators oc1 / oc2 that select the per-occasion eta slots, following the occasion-indicator expansion registered in data-raw/registers/parameters/ as `etaiov_<param>_<occ>`. Supply an integer 1 or 2 per record; a single-occasion simulation can set OCC = 1 throughout.",
       source_name = "OCC"
     )
   )
@@ -141,7 +141,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # one eta slot per occasion, selected by the oc1 / oc2 indicators built
     # from the OCC column in model(). That is the IOV convention used
     # throughout this library and registered in
-    # inst/references/parameter-names.md as `etaiov_<param>_<occ>`; the
+    # data-raw/registers/parameters/ as `etaiov_<param>_<occ>`; the
     # second occasion's variance is fixed() to the first, which is what
     # NONMEM writes as $OMEGA BLOCK(1) SAME. Eq. 11 gives the variance as
     # (CV / 100)^2, as for the IIV block above.
@@ -154,13 +154,10 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # ---------------------------------------------------------------------
     # Residual error (Table I "Residual proportional error" column).
     # Hong 2013 fits an additive error on log-transformed observations,
-    # which the paper notes "approximately corresponds to a proportional
-    # error model on nontransformed data". We implement it as proportional
-    # in linear space, matching the paper's interpretation. Separate
-    # parameters per output.
+    # i.e. a lognormal residual. Separate parameters per output.
     # ---------------------------------------------------------------------
-    propSd_Gc <- 0.103                  ; label("Proportional residual SD on HGC glucose concentration (fraction)")  # Hong 2013 Table I: sigma_G_HGC = 10.3%
-    propSd_Ic <- 0.257                  ; label("Proportional residual SD on HGC insulin concentration (fraction)")  # Hong 2013 Table I: sigma_I_HGC = 25.7%
+    expSd_Gc <- 0.103                  ; label("Residual SD on the log scale, HGC glucose concentration (unitless)")  # Hong 2013 Table I: sigma_G_HGC = 10.3%
+    expSd_Ic <- 0.257                  ; label("Residual SD on the log scale, HGC insulin concentration (unitless)")  # Hong 2013 Table I: sigma_I_HGC = 25.7%
   })
 
   model({
@@ -243,7 +240,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     Gc <- glucose_conc
     Ic <- insulin / vi
 
-    Gc ~ prop(propSd_Gc)
-    Ic ~ prop(propSd_Ic)
+    Gc ~ lnorm(expSd_Gc)
+    Ic ~ lnorm(expSd_Ic)
   })
 }

@@ -55,8 +55,8 @@ stated otherwise.
 | `lq` (Q at 1.4 m^2) | log(5.2) L/h | 'Q 5.2 (69%) L/h/1.4 m2' |
 | `lvp` (V2 at 1.4 m^2) | log(21.8) L | 'V2 21.8 (19%) L/1.4 m2' |
 | BSA reference | 1.4 m^2 | 'scaled to a standard body surface area of 1.4 m2' |
-| `e_bsa_cl_q`, `e_bsa_vc_vp` | 0.75, 1 (fixed) | Methods 'Pharmacokinetic analysis' ('the same as that used in a previously published analysis [16]'); Hill 2014 Methods ('exponents were fixed to 0.75 and 1.0, for clearances and volumes') |
-| `e_occ2_cl` (day-4 CL fold change) | 2.1 | 'on average CL increased by a factor of 2.1' (OFV change 116); 'No change was apparent for V1' |
+| `cov_bsa_cl_q`, `cov_bsa_vc_vp` | 0.75, 1 (fixed) | Methods 'Pharmacokinetic analysis' ('the same as that used in a previously published analysis [16]'); Hill 2014 Methods ('exponents were fixed to 0.75 and 1.0, for clearances and volumes') |
+| `cov_occ2_cl` (day-4 CL fold change) | 2.1 | 'on average CL increased by a factor of 2.1' (OFV change 116); 'No change was apparent for V1' |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 37%, 25%, 69%, 19% CV | Mean (coefficient of variation) sentence; omega^2 = log(CV^2 + 1) |
 | `etaiov_cl_1/2`, `etaiov_vc_1/2` | 18%, 21% CV | 'Estimates of IOV were CL 18% and V1 21%' |
 | `addSd` | 0.1 ug/mL | 'composite intra-subject error model were 0.1 ug/ml and 14%' |

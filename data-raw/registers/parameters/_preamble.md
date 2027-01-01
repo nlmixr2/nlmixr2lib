@@ -1,48 +1,50 @@
 # Canonical parameter names
 
-This file is the authoritative register of structural and paper-mechanistic parameter names used in nlmixr2lib models. Every parameter referenced inside a model's `ini` and `model` blocks is expected to match one of the canonical names below (or, for covariate effects, the documented `e_<cov>_<param>` shape — see `R/conventions.R::covEffectPattern`).The register is extended extended whenever a new paper introduces a parameter that isn't yet registered.
+This file is the authoritative register of structural and paper-mechanistic parameter names used in nlmixr2lib models. Every parameter referenced inside a model's `ini` and `model` blocks is expected to match one of the canonical names below (or, for covariate effects, the documented `cov_<cov>_<param>` shape — see `R/conventions.R::covEffectPattern`).The register is extended extended whenever a new paper introduces a parameter that isn't yet registered.
 
 ## How to use this register
 
-1. **Before adding a parameter to a new model**, search this file (by canonical name and by source alias) for the concept you need.
+1. **Before adding a parameter to a new model**, search this register (by canonical name and by source alias) for the concept you need.
 2. **If the canonical name exists**, use it exactly. Document any source-paper rename in a code comment or in the model's `description` block.
 3. **If the source paper uses an alias listed under an existing canonical name**, prefer the canonical name. Aliases are documented for cross-reference, not as a free pass to introduce the deprecated form in new models.
-4. **If the parameter is not in this register at all**, propose a new entry with a canonical name, type, role, source aliases, and example models. Verify with the maintainers before committing. The addition is part of the model's PR.
 4. **If the parameter is not in this register at all**, decide first whether it belongs here. A concept another paper would also need is registered: propose a new entry with a canonical name, type, role, source aliases, and example models, verify with the maintainers before committing, and carry the addition in the model's PR. A constant that belongs to one paper's own mechanism and that no other model will reuse is **not** registered -- it is declared in that model's `paper_specific_parameters` (or `paper_specific_parameter_pattern`) metadata field, which `checkModelConventions()` accepts at `info` severity. Registering a name only one paper can ever match fills the register with entries nobody searches; leaving it undeclared is an `unregistered_parameter` error. A mechanistic QSP, PBPK or action-potential model routinely declares tens to hundreds of names, and that is the expected shape. An abbreviated place name or a numbered depot takes neither route: rename it, since a declaration does not lift an `abbreviated_parameter` error.
 5. **Do not modify existing model files when you discover a missing entry**; simply register the canonical here. Retrofitting existing models is a separate effort.
-6. **Never add a second entry for a name that already has one at the same `Type`.** Extend the existing block instead -- add your source alias and example model to it. A name may appear twice only when the two entries carry *different* `Type` values. This register is resolved in document order, last one wins, so a same-`Type` repeat silently discards the earlier block along with any alias or example recorded only there. `buildModelDb` fails the build on one.
+6. **Never add a second entry for a name the register already has.** Extend the existing file instead: add your source alias and example model to it. The build fails when two files of one register declare the same name.
 
 ## Entry schema
 
-Each canonical entry is an H3 heading whose first whitespace-separated token (before the parenthetical) is the canonical name. Required fields:
+Each entry is one YAML file, validated against the `_schema.yaml` of its directory:
 
 ```yaml
-- name: <CANONICAL_NAME>
-  type: log-transformed-pk | bare-pk | paper-named-param | model-family-param | stratum-level
-  role: <one-sentence description of mechanistic role>
-  source_aliases:
-    - <ALIAS_NAME> -- used in <model.R>
+names: [<CANONICAL_NAME>]
+type: log-transformed-pk | bare-pk | paper-named-param | model-family-param
+role: <one-sentence description of mechanistic role>
+source_aliases:
+- alias: <ALIAS_NAME>
+  note: <which model used it>
 example_models:
-    - <model.R>
+- <model.R>
 notes: <free text>
+gloss: <short label>
+section: <section heading>
 ```
 
-The `Type:` field is the routing tag the runtime parser uses to assign the entry to the appropriate static vector:
+The `type` field is the routing tag used to assign the entry to the appropriate static vector:
 
 - `log-transformed-pk` -> `pkParams` (used by `.isPkParam` and the `l<base>` convention check)
 - `bare-pk` -> `pkBareParams` (used by `.isPkBareParam`, the bare-counterpart check, and covariate-effect shared-exponent detection)
 - `paper-named-param` -> `paperNamedParams` (paper-mechanistic parameters that fall outside the standard `ka`/`cl`/`vc` shape but recur across published models)
 - `model-family-param` -> matched exactly (mechanism constants that the papers of one model lineage share, such as `k_t1_act` of the tumour-immunity models; the entry covers the names it lists and never `<name>_<suffix>`)
-- `stratum-level (<stratifier>)` -> `stratumLevels` (a subgroup token appended to a registered name; see [Stratum-suffixed parameters](#stratum-suffixed-parameters))
+- `stratum-levels/` is a register of its own, whose `type_qualifier` names the stratifier -> `stratumLevels` (a subgroup token appended to a registered name; see [Stratum-suffixed parameters](#stratum-suffixed-parameters))
 
 ## Regex constants (kept in R, not migrated)
 
 The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2libConventionsStatic` because they are structural regular expressions rather than name lists. They are documented here for cross-reference:
 
-- `covEffectPattern = "^e_[A-Za-z0-9]+(_[A-Za-z0-9]+){1,5}$"` — canonical shape of a covariate-effect parameter name: a leading `e_`, a covariate token, and one to five additional tokens (final token is the affected PK parameter, optional middle tokens carry metabolite / shared-exponent / CL-component context).
-  - `e_wt_<param>` is the body-weight member of that family and is the canonical spelling for an **allometric exponent**. The deprecated `allo_<param>` / `allovc` / `dCLdWT` / `dVdWT` spellings are rewritten onto it by the rename map in `R/conventions.R` (`allo_vc` -> `e_wt_vc`, `allo_cl` -> `e_wt_cl`, ...), so `checkModelConventions()` will reject `allo_vc` and name `e_wt_vc` as the fix.
-  - `e_wt_<param>` (and any power-form `e_<cov>_<param>`) is the exponent on the parameter itself: `(WT / ref)^e_wt_cl`. A source exponent on a per-kg parameter is stored with the +1 folded into the value, `e_wt_cl <- 1 + (-0.313)`, never as `(WT / ref)^(1 + e_wt_cl)`; `checkModelConventions()` reports a constant offset inside the exponent as an error (`offset_covariate_exponent`). `WT * (WT / ref)^(e_wt_cl - 1)` equals `ref * (WT / ref)^e_wt_cl` and is accepted (`Redhi_2026_berzosertib_human.R`). Founding examples of the folded form: `Frymoyer_2017_infliximab.R`, `Kim_2025_infliximab_fasanmade_combined.R`.
-  - When a paper states a **single** exponent that it applies to every rate constant at once, rather than one exponent per named parameter, use the generic token `e_wt_k` for that shared exponent. Founding examples: `Biliouris_2018_nusinersen.R` (`e_wt_k` = -0.08, applied to all rate constants) and `Siebinga_2024_lu177psmaIT.R` (`e_wt_k` = -0.25 across all nine rate constants, alongside `e_wt_vc` = 1). Ratified 2026-08-05 with the Siebinga 2024 extraction. Prefer a specific `e_wt_<param>` whenever the paper does report per-parameter exponents.
+- `covEffectPattern = "^cov_[A-Za-z0-9]+(_[A-Za-z0-9]+){1,5}$"` — canonical shape of a covariate-effect parameter name: a leading `cov_`, a covariate token, and one to five additional tokens (final token is the affected PK parameter, optional middle tokens carry metabolite / shared-exponent / CL-component context).
+  - `cov_wt_<param>` is the body-weight member of that family and is the canonical spelling for an **allometric exponent**. The deprecated `allo_<param>` / `allovc` / `dCLdWT` / `dVdWT` spellings are rewritten onto it by the rename map in `R/conventions.R` (`allo_vc` -> `cov_wt_vc`, `allo_cl` -> `cov_wt_cl`, ...), so `checkModelConventions()` will reject `allo_vc` and name `cov_wt_vc` as the fix.
+  - `cov_wt_<param>` (and any power-form `cov_<cov>_<param>`) is the exponent on the parameter itself: `(WT / ref)^cov_wt_cl`. A source exponent on a per-kg parameter is stored with the +1 folded into the value, `cov_wt_cl <- 1 + (-0.313)`, never as `(WT / ref)^(1 + cov_wt_cl)`; `checkModelConventions()` reports a constant offset inside the exponent as an error (`offset_covariate_exponent`). `WT * (WT / ref)^(cov_wt_cl - 1)` equals `ref * (WT / ref)^cov_wt_cl` and is accepted (`Redhi_2026_berzosertib_human.R`). Founding examples of the folded form: `Frymoyer_2017_infliximab.R`, `Kim_2025_infliximab_fasanmade_combined.R`.
+  - When a paper states a **single** exponent that it applies to every rate constant at once, rather than one exponent per named parameter, use the generic token `cov_wt_k` for that shared exponent. Founding examples: `Biliouris_2018_nusinersen.R` (`cov_wt_k` = -0.08, applied to all rate constants) and `Siebinga_2024_lu177psmaIT.R` (`cov_wt_k` = -0.25 across all nine rate constants, alongside `cov_wt_vc` = 1). Ratified 2026-08-05 with the Siebinga 2024 extraction. Prefer a specific `cov_wt_<param>` whenever the paper does report per-parameter exponents.
 - `clComponents = c("ss", "time", "renal", "nonrenal", ..., "tmdd")` — suffix tokens permitted on multi-component CL parameters (e.g., `cl_renal + cl_nonrenal`).
 - `transformPrefixes = c("l", "logit", "probit")` — accepted parameter-name transform prefixes.
 - Within-subject random-effect levels, matched by `R/checkModelConventions.R::.isIOVEtaSuffix`: `etaiov_<param>_<occ>` for inter-occasion variability and `etabvv_<param>_<visit>` for between-visit variability, where `<param>` is an existing fixed-effect parameter (bare, or with an `l` / `ltv` / `lv` prefix) and the trailing integer is the occasion / visit index. The two prefixes are kept separate because a paper can fit both levels at once on different parameters -- `Abdelgawad_2024_linezolid.R` carries five-occasion IOV on `ka` and `mtt` alongside a two-visit BVV on `vmax`, and folding them into one prefix would lose the published random-effect hierarchy. NONMEM `$OMEGA BLOCK(1) SAME` repeats map to `~ fix(<variance>)` on every index after the first.
@@ -52,65 +54,65 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 ## Covariate-expression shape tokens
 
 Most published covariate models are multiplicative and need exactly one
-coefficient per (covariate, parameter) pair, which `e_<cov>_<param>` covers.
+coefficient per (covariate, parameter) pair, which `cov_<cov>_<param>` covers.
 Machine-learned covariate models (symbolic regression, equation learning,
 sparse neural networks) instead produce low-order **polynomials and ratios of
 polynomials**, so one pair can carry several coefficients that must be told
 apart by name. The tokens below are the canonical way to do that. They are
-shape tokens on the existing `e_<cov>_<param>` family and on bare
+shape tokens on the existing `cov_<cov>_<param>` family and on bare
 `<param>_<token>` names -- not new PK parameters -- so no `Type:` entry is
-required for them, and `covEffectPattern` already admits the `e_` forms.
+required for them, and `covEffectPattern` already admits the `cov_` forms.
 
 - `_quad` -- coefficient of a **squared** normalised covariate, appended as the
-  final token: `e_wt_vc_quad` is the coefficient of `(WT/ref)^2` on `vc`. The
-  unsuffixed `e_wt_vc` remains the linear coefficient. Precedent:
-  `e_pdl1_orr_pd1_quad` / `e_pdl1_orr_pd1_lin` in
+  final token: `cov_wt_vc_quad` is the coefficient of `(WT/ref)^2` on `vc`. The
+  unsuffixed `cov_wt_vc` remains the linear coefficient. Precedent:
+  `cov_pdl1_orr_pd1_quad` / `cov_pdl1_orr_pd1_lin` in
   `Franzese_2026_pdl1_nsclc_mbma.R`. Prefer leaving the linear term unsuffixed
   over writing `_lin`, because `_lin` already means "linear clearance
   component" elsewhere in the library.
 - `_num` / `_den` -- position within a **rational** covariate expression of the
   form `(a*C1 + b*C2 + c) / (d*C1 + e*C2 + f)`, inserted before the final
-  parameter token would be for a bare name and appended for an `e_` name:
-  `e_age_k12_num` and `e_age_k12_den` are the two age coefficients of the k12
+  parameter token would be for a bare name and appended for a `cov_` name:
+  `cov_age_k12_num` and `cov_age_k12_den` are the two age coefficients of the k12
   ratio. Use these **only** when the numerator and denominator have no
   pharmacological identity of their own. When they do -- a saturable / Hill
   function of a covariate, where the numerator is an asymptote and the
   denominator a half-max -- name the sub-parameter instead and attach the
-  covariate effect to it (`e_sexf_lmax` vs `e_pnpla3_cg_bmi50` in
+  covariate effect to it (`cov_sexf_lmax` vs `cov_pnpla3_cg_bmi50` in
   `Oniki_2018_nafld_risk.R`; `crcl50_cl_renal` / `hill_cl_renal` in
   `Ganesan_2023_tebipenem.R`). That idiom is preferred wherever it applies.
-- `e_<cov1>_<cov2>_<param>` -- coefficient of a **covariate-by-covariate
+- `cov_<cov1>_<cov2>_<param>` -- coefficient of a **covariate-by-covariate
   interaction**, covariates in the order they are printed in the source:
-  `e_age_wt_vc` multiplies `(AGE/ref) * (WT/ref)` on `vc`. Distinct from
+  `cov_age_wt_vc` multiplies `(AGE/ref) * (WT/ref)` on `vc`. Distinct from
   covariate-by-stratum effects, which put the stratum in the middle token
-  (`e_pdl1_orr_pd1`, `e_fed_ktr_tab`).
+  (`cov_pdl1_orr_pd1`, `cov_fed_ktr_tab`).
 - `<param>_int` -- **signed additive intercept** of a covariate expression, for
   the case `l<param>` cannot express: a negative intercept, or a rational
   expression with no single intercept (`vc_int`, `k12_num_int`). When the
   intercept is positive and the expression is `intercept + covariate terms`,
   use the canonical log form instead (`lkel`, `lk21`, `lk31` with
-  `kel <- exp(lkel) + e_wt_kel * wtn`), as in
+  `kel <- exp(lkel) + cov_wt_kel * wtn`), as in
   `McLachlan_1996_fluconazole.R` and `Blair_2004_raltitrexed.R`. Precedent for
   the bare form: `b1_int` / `b2_int` in `Sherer_2012_AAA.R`.
 - `_bdecoef` / `_bdeexp` -- the coefficient `a` and the power `b` of a
   **power-function body-weight-dependent exponent** (BDE), appended to the
-  `e_<cov>_<param>` name of the effect whose exponent varies with the
-  covariate: `cl <- tvcl * (WT / ref)^((e_wt_cl_bdecoef * WT)^e_wt_cl_bdeexp)`.
+  `cov_<cov>_<param>` name of the effect whose exponent varies with the
+  covariate: `cl <- tvcl * (WT / ref)^((cov_wt_cl_bdecoef * WT)^cov_wt_cl_bdeexp)`.
   `_bdecoef` carries 1 / covariate units, `_bdeexp` is unitless and usually
   negative, so both stay on the linear scale. Use them instead of a plain
-  `e_wt_cl` when the source estimates the exponent as a function of the
+  `cov_wt_cl` when the source estimates the exponent as a function of the
   covariate; the sigmoidal Emax-type BDE (Wang 2013 morphine: `lkmin`,
   `lkdec`, `lkhal`, `lhill`) is a different, four-parameter form.
   `R/conventions.R::.classifyCovEffect()` classifies both tokens as `"bde"`.
-  Founding example: `Admiraal_2019_alemtuzumab.R` (`e_wt_cl_bdecoef = 0.038`
-  1/kg, `e_wt_cl_bdeexp = -0.79`; the exponent falls from 3.7 at 5 kg to 0.41
+  Founding example: `Admiraal_2019_alemtuzumab.R` (`cov_wt_cl_bdecoef = 0.038`
+  1/kg, `cov_wt_cl_bdeexp = -0.79`; the exponent falls from 3.7 at 5 kg to 0.41
   at 80 kg). Ratified 2026-10-02.
   The Bartelink 2012 busulfan form puts the coefficient OUTSIDE the power,
-  `cl <- tvcl * (WT / ref)^(e_wt_cl_bdecoef * WT^e_wt_cl_bdeexp)`; the same two
+  `cl <- tvcl * (WT / ref)^(cov_wt_cl_bdecoef * WT^cov_wt_cl_bdeexp)`; the same two
   tokens are used, with `_bdecoef` then carrying kg^-b. The two forms are exact
   reparameterisations of each other (`a = coef^(1/b)`), so keep whichever the
   source prints and write the formula out in `model()`. Example:
-  `Langenhorst_2020_busulfan.R` (`e_wt_cl_bdecoef = 1.04`, `e_wt_cl_bdeexp =
+  `Langenhorst_2020_busulfan.R` (`cov_wt_cl_bdecoef = 1.04`, `cov_wt_cl_bdeexp =
   -0.14`, reference 43 kg).
 
 - Non-mechanistic function of a driving concentration, on a bare
@@ -142,7 +144,7 @@ Some papers estimate the *same quantity once per subgroup* inside a single fit:
 a typical clearance for each sex, a central volume for each route, a clearance
 for each tumour type, a residual SD for each study phase. The model keeps that
 parameterisation -- one parameter per subgroup, not a reference value plus an
-`e_` effect -- and names each parameter by the registered name it estimates
+`cov_` effect -- and names each parameter by the registered name it estimates
 followed by a **stratum level** (maintainers' ruling 2026-12-01). The suffix is
 parseable: `R/conventions.R::.parseStratifiedName()` splits a name into its
 stem, level and stratifier, and `checkModelConventions()` classifies such a
@@ -153,9 +155,9 @@ Grammar:
 - **Typical value:** `<stem>_<level>`, where `<stem>` is a registered name of
   any `Type` (`lcl`, `lvc`, `lfdepot`, `cl_time_max`, `lcl_time_hill`,
   `lcl_exp_kdes`, ...), a metabolite-suffixed one (`lcl_m1`), or a covariate
-  effect `e_<cov>_<param>`. Examples: `lcl_female` / `lcl_male`, `lvc_iv` /
+  effect `cov_<cov>_<param>`. Examples: `lcl_female` / `lcl_male`, `lvc_iv` /
   `lvc_sc`, `lcl_ada_neg` / `lcl_ada_pos`, `lcl_hcc`, `cl_time_max_mono` /
-  `cl_time_max_combo`, `lfdepot_micp220`, `e_wt_cl_iv`. The eta follows the
+  `cl_time_max_combo`, `lfdepot_micp220`, `cov_wt_cl_iv`. The eta follows the
   ordinary rule (`etalcl_female`).
 - **Residual error:** `<err>_<output>_<level>`, where `<err>` is `propSd`,
   `addSd`, `expSd` or `powExp` and `<output>` is `Cc` for the parent (whose
@@ -167,10 +169,10 @@ Grammar:
   `Cc ~ prop(propSd)`).
 - **A multiplier is an effect, not a level value.** When the paper estimates
   one residual SD and a factor that scales it in a subgroup, the factor is a
-  covariate effect `e_<level>_<sd>` on the SD it scales, not a stratified SD:
-  `e_phase12_sd` multiplies the saturable residual SD `W` in the phase 1/2
-  studies (`Ide_2022_elotuzumab.R`, `W <- (...) * e_phase12_sd^(1 - STUDY_PHASE3)`),
-  as `e_assay_osa_propsd` does for the one-stage assay in `Valke_2024_factorviii.R`.
+  covariate effect `cov_<level>_<sd>` on the SD it scales, not a stratified SD:
+  `cov_phase12_sd` multiplies the saturable residual SD `W` in the phase 1/2
+  studies (`Ide_2022_elotuzumab.R`, `W <- (...) * cov_phase12_sd^(1 - STUDY_PHASE3)`),
+  as `cov_assay_osa_propsd` does for the one-stage assay in `Valke_2024_factorviii.R`.
 - **The longest stem wins.** `lcl_time_hill_mcc` is `lcl_time_hill` + `mcc`. A
   name that is itself registered is never read as stratified: `lka_brain` is
   the nose-to-brain absorption rate constant, not `lka` in brain cancer.
@@ -187,7 +189,7 @@ Grammar:
   `.parseStratifiedName()` reports the stratifier as `"<s1> x <s2>"`.
 - **A level is not a metabolite, CL component or covariate-effect token.**
   The level vocabularies below are disjoint from `registeredMetabolites`
-  (compartment-names.md) and `clComponents`; `tests/testthat/test-conventions.R` enforces it.
+  (data-raw/registers/compartments/) and `clComponents`; `tests/testthat/test-conventions.R` enforces it.
 
 Level vocabulary per stratifier:
 
@@ -196,9 +198,9 @@ Level vocabulary per stratifier:
 | sex | `female`, `male` | entries below (`SEXF` = 1 / 0) |
 | ADA status | `ada_pos`, `ada_neg` | entries below (`ADA_POS` = 1 / 0) |
 | regimen | `mono`, `combo` | entries below (`COMBO_<drug>` = 0 / 1) |
-| route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
-| tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
-| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`, `t08_t09`); complement study entries below (`cadmus`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus entries below and `R/conventions.R::stratumLevelPatterns` |
+| route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus data-raw/registers/covariates/ |
+| tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | data-raw/registers/covariates/ plus the entry below |
+| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`, `t08_t09`); complement study entries below (`cadmus`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | data-raw/registers/covariates/ plus entries below and `R/conventions.R::stratumLevelPatterns` |
 | population | `hv`, `patient` | entry below (`DIS_HEALTHY` = 1 / 0, or the paper's disease indicator) |
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | assay quantification-limit era | `loq05`, `loq5` | entry below (`ASSAY_LOQ5` = 0 / 1) |
@@ -211,7 +213,7 @@ Level vocabulary per stratifier:
 | renal status | `arf`, `nrf` | entry below (`DIS_ARF` = 1 / 0) |
 | survival | `died`, `surv` | entry below (`DEATH_NEONATAL` or another `DEATH_` indicator = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
-| formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
+| formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus data-raw/registers/covariates/ |
 | RECIST measurability | `measurable`, `nonmeasurable` | entry below (`RECIST_NONMEASURABLE` = 0 / 1) |
 | TB outcome risk | `risk_low`, `risk_moderate`, `risk_high` | entry below (`TB_OUTCOME_RISK_LOW` / `TB_OUTCOME_RISK_HIGH`; moderate = both 0) |
 | intervention period | `before`, `after` | entry below (the period indicator, e.g. `CONMED_ALBUMIN` = 0 / 1) |
@@ -222,7 +224,7 @@ Level vocabulary per stratifier:
 | species | `human`, `mouse` | entry below |
 | dose level | `dose<N><unit>`, a fitted dose level carrying its unit token (`lfdepot_dose10mgkg` / `lfdepot_dose15mgkg` / `lfdepot_dose20mgkg` / `lfdepot_dose40mgkg` in `Ernest_2023_rifampicin_mouse.R`, `lfdepot_dose3mgkg` in `Ernest_2023_delamanid_mouse.R`; the unit token is required so a 50-unit dose level cannot collide with the dose-axis constant `<param>_dose50`, and a decimal dose uses `p` as in `dose2p5mgkg`) | `R/conventions.R::stratumLevelPatterns` |
 | IV administration mode | `ivpush`, `ivinf` | entry below (`REGIMEN_IVPUSH` = 1 / 0) |
-| comedication | every `CONMED_<X>` covariate as `<x>` (`azithromycin` in `ElTahtawy_2008_ivermectin.R`, `propSd_Cc_azithromycin` beside the bare `propSd` of the arm without it) | covariate-columns.md |
+| comedication | every `CONMED_<X>` covariate as `<x>` (`azithromycin` in `ElTahtawy_2008_ivermectin.R`, `propSd_Cc_azithromycin` beside the bare `propSd` of the arm without it) | data-raw/registers/covariates/ |
 | CRRT circuit state | `crrt_on`, `crrt_off` | entry below (`RRT_CRRT_ACTIVE` = 1 / 0) |
 | treatment cycle | `cycle<n>`, the n-th treatment cycle of a multi-cycle regimen, selected by the `OCC` occasion column (`propSd_kidney_cycle1` / `propSd_kidney_cycle2` in `Budiansah_2026_lu177psma617.R`) | `R/conventions.R::stratumLevelPatterns` |
 | HIV x pregnancy status | `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum`, `hiv_pos_postpartum` | entry below (`HIV_POS` and `PREG`) |
@@ -291,7 +293,7 @@ etalcl_study ~ 0.066049 | SIDN # study-level (nested) random effect on CL/F
 and add it to the same log-scale sum as the subject-level eta in `model`:
 
 ```r
-cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^e_wt_cl
+cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^cov_wt_cl
 ```
 
 Founding example: `Qi_2024_vosoritide.R` (`etalcl_study` and `etalvc_study`,
@@ -303,7 +305,7 @@ NONMEM `$LEVEL` draws one random effect per drug -- uses the level token
 (`Jung_2026_pcab_mbma.R`, `$LEVEL DRUG=(9:13[4])` on KA, CL, V, Sd and SCALE).
 
 **The grouping column is a covariate register entry of its own** (see `SIDN` in
-`covariate-columns.md`), not a parameter. It is consumed by the `ini()`
+`data-raw/registers/covariates/`), not a parameter. It is consumed by the `ini()`
 nesting syntax rather than by any `model()` expression;
 `checkModelConventions()` counts it as a used covariate all the same, so it
 needs a `covariateData` entry like any other data column.
@@ -373,7 +375,7 @@ parenthesised **unit slot** that holds the unit and nothing else:
 ```r
 lcl    <- log(4.2)  ; label("Apparent clearance at the 70 kg reference (L/h)")
 lkon   <- log(0.31) ; label("Association rate constant; converted from 8.6e4 1/(M*s) (1/(nM*h))")
-e_wt_cl <- 0.75     ; label("Allometric exponent on CL (unitless)")
+cov_wt_cl <- 0.75     ; label("Allometric exponent on CL (unitless)")
 propSd <- 0.2       ; label("Proportional residual error; not reported by the source (fraction)")
 lic50  <- log(3)    ; label("IC50 (not stated)")
 ```
@@ -393,7 +395,7 @@ so `buildModelDb()` aborts on it.
   (f p n u m c d k M G; ASCII `u` for micro); `labelUnitUnprefixable` (min, h,
   day, week, month, year, mmHg, cmH2O, degC, ppm, TCID50, K); counted entities
   `labelUnitEntities` (cells, CFU, copies, molecules, receptors, virions,
-  parasites, events, ..., count); and the generic templates' placeholders
+  parasites, events, punches, ..., count); and the generic templates' placeholders
   (`time_unit`, `vol_unit`, ...).
 - A power of ten may scale a unit: `10^9 cells/L`, `1e-3/min`, `1e-6 cm/s`;
   a space is allowed only after such a number (`mL/min/1.73 m^2`).
@@ -456,10 +458,10 @@ expresses time in half-lives. These are listed in
 unnormalised.
 
 
-Vocabulary for permeability-limited whole-body PBPK models, in which each tissue is resolved into residual blood cells, residual plasma, extracellular water and intracellular water (compartment suffixes `_bc` / `_plasma` / `_ew` / `_iw`; see `compartment-names.md`). Two conventions define the family. First, system physiology is carried as *fractions* -- `fvol_<organ>` of body weight and `fq_<organ>` of cardiac output -- so that a published table of percentages transcribes directly and both columns can be checked to sum to 100%. Second, every permeability-surface-area product and every clearance is expressed as a **fold-multiple of the compartment's own plasma flow** (`fold_*`), which is how these papers parameterise their what-if scenarios: one multiplier per mechanism, swept around the tissue blood flow.
+Vocabulary for permeability-limited whole-body PBPK models, in which each tissue is resolved into residual blood cells, residual plasma, extracellular water and intracellular water (compartment suffixes `_bc` / `_plasma` / `_ew` / `_iw`; see `data-raw/registers/compartments/`). Two conventions define the family. First, system physiology is carried as *fractions* -- `fvol_<organ>` of body weight and `fq_<organ>` of cardiac output -- so that a published table of percentages transcribes directly and both columns can be checked to sum to 100%. Second, every permeability-surface-area product and every clearance is expressed as a **fold-multiple of the compartment's own plasma flow** (`fold_*`), which is how these papers parameterise their what-if scenarios: one multiplier per mechanism, swept around the tissue blood flow.
 
 
-Prescription, geometry and transport parameters of an extracorporeal blood circuit carried as *structure* (see the `circuit_*` / `reservoir_*` compartment namespace in `inst/references/compartment-names.md`). Like that namespace these names are modality-neutral, so an ECMO oxygenator or an apheresis column reuses them. The five `q*` flows are the settings a clinician dials into the machine and are exposed as fixed `ini()` entries so a user can re-point a circuit model at a different prescription with `rxSolve(params = ...)` rather than editing the model. Registered 2026-09-02 alongside the compartment family (PMC13274749).
+Prescription, geometry and transport parameters of an extracorporeal blood circuit carried as *structure* (see the `circuit_*` / `reservoir_*` compartment namespace in `data-raw/registers/compartments/`). Like that namespace these names are modality-neutral, so an ECMO oxygenator or an apheresis column reuses them. The five `q*` flows are the settings a clinician dials into the machine and are exposed as fixed `ini()` entries so a user can re-point a circuit model at a different prescription with `rxSolve(params = ...)` rather than editing the model. Registered 2026-09-02 alongside the compartment family (PMC13274749).
 
 
 Parameters of a mechanism that several papers of one group carry over from model to model. Each entry is of type `model-family-param`: it registers exactly the names it lists, not `<name>_<suffix>`, and another paper's spelling is not compared with them. A quantity that papers of different groups use belongs in a `paper-named-param` entry instead.

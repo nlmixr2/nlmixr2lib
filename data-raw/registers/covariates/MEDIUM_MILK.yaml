@@ -1,0 +1,33 @@
+names:
+- MEDIUM_MILK
+type: binary
+scope: general
+units: (binary)
+description: 1 = the in-vitro antibacterial experiment was run in milk (e.g. HEPES-buffered
+  goat milk in Lorenzutti 2021); 0 = the experiment was run in the model's reference
+  broth medium, which each model names in its `covariateData` notes (cation-adjusted
+  Mueller-Hinton broth, CAMHB, in the founding models). Time-fixed per experiment
+  (each time-kill tube or exposure-response curve belongs to one medium). Milk matrix
+  components such as fat globules and somatic cells can reduce effective antibacterial
+  potency even after protein-binding adjustment, shifting EC50 or IC50 upward relative
+  to standard broth.
+reference_category: 0 (the model's reference broth medium; cation-adjusted Mueller-Hinton
+  broth [CAMHB] in `Lorenzutti_2021_marbofloxacin_invitro_tkc.R` and
+  `Lorenzutti_2021_marbofloxacin_pkpd_index.R`).
+source_aliases:
+- alias: MILK
+  note: '`MILK` -- Lorenzutti 2021 Table 4 (`beta_EC50_MILK = 0.453`) and
+    Supplementary Table S1 (`beta_IC50_MILK = 0.451`), contrasting HEPES-buffered
+    goat milk (1) against CAMHB (0).'
+  from: bullet
+example_models:
+- Lorenzutti_2021_marbofloxacin_invitro_tkc.R
+- Lorenzutti_2021_marbofloxacin_pkpd_index.R
+notes: General scope because contrasting milk against standard susceptibility broth
+  is a standard, drug-agnostic in-vitro design in mastitis PK/PD studies. Sibling of
+  `MEDIUM_MHB` (1 = Mueller-Hinton broth, 0 = another reference medium such as 7H9);
+  `MEDIUM_MILK` is kept distinct rather than inverting `MEDIUM_MHB` so that models
+  whose reference arm is CAMHB preserve their natural reference category (0) and
+  positive milk-shift parameter signs without sign inversion.
+gloss: canonical for milk as the in-vitro culture medium
+section: Receptor-binding ligand selection and pharmacological-chain inputs

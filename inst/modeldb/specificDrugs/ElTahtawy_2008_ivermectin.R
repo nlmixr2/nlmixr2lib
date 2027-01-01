@@ -112,18 +112,18 @@ ElTahtawy_2008_ivermectin <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability in the Baseline Phase, the reference (unitless)") # Methods/Figure 3: F is relative to the Baseline Phase; no theta for baseline F among the 7 fixed effects
 
-    e_conmed_azithromycin_ka <- 1.42
+    cov_conmed_azithromycin_ka <- 1.42
     label("Multiplicative factor on ka with azithromycin (unitless)") # Table 1 'theta trt effect on Ka' = 1.42 (RSE 20.77%)
-    e_conmed_azithromycin_fdepot <- 1.14
+    cov_conmed_azithromycin_fdepot <- 1.14
     label("Multiplicative factor on relative F with azithromycin (unitless)") # Table 1 'theta trt effect on F' = 1.14 (RSE 2.98%)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F (unitless)") # Methods Eq. 3: fixed allometry, 0.75 for clearances
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent on Q/F (unitless)") # Methods Eq. 3: fixed allometry, 0.75 for clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on Vc/F (unitless)") # Methods Eq. 3: fixed allometry, 1 for volumes
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent on Vp/F (unitless)") # Methods Eq. 3: fixed allometry, 1 for volumes
 
     # Table 1 reports variances (%IIV = 100*sqrt(omega^2): 15.165, 10.488, 25.099)
@@ -142,11 +142,11 @@ ElTahtawy_2008_ivermectin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    ka <- exp(lka) * e_conmed_azithromycin_ka^CONMED_AZITHROMYCIN
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    ka <- exp(lka) * cov_conmed_azithromycin_ka^CONMED_AZITHROMYCIN
 
     kel <- cl / vc
     k12 <- q / vc
@@ -156,7 +156,7 @@ ElTahtawy_2008_ivermectin <- function() {
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- exp(lfdepot + etalfdepot) * e_conmed_azithromycin_fdepot^CONMED_AZITHROMYCIN
+    f(depot) <- exp(lfdepot + etalfdepot) * cov_conmed_azithromycin_fdepot^CONMED_AZITHROMYCIN
 
     # Dose in mg and volume in L give mg/L; x 1000 gives ng/mL.
     Cc <- 1000 * central / vc

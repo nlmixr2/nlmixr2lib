@@ -1,0 +1,30 @@
+names:
+- AUC_DELAMANID
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Delamanid area under the concentration-time curve over 0-24 h (AUC0-24),
+  supplied as a static exposure column to an exposure-response model that has no PK
+  ODE of its own; the model divides it by an MIC (its own `mic` parameter, or the
+  `MIC` covariate) to form the AUC0-24/MIC index. The matrix depends on the model:
+  mouse plasma, the hollow-fiber central compartment, or patient plasma. Units: Document
+  per-model via `covariateData[[AUC_DELAMANID]]$units`.'
+example_models:
+- Mallikaarjun_2020_delamanid_mouse.R
+- Mallikaarjun_2020_delamanid_hfs_logphase.R
+- Mallikaarjun_2020_delamanid_hfs_ph58.R
+- Mallikaarjun_2020_delamanid_eba.R
+notes: 'Reference: set to 0 for untreated-control records, where the sigmoid Emax
+  term vanishes and the burden equals the control value. Founding-model exposures:
+  mouse plasma 0.579-13.896 mg*h/L (Mallikaarjun 2020 Table 1); hollow-fiber targets
+  0.076-78 mg*h/L (Tables S3 and S4); patient plasma 0.564-9.06 mg*h/L (Table S7).
+  Member of the `AUC_<DRUG>` family; INN spelled out, as for `AUC_ETHAMBUTOL` and
+  `AUC_LINEZOLID`. The absolute-AUC form rather than an `AUCMIC_<DRUG>` ratio follows
+  the `AUCMIC_TYLO` rule: the mouse and hollow-fiber sources report the challenge-strain
+  MIC, and the human source reports each subject''s isolate MIC. The hollow-fiber
+  AUC is a site-of-infection exposure; Mallikaarjun 2020 converts its targets to plasma
+  equivalents by dividing by the mean mouse lung-to-plasma AUC ratio, 2.6. A patient
+  steady-state AUC0-24 can be computed from `Wang_2020_delamanid.R`.'
+gloss: canonical for delamanid AUC over 0-24 h, as the numerator of the AUC0-24/MIC
+  index
+section: Drug exposure metrics

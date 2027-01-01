@@ -51,8 +51,8 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `lcl` (CL/F at age 20.5 y, no sertraline) | log(107) L/h | Table 2; Equation 5 |
 | `lvc` (V/F) | log(2090) L | Table 2; Equation 6 |
 | `lka` (ka) | fixed(log(1.46)) 1/h | Table 2 ("1.46 fixed"); Equation 7; Methods (from Zhou 2015, ref. 31) |
-| `e_age_cl` | -0.252 | Table 2; Equation 5 `(AGE/20.5)^-0.252` |
-| `e_sertraline_cl` | 0.412 | Table 2; Equation 5 `(1 + Sertraline * 0.412)` |
+| `cov_age_cl` | -0.252 | Table 2; Equation 5 `(AGE/20.5)^-0.252` |
+| `cov_sertraline_cl` | 0.412 | Table 2; Equation 5 `(1 + Sertraline * 0.412)` |
 | `etalcl` | 0.19620 (= log(0.465^2 + 1)) | Table 2, IIV 46.5%; Equation 1 |
 | `etalvc` | 0.69901 (= log(1.006^2 + 1)) | Table 2, IIV 100.6%; Equation 1 |
 | `propSd` | 0.213 | Table 2, `PRO (%)` 21.30; Equation 2 |

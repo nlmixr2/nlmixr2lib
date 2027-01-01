@@ -104,12 +104,12 @@ Billard_1995_methoxsalen_plasma <- function() {
     # an explicit structural anchor (=1.0), not an estimated quantity, so
     # it is wrapped in fixed(). Six separate fixed-1.0 parameters carry
     # one source-trace comment per affected structural parameter.
-    e_wt_cl  <- fixed(1.0); label("Allometric power exponent of body weight on systemic clearance CL1 (unitless)")              # Billard 1995 Results: Compartmental analysis -- 'weight applied to volumes and clearances in simple proportion'
-    e_wt_q   <- fixed(1.0); label("Allometric power exponent of body weight on intercompartmental clearance CL2 (unitless)")    # Billard 1995 Results: Compartmental analysis
-    e_wt_q2  <- fixed(1.0); label("Allometric power exponent of body weight on intercompartmental clearance CL3 (unitless)")    # Billard 1995 Results: Compartmental analysis
-    e_wt_vc  <- fixed(1.0); label("Allometric power exponent of body weight on central volume V1 (unitless)")                   # Billard 1995 Results: Compartmental analysis
-    e_wt_vp  <- fixed(1.0); label("Allometric power exponent of body weight on rapidly equilibrating peripheral volume V2 (unitless)") # Billard 1995 Results: Compartmental analysis
-    e_wt_vp2 <- fixed(1.0); label("Allometric power exponent of body weight on slowly equilibrating peripheral volume V3 (unitless)")  # Billard 1995 Results: Compartmental analysis
+    cov_wt_cl  <- fixed(1.0); label("Allometric power exponent of body weight on systemic clearance CL1 (unitless)")              # Billard 1995 Results: Compartmental analysis -- 'weight applied to volumes and clearances in simple proportion'
+    cov_wt_q   <- fixed(1.0); label("Allometric power exponent of body weight on intercompartmental clearance CL2 (unitless)")    # Billard 1995 Results: Compartmental analysis
+    cov_wt_q2  <- fixed(1.0); label("Allometric power exponent of body weight on intercompartmental clearance CL3 (unitless)")    # Billard 1995 Results: Compartmental analysis
+    cov_wt_vc  <- fixed(1.0); label("Allometric power exponent of body weight on central volume V1 (unitless)")                   # Billard 1995 Results: Compartmental analysis
+    cov_wt_vp  <- fixed(1.0); label("Allometric power exponent of body weight on rapidly equilibrating peripheral volume V2 (unitless)") # Billard 1995 Results: Compartmental analysis
+    cov_wt_vp2 <- fixed(1.0); label("Allometric power exponent of body weight on slowly equilibrating peripheral volume V3 (unitless)")  # Billard 1995 Results: Compartmental analysis
 
     # Inter-individual variability. Methods (NONMEM parameter model
     # paragraph) defines the IIV as P_i = P_TV * exp(eta_i) with
@@ -137,12 +137,12 @@ Billard_1995_methoxsalen_plasma <- function() {
     # Individual PK parameters with weight-proportional scaling (Results:
     # Compartmental analysis). Reference 70 kg; allometric exponents fixed
     # at 1.0 for every parameter (paper's weight-scaled model).
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
-    q   <- exp(lq   + etalq)   * (WT / 70)^e_wt_q
-    q2  <- exp(lq2  + etalq2)  * (WT / 70)^e_wt_q2
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
-    vp  <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vp
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vp2
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl
+    q   <- exp(lq   + etalq)   * (WT / 70)^cov_wt_q
+    q2  <- exp(lq2  + etalq2)  * (WT / 70)^cov_wt_q2
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
+    vp  <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vp
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vp2
 
     # Micro-rate constants for the 3-compartment mammillary form.
     kel <- cl / vc

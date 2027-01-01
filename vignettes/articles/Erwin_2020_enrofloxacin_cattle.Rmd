@@ -1,0 +1,646 @@
+---
+title: "Enrofloxacin and faecal E. coli in steers (Erwin 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin and faecal E. coli in steers (Erwin 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5.0
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod_hd <- readModelDb("Erwin_2020_enrofloxacin_cattle_highdose")
+mod_ld <- readModelDb("Erwin_2020_enrofloxacin_cattle_lowdose")
+ui_hd <- rxode2::rxode(mod_hd)
+ui_ld <- rxode2::rxode(mod_ld)
+```
+
+# Model and source
+
+* Citation: `r ui_hd$reference`
+* Article: [PLoS One 2020;15(1):e0228138](https://doi.org/10.1371/journal.pone.0228138)
+* Open-access archive: [PMC6993981](https://pmc.ncbi.nlm.nih.gov/articles/PMC6993981/)
+* High-dose model: `r ui_hd$description`
+* Low-dose model: `r ui_ld$description`
+
+Erwin et al. fitted one ordinary differential equation model, separately, to two
+cohorts of six steers. The two cohorts have their own population estimates
+(Table 1, columns HD and LD), so the package carries two model files that share
+one structure:
+
+* `Erwin_2020_enrofloxacin_cattle_highdose` -- a single 12.5 mg/kg subcutaneous
+  dose;
+* `Erwin_2020_enrofloxacin_cattle_lowdose` -- 5 mg/kg subcutaneously every 24 h
+  for three doses.
+
+Enrofloxacin and its active metabolite ciprofloxacin are modelled together as
+one total drug. With S the subcutaneous depot (mg), P the plasma concentration
+and C the colon concentration (ug/mL), and E and R the total faecal *E. coli*
+and the subpopulation with MIC above the epidemiological cut-off (ECOFF,
+0.125 ug/mL) on the log10 CFU/g scale, the paper's Eq 2 is
+
+```
+dS/dt = -k S                              (+ doses)
+dP/dt = beta k S - alpha P
+dC/dt = alpha P - eta C
+dE/dt = sigma (1 - E/Nmax) (E - c R) - C/(C + Cs50) (E - R) - C/(C + Cr50) R
+dR/dt = (1 - c) sigma (1 - E/Nmax) R  - C/(C + Cr50) R
+```
+
+with E(0) the steer's measured pre-treatment count and R(0) = r0. The fitted
+model (Eq 1) is the special case `c = 0`; the paper uses `c > 0` only in the
+fitness-cost simulations (Fig 11). In the package the fitness cost is the
+parameter `fitcost`, fixed at 0, so both systems come from one file.
+
+# Population
+
+Twelve healthy, about six-month-old steers weighing 124-241 kg, with body
+condition scores of 2.5-3.5, were assigned to two regimens of six (Materials
+and methods, Experimental data, citing Foster et al. 2016). Ultrafiltration
+probes in the ileum and the spiral colon sampled interstitial drug; plasma was
+sampled from a catheter. Faecal *E. coli* was counted every 12 h for the first
+48 h (high dose) or 96 h (low dose) and then daily to 192 h, and the MIC of 8
+isolates per sampling time gave the count above the ECOFF.
+
+The supplementary data files (S1 Data, high dose; S2 Data, low dose) list the
+total dose in mg given to each steer and its pre-treatment faecal count
+(column `m_f`). The dose divided by the mg/kg dose gives the body weight:
+
+```{r steers}
+steers <- tibble::tribble(
+  ~cohort,       ~steer, ~dose_mg, ~STOOL_BL_LOG10CFU,
+  "High dose",       92,   2987.5, 6.007904466,
+  "High dose",       93,   2712.5, 5.503855508,
+  "High dose",       94,   3012.5, 7.071448796,
+  "High dose",      170,   2175.0, 6.272518265,
+  "High dose",      171,   2175.0, 6.314770144,
+  "High dose",      172,   2169.0, 5.845098040,
+  "Low dose",       157,    857.7, 6.330227868,
+  "Low dose",       162,    702.5, 6.029693862,
+  "Low dose",       163,    622.5, 7.010360547,
+  "Low dose",       166,   1010.0, 0.010000000,
+  "Low dose",       167,   1040.0, 7.005496898,
+  "Low dose",       173,   1080.0, 7.273507659
+) |>
+  mutate(weight_kg = dose_mg / ifelse(cohort == "High dose", 12.5, 5))
+
+cohort_means <- steers |>
+  group_by(cohort) |>
+  summarise(
+    dose_mg = mean(dose_mg),
+    weight_kg = mean(weight_kg),
+    STOOL_BL_LOG10CFU = mean(STOOL_BL_LOG10CFU),
+    .groups = "drop"
+  )
+
+steers |>
+  rename(
+    "Cohort" = cohort, "Steer" = steer, "Dose per administration (mg)" = dose_mg,
+    "Baseline faecal E. coli (log10 CFU/g)" = STOOL_BL_LOG10CFU,
+    "Body weight (kg)" = weight_kg
+  ) |>
+  knitr::kable(digits = 2, caption = "Steers in S1 and S2 Data.")
+```
+
+The population-level simulations below use the cohort mean dose
+(`r round(cohort_means$dose_mg[1], 1)` mg high dose,
+`r round(cohort_means$dose_mg[2], 1)` mg low dose) and the cohort mean baseline
+count (`r round(cohort_means$STOOL_BL_LOG10CFU[1], 2)` and
+`r round(cohort_means$STOOL_BL_LOG10CFU[2], 2)` log10 CFU/g). S2 Data itself
+carries the low-dose means, 885.45 mg and 5.61 log10 CFU/g, in an unnamed last
+column, and the high-dose figures start total *E. coli* at the high-dose mean
+(Fig 8).
+
+# Source trace
+
+| Item | Model name | HD value | LD value | Source |
+|---|---|---|---|---|
+| Absorption rate k | `lka` | 0.44 1/h, fixed | 0.44 1/h, fixed | Table 1; S2 Appendix `k=0.44` |
+| Conversion factor beta | `lvc = log(1/beta)` | 0.00127 (V = 787 L) | 0.00157 (V = 637 L) | Table 1 |
+| Plasma-to-colon transfer alpha | `lk_central_colon` | 0.163 1/h | 0.146 1/h | Table 1 |
+| Colon elimination eta | `lkel_colon` | 0.0464 1/h | 0.0854 1/h | Table 1 |
+| E. coli growth sigma | `lkgrow` | 0.211 1/h | 0.188 1/h | Table 1 |
+| Carrying capacity Nmax | `log10_cfumax` | 5.52 log10 CFU/g | 6.21 log10 CFU/g | Table 1 |
+| Cs50 | `lec50_s` | 6.05 ug/mL | 2.02 ug/mL | Table 1 |
+| Cr50 | `lec50_r` | 5.91 ug/mL, fixed | 5.91 ug/mL | Table 1 (HD fixed to the LD estimate) |
+| r0 | `log10_cfu0_resistant` | 5.74e-5 log10 CFU/g | 1.39 log10 CFU/g | Table 1 |
+| Fitness cost c | `fitcost` | 0, fixed | 0, fixed | Eq 2; Fig 11 |
+| omega (beta, alpha, eta, sigma, Nmax, Cs50, Cr50, r0) | `eta*` | 0.31, 0.316, 0.605, 0.371, 0.044, 0.546, -, 7.27 | 0.339, 0.192, 0.0275, 0.0349, 0.077, 0.689, 0.339, 0.696 | Table 1; variance = omega^2 |
+| E(0) | `STOOL_BL_LOG10CFU` | per steer | per steer | S2 Appendix `E0 = f` (regressor); S1/S2 Data `m_f` |
+| Residual error | `addSd*` | 0, fixed | 0, fixed | S2 Appendix constant error; finals not reported |
+| ODE system | `model()` | | | Eq 1, Eq 2; S2 Appendix |
+
+# Typical-value curves (Figs 2 and 3, dashed lines)
+
+```{r helpers}
+obs_times <- c(seq(0, 24, by = 0.25), seq(25, 200, by = 1))
+
+# One subject per row of `subjects` (columns id, dose_mg, ndose,
+# STOOL_BL_LOG10CFU). Observation rows sit on the `central` state with
+# dvid = 1; rxode2 returns every output (Cc, Ccolon, log_cfu,
+# log_cfu_resistant) as a column at those rows.
+make_events <- function(subjects, times = obs_times) {
+  doses <- subjects |>
+    rowwise() |>
+    reframe(
+      id = id, time = 24 * (seq_len(ndose) - 1), amt = dose_mg,
+      evid = 1L, cmt = "depot", dvid = NA_integer_,
+      STOOL_BL_LOG10CFU = STOOL_BL_LOG10CFU
+    )
+  obs <- tidyr::crossing(subjects |> select(id, STOOL_BL_LOG10CFU), time = times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+
+typ_subject <- function(cohort_name, id = 1L) {
+  cm <- cohort_means[cohort_means$cohort == cohort_name, ]
+  tibble(
+    id = id, dose_mg = cm$dose_mg,
+    ndose = ifelse(cohort_name == "High dose", 1L, 3L),
+    STOOL_BL_LOG10CFU = cm$STOOL_BL_LOG10CFU
+  )
+}
+
+typ_hd <- rxode2::zeroRe(mod_hd)
+typ_ld <- rxode2::zeroRe(mod_ld)
+
+# A typical-value model given per-subject parameters or etas has no omega by
+# design; rxode2 warns about that, and only that warning is muffled.
+solve_per_subject <- function(model, events, params) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events = events, params = params, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    },
+    message = function(m) {
+      if (grepl("omega/sigma items treated as zero", conditionMessage(m))) invokeRestart("muffleMessage")
+    }
+  )
+}
+
+solve_typ <- function(model, events, params = NULL) {
+  as.data.frame(rxode2::rxSolve(model, events = events, params = params,
+                                returnType = "data.frame"))
+}
+```
+
+```{r typical}
+typ <- bind_rows(
+  solve_typ(typ_hd, make_events(typ_subject("High dose"))) |> mutate(cohort = "High dose"),
+  solve_typ(typ_ld, make_events(typ_subject("Low dose"))) |> mutate(cohort = "Low dose")
+)
+stopifnot(!anyNA(typ$Cc), !anyNA(typ$log_cfu), !anyNA(typ$log_cfu_resistant))
+
+typ |>
+  select(cohort, time, Cc, Ccolon, log_cfu, log_cfu_resistant) |>
+  pivot_longer(-c(cohort, time)) |>
+  mutate(name = factor(name,
+    levels = c("Cc", "Ccolon", "log_cfu", "log_cfu_resistant"),
+    labels = c("P, plasma (ug/mL)", "C, colon (ug/mL)",
+               "E, total E. coli (log10 CFU/g)", "R, E. coli above ECOFF (log10 CFU/g)")
+  )) |>
+  ggplot(aes(time, value, colour = cohort)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = NULL,
+       caption = "Typical-value curves; compare with the dashed lines of Figures 2 and 3 of Erwin 2020.") +
+  theme_bw()
+```
+
+```{r typical-check}
+typ_sum <- typ |>
+  group_by(cohort) |>
+  summarise(
+    cmax_plasma = max(Cc), tmax_plasma = time[which.max(Cc)],
+    cmax_colon = max(Ccolon), tmax_colon = time[which.max(Ccolon)],
+    nadir_E = min(log_cfu), t_nadir_E = time[which.min(log_cfu)],
+    E_200 = log_cfu[time == 200], R_200 = log_cfu_resistant[time == 200],
+    .groups = "drop"
+  )
+knitr::kable(typ_sum, digits = 3)
+
+hd_typ <- typ_sum[typ_sum$cohort == "High dose", ]
+ld_typ <- typ_sum[typ_sum$cohort == "Low dose", ]
+stopifnot(
+  # Fig 2 / Fig 8 (top): high-dose typical E falls to about 0.9 log10 CFU/g
+  # near 28 h and recovers to Nmax = 5.52; R stays at about zero.
+  abs(hd_typ$nadir_E - 0.9) < 0.2,
+  abs(hd_typ$t_nadir_E - 28) < 4,
+  abs(hd_typ$E_200 - 5.52) < 0.05,
+  hd_typ$R_200 < 0.01,
+  # Fig 3 / Fig 8 (bottom): low-dose typical E and R both settle at Nmax = 6.21,
+  # i.e. the population ends above the ECOFF.
+  abs(ld_typ$E_200 - 6.21) < 0.05,
+  abs(ld_typ$R_200 - 6.21) < 0.05,
+  # Fig 2 / Fig 3: plasma peaks near 2 ug/mL (high) and 1 ug/mL (low).
+  hd_typ$cmax_plasma > 1.5, hd_typ$cmax_plasma < 2.3,
+  ld_typ$cmax_plasma > 0.6, ld_typ$cmax_plasma < 1.2
+)
+```
+
+# Variations in Cs50 (Figure 8)
+
+```{r fig8}
+cs50_grid <- c(1, 2, 3, 4, 5, 6, 7)
+fig8 <- bind_rows(lapply(cs50_grid, function(cs) {
+  bind_rows(
+    solve_typ(typ_hd, make_events(typ_subject("High dose")), params = c(lec50_s = log(cs))) |>
+      mutate(cohort = "High dose"),
+    solve_typ(typ_ld, make_events(typ_subject("Low dose")), params = c(lec50_s = log(cs))) |>
+      mutate(cohort = "Low dose")
+  ) |> mutate(cs50 = cs)
+}))
+stopifnot(!anyNA(fig8$log_cfu_resistant))
+
+fig8 |>
+  select(cohort, cs50, time, E = log_cfu, R = log_cfu_resistant) |>
+  pivot_longer(c(E, R)) |>
+  ggplot(aes(time, value, colour = factor(cs50))) +
+  geom_line() +
+  facet_grid(cohort ~ name) +
+  labs(x = "Time (h)", y = "log10 CFU/g", colour = "Cs50 (ug/mL)",
+       caption = "Replicates Figure 8 of Erwin 2020.") +
+  theme_bw()
+
+fig8_end <- fig8 |>
+  filter(time == 200) |>
+  select(cohort, cs50, R_200 = log_cfu_resistant)
+knitr::kable(fig8_end |> pivot_wider(names_from = cohort, values_from = R_200),
+             digits = 2, caption = "R at 200 h against Cs50.")
+
+r200 <- function(coh, cs) fig8_end$R_200[fig8_end$cohort == coh & fig8_end$cs50 == cs]
+stopifnot(
+  # Figure 8, top right: Cs50 = 1 and 2 give R plateaus near 5.5 and 4.0;
+  # Cs50 >= 3 leaves R at about zero.
+  abs(r200("High dose", 1) - 5.5) < 0.2,
+  abs(r200("High dose", 2) - 4.0) < 0.3,
+  r200("High dose", 3) < 0.3,
+  # Figure 8, bottom right: plateaus near 5.5, 3.3, 1.4 and 0.6 for
+  # Cs50 = 4, 5, 6 and 7.
+  abs(r200("Low dose", 4) - 5.5) < 0.3,
+  abs(r200("Low dose", 5) - 3.3) < 0.3,
+  abs(r200("Low dose", 6) - 1.4) < 0.3,
+  abs(r200("Low dose", 7) - 0.6) < 0.3
+)
+```
+
+# Variations in colon elimination (Figure 9)
+
+The paper raises the high-dose initial count above the ECOFF to r0 = 1.39, the
+low-dose estimate, for this figure.
+
+```{r fig9}
+fig9 <- bind_rows(lapply(c(NA, 0.01, 0.8), function(k) {
+  p_hd <- c(log10_cfu0_resistant = 1.39)
+  p_ld <- c(log10_cfu0_resistant = 1.39)
+  if (!is.na(k)) {
+    p_hd <- c(p_hd, lkel_colon = log(k))
+    p_ld <- c(p_ld, lkel_colon = log(k))
+  }
+  bind_rows(
+    solve_typ(typ_hd, make_events(typ_subject("High dose")), params = p_hd) |>
+      mutate(cohort = "High dose"),
+    solve_typ(typ_ld, make_events(typ_subject("Low dose")), params = p_ld) |>
+      mutate(cohort = "Low dose")
+  ) |> mutate(eta = ifelse(is.na(k), "estimated", format(k)))
+}))
+stopifnot(!anyNA(fig9$Ccolon), !anyNA(fig9$log_cfu_resistant))
+
+fig9 |>
+  select(cohort, eta, time, "C (ug/mL)" = Ccolon, "R (log10 CFU/g)" = log_cfu_resistant) |>
+  pivot_longer(-c(cohort, eta, time)) |>
+  ggplot(aes(time, value, colour = eta)) +
+  geom_line() +
+  facet_grid(name ~ cohort, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = "eta (1/h)",
+       caption = "Replicates Figure 9 of Erwin 2020.") +
+  theme_bw()
+
+fig9_end <- fig9 |>
+  filter(time == 200) |>
+  select(cohort, eta, R_200 = log_cfu_resistant)
+r9 <- function(coh, e) fig9_end$R_200[fig9_end$cohort == coh & fig9_end$eta == e]
+stopifnot(
+  # Results text: slow colon elimination (eta = 0.01) lowers R in both regimens.
+  r9("High dose", "0.01") < r9("High dose", "estimated"),
+  r9("Low dose", "0.01") < r9("Low dose", "estimated")
+)
+```
+
+# Varying the initial count above the ECOFF (Figure 10)
+
+```{r fig10}
+fig10 <- bind_rows(lapply(c("High dose", "Low dose"), function(coh) {
+  e0 <- cohort_means$STOOL_BL_LOG10CFU[cohort_means$cohort == coh]
+  r0_grid <- c(0.001, 0.01, 0.05, seq(0.25, floor(e0 * 4) / 4, by = 0.25), e0)
+  model <- if (coh == "High dose") typ_hd else typ_ld
+  bind_rows(lapply(r0_grid, function(r0) {
+    solve_typ(model, make_events(typ_subject(coh), times = 200),
+              params = c(log10_cfu0_resistant = r0)) |>
+      transmute(cohort = coh, r0 = r0, frac = log_cfu_resistant / log_cfu)
+  }))
+}))
+stopifnot(!anyNA(fig10$frac))
+
+ggplot(fig10, aes(r0, frac)) +
+  geom_line() +
+  facet_wrap(~cohort) +
+  labs(x = "Initial amount of bacteria above the ECOFF, r0 (log10 CFU/g)",
+       y = "Fraction R/E at 200 h",
+       caption = "Replicates Figure 10 of Erwin 2020.") +
+  theme_bw()
+
+f10 <- function(coh, r) approx(fig10$r0[fig10$cohort == coh], fig10$frac[fig10$cohort == coh], xout = r)$y
+stopifnot(
+  # Figure 10, left: R/E rises smoothly with r0, to about 0.8 at r0 = 5 and
+  # about 1 at r0 = E(0).
+  abs(f10("High dose", 5) - 0.78) < 0.05,
+  abs(f10("High dose", 3) - 0.45) < 0.08,
+  # Figure 10, right: in the low-dose cohort any r0 above about 0.05 ends near 1.
+  f10("Low dose", 0.25) > 0.95
+)
+```
+
+# Fitness cost of bacteria above the ECOFF (Figure 11)
+
+System 2 is the packaged model with `fitcost` above zero.
+
+```{r fig11}
+c_grid <- seq(0, 1, by = 0.01)
+r0_set <- c(0.01, 0.1, 1, 3, 5)
+fig11 <- bind_rows(lapply(c("High dose", "Low dose"), function(coh) {
+  model <- if (coh == "High dose") typ_hd else typ_ld
+  grid <- tidyr::crossing(r0 = r0_set, fitcost = c_grid) |>
+    mutate(id = row_number())
+  subjects <- typ_subject(coh) |>
+    select(-id) |>
+    tidyr::crossing(id = grid$id)
+  params <- grid |>
+    transmute(id, log10_cfu0_resistant = r0, fitcost) |>
+    as.data.frame()
+  solve_per_subject(model, make_events(subjects, times = 200), params) |>
+    as.data.frame() |>
+    select(id, log_cfu, log_cfu_resistant) |>
+    left_join(grid, by = "id") |>
+    transmute(cohort = coh, r0, fitcost, frac = log_cfu_resistant / log_cfu)
+}))
+stopifnot(!anyNA(fig11$frac))
+
+ggplot(fig11, aes(fitcost, frac, colour = factor(r0))) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~cohort) +
+  labs(x = "Fitness cost, c", y = "Fraction R/E at 200 h", colour = "r0",
+       caption = "Replicates Figure 11 of Erwin 2020.") +
+  theme_bw()
+
+# Fitness cost at which R/E falls to one half (the curves decrease in c).
+half_cost <- function(coh, r) {
+  d <- fig11[fig11$cohort == coh & fig11$r0 == r, ]
+  approx(d$frac, d$fitcost, xout = 0.5, ties = mean)$y
+}
+half_tab <- tibble(
+  case = c("Low dose, r0 = 0.01", "Low dose, r0 = 5", "High dose, r0 = 5"),
+  paper = c(0.274, 0.656, 0.12),
+  simulated = c(half_cost("Low dose", 0.01), half_cost("Low dose", 5), half_cost("High dose", 5))
+)
+half_tab |>
+  rename("Scenario" = case, "Paper (Results text)" = paper, "Simulated" = simulated) |>
+  knitr::kable(digits = 3, caption = "Fitness cost at which R/E = 0.5 at 200 h.")
+
+stopifnot(
+  abs(half_tab$simulated[1] - 0.274) < 0.02,
+  abs(half_tab$simulated[2] - 0.656) < 0.02,
+  abs(half_tab$simulated[3] - 0.12) < 0.02
+)
+```
+
+The three thresholds quoted in the Results text are reproduced. The low-dose
+panel of Figure 11 agrees with them. The high-dose panel of Figure 11 starts the
+r0 = 5 curve at R/E of about 0.52 at c = 0, which disagrees with both the text
+(R/E = 0.5 reached at c = 0.12) and Figure 10 (R/E of about 0.78 at r0 = 5 and
+c = 0); the packaged model follows the text and Figure 10.
+
+# Population distributions (Figures 4 and 5)
+
+The paper's Figures 4 and 5 draw the individual parameters from the Table 1
+medians and omegas. The same is done here with 200 virtual steers per cohort,
+all given the cohort mean dose and baseline count. The random effects are drawn
+in R from the packaged omegas and passed to the typical-value model, so the
+cohort is the same on every machine and every simulated steer's r0 is known.
+
+Some draws cannot be solved. With the Table 1 omegas on r0 (7.27 high dose,
+0.696 low dose), about 6% of high-dose and 2% of low-dose steers start with
+more *E. coli* above the ECOFF than in total (r0 > E(0));
+with R above E the susceptible-kill term `-C/(C + Cs50) (E - R)` turns
+positive, E overshoots, and the log-scale logistic term then drives E to minus
+infinity in finite time. The solver stops on those steers and rxode2 returns
+them as `NA`. The chunk counts them, asserts that every one of them started
+with r0 > E(0), and drops only those steers from the summaries.
+
+```{r vpc}
+set.seed(20200131)
+n_per_arm <- 200L
+
+draw_etas <- function(ui, ids) {
+  sds <- sqrt(diag(ui$omega))
+  out <- as.data.frame(lapply(sds, function(s) rnorm(length(ids), 0, s)))
+  out$id <- ids
+  out
+}
+
+run_vpc <- function(ui, typ_model, cohort_name, ids) {
+  subjects <- typ_subject(cohort_name) |> select(-id) |> tidyr::crossing(id = ids)
+  etas <- draw_etas(ui, ids)
+  old_opts <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+  res <- solve_per_subject(typ_model, make_events(subjects), etas)
+  options(old_opts)
+  r0 <- tibble(
+    id = ids,
+    r0 = exp(log(ui$theta[["log10_cfu0_resistant"]]) + etas$etalog10_cfu0_resistant)
+  )
+  as.data.frame(res) |>
+    mutate(cohort = cohort_name) |>
+    left_join(r0, by = "id")
+}
+
+# The solver warnings for the unsolved steers are suppressed here because the
+# steers themselves are counted and asserted on immediately below.
+sim_all <- bind_rows(
+  suppressWarnings(run_vpc(ui_hd, typ_hd, "High dose", seq_len(n_per_arm))),
+  suppressWarnings(run_vpc(ui_ld, typ_ld, "Low dose", n_per_arm + seq_len(n_per_arm)))
+)
+
+failed <- sim_all |>
+  group_by(cohort, id) |>
+  summarise(failed = anyNA(Cc), r0 = r0[1], .groups = "drop") |>
+  left_join(cohort_means |> select(cohort, E0 = STOOL_BL_LOG10CFU), by = "cohort")
+failed |>
+  group_by(cohort) |>
+  summarise(
+    "Steers" = n(), "r0 > E(0)" = sum(r0 > E0), "Not solved" = sum(failed),
+    .groups = "drop"
+  ) |>
+  rename("Cohort" = cohort) |>
+  knitr::kable(caption = "Simulated steers the solver could not complete.")
+
+stopifnot(
+  # Every unsolved steer started with more above-ECOFF than total E. coli.
+  all(failed$r0[failed$failed] > failed$E0[failed$failed]),
+  # At most about 6% of draws have r0 > E(0); 10% leaves room for the draw.
+  mean(failed$failed) < 0.10
+)
+
+sim <- sim_all |> filter(!id %in% failed$id[failed$failed])
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$Ccolon), !anyNA(sim$log_cfu), !anyNA(sim$log_cfu_resistant),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+```{r vpc-plot}
+sim |>
+  select(cohort, time, Cc, Ccolon, log_cfu, log_cfu_resistant) |>
+  pivot_longer(-c(cohort, time)) |>
+  group_by(cohort, name, time) |>
+  summarise(
+    q05 = quantile(value, 0.05), q25 = quantile(value, 0.25),
+    q50 = median(value), q75 = quantile(value, 0.75), q95 = quantile(value, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(name = factor(name,
+    levels = c("Cc", "Ccolon", "log_cfu", "log_cfu_resistant"),
+    labels = c("P (ug/mL)", "C (ug/mL)", "E (log10 CFU/g)", "R (log10 CFU/g)")
+  )) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.25) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "steelblue", alpha = 0.5) +
+  geom_line(aes(y = q50)) +
+  facet_grid(name ~ cohort, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL,
+       caption = "Median, 50% and 90% intervals; compare with Figures 4 and 5 of Erwin 2020.") +
+  theme_bw()
+```
+
+```{r vpc-check}
+vpc_sum <- sim |>
+  group_by(cohort, id) |>
+  summarise(cmax_p = max(Cc), cmax_c = max(Ccolon), E_200 = log_cfu[time == 200],
+            .groups = "drop")
+
+vpc_tab <- vpc_sum |>
+  group_by(cohort) |>
+  summarise(
+    across(c(cmax_p, cmax_c), list(
+      p05 = ~ quantile(.x, 0.05), p50 = median, p95 = ~ quantile(.x, 0.95)
+    )),
+    .groups = "drop"
+  ) |>
+  mutate(
+    paper_plasma = c("1 to 3", "0.4 to 1.6"),
+    paper_colon = c("0.8 to 3.5", "0.3 to 1.6")
+  )
+vpc_tab |>
+  select(cohort, cmax_p_p05, cmax_p_p50, cmax_p_p95, paper_plasma,
+         cmax_c_p05, cmax_c_p50, cmax_c_p95, paper_colon) |>
+  rename(
+    "Cohort" = cohort,
+    "Plasma peak P5" = cmax_p_p05, "Plasma peak median" = cmax_p_p50,
+    "Plasma peak P95" = cmax_p_p95, "Plasma peak range, paper" = paper_plasma,
+    "Colon peak P5" = cmax_c_p05, "Colon peak median" = cmax_c_p50,
+    "Colon peak P95" = cmax_c_p95, "Colon peak range, paper" = paper_colon
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated peak concentrations (ug/mL) against the ranges stated with Figures 4 and 5.")
+
+hd_v <- vpc_sum[vpc_sum$cohort == "High dose", ]
+ld_v <- vpc_sum[vpc_sum$cohort == "Low dose", ]
+stopifnot(
+  # Medians sit inside the predicted-peak ranges the paper states.
+  median(hd_v$cmax_p) > 1, median(hd_v$cmax_p) < 3,
+  median(hd_v$cmax_c) > 0.8, median(hd_v$cmax_c) < 3.5,
+  median(ld_v$cmax_p) > 0.4, median(ld_v$cmax_p) < 1.6,
+  median(ld_v$cmax_c) > 0.3, median(ld_v$cmax_c) < 1.6,
+  # Fig 4 text: the high-dose E. coli population returns to 5-6 log10 CFU/g.
+  quantile(hd_v$E_200, 0.1) > 5, quantile(hd_v$E_200, 0.9) < 6,
+  # Fig 5 text: the low-dose population returns to 5-7 log10 CFU/g.
+  quantile(ld_v$E_200, 0.1) > 5, quantile(ld_v$E_200, 0.9) < 7
+)
+```
+
+# PKNCA of plasma concentrations
+
+The paper reports no non-compartmental results, so the table below documents
+the simulated plasma exposure of the two cohorts after the first dose
+(0-24 h) rather than comparing it with published values.
+
+```{r pknca}
+conc <- sim |>
+  filter(time <= 24) |>
+  select(cohort, id, time, Cc) |>
+  group_by(cohort, id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+stopifnot(!anyNA(conc$Cc), any(conc$time == 0))
+
+dose_df <- conc |>
+  distinct(cohort, id) |>
+  left_join(cohort_means |> select(cohort, amt = dose_mg), by = "cohort") |>
+  mutate(time = 0)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | cohort + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | cohort + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(summary(nca_res), caption = "Simulated plasma NCA, first dosing interval (0-24 h).")
+```
+
+# Assumptions and deviations
+
+* **Two files, one structure.** The paper fits the high-dose and low-dose
+  cohorts separately and reports a population estimate per cohort; each cohort
+  is a separate model file.
+* **beta as a volume.** The paper's `dP/dt = beta k S - alpha P` with S in mg
+  (the supplementary data give the total dose in mg, not mg/kg, although the
+  Methods text states S0 in mg/kg) is a one-compartment absorption model with
+  apparent volume V = 1/beta in litres. The package carries the plasma state
+  as an amount with `vc = 1/beta`; the solution is identical, and the eta on
+  `lvc` is the negative of the eta on beta, which has the same distribution.
+  The colon receives `alpha * P` as a concentration, as in the paper.
+* **Dose input.** Doses go into the subcutaneous depot as total mg
+  (12.5 or 5 mg/kg times body weight), as in S1 and S2 Data. A simulation in
+  mg/kg would understate concentrations by the body weight.
+* **Initial total count.** E(0) is the per-steer covariate
+  `STOOL_BL_LOG10CFU` (the Monolix regressor `m_f`). The population
+  simulations above use the cohort mean, as the supplementary data and
+  Figure 8 indicate the authors did.
+* **Growth rate in the low-dose Monolix file.** The S2 Appendix model file
+  lists `sigma` in its equations but not in its `input` line. Table 1 reports
+  sigma with an omega for both cohorts, so sigma is an estimated parameter with
+  IIV in both files.
+* **Residual error not reported.** The Monolix project uses a constant
+  (additive) error on each of P, C, E and R, but the paper reports no final
+  residual SDs; the project file shows only starting values (a1 = 1,
+  a2 = 0.066, a3 = 0.228, a4 = 0.239). The four `addSd*` parameters are
+  therefore fixed at 0, and simulations carry no residual noise.
+* **High-dose r0 variability.** The high-dose omega on r0 is 7.27 around a
+  median of 5.74e-5 log10 CFU/g, so a few simulated steers start with an
+  above-ECOFF count larger than the total count. The paper itself bounds r0 by
+  the initial total count in its sensitivity analysis (Table 2); the packaged
+  model does not truncate the distribution.
+* **Figure 11, high-dose panel.** It disagrees with the Results text and with
+  Figure 10 (see above); the packaged model reproduces the text and Figure 10.
+* **Fitness cost.** `fitcost = 0` gives the fitted Eq 1; Eq 2 with `fitcost > 0`
+  was used by the authors only for simulation and was not estimated.

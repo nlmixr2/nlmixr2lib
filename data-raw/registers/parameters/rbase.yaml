@@ -19,6 +19,9 @@ source_aliases:
 - alias: ts0
   note: '`ts0` -- legacy.'
   from: bullet
+example_models:
+- Jian_2026_peginterferon_alfa_2b_plt_et.R
+- Qin_2025_ropeginterferon_plt.R
 notes: Codified 2026-05-28 per the naming audit (replaces the five legacy names listed
   above).
 gloss: canonical baseline-value parameter

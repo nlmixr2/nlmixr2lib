@@ -83,8 +83,8 @@ Muir_2026_lactatedRingers_horse <- function() {
     lk21 <- log(4.15e-3); label("Peripheral-to-central rate constant k21 (1/min)") # Table 1, 'k21' = 4.15 x 10^-3 /min
 
     # Covariate effects: Table 1 and its footnote equations (power models)
-    e_sbp_kel <- -4.58; label("Power exponent of SBP / 112.5 on k10 (unitless)") # Table 1, 'Effect of SAP (mm Hg) on k10' = -4.58
-    e_hgb_recruited_mass_k12 <- 0.71; label("Power exponent of recruited Hb mass / 152 g on k12 (unitless)") # Table 1, 'Effect of Hb recruitment on k12' = 0.71
+    cov_sbp_kel <- -4.58; label("Power exponent of SBP / 112.5 on k10 (unitless)") # Table 1, 'Effect of SAP (mm Hg) on k10' = -4.58
+    cov_hgb_recruited_mass_k12 <- 0.71; label("Power exponent of recruited Hb mass / 152 g on k12 (unitless)") # Table 1, 'Effect of Hb recruitment on k12' = 0.71
 
     # IIV: no final-model OMEGA is printed (Table 1's CV% column is the theta
     # RSE%, SE / estimate). These are the authors' converged base 2-VOFS
@@ -103,8 +103,8 @@ Muir_2026_lactatedRingers_horse <- function() {
   model({
     # Individual parameters (Table 1 footnote equations; exponential IIV per Code S1 stparm())
     vc <- exp(lvc + etalvc)
-    kel <- exp(lkel + etalkel) * (SBP / 112.5)^e_sbp_kel
-    k12 <- exp(lk12 + etalk12) * (HGB_RECRUITED_MASS / 152)^e_hgb_recruited_mass_k12
+    kel <- exp(lkel + etalkel) * (SBP / 112.5)^cov_sbp_kel
+    k12 <- exp(lk12 + etalk12) * (HGB_RECRUITED_MASS / 152)^cov_hgb_recruited_mass_k12
     k21 <- exp(lk21 + etalk21)
 
     # States are volume expansions above baseline (mL): central = vc_expanded - Vc,

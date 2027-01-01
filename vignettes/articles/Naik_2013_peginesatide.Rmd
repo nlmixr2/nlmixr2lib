@@ -447,7 +447,7 @@ limited to the model-derived quantities the paper does report.
   `rxode2::zeroRe()` to drop the IIV.
 
 - **ESAD covariate column.** The Naik 2013 ESAD covariate is registered
-  canonically in `inst/references/covariate-columns.md` as a new entry
+  canonically in `data-raw/registers/covariates/` as a new entry
   ratified alongside this extraction. The covariate effect on baseline
   hemoglobin is gated by `ESADF = (ESAD > 0)` to mirror the paper's
   handling of "no prior ESA dose information available" cases (ESAD = 0).

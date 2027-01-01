@@ -1,0 +1,24 @@
+names:
+- lcl_tpp_kdes
+type: log-transformed-pk
+role: 'Log-scale first-order rate constant, per unit of TIME POSTPARTUM (`TPP`), at
+  which pregnancy-induced excess clearance present at delivery decays back toward
+  the nonpregnant baseline: `CL/F(TPP) = CL_BL + DeltaCL_DEL * exp(-cl_tpp_kdes *
+  TPP)` (1 / week of postpartum time in the founding model). `log(2) / cl_tpp_kdes`
+  is the postpartum recovery half-life.'
+source_aliases:
+- alias: k
+  note: '`k` -- Polepally 2014 Table 3 and Table 4 (''k (1/week)'' = 1.27, 10.5% RSE;
+    t1/2 = 0.55 weeks), first-order monoexponential decline of postpartum CL/F toward
+    baseline.'
+  from: bullet
+example_models: Polepally_2014_lamotrigine.R
+notes: 'Ratified by the maintainers 2026-12-29. Mirrors the physiological-clock `lvc_pna_kdes`
+  precedent: the `_tpp_` anchor marks that the clock is maternal time postpartum (`TPP`,
+  weeks) rather than time on treatment (`t`), which is what the `_exp_kdes` family
+  measures; the `_kdes` role token is reused so both families are found by the same
+  stem. Distinct from `lkdeg` (turnover / protein degradation rate constant) and from
+  `lcl_exp_kdes` (treatment-time exponential clearance decay).'
+gloss: canonical log-transformed postpartum-time decay-rate constant of pregnancy-induced
+  excess clearance
+section: Log-transformed structural PK parameters

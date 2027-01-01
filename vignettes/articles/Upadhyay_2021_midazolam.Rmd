@@ -69,8 +69,8 @@ centre formed an external validation cohort that was not used for estimation.
 | Survival S(t) = exp(-integral of h) | -- | Equation 5 |
 | Constant baseline hazard (no Gompertz / Weibull term) | -- | Results, PTTE Analysis |
 | Baseline hazard `lhaz_base` | 0.0373 1/h | Table 2 |
-| Blinded-midazolam effect `e_on_treatment_haz` | -0.506 | Table 2 |
-| PRISM II slope `e_prism_ii_haz` | -0.0492 per point | Table 2 |
+| Blinded-midazolam effect `cov_on_treatment_haz` | -0.506 | Table 2 |
+| PRISM II slope `cov_prism_ii_haz` | -0.0492 per point | Table 2 |
 | PRISM II centring | 16 | Results final-model equation; Table 1 median |
 | Dropout hazard `lhaz_drop` | 0.00237 1/h | Table 2 |
 | Final model h(t) = 0.037 (1 - 0.506 Midazolam) exp(-0.049 (PRISMII - 16)) | -- | Results, after Table 2 |

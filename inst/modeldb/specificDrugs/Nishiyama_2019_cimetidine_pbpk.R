@@ -53,7 +53,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
   covariateData <- list()
 
   # Compartment vocabulary. `urine` is canonical
-  # (inst/references/compartment-names.md). `is_liver` (hepatic
+  # (data-raw/registers/compartments/). `is_liver` (hepatic
   # extracellular / sinusoidal space) and `int_liver` (hepatocyte space)
   # are the unsegmented forms of the `is_liver<n>` / `int_liver<n>` stems
   # used by the registered models of this same Sugiyama-laboratory

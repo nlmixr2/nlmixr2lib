@@ -91,8 +91,8 @@ Yamaguchi_2024_cefiderocol <- function() {
 
     # Allometric exponents taken from Shimamura 2007 (paper ref 21), shared
     # by CL and Q and by V1 and V2.
-    e_wt_cl_q <- fixed(0.578); label("Allometric exponent on body weight for CL and Q (unitless)") # Eqs. 1 and 3; Table 4 'Power on CL and Q' = 0.578
-    e_wt_vc_vp <- fixed(0.677); label("Allometric exponent on body weight for V1 and V2 (unitless)") # Eqs. 2 and 4; Table 4 'Power on V1 and V2' = 0.677
+    cov_wt_cl_q <- fixed(0.578); label("Allometric exponent on body weight for CL and Q (unitless)") # Eqs. 1 and 3; Table 4 'Power on CL and Q' = 0.578
+    cov_wt_vc_vp <- fixed(0.677); label("Allometric exponent on body weight for V1 and V2 (unitless)") # Eqs. 2 and 4; Table 4 'Power on V1 and V2' = 0.677
 
     # Renal-maturation constants set to the glomerular-filtration-rate values
     # of Rhodin 2009 (paper refs 22-23).
@@ -114,10 +114,10 @@ Yamaguchi_2024_cefiderocol <- function() {
     # Sigmoidal renal maturation on CL, PAGE in weeks (Eq. 1)
     fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
 
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl_q * fmat
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc_vp
-    q <- exp(lq) * WT^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * WT^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl_q * fmat
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc_vp
+    q <- exp(lq) * WT^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * WT^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

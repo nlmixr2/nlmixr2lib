@@ -69,7 +69,7 @@ American, 14% Asian and 6% of multiple races (Table 1).
 | `lka` (Ka) | 0.0102 1/h | Table 3, 'Typical value of Ka' |
 | `lfdepot` (F) | 0.754 | Table 3, 'Typical value of F'; Results 'bioavailability ... 75.4%' |
 | `ltlag` (LAG) | 2.48 h | Table 3, 'Typical value of LAG' |
-| `e_wt_vp`, `vp = V2 * (WT/70)^1.06` | 1.06 | Table 3, 'Power coefficient of weight on V2'; reference weight assumed |
+| `cov_wt_vp`, `vp = V2 * (WT/70)^1.06` | 1.06 | Table 3, 'Power coefficient of weight on V2'; reference weight assumed |
 | `etalcl`, `etalvc`, `etalvp`, `etalq`, `etalka`, `etalfdepot` | 49.1, 37.4, 36.6, 60.6, 59.9, 75.0 %CV | Table 3, Interindividual variability (CV%) |
 | `propSd` | 0.0619 | Table 3, 'Proportional term' (printed 0.619; see Assumptions) |
 | `addSd` | 3.46 ug/mL | Table 3, 'Additive term'; Results 'RV = 3.46 ug/ml' |

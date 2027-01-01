@@ -77,7 +77,7 @@ model files; the cross-walks below collect them in one place for review.
 | `lvmax` (Vmax)                  | `log(1.07)` mg/L/day  | Table 1, Model 1 |
 | `Km`                            | `fixed(0.01)` mg/L    | Table 1, Model 1 (fixed, carried over from Kovalenko 2016) |
 | `lfdepot` (F)                   | `log(0.643)`          | Table 1, Model 1 |
-| `e_wt_vc` (WT exponent on Vc)   | `0.711`               | Table 1, Model 1 ("Vc ~ weight") |
+| `cov_wt_vc` (WT exponent on Vc)   | `0.711`               | Table 1, Model 1 ("Vc ~ weight") |
 | `var(etalvc)`                   | `0.192^2 = 0.036864`  | Supp. Table S2: omega_Vc (SD) = 0.192 |
 | `var(etalkel)`                  | `0.285^2 = 0.081225`  | Supp. Table S2: omega_ke (SD) = 0.285 |
 | `var(etalka)`                   | `0.474^2 = 0.224676`  | Supp. Table S2: omega_ka (SD) = 0.474 |
@@ -100,7 +100,7 @@ model files; the cross-walks below collect them in one place for review.
 | `lvmax`                         | `fixed(log(1.07))` mg/L/day | Supp. Table S3 Model 3 (fixed) |
 | `Km`                            | `fixed(0.01)` mg/L    | Supp. Table S3 Model 3 (fixed) |
 | `lfdepot`                       | `fixed(log(0.642))`   | Supp. Table S3 Model 3 (fixed) |
-| `e_wt_vc` (WT exponent on Vc)   | `0.919`               | Supp. Table S3 Model 3 ("Vc ~ weight") |
+| `cov_wt_vc` (WT exponent on Vc)   | `0.919`               | Supp. Table S3 Model 3 ("Vc ~ weight") |
 | `var(etalvc)`                   | `0.216^2 = 0.046656`  | Supp. Table S3: sigma(ln Vc) = 0.216 |
 | `var(etalkel)`                  | `0.301^2 = 0.090601`  | Supp. Table S3: sigma(ln ke) = 0.301 |
 | `cov(etalvc, etalkel)`          | `-0.373 * 0.216 * 0.301 = -0.024254` | Supp. Table S3: Corr(ln ke, ln Vc) = -0.373 |
@@ -114,11 +114,11 @@ model files; the cross-walks below collect them in one place for review.
 | `lvc` (Vc)                      | `log(2.74)` L         | Supp. Table S3 Model 4 / Table 1 |
 | `lkel` (ke)                     | `log(0.0477)` 1/day   | Supp. Table S3 Model 4 / Table 1 |
 | Fixed parameters (kcp, kpc, ka, MTT, Vm, Km, F) | same as Model 3 | Supp. Table S3 Model 4 |
-| `e_wt_vc`  (WT exponent on Vc)  | `0.817`               | Supp. Table S3 Model 4 / Table 3 |
-| `e_alb_vc` (ALB exponent on Vc) | `-0.653`              | Supp. Table S3 Model 4 / Table 3 |
-| `e_bmi_kel` (BMI exponent on ke) | `0.368`              | Supp. Table S3 Model 4 / Table 3 |
-| `e_score_easi_kel` (EASI exponent on ke) | `0.143`      | Supp. Table S3 Model 4 / Table 3 |
-| `e_race_white_kel` (race White on ke) | `-0.123`        | Supp. Table S3 Model 4 / Table 3 |
+| `cov_wt_vc`  (WT exponent on Vc)  | `0.817`               | Supp. Table S3 Model 4 / Table 3 |
+| `cov_alb_vc` (ALB exponent on Vc) | `-0.653`              | Supp. Table S3 Model 4 / Table 3 |
+| `cov_bmi_kel` (BMI exponent on ke) | `0.368`              | Supp. Table S3 Model 4 / Table 3 |
+| `cov_score_easi_kel` (EASI exponent on ke) | `0.143`      | Supp. Table S3 Model 4 / Table 3 |
+| `cov_race_white_kel` (race White on ke) | `-0.123`        | Supp. Table S3 Model 4 / Table 3 |
 | `var(etalvc)`                   | `0.206^2 = 0.042436`  | Supp. Table S3: sigma(ln Vc) = 0.206 |
 | `var(etalkel)`                  | `0.293^2 = 0.085849`  | Supp. Table S3: sigma(ln ke) = 0.293 |
 | `cov(etalvc, etalkel)`          | `-0.450 * 0.206 * 0.293 = -0.0271611` | Supp. Table S3: Corr(ln ke, ln Vc) = -0.450 |
@@ -503,7 +503,7 @@ Phase 3 cohort; Model 1 used the earlier rich Phase 1/2 data.
   demographics table can re-scale by overriding these reference values
   in the `model()` block.
 - For the dichotomous race (White) covariate, the implementation form
-  `ke * (1 + e_race_white_kel * RACE_WHITE)` follows the Zhang 2021
+  `ke * (1 + cov_race_white_kel * RACE_WHITE)` follows the Zhang 2021
   dupilumab ADA-covariate precedent (same drug, same authorship group).
   The published theta = -0.123 implies a ~12% slower linear elimination
   rate for White subjects relative to the non-White reference.

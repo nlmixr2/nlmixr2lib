@@ -94,7 +94,7 @@ Zecchin_2016_survival <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no new lesion appeared as of the current time)",
-      notes = "Step-function flag, not a transient pulse. The bundle's Simulated_OS.csv encodes this column as `NWLSCOV`; the source `$INPUT` column is `NEW_LESION`. Hazard effect: multiplicative `exp(e_nwls_haz * NEW_LESION)` with `e_nwls_haz = 1.23` (Output_real_OS.lst FINAL TH5 / Zecchin 2016 Table 2 gamma_NewLes(t) = 1.23).",
+      notes = "Step-function flag, not a transient pulse. The bundle's Simulated_OS.csv encodes this column as `NWLSCOV`; the source `$INPUT` column is `NEW_LESION`. Hazard effect: multiplicative `exp(cov_nwls_haz * NEW_LESION)` with `cov_nwls_haz = 1.23` (Output_real_OS.lst FINAL TH5 / Zecchin 2016 Table 2 gamma_NewLes(t) = 1.23).",
       source_name = "NEW_LESION"
     ),
     TUM_SLD = list(
@@ -110,7 +110,7 @@ Zecchin_2016_survival <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ECOG = 0; fully active / asymptomatic)",
-      notes = "Time-fixed per subject. The Zecchin 2016 paper dichotomizes ECOG to 0 vs >=1 at enrolment because of the small number of patients with ECOG > 1 in the trial cohort (Zecchin 2016 Methods). The bundle's Simulated_OS.csv ships an already-binarized `ECOG` column with values in {0, 1}, so the model's `ECOG_GE1` covariate maps directly from the bundle's `ECOG` column. Hazard effect: multiplicative `exp(e_ecog_haz * ECOG_GE1)` with `e_ecog_haz = 0.516` (Output_real_OS.lst FINAL TH6 / Zecchin 2016 Table 2 gamma_ECOG = 0.518).",
+      notes = "Time-fixed per subject. The Zecchin 2016 paper dichotomizes ECOG to 0 vs >=1 at enrolment because of the small number of patients with ECOG > 1 in the trial cohort (Zecchin 2016 Methods). The bundle's Simulated_OS.csv ships an already-binarized `ECOG` column with values in {0, 1}, so the model's `ECOG_GE1` covariate maps directly from the bundle's `ECOG` column. Hazard effect: multiplicative `exp(cov_ecog_haz * ECOG_GE1)` with `cov_ecog_haz = 0.516` (Output_real_OS.lst FINAL TH6 / Zecchin 2016 Table 2 gamma_ECOG = 0.518).",
       source_name = "ECOG"
     )
   )
@@ -135,10 +135,10 @@ Zecchin_2016_survival <- function() {
     # 30.4375-day average month — matching the .lst FINAL TH1.
     llam_haz  <- log(0.001183); label("Weibull baseline-hazard scale parameter, lambda_OS (1/day)")  # Output_real_OS.lst FINAL TH1 = 1.18E-03; Zecchin 2016 Table 2 lambda_OS = 0.036 (1/month) = 0.001183 (1/day)
     lalfa_haz <- log(2.004);    label("Weibull baseline-hazard shape parameter, alpha_OS (unitless)") # Output_real_OS.lst FINAL TH2 = 2.00E+00; Zecchin 2016 Table 2 alpha_OS = 1.99
-    e_sld0_haz <- 0.2084;       label("Hazard log-linear coefficient on baseline SLD/70 (unitless)")  # Output_real_OS.lst FINAL TH3 = 2.08E-01; Zecchin 2016 Table 2 gamma_SLD0 = 0.189 (small rounding)
-    e_tsr_haz  <- 0.9036;       label("Hazard log-linear coefficient on tumour-size ratio TSR(t) capped at week 12 (unitless)") # Output_real_OS.lst FINAL TH4 = 9.04E-01; Zecchin 2016 Table 2 gamma_TSR = 0.893
-    e_nwls_haz <- 1.230;        label("Hazard log-linear coefficient on new-lesion indicator NEW_LESION (unitless)") # Output_real_OS.lst FINAL TH5 = 1.23E+00; Zecchin 2016 Table 2 gamma_NewLes = 1.23
-    e_ecog_haz <- 0.5162;       label("Hazard log-linear coefficient on binary ECOG_GE1 indicator (unitless)") # Output_real_OS.lst FINAL TH6 = 5.16E-01; Zecchin 2016 Table 2 gamma_ECOG = 0.518
+    cov_sld0_haz <- 0.2084;       label("Hazard log-linear coefficient on baseline SLD/70 (unitless)")  # Output_real_OS.lst FINAL TH3 = 2.08E-01; Zecchin 2016 Table 2 gamma_SLD0 = 0.189 (small rounding)
+    cov_tsr_haz  <- 0.9036;       label("Hazard log-linear coefficient on tumour-size ratio TSR(t) capped at week 12 (unitless)") # Output_real_OS.lst FINAL TH4 = 9.04E-01; Zecchin 2016 Table 2 gamma_TSR = 0.893
+    cov_nwls_haz <- 1.230;        label("Hazard log-linear coefficient on new-lesion indicator NEW_LESION (unitless)") # Output_real_OS.lst FINAL TH5 = 1.23E+00; Zecchin 2016 Table 2 gamma_NewLes = 1.23
+    cov_ecog_haz <- 0.5162;       label("Hazard log-linear coefficient on binary ECOG_GE1 indicator (unitless)") # Output_real_OS.lst FINAL TH6 = 5.16E-01; Zecchin 2016 Table 2 gamma_ECOG = 0.518
 
     # IIV. Source NONMEM run wires ETA(1) on LAM with $OMEGA 0 FIX
     # (Output_real_OS.lst FINAL OMEGA(1,1) = 0.00E+00, ETAshrink 100%);
@@ -188,8 +188,8 @@ Zecchin_2016_survival <- function() {
     # t = 0 without affecting the integrated cumulative hazard.
     del <- 1e-6
     hazard <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
-      exp(e_sld0_haz * nsld0 + e_tsr_haz * wts +
-          e_nwls_haz * NEW_LESION + e_ecog_haz * ECOG_GE1)
+      exp(cov_sld0_haz * nsld0 + cov_tsr_haz * wts +
+          cov_nwls_haz * NEW_LESION + cov_ecog_haz * ECOG_GE1)
 
     # Cumulative hazard and survival probability
     d/dt(cumhaz) <- hazard

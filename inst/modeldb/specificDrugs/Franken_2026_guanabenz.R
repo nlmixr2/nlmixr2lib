@@ -102,8 +102,8 @@ Franken_2026_guanabenz <- function() {
 
     # Allometric weight exponents, ESTIMATED (reported with RSE, so not fixed at
     # the canonical 0.75/1), centred on the 15 kg reference child.
-    e_wt_cl <- 0.764; label("Allometric exponent on CL (unitless)")                            # Table 1 final: WT on CL 0.764 (16% RSE)
-    e_wt_vc <- 1.02; label("Allometric exponent on Vc (unitless)")                             # Table 1 final: WT on Vd 1.02 (12% RSE)
+    cov_wt_cl <- 0.764; label("Allometric exponent on CL (unitless)")                            # Table 1 final: WT on CL 0.764 (16% RSE)
+    cov_wt_vc <- 1.02; label("Allometric exponent on Vc (unitless)")                             # Table 1 final: WT on Vd 1.02 (12% RSE)
 
     # Brain-tissue partition (supplementary Eq. 8). Both are marked 'd' in
     # Table 1 (extrapolated from the rat model and brain-mass corrected, NOT
@@ -132,8 +132,8 @@ Franken_2026_guanabenz <- function() {
   model({
     # 1. Individual parameters with allometric weight scaling (reference 15 kg).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 15)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 15)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 15)^cov_wt_vc
     ke0 <- exp(lke0)
     kp_brain <- exp(lkp_brain)
 

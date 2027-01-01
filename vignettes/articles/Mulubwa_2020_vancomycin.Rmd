@@ -47,8 +47,8 @@ information is available programmatically via
 |---|---|---|
 | `lcl` | log(0.102 L/h) at 1.48 kg | Table 2 'CL (L/h)' 0.102 (RSE 8.19%); Eq. 2 |
 | `lvc` | log(0.884 L) at 1.48 kg | Table 2 'Vd (L)' 0.884 (RSE 24%); Eq. 3 |
-| `e_wt_cl` | 0.75, fixed | Methods 'Pharmacokinetic Analysis'; Results; Eq. 2 |
-| `e_wt_vc` | 1, fixed | Methods 'Pharmacokinetic Analysis'; Results; Eq. 3 |
+| `cov_wt_cl` | 0.75, fixed | Methods 'Pharmacokinetic Analysis'; Results; Eq. 2 |
+| `cov_wt_vc` | 1, fixed | Methods 'Pharmacokinetic Analysis'; Results; Eq. 3 |
 | `etalcl` | 0.0015987 = log(1 + 0.04^2) | Table 2 BSV CL 4 %CV; footnote b CV = sqrt(exp(SD^2) - 1) |
 | `etalvc` | 0.25588 = log(1 + 0.54^2) | Table 2 BSV Vd 54 %CV; footnote b |
 | `expSd` | 0.284 | Table 2 residual error 'Exponential' 0.284 (RSE 13.2%) |

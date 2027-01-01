@@ -92,7 +92,7 @@ at 10 mg twice daily (Results).
 | `expSd` | 0.0381 (log-scale additive) | Table 3 'RV (CV)' 3.81%; Methods residual equation |
 | Logistic equation | `logit Pr(Y = 1) = theta0 + theta_cov Cavg` | Methods, hemoglobin-decrease equation |
 | `logit_ref` (theta0) | -4.168 | back-solved, see below; not printed |
-| `e_cav_logit` (theta_cov) | 0.03105 per ng/mL | back-solved, see below; not printed |
+| `cov_cav_logit` (theta_cov) | 0.03105 per ng/mL | back-solved, see below; not printed |
 
 # Virtual cohort
 
@@ -168,7 +168,7 @@ nca <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = 
 cav_nca <- nca |>
   filter(PPTESTCD == "cav") |>
   select(treatment, PPORRES)
-cl_typ <- exp(ini_est(mod_pk)[["lcl"]]) * ini_est(mod_pk)[["e_race_hispanic_cl"]]
+cl_typ <- exp(ini_est(mod_pk)[["lcl"]]) * ini_est(mod_pk)[["cov_race_hispanic_cl"]]
 cav_nca <- cav_nca |>
   mutate(
     dose = as.numeric(sub(" mg BID", "", treatment)),
@@ -427,7 +427,7 @@ data.frame(CAV = cav_grid, p = solve_dec(cav_grid)) |>
 
 # Assumptions and deviations
 
-* **Logistic coefficients back-solved.** `logit_ref` and `e_cav_logit` in
+* **Logistic coefficients back-solved.** `logit_ref` and `cov_cav_logit` in
   `Menon_2025_tofacitinib_hb_decrease` are not printed. They are the exact
   solution of the two placebo-adjusted incidences printed at the 5 and 10 mg
   median Cavg. The resulting model predicts 7.82% at the printed 90th-percentile

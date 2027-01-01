@@ -130,18 +130,18 @@ deVries_2025_durvalumab <- function() {
     # and (1 + 0.00149 * (CRCL - 85.65)); both are encoded below in the
     # (1 + coefficient * (covariate - centre)) form, so the albumin slope
     # carries the minus sign.
-    e_alb_cl <- fixed(-0.035); label("Slope of serum albumin on CL; above 38 g/L (1/(g/L))")                            # ESM 3 $PK: (1 - 0.035 * (ALB - 38))
-    e_crcl_cl <- fixed(0.00149); label("Slope of creatinine clearance on CL; above 85.65 mL/min (1/(mL/min))")          # ESM 3 $PK: (1 + 0.00149 * (CRCL - 85.65))
-    e_ecog_cl <- fixed(0.937); label("Multiplicative effect of ECOG performance status >= 1 on CL, power form on ECOG_GE1 (unitless)")                    # ESM 3 $PK: (0.937 ** FLAECOG)
-    e_sexf_cl <- fixed(0.857); label("Multiplicative effect of female sex on CL, power form on SEXF (unitless)")                                      # ESM 3 $PK: (0.857 ** FLASEX)
-    e_tumsz_cl <- fixed(0.00178); label("Slope of baseline tumor size on CL; above 74.8 mm (1/mm)")                   # ESM 3 $PK: (1 + 0.00178 * (TUMORSIZE - 74.8))
-    e_wt_cl <- fixed(0.389); label("Allometric exponent of body weight on CL (unitless)")                              # ESM 3 $PK: ((WT / 69.8) ** 0.389)
+    cov_alb_cl <- fixed(-0.035); label("Slope of serum albumin on CL; above 38 g/L (1/(g/L))")                            # ESM 3 $PK: (1 - 0.035 * (ALB - 38))
+    cov_crcl_cl <- fixed(0.00149); label("Slope of creatinine clearance on CL; above 85.65 mL/min (1/(mL/min))")          # ESM 3 $PK: (1 + 0.00149 * (CRCL - 85.65))
+    cov_ecog_cl <- fixed(0.937); label("Multiplicative effect of ECOG performance status >= 1 on CL, power form on ECOG_GE1 (unitless)")                    # ESM 3 $PK: (0.937 ** FLAECOG)
+    cov_sexf_cl <- fixed(0.857); label("Multiplicative effect of female sex on CL, power form on SEXF (unitless)")                                      # ESM 3 $PK: (0.857 ** FLASEX)
+    cov_tumsz_cl <- fixed(0.00178); label("Slope of baseline tumor size on CL; above 74.8 mm (1/mm)")                   # ESM 3 $PK: (1 + 0.00178 * (TUMORSIZE - 74.8))
+    cov_wt_cl <- fixed(0.389); label("Allometric exponent of body weight on CL (unitless)")                              # ESM 3 $PK: ((WT / 69.8) ** 0.389)
 
     # ---- Covariate effects on Vmax and the volumes -----------------------
-    e_spdl1_vmax <- fixed(0.00336); label("Slope of soluble PD-L1 on Vmax; above 124.8 pg/mL (1/(pg/mL))")              # ESM 3 $PK: (1 + 0.00336 * (SPDL1 - 124.8))
-    e_sexf_vc <- fixed(0.835); label("Multiplicative effect of female sex on Vc, power form on SEXF (unitless)")                                      # ESM 3 $PK: V1 = 3.51 * (0.835 ** FLASEX) * (...)
-    e_wt_vc <- fixed(0.406); label("Allometric exponent of body weight on Vc (unitless)")                              # ESM 3 $PK: ((WT / 69.8) ** 0.406)
-    e_sexf_vp <- fixed(0.795); label("Multiplicative effect of female sex on Vp, power form on SEXF (unitless)")                                      # ESM 3 $PK: V2 = 3.45 * (0.795 ** FLASEX) * (...)
+    cov_spdl1_vmax <- fixed(0.00336); label("Slope of soluble PD-L1 on Vmax; above 124.8 pg/mL (1/(pg/mL))")              # ESM 3 $PK: (1 + 0.00336 * (SPDL1 - 124.8))
+    cov_sexf_vc <- fixed(0.835); label("Multiplicative effect of female sex on Vc, power form on SEXF (unitless)")                                      # ESM 3 $PK: V1 = 3.51 * (0.835 ** FLASEX) * (...)
+    cov_wt_vc <- fixed(0.406); label("Allometric exponent of body weight on Vc (unitless)")                              # ESM 3 $PK: ((WT / 69.8) ** 0.406)
+    cov_sexf_vp <- fixed(0.795); label("Multiplicative effect of female sex on Vp, power form on SEXF (unitless)")                                      # ESM 3 $PK: V2 = 3.45 * (0.795 ** FLASEX) * (...)
 
     # ---- Between-subject variability -------------------------------------
     # ESM 3 "$OMEGA BLOCK(3) CORRELATION" with a FIX flag on the block:
@@ -176,15 +176,15 @@ deVries_2025_durvalumab <- function() {
     # allometric reference 69.8 kg are the Baverel 2018 reference-patient
     # values printed inside those expressions.
     cl <- exp(lcl + etalcl) *
-      (1 + e_alb_cl * (ALB - 38)) *
-      (1 + e_crcl_cl * (CRCL - 85.65)) *
-      e_ecog_cl^ECOG_GE1 *
-      e_sexf_cl^SEXF *
-      (1 + e_tumsz_cl * (TUMSZ - 74.8)) *
-      (WT / 69.8)^e_wt_cl
-    vmax <- exp(lvmax) * (1 + e_spdl1_vmax * (SPDL1 - 124.8))
-    vc <- exp(lvc + etalvc) * e_sexf_vc^SEXF * (WT / 69.8)^e_wt_vc
-    vp <- exp(lvp + etalvp) * e_sexf_vp^SEXF
+      (1 + cov_alb_cl * (ALB - 38)) *
+      (1 + cov_crcl_cl * (CRCL - 85.65)) *
+      cov_ecog_cl^ECOG_GE1 *
+      cov_sexf_cl^SEXF *
+      (1 + cov_tumsz_cl * (TUMSZ - 74.8)) *
+      (WT / 69.8)^cov_wt_cl
+    vmax <- exp(lvmax) * (1 + cov_spdl1_vmax * (SPDL1 - 124.8))
+    vc <- exp(lvc + etalvc) * cov_sexf_vc^SEXF * (WT / 69.8)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * cov_sexf_vp^SEXF
     q <- exp(lq)
     km <- exp(lkm)
     d1 <- exp(ld1)

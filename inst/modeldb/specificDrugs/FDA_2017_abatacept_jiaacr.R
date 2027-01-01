@@ -171,7 +171,7 @@ FDA_2017_abatacept_jiaacr <- function() {
     logitstep1      <- -0.598; label("Logit decrement from JIAACR30 to JIAACR50 threshold (unitless)")                # Table 19, p. 42: 'AL2: Intercept for JIAACR50 (logit)' = -0.598 (%SEM 14.3)
     logitstep2      <- -0.794; label("Logit decrement from JIAACR50 to JIAACR70 threshold (unitless)")                # Table 19, p. 42: 'AL3: Intercept for JIAACR70 (logit)' = -0.794 (%SEM 11.6)
     logitstep3      <- -2.03;  label("Logit decrement from JIAACR70 to JIAACR100 threshold (unitless)")               # Table 19, p. 42: 'AL4: Intercept for JIAACR100 (logit)' = -2.03 (%SEM 8.78)
-    e_ctrough_logit <-  0.678; label("Log-odds slope on log(CTROUGH / 20.23 ug/mL) for JIAACR response (unitless)")   # Table 19, p. 42: 'BCONC: Slope for log(Cminss) (1/[ug/mL])' = 0.678 (%SEM 16.4)
+    cov_ctrough_logit <-  0.678; label("Log-odds slope on log(CTROUGH / 20.23 ug/mL) for JIAACR response (unitless)")   # Table 19, p. 42: 'BCONC: Slope for log(Cminss) (1/[ug/mL])' = 0.678 (%SEM 16.4)
 
     # The source likelihood is ordered-categorical (multinomial) and estimates
     # no residual error; these fixed placeholders satisfy the nlmixr2
@@ -185,7 +185,7 @@ FDA_2017_abatacept_jiaacr <- function() {
   model({
     # Exposure effect centered at Cminss = 20.23 ug/mL (p. 42:
     # EFF = BCONC * (LOG(CMINSS) - LOG(20.23))).
-    eff <- e_ctrough_logit * (log(CTROUGH) - log(20.23))
+    eff <- cov_ctrough_logit * (log(CTROUGH) - log(20.23))
 
     # Cumulative logits for JIAACR30, JIAACR50, JIAACR70, and JIAACR100.
     logit_jiaacr30  <- logite0 + eff

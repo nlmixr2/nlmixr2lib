@@ -19,7 +19,7 @@ Chen_2021_ganciclovir <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper computes CrCl with the Cockcroft-Gault equation in raw mL/min and does NOT divide by BSA. Dataset values must therefore be raw Cockcroft-Gault CrCl, not the BSA-normalized form normally implied by the canonical CRCL register entry. Linear-deviation effect on CL/F as `(1 + e_crcl_cl * CRCL / 68.3)`; the centring value 68.3 mL/min is the value the source equation uses (close to but not equal to the modeling-group median CrCl of 64.5 mL/min reported in Table 1).",
+      notes = "Source paper computes CrCl with the Cockcroft-Gault equation in raw mL/min and does NOT divide by BSA. Dataset values must therefore be raw Cockcroft-Gault CrCl, not the BSA-normalized form normally implied by the canonical CRCL register entry. Linear-deviation effect on CL/F as `(1 + cov_crcl_cl * CRCL / 68.3)`; the centring value 68.3 mL/min is the value the source equation uses (close to but not equal to the modeling-group median CrCl of 64.5 mL/min reported in Table 1).",
       source_name = "CLcr"
     )
   )
@@ -58,7 +58,7 @@ Chen_2021_ganciclovir <- function() {
     # CL/F_i = theta1 * (1 + CLcr/68.3 * theta_CLcr) * exp(eta_CL). The
     # centring value 68.3 mL/min appears in the published equation; raw
     # Cockcroft-Gault CrCl in mL/min (NOT BSA-normalized).
-    e_crcl_cl <- 1.08 ; label("Cockcroft-Gault CrCl linear coefficient on CL/F via (1 + e_crcl_cl * CRCL / 68.3) (unitless)") # Chen 2021 Table 3 Final theta7 = 1.08
+    cov_crcl_cl <- 1.08 ; label("Cockcroft-Gault CrCl linear coefficient on CL/F via (1 + cov_crcl_cl * CRCL / 68.3) (unitless)") # Chen 2021 Table 3 Final theta7 = 1.08
 
     # Inter-individual variability -- Chen 2021 Table 3 Final 'omega (%)' is the
     # standard deviation of the log-scale random effect expressed as a
@@ -72,13 +72,11 @@ Chen_2021_ganciclovir <- function() {
 
     # Residual unexplained variability -- Chen 2021 Methods: log-transformed
     # observation, ln(Cobs) = ln(Cpred) + epsilon with var(epsilon) = sigma^2.
-    # Per the NONMEM-to-nlmixr2 mapping, "additive on the log scale" is
-    # proportional in linear space. Table 3 reports 'Residual variance delta =
-    # 42.9' alongside %-formatted IIV; we read delta as a percentage (i.e. the
-    # log-scale residual SD x 100, sigma = 0.429), consistent with the
-    # IIV-row convention. The interpretation is documented in the vignette
-    # Errata.
-    propSd <- 0.429 ; label("Proportional residual error (fraction)")                     # Chen 2021 Table 3 Final delta = 42.9
+    # Table 3 reports 'Residual variance delta = 42.9' alongside %-formatted
+    # IIV; delta is read as a percentage (the log-scale residual SD x 100,
+    # sigma = 0.429), consistent with the IIV-row convention. The
+    # interpretation is documented in the vignette Errata.
+    expSd <- 0.429 ; label("Residual SD on the log scale (unitless)")                     # Chen 2021 Table 3 Final delta = 42.9
   })
 
   model({
@@ -86,7 +84,7 @@ Chen_2021_ganciclovir <- function() {
     # Table 3 footnote gives CL/F as theta1 * (1 + CLcr/68.3 * theta_CLcr); a
     # patient at CLcr = 68.3 mL/min has typical CL/F = 7.09 * (1 + 1.08) =
     # 14.75 L/h, close to the base-model CL/F of 15.8 L/h.
-    cl   <- exp(lcl + etalcl) * (1 + e_crcl_cl * CRCL / 68.3)
+    cl   <- exp(lcl + etalcl) * (1 + cov_crcl_cl * CRCL / 68.3)
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq  + etalq)
     vp   <- exp(lvp + etalvp)
@@ -111,6 +109,6 @@ Chen_2021_ganciclovir <- function() {
     # Concentration in mg/L (dose mg, vc L). The source paper reports
     # GCV plasma concentrations in mg/L; the unit-rescaling factor is 1.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

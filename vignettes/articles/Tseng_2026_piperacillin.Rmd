@@ -76,7 +76,7 @@ comment naming its origin. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lvc` (tvV) | 11.95 L | Table 2, Fixed Effect `tvV`; RSE 36.5%; bootstrap median 12.22 (95% CI 8.75-19.78) |
 | `lcl` (tvCL) | 4.89 L/h | Table 2, Fixed Effect `tvCL`; RSE 19.0%; bootstrap median 4.98 (95% CI 3.99-6.63) |
-| `e_crcl_cl` (theta eGFR) | 1.12 | Table 2, Fixed Effect `theta eGFR`; RSE 29.5%; bootstrap median 1.15 (95% CI 0.37-1.76) |
+| `cov_crcl_cl` (theta eGFR) | 1.12 | Table 2, Fixed Effect `theta eGFR`; RSE 29.5%; bootstrap median 1.15 (95% CI 0.37-1.76) |
 | eGFR reference constant | 104.368 mL/min/1.73 m^2 | Table 2 Notes, printed formula |
 | `etalcl` variance | 0.1225 (= 0.35^2) | Table 2, Random Effect `omega CL` = 0.35; RSE 21.0%; CV 36.17%; shrinkage 0.027 |
 | no eta on `lvc` | n/a | Table 2 footnote: `omega V` removed for 83.2% shrinkage |

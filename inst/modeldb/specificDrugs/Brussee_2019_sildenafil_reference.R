@@ -104,8 +104,8 @@ Brussee_2019_sildenafil_reference <- function() {
     lvc <- log(540); label("Apparent volume of distribution at 28 kg (L)")           # Table III (Reference model): (V/F)_28kg = 540 L (RSE 33%)
 
     # Body-weight power exponents (Table III, Reference model)
-    e_wt_cl <- 1.08; label("Body weight power exponent on CL/F (unitless)")          # Table III (Reference model): k1 = 1.08 (RSE 11%)
-    e_wt_vc <- 3.18; label("Body weight power exponent on V/F (unitless)")           # Table III (Reference model): k2 = 3.18 (RSE 10%)
+    cov_wt_cl <- 1.08; label("Body weight power exponent on CL/F (unitless)")          # Table III (Reference model): k1 = 1.08 (RSE 11%)
+    cov_wt_vc <- 3.18; label("Body weight power exponent on V/F (unitless)")           # Table III (Reference model): k2 = 3.18 (RSE 10%)
 
     # Interindividual variability (Table III, Reference model, variance omega^2)
     etalcl ~ 0.493  # Table III (Reference model): 'omega^2 CL/F' = 0.493 (RSE 14%)
@@ -121,8 +121,8 @@ Brussee_2019_sildenafil_reference <- function() {
 
     # Individual PK parameters (Eq. 1, Eq. 3, Table III Reference model)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref_cl)^e_wt_cl
-    vc <- exp(lvc) * (WT / wt_ref_vc)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref_cl)^cov_wt_cl
+    vc <- exp(lvc) * (WT / wt_ref_vc)^cov_wt_vc
 
     # Micro-constant
     kel <- cl / vc

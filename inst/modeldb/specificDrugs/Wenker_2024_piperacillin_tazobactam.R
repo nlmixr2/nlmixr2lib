@@ -63,7 +63,7 @@ Wenker_2024_piperacillin_tazobactam <- function() {
         "percent scale (Wenker 2024 Figure 1 x-axis, labelled 'Percent of time > MIC').",
         "The HFIM circulates protein-free Mueller-Hinton broth, so the free fraction is 1 and",
         "fT>MIC equals T>MIC in this system.",
-        "Not previously in inst/references/covariate-columns.md; registered with this extraction",
+        "Not previously in data-raw/registers/covariates/; registered with this extraction",
         "as the first member of the FTMIC_<DRUG> family, parallel to the AUC_<DRUG> family",
         "(AUC_TILM and siblings) for interval-integrated exposure driving a PK/PD-index model.",
         sep = " ",
@@ -156,7 +156,7 @@ Wenker_2024_piperacillin_tazobactam <- function() {
     lhill <- log(2.11)
     label("Sigmoidicity (Hill) coefficient on the PK/PD index (unitless)")
     # Wenker 2024 Figure 1 panel annotation: gam = 2.11. Canonical PD Hill
-    # exponent (parameter-names.md: lhill is the canonical for the
+    # exponent (data-raw/registers/parameters/: lhill is the canonical for the
     # sigmoidicity coefficient of a sigmoidal Emax function, whatever the
     # source paper calls it).
 

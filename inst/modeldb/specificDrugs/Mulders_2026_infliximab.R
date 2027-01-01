@@ -69,15 +69,15 @@ Mulders_2026_infliximab <- function() {
     lq <- log(0.140); label("Intercompartmental clearance for the reference patient (L/day)") # Table 2: Q 0.140 L/day (RSE 31%); footnote equation prints 0.147
 
     # Covariate effects on CL (Table 2, 'Covariate effects')
-    e_wt_cl <- 0.465; label("Power exponent of body weight on CL, WT/70 (unitless)") # Table 2: 0.465 (RSE 32%)
-    e_alb_cl <- -0.931; label("Power exponent of serum albumin on CL, ALB/44 (unitless)") # Table 2: -0.931 (RSE 19%)
-    e_ada_cl <- 4.19; label("Multiplicative factor on CL when anti-drug antibodies are present (unitless)") # Table 2: 4.19 (RSE 11%)
-    e_dis_perianal_fistula_sev_cl <- 1.23; label("Multiplicative factor on CL for progressive perianal fistulizing disease, TOpClass >= 2c-i (unitless)") # Table 2: 1.23 (RSE 7%)
+    cov_wt_cl <- 0.465; label("Power exponent of body weight on CL, WT/70 (unitless)") # Table 2: 0.465 (RSE 32%)
+    cov_alb_cl <- -0.931; label("Power exponent of serum albumin on CL, ALB/44 (unitless)") # Table 2: -0.931 (RSE 19%)
+    cov_ada_cl <- 4.19; label("Multiplicative factor on CL when anti-drug antibodies are present (unitless)") # Table 2: 4.19 (RSE 11%)
+    cov_dis_perianal_fistula_sev_cl <- 1.23; label("Multiplicative factor on CL for progressive perianal fistulizing disease, TOpClass >= 2c-i (unitless)") # Table 2: 1.23 (RSE 7%)
 
     # Weight exponents on Vc, Vp, Q fixed to Hanzel 2021 (Table 2 '#' footnote)
-    e_wt_vc <- fixed(0.385); label("Power exponent of body weight on Vc, WT/70 (unitless)") # Table 2: 0.385 # (fixed, Hanzel 2021)
-    e_wt_vp <- fixed(1.08); label("Power exponent of body weight on Vp, WT/70 (unitless)") # Table 2: 1.08 # (fixed, Hanzel 2021)
-    e_wt_q <- fixed(1.26); label("Power exponent of body weight on Q, WT/70 (unitless)") # Table 2: 1.26 # (fixed, Hanzel 2021)
+    cov_wt_vc <- fixed(0.385); label("Power exponent of body weight on Vc, WT/70 (unitless)") # Table 2: 0.385 # (fixed, Hanzel 2021)
+    cov_wt_vp <- fixed(1.08); label("Power exponent of body weight on Vp, WT/70 (unitless)") # Table 2: 1.08 # (fixed, Hanzel 2021)
+    cov_wt_q <- fixed(1.26); label("Power exponent of body weight on Q, WT/70 (unitless)") # Table 2: 1.26 # (fixed, Hanzel 2021)
 
     # IIV on CL only (Methods 2.4); Table 2 'IIV on CL (%)' = 28.0 (CV%),
     # omega^2 = log(1 + 0.28^2) = 0.075478
@@ -92,13 +92,13 @@ Mulders_2026_infliximab <- function() {
     #   CL = 0.324 * (albumin/44)^-0.931 * (weight/70)^0.465 * 4.19^ADA * 1.23^fistula
     #   Vc = Vc_typ * (weight/70)^0.385; Vp = Vp_typ * (weight/70)^1.08; Q = Q_typ * (weight/70)^1.26
     cl <- exp(lcl + etalcl) *
-      (ALB / 44)^e_alb_cl *
-      (WT / 70)^e_wt_cl *
-      e_ada_cl^ADA_POS *
-      e_dis_perianal_fistula_sev_cl^DIS_PERIANAL_FISTULA_SEV
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq) * (WT / 70)^e_wt_q
+      (ALB / 44)^cov_alb_cl *
+      (WT / 70)^cov_wt_cl *
+      cov_ada_cl^ADA_POS *
+      cov_dis_perianal_fistula_sev_cl^DIS_PERIANAL_FISTULA_SEV
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

@@ -78,8 +78,8 @@ baseline and last-dose summaries are in Table S3.
 | `lvc` | log(2.28 L) | Table 2, V1 |
 | `lvp` | log(1.81 L) | Table 2, V2 |
 | `lq` | log(0.018 L/h) | Table 2, Q |
-| `e_alb_cl` | -1.48, reference 3.6 g/dL | Table 2, theta for albumin; Results final CL equation |
-| `e_crcl_cl` | 0.411, reference 70 mL/min/1.73 m$^2$ | Table 2, theta for eGFR; Results final CL equation |
+| `cov_alb_cl` | -1.48, reference 3.6 g/dL | Table 2, theta for albumin; Results final CL equation |
+| `cov_crcl_cl` | 0.411, reference 70 mL/min/1.73 m$^2$ | Table 2, theta for eGFR; Results final CL equation |
 | Covariate form `(COV/median)^theta` | -- | Methods, continuous-covariate equation |
 | `cl_time_max` | -0.285 (held constant) | Table 2, theta for EMAX; Methods (from Osawa et al.) |
 | `lcl_t50` | log(1510 h) (held constant) | Table 2, theta for TM50; Methods. The final CL equation prints 1501 (see Errata) |

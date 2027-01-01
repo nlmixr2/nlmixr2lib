@@ -9,7 +9,7 @@ Hahn_2016_ringerAcetate <- function() {
       description = "Biological sex indicator, 1 = female, 0 = male",
       units = "(binary)",
       type = "binary",
-      reference_category = "Female (SEXF = 1) is the reference subject of the typical values; the paper's male-indicator effects are applied as exp(e_sexf_<param> * (1 - SEXF))",
+      reference_category = "Female (SEXF = 1) is the reference subject of the typical values; the paper's male-indicator effects are applied as exp(cov_sexf_<param> * (1 - SEXF))",
       notes = "Source dataset column 'Gender' coded female = 1, male = 2; the paper's covariate equations use female = 0, male = 1 (Results, covariate equations). The published coefficients are kept verbatim and applied to the male indicator (1 - SEXF), as in Bajaj_2017_nivolumab and Wada_2023_sparsentan, so the typical values tvVc, tvk21 and tvk10 remain those of a woman. Additional file 2 labels the three gender rows 'Female gender'; that label contradicts the main-text equations, Figure 2 (men have the larger Vc and k21 and the smaller k10) and the reported half-lives (ln 2 / tvk10 = 24.6 min matches the 24 min given for women), so the main-text orientation is used.",
       source_name = "Gender"
     ),
@@ -71,10 +71,10 @@ Hahn_2016_ringerAcetate <- function() {
     lkel_nonren <- log(0.00897557); label("Non-urinary (reversible) elimination rate constant, tvkb (1/min)") # Additional file 2 row 'tvkb' = 0.00897557; Table 2 tvkb 9.0 x 10^-3 1/min
 
     # Covariate effects (exponential, male indicator; female reference)
-    e_dose_vc <- 0.385322; label("Power exponent of infusion rate per kg (normalised to 0.82 mL/kg/min) on Vc (unitless)") # Additional file 2 row 'dVdDosemlkgmi' = 0.385322; Table 2 'tvVc Dose/min/kg' 0.39
-    e_sexf_vc <- 0.506813; label("Log-scale effect of male sex on Vc, applied to (1 - SEXF) (unitless)") # Additional file 2 row 'dVdGender1' = 0.506813; Table 2 'tvVc Male gender' 0.51
-    e_sexf_k21 <- 0.50077; label("Log-scale effect of male sex on k21, applied to (1 - SEXF) (unitless)") # Additional file 2 row 'dK21dGender1' = 0.50077; Table 2 'tvk21 Male gender' 0.50
-    e_sexf_kel_renal <- -0.449572; label("Log-scale effect of male sex on k10, applied to (1 - SEXF) (unitless)") # Additional file 2 row 'dKedGender1' = -0.449572; Table 2 'tvk10 Male gender' -0.44
+    cov_dose_vc <- 0.385322; label("Power exponent of infusion rate per kg (normalised to 0.82 mL/kg/min) on Vc (unitless)") # Additional file 2 row 'dVdDosemlkgmi' = 0.385322; Table 2 'tvVc Dose/min/kg' 0.39
+    cov_sexf_vc <- 0.506813; label("Log-scale effect of male sex on Vc, applied to (1 - SEXF) (unitless)") # Additional file 2 row 'dVdGender1' = 0.506813; Table 2 'tvVc Male gender' 0.51
+    cov_sexf_k21 <- 0.50077; label("Log-scale effect of male sex on k21, applied to (1 - SEXF) (unitless)") # Additional file 2 row 'dK21dGender1' = 0.50077; Table 2 'tvk21 Male gender' 0.50
+    cov_sexf_kel_renal <- -0.449572; label("Log-scale effect of male sex on k10, applied to (1 - SEXF) (unitless)") # Additional file 2 row 'dKedGender1' = -0.449572; Table 2 'tvk10 Male gender' -0.44
 
     # Residual error (additive, one per dependent variable)
     addSd <- 0.0229295; label("Additive residual error SD of the plasma dilution Cc (fraction)") # Additional file 2 row 'stdev0' = 0.0229295; Methods 'additive error model'
@@ -86,10 +86,10 @@ Hahn_2016_ringerAcetate <- function() {
     male <- 1 - SEXF
 
     # Individual parameters (Results, covariate equations; mean rate 0.82 mL/min/kg)
-    vc <- exp(lvc + e_sexf_vc * male) * (DOSE_RINGERACETATE_MLKGMIN / 0.82)^e_dose_vc
+    vc <- exp(lvc + cov_sexf_vc * male) * (DOSE_RINGERACETATE_MLKGMIN / 0.82)^cov_dose_vc
     k12 <- exp(lk12)
-    k21 <- exp(lk21 + e_sexf_k21 * male)
-    kel_renal <- exp(lkel_renal + e_sexf_kel_renal * male)
+    k21 <- exp(lk21 + cov_sexf_k21 * male)
+    kel_renal <- exp(lkel_renal + cov_sexf_kel_renal * male)
     kel_nonren <- exp(lkel_nonren)
 
     # States are volume EXPANSIONS above baseline (vc - Vc and vt - Vt, mL);

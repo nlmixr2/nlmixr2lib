@@ -84,9 +84,9 @@ Budha_2015_rg7652 <- function() {
     lkm   <- log(4.29);   label("Michaelis-Menten constant Km (ug/mL)")                                          # Budha 2015 Table I final-model Km = 4.29
 
     # ----- PK covariate effects (Budha 2015 Table I covariate block, power form) -----
-    e_age_ka <- -0.886;   label("Power exponent of (AGE / 47 years) on Ka (unitless)")                          # Budha 2015 Table I Age ~ Ka = -0.886
-    e_wt_cl  <-  0.813;   label("Power exponent of (WT / 80 kg) on linear CL (unitless)")                        # Budha 2015 Table I BW ~ CL/F = 0.813
-    e_wt_vc  <-  0.288;   label("Power exponent of (WT / 80 kg) on central V (unitless)")                        # Budha 2015 Table I BW ~ V1 = 0.288
+    cov_age_ka <- -0.886;   label("Power exponent of (AGE / 47 years) on Ka (unitless)")                          # Budha 2015 Table I Age ~ Ka = -0.886
+    cov_wt_cl  <-  0.813;   label("Power exponent of (WT / 80 kg) on linear CL (unitless)")                        # Budha 2015 Table I BW ~ CL/F = 0.813
+    cov_wt_vc  <-  0.288;   label("Power exponent of (WT / 80 kg) on central V (unitless)")                        # Budha 2015 Table I BW ~ V1 = 0.288
 
     # ----- PK inter-individual variability (Budha 2015 Table I BSV column, variances) -----
     # No IIV reported on Vmax or Km ('NE = not estimated' in Table I).
@@ -110,8 +110,8 @@ Budha_2015_rg7652 <- function() {
     # The log-effect captures both the ~45% lower pre-dose baseline LDL-C during the
     # statin run-in (paper: 'about 45% lower'; exp(-0.648) ~= 0.523) and the LDL rebound
     # after statin cessation (paper: 'rebound phenomenon ... approaching the screening levels').
-    e_conmed_statin_mono_ldlc <- -0.648; label("Log-effect of CONMED_STATIN_MONO on the LDL-C Ksyn anchor (unitless)")  # Budha 2015 Table II Statin on screening LDLc = -0.648
-    e_ldlc_emax               <- -1.49;  label("Power exponent of (LDLC / 145 mg/dL) on Emax (unitless)")              # Budha 2015 Table II Baseline ~ Emax = -1.49
+    cov_conmed_statin_mono_ldlc <- -0.648; label("Log-effect of CONMED_STATIN_MONO on the LDL-C Ksyn anchor (unitless)")  # Budha 2015 Table II Statin on screening LDLc = -0.648
+    cov_ldlc_emax               <- -1.49;  label("Power exponent of (LDLC / 145 mg/dL) on Emax (unitless)")              # Budha 2015 Table II Baseline ~ Emax = -1.49
 
     # ----- PD inter-individual variability (Budha 2015 Table II OMEGA block, variances) -----
     etalkdeg ~ 0.162                                                                                            # Budha 2015 Table II omega^2_Kdeg = 0.162
@@ -123,9 +123,9 @@ Budha_2015_rg7652 <- function() {
   })
   model({
     # ----- Individual PK parameters (Budha 2015 Table I reference AGE = 47 y, WT = 80 kg) -----
-    ka   <- exp(lka + etalka) * (AGE / 47)^e_age_ka
-    cl   <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    ka   <- exp(lka + etalka) * (AGE / 47)^cov_age_ka
+    cl   <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
     vmax <- exp(lvmax)
     km   <- exp(lkm)
 
@@ -142,7 +142,7 @@ Budha_2015_rg7652 <- function() {
     # LDLC is the subject's natural (pre-treatment, screening) baseline LDL-C value.
     # IIV on baseline is applied multiplicatively to the input covariate.
     kdeg     <- exp(lkdeg + etalkdeg)
-    emax_ind <- exp(lemax + etalemax) * (LDLC / exp(lldlc))^e_ldlc_emax
+    emax_ind <- exp(lemax + etalemax) * (LDLC / exp(lldlc))^cov_ldlc_emax
     ec50     <- exp(lec50)
     ldlc_bl  <- LDLC * exp(etalldlc)
 
@@ -150,7 +150,7 @@ Budha_2015_rg7652 <- function() {
     # CONMED_STATIN_MONO multiplier reproduces the lower pre-dose baseline LDL during the
     # atorvastatin run-in and the rebound after cessation. RG7652 stimulates Kdeg via an
     # Emax function (Budha 2015 indirect-response equation in Methods).
-    ksyn <- kdeg * ldlc_bl * exp(e_conmed_statin_mono_ldlc * CONMED_STATIN_MONO)
+    ksyn <- kdeg * ldlc_bl * exp(cov_conmed_statin_mono_ldlc * CONMED_STATIN_MONO)
 
     LDL(0) <- ldlc_bl
     d/dt(LDL) <- ksyn - kdeg * (1 + emax_ind * Cc / (ec50 + Cc)) * LDL

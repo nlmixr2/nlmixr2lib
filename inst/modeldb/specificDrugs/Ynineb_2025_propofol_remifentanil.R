@@ -172,21 +172,21 @@ Ynineb_2025_propofol_remifentanil <- function() {
     # -----------------------------------------------------------------
     lcl <- fixed(log(1.89))
     label("Propofol elimination clearance Cl1 at WT 77 kg, LBM 59 kg, HT 177 cm (L/min)") # Companion Eq. 6: Cl1 intercept 1.89
-    e_wt_cl <- fixed(0.0456)
+    cov_wt_cl <- fixed(0.0456)
     label("Linear slope of Cl1 on weight (L/min/kg)") # Companion Eq. 6: +0.0456 (weight - 77)
-    e_lbm_cl <- fixed(-0.0681)
+    cov_lbm_cl <- fixed(-0.0681)
     label("Linear slope of Cl1 on lean body mass (L/min/kg)") # Companion Eq. 6: -0.0681 (lbm - 59)
-    e_ht_cl <- fixed(0.0264)
+    cov_ht_cl <- fixed(0.0264)
     label("Linear slope of Cl1 on height (L/min/cm)") # Companion Eq. 6: +0.0264 (height - 177)
     lvc <- fixed(log(4.27))
     label("Propofol blood (central) volume V1 (L)") # Companion Eq. 6: V1 = 4.27; Table 5 V1 = 4.27
     lq <- fixed(log(1.29))
     label("Propofol blood-muscle clearance Cl2 at age 53 (L/min)") # Companion Eq. 6: Cl2 intercept 1.29
-    e_age_q <- fixed(-0.024)
+    cov_age_q <- fixed(-0.024)
     label("Linear slope of Cl2 on age (L/min/year)") # Companion Eq. 6: -0.024 (age - 53)
     lvp <- fixed(log(18.9))
     label("Propofol muscle volume V2 at age 53 (L)") # Companion Eq. 6: V2 intercept 18.9
-    e_age_vp <- fixed(-0.391)
+    cov_age_vp <- fixed(-0.391)
     label("Linear slope of V2 on age (L/year)") # Companion Eq. 6: -0.391 (age - 53)
     lq2 <- fixed(log(0.836))
     label("Propofol blood-fat clearance Cl3 (L/min)") # Companion Eq. 6: Cl3 = 0.836; Table 5 Cl3 = 0.836
@@ -279,12 +279,12 @@ Ynineb_2025_propofol_remifentanil <- function() {
     # Propofol Schnider clearances and volumes (companion Eq. 6), additive
     # linear covariate effects.
     cl <- exp(lcl) +
-      e_wt_cl * (WT - 77) +
-      e_lbm_cl * (lbm - 59) +
-      e_ht_cl * (HT - 177)
+      cov_wt_cl * (WT - 77) +
+      cov_lbm_cl * (lbm - 59) +
+      cov_ht_cl * (HT - 177)
     vc <- exp(lvc)
-    q <- exp(lq) + e_age_q * (AGE - 53)
-    vp <- exp(lvp) + e_age_vp * (AGE - 53)
+    q <- exp(lq) + cov_age_q * (AGE - 53)
+    vp <- exp(lvp) + cov_age_vp * (AGE - 53)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
     ke0 <- exp(lke0)

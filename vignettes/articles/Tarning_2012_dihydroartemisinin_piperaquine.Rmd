@@ -416,13 +416,7 @@ median to within a few percent. See Assumptions and deviations below.
 - **Residual error encoding.** Tarning 2012 Methods state that the
   natural-log-transformed concentrations were fit with an additive
   residual ('essentially equivalent to an exponential error model
-  on a linear scale'). The model files encode this as proportional
-  residual error on the linear-concentration scale (`Cc ~ prop(propSd)`)
-  per the Kloprogge 2018 lumefantrine precedent. For small sigma
-  (piperaquine sigma = 0.285) the approximation is tight; for the
-  larger dihydroartemisinin sigma = 0.580 the proportional form
-  slightly underestimates the upper tail of the residual distribution
-  relative to a true log-normal (`~ lnorm(expSd)`) parameterisation.
+  on a linear scale'). The model files encode this as `Cc ~ lnorm(expSd)`.
 - **PARA centering log-base.** Tarning 2012 Table 4 footnote centres
   the typical patient at "logarithmic parasitaemia 3.98" without
   explicit log base. log10 of the pooled-cohort median (between

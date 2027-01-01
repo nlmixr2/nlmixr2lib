@@ -86,7 +86,7 @@ LiemMoolenaar_2011_scopolamine <- function() {
     # The paper reports a 7.2% IIV on Vss (=Vc+Vp) rather than on Vp directly;
     # see vignette Assumptions and deviations for the Vp IIV treatment.
 
-    propSd <- 0.102; label("Proportional residual error on scopolamine plasma concentration (fraction)") # Table 2: residual error SD/mean = 0.102
+    expSd <- 0.102; label("Residual SD on the log scale, scopolamine plasma concentration (unitless)") # Table 2: residual error SD/mean = 0.102; Methods: additive on log-scale for concentrations
 
     # =================================================================
     # PK/PD: ten effect-compartment linear-slope models (Table 3)
@@ -111,7 +111,7 @@ LiemMoolenaar_2011_scopolamine <- function() {
     etalintercept_hr ~ 0.0002956   # CV 1.72%                                                          # Table 3 HR intercept IICV
     etaslope_hr      ~ 0.0207100   # CV 14.46%                                                         # Table 3 HR slope IICV
     etalke0_hr       ~ log(1 + 0.1625^2)  # CV 16.25%                                                         # Table 3 HR t1/2,keo IICV
-    propSd_hr <- 0.103; label("Proportional residual error on HR; LTBS-style interpretation; see vignette (fraction)") # Table 3 HR residual error
+    propSd_hr <- 0.103; label("Proportional residual error on HR; see vignette (fraction)") # Table 3 HR residual error
 
     # ---- effect2: saccadic peak velocity (SPV), t1/2,keo 65.1 min ----
     lintercept_spv <- log(485);           label("SPV baseline intercept; deg/s (not stated)")                       # Table 3 SPV Intercept
@@ -222,7 +222,7 @@ LiemMoolenaar_2011_scopolamine <- function() {
 
     # Convert central (mg) / vc (L) = mg/L; 1 mg/L = 1e6 pg/mL
     Cc <- central / vc * 1e6
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
 
     # =================================================================
     # PK/PD: ten parallel effect-compartment linear-slope models.

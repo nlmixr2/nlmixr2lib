@@ -1,0 +1,19 @@
+names:
+- log10_bcr_abl
+role: Base-10 logarithm of the peripheral-blood BCR-ABL/ABL transcript ratio expressed
+  in percent on the International Scale (`log10(BCR-ABL / ABL * 100)`), the observed
+  molecular-response output in chronic myeloid leukemia (CML) longitudinal biomarker
+  models. On this scale, 100% IS (MR0) is 2, 0.1% IS (MR3 / major molecular response)
+  is -1, 0.01% IS (MR4) is -2, and 0.001% IS (MR5) is -3.
+source_aliases:
+- alias: LRATIO
+  note: '`LRATIO` -- Glauche 2018 Methods (''Statistical analysis'') and Supplementary
+    Methods (''Statistical modeling'').'
+  from: header
+example_models: Glauche_2018_imatinib_dasatinib.R
+notes: Follows the transform-prefix PD-output family (`log10_viral_load`, `log10_peak_alt`,
+  `log_car`, `log_cfu`) so the base-10 log scale is explicit and cannot collide with
+  a future linear-scale `bcr_abl` observable. Distinct from `lratio_*` names, which
+  belong to natural-log concentration ratios (`lratio_plasma_central`).
+gloss: canonical log10 BCR-ABL/ABL transcript ratio PD output
+section: Standard clinical PD-output biomarkers

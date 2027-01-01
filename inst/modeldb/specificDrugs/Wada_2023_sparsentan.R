@@ -102,7 +102,7 @@ Wada_2023_sparsentan <- function() {
         "reports the effect for MALES against a FEMALE reference subject",
         "(Table 2 footnote b: 'the reference subject is a white female').",
         "The published coefficient +0.139 is therefore applied as",
-        "exp(e_sexf_cl * (1 - SEXF)) so the verbatim source value is preserved",
+        "exp(cov_sexf_cl * (1 - SEXF)) so the verbatim source value is preserved",
         "and CL/F is unchanged for females - the same construction used in",
         "Bajaj_2017_nivolumab.R. Men had ~15% higher CL/F than women.",
         "Cohort 33.2% female (Wada 2023 Table 1)."
@@ -408,7 +408,7 @@ Wada_2023_sparsentan <- function() {
     # 200 mg.) The negative exponent means Frel FALLS as dose rises, i.e.
     # less-than-dose-proportional exposure: 1.41, 1.00 and 0.71 at 200, 400
     # and 800 mg respectively (Results 'Final model').
-    e_dose_fdepot <- -0.495; label("Power exponent of dose on relative bioavailability Frel (unitless)")  # Wada 2023 Table 2: Dose on Frel = -0.495 (RSE 5.1%)
+    cov_dose_fdepot <- -0.495; label("Power exponent of dose on relative bioavailability Frel (unitless)")  # Wada 2023 Table 2: Dose on Frel = -0.495 (RSE 5.1%)
 
     # Covariate effects on CL/F. Wada 2023 Methods: "Covariates were added in
     # the log-domain. Continuous covariates were incorporated using a scaled
@@ -416,27 +416,27 @@ Wada_2023_sparsentan <- function() {
     # covariate" -> power form (COV / median)^theta. "Categorical covariates
     # were incorporated using the most frequent level of the covariate as the
     # reference" -> log-additive form exp(theta * indicator).
-    e_alp_cl  <- -0.208; label("Power exponent of alkaline phosphatase (/68 U/L) on CL/F (unitless)")      # Wada 2023 Table 2 'Effect on CL' ALKP = -0.208 (RSE 27.5%); Table S3 (ALKP/68)^-0.208
-    e_crcl_cl <-  0.222; label("Power exponent of creatinine clearance (/112 mL/min) on CL/F (unitless)")  # Wada 2023 Table 2 'Effect on CL' CrCL = 0.222 (RSE 26.5%); Table S3 (CrCL/112)^0.222
+    cov_alp_cl  <- -0.208; label("Power exponent of alkaline phosphatase (/68 U/L) on CL/F (unitless)")      # Wada 2023 Table 2 'Effect on CL' ALKP = -0.208 (RSE 27.5%); Table S3 (ALKP/68)^-0.208
+    cov_crcl_cl <-  0.222; label("Power exponent of creatinine clearance (/112 mL/min) on CL/F (unitless)")  # Wada 2023 Table 2 'Effect on CL' CrCL = 0.222 (RSE 26.5%); Table S3 (CrCL/112)^0.222
 
     # Sex effect. The published coefficient is for MALES against a FEMALE
     # reference subject (Table 2 footnote b), so it enters as
-    # exp(e_sexf_cl * (1 - SEXF)) to preserve the verbatim +0.139 while
+    # exp(cov_sexf_cl * (1 - SEXF)) to preserve the verbatim +0.139 while
     # keeping the canonical SEXF orientation (1 = female).
-    e_sexf_cl <- 0.139; label("Log-scale effect of MALE sex on CL/F, female reference (unitless)")  # Wada 2023 Table 2 'Effect on CL' Male = 0.139 (RSE 32.8%); Table S3 (x exp[0.139] if Male)
+    cov_sexf_cl <- 0.139; label("Log-scale effect of MALE sex on CL/F, female reference (unitless)")  # Wada 2023 Table 2 'Effect on CL' Male = 0.139 (RSE 32.8%); Table S3 (x exp[0.139] if Male)
 
-    e_conmed_cyp3a4_inh_mod_cl    <- -0.273; label("Log-scale effect of moderate CYP3A4 inhibitor coadministration on CL/F (unitless)")  # Wada 2023 Table 2 'Effect on CL' Moderate CYP3A4 = -0.273 (RSE 18.8%)
-    e_conmed_cyp3a4_inh_strong_cl <- -1.069; label("Log-scale effect of strong CYP3A4 inhibitor coadministration on CL/F (unitless)")    # Wada 2023 Table 2 'Effect on CL' Strong CYP3A4 = -1.069 (RSE 10.0%)
+    cov_conmed_cyp3a4_inh_mod_cl    <- -0.273; label("Log-scale effect of moderate CYP3A4 inhibitor coadministration on CL/F (unitless)")  # Wada 2023 Table 2 'Effect on CL' Moderate CYP3A4 = -0.273 (RSE 18.8%)
+    cov_conmed_cyp3a4_inh_strong_cl <- -1.069; label("Log-scale effect of strong CYP3A4 inhibitor coadministration on CL/F (unitless)")    # Wada 2023 Table 2 'Effect on CL' Strong CYP3A4 = -1.069 (RSE 10.0%)
 
     # Covariate effects on Vc/F. White is the reference race.
-    e_race_black_vc <- 0.309; label("Log-scale effect of Black or African American race on Vc/F (unitless)")  # Wada 2023 Table 2 'Effect on Vc' Black or African American = 0.309 (RSE 18.4%)
-    e_race_asian_vc <- 0.265; label("Log-scale effect of Asian race on Vc/F (unitless)")                      # Wada 2023 Table 2 'Effect on Vc' Asian = 0.265 (RSE 48.4%)
+    cov_race_black_vc <- 0.309; label("Log-scale effect of Black or African American race on Vc/F (unitless)")  # Wada 2023 Table 2 'Effect on Vc' Black or African American = 0.309 (RSE 18.4%)
+    cov_race_asian_vc <- 0.265; label("Log-scale effect of Asian race on Vc/F (unitless)")                      # Wada 2023 Table 2 'Effect on Vc' Asian = 0.265 (RSE 48.4%)
 
     # Formulation effects on absorption. Capsule is the reference.
-    e_form_tablet_ka          <- -0.306; label("Log-scale effect of whole tablet on Ka, capsule reference (unitless)")    # Wada 2023 Table 2 'Effect on Ka' Tablet = -0.306 (RSE 34.8%)
-    e_form_crushed_tablet_ka  <-  0.080; label("Log-scale effect of crushed tablet on Ka, capsule reference (unitless)")  # Wada 2023 Table 2 'Effect on Ka' Crushed tablet = 0.080 (RSE 159.1%)
-    e_form_tablet_tlag         <- -0.269; label("Log-scale effect of whole tablet on Tlag, capsule reference (unitless)")   # Wada 2023 Table 2 'Effect on Tlag' Tablet = -0.269 (RSE 29.1%)
-    e_form_crushed_tablet_tlag <- -1.175; label("Log-scale effect of crushed tablet on Tlag, capsule reference (unitless)") # Wada 2023 Table 2 'Effect on Tlag' Crushed tablet = -1.175 (RSE 28.7%)
+    cov_form_tablet_ka          <- -0.306; label("Log-scale effect of whole tablet on Ka, capsule reference (unitless)")    # Wada 2023 Table 2 'Effect on Ka' Tablet = -0.306 (RSE 34.8%)
+    cov_form_crushed_tablet_ka  <-  0.080; label("Log-scale effect of crushed tablet on Ka, capsule reference (unitless)")  # Wada 2023 Table 2 'Effect on Ka' Crushed tablet = 0.080 (RSE 159.1%)
+    cov_form_tablet_tlag         <- -0.269; label("Log-scale effect of whole tablet on Tlag, capsule reference (unitless)")   # Wada 2023 Table 2 'Effect on Tlag' Tablet = -0.269 (RSE 29.1%)
+    cov_form_crushed_tablet_tlag <- -1.175; label("Log-scale effect of crushed tablet on Tlag, capsule reference (unitless)") # Wada 2023 Table 2 'Effect on Tlag' Crushed tablet = -1.175 (RSE 28.7%)
 
     # Inter-individual variability. Wada 2023 Methods: log-normal IIV,
     # theta_i = theta_typical * exp(eta_i) with eta ~ N(0, omega^2). Table 2
@@ -463,7 +463,7 @@ Wada_2023_sparsentan <- function() {
     # Table S3). Clamping the dose at 200 mg reproduces both published
     # branches with a single expression.
     dose_frel <- max(DOSE, 200)
-    frel <- (dose_frel / 400)^e_dose_fdepot
+    frel <- (dose_frel / 400)^cov_dose_fdepot
 
     # CYP3A auto-induction of clearance (Wada 2023 Methods; Table S3):
     #   CL(t) = CL0 + dCL * (1 - exp(-k_induction * Day))
@@ -490,30 +490,30 @@ Wada_2023_sparsentan <- function() {
     cl_time <- exp(lcl_time) * induction
     cl <-
       (cl_base + cl_time) *
-      (ALP / 68)^e_alp_cl *
-      (CRCL / 112)^e_crcl_cl *
-      exp(e_sexf_cl * (1 - SEXF)) *
-      exp(e_conmed_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD) *
-      exp(e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
+      (ALP / 68)^cov_alp_cl *
+      (CRCL / 112)^cov_crcl_cl *
+      exp(cov_sexf_cl * (1 - SEXF)) *
+      exp(cov_conmed_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD) *
+      exp(cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
       exp(etalcl)
 
     vc <-
       exp(lvc + etalvc) *
-      exp(e_race_black_vc * RACE_BLACK) *
-      exp(e_race_asian_vc * RACE_ASIAN)
+      exp(cov_race_black_vc * RACE_BLACK) *
+      exp(cov_race_asian_vc * RACE_ASIAN)
 
     q  <- exp(lq)
     vp <- exp(lvp)
 
     ka <-
       exp(lka + etalka) *
-      exp(e_form_tablet_ka * FORM_TABLET) *
-      exp(e_form_crushed_tablet_ka * FORM_CRUSHED_TABLET)
+      exp(cov_form_tablet_ka * FORM_TABLET) *
+      exp(cov_form_crushed_tablet_ka * FORM_CRUSHED_TABLET)
 
     tlag <-
       exp(ltlag) *
-      exp(e_form_tablet_tlag * FORM_TABLET) *
-      exp(e_form_crushed_tablet_tlag * FORM_CRUSHED_TABLET)
+      exp(cov_form_tablet_tlag * FORM_TABLET) *
+      exp(cov_form_crushed_tablet_tlag * FORM_CRUSHED_TABLET)
 
     # ---- 3. Micro-constants ----------------------------------------------
     kel <- cl / vc

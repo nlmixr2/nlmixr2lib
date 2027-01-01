@@ -251,11 +251,11 @@ Thoueille_2023_tenofovir_full <- function() {
     #                     * (1 + theta_Potent_P_gp_inhibitors)
     #     with CLCR_ref = 100 mL/min and Age_median = 51 years
     #   TVF      = 1 + theta_Cobicistat
-    e_crcl_cl <- 0.707; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min (unitless)")   # Table 2 (theta_CLCR = 0.707)
-    e_age_cl <- -0.244; label("Fractional age effect on CL/F per unit relative deviation from 51 years (unitless)")      # Table 2 (theta_Age = -0.244)
-    e_race_black_hispanic_cl <- 0.119; label("Fractional change in CL/F for Black or Hispanic American vs White or Asian (unitless)")  # Table 2 (theta_Black or Hispano American = 0.119)
-    e_conmed_pgp_inh_cl <- -0.121; label("Fractional change in CL/F with potent P-glycoprotein-inhibitor comedication (unitless)")     # Table 2 (theta_Potent P-gp inhibitors = -0.121)
-    e_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration (unitless)")                 # Table 2 (theta_Cobicistat = 1.15)
+    cov_crcl_cl <- 0.707; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min (unitless)")   # Table 2 (theta_CLCR = 0.707)
+    cov_age_cl <- -0.244; label("Fractional age effect on CL/F per unit relative deviation from 51 years (unitless)")      # Table 2 (theta_Age = -0.244)
+    cov_race_black_hispanic_cl <- 0.119; label("Fractional change in CL/F for Black or Hispanic American vs White or Asian (unitless)")  # Table 2 (theta_Black or Hispano American = 0.119)
+    cov_conmed_pgp_inh_cl <- -0.121; label("Fractional change in CL/F with potent P-glycoprotein-inhibitor comedication (unitless)")     # Table 2 (theta_Potent P-gp inhibitors = -0.121)
+    cov_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration (unitless)")                 # Table 2 (theta_Cobicistat = 1.15)
 
     # BSV was supported only on F; adding BSV on ka, CL or V gave dOFV > -1
     # (Results, "Structural, statistical and covariate models"). Table 2
@@ -274,10 +274,10 @@ Thoueille_2023_tenofovir_full <- function() {
     # Multiplicative product of linear centered / fractional covariate effects
     # on apparent clearance; references CLCR 100 mL/min and age 51 years.
     cl <- exp(lcl) *
-      (1 + e_crcl_cl * (CRCL - 100) / 100) *
-      (1 + e_age_cl * (AGE - 51) / 51) *
-      (1 + e_race_black_hispanic_cl * RACE_BLACK_HISPANIC) *
-      (1 + e_conmed_pgp_inh_cl * CONMED_PGP_INH)
+      (1 + cov_crcl_cl * (CRCL - 100) / 100) *
+      (1 + cov_age_cl * (AGE - 51) / 51) *
+      (1 + cov_race_black_hispanic_cl * RACE_BLACK_HISPANIC) *
+      (1 + cov_conmed_pgp_inh_cl * CONMED_PGP_INH)
     vc <- exp(lvc)
     kel <- cl / vc
 
@@ -286,7 +286,7 @@ Thoueille_2023_tenofovir_full <- function() {
 
     # Relative bioavailability carries the only between-subject random effect
     # and the cobicistat / dose-normalization effect.
-    f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_cobi_fdepot * CONMED_COBICISTAT)
+    f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_cobi_fdepot * CONMED_COBICISTAT)
 
     # `central` is in nmol and `vc` in L, so `central / vc` is nmol/L; the
     # extra factor of 1000 converts to the nmol/mL scale the authors used for

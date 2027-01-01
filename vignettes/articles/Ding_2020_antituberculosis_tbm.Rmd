@@ -1,0 +1,588 @@
+---
+title: "Rifampicin, isoniazid, levofloxacin, ethambutol and pyrazinamide in adults with tuberculous meningitis (Ding 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin, isoniazid, levofloxacin, ethambutol and pyrazinamide in adults with tuberculous meningitis (Ding 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+
+rxode2::rxSetSeed(20200120)
+set.seed(20200120)
+```
+
+Ding et al. (2020) ran a pharmacokinetic/pharmacodynamic substudy within a
+randomised trial in Vietnamese adults with tuberculous meningitis (TBM) that
+compared standard treatment with a regimen intensified by rifampicin 15 mg/kg
+and levofloxacin for the first 8 weeks. Each drug was modelled separately in
+NONMEM, and the time to death was described by a parametric time-to-event model
+driven by the individual isoniazid exposure. The package ships seven model files
+that share this vignette:
+
+```{r load_models}
+rif <- nlmixr2lib::readModelDb("Ding_2020_rifampicin")
+inh <- nlmixr2lib::readModelDb("Ding_2020_isoniazid")
+lvx <- nlmixr2lib::readModelDb("Ding_2020_levofloxacin")
+emb <- nlmixr2lib::readModelDb("Ding_2020_ethambutol")
+pza <- nlmixr2lib::readModelDb("Ding_2020_pyrazinamide")
+tte_cmax <- nlmixr2lib::readModelDb("Ding_2020_isoniazid_survival_cmax")
+tte_auc <- nlmixr2lib::readModelDb("Ding_2020_isoniazid_survival_auc")
+```
+
+Reference: Ding J, Thuy Thuong Thuong N, Pham TV, Heemskerk D, Pouplin T, Tran
+CTH, Nguyen MTH, Nguyen PH, Phan LP, Nguyen CVV, Thwaites G, Tarning J (2020).
+Pharmacokinetics and pharmacodynamics of intensive antituberculosis treatment
+of tuberculous meningitis. *Clin Pharmacol Ther* 107(4):1023-1033.
+[doi:10.1002/cpt.1783](https://doi.org/10.1002/cpt.1783)
+
+## Population
+
+The substudy enrolled 237 consecutive trial patients at the Hospital for
+Tropical Diseases, Ho Chi Minh City; 233 were analysed (118 standard arm, 115
+intensified arm; Table S1). Median age was 34.5 and 33.0 years, median weight
+50.0 and 48.5 kg, 31% were women and 43% were HIV-coinfected. The baseline
+Glasgow coma scale (GCS) had a median of 14 (range 3-15). All patients received
+isoniazid 5 mg/kg (maximum 300 mg), rifampicin 10 mg/kg, pyrazinamide 25 mg/kg
+(maximum 2 g) and ethambutol 20 mg/kg (maximum 1.2 g) daily; the intensified arm
+received rifampicin 15 mg/kg plus levofloxacin 20 mg/kg for the first 8 weeks.
+Sixty patients had intensive plasma sampling at day 14, and paired plasma and
+CSF samples were taken at months 1, 2 and 9. Ethambutol and pyrazinamide were
+measured in plasma only. Thirty-eight patients died within 9 months.
+
+## Source trace
+
+| Model element | Source location |
+|---|---|
+| Rifampicin structure: dose + 5 transits, enzyme pool, CSF compartment, `K23 = Q*PC/V2`, `K32 = Q/V3` | Supplementary NONMEM code (rifampin) `$PK` / `$DES`; Figure S1 |
+| Rifampicin CL/F, V/F, MTT, Q/F, PC, CSF-protein effect | Table 1; `$THETA` 1-3, 8, 9, 13 |
+| Rifampicin Emax, EC50, kENZ, Fmax, ED50, VCSF, F (all fixed) | Table 1; `$THETA` 4-7, 10-12 FIX |
+| Rifampicin dose-dependent F | Eq. 1 and Table 1 footnote; `$PK CDOSE` |
+| Rifampicin PC covariate `1 + theta*(CSFP - 1.6)` | Table 1 footnote; `$PK CCSFP` |
+| Rifampicin IIV variances | `$OMEGA` (Table 1 prints `100*sqrt(omega^2)`) |
+| Rifampicin residual error (variance) | Table 1 'RUV'; `$SIGMA` |
+| Isoniazid structure, mixture on CL/F, PC fixed to 1 | Supplementary NONMEM code (isoniazid) `$MIX`, `$PK`, `$DES`; Results 'Isoniazid' |
+| Isoniazid CLslow/F, CLfast/F, P(slow), V/F, MTT, Q/F | Table 2; `$THETA` 1-4, 6, 9 |
+| Isoniazid IIV and residual error | `$OMEGA`, `$SIGMA`; Table 2 |
+| Levofloxacin parameters, CrCl effect | Table S2 and footnote |
+| Ethambutol parameters | Table S3 |
+| Pyrazinamide parameters, AST effect | Table S4 and footnote |
+| Allometric scaling on fat-free mass | Methods Eq. 2-3; control streams `LBW` |
+| Survival models: log-normal hazard, covariates on mu, sigmoid exposure effect | Table 4 and footnote equation; Supplementary NONMEM code (isoniazid PD) |
+| Survival Emax = 0.99 fixed | Supplementary NONMEM code (isoniazid PD) `$THETA (0.99) FIX` |
+| Survival time unit (months) | Figure 3 (reproduced below) |
+
+## Virtual cohort
+
+Covariates are drawn to match Table S1. The first 100 subjects form the
+standard arm and the next 100 the intensified arm; levofloxacin is simulated in
+the intensified arm only. The isoniazid mixture class is drawn with the
+estimated probability of slow elimination, 0.399.
+
+```{r cohort}
+n_arm <- 100
+n_sub <- 2 * n_arm
+
+rtrunc <- function(n, draw, lower, upper) {
+  out <- draw(n)
+  bad <- out < lower | out > upper
+  while (any(bad)) {
+    out[bad] <- draw(sum(bad))
+    bad <- out < lower | out > upper
+  }
+  out
+}
+
+sexf <- as.integer(runif(n_sub) < 0.313)
+wt <- rtrunc(n_sub, function(n) exp(rnorm(n, log(49.5), 0.15)), 28, 77)
+ht <- ifelse(
+  sexf == 1,
+  rtrunc(n_sub, function(n) rnorm(n, 1.53, 0.05), 1.4, 1.8),
+  rtrunc(n_sub, function(n) rnorm(n, 1.63, 0.06), 1.4, 1.8)
+)
+bmi <- wt / ht^2
+age <- rtrunc(n_sub, function(n) exp(rnorm(n, log(34), 0.3)), 18, 86)
+scr <- rtrunc(n_sub, function(n) exp(rnorm(n, log(58), 0.25)), 24, 119)
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  arm = rep(c("Standard", "Intensified"), each = n_arm),
+  SEXF = sexf,
+  WT = wt,
+  HT = ht,
+  # Janmahasatian fat-free mass, as in the control streams (LBW)
+  FFM = ifelse(sexf == 1, 9270 * wt / (8780 + 244 * bmi), 9270 * wt / (6680 + 216 * bmi)),
+  # Cockcroft-Gault with serum creatinine in umol/L
+  CRCL = (140 - age) * wt / (0.815 * scr) * ifelse(sexf == 1, 0.85, 1),
+  CSF_TPRO = rtrunc(n_sub, function(n) exp(rnorm(n, log(1.6), 0.6)), 0.1, 8.7),
+  AST = rtrunc(n_sub, function(n) exp(rnorm(n, log(30), 0.5)), 8, 337),
+  MIX_FAST_ELIM = as.integer(runif(n_sub) >= 0.399)
+)
+
+stopifnot(
+  abs(median(cohort$WT) / 49.5 - 1) < 0.1,
+  abs(median(cohort$CRCL) / 106 - 1) < 0.2
+)
+summary(cohort[, c("WT", "HT", "FFM", "CRCL", "CSF_TPRO", "AST")])
+```
+
+## Steady-state simulation
+
+Each drug is dosed once daily for 14 days and the day-14 dosing interval is
+observed, matching the day-14 secondary parameters of Tables 1, 2 and S2-S4.
+Doses are the nominal mg/kg with the published caps. Observation rows use
+`dvid = 1` without a compartment, so both the plasma (`Cc`) and CSF (`Ccsf`)
+outputs are returned.
+
+```{r simulate}
+n_doses <- 14
+t_last <- (n_doses - 1) * 24
+
+events_for <- function(ids, amt, two_endpoints = TRUE) {
+  do.call(rbind, lapply(seq_along(ids), function(i) {
+    dose <- data.frame(
+      id = ids[i], time = 0, amt = amt[i], evid = 1, cmt = "depot",
+      ii = 24, addl = n_doses - 1, dvid = NA_real_
+    )
+    obs <- data.frame(
+      id = ids[i], time = seq(t_last, t_last + 24, by = 0.25), amt = NA_real_,
+      evid = 0, cmt = NA_character_, ii = 0, addl = 0, dvid = 1
+    )
+    ev <- rbind(dose, obs)
+    if (!two_endpoints) {
+      ev$cmt[ev$evid == 0] <- "central"
+      ev$dvid <- NULL
+    }
+    ev
+  }))
+}
+
+simulate_ss <- function(model, sub, amt, two_endpoints = TRUE) {
+  ev <- events_for(sub$id, amt, two_endpoints)
+  ev <- dplyr::left_join(ev, sub, by = "id")
+  out <- rxode2::rxSolve(model, ev, returnType = "data.frame",
+                         keep = c("arm", "MIX_FAST_ELIM"))
+  out <- out[out$time >= t_last, ]
+  out$time <- out$time - t_last
+  out
+}
+
+rif_dose <- cohort$WT * ifelse(cohort$arm == "Standard", 10, 15)
+cohort_rif <- cohort |> dplyr::mutate(DOSE = rif_dose)
+sim_rif <- simulate_ss(rif, cohort_rif, rif_dose) |>
+  dplyr::mutate(group = paste(ifelse(arm == "Standard", "10", "15"), "mg/kg"))
+
+sim_inh <- simulate_ss(inh, cohort, pmin(5 * cohort$WT, 300)) |>
+  dplyr::mutate(group = ifelse(MIX_FAST_ELIM == 1, "Fast", "Slow"))
+
+cohort_lvx <- cohort[cohort$arm == "Intensified", ]
+sim_lvx <- simulate_ss(lvx, cohort_lvx, 20 * cohort_lvx$WT) |>
+  dplyr::mutate(group = "All")
+
+sim_emb <- simulate_ss(emb, cohort, pmin(20 * cohort$WT, 1200), two_endpoints = FALSE) |>
+  dplyr::mutate(group = "All")
+sim_pza <- simulate_ss(pza, cohort, pmin(25 * cohort$WT, 2000), two_endpoints = FALSE) |>
+  dplyr::mutate(group = "All")
+
+for (s in list(sim_rif, sim_inh, sim_lvx, sim_emb, sim_pza)) {
+  stopifnot(!anyNA(s$Cc), all(s$Cc >= -1e-6 * max(s$Cc)))
+}
+stopifnot(
+  !anyNA(sim_rif$Ccsf), !anyNA(sim_inh$Ccsf), !anyNA(sim_lvx$Ccsf),
+  # Random effects varied across subjects
+  dplyr::n_distinct(round(sim_rif$Cc[sim_rif$time == 2], 6)) > 150
+)
+```
+
+The simulated day-14 profiles (median and 90% interval) have the shapes of the
+visual predictive checks in Figures 1, 2, S5 and S7 of the paper.
+
+```{r profile_plot, fig.height = 6}
+profiles <- dplyr::bind_rows(
+  sim_rif |> dplyr::transmute(id, time, drug = paste("Rifampicin", group), Plasma = Cc, CSF = Ccsf),
+  sim_inh |> dplyr::transmute(id, time, drug = paste("Isoniazid", group), Plasma = Cc, CSF = Ccsf),
+  sim_lvx |> dplyr::transmute(id, time, drug = "Levofloxacin", Plasma = Cc, CSF = Ccsf),
+  sim_emb |> dplyr::transmute(id, time, drug = "Ethambutol", Plasma = Cc, CSF = NA_real_),
+  sim_pza |> dplyr::transmute(id, time, drug = "Pyrazinamide", Plasma = Cc, CSF = NA_real_)
+) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "conc") |>
+  dplyr::filter(!(drug %in% c("Ethambutol", "Pyrazinamide") & matrix == "CSF")) |>
+  dplyr::group_by(drug, matrix, time) |>
+  dplyr::summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(profiles, aes(time, p50, colour = matrix, fill = matrix)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after the day-14 dose (h)", y = "Concentration (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 90% interval of the simulated cohort."
+  )
+```
+
+## PKNCA
+
+`PKNCA` computes Cmax and AUC0-24 over the day-14 interval for each drug, matrix
+and group. The concentration frame keeps every simulated record, including
+time zero.
+
+```{r pknca}
+run_nca <- function(sim, conc_col) {
+  dat <- sim |>
+    dplyr::mutate(conc = .data[[conc_col]], treatment = group) |>
+    dplyr::select(id, treatment, time, conc)
+  stopifnot(!anyNA(dat$conc))
+  doses <- dat |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0)
+  o_conc <- PKNCA::PKNCAconc(dat, conc ~ time | treatment + id)
+  o_dose <- PKNCA::PKNCAdose(doses, ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+  as.data.frame(res$result) |>
+    dplyr::filter(PPTESTCD %in% c("auclast", "cmax"))
+}
+
+nca_all <- dplyr::bind_rows(
+  run_nca(sim_rif, "Cc") |> dplyr::mutate(drug = "Rifampicin", matrix = "Plasma"),
+  run_nca(sim_rif, "Ccsf") |> dplyr::mutate(drug = "Rifampicin", matrix = "CSF"),
+  run_nca(sim_inh, "Cc") |> dplyr::mutate(drug = "Isoniazid", matrix = "Plasma"),
+  run_nca(sim_inh, "Ccsf") |> dplyr::mutate(drug = "Isoniazid", matrix = "CSF"),
+  run_nca(sim_lvx, "Cc") |> dplyr::mutate(drug = "Levofloxacin", matrix = "Plasma"),
+  run_nca(sim_lvx, "Ccsf") |> dplyr::mutate(drug = "Levofloxacin", matrix = "CSF"),
+  run_nca(sim_emb, "Cc") |> dplyr::mutate(drug = "Ethambutol", matrix = "Plasma"),
+  run_nca(sim_pza, "Cc") |> dplyr::mutate(drug = "Pyrazinamide", matrix = "Plasma")
+)
+stopifnot(nrow(nca_all) > 0, !anyNA(nca_all$PPORRES))
+```
+
+## Comparison against the published day-14 exposures
+
+The reference values are the medians of the empirical Bayes secondary
+parameters in Tables 1, 2 and S2-S4. Rifampicin CSF Cmax is converted from
+ug/L. The isoniazid AUC is the same in plasma and CSF because PC = 1.
+
+```{r nca_compare}
+simulated_long <- nca_all |>
+  dplyr::mutate(group = paste(drug, matrix, treatment, sep = " | ")) |>
+  dplyr::select(group, PPTESTCD, PPORRES)
+
+published <- tibble::tribble(
+  ~group,                                ~cmax,  ~auclast,
+  "Rifampicin | Plasma | 10 mg/kg",      10.6,   48.2,
+  "Rifampicin | Plasma | 15 mg/kg",      18.2,   82.5,
+  "Rifampicin | CSF | 10 mg/kg",         0.1893, 3.5,
+  "Rifampicin | CSF | 15 mg/kg",         0.3308, 6.0,
+  "Isoniazid | Plasma | Slow",           4.72,   24.2,
+  "Isoniazid | Plasma | Fast",           3.56,   8.9,
+  "Isoniazid | CSF | Slow",              2.51,   24.2,
+  "Isoniazid | CSF | Fast",              1.40,   8.9,
+  "Levofloxacin | Plasma | All",         8.9,    70.8,
+  "Levofloxacin | CSF | All",            3.6,    40.1,
+  "Ethambutol | Plasma | All",           2.4,    15.8,
+  "Pyrazinamide | Plasma | All",         40.7,   378.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated_long,
+  reference = published,
+  by = "group",
+  params = c("cmax", "auclast"),
+  tolerance_pct = 20,
+  units = c(cmax = "mg/L", auclast = "h*mg/L")
+)
+knitr::kable(cmp)
+
+ratios <- simulated_long |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(published, c(cmax, auclast), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("group", "PPTESTCD")
+  ) |>
+  dplyr::mutate(ratio = sim / ref)
+
+checked <- ratios |> dplyr::filter(!grepl("Levofloxacin", group))
+stopifnot(
+  nrow(checked) == 20,
+  # Every rifampicin, isoniazid, ethambutol and pyrazinamide median is
+  # within 25% of the published median; levofloxacin is discussed below.
+  all(abs(checked$ratio - 1) < 0.25)
+)
+```
+
+Rifampicin (plasma and CSF, both doses), isoniazid (both elimination classes
+and matrices), ethambutol and pyrazinamide reproduce the published medians. The
+isoniazid slow-eliminator rows sit somewhat below the published medians: the
+published values are empirical Bayes estimates of the patients actually
+classified as slow, and those patients' doses and body sizes are not reported.
+
+### Levofloxacin
+
+The simulated levofloxacin AUC0-24 is about 60% above the published median of
+70.8 h*mg/L, while Cmax and the CSF-to-plasma AUC ratio (`PC` = 0.566) agree.
+At steady state AUC0-24 = `F * Dose / CL` exactly, so a median of 70.8 h*mg/L at
+the Table S2 CL/F (12.8 L/h at 70 kg fat-free mass, about 8.8 L/h for a typical
+patient of this cohort) implies a median dose of about 620 mg rather than the
+~970 mg of 20 mg/kg. The observed median of the Figure S5 visual predictive
+check (about 8 mg/L at 3-4 h, 3 mg/L at 12 h and 2.7 mg/L pre-dose) is
+consistent with an AUC0-24 near 100 h*mg/L, so the packaged model follows the
+data shown in the paper. The parameters are kept as printed and not tuned. The
+published AUC is nearer the simulated AUC over the first 12 h than over 24 h:
+
+```{r lvx_auc12}
+lvx_auc12 <- sim_lvx |>
+  dplyr::filter(time <= 12) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    auc12 = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+knitr::kable(data.frame(
+  quantity = c("Simulated median AUC0-12", "Simulated median AUC0-24", "Published 'Day 14 AUCplasma'"),
+  value = signif(c(
+    median(lvx_auc12$auc12),
+    median(nca_all$PPORRES[nca_all$drug == "Levofloxacin" & nca_all$matrix == "Plasma" &
+      nca_all$PPTESTCD == "auclast"]),
+    70.8
+  ), 3)
+))
+```
+
+The same reading does not hold for pyrazinamide, whose published AUC matches
+the simulated AUC0-24, so the paper does not resolve which interval its
+levofloxacin AUC covers.
+
+## Typical-patient check
+
+With the random effects removed, a 50-kg, 1.6-m man (fat-free mass 42.5 kg)
+gives the published rifampicin medians exactly, because those medians are close
+to the typical patient's exposure. This check does not depend on the random
+cohort.
+
+```{r typical}
+ffm_typ <- 9270 * 50 / (6680 + 216 * 50 / 1.6^2)
+typical_rif <- function(dose) {
+  ev <- events_for(1, dose)
+  ev$FFM <- ffm_typ
+  ev$DOSE <- dose
+  ev$CSF_TPRO <- 1.6
+  out <- rxode2::rxSolve(rxode2::zeroRe(rif), ev, returnType = "data.frame")
+  out <- out[out$time >= t_last, ]
+  trap <- function(y) sum(diff(out$time) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+  c(auc = trap(out$Cc), auc_csf = trap(out$Ccsf))
+}
+typ <- rbind(`10 mg/kg (500 mg)` = typical_rif(500), `15 mg/kg (750 mg)` = typical_rif(750))
+knitr::kable(signif(typ, 3))
+stopifnot(
+  abs(typ[1, "auc"] / 48.2 - 1) < 0.05,
+  abs(typ[2, "auc"] / 82.5 - 1) < 0.05,
+  abs(typ[1, "auc_csf"] / 3.5 - 1) < 0.05,
+  abs(typ[2, "auc_csf"] / 6.0 - 1) < 0.05
+)
+```
+
+## Survival model: Figure 3
+
+Figure 3 of the paper shows the predicted survival for GCS 8, 10 and 14, with
+and without HIV, at isoniazid CSF Cmax of 0.83, 1.37 and 2.25 mg/L (the EC20,
+EC50 and EC80). The curves below reproduce it; the end-of-follow-up values are
+compared with values read from the figure at 9.4 months.
+
+```{r figure3, fig.height = 5}
+scen <- expand.grid(SCORE_GCS = c(8, 10, 14), HIV_POS = c(0, 1), CMAX_INH_CSF = c(0.83, 1.37, 2.25))
+scen$id <- seq_len(nrow(scen))
+grid3 <- merge(scen, data.frame(time = seq(0, 9.4, by = 0.1)))
+grid3 <- grid3[order(grid3$id, grid3$time), ]
+grid3$evid <- 0
+surv3 <- rxode2::rxSolve(tte_cmax, grid3, returnType = "data.frame",
+                         keep = c("SCORE_GCS", "HIV_POS", "CMAX_INH_CSF"))
+stopifnot(!anyNA(surv3$sur))
+
+ggplot(surv3, aes(time, sur, linetype = factor(CMAX_INH_CSF))) +
+  geom_line() +
+  facet_grid(ifelse(HIV_POS == 1, "HIV positive", "HIV negative") ~ paste("GCS", SCORE_GCS)) +
+  labs(
+    x = "Time after treatment (months)", y = "Probability of survival",
+    linetype = "Isoniazid CSF Cmax (mg/L)",
+    caption = "Replicates Figure 3 of Ding 2020."
+  ) +
+  theme(legend.position = "top")
+
+# Survival at 9.4 months read from Figure 3
+fig3 <- data.frame(
+  SCORE_GCS = rep(c(8, 10, 14), times = 6),
+  HIV_POS = rep(c(0, 1), each = 9),
+  CMAX_INH_CSF = rep(rep(c(0.83, 1.37, 2.25), each = 3), times = 2),
+  read = c(0.36, 0.55, 0.87, 0.53, 0.69, 0.915, 0.77, 0.86, 0.965,
+           0.24, 0.36, 0.64, 0.41, 0.53, 0.76, 0.69, 0.77, 0.89)
+)
+end3 <- surv3 |>
+  dplyr::filter(abs(time - 9.4) < 1e-8) |>
+  dplyr::select(SCORE_GCS, HIV_POS, CMAX_INH_CSF, sur) |>
+  dplyr::inner_join(fig3, by = c("SCORE_GCS", "HIV_POS", "CMAX_INH_CSF"))
+knitr::kable(end3 |> dplyr::rename(
+  GCS = SCORE_GCS, HIV = HIV_POS, `CSF Cmax (mg/L)` = CMAX_INH_CSF,
+  `Simulated S(9.4)` = sur, `Read from Figure 3` = read
+), digits = 3)
+stopifnot(nrow(end3) == 18, all(abs(end3$sur - end3$read) < 0.03))
+```
+
+With time in days or weeks instead of months the GCS-14 curves would fall to
+near zero within 9 months, so the figure fixes the time unit of the model.
+
+The cumulative hazard is written in closed form, `EFF * (-log(1 - Phi(Z)))`,
+which is the integral of the hazard the control stream accumulates in `$DES`.
+Integrating the model's own hazard output numerically confirms it:
+
+```{r closed_form}
+one <- data.frame(id = 1, time = seq(0, 9.4, by = 0.001), evid = 0,
+                  SCORE_GCS = 8, HIV_POS = 1, CMAX_INH_CSF = 0.83)
+s1 <- rxode2::rxSolve(tte_cmax, one, returnType = "data.frame")
+num_cumhaz <- c(0, cumsum(diff(s1$time) * (utils::head(s1$hazard, -1) + utils::tail(s1$hazard, -1)) / 2))
+stopifnot(max(abs(num_cumhaz - s1$cumhaz)) < 1e-3 * max(s1$cumhaz))
+```
+
+## Survival linked to the simulated isoniazid exposure
+
+The survival models take the individual day-14 isoniazid CSF Cmax (or AUC0-24)
+from the PK model as a covariate. Here the simulated cohort's PKNCA results
+supply both, with GCS and HIV status drawn to match Table S1. The GCS
+distribution is not printed beyond median 14 and range 3-15, so it is assumed
+(below). The predicted 9-month survival is compared with the observed 195 of 233
+(83.7%).
+
+```{r linked}
+inh_exposure <- nca_all |>
+  dplyr::filter(drug == "Isoniazid") |>
+  dplyr::mutate(id = as.integer(id)) |>
+  dplyr::select(id, matrix, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = c(matrix, PPTESTCD), values_from = PPORRES)
+
+gcs_levels <- 3:15
+gcs_prob <- c(rep(0.025, 6), rep(0.05, 4), 0.10, 0.20, 0.35)
+linked <- data.frame(
+  id = seq_len(n_sub),
+  SCORE_GCS = sample(gcs_levels, n_sub, replace = TRUE, prob = gcs_prob),
+  HIV_POS = as.integer(runif(n_sub) < 0.429)
+) |>
+  dplyr::inner_join(inh_exposure, by = "id") |>
+  dplyr::mutate(CMAX_INH_CSF = CSF_cmax, AUC_INH = Plasma_auclast)
+stopifnot(nrow(linked) == n_sub, median(linked$SCORE_GCS) == 14)
+
+surv_at_9 <- function(model, dat) {
+  d <- dat |> dplyr::mutate(time = 9, evid = 0)
+  rxode2::rxSolve(model, d, returnType = "data.frame")$sur
+}
+linked$sur_cmax <- surv_at_9(tte_cmax, linked)
+linked$sur_auc <- surv_at_9(tte_auc, linked)
+stopifnot(!anyNA(linked$sur_cmax), !anyNA(linked$sur_auc))
+
+knitr::kable(data.frame(
+  quantity = c("Median simulated CSF Cmax (mg/L)", "Median simulated AUC0-24 (h*mg/L)",
+               "Mean predicted 9-month survival, CSF Cmax model",
+               "Mean predicted 9-month survival, AUC model", "Observed 9-month survival"),
+  value = signif(c(median(linked$CMAX_INH_CSF), median(linked$AUC_INH),
+                   mean(linked$sur_cmax), mean(linked$sur_auc), 195 / 233), 3)
+))
+stopifnot(
+  abs(mean(linked$sur_cmax) - 195 / 233) < 0.1,
+  abs(mean(linked$sur_auc) - 195 / 233) < 0.1
+)
+```
+
+## Sensitivity: pyrazinamide transit compartments
+
+The Results text describes pyrazinamide absorption with one transit
+compartment, but Table S4 lists two (fixed). The model follows the table. With
+a mean transit time of 0.24 h the choice barely matters:
+
+```{r pza_transit}
+pza_typ <- function(model) {
+  ev <- events_for(1, 1250, two_endpoints = FALSE)
+  ev$FFM <- ffm_typ
+  ev$AST <- 30
+  out <- rxode2::rxSolve(rxode2::zeroRe(model), ev, returnType = "data.frame")
+  out <- out[out$time >= t_last, ]
+  max(out$Cc)
+}
+pza_one <- rxode2::ini(pza, ntr = fixed(1))
+cmax_two <- pza_typ(pza)
+cmax_one <- pza_typ(pza_one)
+knitr::kable(data.frame(transits = c(2, 1), Cmax = signif(c(cmax_two, cmax_one), 3)))
+stopifnot(abs(cmax_one / cmax_two - 1) < 0.05)
+```
+
+## Assumptions and deviations
+
+* **Rifampicin dose-dependent bioavailability below 450 mg.** Eq. 1,
+  `F = 1 + Fmax*(DOSE - 450)/(ED50 + (DOSE - 450))`, turns negative below 450
+  mg and is singular at 383 mg. Fmax and ED50 are fixed to the Svensson 2018
+  values, whose function describes the increase above 450 mg. The packaged
+  model clamps the increase to zero below 450 mg (F = 1), as
+  `AyounAlsoud_2023_rifampicin` does. Patients below about 45 kg at 10 mg/kg
+  fall in this range; the trial's actual milligram doses are not reported.
+* **Rifampicin enzyme pool starts at 1.** The published control stream does not
+  show the initial amount of the enzyme compartment (it also omits `HT` from
+  `$INPUT`, so the listing is incomplete). The pool is initialised at 1, the
+  pre-induced state implied by its production rate `KENZ*(1 + EFF)`.
+* **Random-effect variances.** The `$OMEGA` values of the rifampicin and
+  isoniazid control streams are the final estimates: Tables 1 and 2 print
+  `100*sqrt(omega^2)` (for example `sqrt(0.115)` = 33.9% for rifampicin CL/F),
+  not the `sqrt(exp(omega^2) - 1)` their footnote describes. The same
+  convention is applied to Tables S2-S4, `omega^2 = (CV/100)^2`.
+* **Residual error.** 'RUV' in every table equals the `$SIGMA` value of the
+  control streams, a variance of an additive error on log concentrations; the
+  models use `lnorm()` with SD = `sqrt(RUV)`.
+* **Fat-free mass.** The models take fat-free mass (`FFM`) as a covariate; the
+  control streams compute it from weight, height (m) and sex with the
+  Janmahasatian formula, which this vignette reproduces. Q/F is not scaled by
+  fat-free mass in the rifampicin and isoniazid control streams, while the CSF
+  volume is. For levofloxacin, which has the same CSF structure but no
+  published code, the same scaling is assumed. For ethambutol the Methods
+  statement that all clearance and volume parameters were scaled is applied to
+  Q/F and V3/F as well.
+* **Levofloxacin creatinine clearance.** The covariate is the raw
+  Cockcroft-Gault creatinine clearance (mL/min), centred on 106 mL/min. The
+  body-weight convention of the Cockcroft-Gault calculation is not stated.
+* **Pyrazinamide transit compartments.** Table S4 (two) is followed over the
+  Results text (one); see the sensitivity check above.
+* **Survival time unit.** The control stream does not state the time unit; the
+  Table 4 parameters reproduce Figure 3 only with time in months.
+* **Survival-model exposure units.** The control stream labels the CSF Cmax
+  input in ug/L, but Table 4 gives IC50 in mg/L and the simulation scenarios use
+  mg/L; the model uses mg/L.
+* **Emax of the AUC survival model.** Table 4 lists Emax for neither model; the
+  CSF Cmax control stream fixes it to 0.99 and the AUC model is assumed to share
+  that value.
+* **Isoniazid mixture.** The latent elimination class is supplied as
+  `MIX_FAST_ELIM`. The probability of the slow class (0.399) is not a model
+  parameter; draw the class per subject when simulating, as above.
+* **Virtual cohort.** Body weight, height, age, serum creatinine, CSF protein,
+  AST and GCS distributions are assumed from the medians and ranges of Table
+  S1; the GCS distribution (median 14, range 3-15) is an assumed discrete
+  distribution. Doses are the nominal mg/kg without rounding to tablet
+  strengths.
+* **Levofloxacin AUC.** The simulated AUC0-24 exceeds the published median;
+  see the levofloxacin section above. No parameter was changed.

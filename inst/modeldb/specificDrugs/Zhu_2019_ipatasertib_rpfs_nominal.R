@@ -86,11 +86,11 @@ Zhu_2019_ipatasertib_rpfs_nominal <- function() {
     # With AUC = 0 for placebo, hr is the rPFS hazard ratio versus the
     # placebo-plus-abiraterone arm that Zhu 2019 Figure 1 projects.
     # ==================================================================
-    e_auc_haz <- -0.0000488; label("Log hazard ratio of radiographic progression per 1 ng*h/mL increase in AUC_IPAT_SS (1/(ng*h/mL))") # Zhu 2019 Table S1, 'AUC ss as exposure metrics', beta = -0.0000488 (SE 0.0000549, P 0.374)
+    cov_auc_haz <- -0.0000488; label("Log hazard ratio of radiographic progression per 1 ng*h/mL increase in AUC_IPAT_SS (1/(ng*h/mL))") # Zhu 2019 Table S1, 'AUC ss as exposure metrics', beta = -0.0000488 (SE 0.0000549, P 0.374)
   })
 
   model({
-    lhr <- e_auc_haz * AUC_IPAT_SS
+    lhr <- cov_auc_haz * AUC_IPAT_SS
     hr <- exp(lhr)
   })
 }

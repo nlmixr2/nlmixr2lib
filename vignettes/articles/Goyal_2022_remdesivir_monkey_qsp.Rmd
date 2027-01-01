@@ -1,0 +1,556 @@
+---
+title: "Remdesivir SARS-CoV-2 viral dynamics in rhesus macaques (Goyal 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remdesivir SARS-CoV-2 viral dynamics in rhesus macaques (Goyal 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Goyal_2022_remdesivir_monkey_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Goyal_2022_remdesivir_monkey_qsp"))$description`
+* Article: [iScience 2022;25(6):104448](https://doi.org/10.1016/j.isci.2022.104448) ([PMC9130309](https://pmc.ncbi.nlm.nih.gov/articles/PMC9130309/))
+* Author code deposit: [github.com/ashish2goyal/Simulating-remdesevir-effect-in-RMs](https://github.com/ashish2goyal/Simulating-remdesevir-effect-in-RMs)
+
+# Population
+
+The coupled pharmacokinetic and viral-dynamics model was developed from data in 23 rhesus macaques (*Macaca mulatta*) across three experimental studies:
+
+1. **Rich single-dose PK (n = 3 healthy macaques):** Averaged plasma remdesivir (GS-5734), alanine metabolite (GS-704277), parent nucleoside (GS-441524, Nuc), and PBMC active nucleoside triphosphate (NTP, GS-443902) profiles over 24 h following a single 10 mg/kg IV dose (Warren et al., 2016; Figure 3A).
+2. **Remdesivir efficacy study (n = 12 SARS-CoV-2-infected macaques):** Animals inoculated with 2.6e6 TCID50 of SARS-CoV-2 (nCoV-WA1-2020) via intranasal, oral, ocular, and intratracheal routes and treated starting 12 h (0.5 day) post-infection with IV remdesivir (10 mg/kg loading dose at day 0.5, then 5 mg/kg daily on days 1 to 6; RM1-RM6) or vehicle control (RM7-RM12; Williamson et al., 2020). Both plasma metabolite troughs, day-7 necropsy tissue GS-441524 levels, and longitudinal nasal swab and bronchoalveolar lavage (BAL) viral loads were collected.
+3. **Extended natural-history viral kinetics (n = 8 untreated infected macaques):** Animals infected using the identical challenge protocol (RM13-RM20, four followed through day 21; Munster et al., 2020).
+
+The same metadata are available programmatically via `readModelDb("Goyal_2022_remdesivir_monkey_qsp")()$population`.
+
+# Source trace
+
+Every parameter and equation in `inst/modeldb/specificDrugs/Goyal_2022_remdesivir_monkey_qsp.R` carries an inline provenance comment. The table below consolidates the full trace against Goyal et al. (2022), Document S1 (Tables S1-S7), and the authors' published R simulation scripts (`Fig_5A.R`, `Fig_5B.R`, `FigS4.R`).
+
+| Parameter / equation | Model symbol | Value | Source location |
+|---|---|---|---|
+| Plasma GS-5734 elimination rate | `lkel` (`kc1`) | `fixed(log(24 * log(2)))` = 16.64 /day | STAR Methods: `ln(2)/kc1 = 1/24 day` (1 h) |
+| Plasma GS-704277 elimination rate | `lkel_gs704277` (`kc2`) | `fixed(log(log(2)))` = 0.693 /day | STAR Methods: `ln(2)/kc2 = 1 day` |
+| Plasma GS-441524 elimination rate | `lkel_gs441524` (`k3`) | `log(7.9)` /day | Table S2: `k3 = 7.9 /day` (RSE 7.8%) |
+| Tissue/PBMC NTP elimination rate | `lkel_gs443902` (`kcT4`) | `fixed(log(log(2)))` = 0.693 /day | STAR Methods: `ln(2)/kcT4 = 1 day` |
+| GS-5734 plasma-to-tissue rate | `lk12` (`k1T`) | `log(33.0)` /day | Table S2: `k1T = 33.0 /day` (RSE 5.8%) |
+| GS-5734 tissue-to-plasma rate | `lk21` (`k1e`) | `log(0.02)` /day | Table S2: `k1e = 0.02 /day` (RSE 17%) |
+| GS-704277 plasma-to-tissue rate | `lk12_gs704277` (`k2T`) | `log(10^3.77)` = 5888 /day | Table S2: `Log10(k2T) = 3.77` (RSE 36.8%) |
+| GS-704277 tissue-to-plasma rate | `lk21_gs704277` (`k2e`) | `log(12.3)` /day | Table S2: `k2e = 12.3 /day` (RSE 737%) |
+| GS-5734 to GS-704277 metabolism | `lkmet_gs704277` (`k12`) | `log(1.0)` /day | Table S2: `k12 = 1.0 /day` (RSE 10.4%) |
+| GS-704277 to GS-441524 metabolism | `lkmet_gs441524` (`k23`) | `log(10^3.0)` = 1000 /day (IIV SD 0.008 log10) | Table S2: `Log10(k23) = 3.0`, SD 0.008 (RSE 105%) |
+| Tissue GS-441524 phosphorylation to NTP | `lkmet_gs443902` (`k34`) | `log(167.9)` /day (IIV SD 0.25) | Table S2: `k34 = 167.9 /day`, SD 0.25 (RSE 5.2e3%) |
+| Effective plasma volume GS-5734 | `lvc` (`V1`) | `log(10^-2.55)` (IIV SD 0.008 log10) | Table S2: `Log10(V1) = -2.55`, SD 0.008 (RSE 1.4%) |
+| Effective plasma volume GS-704277 | `lvc_gs704277` (`V2`) | `log(10^-6.96)` (IIV SD 0.03 log10) | Table S2: `Log10(V2) = -6.96`, SD 0.03 (RSE 14.8%) |
+| Effective plasma volume GS-441524 | `lvc_gs441524` (`V3`) | `log(10^-4.77)` (IIV SD 0.009 log10) | Table S2: `Log10(V3) = -4.77`, SD 0.009 (RSE 68.3%) |
+| Effective tissue volume GS-441524 | `lvp_gs441524` (`V3T`) | `log(10^-2.42)` (IIV SD 0.06 log10) | Table S2: `Log10(V3T) = -2.42`, SD 0.06 (RSE 749%) |
+| Effective PBMC volume NTP | `lvp_gs443902` (`V4T`) | `log(10^-4.24)` (IIV SD 0.10 log10) | Table S2: `Log10(V4T) = -4.24`, SD 0.10 (RSE 6.0%) |
+| Cell infection rate (`betaU = betaL`) | `lbeta` | `log(10^-6.73)` = 1.86e-7 /(virion*day) | Table S4: `Log10(beta) = -6.73` (RSE 2.44%) |
+| Nasal infected-cell death rate | `ldelta_nasal` (`deltaU`) | `log(0.95)` (IIV SD 0.36) | Table S4: `deltaU = 0.95`, SD 0.36 (RSE 18.6%) |
+| Lung infected-cell death rate | `ldelta_lung` (`deltaL`) | `log(0.4)` (IIV SD 0.13) | Table S4: `deltaL = 0.4`, SD 0.13 (RSE 33.4%) |
+| Density-dependent death exponent | `lk_density` (`kU = kL`) | `log(0.09)` (IIV SD 0.06) | Table S4: `k = 0.09`, SD 0.06 (RSE 25.6%) |
+| Nasal viral production rate | `lpi_nasal` (`piU`) | `log(10^2.77)` = 588.8 /day (IIV SD 0.02 log10) | Table S4/S6 & `Fig_5A.R`: `Log10(piU) = 2.77`, SD 0.02 |
+| Lung viral production rate | `lpi_lung` (`piL`) | `log(10^1.0)` = 10.0 /day (IIV SD 0.16 log10) | Table S4/S6 & `Fig_5A.R`: `Log10(piL) = 1.0`, SD 0.16 |
+| Free virus clearance rate | `lgamma_virus` (`gamma`) | `fixed(log(15))` /day | STAR Methods: `gammaL = gammaU = 15 /day` |
+| Lung refractory conversion rate | `lrho_lung` (`rhoL`) | `log(10^-6.88)` (fixed IIV SD 0.1 log10) | Table S7: `Log10(rhoL) = -6.88`, SD 0.1 fixed (RSE 3.17%) |
+| Lung epithelial proliferation rate | `lr_lung` (`rL`) | `log(2)` /day | Table S7: `rL = 2 /day` (RSE 0.08%) |
+| In vivo tissue GS-441524 EC50 | `lec50` (`EC50U = EC50L`) | `log(10^0.34)` = 2.19 nM/g | Table S7: `Log10(EC50) = 0.34` (RSE 32%); Table S6: 2.2 nM/gm |
+| Nasal antiviral onset delay | `lnu_nasal` (`nuU`) | `log(0.29)` day (fixed IIV SD 0.1) | Table S7: `nuU = 0.29 day`, SD 0.1 fixed (RSE 42%) |
+| Lung antiviral onset delay | `lnu_lung` (`nuL`) | `log(0.09)` day (fixed IIV SD 0.1) | Table S7: `nuL = 0.09 day`, SD 0.1 fixed (RSE 176%) |
+| Multiplicity of infection | `moi` (`m`) | `fixed(1e-5)` | STAR Methods & Table S3/S4: `m = 10^-5` |
+| Initial susceptible nasal cells | `su0` (`SU(0)`) | `fixed(3 * 3.7e8 / 430)` = 2.581e6 cells | `Fig_5A.R`/`Fig_5B.R` (Methods rounds to 2.6e6) |
+| Initial susceptible lung cells | `sl0` (`SL(0) = NL`) | `fixed(3.7e8)` cells | STAR Methods & `Fig_5A.R`/`Fig_5B.R`: `3.7e8` cells |
+| Treatment initiation time | `t_tx` | `fixed(0.5)` day | STAR Methods & `Fig_5B.R`: 12 h post-infection |
+| PK ODE system (7 states) | `d/dt(central)` .. `d/dt(peripheral1_gs443902)` | Linear first-order transfer & metabolism | STAR Methods 'Remdesivir pharmacokinetics model' & `Fig_5B.R` |
+| Viral dynamics ODE system (7 states) | `d/dt(target_nasal)` .. `d/dt(refractory_lung)` | Dual-site target-cell model (Figure 4B) | STAR Methods 'Viral dynamics model' & `Fig_5B.R` |
+
+## Dimensional analysis
+
+Every PK ODE state holds a remdesivir-equivalent dose amount in `mg/kg` and every PK rate constant has units `1/day`, so every term on the right-hand side of the seven PK ODEs has units `(mg/kg)/day`. The five estimated distribution volumes (`vc`, `vc_gs704277`, `vc_gs441524`, `vp_gs441524`, `vp_gs443902`) act as effective scaling factors with implicit units `(mg/kg)/nM` (for plasma and PBMC analytes) or `(mg/kg)/(nM/g)` (for tissue GS-441524), so `amount / V` directly produces concentrations in `nM` or `nM/g` matching Figure 3 and `EC50` (`2.19 nM/g`) without an external molecular-weight factor.
+
+In the viral-dynamics module, `target_*`, `infected_*`, and `refractory_lung` are in `cells` and `virus_*` is in `copies/mL` (treated numerically as virion equivalents in the infection term `beta * V * S` with `beta` in `1/(virion*day)`). The density-dependent death term `delta * I^(1 + k)` has units `(day^-1 cells^-k) * cells^(1+k) = cells/day`; `rho_lung * SL * IL` has units `(day^-1 cells^-1) * cells^2 = cells/day`; logistic proliferation `r_lung * SL * (1 - (SL + IL + RL)/NL)` has units `cells/day`; and viral production/clearance `pi * I * (1 - eps) - gamma * V` has units `(copies/mL)/day` (matching the paper's `V(0) = pi * I(0) / gamma` initialization).
+
+# Virtual cohort and simulation
+
+We load the packaged model and run both deterministic typical-value simulations (`omega = NA`) and a stochastic virtual cohort of 50 rhesus macaques per arm (remdesivir vs. vehicle) to replicate the published pharmacokinetic, viral-load, antiviral-efficacy, and lung-damage figures.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Goyal_2022_remdesivir_monkey_qsp"))
+
+make_cohort <- function(n, treated = TRUE, times = seq(0, 8, by = 0.05),
+                        t_start = 0.5, id_offset = 0L, treatment_label = "Remdesivir") {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      dvid = 1L,
+      treatment = treatment_label
+    )
+  if (!treated) {
+    return(obs |> dplyr::arrange(id, time))
+  }
+  dose_times <- c(t_start, seq(from = floor(t_start) + 1, to = 6, by = 1))
+  dose_times <- sort(unique(dose_times[dose_times >= t_start]))
+  dose_amts <- c(10, rep(5, length(dose_times) - 1L))
+  doses <- tidyr::crossing(
+    id = ids,
+    tibble::tibble(time = dose_times, amt = dose_amts)
+  ) |>
+    dplyr::mutate(
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Single-dose PK typical value (10 mg/kg IV at t = 0; Figure 3A)
+ev_sd_pk <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, evid = 1L, amt = 10, cmt = "central",
+                 dvid = NA_integer_, treatment = "Single 10 mg/kg IV"),
+  tibble::tibble(id = 1L, time = c(0.005, seq(0.01, 1.0, by = 0.01)),
+                 evid = 0L, amt = NA_real_, cmt = "central",
+                 dvid = 1L, treatment = "Single 10 mg/kg IV")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd_pk <- rxode2::rxSolve(
+  mod, events = ev_sd_pk, omega = NA,
+  keep = c("treatment"), maxsteps = 1e5, returnType = "data.frame"
+)
+if (is.null(sim_sd_pk$id)) sim_sd_pk$id <- 1L
+
+# 2. Multi-dose typical-value treated vs vehicle (Figures 3B, 6, 7, S3, S4)
+ev_typ <- dplyr::bind_rows(
+  make_cohort(1L, treated = TRUE,  id_offset = 0L, treatment_label = "Remdesivir"),
+  make_cohort(1L, treated = FALSE, id_offset = 1L, treatment_label = "Vehicle")
+)
+stopifnot(!anyDuplicated(unique(ev_typ[, c("id", "time", "evid")])))
+
+sim_typ <- rxode2::rxSolve(
+  mod, events = ev_typ, omega = NA,
+  keep = c("treatment"), maxsteps = 1e5, returnType = "data.frame"
+)
+
+# 3. Stochastic virtual cohort (n = 50 per arm; Figures 5A, 5B, 5C)
+set.seed(202206)
+n_per_arm <- 50L
+ev_vpc <- dplyr::bind_rows(
+  make_cohort(n_per_arm, treated = TRUE,  times = seq(0, 8, by = 0.1),
+              id_offset = 0L, treatment_label = "Remdesivir"),
+  make_cohort(n_per_arm, treated = FALSE, times = seq(0, 8, by = 0.1),
+              id_offset = n_per_arm, treatment_label = "Vehicle")
+)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod, events = ev_vpc,
+  keep = c("treatment"), maxsteps = 1e5, returnType = "data.frame"
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Remdesivir and metabolite pharmacokinetics
+
+```{r figure-3}
+# Replicates Figure 3A (single 10 mg/kg IV in healthy macaques) and
+# Figure 3B (multi-dose 10/5 mg/kg IV in infected macaques) of Goyal 2022.
+pk_sd_long <- sim_sd_pk |>
+  dplyr::select(time, Cc, Cc_gs704277, Cc_gs441524, Cpbmc_gs443902) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(
+    panel = factor(
+      analyte,
+      levels = c("Cc", "Cc_gs704277", "Cc_gs441524", "Cpbmc_gs443902"),
+      labels = c("Plasma GS-5734 (nM)", "Plasma GS-704277 (nM)",
+                 "Plasma GS-441524 (nM)", "PBMC NTP (nM)")
+    ),
+    log10_conc = log10(pmax(conc, 1e-3))
+  )
+
+ggplot(pk_sd_long, aes(time, log10_conc)) +
+  geom_line(linewidth = 0.8, colour = "#2C3E50") +
+  facet_wrap(~panel, scales = "free_y", nrow = 1) +
+  labs(
+    x = "Time (days)",
+    y = "log10 Concentration",
+    title = "Figure 3A -- Single-dose remdesivir PK (10 mg/kg IV)",
+    caption = "Replicates Figure 3A of Goyal 2022 (typical-value predictions)."
+  ) +
+  theme_bw(base_size = 10)
+
+pk_md_long <- sim_typ |>
+  dplyr::filter(treatment == "Remdesivir", time >= 0.5) |>
+  dplyr::select(time, Cc, Cc_gs704277, Cc_gs441524, Ctissue_gs441524) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(
+    panel = factor(
+      analyte,
+      levels = c("Cc", "Cc_gs704277", "Cc_gs441524", "Ctissue_gs441524"),
+      labels = c("Plasma GS-5734 (nM)", "Plasma GS-704277 (nM)",
+                 "Plasma GS-441524 (nM)", "Tissue GS-441524 (nM/g)")
+    ),
+    log10_conc = log10(pmax(conc, 1e-3))
+  )
+
+ggplot(pk_md_long, aes(time, log10_conc)) +
+  geom_line(linewidth = 0.7, colour = "#1F78B4") +
+  facet_wrap(~panel, scales = "free_y", nrow = 1) +
+  labs(
+    x = "Time (days)",
+    y = "log10 Concentration",
+    title = "Figure 3B -- Multi-dose remdesivir PK (10 mg/kg day 0.5, 5 mg/kg days 1-6)",
+    caption = "Replicates Figure 3B of Goyal 2022 (typical-value predictions)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figures 5 and 7 -- Nasal vs. lung viral load trajectories (treated vs. vehicle)
+
+```{r figure-5-and-7}
+# Replicates Figures 5 and 7 of Goyal 2022: prolonged nasal shedding vs.
+# sustained BAL viral suppression under remdesivir therapy.
+vpc_sum <- sim_vpc |>
+  dplyr::select(id, time, treatment, log10_vl_nasal, log10_vl_lung) |>
+  tidyr::pivot_longer(
+    c(log10_vl_nasal, log10_vl_lung),
+    names_to = "site",
+    values_to = "log10_vl"
+  ) |>
+  dplyr::mutate(
+    site = dplyr::if_else(site == "log10_vl_nasal", "Nasal passages", "Lung (BAL)")
+  ) |>
+  dplyr::group_by(treatment, site, time) |>
+  dplyr::summarise(
+    Q05 = quantile(log10_vl, 0.05, na.rm = TRUE),
+    Q50 = quantile(log10_vl, 0.50, na.rm = TRUE),
+    Q95 = quantile(log10_vl, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~site) +
+  coord_cartesian(ylim = c(0, 9)) +
+  scale_colour_manual(values = c("Remdesivir" = "#D95F02", "Vehicle" = "#1B9E77")) +
+  scale_fill_manual(values = c("Remdesivir" = "#D95F02", "Vehicle" = "#1B9E77")) +
+  labs(
+    x = "Time from infection (days)",
+    y = "log10 SARS-CoV-2 RNA (copies/mL)",
+    colour = "Arm",
+    fill = "Arm",
+    title = "Figures 5 and 7 -- Simulated SARS-CoV-2 viral load VPC (n = 50/arm)",
+    caption = "Replicates Figures 5C and 7 of Goyal 2022 (median and 5th-95th percentiles)."
+  ) +
+  theme_bw(base_size = 11)
+```
+
+## Figure 6 -- Direct antiviral efficacy in nasal passages and lung
+
+```{r figure-6}
+# Replicates Figure 6 of Goyal 2022: time course of remdesivir efficacy.
+eff_long <- sim_typ |>
+  dplyr::filter(treatment == "Remdesivir", time <= 7) |>
+  dplyr::select(time, efficacy_nasal, efficacy_lung) |>
+  tidyr::pivot_longer(-time, names_to = "site", values_to = "eff") |>
+  dplyr::mutate(
+    site = dplyr::if_else(site == "efficacy_nasal", "Nasal (delay 0.29 d)", "Lung/BAL (delay 0.09 d)"),
+    eff_pct = 100 * eff
+  )
+
+ggplot(eff_long, aes(time, eff_pct, colour = site, linetype = site)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("Nasal (delay 0.29 d)" = "#E7298A",
+                                 "Lung/BAL (delay 0.09 d)" = "#7570B3")) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time from infection (days)",
+    y = "Antiviral efficacy of remdesivir (%)",
+    colour = "Compartment",
+    linetype = "Compartment",
+    title = "Figure 6 -- Projected antiviral efficacy of remdesivir",
+    caption = "Replicates Figure 6 of Goyal 2022 (typical-value predictions)."
+  ) +
+  theme_bw(base_size = 11)
+```
+
+## Figures S3 and S4 -- Susceptible cell preservation and lung lesion surrogate
+
+```{r figure-s4}
+# Replicates Figure S4 of Goyal 2022: percentage of lung covered by dead cells.
+ggplot(sim_typ, aes(time, dead_cells_lung_pct, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c("Remdesivir" = "#E7298A", "Vehicle" = "#333333")) +
+  coord_cartesian(xlim = c(0, 8), ylim = c(0, 20)) +
+  labs(
+    x = "Time from infection (days)",
+    y = "Lung covered with dead cells (%)",
+    colour = "Arm",
+    linetype = "Arm",
+    title = "Figure S4 -- Surrogate lung damage (dead epithelial cells)",
+    caption = "Replicates Figure S4 of Goyal 2022 (typical-value predictions)."
+  ) +
+  theme_bw(base_size = 11)
+```
+
+## Figures S5 and S6 -- Sensitivity to drug potency and treatment timing
+
+```{r figure-s5-s6}
+# Replicates Figure S5 (10x and 100x lower EC50) and Figure S6 (initiation at day 2 and day 4).
+ev_tx_1 <- make_cohort(1L, treated = TRUE, id_offset = 0L, treatment_label = "Baseline EC50")
+
+sim_pot <- dplyr::bind_rows(
+  sim_typ |> dplyr::filter(treatment == "Vehicle") |>
+    dplyr::mutate(scenario = "No treatment"),
+  sim_typ |> dplyr::filter(treatment == "Remdesivir") |>
+    dplyr::mutate(scenario = "1x EC50 (2.19 nM/g)"),
+  rxode2::rxSolve(mod, ev_tx_1, omega = NA,
+                  params = c(lec50 = log(10^0.34 / 10)),
+                  maxsteps = 1e5, returnType = "data.frame") |>
+    dplyr::mutate(scenario = "10x potency (EC50/10)"),
+  rxode2::rxSolve(mod, ev_tx_1, omega = NA,
+                  params = c(lec50 = log(10^0.34 / 100)),
+                  maxsteps = 1e5, returnType = "data.frame") |>
+    dplyr::mutate(scenario = "100x potency (EC50/100)")
+) |>
+  dplyr::select(time, scenario, log10_vl_nasal, log10_vl_lung) |>
+  tidyr::pivot_longer(c(log10_vl_nasal, log10_vl_lung),
+                      names_to = "site", values_to = "log10_vl") |>
+  dplyr::mutate(
+    site = dplyr::if_else(site == "log10_vl_nasal", "Nasal passages", "Lung (BAL)"),
+    scenario = factor(scenario, levels = c(
+      "No treatment", "1x EC50 (2.19 nM/g)",
+      "10x potency (EC50/10)", "100x potency (EC50/100)"
+    ))
+  )
+
+ggplot(sim_pot, aes(time, log10_vl, colour = scenario)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~site) +
+  coord_cartesian(xlim = c(0, 8), ylim = c(0, 9)) +
+  labs(
+    x = "Time from infection (days)",
+    y = "log10 SARS-CoV-2 RNA (copies/mL)",
+    colour = "Potency scenario",
+    title = "Figure S5 -- Higher antiviral potency suppresses both nasal and lung viral loads",
+    caption = "Replicates Figure S5 of Goyal 2022 (typical-value predictions)."
+  ) +
+  theme_bw(base_size = 11)
+
+ev_d2 <- make_cohort(1L, treated = TRUE, t_start = 2, id_offset = 0L, treatment_label = "Day 2")
+ev_d4 <- make_cohort(1L, treated = TRUE, t_start = 4, id_offset = 0L, treatment_label = "Day 4")
+
+sim_delay <- dplyr::bind_rows(
+  sim_typ |> dplyr::filter(treatment == "Vehicle") |>
+    dplyr::mutate(scenario = "No treatment"),
+  sim_typ |> dplyr::filter(treatment == "Remdesivir") |>
+    dplyr::mutate(scenario = "Start day 0.5"),
+  rxode2::rxSolve(mod, ev_d2, omega = NA, params = c(t_tx = 2),
+                  maxsteps = 1e5, returnType = "data.frame") |>
+    dplyr::mutate(scenario = "Start day 2"),
+  rxode2::rxSolve(mod, ev_d4, omega = NA, params = c(t_tx = 4),
+                  maxsteps = 1e5, returnType = "data.frame") |>
+    dplyr::mutate(scenario = "Start day 4")
+) |>
+  dplyr::select(time, scenario, log10_vl_nasal, log10_vl_lung) |>
+  tidyr::pivot_longer(c(log10_vl_nasal, log10_vl_lung),
+                      names_to = "site", values_to = "log10_vl") |>
+  dplyr::mutate(
+    site = dplyr::if_else(site == "log10_vl_nasal", "Nasal passages", "Lung (BAL)"),
+    scenario = factor(scenario, levels = c(
+      "No treatment", "Start day 0.5", "Start day 2", "Start day 4"
+    ))
+  )
+
+ggplot(sim_delay, aes(time, log10_vl, colour = scenario)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~site) +
+  coord_cartesian(xlim = c(0, 8), ylim = c(0, 9)) +
+  labs(
+    x = "Time from infection (days)",
+    y = "log10 SARS-CoV-2 RNA (copies/mL)",
+    colour = "Initiation",
+    title = "Figure S6 -- Delayed initiation avoids late nasal shedding elevation",
+    caption = "Replicates Figure S6 of Goyal 2022 (typical-value predictions)."
+  ) +
+  theme_bw(base_size = 11)
+```
+
+# PKNCA validation and mechanistic verification
+
+Goyal et al. (2022) do not tabulate summary non-compartmental PK parameters (exposures are presented graphically in Figure 3). We compute PKNCA single-dose (0-1 day after 10 mg/kg IV) summary metrics across all five PK analytes from a 50-macaque virtual cohort to verify exposure scales, and run deterministic mechanistic checks covering disease-free steady state, untreated recovery, and the paper's core quantitative viral-dynamics findings.
+
+```{r pknca}
+set.seed(202207)
+n_pk <- 50L
+pk_times <- c(0, 0.005, 0.01, 0.02, 0.04, 0.08, 0.125, 0.25, 0.5, 0.75, 1.0)
+ev_pk_nca <- dplyr::bind_rows(
+  tibble::tibble(id = seq_len(n_pk), time = 0, evid = 1L, amt = 10,
+                 cmt = "central", dvid = NA_integer_, treatment = "10 mg/kg IV"),
+  tidyr::crossing(id = seq_len(n_pk), time = pk_times) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central",
+                  dvid = 1L, treatment = "10 mg/kg IV")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_pk_nca <- rxode2::rxSolve(
+  mod, events = ev_pk_nca,
+  keep = c("treatment"), maxsteps = 1e5, returnType = "data.frame"
+)
+
+dose_pk <- ev_pk_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+run_analyte_nca <- function(df, col_name, label_name) {
+  conc_df <- df |>
+    dplyr::transmute(id = id, time = time, treatment = treatment,
+                     Cc = pmax(.data[[col_name]], 0)) |>
+    dplyr::filter(!is.na(Cc))
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_pk, amt ~ time | treatment + id)
+  intervals <- data.frame(start = 0, end = 1, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result) |>
+    dplyr::group_by(PPTESTCD) |>
+    dplyr::summarise(median_val = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+    dplyr::mutate(analyte = label_name)
+}
+
+nca_tbl <- dplyr::bind_rows(
+  run_analyte_nca(sim_pk_nca, "Cc",               "Plasma GS-5734 (nM)"),
+  run_analyte_nca(sim_pk_nca, "Cc_gs704277",      "Plasma GS-704277 (nM)"),
+  run_analyte_nca(sim_pk_nca, "Cc_gs441524",      "Plasma GS-441524 (nM)"),
+  run_analyte_nca(sim_pk_nca, "Ctissue_gs441524", "Tissue GS-441524 (nM/g)"),
+  run_analyte_nca(sim_pk_nca, "Cpbmc_gs443902",   "PBMC NTP (nM)")
+) |>
+  dplyr::select(analyte, cmax, tmax, auclast)
+
+nca_tbl |>
+  dplyr::mutate(
+    cmax = round(cmax, 2),
+    tmax = round(tmax, 3),
+    auclast = round(auclast, 2)
+  ) |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Median Cmax" = cmax,
+    "Median Tmax (day)" = tmax,
+    "Median AUC0-1d (conc*day)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose (10 mg/kg IV, 0-1 day) PKNCA summary across remdesivir and its metabolites (n = 50 virtual macaques)."
+  )
+```
+
+```{r mechanistic-checks}
+# 1. Disease-free steady-state hold (moi = 0, no drug): epithelial pools remain constant.
+ev_df <- make_cohort(1L, treated = FALSE, times = seq(0, 14, by = 1),
+                     id_offset = 0L, treatment_label = "Disease-free")
+sim_df <- rxode2::rxSolve(mod, ev_df, omega = NA, params = c(moi = 0),
+                          rtol = 1e-10, atol = 1e-12, maxsteps = 1e5,
+                          returnType = "data.frame")
+su0_val <- 3 * 3.7e8 / 430
+sl0_val <- 3.7e8
+stopifnot(max(abs(sim_df$target_nasal / su0_val - 1)) < 1e-6)
+stopifnot(max(abs(sim_df$target_lung  / sl0_val - 1)) < 1e-6)
+stopifnot(max(abs(sim_df$virus_nasal)) < 1e-6, max(abs(sim_df$virus_lung)) < 1e-6)
+
+# 2. Core deterministic viral-dynamics checks against Goyal 2022 claims.
+typ_tx <- sim_typ |> dplyr::filter(treatment == "Remdesivir")
+typ_un <- sim_typ |> dplyr::filter(treatment == "Vehicle")
+
+stopifnot(all(typ_un$efficacy_nasal == 0), all(typ_un$efficacy_lung == 0))
+
+# Mean efficacy from day 0.5 to day 7 (paper RM1-RM6 range: 65-75%)
+eff_win <- typ_tx |> dplyr::filter(time >= 0.5, time <= 7)
+mean_eff_nasal <- 100 * mean(eff_win$efficacy_nasal)
+mean_eff_lung  <- 100 * mean(eff_win$efficacy_lung)
+stopifnot(mean_eff_nasal > 60 && mean_eff_nasal < 80)
+stopifnot(mean_eff_lung  > 60 && mean_eff_lung  < 80)
+
+# BAL lower under treatment at days 1, 3, 7; nasal lower at day 1 but higher at day 7
+at_day <- function(df, d) df[which.min(abs(df$time - d)), ]
+stopifnot(at_day(typ_tx, 1)$log10_vl_lung < at_day(typ_un, 1)$log10_vl_lung)
+stopifnot(at_day(typ_tx, 3)$log10_vl_lung < at_day(typ_un, 3)$log10_vl_lung)
+stopifnot(at_day(typ_tx, 7)$log10_vl_lung < at_day(typ_un, 7)$log10_vl_lung)
+stopifnot(at_day(typ_tx, 1)$log10_vl_nasal < at_day(typ_un, 1)$log10_vl_nasal)
+stopifnot(at_day(typ_tx, 7)$log10_vl_nasal > at_day(typ_un, 7)$log10_vl_nasal)
+
+# Peak lung dead-cell percentage reduction (paper RM1-RM6 range: 15-67%)
+peak_dead_un <- max(typ_un$dead_cells_lung_pct)
+peak_dead_tx <- max(typ_tx$dead_cells_lung_pct)
+dead_red_pct <- 100 * (1 - peak_dead_tx / peak_dead_un)
+stopifnot(dead_red_pct >= 15 && dead_red_pct <= 67)
+
+check_tbl <- tibble::tibble(
+  metric = c(
+    "Mean antiviral efficacy, days 0.5-7 (nasal / lung)",
+    "Day-1 BAL viral load (remdesivir vs vehicle)",
+    "Day-7 BAL viral load (remdesivir vs vehicle)",
+    "Day-7 nasal viral load (remdesivir vs vehicle)",
+    "Peak dead lung cells reduction (remdesivir vs vehicle)"
+  ),
+  simulated = c(
+    sprintf("%.1f%% / %.1f%%", mean_eff_nasal, mean_eff_lung),
+    sprintf("%.2f vs %.2f log10 copies/mL", at_day(typ_tx, 1)$log10_vl_lung, at_day(typ_un, 1)$log10_vl_lung),
+    sprintf("%.2f vs %.2f log10 copies/mL", at_day(typ_tx, 7)$log10_vl_lung, at_day(typ_un, 7)$log10_vl_lung),
+    sprintf("%.2f vs %.2f log10 copies/mL", at_day(typ_tx, 7)$log10_vl_nasal, at_day(typ_un, 7)$log10_vl_nasal),
+    sprintf("%.1f%% (%.2f%% vs %.2f%%)", dead_red_pct, peak_dead_tx, peak_dead_un)
+  ),
+  published = c(
+    "65-75% across RM1-RM6 (Results & Figure 6)",
+    "Lower under remdesivir by ~1 log10 (Figure 1A, 5C)",
+    "Lower under remdesivir (Figure 1A, 5C, 7)",
+    "Higher under remdesivir after day 2-6 crossover (Figure 1B, 5C, 7)",
+    "15-67% peak reduction across RM1-RM6 (Results & Figure S4)"
+  )
+)
+
+check_tbl |>
+  dplyr::rename(
+    "Validation metric" = metric,
+    "Simulated (typical value)" = simulated,
+    "Published reference (Goyal 2022)" = published
+  ) |>
+  knitr::kable(caption = "Deterministic mechanistic verification against Goyal et al. (2022) quantitative benchmarks.")
+```
+
+# Assumptions and deviations
+
+- **Initial infected lung cells (`IL(0)`):** The STAR Methods prose writes `IL(0) = 4 * m * SL(0)` (~13,000 cells, which would yield `log10(VL(0)) ~= 4.07`), whereas the authors' published R code (`Fig_5A.R`, `Fig_5B.R`, `FigS4.R`) sets `Ib_0 = 4 * moi * S_0` (~103 cells, yielding `log10(VL(0)) ~= 1.84-1.92`), matching the t = 0 BAL starting value (~1.9 log10 copies/mL) in Figures 5A, 5B, 5C, 7, and S6. The packaged model follows the authors' published code.
+- **Initial susceptible nasal cells (`SU(0)`):** STAR Methods rounds `SU(0)` to `2.6e6` cells; the authors' published code uses the exact volume-scaled formula `3 * 3.7e8 / 430` (`2,581,395` cells), which is used here.
+- **Log10 scale of `pi_U` and `pi_L`:** Document S1 Table S4 prints `pi_U = 2.77` and `pi_L = 1.0` without a `Log10()` prefix in the parameter column, whereas Table S6 and the authors' R scripts (`pi = 10^PAR_VL$pi`, `pib = 10^PAR_VL$pib`) confirm both are base-10 logarithms (`588.8 /day` and `10.0 /day`). The packaged model uses `10^2.77` and `10^1.0`.
+- **Omitted PK transfer rates (`k3T`, `k3e`, `k24T`):** Although Figure 2 and STAR Methods show bidirectional transfer between plasma and tissue GS-441524 (`k3T`, `k3e`), neither parameter appears in Tables S1-S2, and the authors' published CSV fixes `k3T`, `k3e`, and `k24T` to `1e-10 /day` (over 10 orders of magnitude below the active rates). They are omitted (`0`) in the packaged ODEs.
+- **Multi-dose schedule:** One sentence in Results and Methods states daily 5 mg/kg doses on "days 2 till 6", whereas Figure 3B, the Figure 5B caption, and `Fig_5B.R` (`dtreat = c(0.5, 1, 2, 3, 4, 5, 6)`) include a 5 mg/kg dose on day 1 as well. The vignette replicates the published schedule (`0.5, 1, 2, 3, 4, 5, 6` days).
+- **Lung proliferation delay (`tau_L`):** Document S1 Table S5 (bold best model), Table S6 caption, and Table S7 set `tau_L = 0` day (immediate proliferation). The authors' CSV retains a residual `0.005566 day` (~8 min) value with negligible impact; `tau_L = 0` is used as reported in Tables S5-S7.
+- **Exact `log(2)` for fixed PK half-lives:** STAR Methods defines `ln(2)/kc1 = 1/24 day`, `ln(2)/kc2 = 1 day`, and `ln(2)/kcT4 = 1 day`. The packaged model uses exact `log(2)` rather than the two-digit `0.69` approximation in `Fig_5B.R` (a 0.45% difference).
+- **Effective distribution volumes:** In the authors' Monolix fit and `Fig_5B.R`, doses are entered in `mg/kg` and divided directly by `V1`, `V2`, `V3`, `V3T`, and `V4T` to obtain concentrations in `nM` (plasma/PBMC) or `nM/g` (tissue GS-441524). The effective volumes therefore absorb the mass-to-molar scaling; Table S2's nominal labels (`mL`, `gm`) are preserved in the parameter descriptions alongside the effective conversion note.
+- **Random-effect scale conversion and unreported residual error:** For parameters tabulated as `Log10(X)` in Tables S2, S4, and S7, Monolix normal random effects with SD `omega_10` are algebraically identical to natural-log variances `(omega_10 * ln(10))^2` on `X`. Residual error SDs for viral load (`eps_V` on `log10` viral load) and PK analytes are not reported in the paper or Document S1 and are encoded as `fixed(0)` on `log10_vl_nasal` and `log10_vl_lung`.
+- **Lung lesion state (`GL`):** STAR Methods notes that the ODE for `GL` is algebraically identical to `NL - SL - IL - RL`, and `FigS4.R` computes it algebraically. The packaged model outputs `dead_cells_lung` and `dead_cells_lung_pct` algebraically rather than adding a redundant 15th ODE state.
+- **Literature correction check:** Crossref and PubMed were checked for DOI `10.1016/j.isci.2022.104448` (PMID `35634576`) on 2026-12-26; no erratum or corrigendum was found.

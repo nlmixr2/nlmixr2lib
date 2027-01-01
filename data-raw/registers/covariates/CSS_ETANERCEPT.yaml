@@ -1,0 +1,42 @@
+names:
+- CSS_ETANERCEPT
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Measured steady-state serum concentration (Css) of etanercept in one
+  sample per patient, carried as the per-subject exposure metric that drives a downstream
+  static exposure-response model. Member of the `CSS_<DRUG>` family alongside `CSS_CVC`,
+  `CSS_ANACETRAPIB`, `CSS_RBV` and `CSS_DFO`. Distinguished from its siblings by its
+  provenance: those are averages over a dosing interval (NCA `AUC / tau`) or model-predicted
+  values, whereas `CSS_ETANERCEPT` is a single **observed** concentration from a sample
+  at steady state (Breedveld 2018: day 29 of 4 weeks of subcutaneous dosing, or day
+  22 in the 50 mg once-every-2-weeks arm; the paper gives no reason for the exception).
+  Placebo patients carry the low cross-reactive concentrations measured in their own
+  samples rather than 0. Units: document per-model via `covariateData[[CSS_ETANERCEPT]]$units`.'
+source_aliases:
+- alias: Css
+  note: '`Css` ("concentration at steady-state", Breedveld 2018 Methods ''Data analysis''
+    and Table 3). Rename to `CSS_ETANERCEPT` before passing the dataset to `rxSolve`.'
+  from: bullet
+example_models:
+- Breedveld_2018_etanercept_swollen_joints.R
+- Breedveld_2018_etanercept_painful_joints.R
+- Breedveld_2018_etanercept_esr.R
+- Breedveld_2018_etanercept_il6.R
+- Breedveld_2018_etanercept_mmp3.R
+notes: 'Reference: enters directly inside `model()` as the driver of the sigmoid Emax
+  term `emax * CSS_ETANERCEPT^hill / (ec50^hill + CSS_ETANERCEPT^hill)`. Reference
+  values observed (Breedveld 2018 Table 3, dose-group mean +/- SD): 300 +/- 135, 806
+  +/- 424, 915 +/- 621, 1170 +/- 660 and 3888 +/- 1247 ng/mL at 10 mg once weekly,
+  10 mg twice weekly, 50 mg every 2 weeks, 50 mg once weekly and 50 mg twice weekly;
+  the six pooled concentration intervals of Table 4 have means 20.0, 296, 710, 1214,
+  2429 and 4510 ng/mL, with individual values from 0.96 to 6080 ng/mL. Total serum
+  concentration by ELISA (LLOQ 0.781 ng/mL). Specific scope because the concentration
+  scale and sampling design are drug- and study-specific. The founding models were
+  fitted to interval MEANS of this column (naive pooling over six Css intervals),
+  not to individual values, so evaluating them at an individual Css returns the population-mean
+  response at that exposure. Distinct from `CAV` (a dosing-interval-averaged concentration)
+  and from `CP_<DRUG>_<UNITS>` (an instantaneous, time-varying concentration fed per
+  event record) in being a single time-fixed per-subject observation.'
+gloss: canonical for observed steady-state etanercept serum concentration
+section: Drug exposure metrics

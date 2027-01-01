@@ -72,10 +72,10 @@ collects them in one place for review.
 | `lvc` (V2/F, non-CT) | 245 L | Table 4, row `V2(L)` (RSE 14.1%) |
 | `lq` (Q/F) | 70.80 L/h | Table 4, row `Q(L/h-1)` (RSE 7.9%) |
 | `lvp` (V3/F) | 756 L | Table 4, row `V3(L)` (RSE 10.6%) |
-| `e_fed_highfat_ka` | -0.24 | Table 4, row `Postprandial on KA` (RSE 30%) |
-| `e_fed_highfat_tlag` | 2.65 | Table 4, row `Postprandial on ALAG` (RSE 8.7%) |
-| `e_fed_highfat_cl` | 0.51 | Table 4, row `Postprandial on CL` (RSE 25.5%) |
-| `e_abcb1_het_vc` | 0.38 | Table 4, row `rs4148738 on V2` (RSE 45.5%) |
+| `cov_fed_highfat_ka` | -0.24 | Table 4, row `Postprandial on KA` (RSE 30%) |
+| `cov_fed_highfat_tlag` | 2.65 | Table 4, row `Postprandial on ALAG` (RSE 8.7%) |
+| `cov_fed_highfat_cl` | 0.51 | Table 4, row `Postprandial on CL` (RSE 25.5%) |
+| `cov_abcb1_het_vc` | 0.38 | Table 4, row `rs4148738 on V2` (RSE 45.5%) |
 | `etalcl` | 0.31 -> 0.0961 | Table 4, row `IIVCL` (shrinkage 7.2%); see Assumptions |
 | `etalvc` | 0.27 -> 0.0729 | Table 4, row `IIVV2` (shrinkage 0.1%); see Assumptions |
 | `etaltlag` | 0.19 -> 0.0361 | Table 4, row `IIV ALAG` (shrinkage 14.6%); see Assumptions |

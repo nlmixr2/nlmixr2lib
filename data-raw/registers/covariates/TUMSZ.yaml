@@ -53,6 +53,7 @@ example_models:
 - Sinnollareddy_2026_epcoritamab.R
 - Nassar_2023_paclitaxel_crp.R
 - Nassar_2023_paclitaxel_os.R
+- Zheng_2021_palbociclib_pfs.R
 notes: 'Reference: used with power scaling `(TUMSZ / ref)^exponent` for continuous
   effects, or with a paper-specific threshold for categorical-stratum indicators (e.g.,
   Gibiansky 2014 splits BSIZ at 1750 mm^2 into low- vs high-burden strata). Reference

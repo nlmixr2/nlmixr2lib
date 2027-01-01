@@ -98,12 +98,12 @@ Yamamoto_2017b_morphine_rat <- function() {
     lcl_plasma_brain_ecf <- log(0.00458); label("One-way clearance from plasma to brain ECF Q_PL_ECF at 10 and 40 mg/kg (mL/min)") # Table III QPL_ECF 0.00458 (RSE 7.40%)
     # Table III reports a separate Q_PL_ECF of 0.00750 mL/min (RSE 8.90%) for
     # the 4 mg/kg group (footnote d); carried as the log-ratio to the
-    # 10/40 mg/kg value so exp(lclin + e_dose_low_clin) returns 0.00750.
-    e_dose_low_cl_plasma_brain_ecf <- log(0.00750 / 0.00458); label("Log-ratio of Q_PL_ECF at 4 mg/kg to Q_PL_ECF at 10 and 40 mg/kg (unitless)") # Table III QPL_ECF 0.00750 at 4 mg/kg vs 0.00458
+    # 10/40 mg/kg value so exp(lclin + cov_dose_low_clin) returns 0.00750.
+    cov_dose_low_cl_plasma_brain_ecf <- log(0.00750 / 0.00458); label("Log-ratio of Q_PL_ECF at 4 mg/kg to Q_PL_ECF at 10 and 40 mg/kg (unitless)") # Table III QPL_ECF 0.00750 at 4 mg/kg vs 0.00458
     lq_diff <- log(0.0200); label("Drug dispersion flow through brain ECF and CSF Q_DIFF (mL/min)") # Table III QDIFF 0.0200 (RSE 4.30%)
 
     # P-gp inhibition, Eq. 3: P = P_PAT * (1 + theta * CONMED_ELACRIDAR)
-    e_conmed_elacridar_cl_plasma_brain_ecf <- 1.62; label("Fractional increase in Q_PL_ECF with elacridar (fraction)") # Table III impact on QPL_ECF 1.62 (RSE 11.4%), footnote b GF120918 or tariquidar
+    cov_conmed_elacridar_cl_plasma_brain_ecf <- 1.62; label("Fractional increase in Q_PL_ECF with elacridar (fraction)") # Table III impact on QPL_ECF 1.62 (RSE 11.4%), footnote b GF120918 or tariquidar
 
     # Rat physiological volumes, fixed (Table III footnote e)
     v_brain_ecf <- fixed(0.29); label("Brain ECF volume V_ECF (mL)") # Table III VECF 0.29 FIX
@@ -124,8 +124,8 @@ Yamamoto_2017b_morphine_rat <- function() {
     vp <- exp(lvp)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
-    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf + e_dose_low_cl_plasma_brain_ecf * DOSE_LOW) *
-      (1 + e_conmed_elacridar_cl_plasma_brain_ecf * CONMED_ELACRIDAR)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf + cov_dose_low_cl_plasma_brain_ecf * DOSE_LOW) *
+      (1 + cov_conmed_elacridar_cl_plasma_brain_ecf * CONMED_ELACRIDAR)
     q_diff <- exp(lq_diff)
 
     C_PL <- central / vc

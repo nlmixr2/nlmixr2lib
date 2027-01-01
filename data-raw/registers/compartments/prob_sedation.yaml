@@ -1,0 +1,17 @@
+names:
+- prob_sedation
+role: 'Probability (0..1) that a patient reaches an adequate (procedural) sedation
+  depth as defined by a sedation-scale threshold, in a static landmark exposure-response
+  sigmoid Emax (logistic) model of a scalar effect-site or plasma concentration. Unlike
+  `prob_roc` (probability of *recovery* of consciousness, which *decreases* with anesthetic
+  exposure), `prob_sedation` *increases* with the sedative/analgesic concentration:
+  deeper sedation is the modelled event, so `prob_sedation = Ce^gamma / (Ce50^gamma
+  + Ce^gamma)`. The sedation-scale threshold that defines "adequate" is model-specific
+  and is documented in each model''s `population`/`description` (e.g. a Modified Observer''s
+  Assessment of Alertness/Sedation, MOAA/S, score of 3 -- "responds only after mild
+  prodding or shaking"). A probability, not a measured sedation score; carries a placeholder
+  additive residual because the source likelihood is Bernoulli. Accepted as an observation
+  variable only, never as a compartment (no ODE state).'
+example_models: Park_2018_remifentanil.R
+gloss: canonical probability-of-adequate-sedation output
+section: Paper-specific PD-endpoint output states

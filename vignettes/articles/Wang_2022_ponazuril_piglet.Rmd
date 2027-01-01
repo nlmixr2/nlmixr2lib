@@ -1,0 +1,397 @@
+---
+title: "Ponazuril in piglets (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ponazuril in piglets (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load}
+stem <- "Wang_2022_ponazuril_piglet"
+mod <- readModelDb(stem)
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3389/fvets.2022.1054417> (PMCID: PMC9768325, open access)
+
+```{r description, results = "asis"}
+cat(ui$description, "\n")
+```
+
+Ponazuril (toltrazuril sulfone) is the main metabolite of the anticoccidial
+toltrazuril. Wang 2022 gave a single 20 mg/kg dose to suckling piglets either
+orally (5% suspension) or intravenously (5% injection), and fitted the pooled
+plasma data with a two-compartment model with first-order absorption, an
+absolute oral bioavailability and Michaelis-Menten elimination from the central
+compartment (Figure 1), in Phoenix NLME 8.1 with the QRPEM algorithm. The IV
+profile shows the typical shape of saturable elimination: a slow decline over
+the first ~200 h while concentrations sit above Km, then a rapid fall.
+
+All parameters are per kg body weight, so doses are given in mg/kg and no body
+weight covariate is needed.
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Eighteen healthy Yorkshire x Laiwu piglets aged 10-14 days (3.36 +/- 0.32 kg)
+were used. Twelve were randomised to the PK study (group A oral, group B IV,
+n = 6 each, 15 blood samples each to 960 h); six more were housed in metabolic
+cages for a faecal and urinary excretion study that is not part of the model.
+Sex was not reported.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: 2-cmt, first-order absorption with F, Michaelis-Menten elimination from central, IV into central | -- | Methods, Pharmacokinetic analysis; Figure 1 |
+| `lka` | Ka = 0.041 1/h | Table 3 |
+| `lfdepot` | F = 81% | Table 3 |
+| `lvc` | V = 611 mL/kg (0.611 L/kg) | Table 3 |
+| `lvp` | V2 = 124 mL/kg (0.124 L/kg) | Table 3 |
+| `lq` | Cl2 = 0.31 mL/h/kg (0.00031 L/h/kg) | Table 3 |
+| `lvmax` | Vm = 0.083 mg/kg/h | Table 3 |
+| `lkm` | Km = 10.8 ug/mL | Table 3 |
+| `etalvc` | BSV 2.34% -> omega^2 = log(1 + 0.0234^2) | Table 3 and footnote (CV% = sqrt(exp(omega^2) - 1) x 100) |
+| `etalvmax` | BSV 0.09% -> omega^2 = log(1 + 0.0009^2) | Table 3 and footnote |
+| `etalq` | BSV 44.32% -> omega^2 = log(1 + 0.4432^2) | Table 3 and footnote |
+| Exponential IIV | P_i = theta exp(eta_i) | Methods Eq. 1 |
+| `propSd`, `addSd` | not reported; fixed at 0 | Methods name a multiplicative + additive model |
+| Observed concentrations used below | per animal | Supplementary Tables 1 and 2 |
+
+Two derived quantities in the paper serve as quick checks of the transcription:
+the linear-range clearance Vm/Km and the steady-state volume V + V2.
+
+```{r derived-checks}
+p <- ui$theta
+cl_linear <- exp(p[["lvmax"]]) / exp(p[["lkm"]]) * 1000 # mL/h/kg
+vss <- (exp(p[["lvc"]]) + exp(p[["lvp"]])) * 1000 # mL/kg
+c(cl_linear_mL_h_kg = cl_linear, vss_mL_kg = vss)
+stopifnot(
+  abs(cl_linear - 7.7) < 0.05, # Discussion: Vm/Km = 7.7 mL/h/kg
+  abs(vss - 735) < 0.5 # Abstract: apparent volume of distribution 735 mL/kg
+)
+```
+
+# Observed data
+
+Supplementary Tables 1 and 2 list every animal's plasma concentration. Values
+below the 0.1 ug/mL LOQ (at 840 and 960 h) are left out.
+
+```{r observed}
+obs_times_iv <- c(0.17, 1, 6, 12, 24, 48, 72, 96, 144, 192, 240, 360, 480, 600, 720)
+obs_iv <- matrix(
+  c(
+    47.64, 43.13, 39.82, 41.41, 32.38, 30.93,
+    42.48, 38.71, 34.69, 40.73, 26.40, 29.34,
+    41.05, 35.74, 33.09, 35.51, 25.60, 29.07,
+    40.12, 35.47, 29.90, 35.12, 25.46, 28.93,
+    39.92, 32.62, 29.69, 32.21, 24.39, 28.83,
+    39.05, 32.39, 26.03, 30.36, 24.31, 28.12,
+    34.17, 30.93, 20.17, 30.17, 22.95, 25.45,
+    29.15, 30.63, 19.32, 28.92, 22.96, 24.02,
+    21.37, 20.76, 18.74, 22.85, 21.67, 23.69,
+    15.80, 14.77, 17.90, 17.07, 16.74, 18.88,
+    12.05, 8.93, 10.66, 10.98, 11.32, 15.73,
+    3.27, 2.92, 3.51, 2.27, 2.95, 5.45,
+    1.03, 1.34, 1.07, 0.92, 0.97, 1.37,
+    0.50, 0.38, 0.35, 0.35, 0.36, 0.39,
+    0.21, 0.12, 0.18, 0.21, 0.10, 0.15
+  ),
+  ncol = 6, byrow = TRUE
+)
+obs_times_po <- c(0.5, 1, 6, 12, 24, 36, 48, 72, 96, 144, 240, 360, 480, 600, 720)
+obs_po <- matrix(
+  c(
+    0.31, 0.52, 0.15, 0.30, 0.23, 0.30,
+    1.07, 0.84, 0.66, 1.45, 0.68, 0.81,
+    4.60, 3.77, 4.17, 7.50, 6.09, 7.99,
+    9.32, 7.35, 8.57, 11.58, 13.44, 11.95,
+    10.40, 11.67, 12.36, 14.18, 17.91, 14.04,
+    15.79, 18.09, 18.43, 16.51, 17.92, 17.31,
+    17.44, 19.67, 17.77, 17.77, 19.95, 16.31,
+    15.48, 19.99, 15.96, 14.65, 19.78, 15.60,
+    12.95, 17.97, 15.85, 14.32, 18.19, 13.78,
+    12.92, 16.39, 12.11, 11.47, 13.45, 12.79,
+    8.67, 7.13, 8.30, 5.68, 6.29, 7.48,
+    3.49, 2.63, 4.65, 2.11, 2.24, 2.82,
+    1.08, 0.83, 1.80, 0.97, 1.03, 1.07,
+    0.66, 0.44, 0.74, 0.52, 0.54, 0.46,
+    0.19, 0.25, 0.34, 0.24, 0.26, 0.19
+  ),
+  ncol = 6, byrow = TRUE
+)
+obs <- bind_rows(
+  data.frame(
+    treatment = "IV",
+    id = rep(1:6, each = length(obs_times_iv)),
+    time = rep(obs_times_iv, 6),
+    conc = as.vector(obs_iv)
+  ),
+  data.frame(
+    treatment = "PO",
+    id = rep(7:12, each = length(obs_times_po)),
+    time = rep(obs_times_po, 6),
+    conc = as.vector(obs_po)
+  ),
+  # Quantifiable 840 h samples (the rest were < LOQ)
+  data.frame(
+    treatment = c("IV", "IV", "PO", "PO", "PO", "PO", "PO"),
+    id = c(1, 4, 8, 9, 10, 11, 12),
+    time = 840,
+    conc = c(0.17, 0.10, 0.10, 0.19, 0.11, 0.13, 0.12)
+  )
+) |>
+  arrange(treatment, id, time)
+
+obs_mean <- obs |>
+  group_by(treatment, time) |>
+  summarise(n = n(), mean = mean(conc), sd = sd(conc), .groups = "drop")
+```
+
+# Typical-value replication of Figure 3
+
+```{r typical}
+tv_mod <- rxode2::zeroRe(mod)
+t_grid <- sort(unique(c(seq(0, 960, by = 2), obs_times_iv, obs_times_po)))
+ev_iv <- rxode2::et(amt = 20, cmt = "central") |> rxode2::et(t_grid, cmt = "central")
+ev_po <- rxode2::et(amt = 20, cmt = "depot") |> rxode2::et(t_grid, cmt = "central")
+tv <- bind_rows(
+  as.data.frame(rxode2::rxSolve(tv_mod, ev_iv)) |> mutate(treatment = "IV"),
+  as.data.frame(rxode2::rxSolve(tv_mod, ev_po)) |> mutate(treatment = "PO")
+)
+stopifnot(!anyNA(tv$Cc), all(tv$Cc >= -1e-6 * max(tv$Cc)))
+```
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Wang 2022: typical-value prediction (line) against the observed mean +/- SD of the six piglets per route (Supplementary Tables 1-2) after 20 mg/kg."}
+ggplot() +
+  geom_line(data = tv, aes(time, Cc, colour = treatment)) +
+  geom_pointrange(
+    data = obs_mean,
+    aes(time, mean, ymin = pmax(mean - sd, 0), ymax = mean + sd, colour = treatment),
+    size = 0.3
+  ) +
+  labs(x = "Time after dose (h)", y = "Ponazuril (ug/mL)", colour = "Route") +
+  theme_bw()
+```
+
+```{r fig3-log, fig.cap = "Same as above on a semi-logarithmic scale (Figure 3 inset)."}
+ggplot() +
+  geom_line(data = tv[tv$time > 0, ], aes(time, Cc, colour = treatment)) +
+  geom_point(data = obs_mean, aes(time, mean, colour = treatment)) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Ponazuril (ug/mL)", colour = "Route") +
+  theme_bw()
+```
+
+The typical curve tracks the observed means. Its largest misses are at the
+earliest IV samples, where the observed mean (39 ug/mL at 0.17 h) is above
+the 32.7 ug/mL that 20 mg/kg in a 0.611 L/kg central volume gives, and in the
+oral absorption phase, where the typical curve peaks later (about 59 h) than
+the observed mean (about 48 h). A typical-value curve is not the mean of the
+individual curves of a nonlinear model, so a few tens of percent at single time
+points is expected. The check below asserts on the centre of the
+percent differences over all observed means.
+
+```{r typical-check}
+tv_at_obs <- inner_join(obs_mean, select(tv, treatment, time, Cc), by = c("treatment", "time")) |>
+  mutate(pct_diff = 100 * (Cc - mean) / mean)
+knitr::kable(
+  tv_at_obs |>
+    select(treatment, time, mean, Cc, pct_diff) |>
+    rename(
+      "Route" = treatment, "Time (h)" = time, "Observed mean (ug/mL)" = mean,
+      "Typical prediction (ug/mL)" = Cc, "Difference (%)" = pct_diff
+    ),
+  digits = 2,
+  caption = "Typical-value prediction at each observed time against the observed mean."
+)
+stopifnot(
+  nrow(tv_at_obs) == nrow(obs_mean),
+  abs(median(tv_at_obs$pct_diff)) < 20
+)
+```
+
+# Visual predictive check (Figure 7)
+
+Between-animal variability is negligible on V (2.3%) and Vm (0.09%) and
+moderate on Cl2 (44%), and the residual error was not reported, so the
+prediction interval below reflects parameter variability only and is narrower
+than the paper's VPC.
+
+```{r vpc}
+n_per_arm <- 200
+rxode2::rxSetSeed(20221212)
+ev_vpc <- bind_rows(
+  data.frame(id = 1:n_per_arm, time = 0, amt = 20, evid = 1, cmt = "central", treatment = "IV"),
+  data.frame(id = n_per_arm + 1:n_per_arm, time = 0, amt = 20, evid = 1, cmt = "depot", treatment = "PO"),
+  expand.grid(id = 1:n_per_arm, time = c(0, obs_times_iv)) |>
+    mutate(amt = 0, evid = 0, cmt = "central", treatment = "IV"),
+  expand.grid(id = n_per_arm + 1:n_per_arm, time = c(0, obs_times_po)) |>
+    mutate(amt = 0, evid = 0, cmt = "central", treatment = "PO")
+) |>
+  arrange(id, time, desc(evid))
+sim <- as.data.frame(rxode2::rxSolve(mod, ev_vpc, keep = "treatment"))
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+vpc <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p10 = quantile(Cc, 0.1), p50 = median(Cc), p90 = quantile(Cc, 0.9),
+    .groups = "drop"
+  )
+```
+
+```{r fig7, fig.cap = "Replicates Figure 7 of Wang 2022: simulated 10th-90th percentile band and median (200 piglets per route) with the observed individual concentrations."}
+# The log-scale plot starts after the time-zero rows kept for the NCA below.
+ggplot(vpc[vpc$time > 0, ], aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_point(data = obs, aes(time, conc), size = 0.8) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Ponazuril (ug/mL)") +
+  theme_bw()
+```
+
+# NCA comparison (PKNCA)
+
+The paper reports individual AUCs (mean +/- SD) from its NLME fit and from a
+linear-trapezoidal NCA to the last measurable concentration (Table 3), and an
+oral peak of about 18 ug/mL at about 48 h (Discussion). The same NCA is run on
+the observed data transcribed above, as a check of the transcription, and on
+the simulated cohort, sampled at the study's sampling times to 840 h.
+
+```{r nca-observed}
+dose_obs <- obs |>
+  distinct(treatment, id) |>
+  mutate(time = 0, amt = 20)
+# Time-zero records: 0 before an oral dose; for the IV bolus the first sample
+# (0.17 h) is carried back to time zero, which reproduces Table 3's IV NCA.
+obs_t0 <- obs |>
+  group_by(treatment, id) |>
+  slice_min(time, n = 1) |>
+  ungroup() |>
+  mutate(conc = if_else(treatment == "PO", 0, conc), time = 0)
+obs_nca_in <- bind_rows(obs, obs_t0) |>
+  arrange(treatment, id, time)
+conc_obs <- PKNCA::PKNCAconc(obs_nca_in, conc ~ time | treatment + id)
+dose_obs_o <- PKNCA::PKNCAdose(dose_obs, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca_obs <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obs, dose_obs_o,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+obs_auc <- as.data.frame(nca_obs) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(treatment) |>
+  summarise(mean = mean(PPORRES), sd = sd(PPORRES))
+knitr::kable(
+  obs_auc |> rename("Route" = treatment, "Mean AUC0-tlast (h*ug/mL)" = mean, "SD" = sd),
+  digits = 0,
+  caption = "NCA of the transcribed observed data; Table 3 NCA: IV 6,893 +/- 623, PO 4,116 +/- 301 h*ug/mL."
+)
+stopifnot(
+  abs(obs_auc$mean[obs_auc$treatment == "IV"] - 6893) / 6893 < 0.01,
+  abs(obs_auc$mean[obs_auc$treatment == "PO"] - 4116) / 4116 < 0.01
+)
+```
+
+The transcribed data reproduce the paper's NCA AUCs for both routes.
+
+```{r nca-sim}
+sim_nca_in <- sim |>
+  select(id, treatment, time, Cc) |>
+  arrange(treatment, id, time) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_sim <- sim |>
+  distinct(id, treatment) |>
+  mutate(time = 0, amt = 20)
+conc_sim <- PKNCA::PKNCAconc(sim_nca_in, Cc ~ time | treatment + id)
+dose_sim_o <- PKNCA::PKNCAdose(dose_sim, amt ~ time | treatment + id)
+intervals_sim <- data.frame(start = 0, end = 840, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca_sim <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_sim, dose_sim_o,
+  intervals = intervals_sim,
+  options = list(auc.method = "linear")
+))
+
+reference <- data.frame(
+  treatment = c("IV", "PO"),
+  auclast = c(6893, 4116),
+  cmax = c(NA, 18),
+  tmax = c(NA, 48)
+)
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim,
+  reference = reference,
+  by = "treatment",
+  params = c("auclast", "cmax", "tmax"),
+  units = c(auclast = "h*ug/mL", cmax = "ug/mL", tmax = "h")
+) |>
+  knitr::kable(caption = "Simulated median NCA against Wang 2022 (Table 3 NCA AUC; Discussion oral Cmax and Tmax).")
+
+sim_auc <- as.data.frame(nca_sim) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(treatment) |>
+  summarise(median = median(PPORRES))
+f_ratio <- sim_auc$median[sim_auc$treatment == "PO"] / sim_auc$median[sim_auc$treatment == "IV"]
+f_ratio
+stopifnot(
+  abs(sim_auc$median[sim_auc$treatment == "IV"] - 6893) / 6893 < 0.15,
+  abs(sim_auc$median[sim_auc$treatment == "PO"] - 4116) / 4116 < 0.15
+)
+```
+
+The simulated AUCs are within about 10% of the paper's NCA and the oral Cmax
+within about 6%. The starred oral Tmax is an artefact of the sampling grid:
+the typical oral curve peaks at about 59 h, between the 48 h and 72 h samples,
+so the simulated animals split between those two samples with a median at 72 h,
+whereas five of the six observed piglets peaked at 36 or 48 h
+(Supplementary Table 2).
+
+The simulated AUC ratio PO/IV is about `r round(f_ratio, 2)`, well below the
+model's F of 0.81. The paper makes the same point (Discussion): with saturable
+elimination the clearance is concentration dependent, so the AUC ratio
+(about 60% from the observed data) underestimates the absolute bioavailability.
+
+# Assumptions and deviations
+
+* **Residual error not reported.** The Methods name a multiplicative +
+  additive residual error model, but neither magnitude is printed. Both are
+  fixed at 0, so the model is for simulation of parameter variability; the
+  VPC band is correspondingly narrower than the paper's Figure 7.
+* **BSV conversion.** Table 3 prints BSV as CV% with the footnote
+  CV% = sqrt(exp(omega^2) - 1) x 100, so omega^2 = log(1 + CV^2). The BSV on V
+  (2.34%) and Vm (0.09%) is negligible but kept as published.
+* **IV administration** is treated as a bolus into the central compartment;
+  the paper gives no infusion duration.
+* **Units.** Table 3 volumes and clearances in mL/kg are converted to L/kg so
+  that concentrations come out in ug/mL with doses in mg/kg.
+* **IV AUC from time zero.** The paper does not say how the 0 to 0.17 h
+  interval entered its IV NCA; carrying the first sample back to time zero
+  reproduces Table 3 (6,893 +/- 623 h*ug/mL) and is used for the observed data.
+* **Excretion study not modelled.** Faecal (86.42 +/- 2.96%) and urinary
+  (0.31 +/- 0.08%) recovery of parent ponazuril (Supplementary Tables 3-4,
+  Figure 8) were not part of the PK model. The elimination in the model is
+  described only as Michaelis-Menten removal from the central compartment.
+* No erratum or correction was found for this article (checked
+  2026-12-28).

@@ -29,7 +29,7 @@ Marier_2010_teduglutide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Time-fixed. Marier 2010 uses male as the reference: Table VI gives CL/F = 12.4 * (WT/70.9)^0.323 for men and 10.5 * (WT/70.9)^0.323 for women, and Table V reports the 'Sex on CL/F' coefficient as the multiplicative ratio 0.843 (12.4 * 0.843 = 10.45, printed as 10.5). The canonical 1 = female orientation therefore needs no sign inversion: the effect is applied as e_sexf_cl^SEXF, which is 1 for men and 0.843 for women. The paper's own framing is that men have ~18% HIGHER CL/F than women (Abstract; Results, 'Covariates Analysis').",
+      notes = "Time-fixed. Marier 2010 uses male as the reference: Table VI gives CL/F = 12.4 * (WT/70.9)^0.323 for men and 10.5 * (WT/70.9)^0.323 for women, and Table V reports the 'Sex on CL/F' coefficient as the multiplicative ratio 0.843 (12.4 * 0.843 = 10.45, printed as 10.5). The canonical 1 = female orientation therefore needs no sign inversion: the effect is applied as cov_sexf_cl^SEXF, which is 1 for men and 0.843 for women. The paper's own framing is that men have ~18% HIGHER CL/F than women (Abstract; Results, 'Covariates Analysis').",
       source_name = "SEX"
     ),
     INJSITE_ARM = list(
@@ -171,9 +171,9 @@ Marier_2010_teduglutide <- function() {
     # Both weight effects are power functions on WT / 70.9 (Methods, "Covariate
     # Analysis": "Continuous covariates were included in the structural model
     # with a power function"). Sex enters CL/F as a multiplicative ratio.
-    e_wt_vc   <- 2.37;  label("Power exponent of WT on Vc/F (unitless)")                              # Marier 2010 Table V: body weight on Vc/F = 2.37 (bootstrap 2.08-2.67); Table VI
-    e_wt_cl   <- 0.323; label("Power exponent of WT on CL/F (unitless)")                              # Marier 2010 Table V: body weight on CL/F = 0.323 (bootstrap 0.102-0.521); Table VI
-    e_sexf_cl <- 0.843; label("Multiplicative ratio of CL/F for women relative to men (unitless)")    # Marier 2010 Table V: sex on CL/F = 0.843 (bootstrap 0.764-0.930); Table VI 12.4 -> 10.5 L/h
+    cov_wt_vc   <- 2.37;  label("Power exponent of WT on Vc/F (unitless)")                              # Marier 2010 Table V: body weight on Vc/F = 2.37 (bootstrap 2.08-2.67); Table VI
+    cov_wt_cl   <- 0.323; label("Power exponent of WT on CL/F (unitless)")                              # Marier 2010 Table V: body weight on CL/F = 0.323 (bootstrap 0.102-0.521); Table VI
+    cov_sexf_cl <- 0.843; label("Multiplicative ratio of CL/F for women relative to men (unitless)")    # Marier 2010 Table V: sex on CL/F = 0.843 (bootstrap 0.764-0.930); Table VI 12.4 -> 10.5 L/h
 
     # ---- IIV (Marier 2010 Table V "Between-subject variability") ----
     # Reported as "BSV, %". Methods, "Population PK Model Development": "The
@@ -216,8 +216,8 @@ Marier_2010_teduglutide <- function() {
     # ka deviation across a change of injection site.
     ka <- exp(lka_abdomen * (1 - injsite_nonabd) + lka_armthigh * injsite_nonabd + etalka)
 
-    cl <- exp(lcl + etalcl) * (WT / 70.9)^e_wt_cl * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / 70.9)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70.9)^cov_wt_cl * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 70.9)^cov_wt_vc
 
     tlag <- exp(ltlag + etaltlag)
 

@@ -102,10 +102,10 @@ because the covariance step failed).
 | Parameter | Rykindo | Consta | Source |
 |---|---|---|---|
 | `lcl` (male, CT-1S01 for Rykindo) | 186.7 L/day | 108.0 L/day | Table 2, rows `CL_male_CT-1S01` / `CL` |
-| `e_sexf_cl` | log(153.4 / 186.7) | not retained | Table 2, row `CL_female_CT-1S01` = 153.4 L/day |
-| `e_studyctusa_cl` | log(0.675) | not retained | Table 2, row `CL ratio for CT-USA-104 and 102 to CT-1S01` |
+| `cov_sexf_cl` | log(153.4 / 186.7) | not retained | Table 2, row `CL_female_CT-1S01` = 153.4 L/day |
+| `cov_studyctusa_cl` | log(0.675) | not retained | Table 2, row `CL ratio for CT-USA-104 and 102 to CT-1S01` |
 | `lka` (main release) | 0.288 /day | 0.179 /day | Table 2, row `KA_CT-1S01 and CT-USA-104` (footnote: `KA_CT-USA-104` for Consta) |
-| `e_study102_ka` | log(0.380 / 0.288) | log(0.271 / 0.179) | Table 2, row `KA_CT-USA-102` |
+| `cov_study102_ka` | log(0.380 / 0.288) | log(0.271 / 0.179) | Table 2, row `KA_CT-USA-102` |
 | `ltlag_main` (`ALAG1`) | 13.3 day | 27.0 day | Table 2, row `ALAG1` |
 | `logitffo` (`F1`) | qlogis(0.430) | qlogis(0.755) | Table 2, row `F1` |
 | `ld2` (`D2`) | 0.764 day | 0.0467 day | Table 2, row `D2` |

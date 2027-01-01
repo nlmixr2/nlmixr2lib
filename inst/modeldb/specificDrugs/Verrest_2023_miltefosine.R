@@ -317,7 +317,7 @@ Verrest_2023_miltefosine <- function() {
 
     # Factor 2: the cumulative-dose reduction, a power function applied
     # only once the cumulative dose reaches 60 mg/kg.
-    e_dose_mf_cum_mgkg_fdepot <- -2.40
+    cov_dose_mf_cum_mgkg_fdepot <- -2.40
     label("Power exponent of cumulative miltefosine dose on relative bioavailability (mg/kg)") # Table 4 'COV F,CD (exponent of power relationship)': -2.40 (95% CI -3.79 to -1.21); footnote c 'Applied after a cumulative dose of 60 mg/kg is reached'; control stream $THETA(8) with 'IF(DDOS.GE.60) COVF2 = ((DDOS/70)**THETA(8))'
 
     # ============================================================
@@ -327,9 +327,9 @@ Verrest_2023_miltefosine <- function() {
     # CL, V2 and V3 but NOT to Q, so no shared CL/Q exponent exists
     # here (unlike the companion paromomycin model).
     # ============================================================
-    e_ffm_cl    <- fixed(0.75)
+    cov_ffm_cl    <- fixed(0.75)
     label("Allometric exponent on fat-free mass for CL/F (unitless)")        # Table 4 equation exponent 0.75; control stream 'ALLOCL = (FFM/18)**0.75'
-    e_ffm_vc_vp <- fixed(1.00)
+    cov_ffm_vc_vp <- fixed(1.00)
     label("Allometric exponent on fat-free mass shared by Vc/F and Vp/F (unitless)") # Table 4 equation exponent 1.00; control stream 'ALLOV = (FFM/18)**1'
 
     # ============================================================
@@ -361,10 +361,10 @@ Verrest_2023_miltefosine <- function() {
     # to 18 kg (control stream 'ALLOCL'/'ALLOV'). Q/F is deliberately
     # NOT scaled -- the control stream assigns it as a bare 'Q = TVQ'.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (FFM / 18)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 18)^e_ffm_vc_vp
+    cl <- exp(lcl + etalcl) * (FFM / 18)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 18)^cov_ffm_vc_vp
     q  <- exp(lq)
-    vp <- exp(lvp) * (FFM / 18)^e_ffm_vc_vp
+    vp <- exp(lvp) * (FFM / 18)^cov_ffm_vc_vp
     ka <- exp(lka)
 
     # ------------------------------------------------------------
@@ -391,7 +391,7 @@ Verrest_2023_miltefosine <- function() {
     covf  <- exp(lfred_mult + etalfred_mult) * fred_active + 1 * (1 - fred_active)
 
     cd_active <- (DOSE_MF_CUM_MGKG >= 60)
-    covf2 <- (DOSE_MF_CUM_MGKG / 70)^e_dose_mf_cum_mgkg_fdepot * cd_active +
+    covf2 <- (DOSE_MF_CUM_MGKG / 70)^cov_dose_mf_cum_mgkg_fdepot * cd_active +
       1 * (1 - cd_active)
 
     # ------------------------------------------------------------

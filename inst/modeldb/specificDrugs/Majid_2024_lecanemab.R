@@ -314,21 +314,21 @@ Majid_2024_lecanemab <- function() {
     lfcentral <- fixed(log(1)); label("Relative bioavailability of the intravenous dose for manufacturing Process A (unitless)")  # Majid 2024 supplement Text S1 $PK: "F1=1" (reference process; not an estimated parameter)
 
     # ----- Covariate effects on CL (Table 1, "Covariate effects" block) -----
-    e_wt_cl     <-  0.353; label("Power exponent on (WT/72 kg) for CL (unitless)")                            # Majid 2024 Table 1 "Weight ~ CL (exponent)" 0.353, %RSE 10.5, bootstrap median 0.344 (95% CI 0.250-0.460)
-    e_alb_cl    <- -0.374; label("Power exponent on (ALB/43 g/L) for CL; NEGATIVE, so CL falls as albumin rises (unitless)")  # Majid 2024 Table 1 "Albumin ~ CL (exponent)" -0.374, %RSE 9.71, bootstrap median -0.372 (95% CI -0.482 to -0.261)
-    e_female_cl <-  0.791; label("Multiplicative CL ratio for females vs the male reference, applied as ratio^SEXF (unitless)")         # Majid 2024 Table 1 "Females ~ CL (ratio to males)" 0.791, %RSE 2.17, bootstrap median 0.791 (95% CI 0.758-0.824); Discussion: "20.9% [lower] for CL"
-    e_ada_cl    <-  1.13 ; label("Multiplicative CL ratio for ADA-positive vs ADA-negative samples, applied as ratio^ADA_POS (unitless)")  # Majid 2024 Table 1 "ADApositive ~ CL (ratio to ADAnegative)" 1.13, %RSE 0.860, bootstrap median 1.13 (95% CI 1.09-1.17)
+    cov_wt_cl     <-  0.353; label("Power exponent on (WT/72 kg) for CL (unitless)")                            # Majid 2024 Table 1 "Weight ~ CL (exponent)" 0.353, %RSE 10.5, bootstrap median 0.344 (95% CI 0.250-0.460)
+    cov_alb_cl    <- -0.374; label("Power exponent on (ALB/43 g/L) for CL; NEGATIVE, so CL falls as albumin rises (unitless)")  # Majid 2024 Table 1 "Albumin ~ CL (exponent)" -0.374, %RSE 9.71, bootstrap median -0.372 (95% CI -0.482 to -0.261)
+    cov_female_cl <-  0.791; label("Multiplicative CL ratio for females vs the male reference, applied as ratio^SEXF (unitless)")         # Majid 2024 Table 1 "Females ~ CL (ratio to males)" 0.791, %RSE 2.17, bootstrap median 0.791 (95% CI 0.758-0.824); Discussion: "20.9% [lower] for CL"
+    cov_ada_cl    <-  1.13 ; label("Multiplicative CL ratio for ADA-positive vs ADA-negative samples, applied as ratio^ADA_POS (unitless)")  # Majid 2024 Table 1 "ADApositive ~ CL (ratio to ADAnegative)" 1.13, %RSE 0.860, bootstrap median 1.13 (95% CI 1.09-1.17)
 
     # ----- Covariate effects on V1 -----
-    e_wt_vc       <- 0.513; label("Power exponent on (WT/72 kg) for V1 (unitless)")                             # Majid 2024 Table 1 "Weight ~ V1 (exponent)" 0.513, %RSE 5.01, bootstrap median 0.514 (95% CI 0.469-0.558)
-    e_female_vc   <- 0.868; label("Multiplicative V1 ratio for females vs the male reference, applied as ratio^SEXF (unitless)")  # Majid 2024 Table 1 "Females ~ V1 (ratio to males)" 0.868, %RSE 1.04, bootstrap median 0.868 (95% CI 0.853-0.884); Discussion: "13.2% [lower] for V1"
-    e_japanese_vc <- 0.920; label("Multiplicative V1 ratio for Japanese vs the non-Japanese reference, applied as ratio^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1 "Japanese ethnicity ~ V1 (ratio to non-Japanese)" 0.920, %RSE 1.58, bootstrap median 0.920 (95% CI 0.896-0.945); the one term new relative to the previously published model
+    cov_wt_vc       <- 0.513; label("Power exponent on (WT/72 kg) for V1 (unitless)")                             # Majid 2024 Table 1 "Weight ~ V1 (exponent)" 0.513, %RSE 5.01, bootstrap median 0.514 (95% CI 0.469-0.558)
+    cov_female_vc   <- 0.868; label("Multiplicative V1 ratio for females vs the male reference, applied as ratio^SEXF (unitless)")  # Majid 2024 Table 1 "Females ~ V1 (ratio to males)" 0.868, %RSE 1.04, bootstrap median 0.868 (95% CI 0.853-0.884); Discussion: "13.2% [lower] for V1"
+    cov_japanese_vc <- 0.920; label("Multiplicative V1 ratio for Japanese vs the non-Japanese reference, applied as ratio^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1 "Japanese ethnicity ~ V1 (ratio to non-Japanese)" 0.920, %RSE 1.58, bootstrap median 0.920 (95% CI 0.896-0.945); the one term new relative to the previously published model
 
     # ----- Covariate effect on V2 -----
-    e_japanese_vp <- 0.671; label("Multiplicative V2 ratio for Japanese vs the non-Japanese reference, applied as ratio^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1 "Japanese ethnicity ~ V2 (ratio to non-Japanese)" 0.671, %RSE 11.8, bootstrap median 0.665 (95% CI 0.475-0.835)
+    cov_japanese_vp <- 0.671; label("Multiplicative V2 ratio for Japanese vs the non-Japanese reference, applied as ratio^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1 "Japanese ethnicity ~ V2 (ratio to non-Japanese)" 0.671, %RSE 11.8, bootstrap median 0.665 (95% CI 0.475-0.835)
 
     # ----- Manufacturing-process comparability on the intravenous dose -----
-    e_processb_f <- 0.904; label("Relative bioavailability ratio for Process B vs the Process A reference (unitless)")  # Majid 2024 Table 1 "F (comparability) for process B" 0.904, %RSE 0.750, bootstrap median 0.904 (95% CI 0.890-0.918); Discussion: 9.6% lower exposure
+    cov_processb_f <- 0.904; label("Relative bioavailability ratio for Process B vs the Process A reference (unitless)")  # Majid 2024 Table 1 "F (comparability) for process B" 0.904, %RSE 0.750, bootstrap median 0.904 (95% CI 0.890-0.918); Discussion: 9.6% lower exposure
 
     # ==================================================================
     # Inter-individual variability. Table 1 reports these as "%CV", and
@@ -359,11 +359,11 @@ Majid_2024_lecanemab <- function() {
     # below Majid 2024 Table 1, with the binary covariates entering as
     # ratio^indicator exactly as printed (identical to the supplement
     # Text S1 $PK "THETA(n)**COV" forms).
-    cl <- exp(lcl + etalcl) * (WT / 72)^e_wt_cl * (ALB / 43)^e_alb_cl *
-      e_female_cl^SEXF * e_ada_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 72)^e_wt_vc *
-      e_female_vc^SEXF * e_japanese_vc^RACE_JAPANESE
-    vp <- exp(lvp + etalvp) * e_japanese_vp^RACE_JAPANESE
+    cl <- exp(lcl + etalcl) * (WT / 72)^cov_wt_cl * (ALB / 43)^cov_alb_cl *
+      cov_female_cl^SEXF * cov_ada_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / 72)^cov_wt_vc *
+      cov_female_vc^SEXF * cov_japanese_vc^RACE_JAPANESE
+    vp <- exp(lvp + etalvp) * cov_japanese_vp^RACE_JAPANESE
     q  <- exp(lq)
 
     # ----- Micro-constants ------------------------------------------
@@ -386,7 +386,7 @@ Majid_2024_lecanemab <- function() {
     # F = 1 * 0.904^FORM once the eta is carried along. The Process B
     # branch is assigned on its own simple line so etalfcentral stays
     # mu-referenced for estimation.
-    fprocessb  <- exp(lfcentral + etalfcentral) * e_processb_f
+    fprocessb  <- exp(lfcentral + etalfcentral) * cov_processb_f
     f(central) <- (1 - FORM_LEC_PROCESSB) + FORM_LEC_PROCESSB * fprocessb
 
     # ----- Observation ----------------------------------------------

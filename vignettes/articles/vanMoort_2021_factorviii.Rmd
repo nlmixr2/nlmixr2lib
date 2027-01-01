@@ -81,8 +81,8 @@ Aafact (2%).
 | `lvc` | log(2.840 L) | Table 2 final model, V1 = 2840 mL |
 | `lq` | log(0.122 L/h) | Table 2 final model, Q = 122 mL/h |
 | `lvp` | log(0.821 L) | Table 2 final model, V2 = 821 mL |
-| `e_ibw_cl` (CL and Q) | 1.65 | Table 2 'CL: allometric exponent'; footnote equations for CL and Q |
-| `e_ibw_vc` (V1 and V2) | 1.34 | Table 2 'V1: allometric exponent'; footnote equations for V1 and V2 |
+| `cov_ibw_cl` (CL and Q) | 1.65 | Table 2 'CL: allometric exponent'; footnote equations for CL and Q |
+| `cov_ibw_vc` (V1 and V2) | 1.34 | Table 2 'V1: allometric exponent'; footnote equations for V1 and V2 |
 | IBW reference | 73.1 kg | Table 1 median IBW; Table 2 footnote 'IBWmed' |
 | IBW formula | 50 + 2.3 (H x 0.394 - 60) | Supplementary Table S1 |
 | `etalcl`, `etalvc` block | 37.6 %CV, 14.1 %CV, r = 0.456 | Table 2 final model |

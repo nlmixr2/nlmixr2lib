@@ -470,7 +470,7 @@ comparator values agree with the paper's.
   `covariateData[[CRCL]]$description` does.
 
 - **`KBF` is a newly registered canonical covariate.** Native kidney blood flow
-  had no entry in `inst/references/covariate-columns.md`; the only flow-like
+  had no entry in `data-raw/registers/covariates/`; the only flow-like
   renal entries (`BFR`, `DFR`, `Q_CVVH`, `QBL`, `QEFF`) are all
   extracorporeal-circuit quantities. `KBF` was ratified alongside this
   extraction.

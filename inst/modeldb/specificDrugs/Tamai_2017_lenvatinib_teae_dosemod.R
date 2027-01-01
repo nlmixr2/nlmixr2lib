@@ -206,7 +206,7 @@ Tamai_2017_lenvatinib_teae_dosemod <- function() {
     # ==================================================================
 
     logit_ref <- -4.71; label("Logit of the cycle-1 dose-modification probability at zero lenvatinib exposure (unitless)") # Tamai 2017 Results: intercept = -4.71 (RSE 29.3%; 95% CI -7.41 to -2.01)
-    e_auc_len_logit <- 1.82; label("Log-odds of a cycle-1 dose modification per 1000 ng*h/mL of lenvatinib steady-state AUC (unitless)") # Tamai 2017 Results: slope of lenvatinib AUC effect (per 1000 ng.h/mL) = 1.82 (RSE 28.8%; 95% CI 0.793 to 2.85)
+    cov_auc_len_logit <- 1.82; label("Log-odds of a cycle-1 dose modification per 1000 ng*h/mL of lenvatinib steady-state AUC (unitless)") # Tamai 2017 Results: slope of lenvatinib AUC effect (per 1000 ng.h/mL) = 1.82 (RSE 28.8%; 95% CI 0.793 to 2.85)
 
     # No between-subject variability and no residual error. The source is
     # a logistic regression with a Bernoulli likelihood, which has no
@@ -222,7 +222,7 @@ Tamai_2017_lenvatinib_teae_dosemod <- function() {
     # carried in the canonical ng*h/mL of the register.
     auc_per1000 <- AUC_LEN / 1000
 
-    logit_teae_dosemod <- logit_ref + e_auc_len_logit * auc_per1000
+    logit_teae_dosemod <- logit_ref + cov_auc_len_logit * auc_per1000
 
     prob_teae_dosemod <- expit(logit_teae_dosemod)
 

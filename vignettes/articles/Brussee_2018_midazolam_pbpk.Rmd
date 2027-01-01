@@ -102,7 +102,7 @@ cohort_wt <- tibble::tibble(
 
 # Observation grid. Brussee 2018 Methods sampled at 0.5, 1, 2, 4, 6, 12, 24 h;
 # use a denser grid here for smoother concentration-time profiles.
-obs_times <- c(0.01, seq(0.25, 24, by = 0.25))
+obs_times <- c(0, 0.01, seq(0.25, 24, by = 0.25))
 
 make_events <- function(cohort, route, dose_per_kg = 0.1, infusion_h = 0.5) {
   doses <- cohort |>
@@ -293,15 +293,20 @@ Compute Cmax, Tmax, AUC, and apparent half-life for both routes via PKNCA
 and compare against the paper's reported summary statistics.
 
 ```{r pknca}
+# Floor tiny negative numerical-integration tail values at 0 so the time grid
+# remains intact for PKNCA.
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::transmute(id, time, Cc, treatment = route)
+  dplyr::transmute(id, time, Cc = pmax(Cc, 0), treatment = route)
 
 conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
 
 dose_df <- dplyr::bind_rows(events_oral, events_iv) |>
   dplyr::filter(EVID == 1L) |>
-  dplyr::transmute(id, time = TIME, amt = AMT, treatment = route)
+  dplyr::transmute(
+    id, time = TIME, amt = AMT,
+    treatment = ifelse(route == "oral", "Oral", "IV 30-min infusion")
+  )
 
 dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
 
@@ -345,7 +350,7 @@ cl_total_h <- dose_df |>
     by = "treatment"
   ) |>
   dplyr::filter(treatment == "IV 30-min infusion") |>
-  dplyr::transmute(CL_total_Lh = amt / AUCinf_median / 1000) |>      # ug / (ng/mL * h) -> L/h
+  dplyr::transmute(CL_total_Lh = amt / AUCinf_median) |>             # ug / (ng/mL * h) = ug / (ug/L * h) -> L/h
   dplyr::summarise(median = median(CL_total_Lh, na.rm = TRUE),
                    p05 = quantile(CL_total_Lh, 0.05, na.rm = TRUE),
                    p95 = quantile(CL_total_Lh, 0.95, na.rm = TRUE))

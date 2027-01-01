@@ -38,10 +38,10 @@ This is an in vitro pharmacodynamic model of lumefantrine effect on Plasmodium f
 | `emax` (fixed)           | 0.98            | Table 3 footnote `#Emax fixed to 0.98` |
 | `lec50` (EC50 35.7 nM)   | log(35.7)       | Table 3, Lumefantrine Genotype 1 (WT reference) row, Estimated value (nM): 35.7 (95% CI 31.4, 39.9) |
 | `lgamma` (gamma 2.73)    | log(2.73)       | Table 1, NLME row lumefantrine, slope estimate 2.73 (95% reference range 1.22-6.10) |
-| `e_pfmdr1_86y_ec50`      | -0.31           | Table 3, Lumefantrine Genotype 2 percent change -31 (95% CI -62, 0) |
-| `e_pfmdr1_1042d_ec50`    | -0.57           | Table 3, Lumefantrine Genotype 3 percent change -57 (95% CI -76, -37) |
-| `e_pfmdr1_cn2_ec50`      |  0.82           | Table 3, Lumefantrine Genotype 4 percent change 82 (95% CI 46, 119) |
-| `e_pfmdr1_cn3plus_ec50`  |  0.75           | Table 3, Lumefantrine Genotype 5 percent change 75 (95% CI 28, 122) |
+| `cov_pfmdr1_86y_ec50`      | -0.31           | Table 3, Lumefantrine Genotype 2 percent change -31 (95% CI -62, 0) |
+| `cov_pfmdr1_1042d_ec50`    | -0.57           | Table 3, Lumefantrine Genotype 3 percent change -57 (95% CI -76, -37) |
+| `cov_pfmdr1_cn2_ec50`      |  0.82           | Table 3, Lumefantrine Genotype 4 percent change 82 (95% CI 46, 119) |
+| `cov_pfmdr1_cn3plus_ec50`  |  0.75           | Table 3, Lumefantrine Genotype 5 percent change 75 (95% CI 28, 122) |
 | `etalec50` variance      | 0.63            | Table 3 footnote: between-isolate variance for EC50 = 0.63 (SE 0.050) lumefantrine |
 | `etalgamma` variance     | 0.41^2 = 0.1681 | Table 1 NLME lumefantrine slope SD (log_e units) = 0.41 |
 | `propSd` (proportional)  | sqrt(0.019)     | Table 3 footnote: proportional variance 0.019 (SE 0.0020) lumefantrine |

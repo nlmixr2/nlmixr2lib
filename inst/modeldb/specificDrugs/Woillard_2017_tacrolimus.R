@@ -69,7 +69,7 @@ Woillard_2017_tacrolimus <- function() {
         "cluster (PM / IM / EM) is reconstructed inside model(), following the",
         "two-binary-input convention documented in the SNP_CYP3A4_RS35599367",
         "and CYP3A5_EXPR_DONOR entries of",
-        "inst/references/covariate-columns.md. Cohort distribution (Table 1):",
+        "data-raw/registers/covariates/. Cohort distribution (Table 1):",
         "*1/*1 4 (6.8%), *1/*3 14 (23.7%), *3/*3 41 (69.5%), so",
         "CYP3A5_EXPR = 1 in 18 of 59 subjects -- exactly the 18 patients the",
         "paper classifies as extensive metabolizers.",
@@ -169,7 +169,7 @@ Woillard_2017_tacrolimus <- function() {
         "and was dropped. Only 4 of 59 patients were A/A homozygotes, 2 of whom",
         "were also CYP3A PM (Discussion). No point estimate is published.",
         "Column name is the shape-validated SNP_<GENE>_RS<rsid> form; it is NOT",
-        "registered in inst/references/covariate-columns.md because the model",
+        "registered in data-raw/registers/covariates/ because the model",
         "does not use it.",
         sep = " "
       )
@@ -381,7 +381,7 @@ Woillard_2017_tacrolimus <- function() {
 
     # CYP3A metabolizer cluster effect on the model output, applied as a power
     # of the ordinal cluster level (PM = 0, IM = 1, EM = 2).
-    e_cyp3a_cluster_cc <- 0.77
+    cov_cyp3a_cluster_cc <- 0.77
     label("CYP3A metabolizer cluster multiplier per cluster level on predicted concentration (unitless)") # Woillard 2017 Table 2 final model: theta_CYP3A = 0.77 [CI95% 0.74-0.80]
 
     # Residual error: Pmetrics assay polynomial scaled by the fitted gamma
@@ -442,7 +442,7 @@ Woillard_2017_tacrolimus <- function() {
     # Analysis').
     Cc <- (rbase * dose1 +
       ugPerMg * dose1 / vc * (arm1 + arm2) * exp(-kel * tad1)) *
-      e_cyp3a_cluster_cc^cyp3aCluster
+      cov_cyp3a_cluster_cc^cyp3aCluster
     Cc ~ add(addSd) + prop(propSd)
   })
 }

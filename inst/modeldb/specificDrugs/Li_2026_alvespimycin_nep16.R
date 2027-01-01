@@ -102,9 +102,9 @@ Li_2026_alvespimycin_nep16 <- function() {
     lvp2 <- log(136)  ; label("Peripheral volume of distribution V3 (L)")                 # Li 2026 Table S2 Model d: V3 = 136 L     (RSE 7%)
 
     # Covariate effect: power function of weight centred on 81 kg acting on the
-    # central volume, i.e. `TVV = THETA(1) * (WT/81)^e_wt_vc` in the deposited
+    # central volume, i.e. `TVV = THETA(1) * (WT/81)^cov_wt_vc` in the deposited
     # control stream (Li 2024 Supplementary Material 4, `$PK`).
-    e_wt_vc <- 1.31 ; label("Power exponent of (WT/81 kg) on central volume (unitless)")  # Li 2026 Table S2 Model d: power relationship between weight and volume = 1.31 (RSE 22%)
+    cov_wt_vc <- 1.31 ; label("Power exponent of (WT/81 kg) on central volume (unitless)")  # Li 2026 Table S2 Model d: power relationship between weight and volume = 1.31 (RSE 22%)
 
     # Between-subject variability. Li 2026 Table S2 reports BSV as a CV%; the
     # internal log-normal variance is omega^2 = log(CV^2 + 1). BSV was retained
@@ -170,7 +170,7 @@ Li_2026_alvespimycin_nep16 <- function() {
     # carries BSV and BOV; Q2 carries BOV only; Q3 and V2 carry BSV only; V3
     # carries neither.
     cl  <- exp(lcl  + etalcl + iov_cl)
-    vc  <- exp(lvc  + etalvc + iov_vc) * (WT / ref_wt)^e_wt_vc
+    vc  <- exp(lvc  + etalvc + iov_vc) * (WT / ref_wt)^cov_wt_vc
     q   <- exp(lq            + iov_q)
     vp  <- exp(lvp  + etalvp)
     q2  <- exp(lq2  + etalq2)

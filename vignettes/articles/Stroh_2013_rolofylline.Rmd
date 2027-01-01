@@ -381,7 +381,7 @@ and are not tuned to match.
   metabolites (MW ~379 g/mol).
 * **Metabolite-suffix registration.** The new metabolite-suffix
   tokens `m1trans` and `m1cis` are added to
-  `inst/references/compartment-names.md` as part of this
+  `data-raw/registers/compartments/` as part of this
   extraction so the `central_m1trans` / `peripheral1_m1trans` /
   `central_m1cis` compartments and `propSd_m1trans` /
   `addSd_m1trans` / `propSd_m1cis` / `addSd_m1cis` residual SDs

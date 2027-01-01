@@ -67,9 +67,9 @@ below collects every parameter and structural equation in one place for review.
 |---|---|---|
 | `lcl` (`theta1`) | `log(0.00327)` (0.00327 L/h/kg, SE 0.0016) | Tsuji 2013 Table 4 (p. 972); Results (p. 969) |
 | `lvc` (`theta2`) | `log(1.310)` (1.310 L/kg, SE 0.217) | Tsuji 2013 Table 4 (p. 972); Results (p. 969) |
-| `e_crcl_cl` (`theta3`) | `0.428` (SE 0.062) | Tsuji 2013 Table 4 (p. 972); Table 2 Full model (p. 969) |
-| `e_hgb_cl` (`theta4`) | `0.502` (SE 0.152) | Tsuji 2013 Table 4 (p. 972); Table 2 Full model (p. 969) |
-| `e_alt_cl` (`theta5`) | `0.283` (SE 0.042) | Tsuji 2013 Table 4 (p. 972); Table 2 Full model (p. 969); Table 3 (p. 970) |
+| `cov_crcl_cl` (`theta3`) | `0.428` (SE 0.062) | Tsuji 2013 Table 4 (p. 972); Table 2 Full model (p. 969) |
+| `cov_hgb_cl` (`theta4`) | `0.502` (SE 0.152) | Tsuji 2013 Table 4 (p. 972); Table 2 Full model (p. 969) |
+| `cov_alt_cl` (`theta5`) | `0.283` (SE 0.042) | Tsuji 2013 Table 4 (p. 972); Table 2 Full model (p. 969); Table 3 (p. 970) |
 | `etalcl` (`omega^2_CL`) | `0.098` (SE 0.048; 31.3% CV) | Tsuji 2013 Table 4 (p. 972); Results (p. 969); Methods Eq. 1 (p. 968) |
 | `etalvc` (`omega^2_Vd`) | `0.115` (SE 0.060; 33.9% CV) | Tsuji 2013 Table 4 (p. 972); Results (p. 969); Methods Eq. 1 (p. 968) |
 | `propSd` (`sigma`) | `0.216` (21.6% CV; Table 4 `sigma^2 = 0.047`, SE 0.016) | Tsuji 2013 Results (p. 969); Table 4 (p. 972); Methods Eq. 2 (p. 968) |

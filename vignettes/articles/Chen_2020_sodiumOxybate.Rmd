@@ -71,12 +71,12 @@ collects them.
 | `lk12` | log(0.0968) 1/h | Table S4 'K23' |
 | `lk21` | log(0.536) 1/h | Table S4 'K32' |
 | `lfdepot` | fixed(log(1)) | Table S4 'F 1.00 (Fixed)' |
-| `e_fed_ka` | -0.681 | Table S4 'Food effect on Ka'; form `ka * (1 + e * FED)` from the Discussion ('reduction of ~70% in Ka') |
-| `e_wt_vc` | 0.650 | Table S4 allometric exponent on VC |
-| `e_wt_vmax` | 0.633 | Table S4 allometric exponent on Vmax |
-| `e_dosetime_evening_vmax` | -0.177 | Table S4 'Diurnal effect on Vmax'; orientation back-solved below |
-| `e_pediatric_vc` | 0.201 | Table S4 'Pediatric age category (7-17 y) on VC' |
-| `e_child_vc` | -0.328 | Table S4 'Child age category (7-11 y) on VC'; exponential form from the Results (+22% adolescents, -12% children) |
+| `cov_fed_ka` | -0.681 | Table S4 'Food effect on Ka'; form `ka * (1 + e * FED)` from the Discussion ('reduction of ~70% in Ka') |
+| `cov_wt_vc` | 0.650 | Table S4 allometric exponent on VC |
+| `cov_wt_vmax` | 0.633 | Table S4 allometric exponent on Vmax |
+| `cov_dosetime_evening_vmax` | -0.177 | Table S4 'Diurnal effect on Vmax'; orientation back-solved below |
+| `cov_pediatric_vc` | 0.201 | Table S4 'Pediatric age category (7-17 y) on VC' |
+| `cov_child_vc` | -0.328 | Table S4 'Child age category (7-11 y) on VC'; exponential form from the Results (+22% adolescents, -12% children) |
 | `etalvmax`, `etalkm`, `etalvc`, `etalka` | 37.7%, 41.4%, 11.8%, 47.2% CV | Table S4 IIV column, `omega^2 = log(1 + CV^2)` |
 | `etaiov_vmax_*`, `etaiov_km_*` | 10.2%, 24.5% CV | Table S4 IOV column, two occasions |
 | `propSd` | fixed(0) | not reported |

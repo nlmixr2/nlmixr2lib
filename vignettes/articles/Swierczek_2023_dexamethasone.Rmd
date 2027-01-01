@@ -371,8 +371,10 @@ ev_sd <- tidyr::expand_grid(id = 1:200, time = c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 
 sim_sd <- rxode2::rxSolve(mod, events = ev_sd, keep = "treatment") |>
   as.data.frame()
 
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca <- sim_sd |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 sim_nca <- dplyr::bind_rows(
   sim_nca,

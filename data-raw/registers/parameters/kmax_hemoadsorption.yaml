@@ -1,0 +1,16 @@
+names:
+- kmax_hemoadsorption
+type: bare-pk
+role: 'Bare counterpart of `lkmax_hemoadsorption`, derived inside `model()` as `kmax_hemoadsorption
+  <- exp(lkmax_hemoadsorption)`: the first-order hemoadsorption rate constant at zero
+  cartridge load (1/time). The time-varying arm it builds is still named `cl_hemoadsorption`
+  and is what gets added to `cl`: `cl_hemoadsorption <- HEMOADSORB_ACTIVE * vc * kmax_hemoadsorption
+  * (1 - adsorbed / amax_hemoadsorption)`.'
+source_aliases:
+- alias: 'kmax [h-1]'
+  note: '`kmax` (Scharf 2022 Eq. 1).'
+  from: header
+example_models:
+- Scharf_2022_vancomycin.R
+gloss: canonical bare maximum extracorporeal-hemoadsorption rate constant
+section: Bare structural PK parameters

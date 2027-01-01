@@ -77,13 +77,13 @@ table below collects them.
 | `lkdeg` (kdeg, free TFPI) | 0.0161 1/h | Table 5 |
 | `lkint` (kcom, complex) | 0.000754 1/h | Table 5 |
 | `lkss` (KSS) | 72.2 nM | Table 5 |
-| `e_wt_cl_q` | 1.14 | Table 5 (weight exponent on CL); also applied to Q, see Assumptions |
-| `e_wt_vc_vp` | 1.86 | Table 5 (weight exponent on Vc); also applied to Vp, see Assumptions |
-| `e_dis_healthy_cl` | 0.199 | Table 5 |
-| `e_race_asian_cl` | 0.346 | Table 5 |
-| `e_ada_pos_cl` | 0.229 | Table 5 |
-| `e_renalimp_mild_cl` | -0.168 | Table 5 |
-| `e_dis_hemophilia_b_cl` | 0.118 | Table 5 |
+| `cov_wt_cl_q` | 1.14 | Table 5 (weight exponent on CL); also applied to Q, see Assumptions |
+| `cov_wt_vc_vp` | 1.86 | Table 5 (weight exponent on Vc); also applied to Vp, see Assumptions |
+| `cov_dis_healthy_cl` | 0.199 | Table 5 |
+| `cov_race_asian_cl` | 0.346 | Table 5 |
+| `cov_ada_pos_cl` | 0.229 | Table 5 |
+| `cov_renalimp_mild_cl` | -0.168 | Table 5 |
+| `cov_dis_hemophilia_b_cl` | 0.118 | Table 5 |
 | `le0` (PBASE) | 37.8 nM | Table 8 |
 | `lrmax_peak_thrombin` (PMAX) | 91.4 nM | Table 8 |
 | `lec50` (EC50) | 2.92 nM | Table 8 |

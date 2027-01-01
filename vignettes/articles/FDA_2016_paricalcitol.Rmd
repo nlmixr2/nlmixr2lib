@@ -89,9 +89,9 @@ Pooled demographics: weight 48.6 +/- 15.6 kg (median 46, range 27-108), age
 | `lvc` | 22.9 L (male) | Table 6 'V2/F (L)'; text: 22.9 L males, 34.8 L females |
 | `lq` | 11.1 L/day | Table 6 'Q/F (L/day)' |
 | `lvp` | 182 L | Table 6 'V3/F' |
-| `e_sexf_vc` | 1.52 | Table 6 'SEX on V2/F' |
-| `e_wt_cl` (fixed) | 0.750 | Table 6 'WTKG on CL/F' |
-| `e_wt_vc` (fixed) | 1.00 | Table 6 'WTKG on V2/F' |
+| `cov_sexf_vc` | 1.52 | Table 6 'SEX on V2/F' |
+| `cov_wt_cl` (fixed) | 0.750 | Table 6 'WTKG on CL/F' |
+| `cov_wt_vc` (fixed) | 1.00 | Table 6 'WTKG on V2/F' |
 | Weight reference | 46 kg | Table 5 median weight; text: +10 kg gives +15.9% CL/F and +21.7% V2/F |
 | `etalcl` | 0.115 (34.9 %CV) | Table 6 'IIV on CL' |
 | `propSd_Cc_study10149` | 0.204 | Table 6 'Proportional Error Term M10-149' |
