@@ -2963,9 +2963,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
     ")[a-z])"
   )
   named <- paste0("^(", paste(conv$greekLedNames, collapse = "|"), ")s?($|_)")
+  # A registered state or analyte is a word, whatever it begins with.
+  words <- tolower(c(conv$compartments, conv$registeredMetabolites))
   for (form in unique(c(name, sub(prefix, "", name, perl = TRUE)))) {
     hit <- regmatches(form, regexec(letter, form, perl = TRUE))[[1L]]
-    if (length(hit) > 0L && !grepl(named, form)) {
+    isWord <- grepl(named, form) || tolower(sub("_.*$", "", form)) %in% words
+    if (length(hit) > 0L && !isWord) {
       return(tolower(hit[-1L][nzchar(hit[-1L])][[1L]]))
     }
   }
@@ -2977,11 +2980,16 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # `lcl_fasted` are read through their parameter; `etaalpha` beside a renamed
 # parameter has only the symbol left.
 .greekLedRandomEffect <- function(name, thetas, conv) {
-  stem <- sub("^(etaiov_|eta_?|iov_|bsv_|bov_)", "", name)
+  # A between-study, between-arm or between-occasion effect names its level
+  # before the parameter: `eta_study_lcl`, `etaiov_lcl_2`.
+  stem <- sub("^(etaiov_|eta_(study|arm|isv|trial)_|eta_?|iov_|bsv_|bov_)", "", name)
   # `etacl` beside `lcl` is written on the back-transformed name.
   prefix <- paste0("^(", paste(conv$transformPrefixes, collapse = "|"), ")(?=.)")
   known <- unique(c(thetas, sub(prefix, "", thetas, perl = TRUE)))
-  owned <- any(known == stem | startsWith(known, paste0(stem, "_")))
+  owned <- FALSE
+  for (s in unique(c(stem, sub("_[0-9]+$", "", stem)))) {
+    owned <- owned || any(known == s | startsWith(known, paste0(s, "_")))
+  }
   if (owned || !nzchar(stem)) {
     return(NA_character_)
   }

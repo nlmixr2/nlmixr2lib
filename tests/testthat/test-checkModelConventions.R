@@ -4115,6 +4115,12 @@ test_that("a name biology writes with a Greek letter is not a symbol", {
   # The listed name ends at `_`: a longer word that begins with it is not it.
   expect_identical(nlmixr2lib:::.greekLedName("beta_cellularity", conv), "beta")
   expect_identical(nlmixr2lib:::.greekLedName("mu_opioids_zqx", conv), NA_character_)
+  # A drug or analyte whose name begins like a letter, listed or registered.
+  expect_identical(nlmixr2lib:::.greekLedName("lbetaine_zqx", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedName("deltamethrin", conv), NA_character_)
+  word <- grep("^(alpha|beta|gamma|delta)[a-z]", conv$registeredMetabolites, value = TRUE)[[1L]]
+  expect_identical(nlmixr2lib:::.greekLedName(paste0(word, "_zqx"), conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedName("betazqx", conv), "beta")
 })
 
 .randomEffectFixture <- function(eta) {
@@ -4157,6 +4163,12 @@ test_that("a random effect named for a symbol that no parameter owns is an error
     NA_character_
   )
   expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalalpha", "lcl", conv), "alpha")
+  # The level of a between-study or between-occasion effect is not its stem.
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_study_llambda", "lhaz_time", conv), "lambda")
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_isv_alpha", "lkdecay", conv), "alpha")
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_study_lalpha", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etaiov_lalpha_1", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalbeta_2", "lbeta", conv), NA_character_)
   expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta", "lcl", conv), NA_character_)
 })
 
