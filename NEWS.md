@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ziolkowski 2020 chlortetracycline, tetracycline, minocycline, and tigecycline IV and oral models ([doi:10.1016/j.psj.2020.06.038](https://doi.org/10.1016/j.psj.2020.06.038)) -- healthy Ross broiler chickens.
+- Add Correia 2021 gemcitabine + itraconazole and 5-fluorouracil + itraconazole cell-growth-inhibition PK/PD models ([doi:10.3390/molecules26144257](https://doi.org/10.3390/molecules26144257)) -- human plasma PK coupled to an in-vitro A549 lung-carcinoma PD readout.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

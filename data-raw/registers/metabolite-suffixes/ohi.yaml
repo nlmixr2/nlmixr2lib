@@ -5,5 +5,8 @@ role: Hydroxy-itraconazole (OH-ITZ), major active metabolite of itraconazole pro
 example_models:
 - Hennig_2006_itraconazole.R
 - Hennig_2007_itraconazole.R
+notes: The parent itraconazole, when co-administered as a sibling drug rather than
+  followed as a metabolite, carries the `itraconazole` suffix; keep the two apart in
+  a model that tracks both.
 gloss: canonical hydroxy-itraconazole suffix
 section: Metabolite / sibling-drug / payload suffixes
