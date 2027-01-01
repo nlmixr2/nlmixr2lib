@@ -1,0 +1,855 @@
+---
+title: "Virus infection dose-response from binding thermodynamics (Gale 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Virus infection dose-response from binding thermodynamics (Gale 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", error = FALSE,
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Gale 2018 builds a dose-response for infection of a host by a virus out of
+binding thermodynamics rather than out of an infectivity data set. Nothing in it
+is fitted: the inputs are two equilibrium association constants, the geometry of
+a simulated intestine, and one assumed probability that a cell carrying a bound
+virion goes on to be productively infected. The output is `prob_host_infection`,
+the per-exposure probability that the host is infected, which is what a
+microbial risk assessment needs from an exposure estimate.
+
+The paper evaluates its two binding equilibria two ways, and uses both for
+reported results, so the library packages both.
+
+```{r models}
+mod_eq <- readModelDb("Gale_2018_virus_infection_binding_equilibrium")
+mod_ap <- readModelDb("Gale_2018_virus_infection_binding_approximation")
+```
+
+* Citation: `r rxode2::rxode(mod_eq)$reference`
+* Article: <https://doi.org/10.1016/j.mran.2018.01.002> (PMCID PMC7103988, open access)
+
+| Model file | Binding capacity | Source equations | Generated |
+|---|---|---|---|
+| `Gale_2018_virus_infection_binding_equilibrium` | Finite: free virus, free mucin and free cells are depleted by binding | Eqs 2, 4, 5, 8, 9, 12, 13, 14 | Figures 1 (symbols), 2 and 3 |
+| `Gale_2018_virus_infection_binding_approximation` | None: `[Mucfree]` set to total mucin and `[Vfree]` to total virus | Eqs 1, 2, 3, 7, 11 | Figure 1 (dashed lines), Tables 2 and 4 |
+
+Both are purely algebraic. There is no drug, no PK layer, no compartment and no
+time axis, so there is nothing to integrate: each `rxSolve()` call evaluates a
+closed-form expression at one challenge dose. The dose enters as the
+`DOSE_VIRUS_VIRIONS` covariate column rather than as a dosing event, following
+the same pattern as the algebraic challenge-dose models already in the library.
+
+The mechanism, in the paper's order:
+
+1. An ingested dose `Vinitial` meets a pool of mucin molecules in saliva and
+   gastrointestinal mucus, which selectively bind virus (Eq 8). The surviving
+   fraction `Fv` reaches the intestinal epithelium (Eqs 1, 11, 15).
+2. The surviving virus binds the epithelial cell surface, one virion per cell
+   (Eq 4). A fraction `Fc` of the `Ctotal` cells ends up carrying a bound
+   virion (Eqs 7, 13), giving `C.V` cells with bound virus (Eq 3).
+3. Each such cell is productively infected with probability `pcell`, so the host
+   is infected if at least one of them is: `phost = 1 - (1 - pcell)^C.V` (Eq 2).
+
+```{r descriptions}
+cat(strwrap(rxode2::rxode(mod_eq)$description, width = 78), sep = "\n")
+```
+
+# The simulated host
+
+```{r population}
+pop <- readModelDb("Gale_2018_virus_infection_binding_equilibrium")()$population
+cat(strwrap(pop$notes, width = 78), sep = "\n")
+```
+
+There is no cohort, because no host was observed: `n_subjects` is zero in both
+files. The host is a 100 cm length of intestine of 1 cm radius, so 628.3 cm^2 of
+epithelium around a 0.314 L lumen. At the 6.6e5 cells/cm^2 of Rosen and
+Misfeldt (1980) that surface carries 4.15e8 susceptible cells, a cell
+concentration of 2.19e-15 M. Gale 2018 notes that this agrees with the 4.1e-15 M
+reported by Nunes-Correia et al. (1999) for canine kidney cells in influenza
+binding experiments, and is about 100-fold lower than the packed-cell
+concentration used by Handel et al. (2014) because it keeps the void volume of
+the lumen in which an ingested pathogen is diluted.
+
+Rather than a virtual cohort of hosts, the validation below sweeps the three
+quantities the paper sweeps: the challenge dose, the virus-cell association
+constant, and the size of the mucin pool relative to the dose.
+
+# Source trace
+
+| Quantity | `ini()` name | Value | Source location |
+|---|---|---|---|
+| Virus-cell association constant `Ka` | `kaff_host_cell` | 1.0e13 /M (1.0e10 /M for the low-affinity virus) | Tables 2 and 4, `Ka (M-1)` row; range swept in Figures 2 and 3; measured values in Table 3, Approach 1 |
+| Virus-mucin association constant `Kmucin` | `kaff_mucin` | 1.0e9 /M | Tables 2 and 4, `Kmucin (M-1)` row; range swept in Figure 1 |
+| Free mucin concentration `[Mucfree]` | `conc_mucin_free` | 4.25e-9 M | Tables 2 and 4, `[Mucfree] (M)` row; derivation in Results, "Demonstration of the potential application of the model" |
+| Total mucin molecules `Muctotal` | `n_mucin` | 4.15e9 molecules (10:1 against the Figure 1 dose) | Table 1; swept 1.0e3 to 4.15e12 in Methods, "Modelling how FV varies with ratio of mucin to virus" |
+| Epithelial cells `Ctotal` | `n_host_cell` | 4.15e8 cells | Methods, "The concentration of host cells in the model intestine"; Tables 2 and 4, `Ctotal` row |
+| Luminal volume | `v_intestine` | 0.314 L (the paper's 0.314 dm^3) | Methods, "The concentration of host cells in the model intestine" |
+| Probability a bound cell is infected `pcell` | `prob_cell_infection` | 0.1 | Table 1; assumed in Results, "Demonstration of the potential application of the model" |
+| Avogadro number `L` | hardcoded `6.02e23` | 6.02e23 /mol | Methods, "The concentration of host cells in the model intestine" (Price and Dwek 1979) |
+| Challenge dose `Vinitial` | `DOSE_VIRUS_VIRIONS` column | 1 to 4.15e11 virions | Table 1; Tables 2 and 4 `Vinitial` rows; Methods, "Virus doses used in the simulation" |
+| Mucin barrier, exact | Eqs 8, 9, 14 | - | Methods, "Modelling how FV varies with ratio of mucin to virus" |
+| Mucin barrier, approximate | Eqs 10, 11 | - | Methods, Eq 11 |
+| Cell binding, exact | Eqs 4, 5, 12 | - | Methods, "Difference equation approach to model Fc against Ka for each virus dose" |
+| Cell binding, approximate | Eq 7 | - | Methods, Eq 7 |
+| Cells with bound virus | Eqs 3, 13 | - | Methods, Eqs 3 and 13 |
+| Host infection probability | Eq 2 | - | Methods, Eq 2 |
+| Single-hit dose-response | Eq 16 | - | Results, "Effect of stochasticity" |
+
+Both model files solve the same two equilibria; they differ only in whether the
+finite capacity of the mucin pool and of the cell surface is retained. The
+equilibrium file writes each equilibrium as the physical root of the quadratic
+that Eqs 5 and 9 become once `Cfree`, `Vfree` and `Mucfree` are substituted out,
+which is the forward solution of the equilibrium the paper reached by
+enumerating integer bound counts and back-calculating the association constant
+at each ("difference equation approach").
+
+# Solving an algebraic dose-response
+
+```{r solve-helper}
+# Neither model carries a random effect, so every rxSolve() call emits a "no
+# omega parameters" notice; it is suppressed here only because the helper is
+# called many times below.
+#
+# A quantity the paper sweeps is either the challenge dose, which is a data
+# column, or a model parameter. A swept parameter is passed one value per id in
+# `per_id` so that a whole curve is one solve; a parameter held fixed across the
+# curve is passed through `...` to ini(). Both routes give identical results.
+solve_dr <- function(model, dose, per_id = NULL, ...) {
+  ui <- suppressMessages(rxode2::ini(rxode2::rxode(model), ...))
+  n <- max(length(dose), if (is.null(per_id)) 1L else nrow(per_id))
+  ev <- data.frame(
+    id = seq_len(n),
+    time = 0,
+    amt = 0,
+    evid = 0L,
+    DOSE_VIRUS_VIRIONS = rep(dose, length.out = n)
+  )
+  out <-
+    if (is.null(per_id)) {
+      suppressWarnings(as.data.frame(
+        rxode2::rxSolve(ui, events = ev, returnType = "data.frame")
+      ))
+    } else {
+      per_id$id <- seq_len(n)
+      suppressWarnings(as.data.frame(
+        rxode2::rxSolve(ui, events = ev, params = per_id, returnType = "data.frame")
+      ))
+    }
+  stopifnot(!anyNA(out$prob_host_infection), nrow(out) == n)
+  out$dose <- ev$DOSE_VIRUS_VIRIONS
+  out
+}
+```
+
+Figures 2 and 3 plot the fraction of cells with bound virus against the dose
+that has **already crossed** the mucin barrier, so those replications switch the
+barrier off: `n_mucin = 0` leaves nothing for the virus to bind in the
+equilibrium model, and `conc_mucin_free = 0` does the same in the approximation,
+both of which make the surviving fraction exactly one.
+
+```{r barrier-off-check}
+no_barrier_eq <- solve_dr(mod_eq, 1e6, n_mucin = 0)
+no_barrier_ap <- solve_dr(mod_ap, 1e6, conc_mucin_free = 0)
+stopifnot(
+  no_barrier_eq$fraction_virus_free == 1,
+  no_barrier_ap$fraction_virus_free == 1
+)
+```
+
+# Table 2: the worked risk-assessment scenarios
+
+Table 2 is the paper's demonstration of the whole chain, for four combinations
+of challenge dose and virus-cell affinity, computed with the approximation.
+
+```{r table-2}
+scenarios <- tibble::tribble(
+  ~scenario,                       ~dose,  ~ka,
+  "A: high dose, low affinity",    10000,  1e10,
+  "B: high dose, high affinity",   10000,  1e13,
+  "C: low dose, low affinity",       100,  1e10,
+  "D: low dose, high affinity",      100,  1e13
+)
+
+table2 <- scenarios |>
+  rowwise() |>
+  mutate(
+    out = list(solve_dr(mod_ap, dose, kaff_host_cell = ka))
+  ) |>
+  ungroup() |>
+  mutate(
+    Fv = vapply(out, function(x) x$fraction_virus_free, numeric(1)),
+    Vintestine = vapply(out, function(x) x$n_virus_intestine, numeric(1)),
+    Fc = vapply(out, function(x) x$fraction_cells_bound, numeric(1)),
+    CV = vapply(out, function(x) x$n_cells_bound, numeric(1)),
+    phost = vapply(out, function(x) x$prob_host_infection, numeric(1))
+  ) |>
+  select(-out)
+
+# Published values, Gale 2018 Table 2. The Fc row for scenario B is printed as
+# 1.1e-7, which disagrees with its own C.V row (41.8 / 4.15e8 = 1.0e-7) and with
+# the Results text, "Fc ~ 1.0 x 10-7 for a Vintestine of 1904 virions in
+# agreement with Table 2"; 1.0e-7 is taken as the intended value.
+published2 <- tibble::tibble(
+  scenario = scenarios$scenario,
+  Fv_pub = 0.1904,
+  Vintestine_pub = c(1904, 1904, 19.04, 19.04),
+  Fc_pub = c(1.0e-10, 1.0e-7, 1.0e-12, 1.0e-9),
+  CV_pub = c(0.042, 41.8, 0.00042, 0.42),
+  phost_pub = c(4.4e-3, 0.988, 4.4e-5, 4.3e-2)
+)
+
+cmp2 <- left_join(table2, published2, by = "scenario")
+
+cmp2 |>
+  transmute(
+    Scenario = scenario,
+    `Fv (model)` = signif(Fv, 4),
+    `Fv (paper)` = Fv_pub,
+    `Vintestine (model)` = signif(Vintestine, 4),
+    `Vintestine (paper)` = Vintestine_pub,
+    `C.V (model)` = signif(CV, 4),
+    `C.V (paper)` = CV_pub,
+    `phost (model)` = signif(phost, 4),
+    `phost (paper)` = phost_pub
+  ) |>
+  knitr::kable(caption = "Replicates Table 2 of Gale 2018.")
+```
+
+Every row agrees with the paper to the precision the paper prints. These are
+deterministic algebraic evaluations with no random draw anywhere, so the
+assertions are exact to within the printed rounding rather than statistical.
+
+```{r table-2-gate}
+rel_diff <- function(model, paper) abs(model / paper - 1)
+
+# The paper prints each cell to a fixed number of significant figures, so the
+# strongest assertion available is that the model value agrees with the printed
+# value to within one unit in the last printed place. That admits both rounding
+# and truncation -- Table 2 prints Fv as 0.1904 where 1 / (1 + 1e9 * 4.25e-9) is
+# 0.190476, i.e. truncated -- while still pinning every digit the paper shows.
+# Nothing here is stochastic: both models are algebraic and no random number is
+# drawn anywhere in this article, so these bounds are exact rather than
+# statistical and do not vary between machines or rxode2 builds.
+within_printed <- function(model, printed, digits) {
+  ulp <- 10^(floor(log10(abs(printed))) - digits + 1)
+  abs(model - printed) <= ulp
+}
+
+stopifnot(
+  all(within_printed(cmp2$Fv, cmp2$Fv_pub, 4)),
+  all(within_printed(cmp2$Vintestine, cmp2$Vintestine_pub, 4)),
+  all(within_printed(cmp2$Fc, cmp2$Fc_pub, 2)),
+  all(within_printed(cmp2$CV, cmp2$CV_pub, c(2, 3, 2, 2))),
+  all(within_printed(cmp2$phost, cmp2$phost_pub, c(2, 3, 2, 2)))
+)
+```
+
+# Table 4: the infectious dose 50% and the single-virion risk
+
+Table 4 inverts the model. For each affinity it reports the challenge dose at
+which `phost` reaches 0.5, and the risk from ingesting a single virion, which it
+then converts into the `p1` of the classic single-hit dose-response
+`phost = 1 - (1 - p1)^Vinitial` (Eq 16).
+
+```{r table-4}
+table4 <- tibble::tribble(
+  ~label,                        ~dose,     ~ka,
+  "ID50, low affinity",          1574000,   1e10,
+  "ID50, high affinity",         1574,      1e13,
+  "Dose of one low-affinity virus",  1,     1e10,
+  "Dose of one high-affinity virus", 1,     1e13
+) |>
+  rowwise() |>
+  mutate(out = list(solve_dr(mod_ap, dose, kaff_host_cell = ka))) |>
+  ungroup() |>
+  mutate(
+    Vintestine = vapply(out, function(x) x$n_virus_intestine, numeric(1)),
+    Fc = vapply(out, function(x) x$fraction_cells_bound, numeric(1)),
+    CV = vapply(out, function(x) x$n_cells_bound, numeric(1)),
+    phost = vapply(out, function(x) x$prob_host_infection, numeric(1))
+  ) |>
+  select(-out)
+
+published4 <- tibble::tibble(
+  Vintestine_pub = c(299809, 299.8, 0.19, 0.19),
+  Fc_pub = c(1.6e-8, 1.6e-8, 1.0e-14, 1.0e-11),
+  CV_pub = c(6.6, 6.6, 4.2e-6, 4.2e-3),
+  phost_pub = c(0.5, 0.5, 4.4e-7, 4.4e-4)
+)
+
+bind_cols(table4, published4) |>
+  transmute(
+    Scenario = label,
+    `Vinitial` = dose,
+    `Vintestine (model)` = signif(Vintestine, 5),
+    `Vintestine (paper)` = Vintestine_pub,
+    `C.V (model)` = signif(CV, 3),
+    `C.V (paper)` = CV_pub,
+    `phost (model)` = signif(phost, 3),
+    `phost (paper)` = phost_pub
+  ) |>
+  knitr::kable(caption = "Replicates Table 4 of Gale 2018.")
+```
+
+```{r table-4-gate}
+pub4 <- bind_cols(table4, published4)
+stopifnot(
+  all(within_printed(pub4$Vintestine, pub4$Vintestine_pub, c(6, 4, 2, 2))),
+  all(within_printed(pub4$Fc, pub4$Fc_pub, 2)),
+  all(within_printed(pub4$CV, pub4$CV_pub, 2)),
+  all(within_printed(pub4$phost, pub4$phost_pub, c(1, 1, 2, 2))),
+  # The two ID50 doses are 1000-fold apart because the affinities are, and each
+  # lands on a coin flip.
+  all(abs(pub4$phost[1:2] - 0.5) < 1e-3)
+)
+```
+
+The paper's claim that the mechanistic model can be handed to a conventional
+risk assessment rests on one identity: `p1` back-solved from the ID50 via Eq 16
+must equal the mechanistic `phost` at a dose of a single virion. If it does, the
+mechanistic model collapses into the single-hit form at the doses a risk
+assessment cares about, and nothing is lost by passing on a single number.
+
+Rather than take the paper's ID50 on trust, the dose at which the model reaches
+a risk of exactly one half is solved for.
+
+```{r eq-16-identity}
+p1_from_id50 <- function(id50) 1 - 0.5^(1 / id50)
+
+id50_of <- function(ka) {
+  stats::uniroot(
+    function(d) solve_dr(mod_ap, d, kaff_host_cell = ka)$prob_host_infection - 0.5,
+    interval = c(1, 1e9), tol = 1e-8
+  )$root
+}
+
+identity_check <- tibble::tibble(
+  affinity = c("low (Ka = 1e10 /M)", "high (Ka = 1e13 /M)"),
+  id50_model = vapply(c(1e10, 1e13), id50_of, numeric(1)),
+  id50_published = c(1574000, 1574),
+  p1_eq16 = p1_from_id50(id50_model),
+  p1_mechanistic = pub4$phost[3:4],
+  p1_published = c(4.4e-7, 4.4e-4)
+)
+
+identity_check |>
+  transmute(
+    Affinity = affinity,
+    `ID50 (model)` = signif(id50_model, 7),
+    `ID50 (paper)` = id50_published,
+    `p1 from Eq 16 at the model ID50` = signif(p1_eq16, 6),
+    `p1 from the model at Vinitial = 1` = signif(p1_mechanistic, 6),
+    `p1 (paper)` = p1_published
+  ) |>
+  knitr::kable(caption = "Replicates the Eq 16 conversion of Gale 2018 Table 4.")
+
+stopifnot(
+  # The identity itself: p1 back-solved from the model's own ID50 IS the
+  # mechanistic risk from a single virion. This is the paper's claim, and it
+  # holds to the tolerance uniroot was given rather than to a printed
+  # precision, because neither side involves a published rounding.
+  all(rel_diff(identity_check$p1_eq16, identity_check$p1_mechanistic) < 1e-6),
+  # Against the published p1, to the two figures Table 4 prints.
+  all(within_printed(identity_check$p1_mechanistic, identity_check$p1_published, 2)),
+  # The ID50 the model solves for is 1573.2 virions against the 1574 printed,
+  # and 1,573,204 against 1,574,000: a 0.05 % disagreement, discussed below.
+  all(rel_diff(identity_check$id50_model, identity_check$id50_published) < 1e-3),
+  # Both ID50s differ only by the 1000-fold affinity ratio, as they must, since
+  # affinity enters Eq 7 linearly in this regime.
+  abs(identity_check$id50_model[1] / identity_check$id50_model[2] - 1000) < 1
+)
+```
+
+The ID50 that puts the model exactly on a coin flip is 1573.2 virions for the
+high-affinity virus and 1,573,204 for the low-affinity one, where Table 4 prints
+1574 and 1,574,000. At the paper's value the model returns 0.50018, which prints
+as the 0.5 the table shows, so the two are consistent at the precision reported;
+the 0.05 % offset is in the paper's inversion, not in the forward model, and it
+moves `p1` by the same 0.05 %.
+
+Feeding those `p1` values back through Eq 16 at the Table 2 doses returns the
+Table 2 risks, which is the second half of the paper's argument.
+
+```{r eq-16-roundtrip}
+eq16 <- function(p1, dose) 1 - (1 - p1)^dose
+roundtrip <- tibble::tibble(
+  scenario = cmp2$scenario,
+  phost_mechanistic = cmp2$phost,
+  # Scenarios A and C use the low-affinity virus, B and D the high-affinity one.
+  phost_eq16 = eq16(
+    identity_check$p1_mechanistic[c(1, 2, 1, 2)],
+    cmp2$Vintestine / cmp2$Fv
+  )
+)
+stopifnot(all(rel_diff(roundtrip$phost_eq16, roundtrip$phost_mechanistic) < 2e-3))
+roundtrip |>
+  rename(
+    Scenario = scenario,
+    `phost, mechanistic` = phost_mechanistic,
+    `phost, Eq 16 with p1` = phost_eq16
+  ) |>
+  knitr::kable(caption = "Replicates the lower half of Gale 2018 Table 2.")
+```
+
+# Figure 1: surviving the mucin barrier
+
+Figure 1 fixes the challenge dose at 4.15e8 virions and sweeps the mucin pool
+from 1.0e3 to 4.15e12 molecules, i.e. mucin:virus ratios from 2.4e-6:1 to
+10,000:1, for a range of `Kmucin`. The symbols are the equilibrium solve, which
+keeps the mucin pool finite; the dashed lines are Eq 11, which replaces the free
+mucin concentration with the total.
+
+```{r figure-1}
+dose_fig1 <- 4.15e8
+avogadro <- 6.02e23
+lumen <- 0.314
+
+mucin_ratio <- 10^seq(-6, 4, length.out = 41)
+kmucin_exact <- c(1e22, 1e20, 1e18, 1e15, 1e13, 10^11.7, 1e9)
+kmucin_approx <- c(1e20, 1e18, 1e15, 1e13, 10^11.7, 1e9, 1e7, 1e5)
+
+fv_exact <- lapply(kmucin_exact, function(km) {
+  out <- solve_dr(
+    mod_eq, dose_fig1,
+    per_id = data.frame(n_mucin = mucin_ratio * dose_fig1),
+    kaff_mucin = km
+  )
+  tibble::tibble(
+    ratio = mucin_ratio, Fv = out$fraction_virus_free,
+    kmucin = km, route = "equilibrium (finite mucin pool)"
+  )
+}) |>
+  bind_rows()
+
+# Eq 11 needs the TOTAL mucin concentration, so the approximation model is given
+# conc_mucin_free = Muctotal / (lumen * L) at each ratio.
+fv_approx <- lapply(kmucin_approx, function(km) {
+  out <- solve_dr(
+    mod_ap, dose_fig1,
+    per_id = data.frame(
+      conc_mucin_free = mucin_ratio * dose_fig1 / (lumen * avogadro)
+    ),
+    kaff_mucin = km
+  )
+  tibble::tibble(
+    ratio = mucin_ratio, Fv = out$fraction_virus_free,
+    kmucin = km, route = "Eq 11 (no depletion)"
+  )
+}) |>
+  bind_rows()
+
+one_free <- 1 / dose_fig1
+
+ggplot(mapping = aes(ratio, Fv, group = factor(kmucin))) +
+  geom_line(data = fv_approx, aes(colour = "Eq 11 (no depletion)"), linetype = 2) +
+  geom_line(data = fv_exact, aes(colour = "equilibrium (finite mucin pool)")) +
+  geom_point(
+    data = filter(fv_exact, ratio %in% mucin_ratio[seq(1, 41, by = 4)]),
+    aes(colour = "equilibrium (finite mucin pool)"), size = 1
+  ) +
+  geom_hline(yintercept = one_free, linetype = 3) +
+  scale_x_log10() +
+  scale_y_log10(limits = c(1e-9, 1.5)) +
+  scale_colour_manual(values = c(
+    "equilibrium (finite mucin pool)" = "black",
+    "Eq 11 (no depletion)" = "firebrick"
+  )) +
+  labs(
+    x = "total mucin : total virus", y = "Fv, fraction of virus not bound to mucin",
+    colour = NULL,
+    caption = "Replicates Figure 1 of Gale 2018. Dotted line: one free virion left in the lumen."
+  ) +
+  theme(legend.position = "top")
+```
+
+Three features of the paper's Figure 1 are reproduced exactly, and each is a
+statement about capacity rather than about affinity.
+
+```{r figure-1-gate}
+# Below a 1:1 mucin:virus ratio the mucin pool cannot hold the dose, so the
+# free fraction approaches one however tight the binding: Results, "The virus
+# binding capacity of the mucin is finite".
+overwhelmed <- filter(fv_exact, ratio <= 1e-2)
+stopifnot(all(overwhelmed$Fv > 0.98))
+
+# At a 10,000-fold EXCESS OF VIRUS over mucin, Eq 11 at Kmucin = 1e20 predicts
+# that 95.6 % of the virus is bound -- the arrow in Figure 1 -- which is more
+# virus than there are mucin molecules to bind it.
+arrow_ratio <- 1e-4
+arrow_approx <- solve_dr(
+  mod_ap, dose_fig1,
+  kaff_mucin = 1e20,
+  conc_mucin_free = arrow_ratio * dose_fig1 / (lumen * avogadro)
+)$fraction_virus_free
+arrow_exact <- solve_dr(
+  mod_eq, dose_fig1,
+  kaff_mucin = 1e20, n_mucin = arrow_ratio * dose_fig1
+)$fraction_virus_free
+stopifnot(
+  abs(arrow_approx - 0.044) < 0.005,
+  arrow_exact > 1 - 2 * arrow_ratio
+)
+
+# Where the paper says Eq 11 holds -- low Kmucin, or any Kmucin at a high
+# mucin:virus ratio -- the two routes agree.
+agree <- inner_join(
+  filter(fv_exact, kmucin == 1e9),
+  filter(fv_approx, kmucin == 1e9),
+  by = "ratio", suffix = c("_exact", "_approx")
+) |>
+  filter(ratio >= 1)
+stopifnot(all(rel_diff(agree$Fv_approx, agree$Fv_exact) < 1e-3))
+```
+
+At a 10:1 mucin:virus ratio the equilibrium solve leaves 21,002 free virions at
+`Kmucin` 1.0e18 /M and 210 at 1.0e20 /M, against the 20,330 and 180 the Results
+quote. The paper read its values off Figure 1 after interpolating a
+difference-equation grid, so these agree to 3 % and 17 % rather than exactly;
+the point the numbers are quoted for, that tens of thousands of virions survive
+a mucin barrier of that affinity at a ten-fold excess, is unchanged.
+
+```{r figure-1-quoted}
+quoted <- tibble::tibble(
+  kmucin = c(1e18, 1e20),
+  free_model = vapply(c(1e18, 1e20), function(km) {
+    solve_dr(mod_eq, dose_fig1, kaff_mucin = km, n_mucin = 10 * dose_fig1)$n_virus_intestine
+  }, numeric(1)),
+  free_paper = c(20330, 180)
+)
+stopifnot(all(rel_diff(quoted$free_model, quoted$free_paper) < 0.2))
+quoted |>
+  rename(
+    `Kmucin (1/M)` = kmucin,
+    `free virions (model)` = free_model,
+    `free virions (paper)` = free_paper
+  ) |>
+  knitr::kable(caption = "Free virus at a 10:1 mucin:virus ratio, Gale 2018 Results.")
+```
+
+# Figure 3: cells with bound virus against affinity
+
+Figure 3 plots `Fc` against `Ka` for six doses reaching the epithelium, in a
+simulated intestine of 4.15e8 cells. Its message is that `Ka` stops mattering
+once either the dose or the cell surface runs out.
+
+```{r figure-3}
+doses_fig3 <- c(1e3, 1e6, 4.15e8, 4.15e9, 4.15e10, 4.15e11)
+ka_grid <- 10^seq(4, 21, length.out = 69)
+
+fc_vs_ka <- lapply(doses_fig3, function(d) {
+  out <- solve_dr(
+    mod_eq, d,
+    per_id = data.frame(kaff_host_cell = ka_grid),
+    n_mucin = 0
+  )
+  tibble::tibble(dose = d, ka = ka_grid, Fc = out$fraction_cells_bound)
+}) |>
+  bind_rows()
+
+ggplot(fc_vs_ka, aes(ka, Fc, colour = factor(signif(dose, 3)))) +
+  geom_line() +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Ka (1/M)", y = "Fc, fraction of host cells with bound virus",
+    colour = "virions in\nthe intestine",
+    caption = "Replicates Figure 3 of Gale 2018."
+  )
+```
+
+```{r figure-3-gate}
+plateau <- fc_vs_ka |>
+  group_by(dose) |>
+  summarise(fc_max = max(Fc), .groups = "drop") |>
+  mutate(cap = pmin(dose, 4.15e8) / 4.15e8)
+
+# At saturating Ka every virion is bound, one per cell, so Fc is capped at
+# min(dose, cells) / cells -- the paper's "for the virus doses of 103 and 106
+# virions, the maximum values achievable for Fc are 2.4e-6 and 2.4e-3".
+stopifnot(all(rel_diff(plateau$fc_max, plateau$cap) < 1e-3))
+stopifnot(
+  abs(plateau$fc_max[plateau$dose == 1e3] - 2.41e-6) < 1e-8,
+  abs(plateau$fc_max[plateau$dose == 1e6] - 2.41e-3) < 1e-5
+)
+
+# Fc rises linearly with Ka in the unsaturated region, so a 100-fold rise in Ka
+# gives a 100-fold rise in Fc.
+linear_region <- filter(fc_vs_ka, dose == 4.15e8, ka >= 1e5, ka <= 1e7)
+stopifnot(
+  rel_diff(
+    max(linear_region$Fc) / min(linear_region$Fc),
+    max(linear_region$ka) / min(linear_region$ka)
+  ) < 1e-2
+)
+
+# Fc is monotone in both the dose and the affinity.
+stopifnot(
+  all(fc_vs_ka |> arrange(dose, ka) |> group_by(dose) |>
+    summarise(ok = all(diff(Fc) >= 0), .groups = "drop") |> pull(ok)),
+  all(fc_vs_ka |> arrange(ka, dose) |> group_by(ka) |>
+    summarise(ok = all(diff(Fc) >= 0), .groups = "drop") |> pull(ok))
+)
+```
+
+# Figure 2: the dose-response itself
+
+Figure 2 replots the same surface as a dose-response: `Fc` against the virus
+dose reaching the epithelium, one line per `Ka`.
+
+```{r figure-2}
+ka_fig2 <- c(1e5, 1e7, 1e9, 10^11.7, 1e13, 1e15, 1e18, 1e20)
+dose_grid <- 10^seq(2, 12, length.out = 61)
+
+fc_vs_dose <- lapply(ka_fig2, function(k) {
+  out <- solve_dr(mod_eq, dose_grid, n_mucin = 0, kaff_host_cell = k)
+  tibble::tibble(dose = dose_grid, Fc = out$fraction_cells_bound, ka = k)
+}) |>
+  bind_rows()
+
+ggplot(fc_vs_dose, aes(dose, Fc, colour = factor(signif(ka, 3)))) +
+  geom_line() +
+  geom_vline(xintercept = 4.15e8, linetype = 3) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "virions in the intestine", y = "Fc, fraction of host cells with bound virus",
+    colour = "Ka (1/M)",
+    caption = "Replicates Figure 2 of Gale 2018. Dotted line: a 1:1 virus:host cell ratio."
+  )
+```
+
+```{r figure-2-gate}
+# "Note the lines for 1018 and 1020 are superimposed because the affinity is so
+# high that either all the virus is bound at low virus doses or all the host
+# cells are saturated at high virus doses."
+superimposed <- inner_join(
+  filter(fc_vs_dose, ka == 1e18), filter(fc_vs_dose, ka == 1e20),
+  by = "dose", suffix = c("_18", "_20")
+)
+stopifnot(all(rel_diff(superimposed$Fc_20, superimposed$Fc_18) < 5e-3))
+
+# Below a 1:1 virus:cell ratio those lines ride the capacity cap dose / cells.
+capped <- filter(fc_vs_dose, ka == 1e20, dose <= 4.15e7)
+stopifnot(all(rel_diff(capped$Fc, capped$dose / 4.15e8) < 1e-3))
+
+# Fc is linear in the dose at low affinity across the whole range: a decade of
+# dose gives a decade of Fc.
+low_affinity <- filter(fc_vs_dose, ka == 1e5)
+stopifnot(
+  all(rel_diff(
+    diff(log10(low_affinity$Fc)), diff(log10(low_affinity$dose))
+  ) < 1e-3)
+)
+```
+
+Converting the same surface to the quantity a risk assessment reports, the host
+infection probability, shows where a dose-response turns over.
+
+```{r dose-response-prob}
+prob_vs_dose <- lapply(c(1e10, 1e13), function(k) {
+  out <- solve_dr(mod_eq, dose_grid, n_mucin = 0, kaff_host_cell = k)
+  tibble::tibble(dose = dose_grid, phost = out$prob_host_infection, ka = k)
+}) |>
+  bind_rows()
+
+ggplot(prob_vs_dose, aes(dose, phost, colour = factor(signif(ka, 3)))) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = 3) +
+  scale_x_log10() +
+  labs(
+    x = "virions in the intestine", y = "prob_host_infection",
+    colour = "Ka (1/M)",
+    caption = "Host infection probability from the Gale 2018 mechanism."
+  )
+```
+
+```{r dose-response-prob-gate}
+stopifnot(
+  all(prob_vs_dose$phost >= 0), all(prob_vs_dose$phost <= 1),
+  all(prob_vs_dose |> group_by(ka) |> summarise(ok = all(diff(phost) >= 0)) |> pull(ok)),
+  # A 1000-fold stronger virus needs a 1000-fold smaller dose for the same risk,
+  # which is what the two ID50s of Table 4 say.
+  max(filter(prob_vs_dose, ka == 1e13)$phost) > 0.99
+)
+```
+
+# Where the approximation fails
+
+The paper's methodological result is the boundary of its own simplification.
+Eq 7 has no capacity limit on the virus, so once `Ka` passes about 1e15 /M it
+reports more cells carrying a bound virion than there are virions in the dose.
+
+```{r approximation-boundary}
+boundary <- lapply(c(1e10, 1e13, 1e15, 1e18, 1e20), function(k) {
+  d <- 1e3
+  ex <- solve_dr(mod_eq, d, n_mucin = 0, kaff_host_cell = k)$fraction_cells_bound
+  ap <- solve_dr(mod_ap, d, conc_mucin_free = 0, kaff_host_cell = k)$fraction_cells_bound
+  tibble::tibble(ka = k, Fc_equilibrium = ex, Fc_approximation = ap, ratio = ap / ex)
+}) |>
+  bind_rows()
+
+boundary |>
+  rename(
+    `Ka (1/M)` = ka,
+    `Fc, equilibrium` = Fc_equilibrium,
+    `Fc, Eq 7` = Fc_approximation,
+    `Eq 7 / equilibrium` = ratio
+  ) |>
+  knitr::kable(caption = "Eq 7 against the equilibrium solve at a dose of 1000 virions.")
+
+stopifnot(
+  # "Eq. (7) is appropriate to calculate Fc up to Ka values of at least 1013
+  # M-1 irrespective of dose": 1.00002-fold out at 1e10 and 1.022-fold at 1e13.
+  boundary$ratio[boundary$ka == 1e10] < 1.001,
+  boundary$ratio[boundary$ka == 1e13] < 1.025,
+  # "this simplification fails at Ka values greater than 1015 M-1 ... Eq. (7)
+  # overestimates Fc by orders of magnitude at low virus doses."
+  boundary$ratio[boundary$ka == 1e15] > 3,
+  boundary$ratio[boundary$ka == 1e18] > 100,
+  boundary$ratio[boundary$ka == 1e20] > 1e4,
+  # And the overestimate is physically impossible: more cells carrying a bound
+  # virion than there are virions in the dose to bind.
+  boundary$Fc_approximation[boundary$ka == 1e18] > 1e3 / 4.15e8,
+  # The equilibrium solve never breaches that cap at any affinity.
+  all(boundary$Fc_equilibrium <= 1e3 / 4.15e8 * (1 + 1e-9))
+)
+```
+
+The same boundary in the dose direction is what licenses Tables 2 and 4: at the
+`Ka` of 1e13 /M those scenarios use, the approximation runs 2.2 % high and stays
+there over six decades of dose, which is the paper's "irrespective of dose".
+
+```{r approximation-dose-boundary}
+dose_boundary <- vapply(10^seq(2, 8, by = 1), function(d) {
+  ex <- solve_dr(mod_eq, d, n_mucin = 0, kaff_host_cell = 1e13)$n_cells_bound
+  ap <- solve_dr(mod_ap, d, conc_mucin_free = 0, kaff_host_cell = 1e13)$n_cells_bound
+  ap / ex
+}, numeric(1))
+stopifnot(
+  all(dose_boundary < 1.025),
+  # Dose-independent to within 0.1 % across 1e2 to 1e8 virions.
+  max(dose_boundary) - min(dose_boundary) < 1e-3
+)
+```
+
+# Dimensional analysis
+
+The chain has to carry particle counts into molar concentrations and back. A
+count divided by `v_intestine * 6.02e23` is mol/L, `kaff * concentration` is
+dimensionless, and `C.V` is a count again, so `(1 - pcell)^C.V` is well formed.
+The paper's own concentration anchors check the conversion.
+
+```{r dimensional-analysis}
+cells_molar <- 4.15e8 / (lumen * avogadro)
+dose_molar_fig1 <- 4.15e8 / (lumen * avogadro)
+stopifnot(
+  # "gives a mole concentration by volume [Ctotal] of total host cells of
+  # 2.19e-15 M"
+  abs(cells_molar / 2.19e-15 - 1) < 0.01,
+  # Table 1: "[Vinitial] is the concentration of total virus in the simulated
+  # intestine at 2.19e-15 M" at the Figure 1 dose.
+  abs(dose_molar_fig1 / 2.19e-15 - 1) < 0.01,
+  # Methods, "Virus doses used in the simulation": the six doses span
+  # 5.3e-21 M to 2.2e-12 M.
+  abs(1e3 / (lumen * avogadro) / 5.3e-21 - 1) < 0.02,
+  abs(4.15e11 / (lumen * avogadro) / 2.2e-12 - 1) < 0.02,
+  # 6.6e5 cells/cm2 over the 628.3 cm2 surface of the simulated intestine.
+  abs(6.6e5 * 628.3 / 4.15e8 - 1) < 0.01,
+  # A 100 cm by 1 cm radius cylinder: 0.314 dm3 and 628.3 cm2.
+  abs(pi * 1^2 * 100 / 1000 / lumen - 1) < 0.01,
+  abs(2 * pi * 1 * 100 / 628.3 - 1) < 0.01
+)
+```
+
+# Assumptions and deviations
+
+* **No fitted parameter anywhere.** Gale 2018 develops a dose-response from
+  binding thermodynamics and does not fit it to infectivity data, so every value
+  in `ini()` is a simulated-host geometry, a literature binding constant, or a
+  value the paper says it assumed. All are wrapped in `fixed()` and both files
+  carry no between-host variability and no residual error, which is the paper's
+  structure rather than a simplification. rxode2 needs an observation
+  declaration, so `prob_host_infection` is emitted with a placeholder additive
+  residual SD of 0.001 that has no counterpart in the source; set it to zero, or
+  call `rxode2::zeroRe()`, before using the model for anything but typical-value
+  prediction.
+* **`pcell` is an assumption, not a measurement.** Table 1 records it as "Not
+  discussed further here" and the worked scenarios assume 0.1. Every `phost` in
+  this article therefore inherits that assumption; `Fc` and `C.V` do not.
+* **`[Mucfree]` is a demonstration value.** The 4.25e-9 M of Tables 2 and 4 is
+  built from a salivary mucin concentration, a 100-fold dilution and a mucin
+  molecular weight, and the paper states it "is solely calculated for
+  demonstration purposes in the absence of published data".
+* **Table 4's ID50 is 0.05 % high.** Solving the model for the dose at which
+  `phost` is exactly 0.5 gives 1573.2 virions for the high-affinity virus and
+  1,573,204 for the low-affinity one, against the 1574 and 1,574,000 printed.
+  At the paper's values the model returns 0.50018, which prints as the 0.5 the
+  table shows, so the table is self-consistent at its own precision; the offset
+  carries into the printed `p1` by the same 0.05 % and changes nothing the paper
+  concludes from it. The article reports both.
+* **Table 2 misprints one cell.** The `Fc` row for scenario B reads 1.1e-7,
+  which disagrees with its own `C.V` row (41.8 cells over 4.15e8 is 1.0e-7) and
+  with the Results text, "Fc ~ 1.0 x 10-7 for a Vintestine of 1904 virions in
+  agreement with Table 2". The comparison above uses 1.0e-7. No other cell in
+  Tables 2 or 4 is inconsistent with its neighbours.
+* **The equilibrium model solves forwards what the paper solved backwards.**
+  Gale 2018 reached each equilibrium by enumerating integer bound counts and
+  back-calculating the association constant at every one, then reading the bound
+  fraction off a plot at the association constant of interest. The packaged
+  model takes the physical root of the quadratic those equations reduce to,
+  which is the same equilibrium without the grid or the read-off. That is why
+  the free-virus counts quoted in the Results for a 10:1 mucin:virus ratio
+  (20,330 and 180) come back as 21,002 and 210: the paper's figures are an
+  interpolated grid, the closed form is not. Everything Tables 2 and 4 print,
+  which the paper computed analytically, is reproduced to the printed precision.
+  The root is evaluated as `2c / (b + sqrt(disc))` with the discriminant written
+  as `a^2 (N1 - N2)^2 + 2a (N1 + N2) + 1`, which subtracts nothing and so keeps
+  full precision at a 1:1 ratio with very tight binding, where `b^2` and `4ac`
+  otherwise cancel.
+* **The two files' mucin defaults are not the same barrier.** Each default is
+  taken from the panel that file generated: the equilibrium model defaults
+  `n_mucin` to 4.15e9 molecules, the 10:1 mucin:virus ratio of Figure 1 at that
+  figure's fixed dose, while the approximation defaults `conc_mucin_free` to the
+  4.25e-9 M of Tables 2 and 4, which is 8.0e14 molecules in the same lumen. A
+  user who solves both out of the box therefore sees a surviving fraction of
+  essentially 1 from the first and 0.1904 from the second, a difference driven
+  by the size of the mucin pool rather than by the capacity treatment the two
+  files exist to contrast. Set the mucin pool explicitly, as every comparison in
+  this article does, before reading anything into a difference between them.
+* **Figures 2 and 3 switch the mucin barrier off.** Their x-axis is the dose
+  that has already crossed it, so the replications set `n_mucin = 0`
+  (equilibrium) or `conc_mucin_free = 0` (approximation). With a barrier in
+  place every curve would shift left by the surviving fraction.
+* **The host is generic.** The paper fits no single virus; it motivates the
+  model with norovirus, Ebola virus, MERS-CoV and influenza A, and sweeps the
+  association constant over the range the binding literature supports. The
+  `population$species` field records a theoretical host, and the epithelial cell
+  density comes from dog kidney epithelia because, as the paper notes, it is the
+  measurement available and it agrees with the canine kidney cell concentration
+  used in the influenza binding experiments it cites.
+* **Thermodynamic parameterisation is out of scope of the model files.** Gale
+  2018 Table 3 and the Theory section set out three ways to obtain `Ka` --
+  measure it, raise a dissociation constant to the power of the number of
+  glycoprotein-receptor contacts (Eq 17), or compute it from enthalpy and
+  entropy (Eqs 18 and 19). Those produce the value of `kaff_host_cell`; they are
+  not part of the dose-response and are not encoded. A user applying Eq 19 can
+  set `kaff_host_cell` to the result.
+* **One virion per cell.** Eq 4 binds one virus to one cell, which is what makes
+  `C.V` the count of bound cells and caps `Fc` at one. A virus binding several
+  cells, or a cell binding several virions, is outside the model.
+* **Spatial homogeneity.** Free virus and mucin are assumed uniform along the
+  1 m lumen. The paper flags the mucin assumption as the weaker one, since mucus
+  lines the wall rather than filling the lumen, and leaves it to further work.
