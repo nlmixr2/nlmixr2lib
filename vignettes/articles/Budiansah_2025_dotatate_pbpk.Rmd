@@ -296,7 +296,7 @@ id_err <- function(dur) {
   probe <- c("pv_liver", "pint_kidney", "rp_tumor", "pintern_kidney",
              "pintra_kidney", "pprp", "pven", "part")
   max(vapply(probe, function(st) {
-    pred <- s[[paste0(st, "_tot")]] / 75 * exp(-kdecay_physical * s$time)
+    pred <- s[[paste0(st, "_total")]] / 75 * exp(-kdecay_physical * s$time)
     # Score the identity over each compartment's top six orders of magnitude,
     # where the solve is numerically resolved. In the deep tail several states
     # decay to ~1e-30, far below the 1e-12 absolute tolerance, so a relative
@@ -310,6 +310,8 @@ identity_check <- data.frame(
   infusion_min   = c(51, 10, 1, NA),
   max_rel_error  = vapply(c(51, 10, 1, NA), id_err, numeric(1))
 )
+# A probed column missing from the solve scores -Inf, not an error.
+stopifnot(is.finite(identity_check$max_rel_error))
 identity_check |>
   mutate(infusion_min = ifelse(is.na(infusion_min), "bolus",
                                as.character(infusion_min))) |>
