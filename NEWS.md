@@ -188,6 +188,8 @@
 
 - Add FDA 2024 (NDA 213246 Supplement 11) selpercatinib population PK model fitted by the sponsor ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/213246Orig1s011.pdf)) -- adults and adolescents with RET-altered NSCLC, thyroid cancer and other solid tumors.
 
+- Add Garcia-Garcia 2016 interferon alfa-2b and interferon gamma (co-formulation CIGB-128-A) PK and neopterin, beta2-microglobulin, 2'-5' OAS1 and body temperature PD ([doi:10.1186/s40360-016-0103-8](https://doi.org/10.1186/s40360-016-0103-8)) -- healthy adult men.
+
 - Add Puszkiel 2021 tamoxifen and six metabolites ([doi:10.1002/cpt.2077](https://doi.org/10.1002/cpt.2077)) -- women with adjuvant breast cancer (phenotype and diplotype CYP2D6 models).
 
 - Add Shimomura 2023 trastuzumab deruxtecan and DXd concentration-QTcF ([doi:10.1002/cpt.2757](https://doi.org/10.1002/cpt.2757)) -- Japanese women with HER2-positive or HER2-low metastatic breast cancer.
