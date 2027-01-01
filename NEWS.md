@@ -1326,7 +1326,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add FDA 2011 denosumab (Prolia, BLA 125320) population PK model fitted by the FDA pharmacometrics reviewer ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2011/125320Orig1s005.pdf)) -- pooled healthy subjects, postmenopausal women with low bone mass or osteoporosis, and patients with cancer.
+- Add FDA 2013 (BLA 125433 ORIG-1) intravenous golimumab population PK (`FDA_2013_golimumab`) and ACR20/50/70 exposure-response (`FDA_2013_golimumab_acr`) models, both fitted by the sponsor ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2013/125433review.pdf)) -- adults with active rheumatoid arthritis.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
