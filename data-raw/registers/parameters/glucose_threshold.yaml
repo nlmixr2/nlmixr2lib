@@ -6,6 +6,7 @@ name_notes:
   glucose_threshold: Plasma glucose above which insulin provision or secretion is stimulated.
 example_models:
 - Larizza_2018_insulinMinimalModel.R
+- Ohashi_2018_insulinCpeptideClearance.R
 former_names:
 - name: gthresh
   now: glucose_threshold
