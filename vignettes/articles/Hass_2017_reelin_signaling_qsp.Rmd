@@ -1,0 +1,543 @@
+---
+title: "Reelin-induced Dab1 / Src family kinase signaling (Hass 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reelin-induced Dab1 / Src family kinase signaling (Hass 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hass et al. (2017) built ordinary differential equation models of the first
+minutes to hours of Reelin signaling in cultured mouse cortical neurons:
+Reelin binding to its lipoprotein receptor, tyrosine phosphorylation of the
+adaptor protein Dab1 by Src family kinases (SFKs), activation of Akt
+downstream of phosphorylated Dab1, and degradation of phosphorylated Dab1.
+Two structural hypotheses were fitted to the same data and compared by BIC:
+
+* **Complex model** (selected; `Hass_2017_reelin_complex_qsp`): Reelin
+  clusters receptors that carry Dab1 or Dab1/SFK complexes, and SFK bound in a
+  cluster trans-phosphorylates the other receptor-bound Dab1.
+* **Monomer model** (rejected; `Hass_2017_reelin_monomer_qsp`): Reelin binding
+  to receptor monomers recruits Dab1, whose phosphorylation activates SFK in a
+  positive feedback loop.
+
+* Citation: `r rxode2::rxode(readModelDb("Hass_2017_reelin_complex_qsp"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0186927>
+* Model code, best-fit parameters and averaged data (Data2Dynamics):
+  <https://github.com/Data2Dynamics/d2d/tree/master/arFramework3/Examples/Reelin_PONE2017>
+
+The paper gives the complex model's equations in S1 Appendix but prints no
+parameter values; it states that the model is available in the Data2Dynamics
+framework. All parameter values, and the monomer model's equations, therefore
+come from the authors' Data2Dynamics deposit `Reelin_PONE2017`
+(`model_Reelin_FINAL.def` with `Results/BestFit`, and
+`model_initial_Reelin.def` with `Results/Initial_BestFit`). Where the deposit
+and S1 Appendix differ, the deposit is followed because it is what was
+fitted; the differences are listed under Assumptions and deviations.
+
+# Population
+
+The models were calibrated on primary cortical neurons from E15.5 NMRI
+wild-type mouse embryos, cultured for 5 days and stimulated with
+Reelin-conditioned HEK-293 supernatant (330 ng/uL Reelin, the saturating
+stimulus) or mock supernatant, with or without the pan-SFK inhibitor PP2
+(10 uM, added 30 min before Reelin). Readouts were quantitative western blots
+of total Dab1, tyrosine-phosphorylated Dab1 (pDab1), phospho-Akt (S473),
+phospho-SFK (Y418), total SFK and total ApoER2, averaged over biological
+replicates with blotIt. Five experiments (S1 Appendix Table 4) gave 221 data
+points: saturating Reelin time courses to 240 min (28 independent
+experiments), a 14-step Reelin dose response (6), a time course at 1% of the
+saturating dose, the EC50 (4), PP2 alone (6) and PP2 followed by saturating
+Reelin (6). The same information is in the `population` element of each model
+(`readModelDb("Hass_2017_reelin_complex_qsp")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming the deposit parameter
+and its log10 value. The table collects the model structure and values.
+
+| Item | Complex model | Monomer model | Source |
+|---|---|---|---|
+| States | 9 (`dab1`, `dab1_sfk`, `dab1_sfk_inh`, `pdab1_reelin`, `dab1_reelin`, `dab1_sfk_reelin`, `dab1_sfk_inh_reelin`, `dab1_released`, `sfk`) | 8 (`apoer2`, `pbapoer2`, `cdab1`, `dab1_reelin`, `pdab1_reelin`, `sfk`, `psfk`, `sfk_inh`) | S1 Appendix Table 1 and Eqs 7-14; deposit `STATES` blocks |
+| Fluxes | 16 mass-action fluxes | 11 mass-action fluxes | S1 Appendix Table 2; deposit `REACTIONS` blocks |
+| Pre-stimulus steady state | `sfk(0)`, `dab1_released(0)`, Dab1 production solved analytically | `sfk(0)`, `pdab1_reelin(0)`, production and basal rates solved analytically | S1 Appendix Table 1 and Eq 6; deposit `CONDITIONS` blocks |
+| Readouts | `tDab1`, `pDab1`, `pAkt`, `pSFK`, `tSFK`, `tApoER2` | same | S1 Appendix Table 3; deposit `OBSERVABLES` blocks |
+| Reelin input | step at the dose, decaying as `exp(-0.1 tad / (1000 R0))` | same | deposit `INPUTS` (`Reelin_step`) |
+| `k_dab1_sfk_bind` | 115.318 | | BestFit `ApoER2_Dab1_bind_SFK` |
+| `k_dab1_sfk_bind_reelin` | 164160 | | BestFit `ApoER2_Dab1_bind_SFK_Reelin` |
+| `k_dab1_reelin_bind` | 0.0135477 | | BestFit `Dab1_bind_Reelin` |
+| `k_dab1_sfk_release` | 2039.92 | | BestFit `ApoER2_Dab1_SFK_release` |
+| `k_pdab1_release` | 0.0600294 | | BestFit `Dab1_release` |
+| `k_dab1_degrad` | 0.0123258 | | BestFit `ApoER2_Dab1_SFK_degrad` |
+| `k_dab1_recycle` | 2.50416 | | BestFit `ApoER2_Dab1_SFK_recycle` |
+| `k_dab1_transphos` | 10000 (fixed) | | BestFit `ApoER2_Dab1_act`; fixed after model reduction |
+| `sfk_inhibition_ratio` | 0.485415 | 0.999907 | BestFit / Initial_BestFit `SFK_inhibition_ratio` |
+| `dab1_0` | 1 (fixed) | | BestFit `init_ApoER2_Dab1` |
+| `dab1_sfk_0` | 8.42137e-05 | | BestFit `init_ApoER2_Dab1SFK` |
+| `perc_mes` | 0.0525185 | 0.100004 | BestFit / Initial_BestFit `perc_mes`; S1 Appendix Table 3 |
+| `k_apoer2_reelin_act` | | 0.000170542 | Initial_BestFit `ApoER2_activation` |
+| `k_pdab1_sfk_degrad` | | 0.00413425 | Initial_BestFit `Dab1_SFK_degrad` |
+| `k_dab1_sfk_phos` | | 157.756 | Initial_BestFit `Dab1_SFK_phosph` |
+| `k_pdab1_dephos` | | 0.344111 | Initial_BestFit `Dab1_dephosph` |
+| `k_dab1_phos` | | 8.811e-05 | Initial_BestFit `Dab1_phosph` |
+| `k_sfk_act` | | 1000 (fixed) | Initial_BestFit `SFK_activation` |
+| `sfk_ratio` | | 0.000657687 | Initial_BestFit `SFK_ratio` |
+| `cdab1_0` | | 7400.86 | Initial_BestFit `init_cDab1` |
+| `psfk_0`, `pbapoer2_0` | | 1, 1 (fixed) | Initial_BestFit `init_pSFK_Int`, `init_pbApoER2` |
+| `k_reelin_decay` | 1e-04 (fixed) | 1e-04 (fixed) | deposit `Reelin_step`: 0.1 / 1000 |
+| Blot scale and offset per readout and experiment | table below | table below | BestFit / Initial_BestFit `scale_*`, `offset_*` |
+
+# Deposited data and blot parameters
+
+The averaged data from the deposit are embedded below. Values are on the
+linear blot scale; the SDs are on the log10 scale, because the models were
+fitted to log10-transformed data with these SDs as known measurement errors
+(Eq 4). Time is minutes after Reelin addition; the inhibitor experiments add
+PP2 at -30 min.
+
+```{r data}
+blot <- read.csv(text = "
+exp,time,reelin,inh,pDab1,pDab1_sd,Dab1,Dab1_sd,pSFK,pSFK_sd,pAkt,pAkt_sd,tSFK,tSFK_sd,tApoER2,tApoER2_sd
+ReelinStim,-30,1,0,,,3.464613,0.06100487,1.923669,0.05045682,1.267911,0.1025611,,,,
+ReelinStim,0,1,0,0.1885045,0.08304326,3.580992,0.04376705,1.582363,0.03616201,1.073529,0.07357707,,,3.333378,0.06532296
+ReelinStim,1,1,0,2.032308,0.08955694,3.800491,0.04883004,2.539085,0.03971919,2.215996,0.08209033,1.103509,0.1039898,3.351255,0.07447964
+ReelinStim,2,1,0,1.884699,0.09965092,3.707415,0.05860067,2.406148,0.04612806,1.887575,0.09851356,,,3.949805,0.07447964
+ReelinStim,3,1,0,2.424007,0.09965092,3.993114,0.05860067,3.088142,0.04612806,2.312951,0.09851356,1.028055,0.09687935,2.946935,0.07447964
+ReelinStim,5,1,0,2.554933,0.08284201,3.643451,0.04376705,2.961087,0.03616201,2.447819,0.07357707,0.7954399,0.07628775,3.393873,0.06532296
+ReelinStim,10,1,0,2.454676,0.08955694,3.777531,0.04883004,3.098354,0.03971919,2.660587,0.08209033,,,1.712699,0.07447964
+ReelinStim,15,1,0,2.134567,0.08284201,3.57258,0.04376705,2.650938,0.03616201,2.706964,0.07357707,0.9832884,0.09266071,3.360099,0.06532296
+ReelinStim,30,1,0,2.115957,0.08480683,2.96395,0.0449246,2.551711,0.03716453,3.116095,0.07552484,1.009331,0.09511483,3.123459,0.06532296
+ReelinStim,45,1,0,1.769803,0.0900869,2.799902,0.04667929,2.690707,0.03899164,3.002141,0.07847295,,,2.075285,0.08517072
+ReelinStim,60,1,0,1.438699,0.0900869,2.397805,0.04667929,2.472628,0.03899164,2.095275,0.07847295,1.086225,0.102361,2.887542,0.08517073
+ReelinStim,120,1,0,0.5876943,0.09681943,1.060763,0.04957661,1.858038,0.04137634,1.381197,0.08334667,0.8785958,0.08279495,2.458945,0.08517072
+ReelinStim,240,1,0,0.2428113,0.09066619,0.4823946,0.04694517,1.981616,0.03899164,1.125775,0.07939696,0.8481522,0.07992608,2.38291,0.08517072
+onlyInh,-30,0,1,4.743805,0.1096004,2.03667,0.02703749,2.093382,0.06601785,1.704866,0.05885464,,,,
+onlyInh,-15,0,1,0.1431144,0.1096004,1.999976,0.02703749,1.017054,0.06601785,0.4286951,0.05885464,,,,
+onlyInh,0,0,1,0.1482363,0.1096004,2.197932,0.02703749,1.528127,0.06601785,0.2449376,0.05885464,,,,
+onlyInh,30,0,1,0.1056055,0.1096004,2.002652,0.02703749,1.251081,0.06601785,0.3652565,0.05885464,,,,
+onlyInh,90,0,1,0.1113721,0.1096004,2.286097,0.02703749,1.239953,0.06601785,0.6048226,0.05885464,,,,
+onlyInh,210,0,1,0.1140208,0.1096004,2.384502,0.02703749,1.131263,0.06601785,0.6655155,0.05885464,,,,
+Reelin_Inh,-30,1,1,0.2728125,0.2341572,2.506444,0.04898279,3.697231,0.1177099,9.047633,0.1611102,,,,
+Reelin_Inh,0,1,1,0.0006225771,0.2341572,2.539136,0.04898279,1.253387,0.1177099,0.2498908,0.1611102,,,,
+Reelin_Inh,1,1,1,0.0009867182,0.2341572,2.247886,0.04898279,0.7715164,0.1177099,0.3111341,0.1611102,,,,
+Reelin_Inh,5,1,1,0.001133442,0.2341572,2.872822,0.04898279,1.498906,0.1177099,0.9442994,0.1611102,,,,
+Reelin_Inh,10,1,1,0.001411963,0.2341572,2.574954,0.04898279,2.401002,0.1177099,0.8179493,0.1611102,,,,
+Reelin_Inh,15,1,1,0.001301982,0.2341572,2.134122,0.04898279,1.415687,0.1177099,0.22874,0.1611102,,,,
+Reelin_Inh,45,1,1,0.01402229,0.2341572,2.612221,0.04898279,2.016335,0.1177099,0.7338178,0.1611102,,,,
+Reelin_Inh,60,1,1,0.04364194,0.2341572,3.146366,0.04898279,2.50263,0.1177099,1.375111,0.1611102,,,,
+Reelin_Inh,240,1,1,0.02502611,0.2512234,3.069439,0.05166,,,2.182463,0.1699159,,,,
+Reelin_DR,15,1,0,2.019537,0.07318325,1.312015,0.03335522,2.27752,0.03367132,2.280686,0.0472089,,,,
+Reelin_DR,15,0.5,0,1.913089,0.07318325,1.659042,0.03335522,2.231437,0.03367132,1.956197,0.0472089,,,,
+Reelin_DR,15,0.25,0,1.59796,0.07318325,1.861631,0.03335522,2.084855,0.03367132,2.076811,0.0472089,,,,
+Reelin_DR,15,0.125,0,1.296538,0.07318325,1.756832,0.03335522,1.78095,0.03367132,1.951935,0.0472089,,,,
+Reelin_DR,15,0.03125,0,0.9730735,0.07318325,1.946364,0.03335522,1.837829,0.03367132,1.685324,0.0472089,,,,
+Reelin_DR,15,0.015625,0,0.5167819,0.07318325,1.814056,0.03335522,1.888166,0.03367132,1.873084,0.0472089,,,,
+Reelin_DR,15,0.0078125,0,0.4293023,0.07318325,1.870601,0.03335522,1.472717,0.03367132,1.442146,0.0472089,,,,
+Reelin_DR,15,0.00390625,0,0.2967717,0.07318325,1.996959,0.03335522,1.283552,0.03367132,1.237559,0.0472089,,,,
+Reelin_DR,15,0.001953125,0,0.201826,0.07318325,1.863564,0.03335522,1.255294,0.03367132,1.258296,0.0472089,,,,
+Reelin_DR,15,0.0009765625,0,0.1526206,0.07318325,1.997185,0.03335522,1.193616,0.03367132,1.439764,0.0472089,,,,
+Reelin_DR,15,0.00048828125,0,0.1652166,0.07318325,2.112712,0.03335522,1.214022,0.03367132,1.401418,0.0472089,,,,
+Reelin_DR,15,0.000244140625,0,0.172619,0.07791827,2.160379,0.03335522,1.301387,0.03367132,1.629481,0.0472089,,,,
+Reelin_DR,15,0.000122070312,0,0.1195829,0.07791827,2.457696,0.03335522,1.272719,0.03305767,1.468843,0.0472089,,,,
+Reelin_DR,15,0,0,0.09055306,0.07791827,2.428122,0.03335522,,,1.632807,0.0472089,,,,
+EC50R,0,0.01,0,0.5722823,0.1434665,1.888353,0.04527246,1.033428,0.04688369,1.241026,0.072073,,,,
+EC50R,1,0.01,0,0.4678662,0.1508285,1.902025,0.04527246,1.171514,0.04688369,2.001203,0.072073,,,,
+EC50R,3,0.01,0,0.9509697,0.1434665,2.156275,0.04527246,1.267741,0.04688369,1.952811,0.072073,,,,
+EC50R,5,0.01,0,0.8748619,0.1434665,2.171857,0.04527246,1.288955,0.04688369,1.765766,0.072073,,,,
+EC50R,15,0.01,0,1.115272,0.1434665,2.097388,0.04527246,1.008432,0.04688369,2.321216,0.072073,,,,
+EC50R,30,0.01,0,1.569132,0.1434665,2.224897,0.04527246,1.32731,0.04688369,2.322949,0.072073,,,,
+EC50R,60,0.01,0,0.5703364,0.1434665,1.747248,0.04527246,1.410261,0.04688369,2.046811,0.072073,,,,
+EC50R,120,0.01,0,0.350849,0.1434665,1.764874,0.04527246,1.357659,0.04688369,2.728881,0.072073,,,,
+EC50R,240,0.01,0,0.5035459,0.1755171,1.301465,0.04774688,0.8984838,0.04944617,2.550203,0.072073,,,,
+")
+readouts <- c("Dab1", "pDab1", "pAkt", "pSFK", "tSFK", "tApoER2")
+blot_long <- bind_rows(lapply(readouts, function(r) {
+  data.frame(
+    exp = blot$exp, time = blot$time, reelin = blot$reelin, inh = blot$inh,
+    readout = r, value = blot[[r]], sd = blot[[paste0(r, "_sd")]]
+  )
+})) |>
+  filter(!is.na(value))
+stopifnot(nrow(blot_long) == 221, !anyNA(blot_long$sd))
+count(blot_long, exp, readout) |>
+  pivot_wider(names_from = readout, values_from = n, values_fill = 0) |>
+  knitr::kable(caption = "Data points per experiment and readout (221 in total).")
+```
+
+Each blot was scaled separately, so every experiment has its own scale and
+offset per readout. They map the unscaled model outputs to the blot data as
+`blot = scale * output + offset`; they are properties of the measurements,
+not of the signaling network, and are not part of the packaged models.
+
+```{r obspars}
+obs_par <- read.csv(text = "
+readout,exp,scale_complex,offset_complex,scale_monomer,offset_monomer
+Dab1,ReelinStim,3.75634653468,1e-08,0.000522827636027,0
+pDab1,ReelinStim,341.118911665,0.140141730334,0.000375550308544,1e-08
+pAkt,ReelinStim,254.843337937,1.07688827399,0.000279573849546,0.985096683249
+pSFK,ReelinStim,971.666214946,1.67969794955,0.429869755865,1.2249802542
+tSFK,ReelinStim,413.696495694,0.285702110374,0.214928631573,0.000568133054609
+tApoER2,ReelinStim,0.943419126981,2.1428432139,0.000127062018751,2.16263066027
+Dab1,onlyInh,1.89722926659,1e-08,0.000268325934297,1e-08
+pDab1,onlyInh,54866.8213307,0.123256608067,0.0100984117563,0.11571152426
+pAkt,onlyInh,15088.1992547,0.434227308531,0.0028083302623,0.431926629015
+pSFK,onlyInh,10344.5432529,1.2222257132,0.871405134061,1.22197644301
+Dab1,Reelin_Inh,2.32515086065,1e-08,0.00032706283821,1e-08
+pDab1,Reelin_Inh,2753.10382036,0.000701007529021,0.000451645642653,0.00052317444653
+pAkt,Reelin_Inh,111673.2241,0.402262076631,0.0213928169638,0.38040692939
+pSFK,Reelin_Inh,30220.9492251,1.15218761866,2.11532306483,1.5819487141
+Dab1,Reelin_DR,1.91935524958,1e-08,0.000256107885785,1e-08
+pDab1,Reelin_DR,302.083701069,0.106219462462,0.000303799851404,0
+pAkt,Reelin_DR,117.636547666,1.4235764999,0.000121300439908,1.37699853796
+pSFK,Reelin_DR,940.348806798,1.13611845773,0.359711776498,0.843492526245
+Dab1,EC50R,1.59105809944,0.422489301309,0.000221159790065,0.33973895141
+pDab1,EC50R,398.047351608,0.407149729098,7.63990386567e-05,0.61673199963
+pAkt,EC50R,452.516818725,1.70844467426,0.000491841778348,1.47544195213
+pSFK,EC50R,418.358450839,1.03448462848,0.1323545513,0.948147594477
+")
+knitr::kable(obs_par, digits = 4, caption = "Blot scale and offset parameters (deposit BestFit and Initial_BestFit).")
+```
+
+# Simulation set-up
+
+Reelin and PP2 are inputs. A bolus into the `reelin` state sets the relative
+Reelin concentration (1 = saturating) and starts its decay; a bolus of 1 into
+`inhibitor` switches PP2 on. rxode2 starts a solve at time 0 from the
+pre-stimulus steady state, so the simulation clock runs 30 min ahead of the
+paper's clock: PP2 is dosed at 0 and Reelin at 30, and `time - 30` is minutes
+after Reelin.
+
+```{r helpers}
+mod_complex <- readModelDb("Hass_2017_reelin_complex_qsp")
+mod_monomer <- readModelDb("Hass_2017_reelin_monomer_qsp")
+t_shift <- 30
+
+# One condition per id: optional PP2 at -30 min, optional Reelin at 0 min,
+# observations at `times` (minutes after Reelin).
+make_events <- function(conditions, times_list) {
+  bind_rows(lapply(seq_len(nrow(conditions)), function(i) {
+    cnd <- conditions[i, ]
+    obs <- data.frame(time = times_list[[i]] + t_shift, evid = 0, amt = 0, cmt = "dab1")
+    doses <- bind_rows(
+      if (cnd$inh > 0) data.frame(time = 0, evid = 1, amt = cnd$inh, cmt = "inhibitor"),
+      if (cnd$reelin > 0) data.frame(time = t_shift, evid = 1, amt = cnd$reelin, cmt = "reelin")
+    )
+    bind_rows(doses, obs) |>
+      mutate(id = i, exp = cnd$exp, reelin_level = cnd$reelin, inh_level = cnd$inh) |>
+      arrange(time, desc(evid))
+  }))
+}
+
+simulate <- function(mod, events, obs_cmt) {
+  ev <- mutate(events, cmt = ifelse(evid == 0, obs_cmt, cmt))
+  sim <- rxode2::rxSolve(
+    mod, ev,
+    keep = c("exp", "reelin_level", "inh_level"),
+    atol = 1e-10, rtol = 1e-10, returnType = "data.frame"
+  )
+  sim$time_reelin <- sim$time - t_shift
+  sim
+}
+
+out_long <- function(sim) {
+  sim |>
+    select(id, exp, reelin_level, inh_level, time_reelin, tDab1, pDab1, pAkt, pSFK, tSFK, tApoER2) |>
+    rename(Dab1 = tDab1) |>
+    pivot_longer(all_of(readouts), names_to = "readout", values_to = "output")
+}
+
+# Experiment-scale prediction for each data point or grid point.
+to_blot <- function(sim_long, model) {
+  par <- obs_par |>
+    transmute(readout, exp,
+      scale = .data[[paste0("scale_", model)]],
+      offset = .data[[paste0("offset_", model)]]
+    )
+  inner_join(sim_long, par, by = c("exp", "readout")) |>
+    mutate(pred = scale * output + offset, model = model)
+}
+```
+
+# Known-answer check: the deposited fits
+
+The strongest check available is to recompute the objective function of the
+authors' fits. Each model is solved at the 221 data conditions, scaled with
+the deposited blot parameters, and compared with the data on the log10 scale
+using the data SDs (Eq 4). The deposit records chi2 = 229.66 for the complex
+model (`BestFit`) and chi2 = 258.08 for the monomer model (`Initial_BestFit`).
+
+```{r chi2}
+conditions <- distinct(blot, exp, reelin, inh)
+times_list <- lapply(seq_len(nrow(conditions)), function(i) {
+  sort(unique(blot$time[blot$exp == conditions$exp[i] &
+    blot$reelin == conditions$reelin[i] & blot$inh == conditions$inh[i]]))
+})
+ev_fit <- make_events(conditions, times_list)
+
+chi2_table <- function(mod, obs_cmt, model) {
+  sim <- simulate(mod, ev_fit, obs_cmt)
+  stopifnot(!anyNA(sim$pDab1), !anyNA(sim$tDab1), !anyNA(sim$pSFK), !anyNA(sim$tSFK))
+  pred <- to_blot(out_long(sim), model) |>
+    rename(time = time_reelin, reelin = reelin_level, inh = inh_level)
+  res <- inner_join(blot_long, pred, by = c("exp", "time", "reelin", "inh", "readout")) |>
+    mutate(res = (log10(value) - log10(pred)) / sd)
+  stopifnot(nrow(res) == 221, !anyNA(res$res))
+  res
+}
+res_complex <- chi2_table(mod_complex, "dab1", "complex")
+res_monomer <- chi2_table(mod_monomer, "cdab1", "monomer")
+
+chi2 <- c(complex = sum(res_complex$res^2), monomer = sum(res_monomer$res^2))
+chi2_deposit <- c(complex = 229.65991256, monomer = 258.08385742)
+data.frame(
+  model = names(chi2),
+  chi2_packaged = round(unname(chi2), 3),
+  chi2_deposit = round(unname(chi2_deposit), 3),
+  pct_diff = round(100 * unname((chi2 - chi2_deposit) / chi2_deposit), 3)
+) |>
+  knitr::kable(caption = "Objective function over the 221 data points.")
+
+# Both sides use the same parameters and data, so the only difference is
+# integrator error: a wrong flux, initial condition or value moves chi2 by
+# far more than 1%.
+stopifnot(all(abs(chi2 - chi2_deposit) / chi2_deposit < 0.01))
+```
+
+The packaged models reproduce both deposited objective values, which checks
+every flux, initial condition and parameter value at once, under all five
+experimental conditions. The complex model fits better by
+`r round(chi2[["monomer"]] - chi2[["complex"]], 1)` chi2 units with three more
+parameters; the paper reports BIC 557.61 (complex) against 572.05 (monomer),
+a difference of 14.44.
+
+```{r chi2-by-exp}
+bind_rows(res_complex, res_monomer) |>
+  group_by(model, exp) |>
+  summarise(chi2 = sum(res^2), n = n(), .groups = "drop") |>
+  pivot_wider(names_from = model, values_from = chi2) |>
+  knitr::kable(digits = 1, caption = "chi2 contribution by experiment.")
+```
+
+# Steady state before stimulation
+
+Without Reelin or inhibitor every state should hold its analytically solved
+pre-stimulus value.
+
+```{r steady}
+ev_ss <- data.frame(id = 1, time = c(0, seq(10, 1000, by = 10)), evid = 0, amt = 0)
+ss_c <- rxode2::rxSolve(mod_complex, mutate(ev_ss, cmt = "dab1"), atol = 1e-12, rtol = 1e-12, returnType = "data.frame")
+ss_m <- rxode2::rxSolve(mod_monomer, mutate(ev_ss, cmt = "cdab1"), atol = 1e-12, rtol = 1e-12, returnType = "data.frame")
+drift <- function(s, states) {
+  sapply(states, function(st) max(abs(s[[st]] - s[[st]][1])) / max(abs(s[[st]][1]), 1e-12))
+}
+d_c <- drift(ss_c, c("dab1", "dab1_sfk", "dab1_released", "sfk", "pDab1", "tDab1"))
+d_m <- drift(ss_m, c("apoer2", "pbapoer2", "cdab1", "dab1_reelin", "pdab1_reelin", "sfk", "psfk"))
+d_c
+d_m
+# The complex model's steady state is exact.
+stopifnot(all(d_c < 1e-6))
+```
+
+The complex model holds its steady state to integrator precision. The
+monomer model drifts by up to `r signif(100 * max(d_m), 2)`% over 1000 min,
+because the deposited expression for `pApoER2_re_Dab1(0)` multiplies the
+basal phosphorylation rate by `Dab1_SFK_phosph` where the reaction list does
+not (see Assumptions and deviations); the packaged model keeps the deposit's
+expression.
+
+```{r steady-monomer-check}
+stopifnot(max(d_m) < 0.01)
+```
+
+# Replication of Figure 4 and Figure 7A
+
+Model trajectories are scaled to each blot with that experiment's scale and
+offset; data are shown with error bars of one log10 SD.
+
+```{r grid-sims}
+grid <- c(-30, seq(-29.5, 0, by = 0.5), seq(0.25, 30, by = 0.25), seq(31, 240, by = 1))
+cond_tc <- data.frame(
+  exp = c("ReelinStim", "onlyInh", "Reelin_Inh", "EC50R"),
+  reelin = c(1, 0, 1, 0.01),
+  inh = c(0, 1, 1, 0)
+)
+ev_tc <- make_events(cond_tc, rep(list(grid), nrow(cond_tc)))
+tc <- bind_rows(
+  to_blot(out_long(simulate(mod_complex, ev_tc, "dab1")), "complex"),
+  to_blot(out_long(simulate(mod_monomer, ev_tc, "cdab1")), "monomer")
+)
+stopifnot(!anyNA(tc$pred))
+
+plot_exp <- function(e, title) {
+  dat <- filter(blot_long, exp == e)
+  ggplot(filter(tc, exp == e, readout %in% unique(dat$readout)), aes(time_reelin, pred)) +
+    geom_line(aes(colour = model, linetype = model)) +
+    geom_pointrange(
+      data = dat,
+      aes(time, value, ymin = value / 10^sd, ymax = value * 10^sd),
+      inherit.aes = FALSE, size = 0.2
+    ) +
+    facet_wrap(~readout, scales = "free_y") +
+    scale_colour_manual(values = c(complex = "black", monomer = "firebrick")) +
+    scale_linetype_manual(values = c(complex = "solid", monomer = "dashed")) +
+    labs(x = "Time after Reelin (min)", y = "Blot signal (au)", title = title) +
+    theme_bw()
+}
+```
+
+```{r fig4a, fig.cap = "Replicates Figure 4A of Hass 2017: saturating Reelin."}
+plot_exp("ReelinStim", "Saturating Reelin")
+```
+
+```{r fig4b, fig.cap = "Replicates Figure 4B of Hass 2017: pan-SFK inhibitor PP2 alone (added at -30 min)."}
+plot_exp("onlyInh", "PP2 alone")
+```
+
+```{r fig4c, fig.cap = "Replicates Figure 4C of Hass 2017: saturating Reelin 30 min after PP2."}
+plot_exp("Reelin_Inh", "PP2, then saturating Reelin")
+```
+
+```{r fig4d, fig.cap = "Replicates Figure 4D of Hass 2017: Reelin dose response (deposited data at 15 min after Reelin; log10 of the relative concentration, 0 = saturating)."}
+dr_levels <- c(10^seq(-4.5, 0, by = 0.1))
+cond_dr <- data.frame(exp = "Reelin_DR", reelin = dr_levels, inh = 0)
+ev_dr <- make_events(cond_dr, rep(list(15), nrow(cond_dr)))
+dr <- bind_rows(
+  to_blot(out_long(simulate(mod_complex, ev_dr, "dab1")), "complex"),
+  to_blot(out_long(simulate(mod_monomer, ev_dr, "cdab1")), "monomer")
+)
+stopifnot(!anyNA(dr$pred))
+dat_dr <- filter(blot_long, exp == "Reelin_DR", reelin > 0)
+ggplot(filter(dr, readout %in% unique(dat_dr$readout)), aes(log10(reelin_level), pred)) +
+  geom_line(aes(colour = model, linetype = model)) +
+  geom_pointrange(
+    data = dat_dr,
+    aes(log10(reelin), value, ymin = value / 10^sd, ymax = value * 10^sd),
+    inherit.aes = FALSE, size = 0.2
+  ) +
+  facet_wrap(~readout, scales = "free_y") +
+  scale_colour_manual(values = c(complex = "black", monomer = "firebrick")) +
+  scale_linetype_manual(values = c(complex = "solid", monomer = "dashed")) +
+  labs(x = "log10 relative Reelin concentration", y = "Blot signal (au)") +
+  theme_bw()
+```
+
+The clearest difference between the models is under SFK inhibition
+(Figure 4C): only the complex model follows the recovery of p-SFK after
+Reelin is added to PP2-treated neurons, and it also tracks the slow rise of
+total Dab1 there. With the deposited best fits the two models give similar
+dose responses. The paper's Figure 4D shows the monomer model overestimating
+p-Dab1 and p-Akt at the highest Reelin concentrations, so that panel may come
+from a different monomer fit than the one deposited. The Figure 4D caption
+gives the dose-response time as 10 min; the deposited dose response data are
+at 15 min, which is used here.
+
+```{r fig4e, fig.cap = "Replicates Figure 4E of Hass 2017: the two phosphorylated Dab1 species of the complex model after saturating Reelin (unscaled model units)."}
+comp <- simulate(mod_complex, filter(ev_tc, exp == "ReelinStim"), "dab1") |>
+  select(time_reelin, pdab1_reelin, dab1_sfk_reelin) |>
+  rename(pDab1_trans = pdab1_reelin, pDab1_SFK_bound = dab1_sfk_reelin) |>
+  pivot_longer(-time_reelin, names_to = "species", values_to = "amount")
+ggplot(filter(comp, time_reelin >= 0), aes(time_reelin, amount, colour = species)) +
+  geom_line() +
+  labs(x = "Time after Reelin (min)", y = "Amount (au)") +
+  theme_bw()
+
+peak <- comp |>
+  filter(time_reelin >= 0) |>
+  group_by(species) |>
+  summarise(t_peak = time_reelin[which.max(amount)], .groups = "drop")
+peak
+# Figure 4E: fast, transient SFK-bound phosphorylation followed by delayed
+# trans-phosphorylated Dab1.
+stopifnot(
+  peak$t_peak[peak$species == "pDab1_SFK_bound"] < peak$t_peak[peak$species == "pDab1_trans"]
+)
+```
+
+```{r fig7a, fig.cap = "Replicates Figure 7A of Hass 2017: Reelin at the EC50 (1% of the saturating dose)."}
+plot_exp("EC50R", "Reelin at the EC50")
+```
+
+Under the EC50 dose the complex model gives a transient p-Dab1 response that
+returns towards baseline by 240 min, while the monomer model's response is
+flatter and more sustained, as in Figure 7A. In the paper this
+figure is a prediction from a fit that excluded the EC50 data; the deposited
+best fits packaged here include them (see Assumptions and deviations).
+
+# Assumptions and deviations
+
+* **Parameter values come from the authors' Data2Dynamics deposit, not the
+  paper.** The paper prints no parameter values and refers readers to the
+  Data2Dynamics deposit. The packaged values are the deposited best fits
+  (`Results/BestFit` for the complex model, `Results/Initial_BestFit` for the
+  monomer model), converted from log10. The recomputed objective values above
+  confirm the translation.
+* **S1 Appendix differs from the deposited complex model.** The deposit has a
+  ninth state, unphosphorylated Dab1 in the Reelin cluster
+  (`ApoER2_re_Dab1`, here `dab1_reelin`), which S1 Appendix omits: in the
+  deposit Reelin moves receptor-bound Dab1 into the cluster (flux
+  `Dab1 * Dab1_bind_Reelin * Reelin`) and trans-phosphorylation acts on that
+  clustered Dab1, where S1 Appendix flux v8 draws on free Dab1 directly. The
+  deposit also routes the release of basal Dab1/SFK complexes (v4) into
+  released Dab1, returns Dab1 as well as SFK when an inhibitor-bound complex
+  unbinds (v5, v11), counts clustered Dab1 in total Dab1 and total ApoER2,
+  writes the SFK-binding inhibition factors as `1 - Inh (1 - ratio)` and
+  `Inh (1 - ratio)`, sets the unbinding rate to
+  `sfk_inhibition_ratio / k_dab1_transphos` and the trans-phosphorylation rate
+  to `k_dab1_transphos / sfk_inhibition_ratio`, and names the released-Dab1
+  recycling rate `ApoER2_Dab1_SFK_recycle` (S1 Appendix Table 1:
+  `Dab1_SFKdephosphorylation`). The deposited structure is the one whose
+  objective value reproduces, and its steady-state expressions match S1
+  Appendix Table 1 only with the v4 routing included.
+* **S1 Fig profile minima do not all match the deposited best fit.** S1 Fig
+  shows likelihood profiles for eight kinetic parameters, without
+  `ApoER2_Dab1_bind_SFK_Reelin`, so it appears to come from a run with that
+  parameter fixed. Several minima agree with the deposited best fit (for
+  example the degradation rate near log10 -1.9 and the Dab1 release rate near
+  -1.25), others do not (the profile labelled `Dab1_SFKdephosphorylation` has
+  its minimum near log10 2.3, against 0.40 for the deposited recycling rate).
+  The deposited best fit is used because it reproduces the deposited
+  objective value on all 221 data points.
+* **EC50 data are part of the packaged fit.** The paper describes the EC50
+  time course as validation data not used for estimation. The deposited
+  `BestFit` that `Setup_final.m` loads was fitted with them (221 points, as
+  S1 Appendix states); a second deposited set, `BestFit_VPLPars` (chi2 185.4
+  without the EC50 data and with `ApoER2_Dab1_bind_SFK_Reelin` fixed at 1e5),
+  was used for the prediction bands. The packaged complex model uses
+  `BestFit`.
+* **Monomer model.** Its equations are not printed in the paper (only the
+  scheme of Figure 3A); they come from `model_initial_Reelin.def`. Its
+  deposited initial-condition expression for phosphorylated receptor-bound
+  Dab1 is not an exact steady state of its reaction list (relative drift
+  below 0.01% over 1000 min, checked above); it is kept as deposited because
+  the fit used it.
+* **Reelin input function.** The decay of the Reelin stimulus,
+  `exp(-0.1 t / (1000 R0 + 1e-8))` with `R0` the relative Reelin
+  concentration, appears only in the deposit. It is negligible at the
+  saturating dose and gives a 69 min half-life at the EC50. It is encoded as
+  first-order decay of the `reelin` state with rate
+  `k_reelin_decay / podo(reelin)`; the deposit's `1e-8` guard only matters
+  when no Reelin is given.
+* **Inputs and clock.** Reelin and PP2 enter as boluses into input states
+  rather than as the deposit's condition constants, and the simulation clock
+  starts 30 min before Reelin so that PP2 pre-treatment needs no negative
+  times. Only the 0/1 inhibitor levels and single Reelin additions used in
+  the paper are supported by the data.
+* **Not packaged.** The two-receptor variant (Vldlr and ApoER2, Figure 6) and
+  the variant without trans-phosphorylation (Figure 7B) were refits not
+  included in the deposit, and the paper gives no values for them.
+* **Blot scale and offset parameters** (`scale_*`, `offset_*`) are
+  experiment-specific measurement parameters and are given in this article
+  rather than in the models. Measurement error was taken from the averaged
+  data, so neither model has a residual-error or between-replicate
+  variability parameter.
