@@ -1,0 +1,28 @@
+names:
+- TRT_SUBSTRATE_MIXTURE
+type: binary
+scope: general
+units: (binary)
+description: 'Probe-substrate regimen indicator for an in-vitro enzyme-activity assay:
+  1 = the probe substrates were given together as a cocktail, 0 = the probe substrate
+  was given alone. Names the regimen, not any one substrate, so it can key a per-regimen
+  metabolic rate constant when a paper fits the single-substrate and cocktail incubations
+  separately.'
+reference_category: 0 (single probe substrate given alone).
+source_aliases:
+- alias: ss / sm
+  note: '`ss` (single substrate) and `sm` (substrate mixture) -- Lochman 2025 Materials
+    and methods, ''CYP activity'', and the subscripts of the Table 2 rate constants.'
+  from: bullet
+example_models: Lochman_2025_rifampicin_pxr_qsp.R
+notes: 'Well-formed member of the `TRT_<treatment>` shape. In Lochman 2025 the cocktail
+  is midazolam 10 uM + diclofenac 10 uM + bupropion 40 uM and the single-substrate
+  arm is midazolam 10 uM alone; the covariate selects between the two fitted CYP3A4
+  metabolic rate constants (Table 2: 2.18e-3 /h alone, 3.02e-3 /h in the cocktail)
+  and nothing else, because CYP2C9 and CYP2B6 activity was measured only in the cocktail.
+  General scope: the single-substrate-versus-cocktail contrast is a standard design
+  of CYP phenotyping assays and is not bound to these three probes. Which substrates
+  the cocktail contained is a property of the study and belongs in the `covariateData`
+  notes of the model, not in the column name.'
+gloss: probe-substrate cocktail versus single-substrate incubation indicator
+section: Formulation / assay / study

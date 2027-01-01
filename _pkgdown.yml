@@ -13134,6 +13134,8 @@ navbar:
         href: articles/Ramachandran_2023_tuberculosis_eptb_pbpk.html
       - text: "Rifampicin pbpk (Yamashita 2013)"
         href: articles/Yamashita_2013_rifampicin_cyp3a4_ddi.html
+      - text: "Rifampicin pxr qsp (Lochman 2025)"
+        href: articles/Lochman_2025_rifampicin_pxr_qsp.html
       - text: "Rifampicin rabbit (Ernest 2026)"
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Rifampicin rabbit pbpk (Karakitsios 2024)"
@@ -20210,6 +20212,7 @@ articles:
   - articles/LlopisSalvia_2006_vancomycin
   - articles/LoPresti_2022_zoledronicAcid_ipp
   - articles/Lo_2021_revefenacin
+  - articles/Lochman_2025_rifampicin_pxr_qsp
   - articles/Lodise_2018_iclaprim
   - articles/Lohmer_2026_buprenorphine
   - articles/LohyDas_2018_artemether_lumefantrine

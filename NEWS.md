@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hodgson 2025 COVID-19 vaccine humoral-immunity models, ancestral spike and RBD fits ([doi:10.3389/fimmu.2025.1487066](https://doi.org/10.3389/fimmu.2025.1487066)) -- infection-naive adult health care workers given BNT162b2 or ChAdOx1.
+- Add Lochman 2025 rifampicin PXR gene-expression and metabolic-activity QSP model ([doi:10.1371/journal.pcbi.1012886](https://doi.org/10.1371/journal.pcbi.1012886)) -- in vitro 3D spheroids of primary human hepatocytes from three donors.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
