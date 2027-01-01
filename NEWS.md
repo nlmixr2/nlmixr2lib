@@ -2,7 +2,8 @@
 
 # development version
 
-- Add Felices 2025 pyronaridine + piperaquine ([doi:10.1111/cts.70305](https://doi.org/10.1111/cts.70305)) — concentration-QTc model in healthy adults of African sub-Saharan origin.
+- Add Burton 2025 aducanumab popPK-PD model (`Burton_2025_aducanumab`, [J Prev Alzheimers Dis 2025;12(7):100202](https://doi.org/10.1016/j.tjpad.2025.100202)): the Kandadi Muralidharan 2022 two-compartment PK model linked to an amyloid PET SUVR indirect-response model, with the SUVR layer re-estimated on 3007 PRIME/ENGAGE/EMERGE participants with early Alzheimer's disease (6276 scans across three tracers).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
