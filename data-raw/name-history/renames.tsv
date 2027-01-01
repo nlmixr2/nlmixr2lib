@@ -23863,3 +23863,4 @@ shared-etas		Neant_2023_covid19_news2_soc	random effect	etaldelta	etalkdeath_inf
 shared-etas		Rhodes_2018_h56ic31_mouse_qsp	random effect	etalbeta_tem	etalk_tem_cm	random effect shared by the stratum values of the renamed parameter, renamed with them
 shared-etas		OlssonGisleskog_2021_nicotine_transdermal	random effect	etalogitffo	etalogitf_first_order	random effect shared by the stratum values of the renamed parameter, renamed with them
 shared-etas		vanEijk_2022_paclitaxel	random effect	etalra	etalrate_weibull	random effect shared by the stratum values of the renamed parameter, renamed with them
+incoming-models		Prokopiou_2015_radiation_nsclc	parameter	gamma_2gy	f_kill_2gy	fraction of the proliferating volume killed by one 2-Gy fraction (alpha_lq <- -log(1 - gamma_2gy) / ...): a killed fraction, not a Hill coefficient

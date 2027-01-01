@@ -78,11 +78,11 @@ Prokopiou_2015_radiation_nsclc <- function() {
     )
   )
 
-  paper_specific_parameters <- c("gamma_2gy")
+  paper_specific_parameters <- c("f_kill_2gy")
 
   ini({
     lkgrow <- log(0.045); label("Intrinsic tumour growth rate lambda (1/day)") # Results; Table 1: lambda = 0.045 day^-1
-    gamma_2gy <- 0.084; label("Fraction of the proliferating volume killed by one 2-Gy fraction gamma_2Gy (fraction)") # Results; Table 1: gamma_2Gy = 0.084
+    f_kill_2gy <- 0.084; label("Fraction of the proliferating volume killed by one 2-Gy fraction gamma_2Gy (fraction)") # Results; Table 1: gamma_2Gy = 0.084
     abratio <- fixed(20); label("Linear-quadratic alpha/beta ratio (Gy)") # Results: alpha/beta = 20 taken from the literature (refs 30-33)
     rad_dose <- fixed(2); label("Radiation dose per fraction; treatment input (Gy)") # Methods / Table 1: 2 Gy x 30
   })
@@ -95,7 +95,7 @@ Prokopiou_2015_radiation_nsclc <- function() {
     # (Methods, 'Alternative radiotherapy protocols'). alpha is fixed by the
     # estimated gamma_2gy at the 2-Gy reference fraction, so gamma_d equals
     # gamma_2gy when rad_dose = 2.
-    alpha_lq <- -log(1 - gamma_2gy) / (2 + 2 * 2 / abratio)
+    alpha_lq <- -log(1 - f_kill_2gy) / (2 + 2 * 2 / abratio)
     beta_lq <- alpha_lq / abratio
     gamma_d <- 1 - exp(-(alpha_lq * rad_dose + beta_lq * rad_dose * rad_dose))
 

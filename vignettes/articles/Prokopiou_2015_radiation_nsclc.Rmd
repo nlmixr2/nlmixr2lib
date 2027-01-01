@@ -60,7 +60,7 @@ model. The same information is available as
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lkgrow` (lambda) | log(0.045) 1/day | Results; Table 1; Fig. 2 caption |
-| `gamma_2gy` | 0.084 | Results; Table 1; Fig. 2 caption |
+| `f_kill_2gy` | 0.084 | Results; Table 1; Fig. 2 caption |
 | `abratio` | 20 Gy (fixed) | Results ("alpha/beta = 20 approximated from literature", refs 30-33) |
 | `rad_dose` | 2 Gy (fixed, treatment input) | Methods; Table 1 fractionation scheme |
 | `TUM_VOL` | 7.6 / 27.4 / 97.7 / 189.3 cm^3 | Data fitting section; Table 1 |
@@ -234,7 +234,7 @@ fig1_subjects <- data.frame(
 )
 sim_fig1 <- solve_rt(
   make_events(fig1_subjects, n = 30, t_end = 40),
-  params = c(lkgrow = log(0.1), gamma_2gy = 0.25)
+  params = c(lkgrow = log(0.1), f_kill_2gy = 0.25)
 )
 ggplot(sim_fig1, aes(time, psi, colour = factor(TUM_PROLIFERATION_SATURATION_INDEX_BL))) +
   geom_line() +
@@ -263,7 +263,7 @@ The figure's simulations use alpha = 0.0487 /Gy with alpha/beta = 20 in the
 linear-quadratic model, the value the Results section derives from
 gamma_2Gy. That alpha corresponds to a 2-Gy kill fraction of
 `1 - exp(-2.2 * 0.0487) = 0.1016`, not the fitted 0.084, so the comparison
-below overrides `gamma_2gy` with it (see Assumptions and deviations). The
+below overrides `f_kill_2gy` with it (see Assumptions and deviations). The
 paper's bar heights were digitised by the maintainers from Figure 4.
 
 ```{r fig4}
@@ -277,7 +277,7 @@ gamma_fig4 <- 1 - exp(-(0.0487 * 2 + 0.0487 / 20 * 4))
 final_volume <- function(fraction_gy, n, bid) {
   sim <- solve_rt(
     make_events(fig4_subjects, n = n, bid = bid, t_end = 42, dt = 1),
-    params = c(gamma_2gy = gamma_fig4, rad_dose = fraction_gy)
+    params = c(f_kill_2gy = gamma_fig4, rad_dose = fraction_gy)
   )
   sim |>
     filter(time == 42) |>
@@ -355,7 +355,7 @@ stopifnot(abs(tail(sim_untreated$psi, 1) - 1) < 1e-3)
   linear-quadratic form (the replication above), which implies a 2-Gy kill
   fraction of 0.1016 in those simulations. The packaged default keeps the
   fitted value, which reproduces the Figure 2 patient fits; users reproducing
-  Figure 4 override `gamma_2gy` as shown.
+  Figure 4 override `f_kill_2gy` as shown.
 - **Pretreatment PSI is a covariate.** The paper estimated one PSI per patient
   and proposes computing it prospectively from two pre-treatment CT volumes
   (Eq. 2). It is supplied per subject as
