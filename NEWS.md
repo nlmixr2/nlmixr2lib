@@ -37,7 +37,7 @@
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
-- Add Prokopiou 2015 radiotherapy proliferation saturation index model ([doi:10.1186/s13014-015-0465-x](https://doi.org/10.1186/s13014-015-0465-x)) -- adults with non-small cell lung cancer treated with fractionated radiotherapy alone.
+- Add Jeon 2016 rocuronium + cisatracurium neuromuscular-block interaction surfaces ([doi:10.4097/kjae.2016.69.4.341](https://doi.org/10.4097/kjae.2016.69.4.341)) -- Greco and Minto response-surface models for the T1% and TOF-ratio endpoints (four model files) in adult surgical patients.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 - Restore the Comisar 2025 adult-only rimegepant model ([doi:10.1002/psp4.70051](https://doi.org/10.1002/psp4.70051)) as `Comisar_2025a_rimegepant`; the combined pediatric-plus-adult rimegepant model ([doi:10.1111/cts.70360](https://doi.org/10.1111/cts.70360)), which had been added under the same file name, is now `Comisar_2025b_rimegepant`.
