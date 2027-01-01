@@ -1,0 +1,17 @@
+names:
+- DOSE_ENTECAVIR_UG
+type: continuous
+scope: specific
+units: ug
+description: Administered oral dose of entecavir, in ug, supplied as a covariate alongside
+  the dose event for a PK model whose disposition parameters depend on the dose level.
+example_models:
+- FDA_2014_entecavir_pk.R
+notes: 'Reference: enters as a power effect `(DOSE_ENTECAVIR_UG / 100)^exponent` on
+  the intercompartmental clearance Q/F, reference 100 ug, exponent -0.39, reproducing
+  the less-than-dose-proportional single-dose PK (FDA 2014 entecavir BPCA review,
+  Table 4). Supply the per-administration dose (500 ug for the adult 0.5 mg tablet;
+  pediatric doses 0.015 mg/kg up to 0.5 mg). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family; ug rather than mg because the source equation prints the dose in ug.'
+gloss: canonical for the administered entecavir dose in ug
+section: Drug exposure metrics

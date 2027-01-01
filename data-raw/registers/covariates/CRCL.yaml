@@ -715,6 +715,7 @@ example_models:
 - Kim_2021_bilastine_senescence.R
 - Liebchen_2021_meropenem.R
 - Dimelow_2021_belimumab.R
+- FDA_2014_entecavir_pk.R
 notes: 'Reference: used with power scaling `(CRCL / ref)^exponent` or with linear
   centering `(1 + slope * (CRCL - ref))`. Reference values observed: 76 mL/min/1.73
   m^2 (Hamren 2008, iohexol-clearance-measured GFR), 80 mL/min/1.73 m^2 (Cirincione
