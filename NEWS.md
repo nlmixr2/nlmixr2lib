@@ -2,7 +2,14 @@
 
 # development version
 
-- Add Kuznetsov 2024 225Ac-DOTA-daratumumab ([doi:10.1158/2767-9764.CRC-24-0306](https://doi.org/10.1158/2767-9764.CRC-24-0306)) -- NSG mice with disseminated human MM.1S multiple myeloma xenografts.
+- Add Schuh 2024 within-host SARS-CoV-2 acute infection, post-acute recovery,
+  immune waning and variant reinfection QSP model
+  (`Schuh_2024_covid19_reinfection_qsp`,
+  [Math Biosci 2024;371:109178](https://doi.org/10.1016/j.mbs.2024.109178)) --
+  four-state human viral-dynamics ODE model fitted to 56 nasal-swab RT-qPCR
+  cycle-number profiles from Ke et al. (2022) with the 42-individual
+  correlated log-normal population distribution for viral production and
+  immune activation/waning.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
