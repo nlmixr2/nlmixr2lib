@@ -20,6 +20,10 @@ former_names:
   now: lkact_raf
   models: 1
   step: short-names
+- name: lomegahat
+  now: lkact_effector_virus
+  models: 1
+  step: incoming-models
 - name: lp_immune
   now: lkact_immune
   models: 1

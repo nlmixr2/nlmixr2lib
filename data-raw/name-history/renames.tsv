@@ -24084,3 +24084,5 @@ greek-fused		Ke_2018_grazoprevir_subject5_qsp	parameter	log10_phi_s1	log10_ratio
 greek-fused		Goteti_2024_SLE_mbma	random effect	eta_delta_SRI	eta_change_wk24_SRI	study-level random effect on the week 4 to 24 change change_latent_wk24_sri
 greek-fused		Goteti_2024_SLE_mbma	random effect	eta_delta_BICLA	eta_change_wk24_BICLA	study-level random effect on the week 4 to 24 change change_latent_wk24_bicla
 greek-fused		Zhang_2023_covid19_tcle_immune	random effect	etalbeta	etalkinfect	random effect on the viral infectivity the model derives from the basic reproduction number
+incoming-models		Duke_2021_cmv_dynamics	parameter	ldeltae	lkdeath_effector	death rate of CMV-specific effector cells: d/dt(effector) <- ... - deltae * effector
+incoming-models		Duke_2021_cmv_dynamics	parameter	lomegahat	lkact_effector_virus	composite virus-driven effector response rate (proliferation times killing): d/dt(effector) <- omegahat * virus - ...

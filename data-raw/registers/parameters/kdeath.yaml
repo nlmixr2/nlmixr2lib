@@ -1076,6 +1076,10 @@ former_names:
   now: lkdeath_infected
   models: 10
   step: incoming-models
+- name: ldeltae
+  now: lkdeath_effector
+  models: 1
+  step: incoming-models
 - name: lkinfect
   now: lkdeath_infected
   models: 2

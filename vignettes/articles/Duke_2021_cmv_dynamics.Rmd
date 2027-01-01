@@ -79,13 +79,13 @@ the 33 recipients cleared virus spontaneously.
 |---|---|---|
 | Structure: $dV/dt = r_v V - \hat E V$, $d\hat E/dt = \hat\omega V - \delta_E \hat E$ | VE model 9.2, quasi-steady-state free virus | Methods 2.7, Equation 9 |
 | `lkgrow_virus` | log(0.39) 1/day | Table 1, $r_v^{pop}$ = 0.39 (RSE 6.7%) |
-| `lomegahat` | log(1.1e-6) | Table 1, $\omega^{pop}$ = 1.1e-6 (RSE 40.9%) |
-| `ldeltae` | log(0.014) 1/day | Table 1, $\delta_E^{pop}$ = 0.014 (RSE 39.4%) |
+| `lkact_effector_virus` | log(1.1e-6) | Table 1, $\omega^{pop}$ = 1.1e-6 (RSE 40.9%) |
+| `lkdeath_effector` | log(0.014) 1/day | Table 1, $\delta_E^{pop}$ = 0.014 (RSE 39.4%) |
 | `lvirus0` | log(14.7) IU/mL | Table 1, $V_0^{pop}$ = 14.7 (RSE 23.5%) |
 | `cov_cmv_viremic_bl_virus0` | 2.3 | Table 1, $\chi_{viremic}$ = 2.3 (RSE 28.1%) |
 | `etalkgrow_virus` | 0.33^2 = 0.1089 | Table 1, $\sigma_{rv}$ = 0.33 (SD of random effects) |
-| `etalomegahat` | 4.0^2 = 16 | Table 1, $\sigma_{\omega}$ = 4.0 |
-| `etaldeltae` | 1.3^2 = 1.69 | Table 1, $\sigma_{\delta_E}$ = 1.3 |
+| `etalkact_effector_virus` | 4.0^2 = 16 | Table 1, $\sigma_{\omega}$ = 4.0 |
+| `etalkdeath_effector` | 1.3^2 = 1.69 | Table 1, $\sigma_{\delta_E}$ = 1.3 |
 | `etalvirus0` | 0.88^2 = 0.7744 | Table 1, $\sigma_{V_0}$ = 0.88 |
 | `addSd` | 0.43 | Table 1, measurement error $\sigma_v$ = 0.43 (RSE 4.1%) |
 | Initial conditions | $V(0) = V_0$, $\hat E(0) = 0$ | Methods 2.7 and Results 3.4 (model 9.2 fixes $\hat E_0 = 0$) |
@@ -122,7 +122,7 @@ peak_log10 <- max(typ0$log10_viral_load, na.rm = TRUE)
 peak_day <- typ0$time[which.max(typ0$log10_viral_load)]
 th <- mod$theta
 doubling_time <- log(2) / exp(th[["lkgrow_virus"]])          # ln2 / rv
-effector_halflife <- log(2) / exp(th[["ldeltae"]])  # ln2 / deltaE
+effector_halflife <- log(2) / exp(th[["lkdeath_effector"]])  # ln2 / deltaE
 v0_ratio <- typ1$virus[1] / typ0$virus[1]           # exp(chi_viremic)
 
 c(peak_log10 = peak_log10, peak_day = peak_day,
@@ -247,7 +247,7 @@ sim |>
   $\sigma_\theta$" is the log-scale $\omega$ (an SD); each `eta*` variance is
   its square. The spread is corroborated by the Table A8 individual estimates
   (e.g. $V_0$ 5.3--411, $\omega$ 3.7e-9 to 1.6e-3).
-* **Composite parameter.** `lomegahat` is the rescaled composite
+* **Composite parameter.** `lkact_effector_virus` is the rescaled composite
   $\hat\omega = \kappa\omega$ (effector proliferation times infected-cell
   killing); its value 1.1e-6 (`log(1.1e-6) = -13.72`) comes from Table 1 and is
   a legitimate derived value that the automated source-trace cannot match

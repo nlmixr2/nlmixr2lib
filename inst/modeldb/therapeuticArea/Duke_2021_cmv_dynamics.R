@@ -38,8 +38,6 @@ Duke_2021_cmv_dynamics <- function() {
 
   # Mechanistic viral-dynamics rate constants and the viral-load initial
   # value; none is a canonical PK parameter.
-  paper_specific_parameters <- c("lomegahat", "ldeltae")
-
   units <- list(
     time = "day",
     dosing = "no dosing (there is no drug input; the infection is seeded by the viral-load initial condition V0)",
@@ -118,9 +116,9 @@ Duke_2021_cmv_dynamics <- function() {
   ini({
     lkgrow_virus <- log(0.39)
     label("CMV turnover (net viral growth) rate rv (1/day)") # Table 1 (VE model 9.2): rv population value 0.39 1/day (RSE 6.7%)
-    lomegahat <- log(1.1e-6)
+    lkact_effector_virus <- log(1.1e-6)
     label("Composite effector response rate omegahat (effector proliferation x killing) ((IU/mL)^-1*day^-2)") # Table 1: omega population value 1.1 x 10^-6 (RSE 40.9%)
-    ldeltae <- log(0.014)
+    lkdeath_effector <- log(0.014)
     label("Death rate of CMV-specific effector cells deltae (1/day)") # Table 1: deltaE population value 0.014 1/day (RSE 39.4%)
     lvirus0 <- log(14.7)
     label("Viral load at episode start V0 (IU/mL)") # Table 1: V0 population value 14.7 IU/mL (RSE 23.5%)
@@ -133,8 +131,8 @@ Duke_2021_cmv_dynamics <- function() {
     # is corroborated by the Table A8 individual estimates (e.g. V0 5.3-411,
     # omega 3.7e-9 to 1.6e-3).
     etalkgrow_virus ~ 0.1089 # Table 1: sigma_rv 0.33; 0.33^2
-    etalomegahat ~ 16 # Table 1: sigma_omega 4.0; 4.0^2
-    etaldeltae ~ 1.69 # Table 1: sigma_deltaE 1.3; 1.3^2
+    etalkact_effector_virus ~ 16 # Table 1: sigma_omega 4.0; 4.0^2
+    etalkdeath_effector ~ 1.69 # Table 1: sigma_deltaE 1.3; 1.3^2
     etalvirus0 ~ 0.7744 # Table 1: sigma_V0 0.88; 0.88^2
 
     addSd <- 0.43
@@ -143,8 +141,8 @@ Duke_2021_cmv_dynamics <- function() {
 
   model({
     kgrow_virus <- exp(lkgrow_virus + etalkgrow_virus)
-    omegahat <- exp(lomegahat + etalomegahat)
-    deltae <- exp(ldeltae + etaldeltae)
+    kact_effector_virus <- exp(lkact_effector_virus + etalkact_effector_virus)
+    kdeath_effector <- exp(lkdeath_effector + etalkdeath_effector)
     # Methods 2.8: V_i,0 = V0pop * exp(eta_i + chi_viremic) for subjects
     # viraemic at baseline, chi_viremic = 0 otherwise.
     virus0 <- exp(lvirus0 + cov_cmv_viremic_bl_virus0 * CMV_VIREMIC_BL + etalvirus0)
@@ -153,7 +151,7 @@ Duke_2021_cmv_dynamics <- function() {
     # effector pool; the rescaled effector pool proliferates in response to
     # virus (omegahat) and dies (deltae). E-hat(0) fixed at 0 (model 9.2).
     d/dt(virus) <- kgrow_virus * virus - effector * virus
-    d/dt(effector) <- omegahat * virus - deltae * effector
+    d/dt(effector) <- kact_effector_virus * virus - kdeath_effector * effector
     virus(0) <- virus0
     effector(0) <- 0
 
