@@ -11212,8 +11212,8 @@ navbar:
         href: articles/Jones_2019_olaratumab_exposure_response.html
       - text: "Olaratumab pfs cmin1 (Jones 2019)"
         href: articles/Jones_2019_olaratumab_exposure_response.html
-      - text: "Olmesartan (FDA 2010)"
-        href: articles/FDA_2010_olmesartan.html
+      - text: "OlipudaseAlfa (Tiraboschi 2022)"
+        href: articles/Tiraboschi_2022_olipudaseAlfa.html
       - text: "Olmesartan (Song 2013)"
         href: articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide.html
       - text: "Olmesartan QTc (Song 2016)"
@@ -22477,6 +22477,7 @@ articles:
   - articles/Tiley_2026_metformin_placentaperfusion
   - articles/Timmermann_2019_brodalumab
   - articles/Ting_2014_tobramycin_inhaled
+  - articles/Tiraboschi_2022_olipudaseAlfa
   - articles/Tiraboschi_2023_avalglucosidaseAlfa
   - articles/Tiraboschi_2025_amlitelimab
   - articles/Tiwari_2020_domagrozumab

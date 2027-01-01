@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dosne 2022 daratumumab ([PAGE 30 Abstr 9969](https://www.page-meeting.org/?abstract=9969)) -- adults with relapsed or refractory multiple myeloma receiving SC or IV daratumumab with pomalidomide and dexamethasone.
+- Add Tiraboschi 2022 olipudase alfa ([PAGE 30 Abstr 9977](https://www.page-meeting.org/?abstract=9977)) -- adult and pediatric patients with acid sphingomyelinase deficiency (ASMD).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
