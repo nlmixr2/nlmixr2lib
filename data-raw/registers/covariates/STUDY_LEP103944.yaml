@@ -1,0 +1,33 @@
+names:
+- STUDY_LEP103944
+type: binary
+scope: specific
+units: (binary)
+description: >-
+  1 = subject from GlaxoSmithKline open-label double-conversion study LEP103944
+  (epilepsy patients >= 13 years already stabilized on lamotrigine IR twice
+  daily and switched to lamotrigine XR once daily), 0 = subject from the
+  pivotal randomized placebo-controlled Phase III study LAM100034 (lamotrigine-naive
+  patients >= 13 years with partial seizures). Per-subject (study-fixed) binary
+  indicator.
+reference_category: 0 (pivotal Phase III study LAM100034).
+source_aliases:
+- alias: LEP103944
+  note: >-
+    `LEP103944` (binary study indicator in the seizure-frequency equation,
+    review p. 162, and study factor on relative bioavailability Frel
+    LAM100034/LEP103944 = 2.28, review p. 161) -- used in
+    `FDA_2009_lamotrigine_pk.R` and `FDA_2009_lamotrigine_seizure.R`.
+  from: bullet
+example_models:
+- FDA_2009_lamotrigine_pk.R
+- FDA_2009_lamotrigine_seizure.R
+notes: >-
+  Member of the `STUDY_<id>` family. In `FDA_2009_lamotrigine_pk.R`,
+  `STUDY_LEP103944 = 1` is the F = 1 reference (lamotrigine auto-induced
+  patients) while `STUDY_LEP103944 = 0` (LAM100034, naive patients) carries
+  relative bioavailability Frel = 2.28. In `FDA_2009_lamotrigine_seizure.R`,
+  `STUDY_LEP103944 = 1` shifts the log daily seizure-frequency intercept by
+  -1.43 because patients in LEP103944 had lower baseline seizure frequency.
+gloss: canonical for lamotrigine XR conversion study LEP103944 indicator
+section: Formulation / assay / study

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2010 (sNDA 21-286 S-018) olmesartan sponsor population PK (`FDA_2010_olmesartan`) and linear SBP exposure-response (`FDA_2010_olmesartan_sbp`) models ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021286_Olmesartan_Clinpharm_BPCA.pdf)) -- hypertensive children aged 1 to < 17 years.
+- Add FDA 2009 lamotrigine extended-release (LAMICTAL XR, [NDA 022115 review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022115s000_Lamotrigine_Clinpharm_BPCA.pdf)) sponsor population PK (`FDA_2009_lamotrigine_pk`) and seizure-frequency exposure-response (`FDA_2009_lamotrigine_seizure`) models -- patients >= 13 years with partial onset seizures in studies LAM100034 and LEP103944.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

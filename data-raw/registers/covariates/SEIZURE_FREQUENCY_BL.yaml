@@ -1,0 +1,28 @@
+names:
+- SEIZURE_FREQUENCY_BL
+type: continuous
+scope: general
+units: seizures/day
+description: >-
+  Per-subject observed untransformed baseline daily seizure frequency (seizures
+  per day, collected over the pre-randomization baseline period). Time-fixed per
+  subject. Used as a linear covariate on the on-treatment log daily seizure
+  frequency in antiepileptic exposure-response models.
+source_aliases:
+- alias: baseline
+  note: >-
+    `baseline`, `Baseline` (FDA Clinical Pharmacology Review of Lamictal XR
+    NDA 022115, review p. 162: 'Baseline is the individual frequency
+    (seizures/day)') -- used in `FDA_2009_lamotrigine_seizure.R`.
+  from: bullet
+example_models:
+- FDA_2009_lamotrigine_seizure.R
+notes: >-
+  Enters linearly without centering or log transformation in the founding model
+  (`e_seizure_frequency_bl_e0 * SEIZURE_FREQUENCY_BL`). Typical baseline values
+  reported in FDA NDA 022115 (review p. 163) are 0.3 seizures/day (LAM100034)
+  and 0 seizures/day (LEP103944). Distinct from `LSR28_BL`, which is the
+  natural log of the 28-day seizure rate. Spelled out in full per maintainer
+  naming convention.
+gloss: canonical for untransformed observed baseline daily seizure frequency
+section: Disease activity and clinical baseline scores
