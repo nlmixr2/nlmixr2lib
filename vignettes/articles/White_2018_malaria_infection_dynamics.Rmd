@@ -1,0 +1,479 @@
+---
+title: "Plasmodium vivax and P. falciparum infection dynamics (White 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plasmodium vivax and P. falciparum infection dynamics (White 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: White MT, Karl S, Koepfli C, et al. *Plasmodium vivax* and
+  *Plasmodium falciparum* infection dynamics: re-infections, recrudescences and
+  relapses. Malar J. 2018;17:170.
+* Article: <https://doi.org/10.1186/s12936-018-2318-1>
+* Model equations: Additional file 2 ("Analysis of infection dynamics with
+  augmented infection times"); genotype-specific forces of infection:
+  Additional file 4, Tables S4.1 and S4.3.
+
+White et al. genotyped *P. falciparum* (msp2) and *P. vivax* (msp1F3) infections
+in two longitudinal cohorts, children in Maprik, Papua New Guinea (PNG) and
+residents of western Thailand, and estimated how long blood-stage infections
+with one genotype last. The model has no drug. For one genotype in one host it
+assumes that:
+
+- new infections arrive at a constant genotype-specific force of infection
+  $\lambda_g$ (exponential waiting time, Eq. 5);
+- each blood-stage infection lasts an offset-Weibull time with minimum
+  $d_{BS,min} = 5$ days, shape $\kappa$ and mean $d_{BS}$, so that the scale is
+  $\omega = (d_{BS} - d_{BS,min})/\Gamma(1 + 1/\kappa)$ (Eq. 6);
+- a present genotype is detected in a sample with probability $q$ (Eq. 2);
+- for *P. vivax*, every infection seeds liver-stage hypnozoites, which relapse at
+  frequency $f$ while present and are cleared at rate $\gamma_L$ (Table S2.5).
+
+The authors fitted this model by Bayesian data augmentation, treating the
+acquisition and clearance time of every infection as unknowns. For the
+population-level summaries (the equilibrium state of a host at enrolment,
+Eq. 21, and the proportion of infections due to relapse, Eqs. 30-31) they use the
+compartmental form of the same model (Fig. S2.4, Eq. 20) with exponential
+blood-stage durations, $r = 1/d_{BS}$:
+
+$$
+\begin{aligned}
+\frac{dS_0}{dt} &= -\lambda S_0 + r I_0 + \gamma_L S_L \\
+\frac{dI_0}{dt} &= -\lambda I_0 - r I_0 + \gamma_L I_L \\
+\frac{dS_L}{dt} &= -\lambda S_L + r I_L - f S_L - \gamma_L S_L \\
+\frac{dI_L}{dt} &= \lambda (S_0 + I_0 + S_L) - r I_L + f S_L - \gamma_L I_L
+\end{aligned}
+$$
+
+where $S$ and $I$ are free of and infected with blood-stage parasites of the
+genotype, and the subscripts $0$ and $L$ mean without and with hypnozoites. The
+packaged models carry this system:
+
+| Model | Species | Cohort | States |
+|---|---|---|---|
+| `White_2018_vivax_png` | *P. vivax* | PNG | `parasite_free` ($S_0$), `blood_stage` ($I_0$), `hypnozoite_carrier` ($S_L$), `blood_stage_hypnozoite` ($I_L$) |
+| `White_2018_vivax_thailand` | *P. vivax* | Thailand | as above |
+| `White_2018_falciparum_png` | *P. falciparum* | PNG | `parasite_free` ($S$), `blood_stage` ($I$) |
+| `White_2018_falciparum_thailand` | *P. falciparum* | Thailand | as above |
+
+Outputs: `prob_bs_infected` (probability of blood-stage infection with the
+genotype), `prob_detected` ($q$ times that), and for *P. vivax*
+`prob_hypnozoite` ($S_L + I_L$) and `frac_relapse`, the proportion of total new
+infections that are relapses (Eq. 30):
+$R_{total}(t) = f(S_L + I_L) / (\lambda + f(S_L + I_L))$.
+Every model also returns `surv_bs`, the offset-Weibull survivor function of one
+blood-stage infection (Eq. 6), in which $t$ is read as the time since that
+infection was acquired.
+
+Each model's default force of infection is that of its cohort's most common
+genotype. The other 13 genotypes are simulated by overriding `lfoi`, as below.
+
+```{r genotypes}
+foi_tab <- bind_rows(
+  tibble(
+    model = "White_2018_vivax_png",
+    genotype = c("M262.9", "M236.2", "M273.9", "M256.6", "M316.3", "M319.2", "M366.2",
+                 "M250.5", "M313.1", "M325.2", "M270.9", "M306.9", "M337.2", "M370.8"),
+    foi_per_year = c(1.820, 1.042, 0.550, 0.465, 0.203, 0.142, 0.128, 0.102, 0.063,
+                     0.060, 0.030, 0.014, 0.015, 0.011)
+  ),
+  tibble(
+    model = "White_2018_vivax_thailand",
+    genotype = c("G262.71", "G256.73", "B189.04", "G307.14", "B204.7", "B231.81", "B216.25",
+                 "B196.79", "B224.22", "B247.29", "B212.61", "B255.15", "B258.87", "B177.14"),
+    foi_per_year = c(0.0139, 0.0087, 0.0031, 0.0045, 0.0032, 0.0027, 0.0043, 0.0036,
+                     0.0048, 0.0029, 0.0031, 0.0033, 0.0034, 0.0029)
+  ),
+  tibble(
+    model = "White_2018_falciparum_png",
+    genotype = c("F359.1", "F371.6", "D415.9", "D217.7", "F336.9", "D270.9", "F517.9",
+                 "D336.6", "D381.2", "D300.7", "D334.4", "D339.6", "D341.7", "D375.9"),
+    foi_per_year = c(0.602, 0.203, 0.062, 0.039, 0.047, 0.022, 0.022, 0.015, 0.015,
+                     0.015, 0.015, 0.015, 0.013, 0.013)
+  ),
+  tibble(
+    model = "White_2018_falciparum_thailand",
+    genotype = c("B335.11", "G185.81", "G397.43", "G409.91", "B371.18", "G434.11", "B261.17",
+                 "B297.73", "G208.95", "G255.15", "G336.63", "G341.26", "G345.18", "G347.09"),
+    foi_per_year = c(0.0181, 0.0054, 0.0054, 0.0054, 0.0036, 0.0036, 0.0018, 0.0018,
+                     0.0018, 0.0018, 0.0018, 0.0018, 0.0018, 0.0018)
+  )
+)
+stopifnot(all(table(foi_tab$model) == 14))
+```
+
+# Population
+
+The PNG cohort (main-text Table 1) enrolled 504 children aged 5 to 10 years
+(mean 7.5 years; 49% male) in Maprik District, East Sepik Province, in 2009-2010.
+After 20 days of directly observed chloroquine plus artemether-lumefantrine with
+either primaquine (n = 247, hypnozoites cleared) or placebo (n = 257), they were
+followed for a mean of 224 days with PCR every 2 to 4 weeks. The Thai cohort
+enrolled 999 people aged 1 to 82 years (mean 23 years; 46% male) in Kanchanaburi
+and Ratchaburi provinces in 2013-2014, untreated at enrolment and sampled
+monthly for a year. In PNG 70% (placebo) and 28% (primaquine) of children had
+any *P. vivax* infection by qPCR and 37% and 34% any *P. falciparum*; in Thailand
+12% and 2.4%. The same information is in each model's `population` metadata.
+
+# Source trace
+
+| Parameter | *P. vivax* PNG | *P. vivax* Thailand | *P. falciparum* PNG | *P. falciparum* Thailand | Source |
+|---|---|---|---|---|---|
+| `ldur_bs` = log($d_{BS}$, days) | log(24) | log(29) | log(36) | log(135) | Table 2 'Blood-stage duration' |
+| `lshape_bs` = log($\kappa$) | log(0.54) | log(0.40) | log(0.50) | log(1.15) | Table 2 'Shape parameter' |
+| `dur_bs_min` ($d_{BS,min}$, days) | 5 (fixed) | 5 (fixed) | 5 (fixed) | 5 (fixed) | Additional file 2, Table S2.1 |
+| `logitp_detect` = logit($q$) | logit(0.44) | logit(0.38) | logit(0.66) | logit(0.67) | Table 2 'Pv / Pf detectability' |
+| `lfoi` = log($\lambda_g$/365) | log(1.820/365) | log(0.0139/365) | log(0.602/365) | log(0.0181/365) | Tables S4.1, S4.3 (first genotype row) |
+| `lfrelapse` = log($f$) | log(1/41) | log(1/55) | - | - | Table 2 'Time to relapse' ($1/f$) |
+| `lkhyp_clear` = log($\gamma_L$) | log(1/383) | log(1/226) | - | - | Table 2 'Liver-stage duration' ($1/\gamma_L$) |
+| ODE system | Eq. 20 | Eq. 20 | Fig. S2.4 without liver stage | Fig. S2.4 without liver stage | Additional file 2 |
+| $r = 1/d_{BS}$ | | | | | Additional file 2, section 2.4 |
+| Weibull scale $\omega$ | | | | | Additional file 2, Eq. 6 and following text |
+| `frac_relapse` | Eq. 30 | Eq. 30 | - | - | Additional file 2, section 2.7 |
+
+```{r load-models}
+mod_vpng <- readModelDb("White_2018_vivax_png")
+mod_vtha <- readModelDb("White_2018_vivax_thailand")
+mod_fpng <- readModelDb("White_2018_falciparum_png")
+mod_ftha <- readModelDb("White_2018_falciparum_thailand")
+vivax <- list(
+  White_2018_vivax_png = list(mod = mod_vpng, f = 1 / 41, gL = 1 / 383, r = 1 / 24, q = 0.44),
+  White_2018_vivax_thailand = list(mod = mod_vtha, f = 1 / 55, gL = 1 / 226, r = 1 / 29, q = 0.38)
+)
+```
+
+# Validation
+
+There is no drug and no concentration, so there is no NCA. The checks below
+compare the packaged ODEs against the closed forms the authors derived from the
+same system (Additional file 2) and against the summary numbers the paper reports.
+
+## Equilibrium of the relapse model (Eq. 21)
+
+The authors start untreated hosts at the equilibrium of Eq. 20,
+
+$$
+S_0^* = \frac{r\gamma_L(f + r + \gamma_L + 2\lambda)}{D},\;
+I_0^* = \frac{\gamma_L\lambda(f + \gamma_L + \lambda)}{D},\;
+S_L^* = \frac{r\lambda(r + \lambda)}{D},\;
+I_L^* = \frac{\lambda(r + \lambda)(f + \gamma_L + \lambda)}{D},
+$$
+
+with $D = (r + \lambda)(\gamma_L + \lambda)(f + r + \gamma_L + \lambda)$. A
+long solve from a parasite-free host must arrive there for every genotype.
+
+```{r equilibrium}
+eq21 <- function(lam, f, gL, r) {
+  D <- (r + lam) * (gL + lam) * (f + r + gL + lam)
+  data.frame(
+    parasite_free = r * gL * (f + r + gL + 2 * lam) / D,
+    blood_stage = gL * lam * (f + gL + lam) / D,
+    hypnozoite_carrier = r * lam * (r + lam) / D,
+    blood_stage_hypnozoite = lam * (r + lam) * (f + gL + lam) / D
+  )
+}
+states <- c("parasite_free", "blood_stage", "hypnozoite_carrier", "blood_stage_hypnozoite")
+eq_check <- lapply(names(vivax), function(nm) {
+  v <- vivax[[nm]]
+  lam <- foi_tab$foi_per_year[foi_tab$model == nm] / 365
+  sim <- rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lfoi = log(lam)))
+  sim <- as.data.frame(sim)
+  sim <- sim[sim$time == 20000, states]
+  closed <- eq21(lam, v$f, v$gL, v$r)
+  stopifnot(!anyNA(as.matrix(sim)))
+  data.frame(model = nm, max_abs_diff = max(abs(as.matrix(sim) - as.matrix(closed))))
+})
+eq_check <- bind_rows(eq_check)
+knitr::kable(eq_check, digits = 10)
+# Same parameters on both sides: the difference is solver error only.
+stopifnot(all(eq_check$max_abs_diff < 1e-6))
+```
+
+## Hypnozoite carriage given the enrolment sample (Eqs. 22-23)
+
+For hosts in the placebo arm and in Thailand, the authors condition the chance
+of carrying hypnozoites at enrolment on whether the genotype was detected then.
+Eq. 22 prints the simplified closed form for a negative sample and Eq. 23 gives
+$(r + \lambda)/(\gamma_L + r + \lambda)$ for a positive one. Both must equal the
+ratios formed from the equilibrium states of the packaged model.
+
+```{r conditional-hypnozoite}
+cond_check <- lapply(names(vivax), function(nm) {
+  v <- vivax[[nm]]
+  lam <- foi_tab$foi_per_year[foi_tab$model == nm] / 365
+  sim <- as.data.frame(rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lfoi = log(lam))))
+  s <- sim[sim$time == 20000, ]
+  q <- v$q; f <- v$f; gL <- v$gL; r <- v$r
+  neg_model <- (s$hypnozoite_carrier + (1 - q) * s$blood_stage_hypnozoite) /
+    (s$parasite_free + (1 - q) * s$blood_stage + s$hypnozoite_carrier + (1 - q) * s$blood_stage_hypnozoite)
+  neg_eq22 <- lam * (r + lam) * (r + (1 - q) * (f + gL + lam)) /
+    ((gL + lam) * (r + gL + lam) * (r + lam * (1 - q)) +
+       f * (lam * (gL + lam) * (1 - q) + r * (gL + lam * (1 - q))))
+  pos_model <- s$blood_stage_hypnozoite / (s$blood_stage + s$blood_stage_hypnozoite)
+  pos_eq23 <- (r + lam) / (gL + r + lam)
+  data.frame(
+    model = nm,
+    max_diff_negative = max(abs(neg_model - neg_eq22)),
+    max_diff_positive = max(abs(pos_model - pos_eq23)),
+    p_hyp_negative_top_genotype = neg_model[1],
+    p_hyp_positive_top_genotype = pos_model[1]
+  )
+})
+cond_check <- bind_rows(cond_check)
+knitr::kable(cond_check, digits = 6)
+stopifnot(all(cond_check$max_diff_negative < 1e-6), all(cond_check$max_diff_positive < 1e-6))
+```
+
+## Proportion of infections due to relapse (Eq. 31; Fig. 7)
+
+From a host with no blood-stage or liver-stage parasites, the authors give
+(Eq. 31)
+
+$$
+R_{total}(t) = \frac{f\left(1 - e^{-(\lambda + \gamma_L)t}\right)}
+{\lambda + \gamma_L + f\left(1 - e^{-(\lambda + \gamma_L)t}\right)},
+$$
+
+with equilibrium $f/(f + \gamma_L + \lambda)$. The packaged `frac_relapse` must
+follow this curve.
+
+```{r relapse-fraction}
+times <- seq(0, 400, by = 2)
+rel <- lapply(names(vivax), function(nm) {
+  v <- vivax[[nm]]
+  g <- foi_tab[foi_tab$model == nm, ]
+  sim <- as.data.frame(rxSolve(v$mod, et(times), params = data.frame(lfoi = log(g$foi_per_year / 365))))
+  sim$genotype <- g$genotype[sim$sim.id]
+  lam <- g$foi_per_year[sim$sim.id] / 365
+  e <- 1 - exp(-(lam + v$gL) * sim$time)
+  sim$eq31 <- v$f * e / (lam + v$gL + v$f * e)
+  sim$model <- nm
+  sim
+})
+rel <- bind_rows(rel)
+stopifnot(!anyNA(rel$frac_relapse))
+stopifnot(max(abs(rel$frac_relapse - rel$eq31)) < 1e-6)
+```
+
+The paper reports (Results, "Proportion of *P. vivax* infections attributable to
+relapses") that relapses made up 76-90% of total infections in the PNG placebo
+arm, depending on genotype, and 79% in Thailand. The equilibrium of the packaged
+models across the 14 genotypes:
+
+```{r relapse-equilibrium}
+rel_eq <- lapply(names(vivax), function(nm) {
+  v <- vivax[[nm]]
+  lam <- foi_tab$foi_per_year[foi_tab$model == nm] / 365
+  sim <- as.data.frame(rxSolve(v$mod, et(c(0, 20000)), params = data.frame(lfoi = log(lam))))
+  sim <- sim[sim$time == 20000, ]
+  data.frame(model = nm, min_pct = 100 * min(sim$frac_relapse), max_pct = 100 * max(sim$frac_relapse))
+})
+rel_eq <- bind_rows(rel_eq)
+rel_eq$reported <- c("76-90%", "79%")
+knitr::kable(rel_eq, digits = 1)
+# PNG: both ends of the reported range; Thailand: all genotypes near 79%.
+stopifnot(
+  abs(rel_eq$min_pct[1] - 76) < 1, abs(rel_eq$max_pct[1] - 90) < 1,
+  abs(rel_eq$min_pct[2] - 79) < 2, abs(rel_eq$max_pct[2] - 79) < 2
+)
+```
+
+The PNG range is reproduced to within rounding. The Thai equilibrium is 80.3-80.4%
+across genotypes, against the reported 79%; the reported value is an average
+over posterior draws of the ratio rather than the ratio at the posterior medians,
+which accounts for a difference of this size.
+
+```{r fig7, fig.cap = "Proportion of total new P. vivax infections due to relapse after hypnozoite clearance (from a parasite-free host), one line per genotype; compare the dashed lines of Fig. 7b (PNG primaquine arm) and Fig. 7c (Thailand) of White 2018."}
+ggplot(rel, aes(time, frac_relapse, group = genotype, colour = genotype)) +
+  geom_line() +
+  facet_wrap(~model) +
+  labs(x = "Days since end of prophylaxis", y = "Proportion of infections due to relapse") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Time to next infection after clearance (Eqs. 14-15)
+
+With hypnozoites present at the clearance of the previous infection, the authors
+model the time to the next blood-stage infection by Eq. 14, which is Eq. 20 with
+no recovery from blood-stage infection, started from $S_L = 1$. Its solution is
+(Eq. 15)
+
+$$
+I(t) = \frac{\gamma_L\left(1 - e^{-\lambda t}\right) + f\left(1 - e^{-(f + \gamma_L + \lambda)t}\right)}{f + \gamma_L}.
+$$
+
+Setting the blood-stage duration very long in the packaged model and starting it
+from `hypnozoite_carrier = 1` must give the same curve.
+
+```{r time-to-next}
+t2 <- seq(0, 300, by = 5)
+ttn <- lapply(names(vivax), function(nm) {
+  v <- vivax[[nm]]
+  lam <- foi_tab$foi_per_year[foi_tab$model == nm][1] / 365
+  sim <- as.data.frame(rxSolve(
+    v$mod, et(t2),
+    params = c(ldur_bs = log(1e12)),
+    inits = c(parasite_free = 0, blood_stage = 0, hypnozoite_carrier = 1, blood_stage_hypnozoite = 0)
+  ))
+  eq15 <- (v$gL * (1 - exp(-lam * sim$time)) + v$f * (1 - exp(-(v$f + v$gL + lam) * sim$time))) /
+    (v$f + v$gL)
+  data.frame(model = nm, max_abs_diff = max(abs(sim$prob_bs_infected - eq15)))
+})
+ttn <- bind_rows(ttn)
+knitr::kable(ttn, digits = 8)
+# Same system on both sides: the difference is solver error only.
+stopifnot(all(ttn$max_abs_diff < 1e-5))
+```
+
+## Duration of a single blood-stage infection (Eq. 6)
+
+The offset-Weibull survivor `surv_bs` must have mean $d_{BS}$:
+$d_{BS} = \int_0^\infty S(t)\,dt$.
+
+```{r weibull-mean}
+tw <- c(seq(0, 200, by = 0.05), seq(200.5, 50000, by = 0.5))
+mods <- list(
+  White_2018_vivax_png = list(mod = mod_vpng, dbs = 24),
+  White_2018_vivax_thailand = list(mod = mod_vtha, dbs = 29),
+  White_2018_falciparum_png = list(mod = mod_fpng, dbs = 36),
+  White_2018_falciparum_thailand = list(mod = mod_ftha, dbs = 135)
+)
+wb <- lapply(names(mods), function(nm) {
+  sim <- as.data.frame(rxSolve(mods[[nm]]$mod, et(tw)))
+  stopifnot(!anyNA(sim$surv_bs))
+  auc <- sum(diff(sim$time) * (head(sim$surv_bs, -1) + tail(sim$surv_bs, -1)) / 2)
+  data.frame(model = nm, dbs_reported = mods[[nm]]$dbs, mean_from_survivor = auc)
+})
+wb <- bind_rows(wb)
+knitr::kable(wb, digits = 2)
+stopifnot(all(abs(wb$mean_from_survivor / wb$dbs_reported - 1) < 0.005))
+```
+
+```{r weibull-fig, fig.cap = "Survivor function of the duration of one blood-stage infection (offset Weibull, minimum 5 days), as in Fig. S2.2 of White 2018 but at the fitted parameters."}
+sw <- lapply(names(mods), function(nm) {
+  s <- as.data.frame(rxSolve(mods[[nm]]$mod, et(seq(0, 300, by = 1))))
+  s$model <- nm
+  s
+})
+ggplot(bind_rows(sw), aes(time, surv_bs, colour = model)) +
+  geom_line() +
+  labs(x = "Days since acquisition", y = "Probability the infection is still present", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+## Genotype prevalence (Fig. 6)
+
+Predicted prevalence of each genotype in the PNG primaquine arm (from
+parasite-free and hypnozoite-free hosts at the end of prophylaxis) and in
+Thailand (from the equilibrium of Eq. 21). The constant-exposure model has no
+seasonality, so it does not reproduce the seasonal variation or the day-70
+*P. vivax* peak of the PNG placebo arm in Fig. 6, which the authors attribute
+to processes outside this model.
+
+```{r fig6, fig.cap = "Predicted prevalence of the 14 most common genotypes (one line each); compare Fig. 6c, 6d (PNG primaquine arm) and 6e, 6f (Thailand) of White 2018."}
+tp <- seq(0, 230, by = 2)
+prev <- list()
+for (nm in c("White_2018_falciparum_png", "White_2018_vivax_png")) {
+  g <- foi_tab[foi_tab$model == nm, ]
+  s <- as.data.frame(rxSolve(readModelDb(nm), et(tp), params = data.frame(lfoi = log(g$foi_per_year / 365))))
+  s$genotype <- g$genotype[s$sim.id]
+  s$model <- nm
+  prev[[nm]] <- s[, c("model", "genotype", "time", "prob_bs_infected")]
+}
+# Thailand: start each genotype at its own equilibrium (Eq. 21); the
+# P. falciparum equilibrium is lambda / (lambda + r).
+solve_from <- function(mod, nm, genotype, lam, inits) {
+  s <- as.data.frame(rxSolve(mod, et(seq(0, 370, by = 2)), params = c(lfoi = log(lam)), inits = inits))
+  s$genotype <- genotype
+  s$model <- nm
+  s[, c("model", "genotype", "time", "prob_bs_infected")]
+}
+g <- foi_tab[foi_tab$model == "White_2018_vivax_thailand", ]
+for (i in seq_len(nrow(g))) {
+  lam <- g$foi_per_year[i] / 365
+  prev[[paste0("vtha", i)]] <- solve_from(
+    mod_vtha, "White_2018_vivax_thailand", g$genotype[i], lam,
+    unlist(eq21(lam, 1 / 55, 1 / 226, 1 / 29))
+  )
+}
+g <- foi_tab[foi_tab$model == "White_2018_falciparum_thailand", ]
+for (i in seq_len(nrow(g))) {
+  lam <- g$foi_per_year[i] / 365
+  prev[[paste0("ftha", i)]] <- solve_from(
+    mod_ftha, "White_2018_falciparum_thailand", g$genotype[i], lam,
+    c(parasite_free = (1 / 135) / (lam + 1 / 135), blood_stage = lam / (lam + 1 / 135))
+  )
+}
+prev <- bind_rows(prev)
+stopifnot(!anyNA(prev$prob_bs_infected))
+# A host started at equilibrium stays there.
+stopifnot(all(abs(tapply(prev$prob_bs_infected[grepl("thailand", prev$model)],
+  paste(prev$model, prev$genotype)[grepl("thailand", prev$model)],
+  function(x) diff(range(x)))) < 1e-8))
+ggplot(prev, aes(time, 100 * prob_bs_infected, group = genotype, colour = genotype)) +
+  geom_line() +
+  facet_wrap(~model, scales = "free") +
+  labs(x = "Days", y = "Predicted genotype prevalence (%)") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# Assumptions and deviations
+
+- **Scope.** The paper's estimation machinery (data augmentation of the
+  acquisition and clearance time of each infection in each participant, the
+  sampling likelihood and the treatment censoring) is an inference method and
+  is not packaged. What is packaged is the generative model with the published
+  posterior medians: the compartmental relapse model of Eq. 20 (and its
+  liver-stage-free analogue for *P. falciparum*) and the offset-Weibull duration
+  of a single infection.
+- **Exponential approximation of the ODE.** The ODEs use $r = 1/d_{BS}$
+  (exponential blood-stage durations), as the authors do for Eqs. 21 and 31,
+  although the fitted durations are offset-Weibull with shape below 1 in three of
+  the four fits. Equilibrium prevalence depends only on the mean duration (it is
+  the same for an alternating renewal process with exponential acquisition), but
+  transient prevalence after the end of prophylaxis differs from that of the
+  Weibull model. The Weibull form is available through `surv_bs`.
+- **The *P. falciparum* ODE** is the authors' Fig. S2.4 model without liver
+  stages; the paper does not print it separately. Its parameters are all from
+  the paper.
+- **Default force of infection.** Each model's `lfoi` is that of its cohort's
+  most common genotype; there is no single typical value across genotypes. Rates
+  per year were converted to per day by dividing by 365 (the paper does not state
+  the day count of a year).
+- **Thai *P. falciparum* forces of infection** are not posterior estimates: the
+  authors computed them as infections with the genotype per person-year at risk
+  because there were too few cases to fit them (Table S4.3 footnote).
+- **Treatment and prophylaxis** (blood-stage clearance by artemether-lumefantrine
+  during follow-up, the fixed 10-day and 24-day prophylactic periods of
+  Table S2.2) are not part of the packaged models. Time zero is the end of
+  prophylaxis; a treatment can be represented by restarting a host with its
+  blood-stage states moved to the corresponding parasite-free states.
+- **Initial state.** The default initial state is parasite-free and
+  hypnozoite-free (the PNG primaquine arm at the end of prophylaxis). Untreated
+  hosts at equilibrium (Thailand) are started from Eq. 21 through the state
+  initial values, as in the prevalence figure above.
+- **Identifiability.** The authors' simulation study (Additional file 3) found
+  the *P. vivax* blood-stage duration and time to relapse not reliably
+  identifiable; the *P. vivax* $d_{BS}$ values are best read as lower bounds.
+- **Errata.** No erratum was found (checked 2026-12-31). Table 2 and Table S4.3
+  print different credible intervals for the Thai *P. falciparum* shape
+  parameter (0.79-1.78 and 0.83-1.99) and slightly different prior intervals for
+  $\kappa$; the medians, which the models use, agree.
+- **No variability.** The paper estimates no between-subject variability in the
+  population-level parameters and has no residual error model (the observation
+  model is the detectability $q$), so the models are deterministic.
