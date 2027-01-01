@@ -12,7 +12,7 @@ Lu_2019_polatuzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("clss_emax", "lt50_mo", "lalph_mo")
+  paper_specific_parameters <- c("clss_emax", "lt50_mo")
 
   compartmentData <- list(
     central = list(analyte = "polatuzumab vedotin (acMMAE)", units = "ug", specimen = "plasma", verified = FALSE),
@@ -148,7 +148,7 @@ Lu_2019_polatuzumab <- function() {
     lkss_mmae  <- log(0.581);   label("Unconjugated MMAE Michaelis-Menten constant (ng/mL)")      # Lu 2019 Table 1, theta17
     lfrac_clt  <- log(3.70);    label("FRAC_CLT: ratio of acMMAE-MMAE conversion fraction for CL_t pathway relative to CL_NS (unitless)") # Lu 2019 Table 1, theta18
     lfrac_mm   <- log(2.72);    label("FRAC_MM: ratio of acMMAE-MMAE conversion fraction for CL_MM pathway relative to CL_NS (unitless)") # Lu 2019 Table 1, theta19
-    lalph_mo   <- log(0.167);   label("Rate constant of FRAC_NS time-decay (1/month)")          # Lu 2019 Table 1, theta20 (converted to 1/h inside model() via alpha_hr = alpha_mo / (24 * 30))
+    lkdecay_frac_mmae_mo   <- log(0.167);   label("Rate constant of FRAC_NS time-decay (1/month)")          # Lu 2019 Table 1, theta20 (converted to 1/h inside model() via alpha_hr = alpha_mo / (24 * 30))
     frac_t     <- 0.139;        label("Initial-time-dependent multiplier of FRAC_NS (unitless)") # Lu 2019 Table 1, theta21
 
     # ----- Covariate effects on acMMAE parameters (Lu 2019 Table 2, theta22-theta37) -----
@@ -280,7 +280,7 @@ Lu_2019_polatuzumab <- function() {
     kss_mmae  <- exp(lkss_mmae)                           # ng/mL
     frac_clt  <- exp(lfrac_clt)                           # unitless
     frac_mm   <- exp(lfrac_mm)                            # unitless
-    alph      <- exp(lalph_mo) / (24 * 30)                # alpha in 1/h (paper reports 1/month)
+    alph      <- exp(lkdecay_frac_mmae_mo) / (24 * 30)                # alpha in 1/h (paper reports 1/month)
     frac_0    <- exp(lfrac_mmae + etalfrac_mmae) * cov_mmae  # FRAC_0 = COVMMAE * exp(eta7); lfrac_mmae fixed at 0 keeps original behavior
 
     # ===== 3. Time-dependent quantities (Lu 2019 supplement $DES block) =====

@@ -91,8 +91,8 @@ in-file comment naming its source row. The table collects them.
 | `cov_dlbcl_lhaz_time` | -1.41 | Table S1, Final Model, row "DLBCL on lambda" (RSE 8.5%, 95% CI -1.64, -1.18) |
 | `cov_othernhl_lhaz_time` | -0.17 | Table S1, Final Model, row "Other lymphomas on lambda" (RSE 113%, 95% CI -0.54, 0.21) |
 | `cov_experienced_lhaz_time` | -1.85 | Table S1, Final Model, row "% experienced patients on lambda" (RSE 12.8%, 95% CI -2.32, -1.39) |
-| `eta_study_lk` (variance) | 0.17 | Table S1, Final Model, row omega^2_k (RSE 13.4%, shrinkage 5%) |
-| `eta_study_llambda` (variance) | 1.4 | Table S1, Final Model, row omega^2_lambda (RSE 14.5%, shrinkage 2.3%) |
+| `eta_study_lhaz_shape` (variance) | 0.17 | Table S1, Final Model, row omega^2_k (RSE 13.4%, shrinkage 5%) |
+| `eta_study_lhaz_time` (variance) | 1.4 | Table S1, Final Model, row omega^2_lambda (RSE 14.5%, shrinkage 2.3%) |
 | `expSd` (= sqrt of the tabulated variance) | 1.0954451 | Table S1, Final Model, row sigma^2 = 1.2 (RSE 14.0%, shrinkage 3.4%) |
 | Time unit = month | n/a | Li 2017 Figure 2 x-axis, "Time(month)" |
 | Cohort characteristics in `population` | n/a | Li 2017 Table 1 and Results |
@@ -125,8 +125,8 @@ stopifnot(
 # omega is used as tabulated and expSd is the square root of sigma^2.
 stopifnot(
   isTRUE(all.equal(
-    diag(mod$omega)[c("eta_study_lk", "eta_study_llambda")],
-    c(eta_study_lk = 0.17, eta_study_llambda = 1.4),
+    diag(mod$omega)[c("eta_study_lhaz_shape", "eta_study_lhaz_time")],
+    c(eta_study_lhaz_shape = 0.17, eta_study_lhaz_time = 1.4),
     tolerance = 1e-12
   )),
   abs(theta[["expSd"]]^2 - 1.2) < 1e-7
@@ -221,14 +221,14 @@ sim <- rxode2::rxSolve(mod, ev)
 
 # The drawn between-study etas live in $params, keyed by id; join them back so
 # the closed form is evaluated at exactly the values the solver used.
-etas <- as.data.frame(sim$params)[, c("id", "eta_study_lk", "eta_study_llambda")]
+etas <- as.data.frame(sim$params)[, c("id", "eta_study_lhaz_shape", "eta_study_lhaz_time")]
 etas$id <- as.integer(as.character(etas$id))
 
 closed <- as.data.frame(sim) |>
   mutate(id = as.integer(id)) |>
   left_join(etas, by = "id") |>
   mutate(
-    k_ref = exp(published[["lhaz_shape"]] + eta_study_lk),
+    k_ref = exp(published[["lhaz_shape"]] + eta_study_lhaz_shape),
     lam_ref = exp(
       published[["lhaz_time"]] +
         published[["cov_norituximab_lhaz_time"]] * (1 - CONMED_RITUX) +
@@ -239,7 +239,7 @@ closed <- as.data.frame(sim) |>
         published[["cov_dlbcl_lhaz_time"]] * (TUMTP_DLBCL_PCT / 100) +
         published[["cov_othernhl_lhaz_time"]] * (TUMTP_OTHER_NHL_PCT / 100) +
         published[["cov_experienced_lhaz_time"]] * ((100 - LINE_1L_PCT) / 100) +
-        eta_study_llambda
+        eta_study_lhaz_time
     )
   ) |>
   mutate(
@@ -253,7 +253,7 @@ closed <- as.data.frame(sim) |>
 stopifnot(
   nrow(closed) == n_cohort * length(grid_t),
   all(c("haz_shape", "haz_time", "cumhaz", "sur", "tmed",
-        "eta_study_lk", "eta_study_llambda") %in% names(closed)),
+        "eta_study_lhaz_shape", "eta_study_lhaz_time") %in% names(closed)),
   !anyNA(closed[, c("haz_shape", "haz_time", "cumhaz", "sur", "tmed")])
 )
 
@@ -556,8 +556,8 @@ Figure 2 percentile bands look like in the published paper too.
 # cohorts happened to be drawn, so it is asserted on the model object
 # rather than on the simulated sample.
 stopifnot(
-  abs(sqrt(diag(mod$omega)[["eta_study_llambda"]]) - sqrt(1.4)) < 1e-12,
-  abs(sqrt(diag(mod$omega)[["eta_study_lk"]]) - sqrt(0.17)) < 1e-12
+  abs(sqrt(diag(mod$omega)[["eta_study_lhaz_time"]]) - sqrt(1.4)) < 1e-12,
+  abs(sqrt(diag(mod$omega)[["eta_study_lhaz_shape"]]) - sqrt(0.17)) < 1e-12
 )
 
 # The predicted median curve must be monotone and must stay inside the

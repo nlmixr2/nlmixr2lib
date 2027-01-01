@@ -460,8 +460,8 @@ Li_2017_nhl_pfs_mbma <- function() {
     # Assumptions and deviations.
     # ==================================================================
 
-    eta_study_lk ~ 0.17 # Table S1 Final Model, row 'omega^2_k' = 0.17 (RSE 13.4%, shrinkage 5%); variance on log-k, SD = 0.412
-    eta_study_llambda ~ 1.4 # Table S1 Final Model, row 'omega^2_lambda' = 1.4 (RSE 14.5%, shrinkage 2.3%); variance on log-lambda, SD = 1.183
+    eta_study_lhaz_shape ~ 0.17 # Table S1 Final Model, row 'omega^2_k' = 0.17 (RSE 13.4%, shrinkage 5%); variance on log-k, SD = 0.412
+    eta_study_lhaz_time ~ 1.4 # Table S1 Final Model, row 'omega^2_lambda' = 1.4 (RSE 14.5%, shrinkage 2.3%); variance on log-lambda, SD = 1.183
 
     # ==================================================================
     # RESIDUAL ERROR. Supplemental Content Model Description: 'residual
@@ -515,7 +515,7 @@ Li_2017_nhl_pfs_mbma <- function() {
 
     # 1. Weibull shape for this cohort. No covariate was retained on k;
     #    only the between-study random effect acts here.
-    haz_shape <- exp(lhaz_shape + eta_study_lk)
+    haz_shape <- exp(lhaz_shape + eta_study_lhaz_shape)
 
     # 2. Weibull scale for this cohort, in months. The two INVERTED
     #    polarities are the easiest thing to get wrong in this model and
@@ -536,7 +536,7 @@ Li_2017_nhl_pfs_mbma <- function() {
       cov_othernhl_lhaz_time * (TUMTP_OTHER_NHL_PCT / 100) +
       cov_experienced_lhaz_time * fracExperienced
 
-    haz_time <- exp(lhaz_time + covLambda + eta_study_llambda)
+    haz_time <- exp(lhaz_time + covLambda + eta_study_lhaz_time)
 
     # 3. Cumulative hazard of progression or death, (t/lambda)^k. This
     #    is the observed quantity's model prediction: cumhaz = -ln(PFS),

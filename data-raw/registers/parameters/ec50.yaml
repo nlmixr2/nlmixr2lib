@@ -323,6 +323,14 @@ former_names:
   now: ec50_vin_ace2
   models: 1
   step: not-absorption
+- name: etahalf
+  now: ec50_infection
+  models: 1
+  step: greek-fused
+- name: psihalf
+  now: ec50_prod_cytokine
+  models: 1
+  step: greek-fused
 - name: thetaRev
   now: ec50_rev
   models: 1

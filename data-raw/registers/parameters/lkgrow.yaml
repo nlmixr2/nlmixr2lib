@@ -292,6 +292,10 @@ former_names:
   now: lkgrow_healing_study3
   models: 1
   step: short-stems
+- name: lalphres
+  now: lkgrow_feedback
+  models: 1
+  step: greek-fused
 - name: llambdap
   now: lkgrow_proliferative
   models: 1

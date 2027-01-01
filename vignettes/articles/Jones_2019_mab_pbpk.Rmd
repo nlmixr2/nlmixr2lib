@@ -95,7 +95,7 @@ Model Code).
 | `frecycle` (free-FcRn recycle fraction) | 0.99, fixed | Methods |
 | `reflection_lymph` (lymph reflection coefficient) | 0.2, fixed | Madonna `sigma_IS` |
 | `e6apct` (sorting-endosome volume fraction) | 0.33, fixed | Madonna `E6a_Vol_Pct` |
-| `tauvm`, `tauism` (membrane residence times) | 1/60 h, fixed | Madonna `tau_VM`, `tau_ISM` |
+| `mtt_membrane_vascular`, `mtt_membrane_interstitial` (membrane residence times) | 1/60 h, fixed | Madonna `tau_VM`, `tau_ISM` |
 | `cigg0` (endogenous IgG, clamped) | 66.67 uM, fixed | Madonna `EDG_mg_ml` = 10 mg/mL at MW 150000 |
 | `mwmab` (molecular weight) | 150000 g/mol, fixed | Madonna `MW_EDG` |
 | `lintercept_polyspecificity`, `lslope_polyspecificity` (AC-SINS to Kd scaling) | 1.8051, 0.2624 | Table 2 human (1.81, -0.262); Madonna `PS_a`, `PS_b` |

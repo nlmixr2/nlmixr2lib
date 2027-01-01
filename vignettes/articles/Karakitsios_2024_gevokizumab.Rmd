@@ -111,8 +111,8 @@ Supplementary Material.
 | `reflection_vascular_leaky` (rc2_mean) | 0.7674 | Table 4 |
 | `lcl` (CLp_mean) | 0.0064 L/h | Table 4 |
 | `eta_study_lcl` (gamma_CLp) | 0.1254 -> var 0.01572516 | Table 4 |
-| `eta_study_sigma_tight` (gamma_rc1) | 0.0338 -> var 0.00114244 | Table 4 |
-| `eta_study_sigma_leaky` (gamma_rc2) | 0.1810 -> var 0.032761 | Table 4 |
+| `eta_study_reflection_vascular_tight` (gamma_rc1) | 0.0338 -> var 0.00114244 | Table 4 |
+| `eta_study_reflection_vascular_leaky` (gamma_rc2) | 0.1810 -> var 0.032761 | Table 4 |
 | `expSd` (sigma_1) | 0.0734 | Table 4 |
 | (sigma_2, no individual analogue) | 0.2706 | Table 4 |
 | Per-arm `log_CLp`, `log_rc1`, `log_rc2` | see `population$notes` | Table 4 |
@@ -360,13 +360,13 @@ igv <- expand.grid(z_cl = q5, z_rc1 = q5, z_rc2 = q5) |>
   dplyr::mutate(
     id                    = dplyr::row_number(),
     eta_study_lcl         = 0.1254 * z_cl,
-    eta_study_sigma_tight = 0.0338 * z_rc1,
-    eta_study_sigma_leaky = 0.1810 * z_rc2
+    eta_study_reflection_vascular_tight = 0.0338 * z_rc1,
+    eta_study_reflection_vascular_leaky = 0.1810 * z_rc2
   )
 
 # The published exponential IGV on rc2 is unbounded above while the model's
 # physiologic restriction (S6) requires rc2 < 1. Quantify the excursion.
-rc2_draws <- 0.7674 * exp(igv$eta_study_sigma_leaky)
+rc2_draws <- 0.7674 * exp(igv$eta_study_reflection_vascular_leaky)
 c(groups = nrow(igv),
   rc2_at_or_above_1 = sum(rc2_draws >= 1),
   normal_prob_rc2_above_1 =
@@ -374,10 +374,10 @@ c(groups = nrow(igv),
 
 ev_igv <- dplyr::bind_rows(
   igv |> dplyr::transmute(id, time = 0, amt = 7, evid = 1L, cmt = "plasma",
-                          eta_study_lcl, eta_study_sigma_tight, eta_study_sigma_leaky),
+                          eta_study_lcl, eta_study_reflection_vascular_tight, eta_study_reflection_vascular_leaky),
   igv |> tidyr::crossing(time = seq(0, 1344, by = 24)) |>
     dplyr::transmute(id, time, amt = NA_real_, evid = 0L, cmt = "plasma",
-                     eta_study_lcl, eta_study_sigma_tight, eta_study_sigma_leaky)
+                     eta_study_lcl, eta_study_reflection_vascular_tight, eta_study_reflection_vascular_leaky)
 ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 

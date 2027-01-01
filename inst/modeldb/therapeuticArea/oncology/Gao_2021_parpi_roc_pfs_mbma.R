@@ -212,8 +212,8 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     #       that (18.3%), matching Table 2's 15.0% and 11.5%.
     # =========================================================================
 
-    eta_study_lsigma_pfs ~ 0.020164 # Gao 2021 Table 2, row 'eta(sigma)' = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD = 0.142 -> variance = 0.142^2 = 0.020164
-    eta_study_lmu_pfs ~ 0.025281 # Gao 2021 Table 2, row 'eta(mu)' = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD = 0.159 -> variance = 0.159^2 = 0.025281
+    eta_study_lsd_log_time_pfs ~ 0.020164 # Gao 2021 Table 2, row 'eta(sigma)' = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD = 0.142 -> variance = 0.142^2 = 0.020164
+    eta_study_lmean_log_time_pfs ~ 0.025281 # Gao 2021 Table 2, row 'eta(mu)' = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD = 0.159 -> variance = 0.159^2 = 0.025281
 
     # =========================================================================
     # RESIDUAL ERROR -- Gao 2021 Table 2 and Eqs. 7-8:
@@ -237,8 +237,8 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     # 1. Study-arm log-normal parameters (Eqs. 6 and 11).
     #    CONMED_ANTINEO_NONE = 0 for combination therapy (reference),
     #    CONMED_ANTINEO_NONE = 1 for monotherapy.
-    sd_log_time_pfs <- exp(lsd_log_time_pfs + eta_study_lsigma_pfs)
-    mean_log_time_pfs <- exp(lmean_log_time_pfs + eta_study_lmu_pfs) * (1 + cov_mono_mean_log_time_pfs * CONMED_ANTINEO_NONE)
+    sd_log_time_pfs <- exp(lsd_log_time_pfs + eta_study_lsd_log_time_pfs)
+    mean_log_time_pfs <- exp(lmean_log_time_pfs + eta_study_lmean_log_time_pfs) * (1 + cov_mono_mean_log_time_pfs * CONMED_ANTINEO_NONE)
 
     # 2. Study-arm median PFS in months (log-normal median = exp(mu)).
     median_pfs <- exp(mean_log_time_pfs)

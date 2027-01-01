@@ -74,8 +74,8 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "dam50",
     "sf_dam_min",
     "c1_fatig",
-    "sig_macro_ls",
-    "sig_macro_hip",
+    "stress_homeostatic_ls",
+    "stress_homeostatic_hip",
     "fbm0_ls",
     "fbm0_hip",
     "obp0_ls",
@@ -430,9 +430,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # Fixed site-specific homeostatic stress & initial states
     # (Main_bone_model.m lines 42-61; fu_modelparameters.m lines 38-42)
     # =====================================================================
-    sig_macro_ls <- fixed(-0.1457)
+    stress_homeostatic_ls <- fixed(-0.1457)
     label("Homeostatic uniaxial macroscopic stress for lumbar spine, f_bm = 15% (MPa)") # fu_modelparameters.m(28) for fbmI == 15
-    sig_macro_hip <- fixed(0.50365)
+    stress_homeostatic_hip <- fixed(0.50365)
     label("Homeostatic uniaxial macroscopic stress for hip, f_bm = 25% (MPa)") # fu_modelparameters.m(28) for fbmI == 25
     fbm0_ls <- fixed(15.0)
     label("Initial homeostatic bone matrix fraction for lumbar spine (%)") # Main_bone_model.m fbm_t0 = 15
@@ -484,7 +484,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     k_form <- k_res_nom * k_form_ratio
 
     # 2. Site-specific baseline parameters (lumbar spine default; hip when site_hip = 1)
-    sig_macro <- ifelse(site_hip > 0.5, sig_macro_hip, sig_macro_ls)
+    sig_macro <- ifelse(site_hip > 0.5, stress_homeostatic_hip, stress_homeostatic_ls)
     fbm_t0 <- ifelse(site_hip > 0.5, fbm0_hip, fbm0_ls)
     obp_t0 <- ifelse(site_hip > 0.5, obp0_hip, obp0_ls)
     oba_t0 <- ifelse(site_hip > 0.5, oba0_hip, oba0_ls)

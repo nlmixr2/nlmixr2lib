@@ -324,5 +324,13 @@ former_names:
   now: lmtt
   models: 1
   step: short-stems
+- name: tauism
+  now: mtt_membrane_interstitial
+  models: 1
+  step: greek-fused
+- name: tauvm
+  now: mtt_membrane_vascular
+  models: 1
+  step: greek-fused
 gloss: canonical mean transit time
 section: Paper-named mechanistic parameters
