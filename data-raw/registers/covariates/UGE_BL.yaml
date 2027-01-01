@@ -1,0 +1,25 @@
+names:
+- UGE_BL
+type: continuous
+scope: specific
+units: g/24 h
+description: 'Baseline (pre-treatment) amount of glucose excreted in urine over 24
+  hours, from a timed 24-hour urine collection before the first dose of an SGLT2 inhibitor.
+  Per-subject and time-fixed. Units: g/24 h; a source in mg or mmol per 24 h must
+  be converted (glucose 180.16 g/mol).'
+source_aliases:
+- alias: UGE0
+  note: '`UGE0` -- Sokolov 2019 base-model equation and Appendix S1, "a regressor taken
+    directly from the data as the 24-hours UGE at day 0".'
+  from: bullet
+example_models:
+- Sokolov_2019_dapagliflozin.R
+notes: 'Reference: enters additively and uncentred as the intercept of the absolute
+  24 h urinary glucose excretion output `uge` (`uge = UGE_BL + Emax * AUC / (EAUC50
+  + AUC)` in `Sokolov_2019_dapagliflozin.R`), so it is a regressor rather than a
+  covariate on a parameter. Reference values observed: arm medians 1.8 to 14.8 g/24
+  h in Sokolov 2019 Table S3. Member of the `<MARKER>_BL` baseline family (`UPRO_BL`,
+  `INSDOSE_BL`, `FERRITIN_BL`, `HGB_BL`). Distinct from the outputs `uge` (absolute)
+  and `ugecfb` (change from baseline).'
+gloss: canonical for baseline 24-hour urinary glucose excretion
+section: Renal / hepatic function
