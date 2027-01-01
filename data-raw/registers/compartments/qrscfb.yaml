@@ -1,0 +1,25 @@
+names:
+- qrscfb
+role: Placebo-corrected change from baseline in the electrocardiographic QRS duration
+  (double-delta QRS), in milliseconds, a signed quantity. Used as the observation
+  variable of concentration-QRS models, the ventricular-depolarisation companion of
+  a concentration-QTc analysis. Change-score name by the `<state>cfb` convention on
+  the stem of the absolute `qrs` output, whose register entry prescribes this name.
+source_aliases:
+- alias: qrscfb
+  note: '`DeltaDeltaQRS`, `QRS duration` (Gal 2020 Table 2 and Results) -- translate
+    to `qrscfb`.'
+  from: header
+example_models: Gal_2020_AP30663_qrscfb.R
+notes: 'The change-from-baseline name foreseen by the `qrs` entry (``a change-from-baseline
+  QRS output would take `qrscfb` by the `<state>cfb` rule``). The Gal 2020 endpoint
+  is PLACEBO-corrected as well as baseline-corrected (the active-minus-placebo difference
+  of the change from baseline, a double-delta); it is a change score all the same
+  and takes the `<state>cfb` suffix, as `bodytempcfb` does for a placebo-corrected
+  change. The cfb suffix does not itself record the placebo correction, so each model
+  using this name states it in `units` and in the vignette. Distinct from the absolute
+  `qrs` output (on the order of 80-110 ms) and from the QT-subinterval change outputs
+  `jptpccfb` / `tptendcfb`. Residual error follows the standard per-output rule (`addSd`
+  single-output, `addSd_qrscfb` multi-output).'
+gloss: canonical placebo-corrected change in QRS duration output
+section: Paper-specific PD-endpoint output states
