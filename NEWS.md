@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Meigel 2026 gentamicin, amikacin and tobramycin ([doi:10.1007/s00467-026-07420-5](https://doi.org/10.1007/s00467-026-07420-5)) — in silico term-born pediatric aminoglycoside PK models with GFR-maturation-driven clearance.
+- Add Shetty 2026 SARS-CoV-2 favipiravir macaque viral dynamics model ([doi:10.3390/pathogens15101007](https://doi.org/10.3390/pathogens15101007)) -- target-cell-limited-with-eclipse model in favipiravir-treated cynomolgus macaques.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
