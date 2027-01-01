@@ -13918,6 +13918,10 @@ navbar:
         href: articles/Widjaja_2023_senecionineNoxide.html
       - text: "Sepantronium (Aoyama 2012)"
         href: articles/Aoyama_2012_sepantronium.html
+      - text: "Sepiapterin QTcF BH4 (Gao 2025)"
+        href: articles/Gao_2025_sepiapterin_QTcF.html
+      - text: "Sepiapterin QTcF parent (Gao 2025)"
+        href: articles/Gao_2025_sepiapterin_QTcF.html
       - text: "Serplulimab (Wang 2025)"
         href: articles/Wang_2025_serplulimab.html
       - text: "Serplulimab (Wang 2026)"
@@ -18695,6 +18699,7 @@ articles:
   - articles/Gao_2022_eprinomectin
   - articles/Gao_2023_immunoglobulin_rat
   - articles/Gao_2025_cefquinome
+  - articles/Gao_2025_sepiapterin_QTcF
   - articles/Gao_2026_hydromorphone
   - articles/Gao_2026_trastuzumabRezetecan
   - articles/Gaohua_2012_pregnancy_pbpk

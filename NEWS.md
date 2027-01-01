@@ -36,7 +36,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Mehra 2024 *Plasmodium vivax* hypnozoite activation ([doi:10.1073/pnas.2401024121](https://doi.org/10.1073/pnas.2401024121)) -- children aged 2 to 15 years in the SPf66 vaccine trial on the Thailand-Myanmar border.
+- Add Gao 2025 sepiapterin and BH4 concentration-QTcF ([doi:10.1007/s10928-024-09948-1](https://doi.org/10.1007/s10928-024-09948-1)) -- healthy adults and pediatric and adult patients with phenylketonuria.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
