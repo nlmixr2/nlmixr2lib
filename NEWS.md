@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rude 2025 PAH developmental-zebrafish dosimetry models ([doi:10.1093/toxsci/kfaf039](https://doi.org/10.1093/toxsci/kfaf039)) — one biologically based toxicokinetic model per PAH (naphthalene, acenaphthylene, fluorene, phenanthrene, pyrene, fluoranthene, chrysene, benz[a]anthracene, retene) in static 96-well-plate zebrafish embryo exposures.
+- Add Mashal 2025 ibuprofen ([doi:10.1002/dta.3781](https://doi.org/10.1002/dta.3781)) - mountain ultra-trail runners (exercise-reduced clearance; structural PK from Morse 2022).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
