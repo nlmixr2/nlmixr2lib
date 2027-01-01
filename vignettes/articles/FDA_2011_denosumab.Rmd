@@ -1,0 +1,559 @@
+---
+title: "Denosumab (FDA 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Denosumab (FDA 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2011_denosumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2011_denosumab"))$description`
+* Review (BLA 125320 SUPPL-5 approval package; the Pharmacometric Review is PDF pages 868-881): <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2011/125320Orig1s005.pdf>
+* Review (BLA 125320 SUPPL-6 approval package; the same review is PDF pages 763-776): <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2011/125320Orig1s006.pdf>
+
+The source is the Office of Clinical Pharmacology Pharmacometric Review of the
+original Prolia (denosumab) applications BLA 125320 / 125331 / 125332 / 125333
+(submission dated 19 December 2008; primary reviewer Ping Ji, secondary
+reviewer Pravin Jadhav). The review is reproduced, unchanged, in the 2011
+approval packages of supplements 5 and 6 of BLA 125320.
+
+**Who fitted the model.** The sponsor, Amgen, developed the population PK model
+(Amgen Pharmacometric report 109957). The FDA pharmacometrics reviewer re-ran
+it ("the significant covariates identified by the sponsor were reproduced",
+Section 3) and printed the reviewer's own estimates in Appendix 2, "Reviewer's
+results for the population pharmacokinetic analysis". This model uses the
+reviewer's Appendix 2 estimates. The sponsor's own estimates are not printed;
+the review quotes only a few derived quantities from the sponsor's report
+(Section 3), which are compared below.
+
+The review also prints the reviewer's estimates for the sponsor's population
+PD model of serum CTX and lumbar-spine BMD (Appendix 3, from Amgen report
+110184). That model is not packaged: the review prints no equation for it, so
+the roles of the parameters lambda, gamma and tau, the unit of tau, the
+baseline BMD and the footnote marked on "sCTX at baseline" cannot be recovered
+from the review.
+
+No publication of this exact model was found. The sponsor's later
+quasi-steady-state target-mediated model (Sutjandra et al., Clin Pharmacokinet
+2011) uses different structure and estimates; it is the PK layer of
+`Hasegawa_2018_denosumab_qsp`. Other denosumab models in the library are
+`Zhu_2026_denosumab_reference`, `Zhu_2026_denosumab_kn012`,
+`SanchezVidaurre_2025_denosumab`, `Choi_2025_denosumab` and
+`Wang_2012_denosumab`; none shares this data set or these estimates.
+
+# Population
+
+The analysis pooled denosumab studies in healthy subjects, postmenopausal
+women with low bone mass or osteoporosis, and patients with cancer (Section 3).
+Appendix 4 of the review shows the demographics of the 1771 subjects: 136 men
+and 1635 women (92.3% female); 1348 White, 33 Black, 151 Hispanic, 228 Asian
+and 11 Other. The weight histogram spans about 40-125 kg with its median line
+near 66 kg, and the age histogram about 30-90 years with its median near 65
+years. Doses were single and repeated, subcutaneous and intravenous; the
+registered regimen is 60 mg SC every 6 months.
+
+The same information is available programmatically via
+`readModelDb("FDA_2011_denosumab")()$population`.
+
+# Source trace
+
+Every value below is from Appendix 2 of the Pharmacometric Review (page 13 of
+14; SUPPL-5 PDF page 880, SUPPL-6 PDF page 775), checked against the page
+image. Volumes, clearances, Vmax and Km are converted from mL, mL/h, ug/h and
+ng/mL to L, L/h, mg/h and ug/mL.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(0.00301 L/h) | 'Linear Clearance (CL)' 3.01 mL/h (RSE 2.08%) |
+| `e_dis_cancer_cl` | 2.1 | '- Solid Tumor factor' under CL (RSE 1.66%) |
+| `e_race_black_cl` | 1.49 | '- Black factor' under CL (RSE 1.74%) |
+| `e_race_hispanic_cl` | 1.54 | '- Hispanic factor' under CL (RSE 0.81%) |
+| `lvc` | log(2.52 L) | 'Central Volume (Vc)' 2520 mL (RSE 2.86%) |
+| `lq` | log(0.0125 L/h) | 'Intercompartmental Clearance (Q)' 12.5 mL/h (RSE 5.32%) |
+| `lvp` | log(1.26 L) | 'Peripheral Volume (V2)' 1260 mL (RSE 3.43%) |
+| `lvmax` | log(0.00329 mg/h) | 'Maximal Velocity (Vmax)' 3.29 ug/h (RSE 2.41%) |
+| `lkm` | log(0.239 ug/mL) | 'Michaelis-Menten Rate Constant (Km)' 239 ng/mL (RSE 2.75%) |
+| `e_wt_km` | -0.771 | '- Exponent Body Weight Scaling' under Km (RSE 6.03%) |
+| `lka` | log(0.00623 1/h) | 'Absorption Rate (Ka)' 0.00623 /h (RSE 1.77%) |
+| `e_wt_ka` | 0.242 | '- Exponent Body Weight Scaling' under Ka (RSE 16.5%) |
+| `lfdepot` | log(0.592) | 'Bioavailability (F)' 59.2% (RSE 1.91%) |
+| `etalcl` | 0.149110 | BSV on CL 40.1% (RSE 34.7%); log(1 + 0.401^2) |
+| `etalvc` | 0.227155 | BSV on Vc 50.5% (RSE 5.45%); log(1 + 0.505^2) |
+| `etalvmax` | 0.227155 | BSV on Vmax 50.5% (RSE 6.63%); log(1 + 0.505^2) |
+| `etalka` | 0.167486 | BSV on Ka 42.7% (RSE 6.10%); log(1 + 0.427^2) |
+| `lcthres_residual` | log(0.341 ug/mL) | '- Cut-off High vs Low Cp' 341 ng/mL (RSE 1.53%) |
+| `propSd_Cc_high` | 0.263 | '- High Cp' 26.3% (RSE 0.710%) |
+| `propSd_Cc_low` | 0.807 | '- Low Cp' 80.7% (RSE 1.16%) |
+| Structure: 2 compartments, first-order SC absorption, parallel linear and Michaelis-Menten elimination | n/a | Section 3, item 1 (page 11 of 14); Appendix 2 parameter list |
+| `km = exp(lkm) * (WT/66)^e_wt_km`, `ka = exp(lka + etalka) * (WT/66)^e_wt_ka` | n/a | Exponents from Appendix 2; power form and 66 kg reference are the maintainers' reading (see Assumptions) |
+| `cl = exp(lcl + etalcl) * 2.1^DIS_CANCER * 1.49^RACE_BLACK * 1.54^RACE_HISPANIC` | n/a | Factors listed under CL in Appendix 2; multiplicative form is the maintainers' reading (see Errata) |
+| Residual SD switches from `propSd_Cc_low` to `propSd_Cc_high` at `cthres_residual` | n/a | Appendix 2 'Residual Variability' rows |
+
+# Derived quantities quoted from the sponsor's analysis
+
+Section 3 of the review quotes the sponsor's report: subcutaneous
+bioavailability 61%, mean absorption time 7 days, and a total clearance that
+"increases from 3.0 mL/hr for high concentrations to 18 mL/hr for low
+concentrations, achieving half of that change at concentrations of 216 ng/mL".
+These are computed below from the reviewer's estimates for a 66 kg subject in
+the reference group. Under Michaelis-Menten elimination the non-linear
+clearance falls to half its maximum at C = Km, so the half-change concentration
+is Km.
+
+```{r derived}
+mod <- readModelDb("FDA_2011_denosumab")
+p <- rxode2::rxode(mod)$theta
+wt_ref <- 66
+cl_lin <- exp(p[["lcl"]]) * 1000 # mL/h
+vmax <- exp(p[["lvmax"]]) * 1000 # ug/h
+km_66 <- exp(p[["lkm"]]) * 1000 # ng/mL at 66 kg
+ka_66 <- exp(p[["lka"]]) # 1/h at 66 kg
+derived <- tibble::tibble(
+  Quantity = c(
+    "Clearance at high concentration (mL/h)",
+    "Clearance at low concentration (mL/h)",
+    "Concentration at half the change (ng/mL)",
+    "Mean absorption time 1/ka (days)",
+    "SC bioavailability (%)"
+  ),
+  `Sponsor (Section 3)` = c(3.0, 18, 216, 7, 61),
+  `This model` = c(
+    cl_lin,
+    cl_lin + vmax / km_66 * 1000,
+    km_66,
+    1 / ka_66 / 24,
+    100 * exp(p[["lfdepot"]])
+  )
+) |>
+  mutate(`% diff` = 100 * (`This model` / `Sponsor (Section 3)` - 1))
+knitr::kable(derived, digits = c(0, 3, 2, 1))
+
+# The linear clearance, the low-concentration clearance and the absorption
+# time come from the same model, refitted by the reviewer; they agree with the
+# sponsor's quoted values to within the rounding and refit differences shown.
+stopifnot(
+  abs(derived$`% diff`[1]) < 2,
+  abs(derived$`% diff`[2]) < 10,
+  abs(derived$`% diff`[4]) < 10
+)
+```
+
+Km (239 vs 216 ng/mL, +11%) and F (59.2% vs 61%) differ more: the reviewer's
+refit is not identical to the sponsor's, and the reference weight of the
+sponsor's half-change figure is not stated.
+
+# Typical-value replication
+
+```{r typical}
+mod_typical <- rxode2::zeroRe(mod)
+obs_times <- sort(unique(c(seq(0, 24 * 30, by = 6), seq(24 * 30, 24 * 400, by = 24))))
+
+make_typical <- function(id, amt, wt, dis_cancer = 0, race_black = 0, race_hispanic = 0) {
+  bind_rows(
+    tibble(id = id, time = 0, amt = amt, evid = 1L, cmt = "depot"),
+    tibble(id = id, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(
+      WT = wt,
+      DIS_CANCER = dis_cancer,
+      RACE_BLACK = race_black,
+      RACE_HISPANIC = race_hispanic
+    )
+}
+
+typ_events <- make_typical(1L, 60, wt_ref)
+typ <- as.data.frame(rxode2::rxSolve(mod_typical, events = typ_events))
+stopifnot(!anyNA(typ$Cc))
+
+typ_t200 <- sum(diff(typ$time) * (head(typ$Cc, -1) > 0.2)) / 24
+typ_t200
+
+# Table 1 of the review gives the sponsor's simulated mean time above
+# 200 ng/mL after 60 mg in the reference population as 130 days.
+stopifnot(abs(typ_t200 / 130 - 1) < 0.05)
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 4}
+ggplot(typ, aes(time / 24, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = 0.2, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (days)",
+    y = "Denosumab Cc (ug/mL)",
+    title = "Typical 66 kg subject, 60 mg SC single dose",
+    caption = "Dashed line: 200 ng/mL, the threshold of review Table 1."
+  )
+```
+
+# 60 mg fixed dose versus 1 mg/kg
+
+The review concludes that a fixed 60 mg dose gives a time course similar to
+1 mg/kg "over a wide body weight range of 44 kg to 113 kg" (Section 3, item 5;
+CDTL review Section 5.4.1). In this model body weight acts only on Km and ka,
+so exposure after a fixed dose barely changes with weight, while a per-kg dose
+scales the amount given.
+
+```{r weight}
+wts <- c(44, 66, 113)
+wt_events <- bind_rows(
+  lapply(seq_along(wts), function(i) {
+    bind_rows(
+      make_typical(i, 60, wts[i]) |> mutate(regimen = "60 mg"),
+      make_typical(10L + i, wts[i], wts[i]) |> mutate(regimen = "1 mg/kg")
+    )
+  })
+)
+stopifnot(!anyDuplicated(unique(wt_events[, c("id", "time", "evid")])))
+wt_sim <- as.data.frame(rxode2::rxSolve(
+  mod_typical,
+  events = wt_events,
+  keep = c("regimen", "WT")
+))
+stopifnot(!anyNA(wt_sim$Cc))
+
+wt_auc <- wt_sim |>
+  group_by(regimen, WT) |>
+  summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  )
+knitr::kable(
+  wt_auc |>
+    tidyr::pivot_wider(names_from = regimen, values_from = auc) |>
+    dplyr::rename("Body weight (kg)" = WT),
+  digits = 0,
+  caption = "AUC to 400 days (ug*h/mL), typical subject."
+)
+
+# With a fixed 60 mg dose the AUC varies by less than 5% between 44 and 113 kg.
+auc60 <- wt_auc$auc[wt_auc$regimen == "60 mg"]
+stopifnot(max(auc60) / min(auc60) < 1.05)
+```
+
+```{r weight-plot, fig.width = 7, fig.height = 4}
+ggplot(wt_sim, aes(time / 24, Cc, colour = factor(WT), linetype = regimen)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (days)",
+    y = "Denosumab Cc (ug/mL)",
+    colour = "WT (kg)",
+    linetype = "Regimen",
+    title = "60 mg fixed dose and 1 mg/kg, typical subjects"
+  )
+```
+
+# Virtual cohort and NCA
+
+The prescribing information (Section 12.3, quoted in the review packages)
+reports, after a single 60 mg SC dose to 73 healthy adults (Study 20050146),
+a mean Cmax of 6.75 ug/mL (SD 1.89), a median Tmax of 10 days, and a mean
+AUC0-16 weeks of 316 ug*day/mL (SD 101), and a mean half-life of 25.4 days
+(SD 8.5; n = 46). Table 1 of the Pharmacometric Review gives the sponsor's
+simulated means after 60 mg for the reference population of Caucasian
+postmenopausal women (mean weight 66.0 kg, SD 10.2): AUC 10200 ug*h/mL
+(printed as mg*h/L), Cmax 11300 ng/mL and 130 days above 200 ng/mL.
+
+The cohort below is 200 subjects of the reference group (no solid tumour, not
+Black, not Hispanic), with body weight drawn from a normal distribution of mean
+66 kg and SD 10.2 kg, redrawn outside 36-140 kg (the label's weight range).
+
+```{r cohort}
+set.seed(20110916)
+rxode2::rxSetSeed(20110916)
+n_sub <- 200L
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- rnorm(n, 66, 10.2)
+    out <- c(out, w[w >= 36 & w <= 140])
+  }
+  out[seq_len(n)]
+}
+wt_cohort <- draw_wt(n_sub)
+cohort_times <- sort(unique(c(seq(0, 24 * 30, by = 12), seq(24 * 30, 24 * 400, by = 24))))
+events <- bind_rows(
+  tibble(id = seq_len(n_sub), time = 0, amt = 60, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = seq_len(n_sub), time = cohort_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(
+    WT = wt_cohort[id],
+    DIS_CANCER = 0,
+    RACE_BLACK = 0,
+    RACE_HISPANIC = 0,
+    treatment = "60 mg SC"
+  ) |>
+  arrange(id, time, desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(mod, events = events, keep = "treatment"))
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+```{r vpc, fig.width = 7, fig.height = 4}
+sim |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (days)",
+    y = "Denosumab Cc (ug/mL)",
+    title = "60 mg SC, reference population: median and 90% interval",
+    caption = "Model prediction without residual error; 200 virtual subjects."
+  )
+```
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+# 0-16 weeks (2688 h) for the label's AUC and half-life (the label's
+# half-life is from the post-peak decline, before the faster target-mediated
+# phase at low concentrations); 0-Inf for Cmax, Tmax and the AUC of Table 1.
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(16 * 7 * 24, Inf),
+  cmax = c(FALSE, TRUE),
+  tmax = c(FALSE, TRUE),
+  auclast = c(TRUE, FALSE),
+  half.life = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+
+per_param <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life", "aucinf.obs")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    # The label reports a median Tmax and means for the rest.
+    value = if (dplyr::first(PPTESTCD) == "tmax") median(PPORRES) else mean(PPORRES),
+    .groups = "drop"
+  )
+stopifnot(nrow(per_param) == 5L, !anyNA(per_param$value))
+val <- stats::setNames(per_param$value, per_param$PPTESTCD)
+
+t200 <- sim |>
+  group_by(id) |>
+  summarise(t200 = sum(diff(time) * (head(Cc, -1) > 0.2)) / 24, .groups = "drop")
+
+simulated <- tibble::tribble(
+  ~source, ~PPTESTCD, ~PPORRES,
+  "Label (healthy adults)", "cmax", val[["cmax"]],
+  "Label (healthy adults)", "tmax", val[["tmax"]] / 24,
+  "Label (healthy adults)", "auclast", val[["auclast"]] / 24,
+  "Label (healthy adults)", "half.life", val[["half.life"]] / 24,
+  "Review Table 1 (reference PMO)", "cmax", val[["cmax"]],
+  "Review Table 1 (reference PMO)", "aucinf.obs", val[["aucinf.obs"]]
+)
+reference <- tibble::tribble(
+  ~source, ~PPTESTCD, ~PPORRES,
+  "Label (healthy adults)", "cmax", 6.75,
+  "Label (healthy adults)", "tmax", 10,
+  "Label (healthy adults)", "auclast", 316,
+  "Label (healthy adults)", "half.life", 25.4,
+  "Review Table 1 (reference PMO)", "cmax", 11.3,
+  "Review Table 1 (reference PMO)", "aucinf.obs", 10200
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = reference,
+  by = "source",
+  units = c(
+    cmax = "ug/mL", tmax = "day", auclast = "ug*day/mL",
+    half.life = "day", aucinf.obs = "ug*h/mL"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (200 subjects) vs published. Means except Tmax (median).",
+    "AUClast is AUC0-16 weeks. * differs from the reference by more than 20%."
+  )
+)
+```
+
+Mean time above 200 ng/mL in the cohort: `r round(mean(t200$t200), 1)` days
+(Table 1: 130 days).
+
+```{r nca-gates}
+# The centre of each distribution against the label and Table 1. These are
+# means of 200 draws; the bounds leave room for the draw-to-draw scatter of a
+# 200-subject mean (about 4% for Cmax, 5% for AUC, 7% for time above
+# 200 ng/mL).
+stopifnot(
+  abs(val[["cmax"]] / 6.75 - 1) < 0.15,
+  abs(val[["auclast"]] / 24 / 316 - 1) < 0.25,
+  abs(mean(t200$t200) / 130 - 1) < 0.15,
+  abs(val[["aucinf.obs"]] / 10200 - 1) < 0.30
+)
+```
+
+The model reproduces the healthy-volunteer label Cmax, Tmax and AUC0-16 weeks
+and Table 1's time above 200 ng/mL. It underpredicts Table 1's
+reference-population Cmax by about 40%; see Errata.
+
+The half-life is not gated. With parallel Michaelis-Menten elimination the
+log-linear slope steepens as the concentration falls, so a "half-life" depends
+on which points are fitted. PKNCA's best-fit terminal window falls at the end of
+the 16-week interval, where elimination is already speeding up in subjects
+with a high Vmax, and gives a mean of about 14 days against the label's 25.4
+days (sponsor NCA in Study 20010223, whose sampling times and fitting window are
+not stated). The two numbers do not measure the same slope, so the difference is
+reported rather than asserted.
+
+# Covariate effects on clearance
+
+Table 1 of the review (from page 63 of the sponsor's report 109957) gives the
+sponsor's simulated exposure ratios of Black, Hispanic and solid-tumour subjects
+to the reference group after 60 mg. The ratios below are typical-value
+predictions of this model at each subgroup's Table 1 mean weight (reference
+66.0 kg, Black 72.2, Hispanic 68.5, solid tumour 69.6 kg).
+
+```{r ratios}
+sub <- tibble::tribble(
+  ~group, ~id, ~wt, ~dis_cancer, ~race_black, ~race_hispanic, ~auc_ratio_t1, ~cmax_ratio_t1, ~t200_ratio_t1,
+  "Reference", 1L, 66.0, 0, 0, 0, 1, 1, 1,
+  "Black", 2L, 72.2, 0, 1, 0, 0.908, 0.915, 0.979,
+  "Hispanic", 3L, 68.5, 0, 0, 1, 0.954, 0.951, 0.990,
+  "Solid tumour", 4L, 69.6, 1, 0, 0, 0.969, 0.979, 0.995
+)
+sub_events <- bind_rows(lapply(seq_len(nrow(sub)), function(i) {
+  make_typical(sub$id[i], 60, sub$wt[i], sub$dis_cancer[i], sub$race_black[i], sub$race_hispanic[i])
+}))
+sub_sim <- as.data.frame(rxode2::rxSolve(mod_typical, events = sub_events))
+stopifnot(!anyNA(sub_sim$Cc))
+sub_res <- sub_sim |>
+  group_by(id) |>
+  summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmax = max(Cc),
+    t200 = sum(diff(time) * (head(Cc, -1) > 0.2)) / 24,
+    .groups = "drop"
+  ) |>
+  mutate(
+    auc_ratio = auc / auc[id == 1L],
+    cmax_ratio = cmax / cmax[id == 1L],
+    t200_ratio = t200 / t200[id == 1L]
+  ) |>
+  left_join(sub, by = "id")
+
+sub_res |>
+  dplyr::select(group, auc_ratio_t1, auc_ratio, cmax_ratio_t1, cmax_ratio, t200_ratio_t1, t200_ratio) |>
+  dplyr::rename(
+    "Group" = group,
+    "AUC ratio, Table 1" = auc_ratio_t1,
+    "AUC ratio, model" = auc_ratio,
+    "Cmax ratio, Table 1" = cmax_ratio_t1,
+    "Cmax ratio, model" = cmax_ratio,
+    "T>200 ratio, Table 1" = t200_ratio_t1,
+    "T>200 ratio, model" = t200_ratio
+  ) |>
+  knitr::kable(digits = 3)
+
+# Known deviation (see Errata): applied as multipliers on linear clearance,
+# the printed factors lower AUC far more than Table 1 reports. Pinned so that
+# a change to the covariate encoding is noticed.
+miss <- sub_res |> dplyr::filter(group != "Reference")
+stopifnot(all(miss$auc_ratio < miss$auc_ratio_t1 - 0.15))
+```
+
+# Assumptions and deviations
+
+- **Fitted by.** The estimates are the FDA reviewer's re-run of the sponsor's
+  model (Appendix 2), not the sponsor's own final estimates, which the review
+  does not print.
+- **Body-weight equations and reference weight.** Appendix 2 prints only the
+  exponents (-0.771 under Km, 0.242 under Ka). The maintainers apply them as
+  power terms, `(WT/66)^exponent`. The reference weight is not stated; 66 kg is
+  the mean weight of the reference cohort in Table 1 (66.0 kg) and the median
+  line of the Appendix 4 weight histogram, and was preferred over a rounded
+  70 kg. No weight term is applied to CL, Vc, Q, V2 or Vmax, because none is
+  printed.
+- **Between-subject variability.** Appendix 2 prints BSV as a percentage. It is
+  read as the coefficient of variation of a log-normal parameter, so
+  omega^2 = log(1 + CV^2). The covariance structure is not printed; the four
+  random effects are independent. No BSV is printed for Q, V2, Km or F.
+  Appendix 2 prints the same BSV (50.5%, with different RSEs) for Vc and Vmax;
+  both are used as printed.
+- **Residual error.** Two proportional error magnitudes, 80.7% below and 26.3%
+  above an estimated cut-off of 341 ng/mL. The review does not say whether the
+  cut-off is applied to the prediction or to the observation; the model
+  prediction `Cc` is used. The new names `propSd_Cc_low`, `propSd_Cc_high` and
+  `lcthres_residual` were ratified by the maintainers for this model.
+- **Virtual cohort.** The label's healthy-volunteer study (n = 73, both sexes,
+  18-64 years) has no published weight distribution. The cohort uses the
+  reference-group weights of Table 1 for both comparisons; because weight acts
+  only on Km and ka, exposure after a fixed dose is insensitive to this choice.
+- **Units.** The Table 1 AUC unit is printed as mg*h/L, which equals ug*h/mL.
+
+# Errata
+
+- **Covariate factors on clearance do not reproduce Table 1.** Appendix 2
+  lists 'Solid Tumor factor' 2.1, 'Black factor' 1.49 and 'Hispanic factor'
+  1.54 under linear clearance, with no equation. The model applies them
+  verbatim as multipliers on linear CL. So encoded, they lower AUC after 60 mg
+  by about 28-46% (table above), whereas Table 1 of the same review (the
+  sponsor's simulation) reports subgroup AUC ratios of 0.908-0.969, and the
+  sponsor (Section 3, item 6) and the label state that race and disease status
+  had no considerable effect on denosumab PK. The cross-discipline team leader
+  review in the same packages (Section 5.4.3), citing the review of supplement 7,
+  says clearance "values of denosumab were higher in Black and
+  Hispanic patients ... compared to Asian and White patients", which supports
+  the direction but not the size. The printed factors may parameterise a
+  different term than linear CL in the sponsor's model; the review does not
+  show it, so the printed values are kept and the miss is recorded here. Use
+  the covariate effects with caution.
+- **Table 1 Cmax.** For the reference population the model's mean Cmax is
+  about 40% below Table 1's 11300 ng/mL, while the healthy-volunteer label Cmax
+  (6.75 ug/mL) and Table 1's time above 200 ng/mL are reproduced. Table 1 comes
+  from the sponsor's model, whose estimates differ from the reviewer's refit
+  (for example F 61% vs 59.2%, Km half-change 216 vs 239 ng/mL); the difference
+  is not resolved by the review.
+- **Population PD model (Appendix 3) not packaged.** The review prints its
+  estimates (kDE 0.364 1/month, IR50 1.33 mg/yr, IMax 0.917, lambda 1.68,
+  gamma 0.0573, tau 3.95, kout(sCTX) 0.341 1/day, kout(BMD) 0.307 1/year, sCTX
+  at baseline 0.419 ng/mL, residual 33.0% sCTX and 2.26% BMD) but no equations,
+  so the model cannot be rebuilt from the review.
+- No correction notice for the review was found as of 2026-12-30.
