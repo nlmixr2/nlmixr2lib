@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Puszynski 2014 Nutlin ([doi:10.1371/journal.pcbi.1003991](https://doi.org/10.1371/journal.pcbi.1003991)) — in vitro single-cell p53-Mdm2-PTEN QSP network (RKO and SJSA-1 cell lines).
+- Add Zhang 2015 Z-GP-Dox ([doi:10.2147/IJN.S75954](https://doi.org/10.2147/IJN.S75954)) -- healthy male Sprague-Dawley rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
