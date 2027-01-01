@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ryapolova 2026 rVSV-mIL12-mGMCSF oncolytic virotherapy ([doi:10.3390/ijms272310594](https://doi.org/10.3390/ijms272310594)) — CT26.WT syngeneic colorectal tumour in BALB/c mice (QSP tumour-virus-immune model).
+- Add Medina-Aymerich 2026 rocuronium ([doi:10.1002/jcph.70348](https://doi.org/10.1002/jcph.70348)) -- infants, children and adolescents (3 days to 17.6 years) receiving IV rocuronium.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
