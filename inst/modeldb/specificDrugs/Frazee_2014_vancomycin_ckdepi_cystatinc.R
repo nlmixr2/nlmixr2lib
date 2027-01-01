@@ -61,20 +61,19 @@ Frazee_2014_vancomycin_ckdepi_cystatinc <- function() {
 
   ini({
     e0 <- 14.3; label("Regression intercept: predicted trough with every regressor at zero (mg/L)") # Frazee 2014 Table 3, Model 6, row 'Intercept' = 14.3
-    e_dose_cc <- 2.61; label("Change in trough per gram of cumulative pre-trough vancomycin dose (mg/L/g)") # Frazee 2014 Table 3, Model 6, row 'Vancomycin total dose, g' = 2.61
-    e_regimen_q8h_cc <- 4.91; label("Change in trough with every-8-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 6, row 'Every 8-hour interval' = 4.91
-    e_regimen_q24h_cc <- -5.94; label("Change in trough with every-24-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 6, row 'Every 24-hour interval' = -5.94
-    e_crcl_cc <- -0.134; label("Change in trough per mL/min of renal function (mg*min/(L*mL))") # Frazee 2014 Table 3, Model 6, row 'eGFR with CKD-EPIcystatin C, mL/min' = -0.134
+    cov_dose_cc <- 2.61; label("Change in trough per gram of cumulative pre-trough vancomycin dose (mg/L/g)") # Frazee 2014 Table 3, Model 6, row 'Vancomycin total dose, g' = 2.61
+    cov_regimen_q8h_cc <- 4.91; label("Change in trough with every-8-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 6, row 'Every 8-hour interval' = 4.91
+    cov_regimen_q24h_cc <- -5.94; label("Change in trough with every-24-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 6, row 'Every 24-hour interval' = -5.94
+    cov_crcl_cc <- -0.134; label("Change in trough per mL/min of renal function (mg*min/(L*mL))") # Frazee 2014 Table 3, Model 6, row 'eGFR with CKD-EPIcystatin C, mL/min' = -0.134
 
     addSd <- 4.13; label("Additive residual SD of the trough regression (mg/L)") # Not printed; back-solved from the OLS identity SSE = (1 - R^2) x SST with Table 3 R^2 = 0.538, Table 1 trough SD 6.0 mg/L and n = 173: sqrt((1 - 0.538) x 6.0^2 x 172 / (173 - 4 - 1))
   })
   model({
     Cc <- e0 +
-      e_dose_cc * DOSE_VANCOMYCIN_CUM_G +
-      e_regimen_q8h_cc * REGIMEN_Q8H +
-      e_regimen_q24h_cc * REGIMEN_Q24H +
-      e_crcl_cc * CRCL
+      cov_dose_cc * DOSE_VANCOMYCIN_CUM_G +
+      cov_regimen_q8h_cc * REGIMEN_Q8H +
+      cov_regimen_q24h_cc * REGIMEN_Q24H +
+      cov_crcl_cc * CRCL
     Cc ~ add(addSd)
   })
 }
-

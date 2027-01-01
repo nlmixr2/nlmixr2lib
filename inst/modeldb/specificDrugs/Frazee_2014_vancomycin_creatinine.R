@@ -85,26 +85,25 @@ Frazee_2014_vancomycin_creatinine <- function() {
 
   ini({
     e0 <- 9.10; label("Regression intercept: predicted trough with every regressor at zero (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Intercept' = 9.10
-    e_age_cc <- 0.0886; label("Change in trough per year of age (mg/L/year)") # Frazee 2014 Table 3, Model 1, row 'Age, years' = 0.0886
-    e_male_cc <- -2.30; label("Change in trough in males relative to females (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Male' = -2.30
-    e_wt_cc <- -0.136; label("Change in trough per kg of body weight (mg/L/kg)") # Frazee 2014 Table 3, Model 1, row 'Weight, kg' prints -0.0136; -0.136 used (decimal-shift misprint, see the article's Assumptions and deviations)
-    e_dose_cc <- 3.28; label("Change in trough per gram of cumulative pre-trough vancomycin dose (mg/L/g)") # Frazee 2014 Table 3, Model 1, row 'Vancomycin total dose, g' = 3.28
-    e_regimen_q8h_cc <- 3.18; label("Change in trough with every-8-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Every 8-hour interval' = 3.18
-    e_regimen_q24h_cc <- -6.61; label("Change in trough with every-24-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Every 24-hour interval' = -6.61
-    e_creat_cc <- 8.80; label("Change in trough per unit natural-log serum creatinine (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Log baseline creatinine' = 8.80
+    cov_age_cc <- 0.0886; label("Change in trough per year of age (mg/L/year)") # Frazee 2014 Table 3, Model 1, row 'Age, years' = 0.0886
+    cov_male_cc <- -2.30; label("Change in trough in males relative to females (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Male' = -2.30
+    cov_wt_cc <- -0.136; label("Change in trough per kg of body weight (mg/L/kg)") # Frazee 2014 Table 3, Model 1, row 'Weight, kg' prints -0.0136; -0.136 used (decimal-shift misprint, see the article's Assumptions and deviations)
+    cov_dose_cc <- 3.28; label("Change in trough per gram of cumulative pre-trough vancomycin dose (mg/L/g)") # Frazee 2014 Table 3, Model 1, row 'Vancomycin total dose, g' = 3.28
+    cov_regimen_q8h_cc <- 3.18; label("Change in trough with every-8-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Every 8-hour interval' = 3.18
+    cov_regimen_q24h_cc <- -6.61; label("Change in trough with every-24-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Every 24-hour interval' = -6.61
+    cov_creat_cc <- 8.80; label("Change in trough per unit natural-log serum creatinine (mg/L)") # Frazee 2014 Table 3, Model 1, row 'Log baseline creatinine' = 8.80
 
     addSd <- 5.10; label("Additive residual SD of the trough regression (mg/L)") # Not printed; back-solved from the OLS identity SSE = (1 - R^2) x SST with Table 3 R^2 = 0.306, Table 1 trough SD 6.0 mg/L and n = 173: sqrt((1 - 0.306) x 6.0^2 x 172 / (173 - 7 - 1))
   })
   model({
     Cc <- e0 +
-      e_age_cc * AGE +
-      e_male_cc * (1 - SEXF) +
-      e_wt_cc * WT +
-      e_dose_cc * DOSE_VANCOMYCIN_CUM_G +
-      e_regimen_q8h_cc * REGIMEN_Q8H +
-      e_regimen_q24h_cc * REGIMEN_Q24H +
-      e_creat_cc * log(CREAT)
+      cov_age_cc * AGE +
+      cov_male_cc * (1 - SEXF) +
+      cov_wt_cc * WT +
+      cov_dose_cc * DOSE_VANCOMYCIN_CUM_G +
+      cov_regimen_q8h_cc * REGIMEN_Q8H +
+      cov_regimen_q24h_cc * REGIMEN_Q24H +
+      cov_creat_cc * log(CREAT)
     Cc ~ add(addSd)
   })
 }
-

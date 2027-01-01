@@ -85,26 +85,25 @@ Frazee_2014_vancomycin_cystatinc <- function() {
 
   ini({
     e0 <- 10.2; label("Regression intercept: predicted trough with every regressor at zero (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Intercept' = 10.2
-    e_age_cc <- -0.00578; label("Change in trough per year of age (mg/L/year)") # Frazee 2014 Table 3, Model 2, row 'Age, years' = -0.00578
-    e_male_cc <- -2.32; label("Change in trough in males relative to females (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Male' = -2.32
-    e_wt_cc <- -0.0708; label("Change in trough per kg of body weight (mg/L/kg)") # Frazee 2014 Table 3, Model 2, row 'Weight, kg' = -0.0708
-    e_dose_cc <- 2.50; label("Change in trough per gram of cumulative pre-trough vancomycin dose (mg/L/g)") # Frazee 2014 Table 3, Model 2, row 'Vancomycin total dose, g' = 2.50
-    e_regimen_q8h_cc <- 4.25; label("Change in trough with every-8-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Every 8-hour interval' = 4.25
-    e_regimen_q24h_cc <- -6.66; label("Change in trough with every-24-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Every 24-hour interval' = -6.66
-    e_cysc_cc <- 12.6; label("Change in trough per unit natural-log serum cystatin C (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Log baseline cystatin C' = 12.6
+    cov_age_cc <- -0.00578; label("Change in trough per year of age (mg/L/year)") # Frazee 2014 Table 3, Model 2, row 'Age, years' = -0.00578
+    cov_male_cc <- -2.32; label("Change in trough in males relative to females (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Male' = -2.32
+    cov_wt_cc <- -0.0708; label("Change in trough per kg of body weight (mg/L/kg)") # Frazee 2014 Table 3, Model 2, row 'Weight, kg' = -0.0708
+    cov_dose_cc <- 2.50; label("Change in trough per gram of cumulative pre-trough vancomycin dose (mg/L/g)") # Frazee 2014 Table 3, Model 2, row 'Vancomycin total dose, g' = 2.50
+    cov_regimen_q8h_cc <- 4.25; label("Change in trough with every-8-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Every 8-hour interval' = 4.25
+    cov_regimen_q24h_cc <- -6.66; label("Change in trough with every-24-hour vs every-12-hour dosing (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Every 24-hour interval' = -6.66
+    cov_cysc_cc <- 12.6; label("Change in trough per unit natural-log serum cystatin C (mg/L)") # Frazee 2014 Table 3, Model 2, row 'Log baseline cystatin C' = 12.6
 
     addSd <- 4.07; label("Additive residual SD of the trough regression (mg/L)") # Not printed; back-solved from the OLS identity SSE = (1 - R^2) x SST with Table 3 R^2 = 0.559, Table 1 trough SD 6.0 mg/L and n = 173: sqrt((1 - 0.559) x 6.0^2 x 172 / (173 - 7 - 1))
   })
   model({
     Cc <- e0 +
-      e_age_cc * AGE +
-      e_male_cc * (1 - SEXF) +
-      e_wt_cc * WT +
-      e_dose_cc * DOSE_VANCOMYCIN_CUM_G +
-      e_regimen_q8h_cc * REGIMEN_Q8H +
-      e_regimen_q24h_cc * REGIMEN_Q24H +
-      e_cysc_cc * log(CYSC)
+      cov_age_cc * AGE +
+      cov_male_cc * (1 - SEXF) +
+      cov_wt_cc * WT +
+      cov_dose_cc * DOSE_VANCOMYCIN_CUM_G +
+      cov_regimen_q8h_cc * REGIMEN_Q8H +
+      cov_regimen_q24h_cc * REGIMEN_Q24H +
+      cov_cysc_cc * log(CYSC)
     Cc ~ add(addSd)
   })
 }
-
