@@ -6252,6 +6252,10 @@ navbar:
         href: articles/Zhang_2022_ferricPyrophosphateCitrate.html
       - text: "FerricPyrophosphateCitrate predialyzer (Zhang 2022)"
         href: articles/Zhang_2022_ferricPyrophosphateCitrate.html
+      - text: "Ferroquine (Adoke 2021)"
+        href: articles/Adoke_2021_ferroquine_artefenomel.html
+      - text: "Ferroquine artefenomel acpr28 (Adoke 2021)"
+        href: articles/Adoke_2021_ferroquine_artefenomel.html
       - text: "Ferucarbotran mouse (Klapproth 2020)"
         href: articles/Klapproth_2020_spion.html
       - text: "Ferumoxytol (Plock 2014)"
@@ -17554,6 +17558,7 @@ articles:
   - articles/Adiwijaya_2017_irinotecan_liposomal
   - articles/Admiraal_2019_alemtuzumab
   - articles/Admiraal_2023_iminobiotin
+  - articles/Adoke_2021_ferroquine_artefenomel
   - articles/Agarwal_2011_sorafenib_transporters
   - articles/Agarwal_2025_kt474
   - articles/Agbo_2021_apomorphine

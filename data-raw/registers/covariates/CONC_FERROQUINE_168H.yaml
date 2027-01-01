@@ -1,0 +1,29 @@
+names:
+- CONC_FERROQUINE_168H
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Individual whole-blood (dried blood spot) concentration of the antimalarial
+  ferroquine at the fixed 168 h (day 7) landmark after a single oral dose, carried as a per-patient
+  exposure metric that drives a downstream exposure-response model. Member of the `CONC_<ANALYTE>_<LANDMARK>`
+  family form documented under [[CONC_SOTRO_168H]]. Not an observation in the downstream model:
+  Adoke 2021 read it off each patient''s post-hoc profile from a Bayesian fit of the historical
+  ferroquine population PK model to that patient''s samples.'
+source_aliases:
+- alias: FQDay7
+  note: '`FQDay7`, `FQ Cday7` -- Adoke 2021 Additional file 4 model formula and Table 3.'
+example_models:
+- Adoke_2021_ferroquine_artefenomel_acpr28.R
+notes: 'Enters the founding logistic model centred and scaled as `(CONC_FERROQUINE_168H -
+  60) / 10`, with logit slope `cov_conc_ferroquine_168h_logit` = 0.3388 per 10 ng/mL on PCR-adjusted
+  ACPR at day 28. Reference values observed (Adoke 2021 Additional file 4 Table 2): mean 65.5
+  ng/mL (SD 46.6, range 7.04-293) over the 400-1200 mg arms; median 55 ng/mL in the exposure-response
+  data set (main-text Fig. 7). Generate it for simulation from `Adoke_2021_ferroquine.R`.
+  Whole blood, not plasma: ferroquine was assayed in dried blood spots. Serves in the founding
+  model as a proxy for combined ferroquine + SSR97213 exposure, because the metabolite''s
+  day 7 concentration was too highly correlated with the parent''s to be retained separately;
+  a future model that does retain the metabolite registers a sibling `CONC_SSR97213_168H`
+  rather than overloading this entry. Sibling: [[CONC_ARTEFENOMEL_168H]].'
+gloss: canonical for the individual whole-blood ferroquine concentration at the 168-hour (day
+  7) landmark from an upstream population PK fit
+section: Drug exposure metrics
