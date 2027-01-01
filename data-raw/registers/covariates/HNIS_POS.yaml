@@ -1,0 +1,22 @@
+names:
+- HNIS_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = the administered chimeric antigen receptor (CAR) T cells co-express
+  functional human sodium iodide symporter (hNIS) reporter gene, so the tracer is
+  actively concentrated by viable infiltrating cells; 0 = control CAR T cells that
+  lack hNIS and concentrate the tracer only passively. Characterises the administered
+  cell product, not the host; time-fixed per subject.
+reference_category: 0 (non-hNIS control CAR T cells).
+source_aliases:
+- alias: 4Pm28zetaN
+  note: '`4Pm28ζN` (hNIS-expressing PSMA CAR) vs `4Pm28ζ` (non-hNIS control CAR) --
+    Bugallo-Blanco 2026, the two SPECT tracer-kinetic arms.'
+  from: bullet
+example_models: BugalloBlanco_2026_pertechnetate_mouse.R
+notes: 'Reference: binary group indicator selecting which reversible two-compartment
+  tracer-kinetic parameter set (hNIS-expressing vs control) applies. Well-formed member
+  of the `<MARKER>_POS` binary family (cf. `ADA_POS`, `ANTICCP_POS`, `CARBAPENEMASE_POS`).'
+gloss: canonical hNIS-reporter-expression indicator of the administered CAR T cells
+section: Oncology

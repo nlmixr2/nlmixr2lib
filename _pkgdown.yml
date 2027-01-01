@@ -11830,6 +11830,8 @@ navbar:
         href: articles/Verner_2009_infant_persistent_organic_pollutants.html
       - text: "PersistentOrganicPollutants pbpk (Verner 2008)"
         href: articles/Verner_2008_persistent_organic_pollutants.html
+      - text: "Pertechnetate mouse (BugalloBlanco 2026)"
+        href: articles/BugalloBlanco_2026_pertechnetate.html
       - text: "Pertuzumab (Garg 2014)"
         href: articles/Garg_2014_pertuzumab.html
       - text: "Pertuzumab (Kirschbrown 2019)"
@@ -17801,6 +17803,7 @@ articles:
   - articles/Budithi_2021_folfiri_colon_qsp
   - articles/Buelga_2005_vancomycin
   - articles/Buet_2026_desmopressin
+  - articles/BugalloBlanco_2026_pertechnetate
   - articles/Buijs_2025_palbociclib
   - articles/BuilBruna_2015_lanreotide
   - articles/Bukkems_2021_raltegravir
