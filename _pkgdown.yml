@@ -15102,6 +15102,8 @@ navbar:
         href: articles/Qian_2025_tetrahydrocannabinol.html
       - text: "Tetrahydrocannabinol (Storgaard 2026)"
         href: articles/Storgaard_2026_tetrahydrocannabinol.html
+      - text: "Tetrahydrocannabinol dog (KittsMorgan 2025)"
+        href: articles/KittsMorgan_2025_tetrahydrocannabinol_dog.html
       - text: "Tetrastarch cat (Yang 2025)"
         href: articles/Yang_2025_plasmalyteA_tetrastarch_cat.html
       - text: "Tezacaftor (Truong 2025)"
@@ -19681,6 +19683,7 @@ articles:
   - articles/Kirwan_2021_vancomycin
   - articles/Kitabi_2018_efavirenz
   - articles/Kitagawa_2021_camostat
+  - articles/KittsMorgan_2025_tetrahydrocannabinol_dog
   - articles/Klapproth_2020_spion
   - articles/Kleiber_2017_clonidine
   - articles/Kleideiter_2017_cebranopadol
