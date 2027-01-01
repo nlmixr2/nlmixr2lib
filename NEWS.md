@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xia 2025 atovaquone radiosensitization of malignant rhabdoid tumour ([doi:10.1126/sciadv.adv2930](https://doi.org/10.1126/sciadv.adv2930)) -- A-204 xenograft mice and a virtual adult human cohort.
+- Add Rude 2025 PAH developmental-zebrafish dosimetry models ([doi:10.1093/toxsci/kfaf039](https://doi.org/10.1093/toxsci/kfaf039)) — one biologically based toxicokinetic model per PAH (naphthalene, acenaphthylene, fluorene, phenanthrene, pyrene, fluoranthene, chrysene, benz[a]anthracene, retene) in static 96-well-plate zebrafish embryo exposures.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
