@@ -1,5 +1,12 @@
 # Compartment naming for nlmixr2lib models
 
+> **This file is the naming CONVENTIONS, not the list of registered names.** The list is
+> `data-raw/registers/compartments/`, one YAML file per entry, which is what
+> `checkModelConventions()` enforces. A name absent from this file may still be
+> registered, so check the register before concluding a name is new:
+> `grep -rl '^- <name>$' data-raw/registers/compartments/`. The names below appear only
+> to illustrate a rule.
+
 **Machine-readable source of truth:** `data-raw/registers/compartments/` and `data-raw/registers/metabolite-suffixes/` in the `nlmixr2lib` package -- one YAML file per entry, validated against each directory's `_schema.yaml`. `buildYamlDb()` compiles them into the `compartmentRegister` and `metaboliteSuffixRegister` package data, which seed the canonical `compartments` and `registeredMetabolites` lists used by `checkModelConventions()`. New canonical compartments and metabolite suffixes MUST be added there. This skill reference is the user-facing summary of them. Companion references: `vignettes/create-model-library.Rmd` (narrative). When in doubt, prefer the machine-readable register; if this file conflicts with `create-model-library.Rmd`, raise the conflict with the user.
 
 **Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting):** If the model you are extracting needs a compartment role that is NOT in this document, file a sidecar BEFORE writing the model file. Propose the canonical role-based name, its source-paper local name(s), and any cross-precedent in existing registered models. Wait for operator approval. Never introduce numbered placeholders like `cmt1` / `compartment_3` / `c1` silently — those are red flags that the role hasn't been canonicalised. Trivial casing differences (the paper's `Central` → canonical `central`) translate silently and do NOT need a sidecar.

@@ -44,7 +44,8 @@ Each reference is loaded just in time. Most tasks load only the "Always" set plu
 - `references/replicate-author-structure.md` — standing default policy on multi-model handling (N files vs 1 file, always 1 vignette per paper) with worked examples.
 
 **Always — load by phase:**
-- `references/compartment-names.md`, `references/parameter-names.md`, `data-raw/registers/covariates/`, `references/model-file-template.md` — Phase 3 (drafting the model file). `parameter-names.md` is also the canonical home for author-surname normalization and fixed-parameter encoding rules. `data-raw/registers/covariates/` is installed with the package so `checkModelConventions()` parses it at runtime.
+- `data-raw/registers/compartments/`, `data-raw/registers/parameters/`, `data-raw/registers/covariates/` — Phase 3, and the authoritative answer to "does this name already exist?". One YAML file per entry; all three are installed with the package, so `checkModelConventions()` parses them at runtime and a name absent from them fails the convention check. Search them; do not read them whole (1,307 + 1,373 + 3,972 entries).
+- `references/compartment-names.md`, `references/parameter-names.md`, `references/model-file-template.md` — Phase 3 (drafting the model file). These are the naming CONVENTIONS — the spelling rule, transform prefixes, covariate-effect forms, paper-specific declarations — not the list of registered names; the registers above are the list. `parameter-names.md` is also the canonical home for author-surname normalization and fixed-parameter encoding rules.
 - `references/verification-checklist.md` — Phase 4 (verifying the first-pass implementation).
 - `references/vignette-template.md` — Phase 5 (drafting the validation vignette).
 - `references/known-vignette-failure-patterns.md` — Phase 5 step 2 (before running the render gate). Catalogue of the recurring vignette-render failures that have shipped because the gate was skipped, fabricated, or run with events too simple to exercise the failure. Read this before your render, not after CI fails.
@@ -230,9 +231,33 @@ so the model errors at load and its vignette dies at render, not at write time.
 
 This bites **eta / omega lines specifically**, because those conventionally
 carry no `label()` and are exactly where an author wants to quote a source
-table's row name (`$OMEGA`, "eta CL variance", "POPIIV KA 34.6%"). Lines that
-do carry a `label()` are unaffected — rxode2 does not promote a comment when a
-label is already present.
+table's row name (`$OMEGA`, "eta CL variance", "POPIIV KA 34.6%").
+
+**A `label()` protects the line only when it is written in double quotes.**
+Against `label('…')` in single quotes the comment wins and becomes the label:
+
+```r
+# WRONG - the comment replaces the label, which is silently discarded
+lq <- fixed(log(3)) ; label('Intercompartmental clearance (L/h)') # Table 2 Q fixed
+
+# RIGHT
+lq <- fixed(log(3)) ; label("Intercompartmental clearance (L/h)") # Table 2 Q fixed
+```
+
+Measured on rxode2 5.1.8 with `sys.source(keep.source = TRUE)`: the
+single-quoted line resolves to the label "Table 2 Q fixed", the double-quoted
+one keeps its own text. So a single-quoted label does not merely fail to
+protect the line — it hands the parameter the comment as its label, which then
+trips the unit check ("has no readable unit") and, on a `fixed()` line, the
+redundancy check below.
+
+This is invisible under plain `Rscript`, where `keep.source` is `FALSE`,
+comments are never promoted and a single-quoted label resolves correctly. The
+package's own per-model check and `buildModelDb()` both run that way; the
+shard tests and `R CMD check` keep the source, so the failure appears only
+there. To reproduce a suspected case locally, load the file the way the suite
+does — `sys.source(file, envir = env, keep.source = TRUE)` under
+`options(keep.source = TRUE)` — before calling `checkModelConventions()`.
 
 The enumerating test `no ini() line carries a quoted trailing comment rxode2
 would promote into a broken label` in `tests/testthat/test-checkModelConventions.R`
@@ -246,6 +271,31 @@ rather than only in the test.
 
 Wrap fixed values in `fixed()` in `ini()` for ALL parameter types (structural THETAs, allometric exponents, IIVs, residual error, covariate effects). The `log()` goes **inside** `fixed()` for log-transformed parameters (`lcl <- fixed(log(2))`, never `log(fixed(2))`). Failing to encode the fixed status loses load-bearing provenance — a downstream user cannot tell whether the value was estimated or held constant.
 
+**Do not write the word "fixed" in the label of a `fixed()` parameter, or in a
+trailing comment that will become its label.** `fixed()` is the
+machine-readable statement; `checkModelConventions()` raises the
+error-severity `fixed_label_redundant` when the label says it again. Keep the
+provenance and drop the word — "fixed from Rizk 2015" becomes "from Rizk 2015".
+
+Only the whole word "fixed" is matched, in any case
+(`nlmixr2lib:::.redundantFixedPattern`), so the source's own abbreviations are
+safe and should be kept: `# $OMEGA 0.09 FIX`, `# Table 2 Q1 (fix)` and
+`# fix=true` all pass, while "Fixed" and "FIXED" do not. "Fixed effect",
+"fixed dose" and "fixed dosing" are exempted as terms that modify something
+other than this parameter's estimation status. This is why the library carries
+thousands of `FIX` comments without a finding.
+
+The trap is an eta line, which conventionally carries no `label()`, so its
+comment becomes the label under a source-keeping load:
+
+```r
+# WRONG - the comment becomes the label and says "Fixed" beside fixed()
+etalcl ~ fixed(0.6241) # Table 5 IIV 79% Fixed; 0.79^2
+
+# RIGHT
+etalcl ~ fixed(0.6241) # Table 5 IIV 79%; 0.79^2
+```
+
 See `references/parameter-names.md` § "Fixed parameters" for source signals (prose, NONMEM `FIX` flag, allometric exponents without uncertainty, F1 anchors, upstream-inherited parameters) and encoding examples. When in doubt — a $THETA reported with an RSE of 0% but no FIX flag, or a parameter reported to three decimal places with no uncertainty — sidecar-ask the operator before guessing.
 
 Follow `references/compartment-names.md` and `references/parameter-names.md` strictly. The quick-reference rules:
@@ -255,10 +305,17 @@ Follow `references/compartment-names.md` and `references/parameter-names.md` str
 - Residual error: `propSd`, `addSd`, `expSd`. Multi-output: `propSd_<output>`, `addSd_<output>`, etc.
 - Compartments: `depot`, `central`, `peripheral1`, `peripheral2`, `effect`, `target`, `complex`, `csf`, `isf`, etc. Observation: `Cc`.
 
-**Stop-and-ask before introducing any new canonical parameter or compartment name.** The authoritative lists live in `references/parameter-names.md` (~263 lines covering structural PK params, transform prefixes, IIV/eta names, residual error, covariate-effect parameters, file-level metadata) and `references/compartment-names.md` (~71 lines covering canonical compartments and drug-suffix patterns). Treat these the same way as `data-raw/registers/covariates/`:
+**Stop-and-ask before introducing any new canonical parameter or compartment name.**
+
+Two different things, and do not confuse them:
+
+- **What is already registered** is `data-raw/registers/parameters/` and `data-raw/registers/compartments/` — one YAML file per entry, 1,373 and 1,307 of them. These are authoritative, they are what `checkModelConventions()` enforces at runtime, and they are the only place a name's existence can be checked. Grep them before proposing anything: `grep -rl '^- <name>$' data-raw/registers/parameters/`.
+- **How to spell and mint a name** is `references/parameter-names.md` and `references/compartment-names.md` — the spelling rule, transform prefixes, covariate-effect forms, paper-specific declarations, fixed-parameter encoding, author-surname normalization. These carry conventions, not the list; they name example entries only to illustrate a rule, and a name absent from them may still be registered.
+
+Check the register for existence and the reference for form. A name that is in the register needs no sidecar however unfamiliar it looks, and a name that is absent is new however natural it looks. Treat the registers the same way as `data-raw/registers/covariates/`:
 
 - If the paper's local name is just notation for an existing canonical (e.g., paper uses `Kel`, canonical is `kel`; paper uses `V1/V2/V3`, canonical is `vc/vp/vp2`), translate to canonical and proceed — no sidecar needed for trivial casing or notation differences explicitly covered by the references.
-- If the paper introduces a structural concept that ISN'T in the references at all (e.g., a new clearance component suffix, a new compartment role, a new transform prefix), **sidecar-ask before writing the model file**. Propose the new canonical name with: its role (one sentence), its source-paper local name(s) it would replace, why it isn't an alias of an existing canonical, and any cross-precedent in the existing registered models (cite filenames). Wait for operator approval before committing the model file and the new entry to `parameter-names.md` / `compartment-names.md`.
+- If the paper introduces a structural concept that ISN'T in the references at all (e.g., a new clearance component suffix, a new compartment role, a new transform prefix), **sidecar-ask before writing the model file**. Propose the new canonical name with: its role (one sentence), its source-paper local name(s) it would replace, why it isn't an alias of an existing canonical, and any cross-precedent in the existing registered models (cite filenames). Wait for operator approval before committing the model file and the new entry, which is a YAML file in the register directory (see the paragraph below), never an edit to `parameter-names.md` or `compartment-names.md`.
 - Do NOT pick a "seems obvious" extension silently (e.g., choosing `kel_distinct_<suffix>` when nothing in the registry uses that pattern, or registering `compartment_NN` numbered names instead of role-based names). Even when the new name looks like a natural extension of an existing one, file the sidecar so the operator can decide whether it's actually a new canonical or a synonym of something that already exists.
 - After the operator approves, the new entry is committed alongside the model file in the same PR. Write the entry as a YAML file in the register directory, named for the entry's first canonical name (`A1PI` -> `data-raw/registers/covariates/A1PI.yaml`), with characters a filename cannot carry replaced by `_`. Validate it against that directory's `_schema.yaml` -- `required:` lists the fields an entry must carry and `permitted:` the only ones it may -- then rebuild with `Rscript -e 'devtools::load_all("."); source("data-raw/build-registers.R"); buildAllRegisters()'`. Give it a one-paragraph `description` and record the founding model in `example_models`. Do not add a change-log or history section — `git log` is the record.
 - **If your branch modified `inst/references/covariate-columns.md`, `parameter-names.md` or `compartment-names.md`, the entry has to be re-filed.** Those files have been removed; the register is one YAML file per entry under `data-raw/registers/<register>/`. `git rm` the markdown, write the entry as YAML by the rules above, and rebuild. Do not restore the markdown to settle a merge: a file that passes your own checks is not the same as an entry that is registered, and restoring it undoes the replacement for every later branch.
