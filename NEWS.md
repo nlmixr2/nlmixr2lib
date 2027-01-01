@@ -35,7 +35,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Coste 2023 amikacin ([doi:10.3390/antibiotics12010123](https://doi.org/10.3390/antibiotics12010123)) -- critically ill adults in septic shock (first dose).
+- Add Belubbi 2023 basmisanil intravenous disposition model ([doi:10.3390/pharmaceutics15010191](https://doi.org/10.3390/pharmaceutics15010191)) -- healthy adult volunteers given an intravenous microdose.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
