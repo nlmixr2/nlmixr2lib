@@ -483,7 +483,7 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
 
 3. Run `nlmixr2lib::buildModelDb()` to regenerate `data/modeldb.rda` and `inst/modeldb.rds`. Confirm the new model appears in `modellib()`. **When verifying in R, do `devtools::load_all(".")` first so `modellib()` reads the worktree's in-development package, not the stale system install** — see `references/verification-checklist.md` § "Verifying against the worktree's nlmixr2lib" for why a bare `library(nlmixr2lib)` can return a misleading `FALSE`. (`load_all()` is required in every fresh `Rscript` session for this reason; that is correct setup, not overhead.)
 
-   **Run `devtools::document()` at most once, at the very end** — after the model file and vignette are final, just before the final `devtools::check()`. Roxygen reprocesses the whole package on every call, so running it inside the edit/fix loop is wasted work; the model and vignette do not need re-documenting after each tweak.
+   **Run `devtools::document()` at most once, at the very end** — after the model file and vignette are final, just before the final test run (step 6). Roxygen reprocesses the whole package on every call, so running it inside the edit/fix loop is wasted work; the model and vignette do not need re-documenting after each tweak.
 
 4. Run the convention lint and review the output:
 
@@ -518,16 +518,30 @@ For papers that describe endogenous turnover, steady-state-balance, or mechanist
 
    See `references/verification-checklist.md` for the full ASCII substitution table when anything matches.
 
-6. Run `devtools::check()`. Vignettes must build cleanly. Capture the output and read the **filtered** view — a full check log is ~1,000–5,000 lines and gets re-read every turn:
+6. Run the tests that exercise your model. **Do not run a full `devtools::check()`** — one new
+   model file does not need one, and on a shared machine a full check is minutes of CPU that
+   other extractions are waiting for. Steps 2-5 already cover what a check would catch here: the
+   render gate builds the vignette, `buildModelDb()` rebuilds the registry, the convention lint
+   runs `checkModelConventions()`, and the ASCII gate covers the one R CMD check WARNING a model
+   file can raise on its own. CI runs the complete check on every platform, and the consolidation
+   merge re-renders every vignette as a hard gate.
+
+   The corpus-wide model tests iterate `modellib()`, so they include your model as soon as
+   `buildModelDb()` has run. Run those, plus any test file named for this model:
 
    ```bash
-   Rscript --vanilla -e 'devtools::check(args = "--no-build-vignettes", error_on = "never")' 2>&1 | tee /tmp/check.log
-   Rscript --vanilla .claude/skills/extract-literature-model/scripts/filter-r-log.R /tmp/check.log
+   ~/src/claude-setup/bin/rtest.sh test . \
+     --filter '(modeldb|checkModelConventions|checkNamingRegisters|collate|<FirstAuthor>_<Year>_<drug>)'
    ```
 
-   Read the filtered errors/warnings/NOTEs; open `/tmp/check.log` only if the summary is insufficient.
+   `rtest.sh` keeps everything R printed in a log and prints only the counts and each failure with
+   its file and line, so a full run costs a screen of text rather than thousands of lines; read a
+   line range of the log when one failure needs more. Never run `devtools::test()` bare.
 
-   A C-level segfault (`*** caught segfault ***`) during `check()` or vignette rendering is a red flag — it indicates a broken R / rxode2 / nlmixr2 install in the environment, not a model-file problem. Stop, sidecar-ask the operator to investigate and fix the environment, and do not work around it with `--no-build-vignettes` or similar flags.
+   A broad change — a sweep across many models, a register migration, a consolidation merge — is a
+   different case and still takes the full check. This step is scoped to adding one model.
+
+   A C-level segfault (`*** caught segfault ***`) during the tests or vignette rendering is a red flag — it indicates a broken R / rxode2 / nlmixr2 install in the environment, not a model-file problem. Stop, sidecar-ask the operator to investigate and fix the environment, and do not work around it with `--no-build-vignettes` or similar flags.
 7. Add a short, single-line `NEWS.md` entry under the current development
    version. The goal is a scannable changelog — the model file and vignette
    already contain the full detail, so NEWS should only mention:
