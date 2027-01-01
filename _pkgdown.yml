@@ -12864,6 +12864,8 @@ navbar:
         href: articles/Patel_2025_radamts13_exposure_response.html
       - text: "Radiation dipg mouse (Husband 2021)"
         href: articles/Husband_2021_radiation_dipg_mouse.html
+      - text: "Radiation nsclc (Prokopiou 2015)"
+        href: articles/Prokopiou_2015_radiation_nsclc.html
       - text: "Radiation radiosensitizer mouse (Baaz 2023)"
         href: articles/Baaz_2023_radiation_radiosensitizer_mouse.html
       - text: "Radiation radiosensitizer mouse (Cardilin 2018)"
@@ -21288,6 +21290,7 @@ articles:
   - articles/Pressly_2023_trastuzumab_tmdd_tutorial
   - articles/Proctor_2026_durvalumab_cachexia
   - articles/Prohn_2021_letermovir
+  - articles/Prokopiou_2015_radiation_nsclc
   - articles/Protzenko_2025_busulfan
   - articles/Prunella_2026_amikacin_neonatal_qsp
   - articles/Prytula_2016_tacrolimus
