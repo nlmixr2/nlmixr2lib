@@ -1,0 +1,421 @@
+---
+title: "Radiation-promoted atherosclerotic plaque development in ApoE-/- mice (Kloosterman 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiation-promoted atherosclerotic plaque development in ApoE-/- mice (Kloosterman 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kloosterman_2017_radiation_plaque_scenario1_mouse"))$reference`
+* Article: [Radiat Environ Biophys 2017;56:423-431](https://doi.org/10.1007/s00411-017-0709-2) (open access, PMC5655690)
+* Supplement: derivation of the expected sorted plaque volume, Eq. 7 (Online Resource 1 of the article)
+
+Kloosterman et al. built a biophysical model of how a single dose of ionising
+radiation changes atherosclerotic plaque development in the carotid arteries of
+ApoE-/- mice. Plaque development is split into two consecutive processes:
+
+1. **Initiation.** Plaques start as events of a non-homogeneous Poisson process
+   with rate `lambda(t) = lambda0 * (1 + alpha * D)` for `tau = 14` days after an
+   irradiation of `D` Gy, and `lambda0` otherwise (Eq. 2). The integral of the
+   rate, `Lambda(0, t)`, is the expected number of plaques initiated by age `t`
+   (Eq. 1).
+2. **Growth.** Every plaque then grows identically and independently of the
+   radiation dose, following the early-atherosclerosis ODE model of
+   Ougrinovskaia et al. (2010) with equal uptake parameters (Eqs. 3-5): modified
+   LDL in the intima `l`, macrophage capacity `m` and internalised lipid `n`,
+   with plaque volume `V = kappa * n`.
+
+The paper reports two parameter sets ("typical scenarios") with almost the
+same deviance (1313 and 1320, Table 1). Both are packaged:
+
+* `Kloosterman_2017_radiation_plaque_scenario1_mouse` -- feedback constant
+  `epsilon = 1e-10`; the cytokine-driven influx of macrophage capacity dominates.
+* `Kloosterman_2017_radiation_plaque_scenario2_mouse` -- `epsilon = 1e-5`; the
+  influx driven by the endothelial response to modified LDL dominates.
+
+Both models run on one clock, the age of the mouse in days. Irradiation is a
+bolus of `D` Gy into the `radiation` compartment at the irradiation age. The
+growth equations describe one representative plaque, and they start when the
+`plaque_onset` compartment receives a unit bolus at that plaque's initiation
+age; dosing `plaque_onset` at time 0 makes the time axis the growth time `s` of
+the paper's Fig. 3.
+
+# Population
+
+The data are from Hoving et al. (2008): 30 female ApoE-/- mice on a standard
+chow diet (3.7% fat), 8 to 12 per dose group, given a single local X-ray dose of
+0 (sham), 8 or 14 Gy to the carotid arteries at 13-14 weeks of age and
+sacrificed at 42-44 weeks of age. Each plaque was represented by its
+longitudinal cross-sectional area, converted to a volume as `area^(3/2)`. The
+mean number of plaques per mouse rose with dose (about 2.7, 4.6 and 5.4 for 0, 8
+and 14 Gy, read from Fig. 1) while the mean plaque area did not (about 0.15 mm^2
+in every group), which is why radiation acts only on initiation in the model.
+
+The same information is available programmatically via
+`readModelDb("Kloosterman_2017_radiation_plaque_scenario1_mouse")()$population`.
+
+# Source trace
+
+| Equation / parameter | Scenario 1 | Scenario 2 | Source location |
+|---|---|---|---|
+| Integrated rate `plaque_count` = `Lambda(0, t)` | -- | -- | Eq. 1 |
+| `haz_plaque = haz_base * (1 + slope_radiation * D * window)` | -- | -- | Eq. 2 and Fig. 2 |
+| `d/dt(ldl_mod)`, `d/dt(macrophage_capacity)`, `d/dt(lipid_internalized)` | -- | -- | Eqs. 3-5 |
+| `U(l) = l / (1 + l / l_th)`, `R(l, m) = 1 / (1 + epsilon (m/l)^2)` | -- | -- | Text after Eq. 5 |
+| `plaque_vol = kappa * n` | -- | -- | Text after Eq. 5 ('V(s) = kappa n(s)') |
+| `lhaz_base` (lambda0, 1/day) | log(0.013) | log(0.013) | Table 1 |
+| `slope_radiation` (alpha, 1/Gy) | 0.17 | 0.07 | Table 1 |
+| `dur_radiation_effect` (tau, day) | 14 (fixed) | 14 (fixed) | Table 1; Methods 'Plaque initiation' |
+| `influx_ldl_mod` (F0, M/s) | 4e-13 (fixed) | 4e-13 (fixed) | Table 1; Methods 'Experimental parameter values from literature' |
+| `uptake_sat` (l_th, M) | 3e-4 (fixed) | 3e-4 (fixed) | Table 1; same Methods section (0.3 mM) |
+| `feedback_tcell` (epsilon) | 1e-10 (fixed) | 1e-5 (fixed) | Table 1 |
+| `lrho_uptake` (rho1, 1/(M day)) | log(0.8e-3) | log(0.3e-3) | Table 1 |
+| `lrho_response` (rho2, 1/(M day)) | log(5.2e3) | log(1.9) | Table 1 |
+| `lrecruit_ldl` (Fm, 1/s) | log(2.5e-3) | log(5.2e-3) | Table 1 |
+| `lkappa_vol` (kappa, L/M) | log(0.48) | log(4.0) | Table 1 |
+
+# Plaque growth (replicates Fig. 3)
+
+```{r growth}
+mod1 <- readModelDb("Kloosterman_2017_radiation_plaque_scenario1_mouse")
+mod2 <- readModelDb("Kloosterman_2017_radiation_plaque_scenario2_mouse")
+
+# One representative plaque initiated at time 0, so time is the growth time s.
+growth_events <- bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 1, cmt = "plaque_onset"),
+  data.frame(id = 1L, time = seq(0, 300, by = 1), evid = 0L, amt = 0, cmt = "lipid_internalized")
+)
+solve_growth <- function(mod, scenario) {
+  sim <- rxode2::rxSolve(mod, events = growth_events, rtol = 1e-10, atol = 1e-14,
+                         returnType = "data.frame")
+  sim$scenario <- scenario
+  sim
+}
+growth <- bind_rows(
+  solve_growth(mod1, "Scenario 1"),
+  solve_growth(mod2, "Scenario 2")
+)
+stopifnot(!anyNA(growth$ldl_mod), !anyNA(growth$macrophage_capacity), !anyNA(growth$plaque_vol))
+```
+
+```{r figure-3, fig.height = 3.2}
+growth |>
+  transmute(
+    time, scenario,
+    `modified LDL l (uM)` = ldl_mod * 1e6,
+    `macrophage capacity m (M)` = macrophage_capacity,
+    `plaque volume V (mm^3)` = plaque_vol
+  ) |>
+  pivot_longer(-c(time, scenario)) |>
+  mutate(name = factor(name, levels = c("modified LDL l (uM)", "macrophage capacity m (M)", "plaque volume V (mm^3)"))) |>
+  ggplot(aes(time, value, linetype = scenario, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~name, scales = "free_y") +
+  scale_colour_manual(values = c("Scenario 1" = "grey55", "Scenario 2" = "black")) +
+  labs(x = "growth time s (d)", y = NULL, colour = NULL, linetype = NULL,
+       caption = "Replicates Fig. 3 of Kloosterman 2017.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The end-of-growth values (s = 300 d) are compared below with values read from
+Fig. 3 by the maintainers. The curves are a deterministic solve, so a wrong
+unit conversion (for example leaving `F0` or `Fm` per second on the day clock)
+or a mis-transcribed Table 1 value moves them by orders of magnitude, far
+outside the 15% band, which only allows for reading the figure.
+
+```{r figure-3-check}
+fig3 <- data.frame(
+  scenario = c("Scenario 1", "Scenario 2"),
+  l_uM_fig = c(9.0, 10.0),
+  m_M_fig = c(2.3, 0.72),
+  V_mm3_fig = c(0.57, 0.62)
+)
+end_growth <- growth |>
+  filter(time == 300) |>
+  transmute(scenario, l_uM = ldl_mod * 1e6, m_M = macrophage_capacity, V_mm3 = plaque_vol) |>
+  left_join(fig3, by = "scenario")
+stopifnot(nrow(end_growth) == 2L)
+end_growth |>
+  transmute(
+    Scenario = scenario,
+    `l, model (uM)` = signif(l_uM, 3), `l, Fig. 3 (uM)` = l_uM_fig,
+    `m, model (M)` = signif(m_M, 3), `m, Fig. 3 (M)` = m_M_fig,
+    `V, model (mm^3)` = signif(V_mm3, 3), `V, Fig. 3 (mm^3)` = V_mm3_fig
+  ) |>
+  knitr::kable()
+stopifnot(
+  all(abs(end_growth$l_uM / end_growth$l_uM_fig - 1) < 0.15),
+  all(abs(end_growth$m_M / end_growth$m_M_fig - 1) < 0.15),
+  all(abs(end_growth$V_mm3 / end_growth$V_mm3_fig - 1) < 0.15)
+)
+```
+
+The qualitative statements of the Results hold as well: modified LDL rises
+almost linearly for the first ~250 days and bends down afterwards in
+Scenario 1 only, and growth is strongly non-linear in time.
+
+# Plaque initiation (replicates Fig. 2)
+
+The mice were irradiated at 13-14 weeks and sacrificed at 42-44 weeks; the
+mid-points, 94.5 days and 301 days, are used for every simulated mouse.
+
+```{r initiation}
+t_irr <- 13.5 * 7
+t_sac <- 43 * 7
+init_events <- bind_rows(
+  data.frame(id = 2L:3L, time = t_irr, evid = 1L, amt = c(8, 14), cmt = "radiation"),
+  data.frame(id = rep(1L:3L, each = length(seq(0, t_sac, by = 0.5))),
+             time = rep(seq(0, t_sac, by = 0.5), 3), evid = 0L, amt = 0, cmt = "plaque_count")
+) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(dose_group = c("0 Gy (sham)", "8 Gy", "14 Gy")[id])
+
+solve_init <- function(mod, scenario) {
+  sim <- rxode2::rxSolve(mod, events = init_events, keep = "dose_group",
+                         rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  sim$scenario <- scenario
+  sim
+}
+init <- bind_rows(solve_init(mod1, "Scenario 1"), solve_init(mod2, "Scenario 2")) |>
+  mutate(dose_group = factor(dose_group, levels = c("0 Gy (sham)", "8 Gy", "14 Gy")))
+stopifnot(!anyNA(init$plaque_count), !anyNA(init$haz_plaque))
+```
+
+```{r figure-2}
+init |>
+  filter(time >= 60, time <= 140) |>
+  ggplot(aes(time, haz_plaque, colour = dose_group)) +
+  geom_step(linewidth = 0.8) +
+  facet_wrap(~scenario) +
+  labs(x = "age t (d)", y = "initiation rate lambda (plaques/day)", colour = NULL,
+       caption = "Replicates the shape of Fig. 2 of Kloosterman 2017 (irradiation at 94.5 d, tau = 14 d).") +
+  theme_bw()
+```
+
+Integrating Eq. 2 gives the expected number of plaques per mouse at sacrifice
+in closed form, `lambda0 * T + lambda0 * alpha * D * tau`. The ODE solve must
+reproduce it; the only error source is the integrator stepping across the two
+edges of the 14-day window.
+
+```{r expected-count}
+theta1 <- rxode2::rxode(mod1)$theta
+theta2 <- rxode2::rxode(mod2)$theta
+closed_form <- function(theta, D) {
+  exp(theta[["lhaz_base"]]) * t_sac +
+    exp(theta[["lhaz_base"]]) * theta[["slope_radiation"]] * D * theta[["dur_radiation_effect"]]
+}
+counts <- init |>
+  filter(time == t_sac) |>
+  mutate(
+    D = c(0, 8, 14)[as.integer(dose_group)],
+    analytic = ifelse(scenario == "Scenario 1",
+                      vapply(D, function(d) closed_form(theta1, d), numeric(1)),
+                      vapply(D, function(d) closed_form(theta2, d), numeric(1)))
+  )
+stopifnot(nrow(counts) == 6L)
+stopifnot(all(abs(counts$plaque_count / counts$analytic - 1) < 1e-3))
+
+fig1_obs <- c("0 Gy (sham)" = 2.7, "8 Gy" = 4.6, "14 Gy" = 5.4)
+counts |>
+  transmute(
+    Scenario = scenario, `Dose group` = dose_group,
+    `Expected plaques per mouse (model)` = round(plaque_count, 2),
+    `Closed form` = round(analytic, 2),
+    `Observed mean (Fig. 1)` = fig1_obs[as.character(dose_group)]
+  ) |>
+  knitr::kable()
+```
+
+The model expects about 4 plaques per mouse in every group, close to the
+pooled observed mean (about 4.2), with a much flatter dose trend than the
+observed group means. With 8 to 12 mice per group the observed trend was not
+statistically significant, and the likelihood also weighs the timing of each
+plaque, which is inferred from its size.
+
+## Plaques initiated within 14 days of irradiation (Table 2)
+
+Table 2 of the paper is a summary of the data rather than a model prediction:
+for every mouse the initiation time of each observed plaque was back-calculated
+from its size, and the per-mouse share initiated within the 14-day window was
+averaged. The model's expected share, `Lambda(t_irr, t_irr + tau) / Lambda(0, T)`,
+is shown next to it for orientation.
+
+```{r table-2}
+window_share <- init |>
+  group_by(scenario, dose_group) |>
+  summarise(
+    share = (approx(time, plaque_count, t_irr + 14)$y - approx(time, plaque_count, t_irr)$y) /
+      plaque_count[time == t_sac],
+    .groups = "drop"
+  )
+table2 <- data.frame(
+  scenario = rep(c("Scenario 1", "Scenario 2"), each = 3),
+  dose_group = rep(c("0 Gy (sham)", "8 Gy", "14 Gy"), 2),
+  paper = c("0 +/- 0", "7 +/- 13", "16 +/- 16", "5 +/- 15", "3 +/- 7", "14 +/- 17")
+)
+window_share |>
+  mutate(dose_group = as.character(dose_group)) |>
+  left_join(table2, by = c("scenario", "dose_group")) |>
+  transmute(
+    Scenario = scenario, `Dose group` = dose_group,
+    `Model expected share (%)` = round(100 * share, 1),
+    `Table 2, mean +/- SD of per-mouse share (%)` = paper
+  ) |>
+  knitr::kable()
+```
+
+# Expected sorted plaque volumes (replicates Fig. 4)
+
+Eq. 7 of the paper (derived in its supplement) gives the expected volume of the
+q-th oldest, and therefore q-th largest, plaque of a mouse:
+
+`<V_q> = q / Z_q * sum_{k >= q} (1/k!) choose(k, q) * integral_0^T lambda(t) Lambda(0,t)^(q-1) Lambda(t,T)^(k-q) V(T - t) dt`,
+
+with `Z_q = sum_{r >= q} Lambda(0,T)^r / r!`. The sum over `k` has the closed
+form `exp(Lambda(t, T)) / q!`, so `<V_q> = 1 / (Z_q (q-1)!) * integral_0^T
+lambda(t) Lambda(0,t)^(q-1) exp(Lambda(t,T)) V(T - t) dt`. The integral is
+evaluated below with the packaged initiation rate and growth curve.
+
+```{r eq7}
+expected_sorted_volume <- function(init_sim, growth_sim, q_max = 4) {
+  # growth_sim must cover growth times up to the sacrifice age.
+  stopifnot(max(growth_sim$time) >= t_sac)
+  V_of_s <- approxfun(growth_sim$time, growth_sim$plaque_vol)
+  tt <- init_sim$time
+  lam <- init_sim$haz_plaque
+  Lam0t <- init_sim$plaque_count
+  LamT <- Lam0t[length(Lam0t)]
+  LamtT <- LamT - Lam0t
+  trap <- function(x, y) sum((head(y, -1) + tail(y, -1)) / 2 * diff(x))
+  vapply(seq_len(q_max), function(q) {
+    r <- q:150
+    Zq <- sum(exp(r * log(LamT) - lgamma(r + 1)))
+    trap(tt, lam * Lam0t^(q - 1) * exp(LamtT) * V_of_s(t_sac - tt)) / (Zq * factorial(q - 1))
+  }, numeric(1))
+}
+
+lifetime_events <- bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 1, cmt = "plaque_onset"),
+  data.frame(id = 1L, time = seq(0, t_sac, by = 0.5), evid = 0L, amt = 0, cmt = "lipid_internalized")
+)
+lifetime <- list(
+  "Scenario 1" = rxode2::rxSolve(mod1, events = lifetime_events, rtol = 1e-10, atol = 1e-14, returnType = "data.frame"),
+  "Scenario 2" = rxode2::rxSolve(mod2, events = lifetime_events, rtol = 1e-10, atol = 1e-14, returnType = "data.frame")
+)
+stopifnot(!anyNA(lifetime[[1]]$plaque_vol), !anyNA(lifetime[[2]]$plaque_vol))
+
+sorted <- init |>
+  group_by(scenario, dose_group) |>
+  group_modify(function(d, key) {
+    data.frame(q = 1:4, V_expected = expected_sorted_volume(d, lifetime[[key$scenario]]))
+  }) |>
+  ungroup()
+stopifnot(!anyNA(sorted$V_expected))
+
+sorted |>
+  mutate(V_expected = signif(V_expected, 3)) |>
+  pivot_wider(names_from = q, values_from = V_expected, names_prefix = "q = ") |>
+  rename(Scenario = scenario, `Dose group` = dose_group) |>
+  knitr::kable(caption = "Expected volume (mm^3) of the q-th largest plaque per mouse at 43 weeks.")
+```
+
+```{r figure-4}
+sorted |>
+  ggplot(aes(q, V_expected, colour = dose_group)) +
+  geom_point(size = 2) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  scale_y_log10() +
+  labs(x = "plaque rank q (1 = oldest and largest)", y = "expected volume (mm^3)", colour = NULL,
+       caption = "Expected-volume axis of Fig. 4 of Kloosterman 2017 (Eq. 7).") +
+  theme_bw()
+```
+
+Fig. 4 plots these expectations against the observed sorted volumes for
+Scenario 1. Read from the figure, the expected volume of the largest plaque
+(q = 1) lies between about 0.22 and 0.24 mm^3 in the three dose groups and that
+of the second-largest (q = 2) at about 0.10 mm^3. The packaged Scenario 1
+reproduces both. The check uses one sacrifice age for every mouse where the
+paper averaged over each mouse's own age (42-44 weeks), and values read off a
+figure; the band is set for those two effects, not for the model.
+
+```{r figure-4-check}
+s1 <- sorted |> filter(scenario == "Scenario 1")
+stopifnot(
+  nrow(s1) == 12L,
+  all(s1$V_expected[s1$q == 1] > 0.20 & s1$V_expected[s1$q == 1] < 0.26),
+  all(s1$V_expected[s1$q == 2] > 0.085 & s1$V_expected[s1$q == 2] < 0.12),
+  # Plaques are ranked by age, so the expectation must fall with rank.
+  all(tapply(s1$V_expected, s1$dose_group, function(v) all(diff(v) < 0)))
+)
+```
+
+The paper states that Scenario 2 gives results similar to Scenario 1 but does
+not plot them; its expected volumes are about 30% larger here, because its
+growth curve runs higher between 200 and 300 days (Fig. 3).
+
+# Why there is no NCA
+
+The model has no drug concentration: the input is a radiation dose and the
+outputs are plaque counts, intimal concentrations and plaque volumes. PKNCA
+does not apply; the deterministic checks above (Fig. 3 growth curves, the
+closed-form plaque count of Eq. 2, and the Eq. 7 expectations of Fig. 4) take
+its place.
+
+# Assumptions and deviations
+
+* **Time units.** Table 1 prints `F0` (M/s) and `Fm` (1/s) per second, and
+  `rho1`, `rho2` and `lambda0` per day. The model clock is days, so `F0` and
+  `Fm` are multiplied by 86400 s/day inside `model()` while `ini()` keeps the
+  printed values. Taking the per-second values as per day instead leaves
+  modified LDL at about 1e-10 M after 300 days, five orders of magnitude below
+  Fig. 3; the conversion reproduces Fig. 3 within the precision of reading the
+  figure, and it also reproduces the paper's statements that
+  `epsilon (m/l)^2` is about 1 in Scenario 1 and that the macrophage capacity
+  can exceed 0.3 mM.
+* **Volume units.** `kappa` is printed in L/M, so `kappa * n` is a volume in
+  litres; it is reported in mm^3 (x 1e6), the unit of Figs. 1, 3 and 4.
+* **Initial conditions.** The paper does not print initial values for `l`, `m`
+  and `n`. All three start at zero at the initiation of a plaque, as the
+  curves of Fig. 3 do; `V(0) = 0` is also needed for the likelihood, which
+  inverts the growth curve for plaques of any size.
+* **Response function at initiation.** `R(l, m) = 1 / (1 + epsilon (m/l)^2)`
+  is 0/0 at the initiation of a plaque, where `l = m = 0`. The model sets
+  `R = 1` while `l = 0`, its limit as `s -> 0` (there `m/l` tends to 0 because
+  `m` grows as `s^2` and `l` as `s`).
+* **Representation of irradiation and initiation.** The paper writes the
+  14-day window with Heaviside functions of the irradiation age. The model
+  takes the irradiation as a bolus of `D` Gy into `radiation`, which is held
+  constant, and accumulates `time_since_irradiation` once `radiation > 0`; the
+  window is open while `time_since_irradiation < tau`. One irradiation per
+  animal is supported, as in the experiment. The growth equations are switched
+  on by a unit bolus into `plaque_onset`, so one model holds both clocks of the
+  paper (age `t` and growth time `s = t - t_init`).
+* **Likelihood and stochastic layer.** The fit maximised the joint likelihood
+  of the back-calculated initiation times (Eq. 6) and used no residual error
+  or between-animal variability, so none is encoded. The Poisson process is
+  carried as its expectation (`plaque_count`); individual initiation times can
+  be drawn from the rate `haz_plaque` outside the model if needed.
+* **Sacrifice and irradiation ages.** The validation uses 94.5 days (13.5
+  weeks) and 301 days (43 weeks) for every simulated mouse, the mid-points of
+  the reported ranges; per-mouse ages are not published.
+* **Upstream model.** The growth equations come from Ougrinovskaia et al.
+  (2010, Bull Math Biol 72:1534-1561), modified to share one uptake parameter
+  `rho1`. Kloosterman 2017 prints the full modified system and every parameter
+  value, so the packaged model uses only this paper.
+* **Figure-read values.** The comparison values from Figs. 1, 3 and 4 were read
+  from the published figures by the maintainers; no parameter was derived from
+  them.
