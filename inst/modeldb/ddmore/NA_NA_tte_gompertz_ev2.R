@@ -57,8 +57,6 @@ NA_NA_tte_gompertz_ev2 <- function() {
     notes = "200 simulated patients; 104 (52%) had Event 2. Event 2 is interval-censored: exact event times are unknown, only that the event occurred between two scheduled assessment visits (BAST guiding document Section  2.2.1). For the other three events in the same bundle see NA_NA_tte_gompertz.R, NA_NA_tte_lognormal.R, and NA_NA_tte_loglogistic.R. Source: BAST Inc Limited, 'BAST approach to parametric time-to-event (PTTE) modelling', 12 July 2017 (BAST_PTTE_modelling.pdf); base-distribution selection Section  2.4.1 / Figure 2-2; covariate selection Section  2.4.2 / Table 2-3; final-fit listing Output_simulated_runEV2_105.res."
   )
 
-  paper_specific_parameters <- c("llam_ev2")
-
   ini({
     # Final estimates from Output_simulated_runEV2_105.res FINAL PARAMETER
     # ESTIMATE block (LAPLACIAN CONDITIONAL ESTIMATION, MIN SUCCESSFUL,
@@ -66,7 +64,7 @@ NA_NA_tte_gompertz_ev2 <- function() {
     # rescalings (lam/1000, alpha/1000, coef_auc/1000); the rescalings
     # are kept inside model() so that ini() values match the .lst FINAL
     # THETA values one-to-one.
-    llam_ev2    <- log(3.28); label("Event 2 Gompertz lambda scale parameter; .mod TH1; rescaled to lam/1000 inside model() (not stated)")            # Output_simulated_runEV2_105.res FINAL TH1 = 3.28E+00
+    lhaz_base_ev2    <- log(3.28); label("Event 2 Gompertz lambda scale parameter; .mod TH1; rescaled to lam/1000 inside model() (not stated)")            # Output_simulated_runEV2_105.res FINAL TH1 = 3.28E+00
     lhaz_gompertz_ev2  <- log(4.05); label("Event 2 Gompertz alpha shape parameter, time-decay rate; .mod TH2; rescaled to alpha/1000 inside model() (unitless)")  # Output_simulated_runEV2_105.res FINAL TH2 = 4.05E+00
     cov_auc_ev2   <- 0.309;     label("Event 2 hazard log-linear coefficient on (AUC_BAST_FW - 3065.5); .mod TH3; rescaled to coef/1000 inside model() (1/(ug*h/L))")  # Output_simulated_runEV2_105.res FINAL TH3 = 3.09E-01
 
@@ -83,7 +81,7 @@ NA_NA_tte_gompertz_ev2 <- function() {
     # $PK / $DES blocks (`Lam1 = Lam/1000`, `alpha1 = alpha/1000`,
     # `EXP((TH3/1000)*(AUC-3065.5))`). Preserved here so ini() values
     # match the .lst FINAL THETA values directly.
-    lam     <- exp(llam_ev2)
+    lam     <- exp(lhaz_base_ev2)
     alpha   <- exp(lhaz_gompertz_ev2)
     lam_1   <- lam   / 1000
     alpha_1 <- alpha / 1000

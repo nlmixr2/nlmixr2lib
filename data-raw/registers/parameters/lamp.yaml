@@ -25,6 +25,10 @@ former_names:
   now: lamp_erfe
   models: 2
   step: short-stems
+- name: pdelta
+  now: amp_self_renewal
+  models: 1
+  step: greek-abbreviations
 gloss: canonical amplitude of a circadian cosine oscillation, log-transformed and
   bare
 section: Paper-named mechanistic parameters

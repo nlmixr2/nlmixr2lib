@@ -432,6 +432,42 @@ former_names:
   now: lkkill_psa
   models: 1
   step: short-stems
+- name: del_5fuM
+  now: kkill_attenuation_cancer_5fu_macrophage
+  models: 1
+  step: greek-abbreviations
+- name: del_C5fu
+  now: kkill_cancer_5fu
+  models: 1
+  step: greek-abbreviations
+- name: del_C5fuIg
+  now: kkill_cancer_5fu_ifng
+  models: 1
+  step: greek-abbreviations
+- name: del_C5fuLV
+  now: kkill_cancer_5fu_leucovorin
+  models: 1
+  step: greek-abbreviations
+- name: del_CGb
+  now: kkill_cancer_tgfb
+  models: 1
+  step: greek-abbreviations
+- name: del_CIg
+  now: kkill_cancer_ifng
+  models: 1
+  step: greek-abbreviations
+- name: del_CIr
+  now: kkill_cancer_irinotecan
+  models: 1
+  step: greek-abbreviations
+- name: del_CTc
+  now: kkill_cancer_tcell_cytotoxic
+  models: 1
+  step: greek-abbreviations
+- name: del_TrIr
+  now: kkill_treg_irinotecan
+  models: 1
+  step: greek-abbreviations
 - name: del_c_ig
   now: kkill_cancer_ifng
   models: 3

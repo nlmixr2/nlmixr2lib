@@ -161,11 +161,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
   paper_specific_parameters <- c(
     "bsref_cd19",
     "c50_afnb",
-    "gam_afnb",
-    "gam_afpc",
-    "gam_b",
-    "gam_gcb",
-    "gam_mb",
+    "pow_gcb_transduction",
     "kap_b",
     "kap_bm",
     "kap_slo",
@@ -209,11 +205,11 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     emax_gcb <- fixed(0.059216) ; label("Maximum GCB stimulatory effect on PB (unitless)")   # S4 Step-3 Emax,GCB=0.0592 (CV 0.4%)
     fu_MP <- fixed(0.768) ; label("Plasma unbound fraction of methylprednisolone (unitless)")   # Table S1/S3 (physiological/systems parameter)
     fu_PNS <- fixed(0.5) ; label("Plasma unbound fraction of prednisone (unitless)")   # Table S1/S3 (physiological/systems parameter)
-    gam_afnb <- fixed(11.877) ; label("Hill coefficient of NB-to-PB feedback (unitless)")   # S4 Step-3 gamAFNB=11.9 (CV 0.2%)
-    gam_afpc <- fixed(1.9165) ; label("Hill coefficient of PC auto-feedback (unitless)")   # S4 Step-2c gamAFPC=1.92 (CV 5.8%)
-    gam_b <- fixed(0.2) ; label("Hill coefficient of CD20+ B-cell feedback (unitless)")   # Table S1/S3; Manually calibrated value.
-    gam_gcb <- fixed(1) ; label("Hill coefficient of GCB transduction (unitless)")   # Table S1/S3 (physiological/systems parameter)
-    gam_mb <- fixed(0.2) ; label("Hill coefficient of MB feedback (unitless)")   # Table S1/S3 (physiological/systems parameter)
+    hill_afnb <- fixed(11.877) ; label("Hill coefficient of NB-to-PB feedback (unitless)")   # S4 Step-3 gamAFNB=11.9 (CV 0.2%)
+    pow_feedback_plasma_cell <- fixed(1.9165) ; label("Hill coefficient of PC auto-feedback (unitless)")   # S4 Step-2c gamAFPC=1.92 (CV 5.8%)
+    pow_feedback_b_cell <- fixed(0.2) ; label("Hill coefficient of CD20+ B-cell feedback (unitless)")   # Table S1/S3; Manually calibrated value.
+    pow_gcb_transduction <- fixed(1) ; label("Hill coefficient of GCB transduction (unitless)")   # Table S1/S3 (physiological/systems parameter)
+    pow_feedback_memory_b_cell <- fixed(0.2) ; label("Hill coefficient of MB feedback (unitless)")   # Table S1/S3 (physiological/systems parameter)
     kp_bone_marrow_b_cell <- fixed(50.183) ; label("Partition coefficient to BM for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
     kp_bone_marrow_plasma_cell <- fixed(564.69) ; label("Partition coefficient to BM for ASCs (unitless)")   # Table S1/S3; Calculated based on plasma cells density and tissue volume in the human body [Se
     kp_secondary_lymphoid_organ_b_cell <- fixed(2387.7) ; label("Partition coefficient to SLOs for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
@@ -393,7 +389,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Dist_ti_to_ly_RTX <- (1-reflection_lymph)*L1_BW*RTX_ti
     r_Dist_le_to_ly_RTX <- (1-reflection_lymph)*L2_BW*RTX_le
     r_Dist_ly_to_s_RTX <- Ltot_BW*RTX_ly
-    r_Synthesis_ProB <- kin_B*(1/AF_B)^(gam_b)
+    r_Synthesis_ProB <- kin_B*(1/AF_B)^(pow_feedback_b_cell)
     r_Migration_Systemic_BM_PC <- ksb_PC*PC_s-kbs*PC_bm/kp_bone_marrow_plasma_cell*Vbm/Vsys
     r_Migration_Systemic_BM_MB <- kbs*MB_s-kbs*MB_bm/kp_bone_marrow_b_cell*Vbm/Vsys
     r_Apop_TB_s <- kap_b*TB_s * (1+kkill_INEB*INEB_s/(kc50_ineb+INEB_s)) * (1+kkill_RTX*RTX_s/(KC50_RTX+RTX_s)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
@@ -406,7 +402,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Migration_NB <- km_NB*NB_bm/kp_bone_marrow_b_cell
     r_Migration_SLO_Systemic_MB <- k_migration_b_cell*MB_s-k_migration_b_cell*MB_slo/kp_secondary_lymphoid_organ_b_cell*Vslo/Vsys
     r_Migration_SLO_Systemic_PC <- ksl_PC*PC_s-k_migration_b_cell*PC_slo/kp_secondary_lymphoid_organ_plasma_cell*Vslo/Vsys
-    r_Differentiation_to_MB_in_GCB <- kin_MB * vGCB2^gam_mb * Eff_IL6_df * (1/AF_MB)^gam_mb
+    r_Differentiation_to_MB_in_GCB <- kin_MB * vGCB2^pow_feedback_memory_b_cell * Eff_IL6_df * (1/AF_MB)^pow_feedback_memory_b_cell
     r_Differentiation_TB_1b <- alpha*ckdf*TB_bm1/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
     r_Differentiation_TB_2b <- alpha*ckdf*TB_bm2/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
     r_Apop_PC_slo <- ckap_P*PC_slo/kp_secondary_lymphoid_organ_plasma_cell *(1+kkillpc_ineb*INEB_ly/(kc50pc_ineb+INEB_ly)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
@@ -453,7 +449,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Dist_s_to_le_INEB <- (1-reflection_vascular_tight_ineb)*L2_BW*INEB_s
     r_INEB_CL_TMDD <- vmax_ineb*INEB_s/(kd_ineb+INEB_s) * BS_CD19/bsref_cd19
     r_Apop_PB_s <- ckap_P*PB_s*(1+kkillpc_ineb*INEB_s/(kc50pc_ineb+INEB_s))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
-    r_Differentiation_to_PB_via_NB_s <- kin_PB*Vsys*(1-(abs(log(1)-log(AF_NB)))^gam_afnb/(c50_afnb^gam_afnb+abs(log(1)-log(AF_NB))^gam_afnb))*max(0,(1+emax_gcb*(log(1/vGCB1)-log(1))))
+    r_Differentiation_to_PB_via_NB_s <- kin_PB*Vsys*(1-(abs(log(1)-log(AF_NB)))^hill_afnb/(c50_afnb^hill_afnb+abs(log(1)-log(AF_NB))^hill_afnb))*max(0,(1+emax_gcb*(log(1/vGCB1)-log(1))))
     r_Apop_PB_b <- ckap_P*PB_bm/1*(1+kkillpc_ineb*INEB_bm/(kc50pc_ineb+INEB_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
     r_Apop_PB_slo <- ckap_P*PB_slo/1*(1+kkillpc_ineb*INEB_ly/(kc50pc_ineb+INEB_ly))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
     r_Migration_SLO_Systemic_PB <- ksl_PC*PB_s-k_migration_b_cell*PB_slo/1*Vslo/Vsys
@@ -515,8 +511,8 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     d/dt(A_INEB_bm) <- +1*r_Dist_bm_to_s_INEB*Vserum
 
     # --- Transduction-compartment rate rules ---
-    d/dt(vGCB1) <- kin_GCB*(NB_s/BS_NB_s)*(1+1*(smax_gcb_st/kc50_mp*fu_MP*MP_pe)/((fu_MP*MP_pe/kc50_mp)+1))*(1/AF_PC)^gam_afpc-ktrans_gcb*vGCB1
-    d/dt(vGCB2) <- ktrans_gcb*(vGCB1^gam_gcb-vGCB2)
+    d/dt(vGCB1) <- kin_GCB*(NB_s/BS_NB_s)*(1+1*(smax_gcb_st/kc50_mp*fu_MP*MP_pe)/((fu_MP*MP_pe/kc50_mp)+1))*(1/AF_PC)^pow_feedback_plasma_cell-ktrans_gcb*vGCB1
+    d/dt(vGCB2) <- ktrans_gcb*(vGCB1^pow_gcb_transduction-vGCB2)
     d/dt(AF_NB) <- kin_transAFNB*(NB_s/BS_NB_s) - ktrans_afnb*AF_NB
 
     # --- Observables: percentage of baseline in peripheral blood, and serum drug concentrations ---

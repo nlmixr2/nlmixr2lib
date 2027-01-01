@@ -57,7 +57,7 @@ str(m()$meta$population, max.level = 1)
 | Equation / parameter             | Value      | Source location                                                                  |
 |----------------------------------|------------|----------------------------------------------------------------------------------|
 | Hazard form `h(t) = alpha * lam^alpha * t^(alpha-1) / (1 + (lam*t)^alpha)` | n/a | Executable_runCOMPEV2_005.mod $PK / $DES (`Lam1 = Lam/1000`, `alpha1 = alpha`, `val1 = alpha1*(lam1**alpha1)*T**(alpha1-1)`); BAST guiding doc Appendix B |
-| `llam_compev2` (lambda)          | log(5.93)  | Output_simulated_runCOMPEV2_005.res FINAL TH1 = 5.93E+00; rescaled by /1000 inside model() |
+| `lhaz_rate_compev2` (lambda)          | log(5.93)  | Output_simulated_runCOMPEV2_005.res FINAL TH1 = 5.93E+00; rescaled by /1000 inside model() |
 | `lhaz_shape_compev2` (shape)         | log(1.60)  | Output_simulated_runCOMPEV2_005.res FINAL TH2 = 1.60E+00; not rescaled |
 | eta on `lam` (`OMEGA(1,1)`)        | 0 FIXED    | Output_simulated_runCOMPEV2_005.res FINAL OMEGA(1,1) = 0.00E+00 (placeholder; no estimated IIV) |
 | Covariate-selection result       | none       | BAST guiding doc Section  2.4.2, Table 2-5 (no covariate DeltaOFV exceeded the -6.6 threshold; final model has no covariates) |

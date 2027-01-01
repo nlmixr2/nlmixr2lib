@@ -87,5 +87,9 @@ former_names:
   now: pow_drug_effect_indirect
   models: 1
   step: short-names
+- name: gama_mero_atcc
+  now: pow_drug_effect_mero_atcc
+  models: 1
+  step: greek-abbreviations
 gloss: canonical exponent of a power-function drug effect
 section: Paper-named mechanistic parameters

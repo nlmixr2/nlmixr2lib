@@ -165,8 +165,16 @@ former_names:
   now: lpow_feedback_rbc
   models: 1
   step: short-stems
+- name: gam_afpc
+  now: pow_feedback_plasma_cell
+  models: 1
+  step: greek-abbreviations
 - name: gam_b
   now: pow_feedback_b_cell
+  models: 2
+  step: greek-abbreviations
+- name: gam_mb
+  now: pow_feedback_memory_b_cell
   models: 1
   step: greek-abbreviations
 - name: gam_pc

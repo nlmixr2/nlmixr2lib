@@ -116,10 +116,10 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     "dep_tb",
     "f_absorbed_gut",
     "k_dissol",
-    "lam_et_clr",
-    "lam_int",
-    "lam_pu_clr",
-    "lam_tb_clr",
+    "k_extrathoracic_gi_input",
+    "k_pulmonary_interstitial",
+    "k_pulmonary_tracheobronchial",
+    "k_tracheobronchial_extrathoracic",
     "mfrac_opt"
   )
 
@@ -152,13 +152,13 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # First-order regional clearance rate constants (fixed physiology).
     # Values from the Eq. 13/17/18 text; each is stated with its half-time.
     # =====================================================================
-    lam_pu_clr <- fixed(0.002)
+    k_pulmonary_tracheobronchial <- fixed(0.002)
     label("Pulmonary macrophage clearance rate constant, PU to TB (1/day)")  # Eq. 13 text: 'first-order rate constant (0.002 d-1; t1/2, 350 days) for normal pulmonary (PU) clearance into the bronchioles'
-    lam_int <- fixed(0.001)
+    k_pulmonary_interstitial <- fixed(0.001)
     label("Pulmonary to interstitial/lymphatic transfer rate constant (1/day)")  # Eq. 13 text: 'first-order rate constant (0.001 d-1; t1/2, 700 days) for transfer from the PU region into the interstitial space and lymphatics'
-    lam_tb_clr <- fixed(2.77)
+    k_tracheobronchial_extrathoracic <- fixed(2.77)
     label("Tracheobronchial mucociliary clearance rate constant, TB to ET (1/day)")  # Eq. 17 text: 'first-order rate constant of 2.77 d-1 (half-time, 6 h) for normal mucociliary clearance from the tracheobronchial airways'
-    lam_et_clr <- fixed(100)
+    k_extrathoracic_gi_input <- fixed(100)
     label("Extrathoracic mucociliary clearance rate constant, ET to stomach (1/day)")  # Eq. 18 text: 'first-order rate constant of 100 d-1 (half-time, 10 min) for normal mucociliary clearance from the extrathoracic region'
 
     # =====================================================================
@@ -223,7 +223,7 @@ Brown_2023_inhaled_particle_dissolution <- function() {
 
     # Total first-order loss from the PU region: macrophage clearance to TB,
     # transfer to interstitial/lymphatic, and dissolution.
-    loss_pu <- lam_pu_clr + lam_int + lam_pu
+    loss_pu <- k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu
 
     # =====================================================================
     # Regional particle-burden ODEs. These are the continuous form of the
@@ -239,21 +239,21 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # dissolution at the pulmonary rate (Eq. 16 text: 'their only path for
     # removal is dissolution, which will be the same as from the pulmonary
     # region').
-    d/dt(interstitial) <- lam_int * pulmonary - lam_pu * interstitial
+    d/dt(interstitial) <- k_pulmonary_interstitial * pulmonary - lam_pu * interstitial
     # TB: deposition in, mucociliary clearance to ET + dissolution out, and
     # gains the macrophage-cleared share from PU (Eq. 17).
-    d/dt(tracheobronchial) <- dep_tb + lam_pu_clr * pulmonary -
-      (lam_tb_clr + lam_tb) * tracheobronchial
+    d/dt(tracheobronchial) <- dep_tb + k_pulmonary_tracheobronchial * pulmonary -
+      (k_tracheobronchial_extrathoracic + lam_tb) * tracheobronchial
     # ET: deposition in, mucociliary clearance to stomach + dissolution out,
     # and gains the share cleared up from TB (Eq. 18).
-    d/dt(extrathoracic) <- dep_et + lam_tb_clr * tracheobronchial -
-      (lam_et_clr + lam_et) * extrathoracic
+    d/dt(extrathoracic) <- dep_et + k_tracheobronchial_extrathoracic * tracheobronchial -
+      (k_extrathoracic_gi_input + lam_et) * extrathoracic
 
     # =====================================================================
     # Cumulative bookkeeping integrals.
     # =====================================================================
     # Particle-bound mass cleared from ET into the stomach (Eq. 20).
-    d/dt(a_gi_input) <- lam_et_clr * extrathoracic
+    d/dt(a_gi_input) <- k_extrathoracic_gi_input * extrathoracic
     # Mass dissolved within the respiratory tract (ET+TB+PU+interstitial);
     # 100% available for absorption into blood.
     d/dt(a_dissolved) <- lam_et * extrathoracic + lam_tb * tracheobronchial +

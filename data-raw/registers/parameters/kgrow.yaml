@@ -337,6 +337,10 @@ former_names:
   now: probitkgrow
   models: 9
   step: short-stems
+- name: lam_Cmu1
+  now: kgrow_cancer_cytokine_il6_il17
+  models: 1
+  step: greek-abbreviations
 - name: lam_c_half
   now: kgrow_cancer_half
   models: 3

@@ -805,6 +805,22 @@ former_names:
   now: lkdeg_DNA
   models: 2
   step: short-stems
+- name: del_Gb
+  now: kdeg_tgfb
+  models: 1
+  step: greek-abbreviations
+- name: del_H
+  now: kdeg_hmgb1
+  models: 1
+  step: greek-abbreviations
+- name: del_Ig
+  now: kdeg_ifng
+  models: 1
+  step: greek-abbreviations
+- name: del_N
+  now: kdeg_necrotic
+  models: 1
+  step: greek-abbreviations
 - name: del_h
   now: kdeg_hmgb1
   models: 3
@@ -814,12 +830,20 @@ former_names:
   models: 3
   step: greek-abbreviations
 - name: del_mu1
+  now: kdeg_cytokine_il6_il17
+  models: 1
+  step: greek-abbreviations
+- name: del_mu1
   now: kdeg_cytokine_suppressive
   models: 3
   step: greek-abbreviations
 - name: del_mu2
   now: kdeg_cytokine_il6_il17
   models: 3
+  step: greek-abbreviations
+- name: del_mu2
+  now: kdeg_cytokine_suppressive
+  models: 1
   step: greek-abbreviations
 - name: del_n
   now: kdeg_necrotic

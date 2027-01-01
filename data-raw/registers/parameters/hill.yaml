@@ -540,8 +540,28 @@ former_names:
   now: hill_pow_wt_cl
   models: 1
   step: partners
+- name: gam3c_col
+  now: hill_resistance_col
+  models: 1
+  step: greek-abbreviations
+- name: gam_afnb
+  now: hill_afnb
+  models: 1
+  step: greek-abbreviations
+- name: gam_asl
+  now: hill_asl
+  models: 1
+  step: greek-abbreviations
+- name: gam_cebp
+  now: hill_cebp
+  models: 1
+  step: greek-abbreviations
 - name: gam_cmx_oc
   now: hill_cmx_oc
+  models: 1
+  step: greek-abbreviations
+- name: gam_ery
+  now: hill_oxygen_hemoglobin
   models: 1
   step: greek-abbreviations
 - name: gam_exp
@@ -552,6 +572,10 @@ former_names:
   now: hill_kill
   models: 1
   step: greek-abbreviations
+- name: gam_odc
+  now: hill_odc
+  models: 1
+  step: greek-abbreviations
 - name: gam_tgf_oc
   now: hill_tgf_oc
   models: 1
@@ -560,8 +584,20 @@ former_names:
   now: hill_tgf_rob
   models: 1
   step: greek-abbreviations
+- name: gamc_col
+  now: hill_col
+  models: 1
+  step: greek-abbreviations
+- name: gamp_mero_aru
+  now: hill_mero_aru
+  models: 1
+  step: greek-abbreviations
 - name: lgam_insulin
   now: lhill_loss_insulin
+  models: 1
+  step: greek-abbreviations
+- name: lgam_nc
+  now: lhill_nc
   models: 1
   step: greek-abbreviations
 - name: lgam_nefa

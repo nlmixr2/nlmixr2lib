@@ -243,6 +243,22 @@ former_names:
   now: kel_fecal_lipid
   models: 1
   step: not-absorption
+- name: del_5fu
+  now: kel_5fu
+  models: 1
+  step: greek-abbreviations
+- name: del_5fuD
+  now: kel_5fu_dendritic
+  models: 1
+  step: greek-abbreviations
+- name: del_Ir
+  now: kel_irinotecan
+  models: 1
+  step: greek-abbreviations
+- name: del_LV
+  now: kel_leucovorin
+  models: 1
+  step: greek-abbreviations
 - name: del_cddp
   now: kel_cddp
   models: 3

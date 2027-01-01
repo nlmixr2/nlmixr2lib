@@ -1036,6 +1036,62 @@ former_names:
   now: lkdeath_platelet
   models: 1
   step: short-stems
+- name: del_C
+  now: kdeath_cancer
+  models: 1
+  step: greek-abbreviations
+- name: del_D
+  now: kdeath_dendritic
+  models: 1
+  step: greek-abbreviations
+- name: del_DC
+  now: kdeath_dendritic_cancer
+  models: 1
+  step: greek-abbreviations
+- name: del_DH
+  now: kdeath_dendritic_hmgb1
+  models: 1
+  step: greek-abbreviations
+- name: del_M
+  now: kdeath_macrophage
+  models: 1
+  step: greek-abbreviations
+- name: del_Tc
+  now: kdeath_tcell_cytotoxic
+  models: 1
+  step: greek-abbreviations
+- name: del_TcTr
+  now: kdeath_tcell_cytotoxic_treg
+  models: 1
+  step: greek-abbreviations
+- name: del_Tcmu2
+  now: kdeath_tcell_cytotoxic_cytokine_suppressive
+  models: 1
+  step: greek-abbreviations
+- name: del_Th
+  now: kdeath_tcell_helper
+  models: 1
+  step: greek-abbreviations
+- name: del_ThTr
+  now: kdeath_tcell_helper_treg
+  models: 1
+  step: greek-abbreviations
+- name: del_Thmu2
+  now: kdeath_tcell_helper_cytokine_suppressive
+  models: 1
+  step: greek-abbreviations
+- name: del_Tn
+  now: kdeath_tcell_naive
+  models: 1
+  step: greek-abbreviations
+- name: del_Tr
+  now: kdeath_treg
+  models: 1
+  step: greek-abbreviations
+- name: del_Trmu1
+  now: kdeath_treg_cytokine_il6_il17
+  models: 1
+  step: greek-abbreviations
 - name: del_c
   now: kdeath_cancer
   models: 3

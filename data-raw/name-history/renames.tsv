@@ -22257,3 +22257,102 @@ partners		indirect_prec_1cpt_stim_r0	parameter	lkpout	lkout_precursor	first-orde
 partners		Asimus_2007_artemisinin	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name
 partners		Clements_2026_belantamab	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name
 partners		Krzyzanski_2021_corticosteroids_basophils	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_ThD	kact_tcell_helper_dendritic	Activation rate constant of helper T cells by dendritic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_ThM	kact_tcell_helper_macrophage	Activation rate constant of helper T cells by macrophages
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_Thmu1	kact_tcell_helper_cytokine_il6_il17	Activation rate constant of helper T cells by carcinogenic cytokine group mu1
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_TcTh	kact_tcell_cytotoxic_tcell_helper	Activation rate constant of cytotoxic cells by helper T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_TcD	kact_tcell_cytotoxic_dendritic	Activation rate constant of cytotoxic cells by dendritic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_TrTh	kact_treg_tcell_helper	Activation rate constant of regulatory T cells by helper T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_Trmu2	kact_treg_cytokine_suppressive	Activation rate constant of regulatory T cells by immunosuppressive group mu2
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_TrGb	kact_treg_tgfb	Activation rate constant of regulatory T cells by TGF-beta
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_DH	kact_dendritic_hmgb1	Activation rate constant of dendritic cells by HMGB1
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_DC	kact_dendritic_cancer	Activation rate constant of dendritic cells by cancer cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_Mmu2	kact_macrophage_cytokine_suppressive	Activation rate constant of macrophages by immunosuppressive group mu2
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_MIg	kact_macrophage_ifng	Activation rate constant of macrophages by IFN-gamma
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_MTh	kact_macrophage_tcell_helper	Activation rate constant of macrophages by helper T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_ThD5fu	kact_tcell_helper_dendritic_5fu	Activation rate constant of helper T cells by 5-FU-transfected dendritic cells (multiplies D * FU)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_TcD5fu	kact_tcell_cytotoxic_dendritic_5fu	Activation rate constant of cytotoxic cells by 5-FU-transfected dendritic cells (multiplies D * FU)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_Cmu1	kgrow_cancer_cytokine_il6_il17	Added cancer proliferation rate per unit cytokine group mu1
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_mu1Th	ksec_cytokine_il6_il17_tcell_helper	Secretion/release rate of carcinogenic cytokine group mu1 by helper T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_mu1M	ksec_cytokine_il6_il17_macrophage	Secretion/release rate of carcinogenic cytokine group mu1 by macrophages
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_mu1D	ksec_cytokine_il6_il17_dendritic	Secretion/release rate of carcinogenic cytokine group mu1 by dendritic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_mu2M	ksec_cytokine_suppressive_macrophage	Secretion/release rate of immunosuppressive group mu2 by macrophages
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_mu2D	ksec_cytokine_suppressive_dendritic	Secretion/release rate of immunosuppressive group mu2 by dendritic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_mu2Tr	ksec_cytokine_suppressive_treg	Secretion/release rate of immunosuppressive group mu2 by regulatory T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_HN	ksec_hmgb1_necrotic	Secretion/release rate of HMGB1 by necrotic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_HM	ksec_hmgb1_macrophage	Secretion/release rate of HMGB1 by macrophages
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_HTh	ksec_hmgb1_tcell_helper	Secretion/release rate of HMGB1 by helper T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_HTc	ksec_hmgb1_tcell_cytotoxic	Secretion/release rate of HMGB1 by cytotoxic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_HTr	ksec_hmgb1_treg	Secretion/release rate of HMGB1 by regulatory T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_IgTh	ksec_ifng_tcell_helper	Secretion/release rate of IFN-gamma by helper T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_IgTc	ksec_ifng_tcell_cytotoxic	Secretion/release rate of IFN-gamma by cytotoxic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_IgM	ksec_ifng_macrophage	Secretion/release rate of IFN-gamma by macrophages
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_GbM	ksec_tgfb_macrophage	Secretion/release rate of TGF-beta by macrophages
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	lam_GbTr	ksec_tgfb_treg	Secretion/release rate of TGF-beta by regulatory T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Tn	kdeath_tcell_naive	Natural death rate of naive T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Thmu2	kdeath_tcell_helper_cytokine_suppressive	Loss rate of helper T cells per unit immunosuppressive group mu2
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_ThTr	kdeath_tcell_helper_treg	Loss rate of helper T cells per unit regulatory T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Tcmu2	kdeath_tcell_cytotoxic_cytokine_suppressive	Loss rate of cytotoxic cells per unit immunosuppressive group mu2
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_TcTr	kdeath_tcell_cytotoxic_treg	Loss rate of cytotoxic cells per unit regulatory T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Trmu1	kdeath_treg_cytokine_il6_il17	Loss rate of regulatory T cells per unit carcinogenic cytokine group mu1
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_DC	kdeath_dendritic_cancer	Loss rate of dendritic cells per unit cancer cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_DH	kdeath_dendritic_hmgb1	Loss rate of naive and activated dendritic cells per unit HMGB1
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Th	kdeath_tcell_helper	Natural death rate of helper T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Tc	kdeath_tcell_cytotoxic	Natural death rate of cytotoxic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Tr	kdeath_treg	Natural death rate of regulatory T cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_M	kdeath_macrophage	Natural death rate of macrophages
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_D	kdeath_dendritic	Natural death rate of dendritic cells (applied to both Dn and D)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_C	kdeath_cancer	Baseline apoptosis rate of cancer cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_CGb	kkill_cancer_tgfb	Cancer cell suppression rate per unit TGF-beta
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_CIg	kkill_cancer_ifng	Cancer kill rate per unit IFN-gamma
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_CTc	kkill_cancer_tcell_cytotoxic	Cancer kill rate per unit cytotoxic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_N	kdeg_necrotic	Clearance rate of necrotic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_mu1	kdeg_cytokine_il6_il17	Degradation rate of carcinogenic cytokine group mu1
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_mu2	kdeg_cytokine_suppressive	Degradation rate of immunosuppressive group mu2
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_H	kdeg_hmgb1	Degradation rate of HMGB1
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Ig	kdeg_ifng	Degradation rate of IFN-gamma
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Gb	kdeg_tgfb	Degradation rate of TGF-beta
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_C5fu	kkill_cancer_5fu	Direct cancer kill rate per unit 5-FU
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_C5fuIg	kkill_cancer_5fu_ifng	IFN-gamma-enhanced 5-FU cancer kill rate (multiplies Ig * FU)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_5fuM	kkill_attenuation_cancer_5fu_macrophage	Reduction of the 5-FU cancer kill rate per unit macrophages (subtracted, multiplies M * FU)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_C5fuLV	kkill_cancer_5fu_leucovorin	Cancer kill rate of combined 5-FU and leucovorin (multiplies FU * LV)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_CIr	kkill_cancer_irinotecan	Direct cancer kill rate per unit irinotecan
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_TrIr	kkill_treg_irinotecan	Treg depletion rate per unit irinotecan
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_5fu	kel_5fu	5-FU first-order elimination rate constant
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_Ir	kel_irinotecan	Irinotecan first-order elimination rate constant
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_LV	kel_leucovorin	Leucovorin first-order elimination rate constant
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	del_5fuD	kel_5fu_dendritic	Added 5-FU loss rate per unit activated dendritic cells (consumed in T cell activation)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_TnTh	ratio_th_tn	Naive T cells consumed per helper T cell activation in scaled units (steady-state ratio to naive T cells)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_TnTc	ratio_tc_tn	Naive T cells consumed per cytotoxic T cell activation in scaled units (steady-state ratio to naive T cells)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_TnTr	ratio_tr_tn	Naive T cells consumed per regulatory T cell activation in scaled units (steady-state ratio to naive T cells)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_DnD	ratio_d_dn	Naive dendritic cells consumed per activation in scaled units (steady-state D / Dn ratio)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_NC	scale_necrotic_cancer	Factor converting scaled dying cancer cells into scaled necrotic cells
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_5fu	scale_consumption_5fu_cancer	5-FU consumed per unit cancer killed (scaled units)
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_IrC	scale_consumption_irinotecan_cancer	Irinotecan consumed per unit cancer killed
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_IrTr	scale_consumption_irinotecan_treg	Irinotecan consumed per unit Treg depleted
+greek-abbreviations		Budithi_2021_folfiri_colon_qsp	parameter	alp_LV	scale_consumption_leucovorin_cancer	Leucovorin consumed per unit cancer killed by the 5-FU/leucovorin combination
+greek-abbreviations		Nakada_2026_bcell_sclerosis_qsp	parameter	gam_b	pow_feedback_b_cell	Exponent of the (1/AF_B) B cell homeostatic feedback on pro-B synthesis
+greek-abbreviations		Nakada_2026_bcell_sclerosis_qsp	parameter	gam_afpc	pow_feedback_plasma_cell	Exponent of the (1/AF_PC) plasma cell feedback on germinal-centre transduction
+greek-abbreviations		Nakada_2026_bcell_sclerosis_qsp	parameter	gam_mb	pow_feedback_memory_b_cell	Exponent of the (1/AF_MB) memory B cell feedback and of the vGCB2 signal in GCB-to-memory differentiation
+greek-abbreviations		Nakada_2026_bcell_sclerosis_qsp	parameter	gam_afnb	hill_afnb	Hill coefficient of the naive B cell (AF_NB) to plasmablast feedback, half-effect c50_afnb
+greek-abbreviations		Nakada_2026_bcell_sclerosis_qsp	parameter	gam_gcb	pow_gcb_transduction	Exponent on vGCB1 in the germinal-centre transduction compartment vGCB2
+greek-abbreviations		NA_NA_tte_gompertz	parameter	llam_ev1	lhaz_base_ev1	Log baseline (constant) hazard of event 1, divided by 1000 in model()
+greek-abbreviations		NA_NA_tte_gompertz_ev2	parameter	llam_ev2	lhaz_base_ev2	Log Gompertz baseline hazard of event 2, divided by 1000 in model()
+greek-abbreviations		NA_NA_tte_loglogistic	parameter	llam_compev2	lhaz_rate_compev2	Log rate-form scale of the log-logistic competing event 2 hazard, (lambda*t)^shape
+greek-abbreviations		AlHuniti_2017_naloxegol	parameter	lalfa_drop	lhaz_shape_drop	Log Weibull shape of the time to study discontinuation
+greek-abbreviations		Khan_2015_ciprofloxacin	parameter	lgam_nc	lhill_nc	Log Hill coefficient of the drug-driven active to non-colony-forming transition
+greek-abbreviations		Mohamed_2016_colistin_meropenem	parameter	gam3c_col	hill_resistance_col	Hill coefficient of colistin concentration on adaptive-resistance development (with kon51/kon52)
+greek-abbreviations		Mohamed_2016_colistin_meropenem	parameter	gamc_col	hill_col	Hill coefficient of the colistin kill (ATCC Emax curve; also the exponent of the ARU linear-slope effect)
+greek-abbreviations		Mohamed_2016_colistin_meropenem	parameter	gama_mero_atcc	pow_drug_effect_mero_atcc	Exponent of the meropenem power effect SLOPAM * C^g, ATCC strain
+greek-abbreviations		Mohamed_2016_colistin_meropenem	parameter	gamp_mero_aru	hill_mero_aru	Hill coefficient of the meropenem Emax curve, ARU strain
+greek-abbreviations		Brown_2023_inhaled_particle_dissolution	parameter	lam_pu_clr	k_pulmonary_tracheobronchial	Macrophage clearance rate constant, pulmonary to tracheobronchial
+greek-abbreviations		Brown_2023_inhaled_particle_dissolution	parameter	lam_int	k_pulmonary_interstitial	Transfer rate constant, pulmonary to interstitial/lymphatic
+greek-abbreviations		Brown_2023_inhaled_particle_dissolution	parameter	lam_tb_clr	k_tracheobronchial_extrathoracic	Mucociliary clearance rate constant, tracheobronchial to extrathoracic
+greek-abbreviations		Brown_2023_inhaled_particle_dissolution	parameter	lam_et_clr	k_extrathoracic_gi_input	Mucociliary clearance rate constant, extrathoracic to stomach (state a_gi_input)
+greek-abbreviations		Hazra_2008_methylprednisolone_ureacycle_qsp	parameter	gam_odc	hill_odc	Hill coefficient of the ODC biosignal on mRNA synthesis
+greek-abbreviations		Hazra_2008_methylprednisolone_ureacycle_qsp	parameter	gam_asl	hill_asl	Hill coefficient of the ASL biosignal on mRNA synthesis
+greek-abbreviations		Hazra_2008_methylprednisolone_ureacycle_qsp	parameter	gam_cebp	hill_cebp	Hill coefficient of the CEBP-beta biosignal on mRNA synthesis
+greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	gam_ery	hill_oxygen_hemoglobin	Hill coefficient of the oxygen-haemoglobin dissociation curve
+greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	del_SO2	diff_so2_arteriovenous	Arteriovenous oxygen saturation difference (%)
+greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	pdelta	amp_self_renewal	Amplitude of the tanh feedback on the stem cell self-renewal probability around 0.5
+greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	thet_E	sf_self_renewal_feedback_erythroid	Weight of the erythroid pool ratio in the self-renewal feedback
