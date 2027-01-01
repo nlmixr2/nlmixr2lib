@@ -2,8 +2,7 @@
 
 # development version
 
-- Add Verner 2013 persistent organic pollutants ([doi:10.1289/ehp.1205552](https://doi.org/10.1289/ehp.1205552)) — children birth to 45 months, prenatal and lactational exposure.
-
+- Add Lebedeva 2012 tamoxifen ([doi:10.1186/1752-0509-6-138](https://doi.org/10.1186/1752-0509-6-138)) -- in vitro / cell-level QSP model of ER-dependent gene expression and transcriptional response to tamoxifen.
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
