@@ -12836,6 +12836,8 @@ navbar:
         href: articles/Li_2023_RC88.html
       - text: "RFIXFc (Diao 2014)"
         href: articles/Diao_2014_rFIXFc.html
+      - text: "RG7232 qsp (Lu 2015)"
+        href: articles/Lu_2015_RG7232_qsp.html
       - text: "RHuEPO romiplostim rat (Fan 2023)"
         href: articles/Fan_2023_rHuEPO_romiplostim.html
       - text: "Rabeprazole (FDA 2013)"
@@ -20485,6 +20487,7 @@ articles:
   - articles/Lu_2014_lipoprotein_qsp
   - articles/Lu_2014_sglt_qsp
   - articles/Lu_2014_trastuzumabemtansine
+  - articles/Lu_2015_RG7232_qsp
   - articles/Lu_2015_dcds5017a_cyno
   - articles/Lu_2015_tacrolimus
   - articles/Lu_2015_vismodegib

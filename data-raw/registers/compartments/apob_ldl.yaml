@@ -1,0 +1,7 @@
+names:
+- apob_ldl
+role: 'Apolipoprotein B carried on LDL particles (mg/dL); one ApoB molecule per particle, so it tracks LDL particle number.'
+example_models: Lu_2015_RG7232_qsp.R
+notes: 'Named in <cargo>_<particle> order (cargo first, particle class second), never the reverse, so a later model adding IDL, Lp(a) or an HDL2/HDL3 split extends the pattern (`ce_idl`, `apob_lpa`, `ce_hdl2`) instead of inverting it.'
+gloss: canonical LDL ApoB state
+section: Lab values and endogenous biomarker compartments
