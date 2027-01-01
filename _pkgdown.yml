@@ -1980,6 +1980,8 @@ navbar:
         href: articles/Oliveira_2026_antiretroviral_implant_rabbit.html
       - text: "Biib107 (Toukam 2025)"
         href: articles/Toukam_2025_biib107.html
+      - text: "Bilastine (Encinas 2021)"
+        href: articles/Encinas_2021_bilastine.html
       - text: "Bilastine (Togawa 2016)"
         href: articles/Togawa_2016_bilastine.html
       - text: "Bilastine flare (Togawa 2016)"
@@ -18862,6 +18864,7 @@ articles:
   - articles/Eloy_2020_levofloxacin
   - articles/Else_2024_tenofovir_dolutegravir
   - articles/Emoto_2016_sirolimus
+  - articles/Encinas_2021_bilastine
   - articles/Engbers_2020_ibuprofen
   - articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse
   - articles/Erameh_2026_lassa_fever

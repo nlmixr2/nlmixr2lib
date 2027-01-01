@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2023 propofol MOAA/S sedation and Bispectral Index PD ([doi:10.17085/apm.22201](https://doi.org/10.17085/apm.22201)) -- female adults undergoing breast cancer surgery with or without prior neoadjuvant chemotherapy.
+- Add Encinas 2021 bilastine ([PAGE 29 Abstr 9618](https://www.page-meeting.org/?abstract=9618)) -- healthy adult volunteers receiving ophthalmic and intravenous bilastine.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
