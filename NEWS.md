@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Budda 2026 dopamine D2 receptor occupancy ([doi:10.1002/cpt.70453](https://doi.org/10.1002/cpt.70453)) — binding-kinetics / receptor-occupancy QSP layer for eight D2 ligands in human striatum.
+- Add Thuy 2026 azithromycin ([doi:10.1016/j.ebiom.2026.106447](https://doi.org/10.1016/j.ebiom.2026.106447)) -- in vitro THP-1 macrophage intracellular and extracellular sigmoid Emax killing of azithromycin-susceptible and azithromycin-resistant Salmonella Typhi, with the THP-1 accumulation curve.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
