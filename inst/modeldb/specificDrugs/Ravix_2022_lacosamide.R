@@ -14,6 +14,7 @@ Ravix_2022_lacosamide <- function() {
   )
   vignette <- "Ravix_2022_lacosamide"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(

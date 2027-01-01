@@ -237,6 +237,37 @@ Feeney_2016_flutriciclamide <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kinflux_frontal",
+    "kefflux_frontal",
+    "kbind_frontal",
+    "kunbind_frontal",
+    "kinflux_parietal",
+    "kefflux_parietal",
+    "kbind_parietal",
+    "kunbind_parietal",
+    "kinflux_temporal",
+    "kefflux_temporal",
+    "kbind_temporal",
+    "kunbind_temporal",
+    "kinflux_occipital",
+    "kefflux_occipital",
+    "kbind_occipital",
+    "kunbind_occipital",
+    "kinflux_thalamus",
+    "kefflux_thalamus",
+    "kbind_thalamus",
+    "kunbind_thalamus",
+    "kinflux_striatum",
+    "kefflux_striatum",
+    "kbind_striatum",
+    "kunbind_striatum",
+    "kinflux_cerebellum",
+    "kefflux_cerebellum",
+    "kbind_cerebellum",
+    "kunbind_cerebellum"
+  )
+
   ini({
     # Feeney 2016 Table 1, '2TC' rows: medians (interquartile range) across the ten
     # subjects of individual 2TC-fix fits. K1 is in mL cm-3 min-1 (Table 1 header

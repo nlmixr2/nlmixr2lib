@@ -36,6 +36,7 @@ Jones_2023_deferoxamine_nanochelator <- function() {
     dosing = "umol",
     concentration = "uM"
   )
+  dosing <- c("depot", "central")
   # The disposition states 'tubular' (renal tubular compartment with saturable
   # reabsorption and first-order elimination) and 'lymph' (lymphatic transit on
   # the SC absorption path) are mechanistic to this model and not canonical.

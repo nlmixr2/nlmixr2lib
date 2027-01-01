@@ -468,7 +468,7 @@ print no coefficients, so they are not packaged.
 * **Residual error.** The sponsor modelled log-transformed concentrations with
   an additive error on the log scale (p. 18), which is proportional error on
   the linear scale. The review does not say whether 0.821 is a variance or an
-  SD; the model reads it as the SD (`propSd = 0.821`), consistent with the
+  SD; the model reads it as the SD (`expSd = 0.821`), consistent with the
   review's remark that the residual error is large (p. 22).
 * **ka** is fixed at the adult value (1.44 1/h, Yoshihara 2005) because the
   pediatric data had little absorption-phase information (p. 22).

@@ -3,6 +3,7 @@ Kane_2022_posaconazole <- function() {
   reference <- "Kane Z, Cheng I, McGarrity O, Chiesa R, Klein N, Cortina-Borja M, Standing J, Gastine S. Model based estimation of posaconazole tablet and suspension oral bioavailability using real world electronic health record (EHR) and therapeutic drug monitoring (TDM) data in children. PAGE 30 (2022) Abstr 10195 [www.page-meeting.org/?abstract=10195]."
   vignette <- "Kane_2022_posaconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "posaconazole", units = "mg", specimen = "administration site", verified = TRUE),
