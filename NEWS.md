@@ -33,8 +33,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Franz 2018 everolimus seizure response, seizure frequency, stomatitis and infection exposure-response ([doi:10.1111/epi.14085](https://doi.org/10.1111/epi.14085)) -- children and adults with tuberous sclerosis complex-associated refractory seizures (EXIST-3).
-
+- Add Howard 2018 doxorubicin two-population chemoresistance dose-response models ([doi:10.1038/s41598-018-30467-w](https://doi.org/10.1038/s41598-018-30467-w)) -- in vitro, MCF-7 breast cancer cells after a 500 nM doxorubicin pulse, untreated controls, and MCF-7 / MCF-7/ADR mixtures.
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Jeon 2016 rocuronium + cisatracurium neuromuscular-block interaction surfaces ([doi:10.4097/kjae.2016.69.4.341](https://doi.org/10.4097/kjae.2016.69.4.341)) -- Greco and Minto response-surface models for the T1% and TOF-ratio endpoints (four model files) in adult surgical patients.

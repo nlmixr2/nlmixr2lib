@@ -1,0 +1,420 @@
+---
+title: "Doxorubicin chemoresistance in MCF-7 breast cancer cells (Howard 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxorubicin chemoresistance in MCF-7 breast cancer cells (Howard 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Howard_2018_doxorubicin_pulse"))$reference`
+* Article: <https://doi.org/10.1038/s41598-018-30467-w>
+* Supplement (Tables S1-S3): Supplementary Information of the article above.
+
+Howard et al. gave MCF-7 breast cancer cells a single 24-h pulse of 500 nM
+doxorubicin and then measured the drug sensitivity of the recovering population
+every week for 8 weeks. Each weekly assay challenged cells with doxorubicin
+(0-144 uM for 24 h) and read the viable fraction. Three dose-response models
+were fitted to the combined data (Table 1):
+
+1. a single static logistic curve (Eq 1);
+2. a single logistic curve whose LD50 and slope are re-estimated every week
+   (Eq 2);
+3. a two-population model (Eq 3): a sensitive and a resistant subpopulation,
+   each with its own logistic curve that does not change with time, mixed in
+   a proportion that is re-estimated every week.
+
+The two-population model had the lowest AIC and mean-squared error (Table 2)
+and is the paper's final model. It is packaged here as three files:
+
+| Model | Data | Source |
+|-------|------|--------|
+| `Howard_2018_doxorubicin_pulse` | pulse-treated MCF-7 populations, weeks 0-8 | Eq 3, Table S3 'Treated' |
+| `Howard_2018_doxorubicin_untreated` | untreated MCF-7 controls, weeks 0-8 | Eq 3, Table S3 'Untreated' |
+| `Howard_2018_doxorubicin_mixture` | validation: known mixtures of wild-type MCF-7 and resistant MCF-7/ADR cells | Eq 3, Table 3 'Model' |
+
+All three are algebraic models with no ODE states, no between-sample
+variability and no dosing records: the challenge concentration enters as the
+covariate `CONC_DOXORUBICIN` (uM), and the readout is `viability`, the fraction
+of cells viable after the 24-h challenge. In the two time-resolved models the
+model time is the week after the pulse, and the resistant fraction at that week
+is read from the weekly estimates.
+
+```{r load-models}
+mod_pulse <- rxode2::rxode(readModelDb("Howard_2018_doxorubicin_pulse"))
+mod_untreated <- rxode2::rxode(readModelDb("Howard_2018_doxorubicin_untreated"))
+mod_mixture <- rxode2::rxode(readModelDb("Howard_2018_doxorubicin_mixture"))
+```
+
+# Population
+
+All data are in vitro. The time-resolved experiment used MCF-7 human breast
+cancer cells (ATCC) cultured in MEM with 10% fetal bovine serum. Five
+independent populations were plated, pulsed with 500 nM doxorubicin for 24 h,
+and then passaged weekly; 300,000 cells per week were plated in a 12-well
+plate and challenged two days later with 0, 4, 14, 24, 36, 48, 60, 72, 84, 96,
+120 or 144 uM doxorubicin for 24 h. Live and dead cells were counted after
+acridine orange / propidium iodide staining (Nexcelom Cellometer VBA). Untreated
+control populations were assayed on the same schedule. The validation
+experiment mixed an EGFP-labelled MCF-7 subline (wild-type sensitivity) with
+the doxorubicin-resistant MCF-7/ADR line at 1:0, 3:1, 1:1, 1:3 and 0:1, and
+assayed each mixture the same way (Methods).
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Howard_2018_doxorubicin_pulse")()$population)
+```
+
+# Source trace
+
+Every value carries an in-file comment pointing to its source. They are
+collected here.
+
+| Parameter / equation | Pulse | Untreated | Mixture | Source |
+|----------------------|-------|-----------|---------|--------|
+| Viability equation | Eq 3 | Eq 3 | Eq 3 | Methods Eq 3; Table 1 |
+| `lrbase` (Vmax) | 1 (fixed) | 1 (fixed) | 1 (fixed) | not reported; see Assumptions |
+| `lic50_sensitive` (c_sens, uM) | 22.4 | 22.4 | 35.95 | Table S3 'LD50 sens'; Table 3 'LD50WT' |
+| `lic50_resistant` (c_res, uM) | 79.7 | 79.7 | 186.7 | Table S3 'LD50 res'; Table 3 'LD50ADR' |
+| `lslope_sensitive` (m_sens, 1/uM) | 0.115 | 0.115 | 0.060 | Table S3 'slope sens'; Table 3 'slopeWT' |
+| `lslope_resistant` (m_res, 1/uM) | 0.043 | 0.043 | 0.028 | Table S3 'slope res'; Table 3 'slopeADR' |
+| `frac_resistant_week0` ... `week8` | 0.497, 0.507, 0.733, 0.597, 0.585, 0.563, 0.548, 0.551, 0.499 | 0.497, 0.381, 0.464, 0.270, 0.392, 0.381, 0.406, 0.464, 0.361 | -- | Table S3 'fracres t = 0wk' ... '8wk' |
+| `frac_resistant` | -- | -- | 0.44 | Table 3 'frac25%ADR' (Model) |
+| `addSd_viability` | sqrt(0.024) | 0 (fixed) | 0 (fixed) | Table 2 'Mean-squared error'; not reported for the other fits |
+
+# Resistant fraction over time (Figure 2c)
+
+At an integer week the time-resolved models return exactly the weekly estimate
+of Table S3. Between weeks the fraction is joined linearly, which is how
+Figure 2c draws it.
+
+```{r frac-time}
+week_grid <- seq(0, 8, by = 0.25)
+# One subject per concentration; the models have no random effects, so
+# rxode2's "multi-subject simulation without 'omega'" warning is expected and
+# muffled here, and only here.
+solve_grid <- function(mod, grid) {
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, grid, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  if (is.null(out$id)) out$id <- 1L
+  stopifnot(nrow(out) == nrow(grid), !anyNA(out$viability))
+  out
+}
+frac_events <- data.frame(id = 1L, time = week_grid, evid = 0L, CONC_DOXORUBICIN = 0)
+frac_time <- bind_rows(
+  solve_grid(mod_pulse, frac_events) |> mutate(arm = "Pulse-treated"),
+  solve_grid(mod_untreated, frac_events) |> mutate(arm = "Untreated")
+) |>
+  select(arm, time, frac_resistant)
+
+table_s3 <- tibble(
+  week = 0:8,
+  `Pulse-treated` = c(0.497, 0.507, 0.733, 0.597, 0.585, 0.563, 0.548, 0.551, 0.499),
+  Untreated = c(0.497, 0.381, 0.464, 0.270, 0.392, 0.381, 0.406, 0.464, 0.361)
+) |>
+  pivot_longer(-week, names_to = "arm", values_to = "published")
+
+at_weeks <- frac_time |>
+  filter(time %in% 0:8) |>
+  rename(week = time) |>
+  inner_join(table_s3, by = c("arm", "week"))
+stopifnot(
+  nrow(at_weeks) == 18L,
+  max(abs(at_weeks$frac_resistant - at_weeks$published)) < 1e-12
+)
+
+ggplot(frac_time, aes(time, frac_resistant, colour = arm)) +
+  geom_line() +
+  geom_point(data = table_s3, aes(week, published)) +
+  scale_x_continuous(breaks = 0:8) +
+  labs(
+    x = "Weeks after the doxorubicin pulse",
+    y = "Resistant fraction",
+    colour = NULL,
+    caption = "Replicates Figure 2c of Howard 2018 (pulse-treated); points are Table S3."
+  ) +
+  theme_bw()
+```
+
+In the pulse-treated populations the resistant fraction rises from 0.50 to a
+peak of 0.73 at week 2 and drifts back to 0.50 by week 8; in the untreated
+controls it stays between 0.27 and 0.50.
+
+# Dose-response at weeks 2 and 8 (Figure 3a)
+
+Figure 3a overlays the two-population model on the week-2 and week-8 assays.
+The model curves of that panel were digitised by the maintainers (pixel colour
+extraction from the published figure) at the concentrations below.
+
+```{r fig3a}
+fig3a <- tibble(
+  conc = c(0, 10, 30, 40, 50, 60, 70, 80, 90, 100, 120),
+  week2 = c(0.803, 0.768, 0.621, 0.553, 0.497, 0.443, 0.382, 0.318, 0.254, 0.193, 0.102),
+  week8 = c(0.885, 0.822, 0.561, 0.456, 0.389, 0.339, 0.290, 0.241, 0.192, 0.146, 0.077)
+) |>
+  pivot_longer(-conc, names_to = "week", values_to = "digitised") |>
+  mutate(week = as.integer(sub("week", "", week)))
+
+conc_grid <- seq(0, 220, by = 2)
+curve_events <- expand.grid(week = c(2L, 8L), conc = conc_grid) |>
+  mutate(id = row_number(), time = week, evid = 0L, CONC_DOXORUBICIN = conc)
+curves <- solve_grid(mod_pulse, select(curve_events, id, time, evid, CONC_DOXORUBICIN)) |>
+  mutate(week = as.integer(time), conc = CONC_DOXORUBICIN) |>
+  select(week, conc, viability)
+
+cmp3a <- fig3a |>
+  inner_join(curves, by = c("week", "conc")) |>
+  group_by(week) |>
+  mutate(
+    vmax_implied = digitised / viability,
+    shape_pct_diff = 100 * ((digitised / digitised[conc == 0]) / (viability / viability[conc == 0]) - 1)
+  ) |>
+  ungroup()
+stopifnot(nrow(cmp3a) == nrow(fig3a))
+
+knitr::kable(
+  cmp3a |>
+    rename(
+      "Week" = week, "Doxorubicin (uM)" = conc, "Figure 3a" = digitised,
+      "Model (Vmax = 1)" = viability, "Ratio" = vmax_implied,
+      "Shape difference (%)" = shape_pct_diff
+    ),
+  digits = 3,
+  caption = "Figure 3a curves against the packaged pulse model. 'Shape difference' compares the two curves after each is divided by its own value at 0 uM."
+)
+```
+
+The ratio of the published curve to the packaged one is nearly constant within
+each week (about 0.84 at week 2 and 0.93-0.95 at week 8 up to 70 uM). That
+constant is the drug-free viability `Vmax` the authors used for that week's
+assay, which the paper does not report and the packaged models fix at 1. After
+dividing each curve by its own drug-free value the shapes agree to within a few
+percent through 100 uM; above that the published curves fall slightly faster,
+as a resistant-subpopulation slope at the upper end of its confidence interval
+(0.050) would give.
+
+```{r fig3a-check}
+shape_check <- filter(cmp3a, conc > 0, conc <= 100)
+stopifnot(
+  nrow(shape_check) == 18L,
+  # Deterministic model against fixed digitised values: a transcription error
+  # in an LD50, slope or weekly fraction moves these by tens of percent.
+  median(abs(shape_check$shape_pct_diff)) < 3,
+  max(abs(shape_check$shape_pct_diff)) < 8
+)
+```
+
+```{r fig3a-plot}
+vmax_week <- cmp3a |>
+  filter(conc <= 70) |>
+  group_by(week) |>
+  summarise(vmax = median(vmax_implied), .groups = "drop")
+curves_scaled <- curves |>
+  inner_join(vmax_week, by = "week") |>
+  mutate(
+    `Vmax = 1 (packaged)` = viability,
+    `Vmax from Figure 3a` = viability * vmax
+  ) |>
+  pivot_longer(c(`Vmax = 1 (packaged)`, `Vmax from Figure 3a`), names_to = "scale", values_to = "pred")
+
+ggplot(curves_scaled, aes(conc, pred, colour = factor(week), linetype = scale)) +
+  geom_line() +
+  geom_point(data = fig3a, aes(conc, digitised, colour = factor(week)), inherit.aes = FALSE) +
+  labs(
+    x = "Doxorubicin (uM)", y = "Viability", colour = "Week", linetype = NULL,
+    caption = "Replicates Figure 3a of Howard 2018; points are the digitised published model curves."
+  ) +
+  theme_bw()
+```
+
+# The two-population model against the single dynamic model (Figure 2b)
+
+The single dynamic model (Eq 2, not packaged) re-estimated one LD50 per week;
+Table S2 prints those LD50s, and Figure 2b plots them. A curve of the packaged
+two-population model crosses `Vmax / 2` (0.5 here, with `Vmax` fixed at 1)
+at a concentration that plays the same role: in Eqs 1 and 2 the LD50 `c` is
+exactly the concentration at which viability is `Vmax / 2`. The two are fitted independently to the same data,
+so they need not coincide, but the two-population model should carry the same
+time course.
+
+```{r ld50-compare}
+half_max_conc <- function(mod, week) {
+  ev <- data.frame(id = seq_along(conc_grid), time = week, evid = 0L, CONC_DOXORUBICIN = conc_grid)
+  out <- solve_grid(mod, ev)
+  v <- out$viability[order(out$id)]
+  # Eqs 1-2 define the LD50 as the concentration giving Vmax / 2.
+  target <- 0.5
+  stopifnot(v[1] > target, v[length(v)] < target)
+  # approx() with ties = "ordered" needs increasing x; viability decreases
+  # with concentration, so both vectors are reversed.
+  x50 <- stats::approx(rev(v), rev(conc_grid), xout = target, ties = "ordered")$y
+  stopifnot(!is.na(x50))
+  x50
+}
+table_s2 <- tibble(
+  week = 0:8,
+  ld50_pulse = c(43.6, 45.0, 67.1, 53.9, 50.9, 50.2, 49.8, 48.9, 46.2),
+  ld50_untreated = c(43.6, 36.4, 41.4, 31.0, 37.7, 37.1, 38.2, 41.8, 36.1)
+)
+ld50_cmp <- table_s2 |>
+  rowwise() |>
+  mutate(
+    half_pulse = half_max_conc(mod_pulse, week),
+    half_untreated = half_max_conc(mod_untreated, week)
+  ) |>
+  ungroup() |>
+  mutate(
+    pct_pulse = 100 * (half_pulse / ld50_pulse - 1),
+    pct_untreated = 100 * (half_untreated / ld50_untreated - 1)
+  )
+
+knitr::kable(
+  ld50_cmp |>
+    rename(
+      "Week" = week,
+      "Table S2 LD50, pulse (uM)" = ld50_pulse,
+      "Two-population, conc. at Vmax / 2, pulse (uM)" = half_pulse,
+      "Difference, pulse (%)" = pct_pulse,
+      "Table S2 LD50, untreated (uM)" = ld50_untreated,
+      "Two-population, conc. at Vmax / 2, untreated (uM)" = half_untreated,
+      "Difference, untreated (%)" = pct_untreated
+    ),
+  digits = 1,
+  caption = "Weekly LD50 of the single dynamic model (Table S2) against the concentration at which the packaged two-population models give Vmax / 2."
+)
+
+stopifnot(
+  # Same peak week in both models (the paper's central finding).
+  which.max(ld50_cmp$ld50_pulse) == which.max(ld50_cmp$half_pulse),
+  ld50_cmp$week[which.max(ld50_cmp$half_pulse)] == 2L,
+  # Same week-to-week pattern.
+  stats::cor(ld50_cmp$ld50_pulse, ld50_cmp$half_pulse) > 0.95,
+  # The two-population curve sits 7-18% below the logistic LD50 every week.
+  all(ld50_cmp$pct_pulse < -5), all(ld50_cmp$pct_pulse > -20),
+  all(ld50_cmp$pct_untreated < -5), all(ld50_cmp$pct_untreated > -20)
+)
+```
+
+Both models put the peak of resistance at week 2 and follow the same weekly
+pattern (correlation 0.99 across the nine weeks in the pulse-treated arm).
+The concentration at which the two-population curve reaches `Vmax / 2` sits
+7-18% below the single-curve LD50 in every week and both arms: a sum of two logistics with
+distinct LD50s is broader than a single logistic, and the single curve fitted
+through the same points crosses `Vmax / 2` at a higher concentration.
+
+# Validation mixtures (Figure 5 and Table 3)
+
+The mixture model shares one sensitive and one resistant curve across all
+five mixtures and estimates one resistant fraction per mixture. The packaged
+`frac_resistant` is the estimate for the nominal 25% MCF-7/ADR mixture; the
+others are evaluated by overriding it.
+
+```{r mixtures}
+table3 <- tibble(
+  mixture = c("0% ADR", "25% ADR", "50% ADR", "75% ADR", "100% ADR"),
+  measured = c(0.07, 0.30, 0.54, 0.83, 1.0),
+  model = c(0.05, 0.44, 0.75, 0.91, 1)
+)
+mix_conc <- seq(0, 600, by = 5)
+mix_curves <- bind_rows(lapply(seq_len(nrow(table3)), function(i) {
+  m <- rxode2::ini(mod_mixture, frac_resistant = table3$model[i])
+  ev <- data.frame(id = seq_along(mix_conc), time = 0, evid = 0L, CONC_DOXORUBICIN = mix_conc)
+  solve_grid(m, ev) |>
+    mutate(mixture = table3$mixture[i], conc = CONC_DOXORUBICIN) |>
+    select(mixture, conc, viability)
+})) |>
+  mutate(mixture = factor(mixture, levels = table3$mixture))
+
+ggplot(mix_curves, aes(conc, viability, colour = mixture)) +
+  geom_line() +
+  labs(
+    x = "Doxorubicin (uM)", y = "Viability (relative to drug-free maximum)", colour = NULL,
+    caption = "Replicates the model curves of Figure 5a of Howard 2018."
+  ) +
+  theme_bw()
+```
+
+Table 3 also gives the LD50 of each pure cell line fitted on its own with the
+single static model (the 'Measured' column: 37.1 uM for wild-type MCF-7 and
+187.5 uM for MCF-7/ADR). The mixture model's curves for the nearly pure
+mixtures should cross `Vmax / 2` close to these independently fitted
+LD50s.
+
+```{r mixture-check}
+mix_half <- mix_curves |>
+  group_by(mixture) |>
+  arrange(conc, .by_group = TRUE) |>
+  summarise(
+    half_max = stats::approx(rev(viability), rev(conc), xout = 0.5, ties = "ordered")$y,
+    .groups = "drop"
+  ) |>
+  mutate(
+    single_static_ld50 = c(37.1, NA, NA, NA, 187.5),
+    pct_diff = 100 * (half_max / single_static_ld50 - 1)
+  )
+knitr::kable(
+  mix_half |>
+    rename(
+      "Mixture" = mixture, "Mixture model, conc. at Vmax / 2 (uM)" = half_max,
+      "Pure-line single static LD50 (uM)" = single_static_ld50, "Difference (%)" = pct_diff
+    ),
+  digits = 1
+)
+stopifnot(!anyNA(mix_half$half_max))
+pure <- filter(mix_half, !is.na(single_static_ld50))
+stopifnot(nrow(pure) == 2L, all(abs(pure$pct_diff) < 5))
+```
+
+# Assumptions and deviations
+
+* **Vmax.** Eqs 1-3 scale viability by `Vmax`, the viability of the cell
+  population with no drug, "included to normalize for naturally occurring cell
+  death". It is not among the fitted parameters counted in Table 2 and no value
+  is printed. Figure 3a shows that it differed between assays (about 0.84 at
+  week 2 and 0.93-0.95 at week 8). The packaged models fix it at 1
+  (`lrbase = log(1)`), so `viability` is relative to the drug-free maximum;
+  set `lrbase` to the log of an assay's own drug-free viability to reproduce
+  absolute values.
+* **Time between assay weeks.** The resistant fraction was estimated only at
+  weeks 0-8. Between weeks the packaged models interpolate linearly, as
+  Figure 2c joins the estimates "for visual aid"; before week 0 and after
+  week 8 they hold the end values. Only integer-week predictions are
+  estimates.
+* **Untreated arm.** Table S3 prints the same four LD50s and slopes, and the
+  same week-0 fraction, in its Treated and Untreated columns, so the untreated
+  model shares them. Its 'slope sens' cell is printed as '0115' with bounds
+  '0.03'-'0.0158'; it is read as 0.115, the value in the Treated column.
+* **Mixture fractions.** The Table 3 'Model' estimate for the 50% MCF-7/ADR
+  mixture is printed as 0.075; Figure 5b plots it at about 75%, so it is read
+  as 0.75. The other Table 3 entries are used as printed.
+* **Residual error.** Table 2 reports a mean-squared error of 0.024 for the
+  two-population fit to the pulse-treated time course, taken as the residual
+  variance on the viability-fraction scale (`addSd_viability = sqrt(0.024)`).
+  No residual magnitude is reported for the untreated or mixture fits, so
+  theirs is `fixed(0)`.
+* **LD50s quoted in the text.** The Results quote the week-2 and week-8 LD50s
+  of the single dynamic model as 67.2 and 46.4 uM; Table S2 prints 67.1 and
+  46.2. The comparison above uses Table S2.
+* **Models not packaged.** The single static (Eq 1, Table S1) and single
+  dynamic (Eq 2, Table S2) models were rejected by AIC in favour of the
+  two-population model (Table 2), and are used here only as comparisons. The
+  growth-rate-based counts of resistant and sensitive cells (Figure 4) are
+  empirical summaries, not a model.
