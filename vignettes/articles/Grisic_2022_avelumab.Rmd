@@ -1,0 +1,531 @@
+---
+title: "Avelumab PK and tumor growth dynamics in Merkel cell carcinoma (Grisic 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Avelumab PK and tumor growth dynamics in Merkel cell carcinoma (Grisic 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Grisic_2022_avelumab"))$reference`
+* Description (joint PK / tumor model): `r rxode2::rxode(readModelDb("Grisic_2022_avelumab"))$description`
+* Description (dropout model): `r rxode2::rxode(readModelDb("Grisic_2022_avelumab_dropout"))$description`
+* Article: <https://doi.org/10.1158/1078-0432.CCR-21-2662> (open access, PMC9365383)
+
+Grisic et al. fitted one joint NONMEM model of avelumab plasma concentration
+and tumor size (TS, the RECIST 1.1 sum of longest diameters of the target
+lesions). The interaction runs both ways. Avelumab concentration slows the
+exponential decay of the tumor-shrinkage rate. The model-predicted tumor size
+raises avelumab clearance linearly. The authors also fitted a separate
+visit-level logistic model of dropout from tumor assessment. They used it to
+simulate informative dropout in the tumor-size VPC. The paper's two models
+are packaged as two files:
+
+* `Grisic_2022_avelumab`: the joint PK / tumor growth dynamics model (Eqs. 1-6).
+* `Grisic_2022_avelumab_dropout`: the logistic dropout model (Eqs. 7-8).
+
+# Population
+
+The PK data were pooled from three trials, 147 patients in all:
+
+* JAVELIN Merkel 200 part A: 77 patients with chemotherapy-pretreated
+  metastatic Merkel cell carcinoma, avelumab 10 mg/kg IV every 2 weeks,
+  644 PK observations and all 338 tumor-size observations.
+* JAVELIN Solid Tumor (dose escalation): 53 patients, 877 PK observations.
+* JAVELIN Solid Tumor JPN (dose escalation): 17 patients, 314 PK observations.
+
+The patients in the two dose-escalation trials had metastatic or locally
+advanced solid tumors. Tumor size was assessed every 6 weeks for 12 months
+and every 12 weeks after that. The paper prints no demographic table. It
+states that the median baseline albumin was 40 g/L and that the tumor size
+used to centre the clearance effect was 51 mm (Table 1 row labels).
+
+```{r population}
+str(readModelDb("Grisic_2022_avelumab")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(central)` | `-CL * TSeffect * Albeffect / Vc * Ac - Q/Vc * Ac + Q/Vp * Ap` | Eq. 1 |
+| `ts_effect` | `1 + TS_CL * (TS - 51)` | Eq. 2; centring value from Table 1 row label |
+| `alb_effect` | `1 + Alb_CL * (ALB - 40)` | Eq. 3; centring value from Table 1 row label |
+| `d/dt(peripheral1)` | `-Q/Vp * Ap + Q/Vc * Ac` | Eq. 4 |
+| `d/dt(tumor_size)` | `KG * TS - KD * TS * exp(-lambda * t)` | Eq. 5 |
+| `lambda` | `lambda0 * (1 - Exposure_effect * Ac/Vc)` | Eq. 6 |
+| `lcl` | log(0.0236 L/h) | Table 1 |
+| `lvc` | log(3.29 L) | Table 1 |
+| `lq` | log(0.022 L/h) | Table 1 |
+| `lvp` | log(1.1 L) | Table 1 |
+| `e_alb_cl` | -0.0193 per g/L | Table 1 'Effect of albumin on CL' |
+| `e_tumor_size_cl` | 0.00476 per mm | Table 1 'Effect of TS on CL' |
+| `lrbase` | log(93.5 mm) | Table 1 'Baseline TS' |
+| `lkkill` | log(0.105 /month) | Table 1 'KD' |
+| `lkgrow` | log(0.0321 /month) | Table 1 'KG' |
+| `llambda` | log(0.199 /month) | Table 1 'lambda' |
+| `e_conc_lambda` | 0.00052 per ug/mL | Table 1 'Effect of drug concentration on effect decay' |
+| `boxcox_lrbase` | -0.391 | Table 1 'Box-Cox for baseline TS' |
+| `boxcox_llambda` | -2.97 | Table 1 'Box-Cox for effect decay' |
+| `etalcl`, `etalvc` | 0.31^2, 0.25^2 | Table 1 IIV 31 and 25 %CV |
+| `etalkkill`, `etalkgrow` | 1.71^2, 0.63^2 | Table 1 IIV 171 and 63 %CV |
+| `etalrbase`, `etallambda` | 0.483, 0.415 | Table 1 IIV variances |
+| `etaRUV_Cc`, `etaRUV_tumor_size` | 0.54^2, 0.59^2 | Table 1 IIV of PK RUV and TS RUV, %CV |
+| `propSd`, `addSd` | 0.139, 2.55 ug/mL | Table 1 RUV PK |
+| `propSd_tumor_size`, `addSd_tumor_size` | 0.196, 0.0113 mm | Table 1 RUV TS |
+| `logit_dropout` | `theta0 + theta_CBTS * CBTS + theta_PRD * PD` | Eq. 7 |
+| `prob_dropout` | `exp(LP) / (1 + exp(LP))` | Eq. 8 |
+| `logitp_dropout` | -2.03 (fixed) | Table 1 'Dropout: Intercept logit' |
+| `e_rcfb_sld_pred_p_dropout` | 1.76 (fixed) | Table 1 'Dropout: Effect of relative change from baseline TS' |
+| `e_progression_sld_p_dropout` | 1.91 (fixed) | Table 1 'Dropout: Effect of progressive disease' |
+
+# Typical patients of Figure 5
+
+Figure 5 of the paper simulates nine typical patients over 12 weeks of
+treatment. They differ only in their initial clearance (0.0147, 0.0239 and
+0.0382 L/h) and their initial tumor size (33.5, 99.7 and 208.3 mm), which are
+the 5th, 50th and 95th percentiles of the individual Bayes estimates. All
+other parameters are typical and albumin is at its 40 g/L median. Each
+patient's clearance and baseline tumor size are set through `etalcl` and
+`etalrbase`. Because the baseline-tumor-size eta is Box-Cox transformed, the
+eta that gives a chosen baseline is found by inverting the transform.
+
+```{r fig5-setup}
+mod <- readModelDb("Grisic_2022_avelumab")
+ui <- rxode2::rxode2(mod)
+theta <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+# Inverse of the Petersson Box-Cox transform used in model():
+# phi = (exp(eta)^shape - 1) / shape, rbase = exp(lrbase + phi).
+etaForBaseline <- function(ts0, shape = theta[["boxcox_lrbase"]]) {
+  phi <- log(ts0 / exp(theta[["lrbase"]]))
+  log(1 + shape * phi) / shape
+}
+
+eta_names <- c(
+  "etalcl", "etalvc", "etalrbase", "etalkkill", "etalkgrow", "etallambda",
+  "etaRUV_Cc", "etaRUV_tumor_size"
+)
+
+# Avelumab 800 mg as a 1-h infusion every 2 weeks (10 mg/kg at 80 kg).
+dose_mg <- 800
+dose_times <- seq(0, 10 * 168, by = 336)
+
+makeEvents <- function(subjects, obs_times) {
+  doses <- tidyr::crossing(id = subjects$id, time = dose_times) |>
+    mutate(evid = 1L, amt = dose_mg, rate = dose_mg / 1, cmt = "central", dvid = NA_integer_)
+  # The model has two error endpoints (Cc and tumor_size), so observation rows
+  # nominate an endpoint with dvid; both outputs come back as columns.
+  obs <- tidyr::crossing(id = subjects$id, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = NA_character_, dvid = 1L)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    left_join(subjects, by = "id")
+}
+
+scen <- tidyr::crossing(cl0 = c(0.0147, 0.0239, 0.0382), ts0 = c(33.5, 99.7, 208.3)) |>
+  mutate(
+    id = row_number(),
+    ALB = 40,
+    etalcl = log(cl0 / exp(theta[["lcl"]])),
+    etalrbase = etaForBaseline(ts0),
+    etalvc = 0, etalkkill = 0, etalkgrow = 0, etallambda = 0,
+    etaRUV_Cc = 0, etaRUV_tumor_size = 0
+  )
+
+ev_fig5 <- makeEvents(scen, seq(0, 12 * 168, by = 2))
+sim_fig5 <- rxode2::rxSolve(mod, events = ev_fig5, omega = NA, returnType = "data.frame") |>
+  left_join(select(scen, id, cl0, ts0), by = "id") |>
+  mutate(
+    panel = sprintf("TS0 = %.1f mm, CL0 = %.4f L/h", ts0, cl0),
+    week = time / 168
+  )
+stopifnot(!anyNA(sim_fig5$Cc), !anyNA(sim_fig5$tumor_size))
+```
+
+```{r fig5-conc, fig.height = 6}
+ggplot(sim_fig5, aes(week, Cc)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~panel) +
+  labs(
+    x = "Weeks", y = "Avelumab concentration (ug/mL)",
+    caption = "Replicates the top panels of Figure 5 of Grisic 2022."
+  )
+```
+
+```{r fig5-tumor, fig.height = 6}
+sim_fig5 |>
+  group_by(id) |>
+  mutate(pct_change = 100 * (tumor_size / first(tumor_size) - 1)) |>
+  ungroup() |>
+  ggplot(aes(week, pct_change)) +
+  geom_line(colour = "purple4") +
+  facet_wrap(~panel) +
+  labs(
+    x = "Weeks", y = "Change in tumor size from baseline (%)",
+    caption = "Replicates the bottom panels of Figure 5 of Grisic 2022."
+  )
+```
+
+The figure shows the same behaviour. A larger tumor raises clearance and
+lowers the trough, and a higher initial clearance lowers it further. The
+tumor shrinks by about 12.5% over 12 weeks in all nine patients, because at
+these concentrations the exposure effect on the decay constant is small.
+
+```{r fig5-check}
+fig5_summary <- sim_fig5 |>
+  group_by(id, ts0, cl0) |>
+  summarise(
+    cmax_dose1 = max(Cc[time <= 336]),
+    trough_dose1 = Cc[time == 336],
+    trough_dose6 = Cc[time == 10 * 168],
+    pct_change_wk12 = 100 * (last(tumor_size) / first(tumor_size) - 1),
+    .groups = "drop"
+  )
+knitr::kable(
+  fig5_summary |>
+    select(-id) |>
+    mutate(cl0 = sprintf("%.4f", cl0)) |>
+    rename(
+      "Initial TS (mm)" = ts0, "Initial CL (L/h)" = cl0,
+      "Cmax, dose 1 (ug/mL)" = cmax_dose1, "Trough, dose 1 (ug/mL)" = trough_dose1,
+      "Trough before dose 6 (ug/mL)" = trough_dose6,
+      "TS change at week 12 (%)" = pct_change_wk12
+    ),
+  digits = 3
+)
+
+stopifnot(
+  # Figure 5: the first-dose peak is about 240 ug/mL in every panel (dose / Vc
+  # = 243 ug/mL for an 800 mg dose).
+  all(abs(fig5_summary$cmax_dose1 - 240) < 25),
+  # Figure 5: every panel ends near -12.5% at 12 weeks.
+  all(abs(fig5_summary$pct_change_wk12 + 12.5) < 1.5),
+  # Bidirectional effect: within each clearance column the trough falls as the
+  # initial tumor grows.
+  all(tapply(fig5_summary$trough_dose1, fig5_summary$cl0, function(x) all(diff(x) < 0)))
+)
+```
+
+# Closed-form checks of the tumor equation and the clearance terms
+
+With the exposure effect switched off (`e_conc_lambda = 0`), lambda is a
+constant. Eq. 5 then integrates to
+`TS(t) = TS0 * exp(KG * t - KD * (1 - exp(-lambda0 * t)) / lambda0)`.
+Both sides use the same parameters, so the solver must match the formula to
+within its numerical tolerance.
+
+```{r closed-form-tumor}
+mod_noexp <- mod |> rxode2::ini(e_conc_lambda = 0)
+sim_noexp <- rxode2::rxSolve(
+  mod_noexp, events = filter(ev_fig5, id == 5), omega = NA,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+)
+month_h <- 365.25 / 12 * 24
+kg <- exp(theta[["lkgrow"]]) / month_h
+kd <- exp(theta[["lkkill"]]) / month_h
+l0 <- exp(theta[["llambda"]]) / month_h
+ts_closed <- sim_noexp$tumor_size[1] *
+  exp(kg * sim_noexp$time - kd * (1 - exp(-l0 * sim_noexp$time)) / l0)
+stopifnot(max(abs(sim_noexp$tumor_size / ts_closed - 1)) < 1e-6)
+
+# Clearance at time zero is the identity of Eqs. 1-3.
+cl_t0 <- sim_fig5 |>
+  filter(time == 0) |>
+  mutate(cl_expected = cl0 * (1 + theta[["e_tumor_size_cl"]] * (ts0 - 51)))
+stopifnot(max(abs(cl_t0$cl / cl_t0$cl_expected - 1)) < 1e-8)
+```
+
+The albumin effect is linear in the albumin difference from 40 g/L. Albumin
+of 30 g/L raises clearance by 19.3% and 50 g/L lowers it by 19.3%.
+
+```{r albumin}
+alb_subjects <- tibble(
+  id = 1:3, ALB = c(30, 40, 50),
+  etalcl = 0, etalvc = 0, etalrbase = 0, etalkkill = 0, etalkgrow = 0,
+  etallambda = 0, etaRUV_Cc = 0, etaRUV_tumor_size = 0
+)
+sim_alb <- rxode2::rxSolve(
+  mod, events = makeEvents(alb_subjects, c(0, 336)), omega = NA, returnType = "data.frame"
+)
+cl_alb <- sim_alb |> filter(time == 0) |> select(ALB, cl)
+cl_alb$ratio_to_40 <- cl_alb$cl / cl_alb$cl[cl_alb$ALB == 40]
+knitr::kable(
+  cl_alb |> rename("Albumin (g/L)" = ALB, "CL at time 0 (L/h)" = cl, "Ratio to 40 g/L" = ratio_to_40),
+  digits = 4
+)
+stopifnot(max(abs(cl_alb$ratio_to_40 - (1 - 0.0193 * (cl_alb$ALB - 40)))) < 1e-8)
+```
+
+# PKNCA validation
+
+The paper reports no NCA. The check below therefore compares PKNCA with an
+exact quantity. With the tumor-size effect on clearance switched off
+(`e_tumor_size_cl = 0`), clearance is constant, so after a single dose
+`AUC(0-inf) = Dose / CL`. The tumor-size effect is what makes avelumab's
+clearance time-varying. It is checked separately, by the identity at time
+zero above and by Figure 5. Two single doses are compared: the 800 mg flat
+dose, and 10 mg/kg at 70 kg (700 mg).
+
+```{r pknca}
+mod_nots <- mod |> rxode2::ini(e_tumor_size_cl = 0)
+nca_subjects <- tibble(
+  id = 1:2, treatment = c("800 mg", "700 mg (10 mg/kg, 70 kg)"), amt_mg = c(800, 700),
+  ALB = 40, etalcl = 0, etalvc = 0, etalrbase = 0, etalkkill = 0, etalkgrow = 0,
+  etallambda = 0, etaRUV_Cc = 0, etaRUV_tumor_size = 0
+)
+obs_nca <- sort(unique(c(0, 0.5, 1, 1.5, 2, 4, 8, 12, 24, seq(48, 3000, by = 24))))
+ev_nca <- bind_rows(
+  nca_subjects |> mutate(time = 0, evid = 1L, amt = amt_mg, rate = amt_mg, cmt = "central", dvid = NA_integer_),
+  tidyr::crossing(nca_subjects, time = obs_nca) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = NA_character_, dvid = 1L)
+) |>
+  arrange(id, time, desc(evid))
+sim_nca <- rxode2::rxSolve(
+  mod_nots, events = ev_nca, omega = NA, returnType = "data.frame", keep = "treatment"
+)
+stopifnot(!anyNA(sim_nca$Cc), all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+
+conc_df <- sim_nca |>
+  select(id, time, Cc, treatment) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_df <- ev_nca |> filter(evid == 1) |> select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(select(nca_subjects, treatment, amt_mg), by = "treatment") |>
+  mutate(
+    cl_typical = exp(theta[["lcl"]]),
+    auc_expected = amt_mg / cl_typical,
+    pct_diff = 100 * (aucinf.obs / auc_expected - 1)
+  )
+knitr::kable(
+  nca_df |>
+    select(treatment, cmax, tmax, half.life, aucinf.obs, auc_expected, pct_diff) |>
+    rename(
+      "Treatment" = treatment, "Cmax (ug/mL)" = cmax, "Tmax (h)" = tmax,
+      "Terminal t1/2 (h)" = half.life, "AUC0-inf, PKNCA (ug*h/mL)" = aucinf.obs,
+      "Dose / CL (ug*h/mL)" = auc_expected, "Difference (%)" = pct_diff
+    ),
+  digits = 3
+)
+stopifnot(all(abs(nca_df$pct_diff) < 1))
+```
+
+# Stochastic simulation and the tumor-size VPC
+
+A virtual cohort of 200 patients receives 800 mg every 2 weeks for 24 weeks,
+with albumin at the 40 g/L median. The etas are drawn in base R from the
+model's omega matrix and passed in as event columns. This makes the cohort
+identical on any machine. Only individual predictions are shown; residual
+error is not added.
+
+```{r cohort}
+set.seed(20220401)
+n_sub <- 200
+omega <- ui$omega
+cohort <- tibble(id = seq_len(n_sub), ALB = 40)
+for (e in eta_names) cohort[[e]] <- rnorm(n_sub, 0, sqrt(omega[e, e]))
+cohort$etaRUV_Cc <- 0
+cohort$etaRUV_tumor_size <- 0
+
+dose_times <- seq(0, 22 * 168, by = 336)
+ev_cohort <- makeEvents(cohort, seq(0, 24 * 168, by = 24))
+sim_cohort <- rxode2::rxSolve(mod, events = ev_cohort, omega = NA, returnType = "data.frame")
+stopifnot(!anyNA(sim_cohort$Cc), !anyNA(sim_cohort$tumor_size))
+stopifnot(all(sim_cohort$tumor_size > 0))
+```
+
+```{r vpc-tumor}
+sim_cohort |>
+  mutate(week = time / 168) |>
+  group_by(week) |>
+  summarise(
+    q30 = quantile(tumor_size, 0.30), q50 = median(tumor_size), q70 = quantile(tumor_size, 0.70),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(week, q50)) +
+  geom_ribbon(aes(ymin = q30, ymax = q70), alpha = 0.25, fill = "steelblue") +
+  geom_line() +
+  labs(
+    x = "Time since first dose (weeks)", y = "Tumor size (mm)",
+    caption = paste(
+      "Median and 30th-70th percentiles of the predicted tumor size, without dropout.",
+      "Compare Supplementary Figure 4 of Grisic 2022, which simulates with dropout."
+    )
+  )
+```
+
+```{r vpc-conc}
+sim_cohort |>
+  mutate(week = time / 168) |>
+  group_by(week) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(week, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25, fill = "steelblue") +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time since first dose (weeks)", y = "Avelumab concentration (ug/mL)")
+```
+
+```{r cohort-check}
+troughs <- sim_cohort |> filter(time == 336)
+typical_trough <- fig5_summary$trough_dose1[fig5_summary$ts0 == 99.7 & fig5_summary$cl0 == 0.0239]
+# The centre of the cohort sits near the typical patient; a mis-scaled
+# clearance, volume or dose moves it by much more than 30%.
+stopifnot(abs(log(median(troughs$Cc) / typical_trough)) < log(1.3))
+```
+
+# Dropout model
+
+The dropout model gives the probability that a patient drops out of tumor
+assessment at a planned visit. It uses two predictors: the fractional change
+from baseline in tumor size predicted by the joint model (`RCFB_SLD_PRED`),
+and RECIST 1.1 progressive disease (`PROGRESSION_SLD`, at least 20% and 5 mm
+above the nadir). The predictors are computed at each 6-weekly visit from the
+cohort simulated above. The dropout model is then solved with them as
+covariates.
+
+```{r dropout}
+mod_drop <- readModelDb("Grisic_2022_avelumab_dropout")
+visits <- seq(6, 24, by = 6) * 168
+visit_df <- sim_cohort |>
+  filter(time %in% c(0, visits)) |>
+  select(id, time, tumor_size) |>
+  group_by(id) |>
+  arrange(time, .by_group = TRUE) |>
+  mutate(
+    nadir = cummin(tumor_size),
+    nadir_before = lag(nadir),
+    RCFB_SLD_PRED = tumor_size / first(tumor_size) - 1,
+    PROGRESSION_SLD = as.integer(
+      !is.na(nadir_before) & tumor_size >= 1.2 * nadir_before & tumor_size - nadir_before >= 5
+    )
+  ) |>
+  ungroup() |>
+  filter(time > 0)
+
+ev_drop <- visit_df |>
+  transmute(id, time, evid = 0L, RCFB_SLD_PRED, PROGRESSION_SLD)
+sim_drop <- rxode2::rxSolve(mod_drop, events = ev_drop, returnType = "data.frame") |>
+  select(id, time, prob_dropout) |>
+  left_join(visit_df, by = c("id", "time"))
+stopifnot(!anyNA(sim_drop$prob_dropout))
+
+# Known answer: Eqs. 7-8 evaluated directly.
+p_hand <- plogis(-2.03 + 1.76 * sim_drop$RCFB_SLD_PRED + 1.91 * sim_drop$PROGRESSION_SLD)
+stopifnot(max(abs(sim_drop$prob_dropout - p_hand)) < 1e-10)
+# At no change and no progression the per-visit probability is expit(-2.03).
+stopifnot(abs(plogis(-2.03) - 0.1161) < 1e-4)
+```
+
+Dropout at each visit is then drawn from these probabilities. A patient who
+drops out is not assessed again. The resulting curve is the simulated
+counterpart of the Kaplan-Meier VPC in Supplementary Figure 3 of the paper.
+
+```{r dropout-km}
+set.seed(20220402)
+km <- sim_drop |>
+  arrange(id, time) |>
+  group_by(id) |>
+  mutate(dropped = cumsum(runif(n()) < prob_dropout) > 0) |>
+  ungroup() |>
+  group_by(week = time / 168) |>
+  summarise(pct_remaining = 100 * mean(!dropped), .groups = "drop")
+knitr::kable(km |> rename("Week" = week, "Still assessed (%)" = pct_remaining), digits = 1)
+
+ggplot(bind_rows(tibble(week = 0, pct_remaining = 100), km), aes(week, pct_remaining)) +
+  geom_step() +
+  ylim(0, 100) +
+  labs(
+    x = "Time since first dose (weeks)", y = "Patients still assessed (%)",
+    caption = "Simulated analogue of Supplementary Figure 3 of Grisic 2022."
+  )
+```
+
+# Assumptions and deviations
+
+* **Time unit.** Table 1 gives the tumor rate constants (KG, KD, lambda0) per
+  month and the PK parameters per hour. The packaged model runs in hours and
+  converts the rate constants with one month = 365.25 / 12 days = 730.5 h.
+  The paper does not print the conversion. Figure 4 plots the same rate
+  constants on a per-hour scale (for example KD about 1e-4) under a "month-1"
+  label. That is consistent with an hourly fit, but it cannot distinguish a
+  730.5 h month from a 720 h one, which differ by 1.4%.
+* **Fractional covariate effects on CL.** Table 1 labels the albumin and
+  tumor-size effects as "L/h per g/L" and "L/h per mm". Eqs. 1-3 multiply CL
+  by `1 + effect * (covariate - centre)`, and the text defines AlbCL as the
+  fractional change in CL per g/L. The model follows the equations, so both
+  coefficients are fractional changes. Read as absolute L/h, 0.00476 L/h per
+  mm would change a 0.0236 L/h clearance by 20% per mm, which is implausible.
+* **Tumor size in the clearance term.** TS in Eq. 2 is the model-predicted
+  tumor size at the current time, which makes clearance time-varying. The
+  centring value of 51 mm is the 'median TS' of the Table 1 row label. It is
+  not the 93.5 mm typical baseline.
+* **"Initial CL" in Figure 5** is taken to be the individual clearance
+  parameter before the tumor-size multiplier. With that reading, patients
+  with the same initial CL but different tumor sizes have different
+  first-dose troughs, as the figure shows. If initial CL included the tumor
+  multiplier, their first-dose profiles would be nearly identical.
+* **Eq. 5 as printed.** The shrinkage term is `KD * TS * exp(-lambda * t)`,
+  where lambda takes the current concentration and t is the time since the
+  first dose. This is not the integral of a time-varying decay rate. The
+  model follows the printed equation.
+* **%CV of the log-normal etas** is read as `sqrt(omega^2) * 100`, the
+  convention of the Uppsala group that fitted the model (the same convention
+  as `Krishnan_2021_docetaxel` and `Schindler_2017_axitinib_os`). The spread
+  of the Figure 4 individual estimates supports this reading. The KD
+  estimates span about 6.5 log units, against an expected range of about
+  5.2 * omega_SD * (1 - shrinkage). That is 6.4 for omega_SD = 1.71 and 4.4
+  for the `log(1 + CV^2)` reading. The two Box-Cox etas are given in Table 1
+  as variances and are used as printed.
+* **Box-Cox transformation of the etas** on baseline TS and lambda0 uses the
+  Petersson form `(exp(eta)^shape - 1) / shape`. The paper names the
+  transformation without printing the equation. The form is consistent with
+  Figure 4. With shape -2.97, lambda0 cannot exceed
+  `0.199 * exp(1 / 2.97) = 0.28` per month (3.8e-4 per hour), and the
+  largest individual estimate in Figure 4 is about 3.6e-4 per hour.
+* **IIV on the residual error** scales both the additive and the proportional
+  SD of an endpoint by `exp(eta)`. This is the usual NONMEM implementation of
+  'between-patient variability in the residual error'. The paper does not
+  print its error block. The additive and proportional components are
+  combined as a sum of variances.
+* **Q and Vp** carry no IIV, because Table 1 reports none.
+* **Dosing in the simulations** is 800 mg as a 1-h infusion every 2 weeks.
+  This equals 10 mg/kg at 80 kg and matches the first-dose peak of about
+  240 ug/mL in Figure 5. The paper does not state the dose or the infusion
+  duration used for Figure 5.
+* **The virtual cohort** has albumin fixed at its 40 g/L median, because the
+  paper prints no albumin distribution. The albumin effect is shown
+  separately above.
+* **Dropout predictors.** CBTS is computed from the predicted tumor size, as
+  in the authors' VPC simulations. Its scale is a fraction of baseline
+  (-0.5 for a 50% shrinkage). A percent scale would make the logit
+  implausibly large. Progressive disease is evaluated against the nadir up
+  to the previous visit, including the baseline.
+* **Table 1 misprint.** The bootstrap median for CL is printed as 0.252 L/h
+  against a final estimate of 0.0236 L/h. The final estimate is used, and
+  the bootstrap value is taken to be 0.0252 with a dropped zero.
+* No erratum was found for this paper (Europe PMC, checked 2026-12-29).
