@@ -1,0 +1,382 @@
+---
+title: "Hepatitis B vaccine anti-HBs decline (Luo 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hepatitis B vaccine anti-HBs decline (Luo 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Luo_2026_hepatitisBVaccine")()$reference`
+* Description: `r readModelDb("Luo_2026_hepatitisBVaccine")()$description`
+* Article: <https://doi.org/10.3390/vaccines14040345> (open access, PMC13120650)
+
+Luo 2026 gave a single 60 ug dose of recombinant hepatitis B vaccine to 160
+university students who had been vaccinated in infancy but were negative for
+all five HBV serological markers, and measured serum anti-HBs over the next
+1-5 months. To project how long protection lasts, the authors fitted a linear
+mixed-effects model with `lme4` (R 4.4.1):
+
+$$\log_{10}(\text{anti-HBs}_{ij}) = (\beta_0 + b_{0i}) + (\beta_1 + b_{1i})\, t_{ij} + \varepsilon_{ij}$$
+
+with `t` in months since vaccination, a random intercept `b0` and a random
+slope `b1` per subject, and a normal residual on the log10 scale (Section 3.5:
+`log10(GMC) ~ time(Month) + (1 + time(Month) | id)`). University, age and sex
+were tested as fixed effects and dropped. The typical line falls below the
+10 mIU/mL seroprotection threshold at 32.8 months.
+
+The model has no dosing compartment: it is a regression on time since the
+single booster, so an event table holds observation rows only. `t = 0` is the
+day of vaccination, but the first sample was taken at month 1. The intercept
+is the line extrapolated back to month 0, not a pre-vaccination titre: every
+participant had anti-HBs < 10 mIU/mL (log10 < 1) before the booster. The model
+describes months 1-5 and the paper's own extrapolation beyond them; it does not
+describe the rise from month 0 to month 1.
+
+# Population
+
+The 160 participants (Table 2) were 18.98 +/- 0.83 years old, 99 (61.9%)
+female, and came from three universities in Anhui Province, China. They were
+randomly sampled from the 1883 of 2988 screened students who were negative for
+HBsAg, anti-HBs, anti-HBc, HBeAg and anti-HBe (Figure 1, Table 1). Each was
+sampled at months 1 and 2 and once more at a final visit whose month depended
+on the university (Table 3 footnote):
+
+| University | n | Visits (months) |
+|---|---|---|
+| A | 52 | 1, 2, 3 |
+| B | 54 | 1, 2, 4 |
+| C | 54 | 1, 2, 5 |
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Model formula | `log10(anti-HBs) ~ Month + (1 + Month | id)` | Section 3.5; Section 2.4-2.5 (lme4, R 4.4.1) |
+| `e0` (intercept, log10 mIU/mL at month 0) | 2.64 (SE 0.07) | Table 4 'Intercept' |
+| `slope_time` (log10 mIU/mL per month) | -0.05 (SE 0.01) | Table 4 'Time (Month)' |
+| `etae0` (random-intercept variance) | 0.82 | Table 4 'delta1^2' and footnote |
+| `etaslope_time` (random-slope variance) | 0.02 | Table 4 'delta2^2' and footnote |
+| Intercept-slope covariance | not reported; encoded as 0 | see Assumptions |
+| `addSd` (residual SD, log10) | sqrt(0.06) = 0.2449 | Table 4 'delta^2' (residual variance) 0.06 |
+| Time to log10 = 1 (10 mIU/mL) | 32.8 months | Section 3.5; Figure 3; Abstract |
+| Model fit | AIC 746.9, BIC 771.9, ICC 0.93, marginal/conditional R^2 0.01/0.93 | Table 4 |
+| Observed SPR and GMC by visit | Table 3 | Table 3 |
+
+# Duration of protection
+
+The paper's headline number is the time at which the typical line reaches
+log10(10 mIU/mL) = 1. It follows from the two fixed effects alone, so it is
+checked on a typical-value solve.
+
+```{r typical}
+mod <- readModelDb("Luo_2026_hepatitisBVaccine")
+ini_df <- as.data.frame(rxode2::rxode2(mod)$iniDf)
+e0 <- ini_df$est[ini_df$name == "e0"]
+slope <- ini_df$est[ini_df$name == "slope_time"]
+
+typ_events <- data.frame(id = 1L, time = seq(0, 40, by = 0.1), evid = 0L)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events, returnType = "data.frame")
+
+t_protect <- approx(typ$log10_antihbs, typ$time, xout = 1)$y
+t_protect
+
+# Section 3.5 / Figure 3: "the average antibody level dropping below the
+# protective antibody level at 32.8 months". This is (2.64 - 1) / 0.05 exactly.
+stopifnot(abs(t_protect - 32.8) < 0.01)
+stopifnot(abs(t_protect - (e0 - 1) / -slope) < 1e-6)
+```
+
+```{r fig3, fig.cap = "Replicates the population line of Figure 3 of Luo 2026: typical log10 anti-HBs against months since the booster, with the 10 mIU/mL threshold (red) and the end of follow-up at month 5 (blue). Points are the observed log10 GMCs of Table 3."}
+obs_gmc <- tibble::tribble(
+  ~university, ~month, ~gmc, ~spr_n, ~n,
+  "A", 1, 386.87, 51, 52,
+  "A", 2, 475.05, 52, 52,
+  "A", 3, 398.20, 52, 52,
+  "B", 1, 428.98, 47, 54,
+  "B", 2, 373.94, 50, 54,
+  "B", 4, 280.01, 49, 54,
+  "C", 1, 417.86, 46, 54,
+  "C", 2, 396.61, 50, 54,
+  "C", 5, 230.49, 51, 54
+) |>
+  mutate(log10_gmc = log10(gmc), spr = spr_n / n)
+
+ggplot(typ, aes(time, log10_antihbs)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = obs_gmc, aes(month, log10_gmc, shape = university)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "red") +
+  geom_vline(xintercept = 5, linetype = "dashed", colour = "steelblue") +
+  annotate("point", x = t_protect, y = 1) +
+  annotate("text", x = t_protect, y = 1.25, label = sprintf("(%.1f, 1)", t_protect)) +
+  coord_cartesian(xlim = c(0, 37), ylim = c(0, 5)) +
+  labs(x = "Time (month)", y = "log10(anti-HBs, mIU/mL)", shape = "University")
+```
+
+# Typical line against the observed GMCs
+
+Because the residual and random effects are normal on the log10 scale, the
+model's population mean of log10 anti-HBs at month `t` is the typical line, and
+`10^line` is the model's geometric mean concentration. Table 3 reports the
+observed GMC at each visit, so each of its nine cells is a direct check of the
+fixed effects. This comparison is deterministic (no simulation).
+
+```{r gmc-check}
+gmc_cmp <- obs_gmc |>
+  mutate(
+    model_log10 = e0 + slope * month,
+    model_gmc = 10^model_log10,
+    diff_log10 = log10_gmc - model_log10
+  )
+gmc_cmp |>
+  transmute(
+    University = university, Month = month,
+    "Observed GMC (mIU/mL)" = gmc,
+    "Model GMC (mIU/mL)" = round(model_gmc, 1),
+    "Difference (log10)" = round(diff_log10, 3)
+  ) |>
+  knitr::kable()
+
+# The fixed effects are a fit to these visits, so they must be centred on them
+# (a transcription error in the intercept or a unit slip of the slope moves the
+# whole column by 0.1 log10 or more) ...
+stopifnot(abs(mean(gmc_cmp$diff_log10)) < 0.05)
+# ... and no visit may sit further than 0.15 log10 (a factor of 1.4) from the
+# line. The largest gap is University A at month 2, the single visit where the
+# GMC rose rather than fell.
+stopifnot(max(abs(gmc_cmp$diff_log10)) < 0.15)
+```
+
+The fitted line runs through the middle of the visits. University A did not
+decline over months 1-3, while B and C fell by 0.19 and 0.26 log10 to their
+final visits; the paper found university not significant, so a single slope
+averages over them.
+
+# Seroprotection rate
+
+The seroprotection rate (SPR) is the proportion of subjects with anti-HBs
+>= 10 mIU/mL, i.e. log10 >= 1. With normal random effects and residual, and
+the intercept-slope covariance at zero, the model's SPR at month `t` is
+`pnorm((e0 + slope * t - 1) / sqrt(omega_e0 + omega_slope * t^2 + sigma^2))`.
+
+```{r spr-analytic}
+om <- rxode2::rxode2(mod)$omega
+v0 <- om["etae0", "etae0"]
+v1 <- om["etaslope_time", "etaslope_time"]
+sig2 <- ini_df$est[ini_df$name == "addSd"]^2
+
+spr_cmp <- obs_gmc |>
+  mutate(
+    model_spr = pnorm((e0 + slope * month - 1) / sqrt(v0 + v1 * month^2 + sig2)),
+    diff_pct = 100 * (spr - model_spr)
+  )
+spr_cmp |>
+  transmute(
+    University = university, Month = month,
+    "Observed SPR (%)" = round(100 * spr, 1),
+    "Model SPR (%)" = round(100 * model_spr, 1),
+    "Difference (points)" = round(diff_pct, 1)
+  ) |>
+  knitr::kable()
+
+# Pooled over universities at the two shared visits, the observed SPR is
+# 144/160 (90.0%) at month 1 and 152/160 (95.0%) at month 2.
+pooled <- spr_cmp |>
+  filter(month <= 2) |>
+  group_by(month) |>
+  summarise(obs = sum(spr_n) / sum(n), model = mean(model_spr))
+pooled
+stopifnot(all(abs(pooled$obs - pooled$model) < 0.06))
+# Every visit-level SPR within 12 points of the model's. The observed values are
+# proportions out of 52-54 subjects, whose binomial SE near 90% is about 4 points;
+# the largest gap, University C at month 1 (85.2% observed against 95.3%), is
+# about two of those SEs.
+stopifnot(max(abs(spr_cmp$diff_pct)) < 12)
+```
+
+# Simulated cohort
+
+A virtual cohort with the study's design (52 / 54 / 54 subjects sampled at
+months 1, 2 and 3 / 4 / 5) reproduces Figure 2's spread of responders and
+Table 3. The cohort draws random intercepts, slopes and residuals.
+
+```{r cohort}
+design <- tibble::tribble(
+  ~university, ~n, ~final_month,
+  "A", 52L, 3,
+  "B", 54L, 4,
+  "C", 54L, 5
+)
+cohort <- design |>
+  mutate(id0 = cumsum(n) - n) |>
+  rowwise() |>
+  reframe(
+    university = university,
+    id = id0 + seq_len(n),
+    final_month = final_month
+  )
+sim_events <- cohort |>
+  tidyr::crossing(visit = 1:3) |>
+  mutate(time = ifelse(visit == 3, final_month, visit), evid = 0L) |>
+  arrange(id, time) |>
+  select(id, time, evid, university)
+
+rxode2::rxSetSeed(20260414)
+sim <- rxode2::rxSolve(mod, sim_events, returnType = "data.frame", keep = "university") |>
+  mutate(month = time)
+
+sim_sum <- sim |>
+  group_by(university, month) |>
+  summarise(
+    sim_gmc = 10^mean(log10_antihbs),
+    sim_spr = mean(log10_antihbs >= 1),
+    high = mean(log10_antihbs >= 2),
+    low = mean(log10_antihbs >= 1 & log10_antihbs < 2),
+    non = mean(log10_antihbs < 1),
+    .groups = "drop"
+  ) |>
+  left_join(obs_gmc, by = c("university", "month"))
+
+sim_sum |>
+  transmute(
+    University = university, Month = month,
+    "Observed GMC" = gmc, "Simulated GMC" = round(sim_gmc, 1),
+    "Observed SPR (%)" = round(100 * spr, 1), "Simulated SPR (%)" = round(100 * sim_spr, 1)
+  ) |>
+  knitr::kable()
+
+# Centre of the simulated GMCs against the observed ones. 52-54 subjects with a
+# between-subject SD near 1 log10 give each simulated log10 GMC a sampling SE of
+# about 0.13, and because the same 160 random intercepts (SD 0.91) enter every
+# cell, the mean over the nine cells still carries an SE of about 0.07. The
+# deterministic typical-line check above sits at -0.04, so 0.25 is about three
+# SEs from it and holds across random-number streams; the deterministic gates
+# above are the tight ones.
+stopifnot(abs(mean(log10(sim_sum$sim_gmc) - sim_sum$log10_gmc)) < 0.25)
+stopifnot(abs(mean(sim_sum$sim_spr) - mean(sim_sum$spr)) < 0.06)
+```
+
+```{r fig2, fig.cap = "Compare with Figure 2 of Luo 2026: share of high responders (>= 100 mIU/mL), low responders (10-99.99 mIU/mL) and non-responders (< 10 mIU/mL) at each visit, in the simulated cohort."}
+sim_sum |>
+  select(university, month, high, low, non) |>
+  pivot_longer(c(high, low, non), names_to = "class", values_to = "share") |>
+  mutate(class = factor(class, c("high", "low", "non"),
+    c(">= 100 mIU/mL", "10-99.99 mIU/mL", "< 10 mIU/mL"))) |>
+  ggplot(aes(factor(month), share, fill = class)) +
+  geom_col() +
+  facet_wrap(~university, scales = "free_x", labeller = label_both) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Month", y = "Share of subjects", fill = NULL)
+```
+
+Section 3.4 reports 72-85% high responders at month 1, 9-15% low responders at
+month 1 rising to 20-33% at the final visit, and never more than 15%
+non-responders.
+
+```{r responders}
+m1 <- sim_sum |> filter(month == 1)
+m1 |> select(university, high, low, non)
+# High responders at month 1, pooled: the model's analytic share is
+# P(log10 >= 2) at t = 1.
+high_m1 <- pnorm((e0 + slope - 2) / sqrt(v0 + v1 + sig2))
+high_m1
+stopifnot(high_m1 > 0.68, high_m1 < 0.85)
+```
+
+# Consistency of the reported fit statistics
+
+Table 4 prints the three variances but not the intercept-slope correlation
+that `(1 + Month | id)` estimates. Its ICC (0.93) and marginal / conditional
+R^2 (0.01 / 0.93) depend on the random-effect variance averaged over the
+observed design, which with a random slope involves that covariance. The
+layout of Table 4 matches the `sjPlot::tab_model()` output, whose ICC and R^2
+come from `performance`, which averages `omega_e0 + 2 * cov * t + omega_slope *
+t^2` over the observation times (Johnson 2014). Under that reading the
+statistics can be checked against the design of Table 3.
+
+```{r fit-stats}
+tt <- sim_events$time
+mt <- mean(tt)
+mt2 <- mean(tt^2)
+var_fixed <- slope^2 * mean((tt - mt)^2)
+
+var_random <- function(cov) v0 + 2 * cov * mt + v1 * mt2
+icc <- function(cov) var_random(cov) / (var_random(cov) + sig2)
+r2m <- function(cov) var_fixed / (var_fixed + var_random(cov) + sig2)
+r2c <- function(cov) (var_fixed + var_random(cov)) / (var_fixed + var_random(cov) + sig2)
+
+# Covariance (and correlation) at which the ICC is exactly 0.93:
+cov_093 <- uniroot(function(cv) icc(cv) - 0.93, c(-0.1, 0.1))$root
+
+stats_tab <- data.frame(
+  covariance = c(0, cov_093),
+  correlation = c(0, cov_093 / sqrt(v0 * v1)),
+  icc = c(icc(0), icc(cov_093)),
+  r2_marginal = c(r2m(0), r2m(cov_093)),
+  r2_conditional = c(r2c(0), r2c(cov_093))
+)
+knitr::kable(stats_tab, digits = 4)
+
+# At zero covariance the ICC and conditional R^2 come out at 0.94, one unit of
+# rounding above the reported 0.93, and the marginal R^2 at 0.004, against the
+# reported 0.01.
+stopifnot(abs(icc(0) - 0.93) < 0.015, abs(r2c(0) - 0.93) < 0.015, r2m(0) < 0.015)
+# At the covariance that gives ICC = 0.93, all three statistics round to the
+# reported values together.
+stopifnot(
+  round(r2m(cov_093), 2) == 0.01,
+  round(r2c(cov_093), 2) == 0.93,
+  cov_093 < 0
+)
+```
+
+The ICC and R^2 values are matched exactly by a moderately negative
+intercept-slope correlation (about -0.3: subjects with a higher month-0 titre
+decline faster). That inference rests on two-decimal values: the reported
+variances, slope and ICC round from intervals (0.815-0.825, 0.015-0.025,
+0.055-0.065, -0.055 to -0.045, 0.925-0.935), and at their edges a zero
+correlation also gives an ICC of 0.93. The packaged
+model therefore keeps the covariance at zero rather than encode a value the
+paper did not print. A negative covariance would narrow the spread of later
+titres, so the model's SPR beyond the observed window is, if anything,
+conservative in its tails.
+
+# Assumptions and deviations
+
+* **Intercept-slope correlation.** `lme4` estimates a correlation for
+  `(1 + Month | id)`, but Table 4 does not report it. It is encoded as zero
+  (independent `etae0` and `etaslope_time`). The ICC check above suggests the
+  fitted value may be about -0.3; the typical line, the 32.8-month crossing
+  and the GMC comparison do not depend on it.
+* **Residual error.** Section 2.4 says the measurement-error variance was
+  "permitted to vary over time", but the final model of Section 3.5 is an
+  `lme4` formula, which fits a single residual variance, and Table 4 reports
+  one value (0.06). A constant additive residual on the log10 scale is used.
+* **Scale.** The output `log10_antihbs` is the base-10 logarithm of anti-HBs in
+  mIU/mL, the scale of the fit; `10^log10_antihbs` gives mIU/mL. The
+  parameters keep the paper's values without conversion.
+* **Valid range.** The data cover months 1-5. The linear decline from the
+  month-0 intercept is not a description of the first month after
+  vaccination, when titres rose from below 10 mIU/mL. Beyond month 5 the line
+  is the authors' extrapolation; their Discussion notes that antibody decay is
+  usually biphasic, so the linear model is likely to under-predict long-term
+  persistence, and the 32.8 months should be read as a conservative average.
+* **Censoring.** The paper does not say how titres below the assay's
+  quantification limit, or above its upper limit, were handled; the model
+  treats log10 anti-HBs as fully observed.
+* **Covariates.** University, age and sex were tested and not retained; no
+  coefficients are reported. They are listed under `covariatesDataExcluded`.
+* **No NCA.** The model has no dose, compartment or drug concentration, so a
+  PKNCA analysis does not apply; the fixed effects are checked directly
+  against the published GMCs, SPRs and the 32.8-month crossing.
