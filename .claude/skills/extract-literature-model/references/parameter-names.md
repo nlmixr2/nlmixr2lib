@@ -639,10 +639,18 @@ what it is (drop the `l` for a natural-scale parameter):
 name: `beta` is an infection rate in one paper, a hybrid rate constant in the
 next and a regression coefficient in a third. The abbreviation of a letter is
 the same symbol (`gam_x`, `lam_x`, `alfa_x`, and `del_x` where it is delta),
-and so is a letter fused to `max`, `min` or `pop` (`phimax`, `alphapop`).
+and so is a letter fused to `max`, `min` or `pop` (`phimax`, `alphapop`),
+written against a capital (`betaAT`, `lamCD8`), capitalised (`Omega`), on a
+`log10_` scale (`log10_beta`), or, when written in full, fused to the next word
+(`llambdap`, `gammaent`). A random effect is read the same way unless a fixed
+effect of the model owns its stem: beside `lkdeath_infected_agelt65` the shared
+effect is `etalkdeath_infected`, not `etaldelta`.
 `checkModelConventions()` reports an unregistered name of this kind as a
 `greek_parameter` error, which a `paper_specific_parameters` declaration does
-not lift. Name the quantity (drop the `l` for a natural-scale parameter):
+not lift. A name biology itself writes with a letter (`beta_cell_mass`,
+`mu_opioid_occupancy`, `alpha1_acid_glycoprotein`) is not a symbol; the list is
+`greekLedNames` in `R/conventions.R`. Name the quantity (drop the `l` for a
+natural-scale parameter):
 
 | The paper writes | and means | Name |
 |---|---|---|
