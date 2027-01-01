@@ -70,12 +70,12 @@ str(rxode2::rxode2(readModelDb("Sanghavi_2017_tacrolimus"))$population)
 | Residual error | C = Cpred + eps | Equation 3 |
 | Covariate model | multiplicative factors on TVCL/F | Results, final-model equation |
 | `lcl` | log(54.6) L/h | Table 2, typical value of Cl/F |
-| `e_cyp3a5_lof2_cl` | 0.53 | Table 2, two loss of function alleles; final-model equation (includes \*6/\*6) |
-| `e_cyp3a5_lof1_cl` | 0.85 | Table 2, one loss of function allele |
-| `e_pod_lt9_cl` | 1.33 | Table 2, less than day 9 posttransplant |
-| `e_steroid_cl` | 1.23 | Table 2, steroid drug use |
-| `e_antiviral_cl` | 0.92 | Table 2, antiviral drug use |
-| `e_age_lt35_cl` | 1.24 | Table 2, recipient age (18-34 yrs) |
+| `cov_cyp3a5_lof2_cl` | 0.53 | Table 2, two loss of function alleles; final-model equation (includes \*6/\*6) |
+| `cov_cyp3a5_lof1_cl` | 0.85 | Table 2, one loss of function allele |
+| `cov_pod_lt9_cl` | 1.33 | Table 2, less than day 9 posttransplant |
+| `cov_steroid_cl` | 1.23 | Table 2, steroid drug use |
+| `cov_antiviral_cl` | 0.92 | Table 2, antiviral drug use |
+| `cov_age_lt35_cl` | 1.24 | Table 2, recipient age (18-34 yrs) |
 | `etalcl` | 0.21 (variance; 48.6% CV) | Table 2, between subject variability and footnote b |
 | `addSd` | 2.76 ng/mL | Table 2, residual unexplained variability in trough (ng/mL) |
 | Dosing equation | dose = TVCL/F x target x 24 / 1000 | Results, after the final-model equation |

@@ -76,7 +76,7 @@ below collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_nonrenal` (non-renal CL at 70 kg, L/h) | log(3.2) | Langenhorst 2019 Table 2 Cl_70kg,non-renal = 3.2 (95% CI 1.6-4.9, RSE 20%) |
-| `e_crcl_cl` (unitless eGFR slope on CL)   | 0.78     | Langenhorst 2019 Table 2 Slope_pop = 0.78 (95% CI 0.57-1.0, RSE 11%) |
+| `cov_crcl_cl` (unitless eGFR slope on CL)   | 0.78     | Langenhorst 2019 Table 2 Slope_pop = 0.78 (95% CI 0.57-1.0, RSE 11%) |
 | `lvc` (V1 at 70 kg, L)                    | log(39)  | Langenhorst 2019 Table 2 V1,70kg = 39 (95% CI 33-45) |
 | `lvp` (V2 at 70 kg, L)                    | log(20)  | Langenhorst 2019 Table 2 V2,70kg = 20 (95% CI 17-24) |
 | `lvp2` (V3 at 70 kg, L)                   | log(50)  | Langenhorst 2019 Table 2 V3,70kg = 50 (95% CI 41-58) |
@@ -556,7 +556,7 @@ knitr::kable(
   implementation resolves that unit convention by converting CRCL
   (mL/min/1.73 m^2, as reported and capped by the paper) to L/h by
   `CRCL * 60/1000` inside `model()`, so the paper's unit-less
-  `Slope_pop = 0.78` (stored as `e_crcl_cl`) multiplies directly. Users
+  `Slope_pop = 0.78` (stored as `cov_crcl_cl`) multiplies directly. Users
   passing eGFR in raw mL/min (unnormalized Cockroft-Gault) rather than
   mL/min/1.73 m^2 should scale the input by `1.73 / BSA` for consistency.
 - **Inter-occasion variability (IOV) not encoded.** Langenhorst 2019

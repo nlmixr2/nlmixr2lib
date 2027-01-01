@@ -1,0 +1,19 @@
+names:
+- ldk31
+type: log-transformed-pk
+role: Log-scale positive increment by which the second-peripheral-to-central rate constant
+  `k31` exceeds the third-peripheral-to-central rate constant `k41` (1 / time). Inside
+  `model` the bare `dk31` enforces the ordering constraint `k31 <- k41 + dk31` (`k31
+  > k41`) to preserve compartment identifiability in rate-constant-parameterised
+  4-compartment models.
+source_aliases:
+- alias: DK31
+  note: '`DK31` -- FDA NDA 022071 terbinafine popPK review Table 4 (`K31 = K41 + DK31`).'
+  from: bullet
+example_models:
+- FDA_2007_terbinafine.R
+notes: Increment counterpart of `lk31`, following the `ld<param>` convention established
+  by `ldtlag2`. Use `ldk31` only when the source estimates the positive increment as
+  the parameter to enforce `k31 > k41`; a model estimating `k31` directly uses `lk31`.
+gloss: canonical log-transformed increment of k31 over k41
+section: Log-transformed structural PK parameters

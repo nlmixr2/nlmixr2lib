@@ -71,7 +71,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
         "Set to 0 in regimens without FAV. Drives the Hill-Imax inhibition of",
         "the intracellular virus vi4 -> vi5 transit (Eq 10) and the combination",
         "competitive-interaction term with RBV (Eq 13). Paper-specific covariate",
-        "not in inst/references/covariate-columns.md because the canonical",
+        "not in data-raw/registers/covariates/ because the canonical",
         "concentration concept in nlmixr2lib is a state-derived plasma",
         "concentration (log10_viral_load), not a static exogenous-drug-concentration",
         "covariate used to drive an in vitro PD model."

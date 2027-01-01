@@ -78,14 +78,14 @@ Owen_2010_bendamustine_vomiting <- function() {
     #   P(vomiting) = exp(-1.2435 + 1.4304*SEX - 0.4025*(Previous # Treatments - 3)) /
     #                 (1 + exp(...))
     logit_ref <- -1.2435; label("Logit of the probability of vomiting for a man with 3 prior treatment courses (unitless)") # Figure 6 equation: intercept -1.2435
-    e_sexf_logit <- 1.4304; label("Log-odds of vomiting for women relative to men (unitless)") # Figure 6 equation: SEX coefficient 1.4304
-    e_nprior_logit <- -0.4025; label("Log-odds of vomiting per additional prior treatment course (unitless)") # Figure 6 equation: coefficient -0.4025 on (Previous # Treatments - 3)
+    cov_sexf_logit <- 1.4304; label("Log-odds of vomiting for women relative to men (unitless)") # Figure 6 equation: SEX coefficient 1.4304
+    cov_nprior_logit <- -0.4025; label("Log-odds of vomiting per additional prior treatment course (unitless)") # Figure 6 equation: coefficient -0.4025 on (Previous # Treatments - 3)
 
     addSd_prob_vomiting <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_vomiting <- logit_ref + e_sexf_logit * SEXF + e_nprior_logit * (N_PRIOR_LINES - 3)
+    logit_vomiting <- logit_ref + cov_sexf_logit * SEXF + cov_nprior_logit * (N_PRIOR_LINES - 3)
     prob_vomiting <- expit(logit_vomiting)
     prob_vomiting ~ add(addSd_prob_vomiting)
   })

@@ -97,9 +97,9 @@ Xu_2023_busulfan <- function() {
     lkp_saliva <- log(0.88); label("Saliva:plasma concentration scale factor (unitless)")  # Table 3 final model: theta_Scale-factor = 0.88 (RSE 2%; bootstrap 0.84-0.91)
 
     # Covariate effects - power exponents, Table 3 footnote equations
-    e_bsa_cl <- 0.99; label("Power exponent for BSA on CL (unitless)")     # Table 3 final model: theta_BSA-CL = 0.99 (RSE 12%; bootstrap 0.76-1.27)
-    e_bsa_vc <- 1.03; label("Power exponent for BSA on Vd (unitless)")     # Table 3 final model: theta_BSA-Vd = 1.03 (RSE 10%; bootstrap 0.77-1.22)
-    e_alp_vc <- -0.20; label("Power exponent for ALP on Vd (unitless)")    # Table 3 final model: theta_ALP-Vd = -0.20 (RSE 26%; bootstrap -0.31 to -0.09)
+    cov_bsa_cl <- 0.99; label("Power exponent for BSA on CL (unitless)")     # Table 3 final model: theta_BSA-CL = 0.99 (RSE 12%; bootstrap 0.76-1.27)
+    cov_bsa_vc <- 1.03; label("Power exponent for BSA on Vd (unitless)")     # Table 3 final model: theta_BSA-Vd = 1.03 (RSE 10%; bootstrap 0.77-1.22)
+    cov_alp_vc <- -0.20; label("Power exponent for ALP on Vd (unitless)")    # Table 3 final model: theta_ALP-Vd = -0.20 (RSE 26%; bootstrap -0.31 to -0.09)
 
     # IIV - exponential on CL and Vd (Xu 2023 Methods: P_i = theta_P * exp(eta_i)).
     # Table 3 reports IIV as a percentage; converted to the log-scale variance via
@@ -122,8 +122,8 @@ Xu_2023_busulfan <- function() {
     # 2. Individual parameters
     #    CL = theta_CL * (BSA/1.69)^theta_BSA_CL * exp(eta)
     #    Vd = theta_Vd * (BSA/1.69)^theta_BSA_Vd * (ALP/74)^theta_ALP_Vd * exp(eta)
-    cl <- exp(lcl + etalcl) * (BSA / bsa_ref)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (BSA / bsa_ref)^e_bsa_vc * (ALP / alp_ref)^e_alp_vc
+    cl <- exp(lcl + etalcl) * (BSA / bsa_ref)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (BSA / bsa_ref)^cov_bsa_vc * (ALP / alp_ref)^cov_alp_vc
 
     # Saliva:plasma scale factor (no IIV; see ini() comment)
     kp_saliva <- exp(lkp_saliva)

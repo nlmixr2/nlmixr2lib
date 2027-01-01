@@ -79,7 +79,7 @@ FDA_2022_upadacitinib_tcs_iga01 <- function() {
     lec50 <- log(15.3)
     label("Upadacitinib CAV producing half the maximal logit increase (ng/mL)") # Table 98 IGA 0/1 'EC50 (ng/mL)' = 15.3 (95% CI 5.47 to 42.6)
 
-    e_iga_mod_logite0 <- -0.847
+    cov_iga_mod_logite0 <- -0.847
     label("Shift of the logit intercept for baseline vIGA-AD 4 (severe) relative to 3 (moderate) (unitless)") # Table 98 IGA 0/1 'Baseline vIGA-AD score of 4 on intercept' = -0.847 (95% CI -1.23 to -0.467); footnote b 'Baseline vIGA-AD score of 3 as reference'
 
     addSd_prob_iga01 <- fixed(0.001)
@@ -91,7 +91,7 @@ FDA_2022_upadacitinib_tcs_iga01 <- function() {
     ec50 <- exp(lec50)
     # IGA_MOD = 1 is the source reference level (vIGA-AD 3), so the printed
     # vIGA-AD 4 coefficient applies to its complement.
-    logit_iga01 <- logite0 + e_iga_mod_logite0 * (1 - IGA_MOD) + emax * CAV / (CAV + ec50)
+    logit_iga01 <- logite0 + cov_iga_mod_logite0 * (1 - IGA_MOD) + emax * CAV / (CAV + ec50)
     prob_iga01 <- expit(logit_iga01)
     prob_iga01 ~ add(addSd_prob_iga01)
   })

@@ -14,7 +14,7 @@ source_aliases:
 example_models: vanHasselt_2015_eribulin.R
 notes: 'Reference: normalised by a population reference value (van Hasselt 2015 uses
   the population median of 720 days among prior-taxane-pretreated patients) and entered
-  as a power covariate `(1 + PRIOR_TAXANE_DAYS / 720) ^ e_prior_taxane_days_<param>`.
+  as a power covariate `(1 + PRIOR_TAXANE_DAYS / 720) ^ cov_prior_taxane_days_<param>`.
   The `+1` inside the bracket makes the covariate effect collapse to a multiplier
   of 1 for taxane-naive patients (PRIOR_TAXANE_DAYS = 0) regardless of the estimated
   exponent. Pairs with `PRIOR_TAXANE` (binary). The paper also considered an alternative

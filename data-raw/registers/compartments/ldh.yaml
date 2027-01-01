@@ -20,7 +20,7 @@ source_aliases:
 example_models:
 - Crass_2024_pegcetacoplan_ldh.R
 - IrurzunArana_2020_interferon_alfa_2b_ldh_os.R
-notes: 'Counterpart to the existing `LDH` covariate canonical in `inst/references/covariate-columns.md`,
+notes: 'Counterpart to the existing `LDH` covariate canonical in `data-raw/registers/covariates/`,
   following the same covariate-versus-output-state pairing convention already documented
   for `Hba1c` / `HBA1C`: the covariate entry represents the baseline or observed clinical
   measurement used as a predictor, and `ldh` is the modelled dynamic output state.

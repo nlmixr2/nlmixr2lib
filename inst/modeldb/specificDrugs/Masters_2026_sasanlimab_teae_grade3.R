@@ -67,7 +67,7 @@ Masters_2026_sasanlimab_teae_grade3 <- function() {
     # (printed -0.344), and with the slope held at -0.344 the intercept is
     # 1.125 (logit residual SD 0.003).
     logit_ref <- 1.125; label("Logit of the probability of grade >= 3 TEAE at Cmax,ss = 1 ug/mL, at the Figure S2 reference stratum (unitless)") # figure-derived: digitised from Supporting Figure S2 with the slope held at the Table 4 value; not printed in the paper
-    e_cmax_logit <- -0.344; label("Log-odds of grade >= 3 TEAE per e-fold increase in Cmax,ss (unitless)") # Table 4: Log(Cmax ss (ug/mL)) = -0.344 (95% CI -0.681, -0.0126), P = 0.043, odds ratio 0.709
+    cov_cmax_logit <- -0.344; label("Log-odds of grade >= 3 TEAE per e-fold increase in Cmax,ss (unitless)") # Table 4: Log(Cmax ss (ug/mL)) = -0.344 (95% CI -0.681, -0.0126), P = 0.043, odds ratio 0.709
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
@@ -75,7 +75,7 @@ Masters_2026_sasanlimab_teae_grade3 <- function() {
   })
 
   model({
-    logit_teae_grade3 <- logit_ref + e_cmax_logit * log(CMAX)
+    logit_teae_grade3 <- logit_ref + cov_cmax_logit * log(CMAX)
     prob_teae_grade3 <- expit(logit_teae_grade3)
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)
   })

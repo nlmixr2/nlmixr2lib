@@ -113,7 +113,7 @@ Emoto_2016_sirolimus <- function() {
     # Allometric exponent applied by the authors before the NONMEM fit
     # (Results equation for CLsize-normalized to 70kg); not estimated in
     # the population model, so fixed here.
-    e_wt_cl <- fixed(0.67)
+    cov_wt_cl <- fixed(0.67)
     label("Allometric weight exponent on clearance (unitless)") # Results / Supplemental Figure 1A: log-log slope 0.67 (95% CI 0.47-0.88), used as a fixed normalisation exponent
 
     # IIV: Supplement 1 eq. 1, P_i = P_pop * exp(eta_i). Table 2 reports IIV
@@ -144,7 +144,7 @@ Emoto_2016_sirolimus <- function() {
 
     # Individual apparent oral clearance in L/h (inverse of the Results
     # normalisation CLsize-normalized = CLobserved * (70 / WT)^0.67).
-    CL_abs <- CL_wt70 * (WT / 70)^e_wt_cl
+    CL_abs <- CL_wt70 * (WT / 70)^cov_wt_cl
 
     CL_wt70 ~ prop(propSd)
   })

@@ -441,7 +441,7 @@ ggplot(auc_by_id, aes(cluster, PPORRES)) +
 - **Cluster-phenotype encoding.** The paper's three-level cluster covariate is
   stored as its two underlying genotype columns (`CYP3A5_EXPR` and
   `SNP_CYP3A4_RS35599367`) and reassembled inside `model()`, per the convention
-  documented in `inst/references/covariate-columns.md`. This keeps the underlying
+  documented in `data-raw/registers/covariates/`. This keeps the underlying
   biology explicit and lets a downstream user re-derive a different clustering
   rule. Intermediate metabolizers arise from two different genotype
   combinations, which the model treats identically -- exactly as Methods 2.3

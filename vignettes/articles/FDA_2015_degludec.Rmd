@@ -96,16 +96,16 @@ all parameters and structural equations in one place.
 | `lktr` (`KT`) | `log(0.923)` (0.923 1/h; RSE 20.2%, 95% CI [0.557; 1.29]) | Table 5, page 18 |
 | `lcl` (`CL/F`) | `log(1.77)` (1.77 L/h at 75 kg; RSE 5.56%, 95% CI [1.58; 1.96]) | Table 5, page 18; Section 4.1, page 16 |
 | `lvc` (`V/F`) | `log(10.4)` (10.4 L at 75 kg; RSE 16%, 95% CI [7.16; 13.7]) | Table 5, page 18; Section 4.1, page 16 |
-| `e_wt_cl` (`theta_wt,CL`) | `0.977` (RSE 8.44%, 95% CI [0.815; 1.14]) | Table 5, page 18; Section 4.1, page 16 |
-| `e_wt_vc` (`theta_wt,V`) | `1.01` (RSE 26%, 95% CI [0.493; 1.52]) | Table 5, page 18; Section 4.1, page 16 |
+| `cov_wt_cl` (`theta_wt,CL`) | `0.977` (RSE 8.44%, 95% CI [0.815; 1.14]) | Table 5, page 18; Section 4.1, page 16 |
+| `cov_wt_vc` (`theta_wt,V`) | `1.01` (RSE 26%, 95% CI [0.493; 1.52]) | Table 5, page 18; Section 4.1, page 16 |
 | `etalcl` (`IIV - CL/F`) | `0.2660` (`log(0.552^2 + 1)`; 55.2% CV, shrinkage 2.79%) | Table 5, page 18 |
 | `etalvc` (`IIV - V/F`) | `0.1369` (`log(0.383^2 + 1)`; 38.3% CV, shrinkage 60%) | Table 5, page 18 |
 | `propSd` (`Sigma1`) | `0.21` (21% CV, shrinkage 13.1%) | Table 5, page 18 |
 | `addSd` (`Sigma2`) | `108` pmol/L (SD, shrinkage 12.5%) | Table 5, page 18 |
 | Reference body weight (`75` kg) | `75` kg | Verified to <0.4% MAPE against Figure 9 (page 19) and Figure 4 (page 10); not printed in Table 5 text |
 | Unit conversion (`u_to_pmol`) | `6000` pmol/U (1 U = 6 nmol) | Standard insulin degludec potency (Tresiba labeling; verified vs Figures 4 and 9) |
-| `cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl` | n/a | Section 4.1, pages 15--16; Table 5, page 18 |
-| `vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc` | n/a | Section 4.1, pages 15--16; Table 5, page 18 |
+| `cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl` | n/a | Section 4.1, pages 15--16; Table 5, page 18 |
+| `vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc` | n/a | Section 4.1, pages 15--16; Table 5, page 18 |
 | `d/dt(depot) <- -ktr * depot` | n/a | Section 4.1, page 15 (one-compartment with single transit compartment) |
 | `d/dt(transit1) <- ktr * depot - ka * transit1` | n/a | Section 4.1, page 15 |
 | `d/dt(central) <- ka * transit1 - kel * central` | n/a | Section 4.1, page 15 |

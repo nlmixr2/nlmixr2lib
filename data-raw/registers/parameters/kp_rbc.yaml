@@ -13,6 +13,7 @@ example_models:
 - McKnite_2026_midazolam_crrt.R
 - OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
 - Tikiso_2023_linezolid.R
+- Isberner_2022_trametinib.R
 notes: PK-Sim and similar platforms compute this internally from lipophilicity and
   the red-cell composition rather than exposing it as an input; when extracting from
   such a paper, evaluate the platform's own stored formula rather than substituting

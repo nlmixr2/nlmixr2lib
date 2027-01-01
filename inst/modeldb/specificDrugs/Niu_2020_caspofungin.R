@@ -116,9 +116,9 @@ Niu_2020_caspofungin <- function() {
     lcl <- log(0.14); label("Clearance at BSA 0.79 m^2 and ln(AST) 3.38 (L/h)")                  # Table 3 'theta CL' = 0.14 L/h (SE 8.50%); equation CL = 0.14 x ...
     lvc <- log(1.36); label("Volume of distribution at BSA 0.79 m^2 (L)")                        # Table 3 'theta Vd' = 1.36 L (SE 15.58%); equation Vd = 1.36 x (BSA/0.79)
 
-    e_bsa_cl <- 0.89; label("Power exponent of BSA on CL (unitless)")                            # Table 3 'theta 1' = 0.89 (SE 11.36%); equation (BSA/0.79)^0.89 on CL
-    e_ast_cl <- -0.23; label("Power exponent of ln(AST) on CL (unitless)")                       # Table 3 'theta 2' = -0.23 (SE 39.13%); equation (lnAST/3.38)^-0.23
-    e_bsa_vc <- fixed(1); label("Power exponent of BSA on Vd (unitless)")                        # Results equation Vd = 1.36 x (BSA/0.79): exponent 1, not estimated (absent from Table 3)
+    cov_bsa_cl <- 0.89; label("Power exponent of BSA on CL (unitless)")                            # Table 3 'theta 1' = 0.89 (SE 11.36%); equation (BSA/0.79)^0.89 on CL
+    cov_ast_cl <- -0.23; label("Power exponent of ln(AST) on CL (unitless)")                       # Table 3 'theta 2' = -0.23 (SE 39.13%); equation (lnAST/3.38)^-0.23
+    cov_bsa_vc <- fixed(1); label("Power exponent of BSA on Vd (unitless)")                        # Results equation Vd = 1.36 x (BSA/0.79): exponent 1, not estimated (absent from Table 3)
 
     # Inter-individual variability. Table 3 footnote defines omega as the
     # 'square root of inter-individual variance', so variance = omega^2:
@@ -129,8 +129,8 @@ Niu_2020_caspofungin <- function() {
     propSd <- 0.266; label("Proportional residual error (fraction)")                             # Table 3 'Residual variability sigma (%)' = 26.6
   })
   model({
-    cl <- exp(lcl + etalcl) * (BSA / 0.79)^e_bsa_cl * (log(AST) / 3.38)^e_ast_cl
-    vc <- exp(lvc + etalvc) * (BSA / 0.79)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / 0.79)^cov_bsa_cl * (log(AST) / 3.38)^cov_ast_cl
+    vc <- exp(lvc + etalvc) * (BSA / 0.79)^cov_bsa_vc
 
     kel <- cl / vc
 

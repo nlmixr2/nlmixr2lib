@@ -113,12 +113,12 @@ review. All references are to the main article; there is no supplement.
 | `lcl_nonrenal` | 12.2 L/h | Section 2.2.1: CL_IV = 24.8 L/h with equal metabolic and renal contributions, so 24.8 - 12.6. Section 4 attributes the metabolic half to CYP3A4. |
 | `eh` | 0.093487 | Derived: Section 2.2.1 gives CL_H,B = (24.8 - 12.6)/1.45 = 8.41 L/h and F_H = 1 - 8.41/90 = 0.91. |
 | `egut` | 0.276255 | Derived: F = CL_IV/(CL/F) = 24.8/37.8 = 0.65608, and F = fa * F_G * F_H gives F_G = 0.72375. This is the quantity Section 2.2.1 says Q_G was refined to 1 L/h to produce. |
-| `e_conmed_ketoconazole_cyp3a4` | log(0.1074) | Back-solved from the Table 2 predicted AUC ratio 2.56. |
-| `e_conmed_rifampicin_cyp3a4` | log(2.7300) | Back-solved from the Table 2 predicted AUC ratio 0.35 (the `Indmax = 8` model the authors adopted). |
-| `e_conmed_fluconazole_cyp3a4` | log(0.3050) | Back-solved from the Table 3 predicted AUC ratio 1.98. |
-| `e_conmed_erythromycin_cyp3a4` | log(0.1827) | Back-solved from the Table 3 predicted AUC ratio 2.31. |
-| `e_conmed_efv_cyp3a4` | log(1.7774) | Back-solved from the Table 3 predicted AUC ratio 0.58 (efavirenz 400 mg). |
-| `e_dose_efavirenz_mg_cyp3a4` | log(2.8582) - log(1.7774) | Increment to the 600 mg level, back-solved from the Table 3 predicted AUC ratio 0.33. |
+| `cov_conmed_ketoconazole_cyp3a4` | log(0.1074) | Back-solved from the Table 2 predicted AUC ratio 2.56. |
+| `cov_conmed_rifampicin_cyp3a4` | log(2.7300) | Back-solved from the Table 2 predicted AUC ratio 0.35 (the `Indmax = 8` model the authors adopted). |
+| `cov_conmed_fluconazole_cyp3a4` | log(0.3050) | Back-solved from the Table 3 predicted AUC ratio 1.98. |
+| `cov_conmed_erythromycin_cyp3a4` | log(0.1827) | Back-solved from the Table 3 predicted AUC ratio 2.31. |
+| `cov_conmed_efv_cyp3a4` | log(1.7774) | Back-solved from the Table 3 predicted AUC ratio 0.58 (efavirenz 400 mg). |
+| `cov_dose_efavirenz_mg_cyp3a4` | log(2.8582) - log(1.7774) | Increment to the 600 mg level, back-solved from the Table 3 predicted AUC ratio 0.33. |
 | `propSd` | fixed(0) | No residual-error model is reported; this is a simulation model. |
 | ODE structure | n/a | Figure 1b (Simcyp schematic) and Section 2.2.1. |
 
@@ -632,7 +632,7 @@ from Ke et al. with only an oral clearance quoted. Each coefficient here was
 back-solved from its arm's published AUC ratio, so it lumps every mechanism that
 perpetrator exerts -- competitive inhibition, mechanism-based inactivation,
 induction, and any time-course over the dosing schedule -- into one static number.
-Do not read `exp(e_conmed_ketoconazole_cyp3a4)` as a CYP3A4 inhibition magnitude,
+Do not read `exp(cov_conmed_ketoconazole_cyp3a4)` as a CYP3A4 inhibition magnitude,
 and do not transfer these coefficients to another victim drug.
 
 **The rifampicin coefficient encodes the `Indmax = 8` model.** Li 2018 ran two

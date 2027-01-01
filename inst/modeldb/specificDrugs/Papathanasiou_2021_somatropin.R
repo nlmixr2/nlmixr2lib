@@ -110,9 +110,9 @@ Papathanasiou_2021_somatropin <- function() {
     lcl <- log(24.7); label("Apparent clearance CL/F at 70 kg (L/h)")                               # Table 2 'CL/F (L/h)' = 24.7 (95% CI 16.2-33.2), RSE 17.6%
     lc0 <- log(0.188); label("Baseline GH concentration from endogenous production at 70 kg (ng/mL)") # Table 2 'GH Base (ng/mL)' = 0.188 (95% CI 0.03-0.35), RSE 43.0%
 
-    e_wt_cl <- 0.982; label("Power exponent of (WT/70) on CL/F (unitless)")                         # Table 2 'theta BW CL/F' = 0.982 (95% CI 0.62-1.34)
-    e_wt_ka <- -0.687; label("Power exponent of (WT/70) on Ka (unitless)")                          # Table 2 'theta BW Ka' = -0.687 (95% CI -1.17 to -0.20)
-    e_wt_c0 <- -0.991; label("Power exponent of (WT/70) on the baseline GH concentration (unitless)") # Table 2 'theta BW GH Base' = -0.991 (95% CI -1.96 to -0.02)
+    cov_wt_cl <- 0.982; label("Power exponent of (WT/70) on CL/F (unitless)")                         # Table 2 'theta BW CL/F' = 0.982 (95% CI 0.62-1.34)
+    cov_wt_ka <- -0.687; label("Power exponent of (WT/70) on Ka (unitless)")                          # Table 2 'theta BW Ka' = -0.687 (95% CI -1.17 to -0.20)
+    cov_wt_c0 <- -0.991; label("Power exponent of (WT/70) on the baseline GH concentration (unitless)") # Table 2 'theta BW GH Base' = -0.991 (95% CI -1.96 to -0.02)
 
     # ---------------------------------------------------------------------
     # PD (Table 3, final PK/PD model): indirect response, additive Emax
@@ -126,9 +126,9 @@ Papathanasiou_2021_somatropin <- function() {
     # exponent, to the somapacitan meta-analysis estimate (Methods sections
     # 2.4 and 2.6; Table 3 '(fixed)').
     lemax_adult <- fixed(log(15.1)); label("Maximum increase in IGF-I production rate, 85 kg adult (ng/mL/h)") # Table 3 'Emax adult (ng/mL/h)' = 15.1 (fixed)
-    e_wt_emax_adult <- fixed(0.46); label("Power exponent of (WT/85) on adult Emax (unitless)")           # Table 3 'theta BW Emax adult' = 0.46 (fixed)
+    cov_wt_emax_adult <- fixed(0.46); label("Power exponent of (WT/85) on adult Emax (unitless)")           # Table 3 'theta BW Emax adult' = 0.46 (fixed)
     lemax_ped <- log(6.48); label("Maximum increase in IGF-I production rate, 25 kg child (ng/mL/h)")   # Table 3 'Emax child (ng/mL/h)' = 6.48 (95% CI 4.75-8.70), RSE 14.0%
-    e_wt_emax_ped <- 1.94; label("Power exponent of (WT/25) on pediatric Emax (unitless)")             # Table 3 'theta BW Emax child' = 1.94 (95% CI 1.05-2.84), RSE 23.5%
+    cov_wt_emax_ped <- 1.94; label("Power exponent of (WT/25) on pediatric Emax (unitless)")             # Table 3 'theta BW Emax child' = 1.94 (95% CI 1.05-2.84), RSE 23.5%
 
     # ---------------------------------------------------------------------
     # IIV. Tables 2 and 3 report IIV as CV%; converted to log-normal
@@ -161,10 +161,10 @@ Papathanasiou_2021_somatropin <- function() {
 
   model({
     # Individual PK parameters (Methods section 2.6: P_i = P_typ * (BW/70)^theta * exp(eta)).
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    c0 <- exp(lc0 + etalc0) * (WT / 70)^e_wt_c0
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    c0 <- exp(lc0 + etalc0) * (WT / 70)^cov_wt_c0
     kel <- cl / vc
 
     # Zero-order endogenous GH production into central (Figure 1, K_Endo),
@@ -183,8 +183,8 @@ Papathanasiou_2021_somatropin <- function() {
     # Emax switches between the adult and child typical values and weight
     # relationships (Methods section 2.6, second to fourth displayed
     # equations), with one shared random effect.
-    emax <- (exp(lemax_adult) * (WT / 85)^e_wt_emax_adult * (1 - CHILD) +
-      exp(lemax_ped) * (WT / 25)^e_wt_emax_ped * CHILD) * exp(etalemax)
+    emax <- (exp(lemax_adult) * (WT / 85)^cov_wt_emax_adult * (1 - CHILD) +
+      exp(lemax_ped) * (WT / 25)^cov_wt_emax_ped * CHILD) * exp(etalemax)
     kin <- exp(lkin + etalkin)
     kout <- exp(lkout + etalkout)
     ec50 <- exp(lec50)

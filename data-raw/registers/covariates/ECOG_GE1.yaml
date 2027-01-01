@@ -1,5 +1,4 @@
-names:
-- ECOG_GE1
+names: ECOG_GE1
 type: binary
 scope: general
 units: (binary)
@@ -40,6 +39,8 @@ example_models:
 - Sangro_2023_nivolumab_ipilimumab_os.R
 - Morrissey_2019_atezolizumab_os.R
 - Khosravan_2021_sunitinib.R
+- Cheng_2022_pomalidomide_mm003_pfs.R
+- Cheng_2022_pomalidomide_mm007_pfs.R
 notes: Oncology papers conventionally report ECOG as an integer (0-5) but binarize
   at >= 1 because ECOG >= 2 is rare in trial cohorts. When a source paper provides
   the ordinal ECOG score separately, derive `ECOG_GE1 = as.integer(ECOG >= 1)`. Zhang

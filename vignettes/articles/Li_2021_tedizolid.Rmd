@@ -67,15 +67,15 @@ collected here.
 | `lka` | log(1.47 1/h) | Table 1 "Ka" |
 | `ltlag` | log(0.226 h) | Table 1 "Lag time" |
 | `lcl` | log(5.39 L/h) | Table 1 "CL" |
-| `e_wt_cl` (CL and Q) | 0.408 | Table 1 CL "wt (power model)"; Q "Same as for CL" |
-| `e_csssi_cl` | 0.220 | Table 1 CL "Infection (%)" = 22.0 |
+| `cov_wt_cl` (CL and Q) | 0.408 | Table 1 CL "wt (power model)"; Q "Same as for CL" |
+| `cov_csssi_cl` | 0.220 | Table 1 CL "Infection (%)" = 22.0 |
 | `lvc` | log(58.5 L) | Table 1 "Vc" |
-| `e_wt_vc` | 0.903 | Table 1 Vc "wt (power model)" |
-| `e_csssi_vc` | 0.0987 | Table 1 Vc "Infection (%)" = 9.87 |
-| `e_dis_diab_vc` | -0.143 | Table 1 Vc "Diabetes (%)" = -14.3 |
+| `cov_wt_vc` | 0.903 | Table 1 Vc "wt (power model)" |
+| `cov_csssi_vc` | 0.0987 | Table 1 Vc "Infection (%)" = 9.87 |
+| `cov_dis_diab_vc` | -0.143 | Table 1 Vc "Diabetes (%)" = -14.3 |
 | `lq` | log(1.43 L/h) | Table 1 "Q" |
 | `lvp` | log(15.6 L) | Table 1 "Vp" |
-| `e_wt_vp` | 0.678 | Table 1 Vp "wt (power model)" |
+| `cov_wt_vp` | 0.678 | Table 1 Vp "wt (power model)" |
 | `etald2` | 0.00680, fixed (8.26% CV) | Table 1 "Infusion time" IIV |
 | `etald1` | 2.036 (258% CV) | Table 1 "Zero-order duration" IIV |
 | `etalka` | 0.4656 (77.0% CV) | Table 1 "Ka" IIV |
@@ -83,8 +83,8 @@ collected here.
 | `etalcl`, `etalvc` block | 0.09865, 0.04840, 0.06157 | Table 1 CL 32.2% CV, Vc 25.2% CV, correlation 62.1% |
 | `etalvp` | 0.02466 (15.8% CV) | Table 1 "Vp" IIV |
 | `expSd` | 0.123 | Table 1 "RV for non-phase 3 trials (%)" |
-| `e_study_phase3_expsd` | 4.92 | Table 1 "RV for study 104 and phase 3 trials (fold)", footnote h |
-| `e_route_oral_expsd` | 2.01 | Table 1 "RV for oral data (fold)", footnote h |
+| `cov_study_phase3_expsd` | 4.92 | Table 1 "RV for study 104 and phase 3 trials (fold)", footnote h |
+| `cov_route_oral_expsd` | 2.01 | Table 1 "RV for oral data (fold)", footnote h |
 
 # Dose basis
 

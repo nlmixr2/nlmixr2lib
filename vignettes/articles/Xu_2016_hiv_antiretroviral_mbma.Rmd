@@ -77,7 +77,7 @@ str(uiI$population)
 | Sigmoid Emax in `C = Ctrough / IP` | -- | -- | Xu 2016 Eq. 2 |
 | `Emax,t = Emax * (1 - exp(-Kon * t))` | -- | -- | Xu 2016 Eq. 3 |
 | `emax` (log10 copies/mL) | -3.81 | -3.20 | Table 2, 'Emax' |
-| `e_hiv_vload_emax` (exponent on baseline / 4.55) | 1.81 | -- | Table 2, 'Baseline effect on Emax' and footnote a |
+| `cov_hiv_vload_emax` (exponent on baseline / 4.55) | 1.81 | -- | Table 2, 'Baseline effect on Emax' and footnote a |
 | `lec50` = log(EC50) (unitless) | log(0.458) | log(0.113) | Table 2, 'EC50 (Unitless)' |
 | `hill` (gamma) | 1.78 | 1 (fixed) | Table 2, 'gamma' |
 | `lemax_exp_kdes` = log(Kon) (1/day) | log(0.0986) | log(0.129) | Table 2, 'Kon (1/day)' |

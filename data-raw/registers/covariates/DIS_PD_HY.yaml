@@ -10,7 +10,7 @@ description: 'Hoehn and Yahr stage of Parkinson''s disease as an ordinal categor
   numeric value. Per-patient and time-fixed at study entry. A pooled healthy-plus-patient
   analysis may extend the column downward with 0 = healthy subject so that one column
   spans both cohorts. Units: ordinal stage 0-5; 0 = healthy.'
-reference_category: 'n/a -- enters as a centred linear deviation `1 + e_dis_pd_hy_<param>
+reference_category: 'n/a -- enters as a centred linear deviation `1 + cov_dis_pd_hy_<param>
   * (DIS_PD_HY - ref)`. Reference value observed: 1.53 (Senek 2018, the mean over
   18 healthy subjects coded 0 and 18 patients of mean stage 3.2; Table 1 footnote).'
 source_aliases:
@@ -18,7 +18,9 @@ source_aliases:
   note: '`HY` -- Senek 2018 Methods ("Hoehn and Yahr score (HY, disease stage, set
     to 0 for healthy subjects)") and Table 2 rows `CL/F-HY`.'
   from: bullet
-example_models: Senek_2018_levodopa_carbidopa.R
+example_models:
+- Senek_2018_levodopa_carbidopa.R
+- Mao_2016_levodopa.R
 notes: 'Registered in the `DIS_<disease>_<staging>` family on the `DIS_COPD_GOLD`
   precedent rather than in the `SCORE_<INSTRUMENT>` family: Hoehn and Yahr is a clinician-ASSIGNED
   single stage, like the GOLD stage, whereas every `SCORE_` member (`SCORE_UPDRS_II`,

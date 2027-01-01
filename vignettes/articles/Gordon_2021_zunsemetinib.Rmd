@@ -1,0 +1,330 @@
+---
+title: "Zunsemetinib (ATI-450) ex vivo cytokine inhibition (Gordon 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zunsemetinib (ATI-450) ex vivo cytokine inhibition (Gordon 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Gordon D, Hellriegel ET, Hope HR, Burt D, Monahan JB. Safety, tolerability,
+pharmacokinetics, and pharmacodynamics of the MK2 inhibitor ATI-450 in healthy
+subjects: a placebo-controlled, randomized phase 1 study. *Clin Pharmacol.*
+2021;13:123-134.
+[doi:10.2147/CPAA.S305308](https://doi.org/10.2147/CPAA.S305308)
+
+ATI-450 (INN **zunsemetinib**) is an oral small-molecule inhibitor of the
+p38alpha MAPK / MK2 inflammatory-signalling pathway. In this phase 1 single
+(SAD, 10-100 mg) and multiple (MAD, 10-50 mg twice daily for 7 days) ascending
+dose study in healthy adults, pharmacodynamics were assessed as the percent
+inhibition of *ex vivo* lipopolysaccharide (LPS)-stimulated production of four
+cytokines and of phosphorylation of the MK2 target biomarker p-HSP27 in whole
+blood. The pooled SAD + MAD concentration-inhibition pairs for each biomarker
+were fitted with a WinNonlin inhibitory Emax model (model 104), giving the
+`IC50`, `IC80` and `Imax` of Supplementary Table S3.
+
+The package ships one model file per biomarker; all five are the same inhibitory
+Imax structure driven by the ATI-450 plasma concentration:
+
+| Model | Output | IC50 (ng/mL) | Imax (%) |
+|---|---|---|---|
+| `Gordon_2021_zunsemetinib_phsp27` | `phsp27_lps_inhibition` | 9.2 | 110.6 |
+| `Gordon_2021_zunsemetinib_tnf` | `tnf_lps_inhibition` | 15.6 | 96.5 |
+| `Gordon_2021_zunsemetinib_il1b` | `il1b_lps_inhibition` | 10.2 | 74.3 |
+| `Gordon_2021_zunsemetinib_il6` | `il6_lps_inhibition` | 186.9 | 116.4 |
+| `Gordon_2021_zunsemetinib_il8` | `il8_lps_inhibition` | 9.7 | 57.1 |
+
+Each model is a direct concentration-response with no time dimension, no ODE and
+no PK layer: the drug concentration enters as the `CP_ZUNSEMETINIB_NGML` data
+column, and the output is the inhibition `Imax * C / (IC50 + C)` relative to the
+zero-concentration baseline E0. E0 itself was estimated by the authors but is not
+reported, so it is not part of the packaged models (see Assumptions and
+deviations).
+
+```{r load}
+biomarkers <- c(
+  phsp27 = "Gordon_2021_zunsemetinib_phsp27",
+  tnf = "Gordon_2021_zunsemetinib_tnf",
+  il1b = "Gordon_2021_zunsemetinib_il1b",
+  il6 = "Gordon_2021_zunsemetinib_il6",
+  il8 = "Gordon_2021_zunsemetinib_il8"
+)
+outputs <- c(
+  phsp27 = "phsp27_lps_inhibition",
+  tnf = "tnf_lps_inhibition",
+  il1b = "il1b_lps_inhibition",
+  il6 = "il6_lps_inhibition",
+  il8 = "il8_lps_inhibition"
+)
+uis <- lapply(biomarkers, function(nm) rxode2::rxode2(readModelDb(nm)))
+```
+
+# Population
+
+The PD analysis set is the 48 healthy adults who received ATI-450 (24 SAD, 24
+MAD); 14 received placebo. Subjects were 18-53 years old with a body mass index
+of 18-32 kg/m^2 and a minimum weight of 50 kg. Across all 62 randomized
+subjects, 71% were female and the race distribution was 48% White, 44% Black and
+8% other (Table 1). PD blood was drawn pre-dose and at 1, 12 and 24 h after the
+single dose (SAD), and pre-dose and 4 and 12 h after the morning dose on days 1
+and 7 (MAD). Each biomarker was expressed as a percent of the subject's day-1
+pre-dose LPS-stimulated value, normalised to the day-1 LPS + 10 uM ATI-450
+sample as the maximum achievable inhibition (Methods).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure | `Imax * C / (IC50 + C)` (inhibitory Emax, model 104, no Hill) | Methods "Pharmacodynamics"; IC80 = 4 x IC50 throughout Table S3 confirms no Hill coefficient |
+| `limax`, p-HSP27 | log(110.6 %) | Supplementary Table S3 |
+| `lic50`, p-HSP27 | log(9.2 ng/mL) | Supplementary Table S3 |
+| `limax`, TNF-alpha | log(96.5 %) | Supplementary Table S3 |
+| `lic50`, TNF-alpha | log(15.6 ng/mL) | Supplementary Table S3 |
+| `limax`, IL-1beta | log(74.3 %) | Supplementary Table S3 |
+| `lic50`, IL-1beta | log(10.2 ng/mL) | Supplementary Table S3 |
+| `limax`, IL-6 | log(116.4 %) | Supplementary Table S3 |
+| `lic50`, IL-6 | log(186.9 ng/mL) | Supplementary Table S3 |
+| `limax`, IL-8 | log(57.1 %) | Supplementary Table S3 |
+| `lic50`, IL-8 | log(9.7 ng/mL) | Supplementary Table S3 |
+| `addSd` (all) | `fixed(0)` | not reported in Gordon 2021 |
+| 50 mg BID day-7 Cmax / Ctrough | 219.0 / 87.9 ng/mL | Table 4 footnote b |
+
+```{r predict-helper}
+# Deterministic inhibition at a vector of concentrations for one biomarker.
+# These models have no etas by design, so rxode2's "no omega" warnings are
+# expected and suppressed.
+predInhib <- function(key, conc) {
+  d <- data.frame(
+    id = seq_along(conc), time = 0, evid = 0, amt = 0,
+    CP_ZUNSEMETINIB_NGML = conc
+  )
+  res <- suppressWarnings(
+    rxode2::rxSolve(rxode2::zeroRe(uis[[key]]), d, returnType = "data.frame")
+  )
+  res[[outputs[[key]]]]
+}
+```
+
+# Gate 1 -- IC50 and IC80 reproduce Table S3
+
+A simple Imax curve passes through `Imax/2` at `C = IC50` and through
+`0.8 * Imax` at `C = IC80`. Table S3 reports IC80 = 4 x IC50 for every
+biomarker, the exact value the `ICx = x/(100-x) * IC50` relation gives at
+x = 80. Feeding the published IC50 and IC80 concentrations back through the
+packaged models therefore tests both the transcription of IC50 / Imax and the
+no-Hill structure.
+
+```{r gate-1}
+tableS3 <- data.frame(
+  key = names(biomarkers),
+  biomarker = c("p-HSP27", "TNF-alpha", "IL-1beta", "IL-6", "IL-8"),
+  ic50 = c(9.2, 15.6, 10.2, 186.9, 9.7),
+  ic80 = c(36.7, 62.6, 40.8, 747.8, 38.8),
+  imax = c(110.6, 96.5, 74.3, 116.4, 57.1)
+)
+
+gate1 <- tableS3 |>
+  rowwise() |>
+  mutate(
+    pred_at_ic50 = predInhib(key, ic50),
+    pred_at_ic80 = predInhib(key, ic80),
+    target_ic50 = imax / 2,
+    target_ic80 = 0.8 * imax
+  ) |>
+  ungroup()
+
+gate1 |>
+  transmute(
+    Biomarker = biomarker,
+    `Pred @ IC50 (%)` = round(pred_at_ic50, 2),
+    `Imax/2 (%)` = round(target_ic50, 2),
+    `Pred @ IC80 (%)` = round(pred_at_ic80, 2),
+    `0.8*Imax (%)` = round(target_ic80, 2)
+  ) |>
+  knitr::kable(caption = "Gate 1: packaged curves at the published IC50 and IC80.")
+
+stopifnot(
+  all(abs(gate1$pred_at_ic50 - gate1$target_ic50) < 1e-6),
+  # IC80 is printed to 1 decimal place (its rounding, not the model's), so the
+  # 0.8*Imax target is matched only to within that rounding.
+  all(abs(gate1$pred_at_ic80 - gate1$target_ic80) < 0.2)
+)
+```
+
+# Gate 2 -- Table 4 dose-interval multiples (50 mg BID, day 7)
+
+Table 4 reports, for the 50 mg BID cohort on day 7, the multiples of each
+biomarker's IC80 reached at Ctrough (87.9 ng/mL) and Cmax (219.0 ng/mL). Those
+multiples are `C / IC80` and follow directly from the IC80 values, which in turn
+are `4 * IC50` of the packaged models. Reproducing Table 4 confirms the IC50
+transcription on the concentration scale the paper reports clinically.
+
+```{r gate-2}
+cTrough <- 87.9
+cMax <- 219.0
+published4 <- data.frame(
+  biomarker = c("p-HSP27", "TNF-alpha", "IL-1beta", "IL-6", "IL-8"),
+  ctrough_mult = c(2.4, 1.4, 2.2, 0.1, 2.3),
+  cmax_mult = c(6.0, 3.5, 5.4, 0.3, 5.6)
+)
+
+gate2 <- tableS3 |>
+  mutate(
+    ctrough_calc = cTrough / ic80,
+    cmax_calc = cMax / ic80
+  ) |>
+  select(biomarker, ic80, ctrough_calc, cmax_calc) |>
+  left_join(published4, by = "biomarker")
+
+gate2 |>
+  transmute(
+    Biomarker = biomarker,
+    `IC80 (ng/mL)` = ic80,
+    `Ctrough x (calc)` = round(ctrough_calc, 1),
+    `Ctrough x (Table 4)` = ctrough_mult,
+    `Cmax x (calc)` = round(cmax_calc, 1),
+    `Cmax x (Table 4)` = cmax_mult
+  ) |>
+  knitr::kable(caption = "Gate 2: Ctrough and Cmax as multiples of IC80 (Table 4).")
+
+stopifnot(
+  all(abs(round(gate2$ctrough_calc, 1) - gate2$ctrough_mult) <= 0.1),
+  all(abs(round(gate2$cmax_calc, 1) - gate2$cmax_mult) <= 0.1)
+)
+```
+
+# Concentration-response curves
+
+The five fitted inhibition curves over the clinically observed concentration
+range (the 50 mg BID day-7 interval spans roughly Ctrough 59 ng/mL to Cmax
+219 ng/mL). p-HSP27, TNF-alpha, IL-1beta and IL-8 are near-maximally inhibited
+across this range, while IL-6 (IC50 187 ng/mL) is the least potent, reaching
+only about half-maximal inhibition at Cmax.
+
+```{r curves}
+grid <- 10^seq(-0.5, 3.5, length.out = 120)
+curveDf <- do.call(rbind, lapply(names(biomarkers), function(k) {
+  data.frame(
+    biomarker = tableS3$biomarker[match(k, tableS3$key)],
+    conc = grid,
+    inhibition = predInhib(k, grid)
+  )
+}))
+
+ggplot(curveDf, aes(conc, inhibition, colour = biomarker)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = c(58.7, 219), linetype = "dashed", colour = "grey60") +
+  scale_x_log10() +
+  labs(
+    x = "ATI-450 plasma concentration (ng/mL, log scale)",
+    y = "% inhibition from baseline",
+    colour = "Biomarker",
+    caption = "Dashed lines: 50 mg BID day-7 Cmin (58.7) and Cmax (219) ng/mL."
+  ) +
+  theme_bw()
+```
+
+# Replicating Figure 3 (day-7 % of pre-dose)
+
+Figure 3 plots each biomarker on day 7 as a percent of the day-1 pre-dose value
+at 4 h post-dose (approximately steady-state Cmax) and 12 h post-dose
+(steady-state Ctrough / Cmin), for the 10, 30 and 50 mg BID cohorts. Using the
+day-7 Cmax and Cmin from Table 3 as the 4 h and 12 h concentrations, the
+packaged models predict `100 - inhibition` as the percent of pre-dose. The
+qualitative pattern of Figure 3 -- a marked, dose-dependent reduction that
+persists across the interval for the four potent biomarkers, and a less complete
+reduction for the least-potent biomarker IL-6 (IC50 187 ng/mL, near the day-7
+Cmax) -- is reproduced.
+
+```{r figure3}
+# Day-7 approximate Cmax (4 h) and Cmin (12 h), MAD cohorts (Table 3).
+madConc <- data.frame(
+  dose = factor(c("10 mg BID", "30 mg BID", "50 mg BID"),
+    levels = c("10 mg BID", "30 mg BID", "50 mg BID")),
+  cmax = c(51.8, 146.5, 219.0),
+  cmin = c(8.1, 28.8, 58.7)
+)
+
+fig3 <- do.call(rbind, lapply(names(biomarkers), function(k) {
+  do.call(rbind, lapply(seq_len(nrow(madConc)), function(i) {
+    data.frame(
+      biomarker = tableS3$biomarker[match(k, tableS3$key)],
+      dose = madConc$dose[i],
+      `4 h (Cmax)` = 100 - predInhib(k, madConc$cmax[i]),
+      `12 h (Cmin)` = 100 - predInhib(k, madConc$cmin[i]),
+      check.names = FALSE
+    )
+  }))
+}))
+
+fig3long <- tidyr::pivot_longer(fig3, c("4 h (Cmax)", "12 h (Cmin)"),
+  names_to = "timepoint", values_to = "pct_predose")
+
+ggplot(fig3long, aes(dose, pct_predose, fill = timepoint)) +
+  geom_col(position = position_dodge()) +
+  geom_hline(yintercept = 100, linetype = "dotted") +
+  facet_wrap(~biomarker) +
+  labs(
+    x = NULL, y = "Predicted % of day-1 pre-dose", fill = "Day-7 sample",
+    caption = "Replicates the modelled trend of Figure 3 (4 h ~ Cmax, 12 h ~ Cmin)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+# Structural sanity: at the 50 mg BID day-7 Cmax (219 ng/mL, close to its IC50 of
+# 187) IL-6 reaches only about half of its Imax, whereas the two most potent
+# biomarkers (p-HSP27, TNF-alpha; IC50 < 16 ng/mL) are near-maximally inhibited.
+il6_frac <- predInhib("il6", 219) / 116.4
+phsp27_frac <- predInhib("phsp27", 219) / 110.6
+tnf_frac <- predInhib("tnf", 219) / 96.5
+stopifnot(
+  il6_frac > 0.45, il6_frac < 0.65,
+  phsp27_frac > 0.9, tnf_frac > 0.9
+)
+```
+
+# NCA
+
+None of these models has a concentration-time course: the driver is a plasma
+concentration supplied as data and the output is a static inhibition. There is
+therefore nothing for PKNCA to compute, and the structural gates above take its
+place. The underlying ATI-450 PK is reported by Gordon 2021 only as
+non-compartmental summaries (Table 3); no compartmental PK model is published,
+so no PK layer is packaged here.
+
+# Assumptions and deviations
+
+- **E0 omitted.** WinNonlin model 104 is `E = E0 - Imax * C / (IC50 + C)`. The
+  authors estimated E0 (the baseline effect at zero concentration) but do not
+  report it (Methods; Table S3 lists only IC50, IC80 and Imax). The packaged
+  models therefore return the inhibition from baseline, `Imax * C / (IC50 + C)`,
+  which is exactly the quantity the paper's own `ICx = x/(100-x) * IC50`
+  definition uses and which needs no E0. To express a result as a percent of
+  pre-dose, subtract the inhibition from 100 (as done for the Figure 3
+  replication), which assumes the normalised baseline E0 = 100%.
+- **Residual error not reported.** Gordon 2021 reports no residual-error or
+  inter-individual variability estimates for the inhibitory Emax fits, so
+  `addSd` is `fixed(0)` and the models return the typical concentration-response
+  curve.
+- **No Hill coefficient.** The fit is WinNonlin model 104 (simple inhibitory
+  Emax). IC80 = 4 x IC50 for every biomarker in Table S3 is the signature of a
+  Hill coefficient of 1, consistent with the `ICx = x/(100-x) * IC50`
+  relationship the authors state.
+- **Concentration source.** `CP_ZUNSEMETINIB_NGML` is the observed ATI-450
+  plasma concentration time-matched to the PD sample. The Figure 3 replication
+  uses the day-7 Cmax and Cmin from Table 3 as proxies for the 4 h and 12 h
+  concentrations; the paper does not tabulate the exact concentration at each PD
+  sampling time.
+- **Pooled SAD + MAD fit.** Each biomarker's parameters come from a single fit
+  pooling all SAD and MAD concentration-inhibition pairs (Methods), so the
+  models are packaged as typical-value regressions, not population models.

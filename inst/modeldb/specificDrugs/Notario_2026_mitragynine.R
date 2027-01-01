@@ -1,5 +1,5 @@
 Notario_2026_mitragynine <- function() {
-  description <- "Integrated parent + active-metabolite population PK model for oral mitragynine (the major alkaloid of kratom) and its pharmacologically active metabolite 7-hydroxymitragynine (Notario 2026). Two-compartment model for mitragynine with first-order absorption, linked to a two-compartment model for 7-hydroxymitragynine via a fraction-metabolised term (fm times the parent elimination flux). All clearances and volumes are APPARENT (oral; bioavailability F folded in), and fm is likewise apparent (it absorbs the molar-mass ratio and the unknown parent bioavailability), so the metabolite amount is carried on the same apparent mg scale as the parent. The model was fit by Bayesian inference (Hamiltonian Monte Carlo) to a single pooled mean concentration-time curve digitised from Mongar et al.; there is therefore NO inter-individual variability (only a proportional residual). Typical-value parameters are the posterior medians of Table 2. Concentrations are reported in ng/mL. Verified against the single-dose median Cmax (158 ng/mL mitragynine, 15 ng/mL 7-hydroxymitragynine) in Tables 3-4."
+  description <- "Integrated parent + active-metabolite population PK model for oral mitragynine (the major alkaloid of kratom) and its pharmacologically active metabolite 7-hydroxymitragynine (Notario 2026). Two-compartment model for mitragynine with first-order absorption, linked to a two-compartment model for 7-hydroxymitragynine via a fraction-metabolised term (fm times the parent elimination flux). All clearances and volumes are APPARENT (oral; bioavailability F folded in), and fm is likewise apparent (it absorbs the molar-mass ratio and the unknown parent bioavailability), so the metabolite amount is carried on the same apparent mg scale as the parent. The model was fit by Bayesian inference (Hamiltonian Monte Carlo) to a single pooled mean concentration-time curve digitised from Mongar et al.; there is therefore NO inter-individual variability (only a log-scale residual). Typical-value parameters are the posterior medians of Table 2. Concentrations are reported in ng/mL. Verified against the single-dose median Cmax (158 ng/mL mitragynine, 15 ng/mL 7-hydroxymitragynine) in Tables 3-4."
   reference <- "Notario D, Istiqomah NA, Rahma A, Agustina D, Sunjaya DK, Sahputra RE, Hidayat AF, Suhandono HT, Barliana MI. Bayesian inference for integrated pharmacokinetic modelling of mitragynine and 7-hydroxymitragynine. ADMET DMPK. 2026;14(3):3170. doi:10.5599/admet.3170"
   vignette <- "Notario_2026_mitragynine"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -61,13 +61,14 @@ Notario_2026_mitragynine <- function() {
     lfm <- log(0.65)
     label("Apparent fraction of mitragynine converted to 7-hydroxymitragynine fm (fraction)") # Table 2: Fmet median = 0.65
 
-    # Residual variability: proportional error on each analyte. Notario 2026
-    # Equation 11 combines a data-derived observed SD floor with a proportional
-    # term sigma_prop; only the proportional component is a model parameter.
-    propSd <- 0.14
-    label("Proportional residual error on mitragynine (fraction)") # Table 2: sigma_prop_parent median = 0.14
-    propSd_7oh <- 0.11
-    label("Proportional residual error on 7-hydroxymitragynine (fraction)") # Table 2: sigma_prop_met median = 0.11
+    # Residual variability: observations are log-normal about the prediction
+    # (Equation 12) with log-scale SD sqrt(sigma_prop^2 + (sigma_obs / Cpred)^2)
+    # (Equations 11-12). sigma_obs is the observed SD of each mean data point,
+    # not a model parameter, so only sigma_prop enters the model.
+    expSd <- 0.14
+    label("Residual SD on the log scale, mitragynine (unitless)") # Table 2: sigma_prop_parent median = 0.14
+    expSd_7oh <- 0.11
+    label("Residual SD on the log scale, 7-hydroxymitragynine (unitless)") # Table 2: sigma_prop_met median = 0.11
   })
 
   model({
@@ -102,7 +103,7 @@ Notario_2026_mitragynine <- function() {
     Cc <- 1000 * central / vc
     Cc_7oh <- 1000 * central_7oh / vc_7oh
 
-    Cc ~ prop(propSd)
-    Cc_7oh ~ prop(propSd_7oh)
+    Cc ~ lnorm(expSd)
+    Cc_7oh ~ lnorm(expSd_7oh)
   })
 }

@@ -1,0 +1,23 @@
+names:
+- TUMTP_MAST_CELL_LEUK
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject with mast cell leukemia (MCL, an advanced systemic mastocytosis
+  subtype), 0 = other disease status or SM subtype. Time-fixed per subject.
+reference_category: 0 (non-MCL subject; in `FDA_2021_avapritinib_teae.R` paired with
+  `TUMTP_SM_AHN` against GIST/other SM; in `FDA_2021_avapritinib_mttr.R` compared
+  against ASM/SM-AHN/SSM).
+source_aliases:
+- alias: MCL
+  note: '`MCL` -- FDA NDA 212608 /S-006, /S-007 Clinical Pharmacology Review Table
+    7, Table 9, Table 12, and Table 15.'
+  from: bullet
+example_models:
+- FDA_2021_avapritinib_teae.R
+- FDA_2021_avapritinib_mttr.R
+notes: Auto-approved member of the `TUMTP_<type>` family. Spelled `TUMTP_MAST_CELL_LEUK`
+  rather than `TUMTP_MCL` to avoid colliding with the existing canonical `TUMTP_MCL`,
+  which denotes mantle cell lymphoma.
+gloss: canonical for mast cell leukemia subtype indicator
+section: In-vitro signaling-network perturbation inputs

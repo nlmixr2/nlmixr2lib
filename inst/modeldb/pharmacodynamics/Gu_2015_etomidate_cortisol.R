@@ -61,7 +61,7 @@ Gu_2015_etomidate_cortisol <- function() {
         "100 000 nM (Gu 2015 Methods). Below 1 nM (including the drug-free",
         "control) the model floors the log driver to 0, giving the baseline",
         "effect. Registered as the canonical CONC_ETOMIDATE_NM in",
-        "inst/references/covariate-columns.md."
+        "data-raw/registers/covariates/."
       ),
       source_name = "(Gu 2015 Methods: ETO 0, 10, 30, 100, 1000, 3000, 10 000, 100 000 nM)"
     ),
@@ -83,7 +83,7 @@ Gu_2015_etomidate_cortisol <- function() {
         "Below the threshold (including the drug-free control) E0 = e0.",
         "Experimental levels: 0, 10, 30, 100, 1000, 3000, 10 000 nM.",
         "Registered as the canonical CONC_DEXMEDETOMIDINE_NM in",
-        "inst/references/covariate-columns.md.",
+        "data-raw/registers/covariates/.",
         "Reference as the source reports it: 0 (drug-free; also any DEX below ~95 nM leaves E0 unchanged)."
       ),
       source_name = "(Gu 2015 Methods: DEX 0, 10, 30, 100, 1000, 3000, 10 000 nM; Table 2 'Dex on E0')"

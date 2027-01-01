@@ -69,14 +69,14 @@ NONMEM control stream ($PK block); Figure 1B lists their point estimates.
 | `lq`  (Q/F) | 12.2 L/h | Figure 1B, Q row; supplement $THETA(3) |
 | `lvp` (Vp/F) | 151 L | Figure 1B, VP row; supplement $THETA(4) |
 | `lcl` (CL/F) | 3.88 L/h | Figure 1B, CL row; Eq. 2 reference value 3.88; supplement $THETA(5) |
-| `e_wt_vp`  (WT slope on Vp/F, WT<115) | 4.07 L/kg | Figure 1B, WT_VP row; supplement $THETA(6) |
-| `e_age_vp` (AGE slope on Vp/F) | 0.915 L/yr | Figure 1B, AGE_VP row; supplement $THETA(7) |
-| `e_wt_cl`  (WT slope on CL/F, WT<115) | 0.0251 L/h/kg | Eq. 2 WT coefficient; Figure 1B WT_CL row 0.025; supplement $THETA(8) |
-| `e_wt_q`   (WT slope on Q/F, WT<115) | 0.425 L/h/kg | Figure 1B, WT_Q row; supplement $THETA(9) |
-| `e_age_cl` (AGE slope on CL/F) | -0.0167 L/h/yr | Eq. 2 AGE coefficient; Figure 1B AGE_CL row -0.017; supplement $THETA(10) |
-| `e_2d6pm_cl` (CYP2D6 PM proportional shift on CL/F) | -0.478 | Eq. 2 (1 - 0.478 * 2D6PM); Figure 1B 2D6PM_CL row (fold_decrease) -0.478; supplement $THETA(11) |
-| `e_sexf_q`  (female-sex proportional shift on Q/F)  | 0.543 | Figure 1B SEXF_Q row; supplement $THETA(12) |
-| `e_sexf_vp` (female-sex proportional shift on Vp/F) | 0.341 | Figure 1B SEXF_VP row; supplement $THETA(13) |
+| `cov_wt_vp`  (WT slope on Vp/F, WT<115) | 4.07 L/kg | Figure 1B, WT_VP row; supplement $THETA(6) |
+| `cov_age_vp` (AGE slope on Vp/F) | 0.915 L/yr | Figure 1B, AGE_VP row; supplement $THETA(7) |
+| `cov_wt_cl`  (WT slope on CL/F, WT<115) | 0.0251 L/h/kg | Eq. 2 WT coefficient; Figure 1B WT_CL row 0.025; supplement $THETA(8) |
+| `cov_wt_q`   (WT slope on Q/F, WT<115) | 0.425 L/h/kg | Figure 1B, WT_Q row; supplement $THETA(9) |
+| `cov_age_cl` (AGE slope on CL/F) | -0.0167 L/h/yr | Eq. 2 AGE coefficient; Figure 1B AGE_CL row -0.017; supplement $THETA(10) |
+| `cov_2d6pm_cl` (CYP2D6 PM proportional shift on CL/F) | -0.478 | Eq. 2 (1 - 0.478 * 2D6PM); Figure 1B 2D6PM_CL row (fold_decrease) -0.478; supplement $THETA(11) |
+| `cov_sexf_q`  (female-sex proportional shift on Q/F)  | 0.543 | Figure 1B SEXF_Q row; supplement $THETA(12) |
+| `cov_sexf_vp` (female-sex proportional shift on Vp/F) | 0.341 | Figure 1B SEXF_VP row; supplement $THETA(13) |
 | IIV ka (omega^2 = 0.398) | 63.1% on log scale | Figure 1B ETA_KA / THETA IIV(%) rows; supplement $OMEGA ETA1 |
 | IIV Vc/F (omega^2 = 0.0493) | 22.2% on log scale | Figure 1B ETA_VC row; supplement $OMEGA BLOCK(3) (1,1) |
 | IIV Q/F  (omega^2 = 0.0553) | 23.5% on log scale | Figure 1B ETA_Q row; supplement $OMEGA BLOCK(3) (2,2) |

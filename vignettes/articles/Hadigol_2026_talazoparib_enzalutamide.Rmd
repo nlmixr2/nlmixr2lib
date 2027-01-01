@@ -128,8 +128,8 @@ tibble::tribble(
   "Talazoparib", "`lq` (Qt/Ft)",               "15.568 L/h",       "Table 3",
   "Talazoparib", "`lka` (kat)",                "0.157 1/h",        "Table 3",
   "Talazoparib", "`lfdepot` (Ft)",             "1 (fixed)",        "Table 3",
-  "Talazoparib", "`e_crcl_cl`",                "0.455",            "Table 3 + equation (6)",
-  "Talazoparib", "`e_cenz_cl` (theta slope)",  "6.58e-6 mL/ng",    "Table 3 + equation (1)",
+  "Talazoparib", "`cov_crcl_cl`",                "0.455",            "Table 3 + equation (6)",
+  "Talazoparib", "`cov_cenz_cl` (theta slope)",  "6.58e-6 mL/ng",    "Table 3 + equation (1)",
   "Talazoparib", "`etalcl`, `etalvc`",         "0.073, 2.582",     "Table 3 (variances)",
   "Talazoparib", "`expSd`",                    "0.354",            "Table 3 'Thetarized sigma'",
   "Enzalutamide", "`lcl_enz` (CLe/Fe)",        "0.425 L/h",        "Table 1",
@@ -138,10 +138,10 @@ tibble::tribble(
   "Enzalutamide", "`lq_enz` (Qe/Fe)",          "20.644 L/h",       "Table 1",
   "Enzalutamide", "`lka_enz` (kae)",           "3.431 1/h",        "Table 1",
   "Enzalutamide", "`lfdepot_enz` (Fe)",        "1 (fixed)",        "Table 1",
-  "Enzalutamide", "`e_wt_cl_enz`",             "0.549 (power)",    "Table 1 + equation (2)",
-  "Enzalutamide", "`e_age_cl_enz`",            "-0.003 (linear)",  "Table 1 + equation (2)",
-  "Enzalutamide", "`e_wt_vc_enz`",             "3.495 (power)",    "Table 1 + equation (3)",
-  "Enzalutamide", "`e_age_vc_enz`",            "1.223 (power)",    "Table 1 + equation (3)",
+  "Enzalutamide", "`cov_wt_cl_enz`",             "0.549 (power)",    "Table 1 + equation (2)",
+  "Enzalutamide", "`cov_age_cl_enz`",            "-0.003 (linear)",  "Table 1 + equation (2)",
+  "Enzalutamide", "`cov_wt_vc_enz`",             "3.495 (power)",    "Table 1 + equation (3)",
+  "Enzalutamide", "`cov_age_vc_enz`",            "1.223 (power)",    "Table 1 + equation (3)",
   "Enzalutamide", "`etalcl_enz`+`etalvc_enz`", "0.037, -0.015, 0.350", "Table 1 block Omega",
   "Enzalutamide", "`expSd_enz`",               "0.145",            "Table 1 'Thetarized sigma'",
   "N-desmethyl", "`lcl_ndmenz` (CLn)",         "0.286 L/h",        "Table 2",
@@ -149,8 +149,8 @@ tibble::tribble(
   "N-desmethyl", "`lvp_ndmenz` (Vpn)",         "52.373 L",         "Table 2",
   "N-desmethyl", "`lq_ndmenz` (Qn)",           "9.443 L/h",        "Table 2",
   "N-desmethyl", "`fm` (Fmet)",                "0.634 (fixed)",    "Table 2; fixed from a published enzalutamide PBPK model",
-  "N-desmethyl", "`e_wt_cl_ndmenz`",           "0.006 (linear)",   "Table 2 + equation (4)",
-  "N-desmethyl", "`e_wt_vc_ndmenz`",           "0.027 (linear)",   "Table 2 + equation (5)",
+  "N-desmethyl", "`cov_wt_cl_ndmenz`",           "0.006 (linear)",   "Table 2 + equation (4)",
+  "N-desmethyl", "`cov_wt_vc_ndmenz`",           "0.027 (linear)",   "Table 2 + equation (5)",
   "N-desmethyl", "`etalcl_ndmenz`+`etalvc_ndmenz`", "0.057, 0.006, 0.342", "Table 2 block Omega",
   "N-desmethyl", "`expSd_ndmenz`",             "0.125",            "Table 2 'Thetarized sigma'"
 ) |>
@@ -283,7 +283,7 @@ t4 |>
 
 Two checks that a reader cannot get from any table. Both are deterministic.
 
-The first re-solves an identical regimen with `e_cenz_cl` driven to zero and
+The first re-solves an identical regimen with `cov_cenz_cl` driven to zero and
 asserts the talazoparib profile moves. rxode2 recognises a `cl` / `vc` pair and
 can solve a compartmental model analytically from those two variables, silently
 discarding the explicit ODEs; if that happened here, or if the interaction term
@@ -297,7 +297,7 @@ clearance means the integral of `cl(t) * Cc(t)`. The flux is integrated with
 
 ```{r structural-gates}
 with_ddi <- solve_typical(0.5, 160, crcl = 90)
-no_ddi   <- solve_typical(0.5, 160, crcl = 90, params = c(e_cenz_cl = 0))
+no_ddi   <- solve_typical(0.5, 160, crcl = 90, params = c(cov_cenz_cl = 0))
 
 ddi_shift <- max(abs(no_ddi$Cc - with_ddi$Cc) / pmax(with_ddi$Cc, 1e-12))
 

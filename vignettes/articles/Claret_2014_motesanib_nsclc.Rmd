@@ -83,13 +83,13 @@ are collected here for review.
 | `etallambda` | SD 0.797 -> var 0.6352 | Supplementary Table S1, "SD" column |
 | `addSd` (Sigma) | 7.849 mm | Supplementary Table S1 (RSE 1.18%) |
 | `mu_os_int_logdays` | 1.079 | Table 3, Intercept (SE 0.436) |
-| `e_tsb_mu_os` | -0.00197 /mm | Table 3, Baseline TS (SE 0.00035) |
-| `e_ttg_mu_os` | 0.97695 | Table 3, Log(TTG*(day)) (SE 0.0794) |
-| `e_race_asian_mu_os` | 0.319 | Table 3, Asian ethnicity (SE 0.069) |
-| `e_smoke_ever_mu_os` | -0.264 | Table 3, Smoking history (SE 0.063) |
+| `cov_tsb_mu_os` | -0.00197 /mm | Table 3, Baseline TS (SE 0.00035) |
+| `cov_ttg_mu_os` | 0.97695 | Table 3, Log(TTG*(day)) (SE 0.0794) |
+| `cov_race_asian_mu_os` | 0.319 | Table 3, Asian ethnicity (SE 0.069) |
+| `cov_smoke_ever_mu_os` | -0.264 | Table 3, Smoking history (SE 0.063) |
 | `sigma_os_log` | -0.24 | Table 3, Log(scale) (SE 0.0282) |
 | Nonevaluable `mu_os_int_logdays` | 0.681 | Supplementary Table S2, Intercept (SE 0.881) |
-| Nonevaluable `e_alb_mu_os` | 0.108 /(g/L) | Supplementary Table S2, Baseline albumin (SE 0.0237) |
+| Nonevaluable `cov_alb_mu_os` | 0.108 /(g/L) | Supplementary Table S2, Baseline albumin (SE 0.0237) |
 | Nonevaluable `sigma_os_log` | 0.502 | Supplementary Table S2, Log(scale) (SE 0.0702) |
 | TTG time unit (days, not the Methods' "weeks") | n/a | Table 3 row heading `Log(TTG*(day))` + footnote c; see Errata item 11 |
 | Nonevaluable model VPC (validation target) | n/a | Supplementary Figure S3 |

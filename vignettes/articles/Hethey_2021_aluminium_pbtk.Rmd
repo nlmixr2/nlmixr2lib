@@ -1,0 +1,358 @@
+---
+title: "Aluminium PBTK (Hethey 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aluminium PBTK (Hethey 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hethey_2021_aluminium_pbtk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hethey_2021_aluminium_pbtk"))$description`
+* Article: <https://doi.org/10.1007/s00204-021-03107-y>
+
+This is a physiologically based **toxicokinetic** (PBTK) model for aluminium
+(Al), not a classical plasma-PK model. It tracks Al amounts, expressed as the
+fraction of the ingested dose (fid), in ten compartments: two blood Al species
+(`blood_cit`, the administered-citrate species, and `blood_mix`, the
+quasi-steady-state mixture of all Al species including transferrin-bound Al), an
+oral `depot`, the perfusion- and retention-limited tissues `liver`, `spleen`,
+`muscle`, `bone`, `kidney` and `other` (rest of body), a `brain` sink, and a
+cumulative `urine` elimination state. Because every measurement in the source was
+converted to fid (there is no single plasma concentration-time curve to
+summarise with NCA), the validation below uses the known-answer, mass-balance and
+published-figure checks used for mechanistic models, not PKNCA.
+
+The model is a single joint cross-species model estimated by non-linear
+mixed-effects (Monolix): the substance-dependent parameters (uptake coefficients
+`I*`, retention coefficients `K*`, absorption and speciation rate constants,
+bioavailability) are shared across species, while the physiology is a static
+reference individual selected by covariates. `SPECIES_RAT = 0` selects a human
+reference (male or female by `SEXF`); `SPECIES_RAT = 1` selects a Fischer-344 rat
+(young 250 g or old 475 g by `WT`). Aluminium is dosed as i.v. citrate (into
+`blood_cit`), i.v. chloride (into `blood_mix`), or orally (into `depot`, subject
+to bioavailability `F`).
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Hethey_2021_aluminium_pbtk"))
+# Model time is in hours.
+hr <- 1
+d <- 24
+wk <- 24 * 7
+
+# Covariate rows selecting each of the four reference individuals (Table 1).
+ref_ind <- function(species_rat, sexf = 0, wt = 73) {
+  data.frame(SPECIES_RAT = species_rat, SEXF = sexf, WT = wt)
+}
+human_m <- ref_ind(0, sexf = 0, wt = 73)
+human_f <- ref_ind(0, sexf = 1, wt = 60)
+rat_young <- ref_ind(1, sexf = 0, wt = 0.25)
+rat_old <- ref_ind(1, sexf = 0, wt = 0.48)
+
+# This is a 9-output model (plasma, blood, liver, spleen, muscle, bone, brain,
+# kidney, urine). rxode2 maps dvid 1..9 to those outputs, so observation rows
+# carry dvid = 1 and a real ODE-state cmt ("urine"); every derived fid amount
+# (Apla, Ablo, Aliv, ...) and every ODE state still comes back as an output
+# column regardless of which endpoint is nominally observed.
+obs_at <- function(times) {
+  data.frame(time = times, amt = 0, rate = 0, evid = 0L, cmt = "urine", dvid = 1L)
+}
+dose_row <- function(time, amt, cmt, rate = 0) {
+  data.frame(time = time, amt = amt, rate = rate, evid = 1L, cmt = cmt, dvid = NA_integer_)
+}
+
+# Typical-value solve (random effects zeroed).
+solve_tv <- function(events, cov, ...) {
+  rxode2::rxSolve(rxode2::zeroRe(mod), events, cov, returnType = "data.frame", ...)
+}
+```
+
+# Population
+
+The structural model and its parameters were estimated on a curated `r "26Al"`
+tracer database (319 human and 620 rat observations; Weisser et al. 2017; this
+work) of single oral and intravenous doses of soluble Al citrate and Al chloride
+salts in rats and human adults, with plasma, blood, liver, spleen, muscle, bone,
+brain, kidney and urine followed for up to 150 weeks. It was then validated
+against `r "27Al"` rat plasma, `r "26Al"` human plasma, and whole-body retention
+data. The rat physiology uses the 250 g and 475 g Fischer-344 reference animals
+and the human physiology the 73 kg male / 60 kg female reference individuals of
+Table 1.
+
+The model's `population` metadata is available programmatically via
+`readModelDb("Hethey_2021_aluminium_pbtk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to the authors' Monolix
+`al_pk_run613` population-parameter file or the paper's Table 3; the physiology
+is reproduced in `model()` directly from Table 1 and the authors' MLXTRAN model
+(`al_pk_262.txt`).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `gut2blo` (oral absorption rate) | 2.43 1/h | Table 3; run613 `gut2blo_pop` |
+| `Fbio` (oral bioavailability) | 0.00182 (0.182%) | Table 3; run613 `F_pop` |
+| `Ilsk`, `Imus`, `Ibon`, `Ibra` (tissue uptake) | 0.000885 / 0.00981 / 0.019 / 2.14e-5 | Table 3 |
+| `Klsk`, `Kmus`, `Kbon` (tissue:blood retention) | 52900 / 116 / 116000 | Table 3 |
+| `Irob`, `Krob` (rest of body) | 1 / 1 (fixed) | Table 3; Eq. (5)-(6) |
+| `kCit2Mix` (citrate-to-mix) | 0.19 1/h | Table 3 |
+| `fuCit`, `fuMix` (ultrafiltrable fractions) | 1 / 0.1 (fixed) | Eq. (13); Table 3 |
+| GFR (young rat / old rat / male / female) | 0.0786 / 0.1272 / 6.9191 / 6.0451 L/h | Table 3; MLXTRAN `al_pk_262.txt` |
+| Organ volumes `V*`, blood flows `Q*` | per reference individual | Table 1; MLXTRAN |
+| Residual SDs `a1..a9` (log-scale) | 0.593 / 0.683 / 0.901 / 0.937 / 2.18 / 0.768 / 0.885 / 0.872 / 0.442 | run613 |
+| ODE system (Eqs. 3-16) | n/a | MLXTRAN `al_pk_262.txt`; Methods |
+
+# Validation
+
+## 1. Tissue release half-lives reproduce Table 4
+
+The release of Al from each tissue is first-order with rate constant
+`k_tis2blo = Q_tis / (K_tis * V_tis)` (Eq. 6), giving a half-life
+`t_1/2 = log(2) * K_tis * V_tis / Q_tis` (Eq. 18). This is a known-answer check:
+the half-lives computed from the model's own rate constants must match Table 4 of
+the paper for all four reference individuals. Brain is a sink (`k_bra2blo = 0`,
+`t_1/2 = Inf`) and is excluded.
+
+```{r halflife}
+hl_from_cov <- function(cov) {
+  s <- solve_tv(rbind(dose_row(0, 0, "blood_cit"), obs_at(0)), cov)
+  s <- s[1, ]
+  c(
+    Muscle = log(2) / s$kmus2blo,
+    Kidney = log(2) / s$kkid2blo,
+    Spleen = log(2) / s$kspl2blo,
+    Liver = log(2) / s$kliv2blo,
+    Bone = log(2) / s$kbon2blo
+  )
+}
+# Model half-lives (hours).
+hl_h <- sapply(
+  list(`Human male` = human_m, `Human female` = human_f,
+    `Rat young` = rat_young, `Rat old` = rat_old),
+  hl_from_cov
+)
+
+# Present in the units Table 4 uses (muscle h; kidney/spleen/liver days; bone weeks).
+scale_vec <- c(Muscle = 1, Kidney = d, Spleen = d, Liver = d, Bone = wk)
+unit_vec <- c(Muscle = "h", Kidney = "d", Spleen = "d", Liver = "d", Bone = "w")
+hl_disp <- round(hl_h / scale_vec, 1)
+hl_tab <- data.frame(
+  Tissue = paste0(rownames(hl_disp), " (", unit_vec, ")"),
+  hl_disp, check.names = FALSE
+)
+knitr::kable(hl_tab, row.names = FALSE,
+  caption = "Model tissue release half-lives vs. Hethey 2021 Table 4.")
+
+# Paper Table 4 (same row/column order), in the display units above.
+paper_t4 <- rbind(
+  Muscle = c(35, 33, 5, 7),
+  Kidney = c(6, 7, 4, 4),
+  Spleen = c(20, 19, 8, 9),
+  Liver = c(28, 22, 16, 18),
+  Bone = c(198, 162, 11, 13)
+)
+# Known-answer: model half-lives agree with Table 4 within reporting rounding.
+rel_diff <- abs(hl_disp - paper_t4) / paper_t4
+stopifnot(max(rel_diff) < 0.25)
+# 18 of 20 cells agree to < 10%; the two exceptions are small-valued cells where
+# Table 4's integer rounding dominates: rat-young muscle (5.9 vs 5 h) and
+# rat-old kidney (4.7 vs 4 d).
+stopifnot(sum(rel_diff <= 0.1) >= 18)
+```
+
+## 2. Disposition pattern in man reproduces Figure 7
+
+Figure 7 of the paper shows the predicted-mean fraction of ingested dose over 150
+weeks in the human male reference individual after a single i.v. dose of Al
+citrate (panel a) and Al chloride (panel b). The headline numbers the paper
+quotes are: for citrate, ~87% excreted in urine, bone peaking at ~16% and brain
+rising to ~0.05%; for chloride, slower elimination with ~75% in urine, bone
+peaking at ~33% and brain rising to ~0.1%.
+
+```{r fig7}
+tmax <- 150 * wk
+grid <- obs_at(seq(0, tmax, length.out = 400))
+sol_route <- function(cmt) {
+  solve_tv(rbind(dose_row(0, 1, cmt), grid), human_m, atol = 1e-12, rtol = 1e-10)
+}
+s_cit <- sol_route("blood_cit")
+s_chl <- sol_route("blood_mix")
+
+disp_long <- function(s, salt) {
+  s |>
+    dplyr::transmute(
+      week = time / wk, Salt = salt,
+      Plasma = Apla, Bone = Abon, Liver = Aliv, `Rest of body` = other,
+      Muscle = Amus, Brain = Abra, Urine = Auri
+    ) |>
+    tidyr::pivot_longer(-c(week, Salt), names_to = "Compartment", values_to = "fid")
+}
+fig7 <- dplyr::bind_rows(
+  disp_long(s_cit, "Al citrate (i.v.)"),
+  disp_long(s_chl, "Al chloride (i.v.)")
+)
+ggplot(fig7, aes(week, fid, colour = Compartment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Salt) +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Fraction of ingested dose (log scale)",
+    title = "Human male Al disposition after a single i.v. dose",
+    caption = "Replicates Figure 7 of Hethey et al. (2021)."
+  )
+
+fig7_tab <- data.frame(
+  Quantity = c("Urine (150 w)", "Bone (peak)", "Brain (150 w)"),
+  `Al citrate` = c(tail(s_cit$Auri, 1), max(s_cit$Abon), tail(s_cit$Abra, 1)),
+  `Al chloride` = c(tail(s_chl$Auri, 1), max(s_chl$Abon), tail(s_chl$Abra, 1)),
+  check.names = FALSE
+)
+knitr::kable(fig7_tab, digits = 4,
+  caption = "Key fid values vs. Figure 7 (citrate ~0.87 / 0.16 / 5e-4; chloride ~0.75 / 0.33 / 1e-3).")
+
+# Structural check: a mis-transcribed rate, dose or route moves these by tens of
+# percent. Tolerances are generous around the paper's rounded figure values.
+stopifnot(abs(tail(s_cit$Auri, 1) - 0.87) < 0.05)
+stopifnot(abs(max(s_cit$Abon) - 0.16) < 0.03)
+stopifnot(abs(tail(s_chl$Auri, 1) - 0.75) < 0.05)
+stopifnot(abs(max(s_chl$Abon) - 0.33) < 0.05)
+# Chloride accumulates more in bone and brain than citrate (slower clearance).
+stopifnot(max(s_chl$Abon) > max(s_cit$Abon))
+stopifnot(tail(s_chl$Abra, 1) > tail(s_cit$Abra, 1))
+```
+
+## 3. Mass conservation under intravenous input
+
+Renal excretion into `urine` is the only elimination route, so after an
+intravenous dose every unit of Al is eventually either retained in a compartment
+or excreted. The total body burden plus cumulative urine must equal the dose
+(fid = 1) to solver tolerance, at any time. This exercises the full ODE system.
+
+```{r mass-balance}
+last <- s_cit[nrow(s_cit), ]
+body <- with(last, blood_cit + blood_mix + liver + spleen + muscle + bone +
+  brain + kidney + other + urine)
+cat(sprintf("i.v. citrate: retained + excreted at 150 w = %.6f (dose = 1)\n", body))
+stopifnot(!anyNA(s_cit$Apla))
+stopifnot(abs(body - 1) < 1e-3)
+```
+
+## 4. Oral bioavailability is low
+
+A hallmark of aluminium toxicokinetics is very low oral bioavailability
+(`F = 0.182%`), so after an oral dose the systemic fid values are orders of
+magnitude below the intravenous ones. Comparing the plasma fid after an oral vs
+an intravenous Al-citrate dose recovers a ratio close to `F`.
+
+```{r oral-bioavailability}
+s_po <- solve_tv(rbind(dose_row(0, 1, "depot"), grid), human_m, atol = 1e-12, rtol = 1e-10)
+# Compare cumulative urine (a stable integral) after po vs iv: ratio ~ F.
+ratio <- tail(s_po$Auri, 1) / tail(s_cit$Auri, 1)
+cat(sprintf("urine(po) / urine(iv) = %.4g; F = %.4g\n", ratio, 0.00182))
+stopifnot(ratio > 0.0005, ratio < 0.004)
+stopifnot(!anyNA(s_po$Apla))
+```
+
+## 5. Between-subject variability (stochastic cohort)
+
+A small virtual cohort illustrates inter-individual / inter-study variability in
+the plasma fid time course after a single i.v. Al-citrate dose in human adults.
+Assertions use the cohort **median** (robust across machines), never per-subject
+extremes.
+
+```{r vpc}
+set.seed(1234)
+n <- 100
+obs_v <- obs_at(c(1 * hr, 6 * hr, 24 * hr, 3 * d, 7 * d, 28 * d, 12 * wk, 52 * wk))
+cohort_ev <- do.call(rbind, lapply(seq_len(n), function(i) {
+  ei <- rbind(dose_row(0, 1, "blood_cit"), obs_v)
+  ei$id <- i
+  ei$SPECIES_RAT <- 0
+  ei$SEXF <- stats::rbinom(1, 1, 0.5)
+  ei$WT <- 73
+  ei
+}))
+simv <- rxode2::rxSolve(mod, cohort_ev, returnType = "data.frame")
+stopifnot(!anyNA(simv$Apla))
+stopifnot(all(simv$Apla >= -1e-6 * max(simv$Apla)))
+
+vpc <- simv |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(Apla, 0.05),
+    md = quantile(Apla, 0.50),
+    hi = quantile(Apla, 0.95), .groups = "drop"
+  )
+ggplot(vpc, aes(time / d, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "#2b6cb0") +
+  geom_line(linewidth = 0.9, colour = "#2b6cb0") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Time (days, log scale)", y = "Plasma Al (fid, log scale)",
+    title = "Plasma Al after a single i.v. Al-citrate dose (n = 100, 90% interval)",
+    caption = "Adult cohort, typical dose fid = 1 (Hethey 2021)."
+  )
+
+# Plasma fid declines from near the dose to a small long-term level (median).
+early <- vpc$md[vpc$time == 1 * hr]
+late <- vpc$md[vpc$time == 52 * wk]
+stopifnot(early > late)
+stopifnot(late > 0, late < early)
+```
+
+# Assumptions and deviations
+
+- **Mechanistic model, no NCA.** This is a toxicokinetic distribution model in
+  fraction-of-ingested-dose units with no single plasma concentration-time
+  profile to summarise, so PKNCA is not used. Validation relies on the exact
+  tissue half-life identity (Table 4), reproduction of the published disposition
+  figure (Figure 7), a mass-balance identity, and the low oral bioavailability,
+  the strategy used for mechanistic models.
+- **Static reference-individual physiology.** The paper compared allometric
+  scaling against choosing the nearest of four reference individuals and adopted
+  the latter. The maintainers reproduced those four reference physiologies (organ
+  volumes, blood flows, GFR) from Table 1 and the authors' MLXTRAN model inside
+  `model()`, selected by `SPECIES_RAT`, `SEXF` and `WT`. GFR is the reference
+  value times an estimated scaling factor (`GFRR`/`GFRH`, typical value 1) that
+  carries the estimated inter-individual variability.
+- **Blood-to-plasma ratio.** Erythrocyte Al was assumed negligible, so plasma
+  equals whole blood in fid (`A_pla = A_blo`, Eq. 16 with `BP = 1 - Hct`). Plasma
+  and blood are therefore separate outputs with the same prediction but their own
+  residual error, matching the authors' nine-output fit. Haematocrit and tissue
+  densities (needed only for the paper's unit conversions) do not enter the model.
+- **Simplified speciation.** The administered chloride species and its parameters
+  (`fu_Chl`, `k_Chl2Mix`) were found non-identifiable and dropped by the authors;
+  i.v. chloride is dosed directly into the equilibrium `blood_mix` compartment,
+  and a single oral absorption rate serves both salts.
+- **Brain as a sink.** No release from brain was observed, so brain is modelled
+  conservatively as a sink (`K_bra = Inf`, `k_bra2blo = 0`), giving an infinite
+  brain half-life (Table 4). Brain accumulation on the decade scale is therefore
+  an upper bound.
+- **Residual error.** The authors log-transformed observations and predictions
+  and used an additive error on the log scale (nine outputs, `a1..a9`); this is
+  encoded here as a log-normal (`lnorm`) residual on each derived fid amount,
+  which carries the same log-scale SD.
+- **High shrinkage.** Shrinkage on all random effects was high (35-91%), so the
+  authors (and this vignette) focus on population / typical-value predictions,
+  which are unaffected by shrinkage.
+- **The Table 3 `logit(N)` header for GFR is a typo.** The authors' Monolix
+  project (`project.xmlx`) specifies a log-normal distribution for the GFR
+  scaling factors (`GFRR`/`GFRH`, typical value 1); a logit-normal is impossible
+  for a value of 1. The log-normal distribution is used here.
+- No correction or erratum to Hethey et al. (2021) was found on PubMed as of the
+  2026-12 literature check. The Hartung et al. (2025) paper is an extension of
+  this model, packaged separately as `Hartung_2025_aluminium_pbpk`.
+```

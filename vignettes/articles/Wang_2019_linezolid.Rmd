@@ -59,11 +59,11 @@ pointing at its origin. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL at PLT = 200 x 10^9/L) | 11.8 L/h | Table III, row `CL(l/h)`, Estimate column |
 | `lvc` (V) | 209 L | Table III, row `V(l)`, Estimate column |
-| `e_plt_cl` (exponent on PLT/200) | 0.261 | Table III, row `theta PLT`; Equation (e) |
+| `cov_plt_cl` (exponent on PLT/200) | 0.261 | Table III, row `theta PLT`; Equation (e) |
 | `etalcl` | 0.299 (variance) | Table III, row `omega CL` |
 | `etalvc` | 0.299 (variance) | Table III, row `omega V` |
 | `propSd` | 1.010 = sqrt(1.020) | Table III, row `sigma 1` (variance) |
-| `cl <- exp(lcl + etalcl) * (PLT/200)^e_plt_cl` | n/a | Equation (e), Results "Modeling" |
+| `cl <- exp(lcl + etalcl) * (PLT/200)^cov_plt_cl` | n/a | Equation (e), Results "Modeling" |
 | `vc <- exp(lvc + etalvc)` | n/a | Equation (f), Results "Modeling" |
 | Exponential inter-individual variability | n/a | Equation (a), Methods "Random-effects model" |
 | Proportional residual error `OB = IP x (1 + eps)` | n/a | Equation (b), Methods "Random-effects model" |

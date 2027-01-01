@@ -815,7 +815,7 @@ below; no parameter was adjusted.
 
 - **The paper's Kcs / Ksc and Kcp / Kpc become `lk_central_csf` /
   `lk_csf_central` and `lk12` / `lk21`.** Those canonical names were ratified in
-  `inst/references/parameter-names.md` alongside the `Stott_2023_flucytosine`
+  `data-raw/registers/parameters/` alongside the `Stott_2023_flucytosine`
   extraction, which fits the identical structure; this model reuses them and
   introduces no new parameter, compartment or covariate name. `csf` is already a
   canonical compartment, and the enrollment-site covariate the paper screens

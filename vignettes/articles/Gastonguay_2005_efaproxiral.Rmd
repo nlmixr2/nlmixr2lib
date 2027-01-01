@@ -69,21 +69,21 @@ collects them in one place for reviewer audit.
 | `lslprbc` (SLPRBC)           | 0.982 (RSE 1%)         | Table 3 row "SLPRBC"                               |
 | `lrbase_p50` (INTp50)        | 26.9 mmHg (RSE ~0%)    | Table 3 row "INTp50"                               |
 | `lslope_p50` (SLPp50)        | 0.0193 mmHg/(ug/mL)    | Table 3 row "SLPp50" (RSE 5%)                      |
-| `e_bsa_cl` (CL~BSA)          | 0.528 (RSE 101%)       | Table 3, Equation 1                                |
-| `e_age_cl` (CL~AGE)          | -1.0 (RSE 25%)         | Table 3, Equation 1                                |
-| `e_bsa_vc` (V1~BSA)          | 1.15 (RSE 11%)         | Table 3, Equation 1                                |
-| `e_age_vc` (V1~AGE)          | -0.282 (RSE 27%)       | Table 3, Equation 1                                |
-| `e_alb_vc` (V1~BALB)         | 0.357 (RSE 47%)        | Table 3, Equation 1                                |
-| `e_bsa_q` (Q~BSA)            | 0.199 (RSE 426%)       | Table 3, Equation 1                                |
-| `e_bsa_vp` (V2~BSA)          | 2.62 (RSE 29%)         | Table 3, Equation 1                                |
-| `e_age_vp` (V2~AGE)          | 0.524 (RSE 81%)        | Table 3, Equation 1                                |
-| `e_alb_vp` (V2~BALB)         | -2.35 (RSE 57%)        | Table 3, Equation 1                                |
-| `e_dose_efp_max_slprbc`      | -0.125 (RSE 42%)       | Table 3, Equation 1                                |
-| `e_age_slprbc`               | -0.109 (RSE 49%)       | Table 3, Equation 1                                |
-| `e_alb_slprbc`               | 0.367 (RSE 38%)        | Table 3, Equation 1                                |
-| `e_breast_slope_p50`         | log(1.11) (RSE 8%)     | Table 3, Equation 1 (CATP=2 multiplier)            |
-| `e_glio_slope_p50`           | log(1.28) (RSE 18%)    | Table 3, Equation 1 (CATP=3 multiplier)            |
-| `e_other_slope_p50`          | log(0.854) (RSE 11%)   | Table 3, Equation 1 (CATP=4 multiplier)            |
+| `cov_bsa_cl` (CL~BSA)          | 0.528 (RSE 101%)       | Table 3, Equation 1                                |
+| `cov_age_cl` (CL~AGE)          | -1.0 (RSE 25%)         | Table 3, Equation 1                                |
+| `cov_bsa_vc` (V1~BSA)          | 1.15 (RSE 11%)         | Table 3, Equation 1                                |
+| `cov_age_vc` (V1~AGE)          | -0.282 (RSE 27%)       | Table 3, Equation 1                                |
+| `cov_alb_vc` (V1~BALB)         | 0.357 (RSE 47%)        | Table 3, Equation 1                                |
+| `cov_bsa_q` (Q~BSA)            | 0.199 (RSE 426%)       | Table 3, Equation 1                                |
+| `cov_bsa_vp` (V2~BSA)          | 2.62 (RSE 29%)         | Table 3, Equation 1                                |
+| `cov_age_vp` (V2~AGE)          | 0.524 (RSE 81%)        | Table 3, Equation 1                                |
+| `cov_alb_vp` (V2~BALB)         | -2.35 (RSE 57%)        | Table 3, Equation 1                                |
+| `cov_dose_efp_max_slprbc`      | -0.125 (RSE 42%)       | Table 3, Equation 1                                |
+| `cov_age_slprbc`               | -0.109 (RSE 49%)       | Table 3, Equation 1                                |
+| `cov_alb_slprbc`               | 0.367 (RSE 38%)        | Table 3, Equation 1                                |
+| `cov_breast_slope_p50`         | log(1.11) (RSE 8%)     | Table 3, Equation 1 (CATP=2 multiplier)            |
+| `cov_glio_slope_p50`           | log(1.28) (RSE 18%)    | Table 3, Equation 1 (CATP=3 multiplier)            |
+| `cov_other_slope_p50`          | log(0.854) (RSE 11%)   | Table 3, Equation 1 (CATP=4 multiplier)            |
 | Reference values             | BSA=1.8 m^2, AGE=60 yr, BALB=3.5 g/dL, MDOS=6800 mg | Equation 1 denominators        |
 | Omega^2 block (CL, V1, V2)   | diag = 0.283, 0.0324, 4.66; off-diag = 0.0264, -0.41, 0.0341 | Table 3 plus footnotes a, b, c |
 | Omega^2 (Q)                  | 0.154 (CV% 39%)        | Table 3 row "Q"                                    |
@@ -421,9 +421,9 @@ knitr::kable(
   1 writes the SLPp50 cancer-type multipliers in product-of-powers form
   (theta * theta_CATP2^CATP2 * theta_CATP3^CATP3 * theta_CATP4^CATP4). In the
   packaged model the equivalent log-additive form (log(theta) + CATP2 *
-  log(theta_CATP2) + ...) is used so the canonical e_<cov>_<param> covariate-
-  effect parameters carry log multipliers (`e_breast_slope_p50 = log(1.11)`,
-  `e_glio_slope_p50 = log(1.28)`, `e_other_slope_p50 = log(0.854)`). Numerically
+  log(theta_CATP2) + ...) is used so the canonical cov_<cov>_<param> covariate-
+  effect parameters carry log multipliers (`cov_breast_slope_p50 = log(1.11)`,
+  `cov_glio_slope_p50 = log(1.28)`, `cov_other_slope_p50 = log(0.854)`). Numerically
   identical to the paper's form.
 - **Equation 1 typesetting.** Equation 1 does not survive plain-text
   extraction of the poster PDF; it was recovered by re-extracting it from the

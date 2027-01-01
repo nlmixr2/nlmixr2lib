@@ -1,0 +1,549 @@
+---
+title: "Permethrin gestational PBPK in rats (Personne 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Permethrin gestational PBPK in rats (Personne 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Personne_2021_permethrin_rat_pbpk"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Pediatr 2021;9:730383](https://doi.org/10.3389/fped.2021.730383) (PMC8495120; Supplementary Material contains Table S1 growth equations, Figures S1-S3 sensitivity indices, and the full MCSim v5.6.6 model code).
+
+Personne et al. (2021) extended the adult male rat PBPK model for permethrin of Willemin et al. (2016) to gestation in pregnant Sprague-Dawley rats and their litters. Both stereoisomers of technical permethrin (*cis*- and *trans*-permethrin, administered as a 40:60 mixture) are simulated simultaneously in a single model sharing one dynamic gestational physiology driven by gestational day `GD = time / 24` (with `time` in hours from GD0). Each isomer has 26 ODE states: maternal stomach and intestinal lumen, four flow-limited maternal tissues (GI tissue, liver, rapidly perfused tissues, placenta), six diffusion-limited maternal tissues split into vascular/extracellular and intracellular sub-compartments (kidney, fat, mammary gland, brain, slowly perfused tissues, muscle), maternal arterial blood, five whole-litter fetal compartments (fetal blood, flow-limited liver and rest of body, and diffusion-limited brain), and two cumulative maternal elimination integrators (faeces and total metabolism).
+
+# Population
+
+Pregnant Sprague-Dawley rats (Janvier Labs, France; 84 dams total across 3 gestational days x 7 sampling times x 4 dams/time point) had a mean body weight of `0.277 +/- 0.027 kg` at GD0, `0.356 +/- 0.024 kg` at GD15, and `0.422 +/- 0.028 kg` at GD20, with a mean litter size of `13.5 +/- 2` fetuses (Materials and Methods, "Animals and Experimental Design", and Table 1). Dams received daily oral gavage doses of `50 mg/kg` technical permethrin (40% *cis*-permethrin = `20 mg/kg`, 60% *trans*-permethrin = `30 mg/kg`) dissolved in corn oil (`2 mL/kg`) from GD1 until sacrifice at GD1, GD15, or GD20. Groups of 4 dams were sacrificed at 1, 2, 3, 4, 6, 10, and 24 h post-dose for LC-MS/MS quantification of both isomers in maternal blood, liver, brain, kidney, fat, mammary gland, faeces, placenta (GD15 and GD20), and pooled fetal blood, liver, and brain (GD20).
+
+The same metadata are attached to the model object via `readModelDb("Personne_2021_permethrin_rat_pbpk")()$population`.
+
+# Source trace
+
+Every chemical-specific `ini()` parameter and physiological constant carries an inline source-trace comment in `inst/modeldb/specificDrugs/Personne_2021_permethrin_rat_pbpk.R`. The table below summarizes the provenance of all packaged parameters (GD15/GD20 Bayesian calibration) and structural equations.
+
+| Parameter / equation | Value (cis / trans or shared) | Source location |
+|---|---|---|
+| `WT` (`BW0`) | 0.277 kg (study mean at GD0) | Methods; Table 1 |
+| `n_fet` (`N_Fet`) | 13.5 (fixed) | Methods ("13.5 +/- 2") |
+| `lkp_liver_cis`, `lkp_liver_trans` | 1.48 / 1.36 | Table 2 (`PCLiv`, GD15/20) |
+| `lkp_fat_cis`, `lkp_fat_trans` | 545 / 165 | Table 2 (`PCFat`, GD15/20) |
+| `lkp_mammary_cis`, `lkp_mammary_trans` | 436 / 46.7 | Table 2 (`PCMam`, GD15/20) |
+| `lkp_muscle_cis`, `lkp_muscle_trans` | 1.2 (fixed) / 0.82 (fixed) | Table 2 (`PCMusc`) |
+| `lkp_brain_cis`, `lkp_brain_trans` | 1.15 / 0.64 | Table 2 (`PCBrain`, GD15/20) |
+| `lkp_kidney_cis`, `lkp_kidney_trans` | 3.00 / 0.21 (fixed); `PCGI = PCKid` | Table 2 (`PCKid`, `PCGI`, GD15/20) |
+| `lkp_placenta_cis`, `lkp_placenta_trans` | 3.52 / 3.00 | Table 2 (`PCPla`, GD15/20) |
+| `lkp_sp_cis`, `lkp_sp_trans` | 4.55 / 1.55 | Table 2 (`PCSp`, GD15/20) |
+| `lkp_rp_cis`, `lkp_rp_trans` | 1.1 (fixed) / 0.21 (fixed) | Table 2 (`PCRp`) |
+| `lps_kidney` (`scF_PS_Kid`) | 0.24 (shared) | Table 2 (`PSKid`, GD15/20); MCSim code |
+| `lps_brain_cis`, `lps_brain_trans` | 3.5e-3 / 2.2e-3 | Table 2 (`PSBrain`, GD15/20); MCSim code |
+| `lps_fat_cis`, `lps_fat_trans` | 4.5e-2 / 9.2e-3 | Table 2 (`PSFat`, GD15/20); MCSim code |
+| `lps_mammary_cis`, `lps_mammary_trans` | 0.125 / 0.253 | Table 2 (`PSMam`, GD15/20); MCSim code |
+| `lps_muscle_cis`, `lps_muscle_trans` | 0.32 (fixed) / 0.48 (fixed) | Table 2 (`PSMusc`); MCSim code |
+| `lps_sp_cis`, `lps_sp_trans` | 0.79 / 0.11 | Table 2 (`PSSp`, GD15/20); MCSim code |
+| `lkst_cis`, `lkst_trans` | 0.18 / 0.084 1/h | Table 2 (`Ksi`, GD15/20) |
+| `lka_cis`, `lka_trans` | 0.52 (fixed) / 1.30 (fixed) 1/h | Table 2 (`Kai`) |
+| `lkfec_cis`, `lkfec_trans` | 0.020 / 0.033 1/h | Table 2 (`KFec`, GD15/20) |
+| `lcl_gi_cis`, `lcl_gi_trans` | 0.04 (fixed) / 0.3 (fixed) L/h/kg | Table 2 (`CLGI`) |
+| `lcl_blood_cis`, `lcl_blood_trans` | 0.07 (fixed) / 0.29 (fixed) L/h/kg | Table 2 (`CLBlood`) |
+| `lcl_liver_cis`, `lcl_liver_trans` | 2.40 / 20.5 L/h/kg | Table 2 (`CLLiv`, GD15/20) |
+| `lktrans1`, `lktrans2` | 1.91 / 2.52 L/h/kg^0.75 (shared) | Table 2 (`scKtrans1`, `scKtrans2`) |
+| `lkp_liver_fet`, `lkp_brain_fet`, `lkp_rest_fet` | 5.41 / 2.01 / 57.20 (shared) | Table 2 (`PCLiv_F`, `PCBrain_F`, `PCRB_F`) |
+| `lps_brain_fet` (`scF_PS_Brain_F`) | 7.9e-3 (shared) | Table 2 (`PSBrain_F`); MCSim code |
+| `propSd` | 0.15 (fixed) | Methods ("lognormal distribution with 15% of error") |
+| Maternal and fetal growth equations | Time-varying `BW`, `VFat`, `VMam`, `VPla`, `VFet`, `QPla`, `QC`, `QBrain_F`, `QLiv_F` | Supplementary Table S1; MCSim `Dynamics` |
+| Organ ODEs (52 states) | Flow- and diffusion-limited mass balance | Main text Eq. 1; Supplement 1 Section 3 MCSim code |
+
+# Virtual cohort and simulation
+
+Because Personne et al. (2021) fitted a deterministic PBPK structure without inter-individual random effects, the validation simulations below use the study reference pregnant dam (`WT = 0.277 kg` at GD0, `n_fet = 13.5` fetuses) dosed daily by oral gavage with `50 mg/kg` technical permethrin (`20,000 * BW(GD) ug` *cis*-permethrin into `stomach_cis` and `30,000 * BW(GD) ug` *trans*-permethrin into `stomach_trans`) from GD1 (`time = 24 h`) through GD20 (`time = 480 h`).
+
+To reproduce the GD1 single-dose curves of Figures 2 and 3 alongside the GD15 and GD20 repeated-dose curves, we also construct a GD1 parameter override using the GD1 posterior means reported in Table 2. All observation rows target an actual ODE state (`cmt = "blood_cis"`) so rxode2 computes every algebraic tissue concentration column without altering compartment indexing.
+
+```{r simulate}
+mod <- readModelDb("Personne_2021_permethrin_rat_pbpk")
+ui <- rxode2::rxode(mod)
+
+# Gestational body weight (kg) matching Supplement 1 MCSim Dynamics
+dam_bw <- function(gd, wt0 = 0.277, n_fet = 13.5) {
+  vfat0 <- 0.017 * (wt0 / 0.277)
+  vmam0 <- 0.0024 * (wt0 / 0.277)
+  vfat  <- vfat0 * (1 + 0.044 * gd)
+  vmam  <- vmam0 * (1 + 0.201 * gd)
+  vpla  <- n_fet * (0.6 / (1 + 5000 * exp(-0.0240 * gd * 24))) / 1000
+  vfet  <- n_fet * (0.1089 + 16 * exp(-exp(5.515 - 0.2565 * gd))) / 1000
+  wt0 + (vfat - vfat0) + (vmam - vmam0) + vpla + vfet
+}
+
+# Repeated daily oral gavage GD1..GD20 (50 mg/kg = 20 cis + 30 trans mg/kg)
+dose_days <- 1:20
+bw_days   <- dam_bw(dose_days)
+d_cis_rep <- tibble::tibble(
+  id = 1L, time = dose_days * 24, amt = 20000 * bw_days,
+  evid = 1L, cmt = "stomach_cis", WT = 0.277
+)
+d_trans_rep <- tibble::tibble(
+  id = 1L, time = dose_days * 24, amt = 30000 * bw_days,
+  evid = 1L, cmt = "stomach_trans", WT = 0.277
+)
+obs_times_rep <- sort(unique(c(
+  seq(24 * 15, 24 * 16, by = 0.25),
+  seq(24 * 20, 24 * 21, by = 0.25)
+)))
+obs_rep <- tibble::tibble(
+  id = 1L, time = obs_times_rep, amt = NA_real_,
+  evid = 0L, cmt = "blood_cis", WT = 0.277
+)
+ev_rep <- dplyr::bind_rows(d_cis_rep, d_trans_rep, obs_rep) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_rep <- rxode2::rxSolve(
+  ui, events = ev_rep,
+  method = "liblsoda", rtol = 1e-8, atol = 1e-10,
+  returnType = "data.frame"
+)
+if (is.null(sim_rep$id)) sim_rep$id <- 1L
+
+# GD1 single-dose simulation using Table 2 GD1 posterior means
+ui_gd1 <- ui |>
+  rxode2::ini(
+    lkp_liver_cis   = log(2.33),
+    lkp_fat_cis     = log(345),
+    lkp_mammary_cis = log(212),
+    lkp_brain_cis   = log(2.67),
+    lkp_kidney_cis  = log(5.61),
+    lkp_sp_cis      = log(14.7),
+    lps_brain_cis   = log(5.6e-3),
+    lps_kidney      = log(1.3e-2),
+    lps_fat_cis     = log(0.10),
+    lps_mammary_cis = log(0.252),
+    lps_sp_cis      = log(0.20),
+    lkst_cis        = log(0.15),
+    lkfec_cis       = log(0.07),
+    lcl_liver_cis   = log(8.44),
+    lkp_fat_trans     = log(60.5),
+    lkp_mammary_trans = log(5.09),
+    lkp_brain_trans   = log(0.72),
+    lkp_sp_trans      = log(9.5),
+    lps_brain_trans   = log(1.6e-3),
+    lps_fat_trans     = log(0.07),
+    lps_mammary_trans = log(0.522),
+    lps_sp_trans      = log(0.07),
+    lkst_trans        = log(0.058),
+    lkfec_trans       = log(0.09),
+    lcl_liver_trans   = log(19.4)
+  )
+
+bw_gd1 <- dam_bw(1)
+ev_gd1 <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 24, amt = 20000 * bw_gd1, evid = 1L, cmt = "stomach_cis", WT = 0.277),
+  tibble::tibble(id = 1L, time = 24, amt = 30000 * bw_gd1, evid = 1L, cmt = "stomach_trans", WT = 0.277),
+  tibble::tibble(id = 1L, time = seq(24, 48, by = 0.25), amt = NA_real_, evid = 0L, cmt = "blood_cis", WT = 0.277)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_gd1 <- rxode2::rxSolve(
+  ui_gd1, events = ev_gd1,
+  method = "liblsoda", rtol = 1e-8, atol = 1e-10,
+  returnType = "data.frame"
+)
+if (is.null(sim_gd1$id)) sim_gd1$id <- 1L
+```
+
+## Mass-balance verification
+
+Because every ODE state tracks permethrin mass in ug (including cumulative faecal excretion and cumulative metabolism), the sum of all 26 states for each isomer at GD21 (`time = 504 h`) must equal the cumulative administered dose across GD1-GD20.
+
+```{r mass-balance}
+last_row <- sim_rep[nrow(sim_rep), ]
+cis_states   <- ui$state[grepl("_cis$", ui$state)]
+trans_states <- ui$state[grepl("_trans$", ui$state)]
+dose_cis_tot   <- sum(d_cis_rep$amt)
+dose_trans_tot <- sum(d_trans_rep$amt)
+mb_cis   <- (dose_cis_tot - sum(unlist(last_row[cis_states]))) / dose_cis_tot
+mb_trans <- (dose_trans_tot - sum(unlist(last_row[trans_states]))) / dose_trans_tot
+
+mb_tbl <- tibble::tibble(
+  Isomer = c("cis-permethrin", "trans-permethrin"),
+  Total_dose_ug = c(dose_cis_tot, dose_trans_tot),
+  Recovered_ug = c(sum(unlist(last_row[cis_states])), sum(unlist(last_row[trans_states]))),
+  Rel_error = c(mb_cis, mb_trans)
+)
+mb_tbl |>
+  dplyr::rename(
+    "Total dose (ug)" = Total_dose_ug,
+    "Recovered mass (ug)" = Recovered_ug,
+    "Relative error" = Rel_error
+  ) |>
+  knitr::kable(digits = 10, caption = "Closed-system mass balance at GD21 (504 h) after 20 daily doses.")
+
+stopifnot(abs(mb_cis) < 1e-6, abs(mb_trans) < 1e-6)
+stopifnot(all(sim_rep$Cc >= -1e-6 * max(sim_rep$Cc)))
+stopifnot(all(sim_rep$Cblood_trans >= -1e-6 * max(sim_rep$Cblood_trans)))
+```
+
+# Replicate published figures
+
+Model concentrations in `ug/L` are divided by 1000 to match the `ug/mL` (blood) and `ug/g` (tissue, assuming unit density) axes of Figures 2-4 of Personne et al. (2021). Horizontal dotted lines mark the analytical limits of quantification (LOQ) reported in Materials and Methods ("Sample Collection and Chemical Analyses").
+
+```{r figure-2, fig.height = 8}
+# Replicates Figure 2 of Personne 2021: maternal cis-permethrin at GD1, GD15, GD20
+prep_maternal <- function(df, gd_label, t_start, isomer = "cis") {
+  out <- if (isomer == "cis") {
+    df |>
+      dplyr::transmute(
+        t_post = time - t_start,
+        GD = gd_label,
+        Liver = Cliver_cis / 1000,
+        Blood = Cc / 1000,
+        Brain = Cbrain_cis / 1000,
+        Kidney = Ckidney_cis / 1000,
+        Fat = Cfat_cis / 1000,
+        `Mammary gland` = Cmammary_cis / 1000
+      )
+  } else {
+    df |>
+      dplyr::transmute(
+        t_post = time - t_start,
+        GD = gd_label,
+        Liver = Cliver_trans / 1000,
+        Blood = Cblood_trans / 1000,
+        Brain = Cbrain_trans / 1000,
+        Kidney = Ckidney_trans / 1000,
+        Fat = Cfat_trans / 1000,
+        `Mammary gland` = Cmammary_trans / 1000
+      )
+  }
+  out |>
+    tidyr::pivot_longer(cols = -c(t_post, GD), names_to = "Tissue", values_to = "Conc")
+}
+
+fig2_df <- dplyr::bind_rows(
+  prep_maternal(sim_gd1, "GD1", 24, "cis"),
+  prep_maternal(dplyr::filter(sim_rep, time >= 24 * 15, time <= 24 * 16), "GD15", 24 * 15, "cis"),
+  prep_maternal(dplyr::filter(sim_rep, time >= 24 * 20, time <= 24 * 21), "GD20", 24 * 20, "cis")
+) |>
+  dplyr::mutate(
+    GD = factor(GD, levels = c("GD1", "GD15", "GD20")),
+    Tissue = factor(Tissue, levels = c("Liver", "Blood", "Brain", "Kidney", "Fat", "Mammary gland"))
+  )
+
+loq_cis <- tibble::tibble(
+  Tissue = factor(c("Liver", "Blood", "Brain", "Kidney", "Fat", "Mammary gland"),
+                  levels = c("Liver", "Blood", "Brain", "Kidney", "Fat", "Mammary gland")),
+  LOQ = c(0.020, 0.026, 0.020, 0.040, 0.020, 0.020)
+)
+
+fig2_df |>
+  dplyr::filter(Conc > 1e-4) |>
+  ggplot2::ggplot(ggplot2::aes(x = t_post, y = Conc)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(data = loq_cis, ggplot2::aes(yintercept = LOQ),
+                      linetype = "dotted", colour = "grey45") +
+  ggplot2::facet_grid(Tissue ~ GD, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time post-dose (h)",
+    y = "cis-Permethrin concentration (ug/mL or ug/g)",
+    title = "Figure 2 -- Maternal cis-permethrin toxicokinetic profiles",
+    caption = "Replicates Figure 2 of Personne 2021. Dotted lines mark tissue LOQs."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-3, fig.height = 8}
+# Replicates Figure 3 of Personne 2021: maternal trans-permethrin at GD1, GD15, GD20
+fig3_df <- dplyr::bind_rows(
+  prep_maternal(sim_gd1, "GD1", 24, "trans"),
+  prep_maternal(dplyr::filter(sim_rep, time >= 24 * 15, time <= 24 * 16), "GD15", 24 * 15, "trans"),
+  prep_maternal(dplyr::filter(sim_rep, time >= 24 * 20, time <= 24 * 21), "GD20", 24 * 20, "trans")
+) |>
+  dplyr::mutate(
+    GD = factor(GD, levels = c("GD1", "GD15", "GD20")),
+    Tissue = factor(Tissue, levels = c("Liver", "Blood", "Brain", "Kidney", "Fat", "Mammary gland"))
+  )
+
+loq_trans <- tibble::tibble(
+  Tissue = factor(c("Liver", "Blood", "Brain", "Kidney", "Fat", "Mammary gland"),
+                  levels = c("Liver", "Blood", "Brain", "Kidney", "Fat", "Mammary gland")),
+  LOQ = c(0.080, 0.052, 0.020, 0.080, 0.080, 0.080)
+)
+
+fig3_df |>
+  dplyr::filter(Conc > 1e-4) |>
+  ggplot2::ggplot(ggplot2::aes(x = t_post, y = Conc)) +
+  ggplot2::geom_line(linewidth = 0.8, colour = "grey30") +
+  ggplot2::geom_hline(data = loq_trans, ggplot2::aes(yintercept = LOQ),
+                      linetype = "dotted", colour = "grey45") +
+  ggplot2::facet_grid(Tissue ~ GD, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time post-dose (h)",
+    y = "trans-Permethrin concentration (ug/mL or ug/g)",
+    title = "Figure 3 -- Maternal trans-permethrin toxicokinetic profiles",
+    caption = "Replicates Figure 3 of Personne 2021. Dotted lines mark tissue LOQs."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-4, fig.height = 6.5}
+# Replicates Figure 4 of Personne 2021: placenta (GD15, GD20) and fetal tissues (GD20)
+sim_gd15 <- dplyr::filter(sim_rep, time >= 24 * 15, time <= 24 * 16)
+sim_gd20 <- dplyr::filter(sim_rep, time >= 24 * 20, time <= 24 * 21)
+
+fig4_df <- dplyr::bind_rows(
+  sim_gd15 |> dplyr::transmute(t_post = time - 24 * 15, Panel = "Placenta (GD15)",
+    `cis-Permethrin` = Cplacenta_cis / 1000, `trans-Permethrin` = Cplacenta_trans / 1000),
+  sim_gd20 |> dplyr::transmute(t_post = time - 24 * 20, Panel = "Placenta (GD20)",
+    `cis-Permethrin` = Cplacenta_cis / 1000, `trans-Permethrin` = Cplacenta_trans / 1000),
+  sim_gd20 |> dplyr::transmute(t_post = time - 24 * 20, Panel = "Fetal Liver (GD20)",
+    `cis-Permethrin` = Cliver_fet_cis / 1000, `trans-Permethrin` = Cliver_fet_trans / 1000),
+  sim_gd20 |> dplyr::transmute(t_post = time - 24 * 20, Panel = "Fetal Brain (GD20)",
+    `cis-Permethrin` = Cbrain_fet_cis / 1000, `trans-Permethrin` = Cbrain_fet_trans / 1000),
+  sim_gd20 |> dplyr::transmute(t_post = time - 24 * 20, Panel = "Fetal Blood (GD20)",
+    `cis-Permethrin` = Cblood_fet_cis / 1000, `trans-Permethrin` = Cblood_fet_trans / 1000)
+) |>
+  tidyr::pivot_longer(cols = c(`cis-Permethrin`, `trans-Permethrin`),
+                      names_to = "Isomer", values_to = "Conc") |>
+  dplyr::mutate(
+    Panel = factor(Panel, levels = c(
+      "Placenta (GD15)", "Placenta (GD20)",
+      "Fetal Liver (GD20)", "Fetal Brain (GD20)", "Fetal Blood (GD20)"
+    ))
+  )
+
+loq_fetal <- tibble::tibble(
+  Panel = factor(rep(c(
+    "Placenta (GD15)", "Placenta (GD20)",
+    "Fetal Liver (GD20)", "Fetal Brain (GD20)", "Fetal Blood (GD20)"
+  ), each = 2), levels = levels(fig4_df$Panel)),
+  Isomer = rep(c("cis-Permethrin", "trans-Permethrin"), 5),
+  LOQ = c(0.004, 0.020, 0.004, 0.020, 0.020, 0.080, 0.020, 0.020, 0.026, 0.052)
+)
+
+fig4_df |>
+  dplyr::filter(Conc > 1e-4) |>
+  ggplot2::ggplot(ggplot2::aes(x = t_post, y = Conc, colour = Isomer)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(data = loq_fetal, ggplot2::aes(yintercept = LOQ, colour = Isomer),
+                      linetype = "dotted", alpha = 0.7) +
+  ggplot2::facet_wrap(~ Panel, scales = "free_y", ncol = 3) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time post-dose (h)",
+    y = "Concentration (ug/mL or ug/g)",
+    colour = NULL,
+    title = "Figure 4 -- Placental (GD15, GD20) and fetal (GD20) profiles",
+    caption = "Replicates Figure 4 of Personne 2021. Dotted lines mark tissue LOQs."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We compute 24-h `AUC0-24` (`auclast`), `Cmax`, and `Tmax` via `PKNCA` for every maternal, placental, and fetal matrix reported in Tables 4, 5, and 6 of Personne et al. (2021), using post-dose time `0-24 h` and a `treatment` grouping label encoding `<Isomer> | <GD> | <Matrix>`. Every concentration profile includes `time = 0` and uses `dplyr::filter(!is.na(Cc))` only (no `time > 0` or `Cc > 0` filter).
+
+```{r pknca}
+make_nca_long <- function(df, t_start, gd_label, isomer, matrix_cols) {
+  rows <- lapply(names(matrix_cols), function(mat_name) {
+    col_nm <- matrix_cols[[mat_name]]
+    tibble::tibble(
+      id = 1L,
+      time = df$time - t_start,
+      Cc = pmax(df[[col_nm]] / 1000, 0),
+      treatment = paste(isomer, gd_label, mat_name, sep = " | ")
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+cis_mat_gd1 <- c(
+  Blood = "Cc", Liver = "Cliver_cis", Brain = "Cbrain_cis",
+  Kidney = "Ckidney_cis", Fat = "Cfat_cis", `Mammary gland` = "Cmammary_cis"
+)
+cis_mat_gd15 <- c(cis_mat_gd1, Placenta = "Cplacenta_cis")
+cis_mat_gd20 <- c(
+  cis_mat_gd15,
+  `Fetal blood` = "Cblood_fet_cis",
+  `Fetal liver` = "Cliver_fet_cis",
+  `Fetal brain` = "Cbrain_fet_cis"
+)
+trans_mat_rep <- c(
+  Blood = "Cblood_trans", Liver = "Cliver_trans", Brain = "Cbrain_trans",
+  Fat = "Cfat_trans", `Mammary gland` = "Cmammary_trans", Placenta = "Cplacenta_trans"
+)
+
+sim_nca <- dplyr::bind_rows(
+  make_nca_long(sim_gd1,  24,      "GD1",  "cis",   cis_mat_gd1),
+  make_nca_long(sim_gd15, 24 * 15, "GD15", "cis",   cis_mat_gd15),
+  make_nca_long(sim_gd20, 24 * 20, "GD20", "cis",   cis_mat_gd20),
+  make_nca_long(sim_gd15, 24 * 15, "GD15", "trans", trans_mat_rep),
+  make_nca_long(sim_gd20, 24 * 20, "GD20", "trans", trans_mat_rep)
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_nca <- sim_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(
+    time = 0,
+    amt = dplyr::case_when(
+      startsWith(treatment, "cis | GD1 ")   ~ 20000 * dam_bw(1),
+      startsWith(treatment, "cis | GD15 ")  ~ 20000 * dam_bw(15),
+      startsWith(treatment, "cis | GD20 ")  ~ 20000 * dam_bw(20),
+      startsWith(treatment, "trans | GD15 ") ~ 30000 * dam_bw(15),
+      TRUE                                   ~ 30000 * dam_bw(20)
+    )
+  )
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Tables 4, 5, and 6 of Personne et al. (2021) report the model-estimated 24-h area under the curve (`AUCest`, in `ug*h/mL` or `ug*h/g`) for *cis*- and *trans*-permethrin across maternal tissues, placenta, and fetal tissues. The combined comparison table below pairs our PKNCA `AUC0-24` (`auclast`) directly against the published `AUCest` values.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,                        ~auclast,
+  "cis | GD1 | Blood",                  1.60,
+  "cis | GD1 | Liver",                  4.72,
+  "cis | GD1 | Brain",                  3.88,
+  "cis | GD1 | Kidney",                 9.45,
+  "cis | GD1 | Fat",                   37.18,
+  "cis | GD1 | Mammary gland",         22.06,
+  "cis | GD15 | Blood",                 7.72,
+  "cis | GD15 | Liver",                11.79,
+  "cis | GD15 | Brain",                 8.07,
+  "cis | GD15 | Kidney",               21.59,
+  "cis | GD15 | Fat",                1171.88,
+  "cis | GD15 | Mammary gland",       690.07,
+  "cis | GD15 | Placenta",             12.80,
+  "cis | GD20 | Blood",                 6.53,
+  "cis | GD20 | Liver",                10.75,
+  "cis | GD20 | Brain",                 6.86,
+  "cis | GD20 | Kidney",               18.26,
+  "cis | GD20 | Fat",                1357.83,
+  "cis | GD20 | Mammary gland",       840.45,
+  "cis | GD20 | Placenta",             16.13,
+  "cis | GD20 | Fetal blood",           1.66,
+  "cis | GD20 | Fetal liver",           8.18,
+  "cis | GD20 | Fetal brain",           2.94,
+  "trans | GD15 | Blood",               0.75,
+  "trans | GD15 | Liver",               1.54,
+  "trans | GD15 | Brain",               0.71,
+  "trans | GD15 | Fat",                44.10,
+  "trans | GD15 | Mammary gland",      46.66,
+  "trans | GD15 | Placenta",            1.72,
+  "trans | GD20 | Blood",               0.61,
+  "trans | GD20 | Liver",               0.95,
+  "trans | GD20 | Brain",               0.59,
+  "trans | GD20 | Fat",                53.29,
+  "trans | GD20 | Mammary gland",      44.18,
+  "trans | GD20 | Placenta",            2.26
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published model-estimated 24-h AUC (Tables 4-6 of Personne 2021). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For *cis*-permethrin across GD1, GD15, GD20, placenta, and all three fetal tissues (23 matrices), simulated `AUC0-24` reproduces the paper's `AUCest` within 20% for 22 of 23 entries (only GD15 fat at `-20.9%` slightly exceeds 20%, tracing directly to the maternal body-weight and fat-volume growth equations noted below). For *trans*-permethrin, simulated GD15 liver, brain, mammary gland, and placenta AUCs agree closely with Table 5 (within 1-12%), fat AUCs sit `-23.6%` to `-23.7%` below Table 5 via the same fat-growth offset, and simulated *trans*-permethrin blood and GD20 liver AUCs sit `+55.6%` to `+72.5%` above Table 5 even though the simulated maternal blood profile matches Figure 3 visually; this difference is documented under Assumptions and deviations without altering any published parameter.
+
+```{r key-ratios}
+# Verify qualitative and quantitative exposure hallmarks reported in Results:
+# 1. Fetal exposure ordering for cis-permethrin at GD20: liver > brain > blood
+# 2. Fetal/maternal AUC ratio at GD20: brain ~0.48 (pub AUCest 2.94/6.86 = 0.43),
+#    blood ~0.32 (pub AUCest 1.66/6.53 = 0.25)
+# 3. cis-permethrin AUC exceeds trans-permethrin AUC in every tissue at GD15 and GD20
+res_df <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast")
+get_auc <- function(lbl) {
+  v <- res_df$PPORRES[res_df$treatment == lbl]
+  if (length(v) != 1L) stop("Missing NCA row for ", lbl)
+  v
+}
+
+fm_brain <- get_auc("cis | GD20 | Fetal brain") / get_auc("cis | GD20 | Brain")
+fm_blood <- get_auc("cis | GD20 | Fetal blood") / get_auc("cis | GD20 | Blood")
+fm_liver <- get_auc("cis | GD20 | Fetal liver") / get_auc("cis | GD20 | Liver")
+
+cat(sprintf(
+  "GD20 cis-permethrin fetal/maternal AUC ratios: blood = %.2f (pub est 0.25), brain = %.2f (pub est 0.43), liver = %.2f (pub est 0.76)\n",
+  fm_blood, fm_brain, fm_liver
+))
+
+stopifnot(
+  get_auc("cis | GD20 | Fetal liver") > get_auc("cis | GD20 | Fetal brain"),
+  get_auc("cis | GD20 | Fetal brain") > get_auc("cis | GD20 | Fetal blood"),
+  get_auc("cis | GD20 | Fat") > get_auc("cis | GD20 | Mammary gland"),
+  get_auc("cis | GD20 | Blood") > get_auc("trans | GD20 | Blood"),
+  get_auc("cis | GD20 | Brain") > get_auc("trans | GD20 | Brain"),
+  fm_blood > 0.15 && fm_blood < 0.50,
+  fm_brain > 0.25 && fm_brain < 0.75
+)
+```
+
+# Assumptions and deviations
+
+- **Authoritative model code.** The ODE structure, compartment topology, and gestational growth equations follow the authors' Supplement 1 Section 3 MCSim model code verbatim. Where printed tables and the executable code diverge, the code is treated as the source of record because it generated the published calibration and figures.
+- **Fetal rest-of-body venous outflow equation.** In Supplement 1 Section 3, both `Cout_CisPerm_RB_F = A_CisPerm_RB_F / PC_RB_F` and `Cout_TransPerm_RB_F = A_TransPerm_RB_F / PC_RB_F` omit the fetal rest-of-body volume `VRB_F` from the denominator. Consequently, the Bayesian estimate `PCRB_F = 57.20` absorbed the missing `1/VRB_F` factor (~23 at GD20). Preserving the authors' exact expression reproduces the Table 6 fetal `AUCest` values (blood 1.78 vs 1.66, liver 9.60 vs 8.18, brain 3.31 vs 2.94 ug*h/mL or ug*h/g), whereas inserting `VRB_F` inflates fetal AUCs roughly 2.7- to 3-fold.
+- **Permeability coefficient units (`scF_PS_*`).** Table 2 labels the permeability section `(L/h)`, but Supplement 1 MCSim code comments `"Permeability coefficients (fraction of tissue flow L/h)"`, bounds every prior on `(10^-5, 1)`, and multiplies each value by its tissue blood flow (`PS = scF_PS * Q`). Using the code's dimensionless fraction reproduces the published fat and mammary AUCs, whereas applying Table 2 values directly in `L/h` overpredicts fat and mammary AUCs 2- to 4-fold.
+- **GD15/GD20 versus GD1 parameterisation.** Personne et al. (2021) calibrated the PBPK structure separately on GD1 (single dose, early gestation before placental/fetal transfer activates) and on GD15/GD20 (repeated daily dosing with placental and fetal data). The packaged model carries the complete GD15/GD20 gestational posterior means because every maternal, placental, and fetal parameter for both isomers is tabulated in Table 2. For GD1, *trans*-permethrin `PCLiv` was not estimated (`-` in Table 2) because liver concentrations were below LOQ; the GD1 *trans*-permethrin overlay in Figure 3 above retains the GD15/GD20 `PCLiv = 1.36`.
+- **Table 1 physiological constants.** Table 1 lists GD0-to-GD22 ranges for `VFat` (`0.017-0.024 L`), `VMam` (`0.0024-0.013 L`), `QFat` (`0.21-0.29 L/h`), and `QMam` (`0.012-0.064 L/h`) rather than explicit fractional constants; the packaged model derives the GD0 fractions directly from those GD0 endpoints divided by `BW0 = 0.277 kg` and `QC0 = 24.56 * 0.277 L/h`. Table 1 also prints the adult slowly-perfused vascular fraction `0.05` (from Willemin et al. 2016) on the fetal `BVRB_1F` row even though fetal rest-of-body is flow-limited; it is assigned to maternal `scF_V_Ext_Sp`. Finally, Table 1 mislabels the maternal slowly-perfused blood-flow fraction (`0.063`) as `QRp`; it corresponds to `scF_QSp` in the MCSim code.
+- **Maternal body-weight and fat-volume growth.** The Supplement 1 MCSim growth equations predict dam body weights of `0.302 kg` at GD15 and `0.361 kg` at GD20 (versus observed experimental means of `0.356 kg` and `0.422 kg`) and a fat volume of `0.032 L` at GD20 (versus Table 1's printed upper bound `0.024 L`). Dosing per model-predicted `BW(GD)` therefore delivers ~15% less total permethrin at GD15-GD20 than observed dam weights, which accounts for the modest (-10% to -21%) negative offset in simulated maternal *cis*-permethrin AUCs relative to Table 4.
+- **trans-Permethrin blood and liver AUC offset.** Using the exact Table 2 posterior means and fixed constants, simulated *trans*-permethrin maternal blood concentrations match Figure 3 visually (e.g., GD1 peak ~0.058 ug/mL at 2-3 h declining to ~0.018 ug/mL at 24 h), yet the integrated 24-h `AUC0-24` is higher than Table 5 `AUCest` in blood and GD20 liver. No parameter was tuned to force agreement with Table 5.
+- **Observation error and deterministic structure.** Methods specify a 15% lognormal likelihood error around model predictions and no inter-individual random effects. The packaged model encodes this as `propSd <- fixed(0.15)` in linear space so zero concentrations at `time = 0` do not trigger `log(0)` warnings during default simulations.
+- **Errata check.** No correction notice or erratum was present in the archived PMC XML record (`article-version 1`) for `doi:10.3389/fped.2021.730383`.

@@ -133,7 +133,7 @@ Nielsen_2011_cefuroxime <- function() {
     # =============================================================
     # Effective (linear-scale) parameters
     # =============================================================
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
     ke      <- exp(lke)
@@ -144,7 +144,7 @@ Nielsen_2011_cefuroxime <- function() {
     cfu0    <- exp(lcfu0)
 
     btot <- bact_sensitive + bact_resting
-    ksr <- (kgrowth - kdeath) / bmax * btot
+    ksr <- (kgrow - kdeath) / bmax * btot
     # max(effect, 0): past washout, integration noise can take the effect
     # compartment slightly negative, where the non-integer Hill power is NaN.
     effect_pos <- max(effect, 0)
@@ -152,7 +152,7 @@ Nielsen_2011_cefuroxime <- function() {
 
     d/dt(central) <- -ke * central - kdeg * central
     d/dt(effect) <- ke0 * central - ke0 * effect
-    d/dt(bact_sensitive) <- kgrowth * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
+    d/dt(bact_sensitive) <- kgrow * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
     d/dt(bact_resting) <- ksr * bact_sensitive - kdeath * bact_resting
 
     f_resting_t0 <- (1 - fmix1) * fpers

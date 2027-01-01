@@ -12,6 +12,7 @@ example_models:
 - Zhu_2019_ipatasertib_diarrhea_grade3_nominal.R
 - Xie_2002_irinotecan_diarrhea_irinotecan.R
 - Xie_2002_irinotecan_diarrhea_sn38g.R
+- Gupta_2022b_mobocertinib_diarrhea.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Delayed
   diarrhea is the characteristic dose-limiting gastrointestinal toxicity of irinotecan,
   attributed to SN-38 exposure of the intestinal mucosa, which is why the founding

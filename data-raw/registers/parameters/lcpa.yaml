@@ -16,7 +16,7 @@ source_aliases:
   from: bullet
 example_models: Snelder_2019_leuprorelin.R
 notes: Registered 2026-09-02 alongside the Snelder 2019 leuprorelin extraction. Encoded
-  as a structural parameter rather than through the `e_<cov>_<param>` covariate-effect
+  as a structural parameter rather than through the `cov_<cov>_<param>` covariate-effect
   grammar because the source reports it in the fixed-effects parameter table with
   its own IIV and a full covariance row set against the other mechanistic etas, and
   the covariate-effect grammar has no slot for a random effect. Closest registered

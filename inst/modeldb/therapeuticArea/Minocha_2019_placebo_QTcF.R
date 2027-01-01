@@ -80,9 +80,9 @@ Minocha_2019_placebo_QTcF <- function() {
   ini({
     # Baseline at midnight for a 30-year-old White male (Eq. 10, Table 2).
     rbase <- 400; label("Typical midnight baseline QTcF for a 30-year-old White male (ms)") # Table 2, 'Baseline for males' = 400 (95% CI 398, 402)
-    e_age_rbase <- 0.031; label("Power exponent of age (normalised to 30 years) on the typical baseline (unitless)") # Table 2, 'Exponent for age; power model (normalized to 30 years)' = 0.031 (0.025, 0.039)
-    e_sexf_rbase <- 14.7; label("Additive shift of the baseline for females (ms)") # Table 2, 'Additive factor for female baseline' = 14.7 (12.8, 16.5)
-    e_race_black_rbase <- -3.4; label("Additive shift of the baseline for Black subjects (ms)") # Table 2, 'Additive factor for black race' = -3.4 (-5.4, -1.5)
+    cov_age_rbase <- 0.031; label("Power exponent of age (normalised to 30 years) on the typical baseline (unitless)") # Table 2, 'Exponent for age; power model (normalized to 30 years)' = 0.031 (0.025, 0.039)
+    cov_sexf_rbase <- 14.7; label("Additive shift of the baseline for females (ms)") # Table 2, 'Additive factor for female baseline' = 14.7 (12.8, 16.5)
+    cov_race_black_rbase <- -3.4; label("Additive shift of the baseline for Black subjects (ms)") # Table 2, 'Additive factor for black race' = -3.4 (-5.4, -1.5)
 
     # Circadian cosines AMP * cos(2 * 3.14 * (t - PS) / period) (Eq. 4).
     amp_24h <- 2.6; label("Amplitude of the 24-h cosine (ms)") # Table 2, '24 hours circadian amplitude' = 2.6 (2.2, 2.9)
@@ -109,8 +109,8 @@ Minocha_2019_placebo_QTcF <- function() {
   model({
     # Individual baseline (Eq. 10): the power term scales only the typical
     # value; the categorical shifts and eta are additive (Eq. 3).
-    rbase_i <- rbase * (AGE / 30)^e_age_rbase + e_sexf_rbase * SEXF +
-      e_race_black_rbase * RACE_BLACK + etarbase
+    rbase_i <- rbase * (AGE / 30)^cov_age_rbase + cov_sexf_rbase * SEXF +
+      cov_race_black_rbase * RACE_BLACK + etarbase
 
     acrophase_24h_i <- acrophase_24h + etaacrophase_24h
     acrophase_12h_i <- acrophase_12h + etaacrophase_12h

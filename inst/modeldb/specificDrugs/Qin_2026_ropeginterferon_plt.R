@@ -89,8 +89,8 @@ Qin_2026_ropeginterferon_plt <- function() {
     lkdeg <- fixed(log(0.579)); label("Degradation rate constant of free target (1/h)") # Qin 2026 Table 2: kdeg 0.579 1/h
     lkd <- fixed(log(0.0455)); label("Equilibrium dissociation constant (ng/mL)") # Qin 2026 Table 2: KD 0.0455 ng/mL
     lkdecay <- fixed(log(0.0203)); label("Rate constant of the decline in binding capacity (1/day)") # Qin 2026 Table 2: kdec 0.0203 1/day
-    e_bmi_cl <- fixed(1.03); label("Power exponent on (BMI / 24) for clearance (unitless)") # Qin 2026 Table 2: CL/F-BMI power 1.03
-    e_et_vc <- fixed(log(2.007)); label("Log fold-change in vc for patients with essential thrombocythemia (unitless)") # Qin 2026 Table 2: Fold-increase in Vc/F for ET patient 2.007
+    cov_bmi_cl <- fixed(1.03); label("Power exponent on (BMI / 24) for clearance (unitless)") # Qin 2026 Table 2: CL/F-BMI power 1.03
+    cov_et_vc <- fixed(log(2.007)); label("Log fold-change in vc for patients with essential thrombocythemia (unitless)") # Qin 2026 Table 2: Fold-increase in Vc/F for ET patient 2.007
 
     etalcl ~ fixed(0.097344) # Qin 2026 Table 2: omega (SD) for CL/F 0.312; 0.312^2
     etalvc ~ fixed(0.751689) # Qin 2026 Table 2: omega (SD) for Vc/F 0.867; 0.867^2
@@ -133,8 +133,8 @@ Qin_2026_ropeginterferon_plt <- function() {
     # ================= Inherited PK layer (fixed, patient branch) =====
     ka <- exp(lka + etalka) / 24
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) / 24 * (BMI / 24)^e_bmi_cl
-    vc <- exp(lvc + etalvc) * exp(e_et_vc)
+    cl <- exp(lcl + etalcl) / 24 * (BMI / 24)^cov_bmi_cl
+    vc <- exp(lvc + etalvc) * exp(cov_et_vc)
     rtot0 <- exp(lrtot0 + etalrtot0)
     rtot_ss <- exp(lrtot_ss + etalkint)
     kint <- exp(lkint + etalkint)

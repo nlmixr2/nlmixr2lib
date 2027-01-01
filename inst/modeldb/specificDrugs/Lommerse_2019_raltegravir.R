@@ -107,8 +107,8 @@ Lommerse_2019_raltegravir <- function() {
     # =====================================================================
     # ALLOMETRIC EXPONENTS (all fixed per Methods)
     # =====================================================================
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q; Holford 1996 (unitless)")  # Methods: fixed to 0.75
-    e_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent on Vc and Vp; isometric (unitless)")    # Methods: fixed to 1.0
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q; Holford 1996 (unitless)")  # Methods: fixed to 0.75
+    cov_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent on Vc and Vp; isometric (unitless)")    # Methods: fixed to 1.0
 
     # =====================================================================
     # IIV -- paper reports the magnitudes as fractions in Table 2 (matching
@@ -157,10 +157,10 @@ Lommerse_2019_raltegravir <- function() {
     matur_cl_neonate <- 1 - exp(-cl_tau * pna_years)   # 0 at PNA=0; asymptote 1
     matur_ka_neonate <- 1 - exp(-ka_tau * pna_years)   # 0 at PNA=0; asymptote 1
 
-    cl_neonate <- exp(lcl_max + etalcl_max) * (WT / 25)^e_wt_cl_q  * matur_cl_neonate
-    vc_neonate <- exp(lvc_neonate)          * (WT / 25)^e_wt_vc_vp
-    vp_neonate <- exp(lvp_neonate)          * (WT / 25)^e_wt_vc_vp
-    q_neonate  <- exp(lq_neonate)           * (WT / 25)^e_wt_cl_q
+    cl_neonate <- exp(lcl_max + etalcl_max) * (WT / 25)^cov_wt_cl_q  * matur_cl_neonate
+    vc_neonate <- exp(lvc_neonate)          * (WT / 25)^cov_wt_vc_vp
+    vp_neonate <- exp(lvp_neonate)          * (WT / 25)^cov_wt_vc_vp
+    q_neonate  <- exp(lq_neonate)           * (WT / 25)^cov_wt_cl_q
     # KA blends KA_base -> KA_max with the IIV applied to the asymptotic
     # (KA_max) anchor; KA_base is a shared population-level constant.
     ka_neo_base_i <- exp(lka_base)
@@ -173,10 +173,10 @@ Lommerse_2019_raltegravir <- function() {
     # Table 1 does not report maternal weight; fix at a typical 60 kg
     # maternal weight for the same fixed allometric exponents.
     wt_mother  <- 60.0
-    cl_mother  <- exp(lcl_mother) * (wt_mother / 25)^e_wt_cl_q
-    vc_mother  <- exp(lvc_mother) * (wt_mother / 25)^e_wt_vc_vp
-    vp_mother  <- exp(lvp_mother) * (wt_mother / 25)^e_wt_vc_vp
-    q_mother   <- exp(lq_mother)  * (wt_mother / 25)^e_wt_cl_q
+    cl_mother  <- exp(lcl_mother) * (wt_mother / 25)^cov_wt_cl_q
+    vc_mother  <- exp(lvc_mother) * (wt_mother / 25)^cov_wt_vc_vp
+    vp_mother  <- exp(lvp_mother) * (wt_mother / 25)^cov_wt_vc_vp
+    q_mother   <- exp(lq_mother)  * (wt_mother / 25)^cov_wt_cl_q
     ka_mother  <- exp(lka_mother)
     f_mother   <- exp(lfdepot_mother + etalfdepot_mother)
 

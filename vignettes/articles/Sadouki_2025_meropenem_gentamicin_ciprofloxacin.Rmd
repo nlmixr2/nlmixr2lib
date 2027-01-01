@@ -408,7 +408,7 @@ the maintainers ("extract anyway with clear in-vitro metadata, file under
   and ciprofloxacin concentrations are passed as static covariates (`Cgen`,
   `Ccip`) because the experimental design holds them constant for 24 h.
 * **Covariate columns are not in the canonical
-  `inst/references/covariate-columns.md` register.** The register applies
+  `data-raw/registers/covariates/` register.** The register applies
   to human pop-PK covariates (body weight, renal function, etc.). Here the
   covariates are experimental-design indicators (`MER_PRESENT`,
   `GEN_PRESENT`, `CIP_PRESENT`, `LOWINOC`) and static drug concentrations

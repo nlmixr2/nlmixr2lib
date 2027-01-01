@@ -775,7 +775,7 @@ whose single consumer is commented out of the final control stream
 Section 2.3.1 removed, and `THETA(31)` itself likewise has no surviving
 equation. None appears in any prediction, so none is encoded; the three
 severity-covariate thetas that the source *does* keep as live-but-fixed-to-zero
-structure (`e_gold_lo_rbase`, `e_gold_hi_rbase`, `e_gold_dps`) are retained so a
+structure (`cov_gold_lo_rbase`, `cov_gold_hi_rbase`, `cov_gold_dps`) are retained so a
 user can un-fix them.
 
 **Missing-value sentinels.** The imputation branches are reached through the

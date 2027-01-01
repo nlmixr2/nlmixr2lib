@@ -39,7 +39,7 @@ Hammer_2020_acetaminophen <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (active intravenous acetaminophen arm)",
-      notes = "Hammer 2020 Table 3 'Placebo on CL' = x0.524: systemic CL in the placebo control groups (C + D) is 0.524 times the active-arm value, encoded as e_placebo_cl^PLACEBO. The placebo subjects received saline study drug yet had low residual acetaminophen concentrations (Results 'Population PK', Figure 1); the paper does not describe the dosing history that produced them. For simulating the approved IV regimen set PLACEBO = 0.",
+      notes = "Hammer 2020 Table 3 'Placebo on CL' = x0.524: systemic CL in the placebo control groups (C + D) is 0.524 times the active-arm value, encoded as cov_placebo_cl^PLACEBO. The placebo subjects received saline study drug yet had low residual acetaminophen concentrations (Results 'Population PK', Figure 1); the paper does not describe the dosing history that produced them. For simulating the approved IV regimen set PLACEBO = 0.",
       source_name = "TREATMENT (Placebo vs Active)"
     )
   )
@@ -70,15 +70,15 @@ Hammer_2020_acetaminophen <- function() {
 
     # Allometric exponents printed without uncertainty in Table 3 (a standard
     # fixed theory-based allometry).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and CLp (unitless)") # Table 3: (WT/70)^0.75 under CL and CLp
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Table 3: (WT/70) under Vc and Vp
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and CLp (unitless)") # Table 3: (WT/70)^0.75 under CL and CLp
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Table 3: (WT/70) under Vc and Vp
 
     # Placebo-arm multiplier on CL.
-    e_placebo_cl <- 0.524; label("Multiplier on CL in the placebo control arm, applied as base^PLACEBO (unitless)") # Table 3 current model: 'Placebo on CL' x0.524
+    cov_placebo_cl <- 0.524; label("Multiplier on CL in the placebo control arm, applied as base^PLACEBO (unitless)") # Table 3 current model: 'Placebo on CL' x0.524
 
-    # Maturation of CL: 1 - e_page_cl * exp(-(PMA - 40) * ln(2) / thalf_cl).
+    # Maturation of CL: 1 - cov_page_cl * exp(-(PMA - 40) * ln(2) / thalf_cl).
     # The 40-week pivot is a hardcoded constant of the printed equation.
-    e_page_cl <- 0.611; label("Fractional reduction of CL at 40 weeks PMA due to immaturity (unitless)") # Table 3 current model maturation function: 1 - 0.611 x exp(...)
+    cov_page_cl <- 0.611; label("Fractional reduction of CL at 40 weeks PMA due to immaturity (unitless)") # Table 3 current model maturation function: 1 - 0.611 x exp(...)
     thalf_cl <- fixed(32.6); label("Maturational half-life of the CL deficit; PMA (week)") # Table 3 current model: ln(2)/32.6 carries the footnote marker, 'Fixed at previous value derived in.'
 
     # IIV: Table 3 reports omega^2 (log-scale variances) on CL and Vc only,
@@ -97,11 +97,11 @@ Hammer_2020_acetaminophen <- function() {
 
   model({
     # Size and maturation (Hammer 2020 Table 3).
-    allom_cl <- (WT / 70)^e_wt_cl_q
-    allom_v <- (WT / 70)^e_wt_vc_vp
-    fmat <- 1 - e_page_cl * exp(-(PAGE - 40) * log(2) / thalf_cl)
+    allom_cl <- (WT / 70)^cov_wt_cl_q
+    allom_v <- (WT / 70)^cov_wt_vc_vp
+    fmat <- 1 - cov_page_cl * exp(-(PAGE - 40) * log(2) / thalf_cl)
 
-    cl <- exp(lcl + etalcl) * allom_cl * fmat * e_placebo_cl^PLACEBO
+    cl <- exp(lcl + etalcl) * allom_cl * fmat * cov_placebo_cl^PLACEBO
     vc <- exp(lvc + etalvc) * allom_v
     q <- exp(lq) * allom_cl
     vp <- exp(lvp) * allom_v

@@ -95,7 +95,7 @@ Judson_2005_imatinib <- function() {
     ld1 <- log(1.51); label("Zero-order absorption duration D1 (h)")  # Yang 2025 Table 1: D1 = 1.51
 
     # ----- Covariate effect on CL/F -----
-    e_wt_cl <- 0.002; label("Power exponent of (WT / 67.5) on CL/F (unitless)")  # Yang 2025 Table 1: (TBW/67.5)^0.002
+    cov_wt_cl <- 0.002; label("Power exponent of (WT / 67.5) on CL/F (unitless)")  # Yang 2025 Table 1: (TBW/67.5)^0.002
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports this model's BSV on the VARIANCE scale --
@@ -119,7 +119,7 @@ Judson_2005_imatinib <- function() {
 
   model({
     # ----- 1. Individual parameters -----
-    cl <- exp(lcl + etalcl) * (WT / 67.5)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 67.5)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     d1 <- exp(ld1)
 

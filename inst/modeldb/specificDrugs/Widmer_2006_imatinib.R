@@ -168,8 +168,8 @@ Widmer_2006_imatinib <- function() {
     # ----- Covariate slopes on CLu/F (Appendix IV, n = 51, p. 109) -----
     # Linear AGP slope on Vd (Eq. 5, Delta OF = -11.7) is not printed in the
     # paper and remains unencoded.
-    e_wt_cl <- 1000; label("Linear body-weight slope on CLu/F per relative deviation from 70 kg (L/h)")  # Appendix IV n = 51 row 'Does BW influence CLu?': theta_1 = 1000
-    e_tumtp_gist_cl <- -120; label("Diagnosis half-difference on CLu/F, +GIST / -CML (L/h)")  # Appendix IV n = 51 row 'Does BW + pathology diagnosis influence CLu?': -120
+    cov_wt_cl <- 1000; label("Linear body-weight slope on CLu/F per relative deviation from 70 kg (L/h)")  # Appendix IV n = 51 row 'Does BW influence CLu?': theta_1 = 1000
+    cov_tumtp_gist_cl <- -120; label("Diagnosis half-difference on CLu/F, +GIST / -CML (L/h)")  # Appendix IV n = 51 row 'Does BW + pathology diagnosis influence CLu?': -120
 
     # ----- Inter-individual variability (Table 2, p. 103, AGP; Eq. 14 log-normal) -----
     # Exact log-normal variance omega^2 = log(CV^2 + 1). CLu-Vd covariance
@@ -186,8 +186,8 @@ Widmer_2006_imatinib <- function() {
     ka <- exp(lka)
     cl <- (
       exp(lcl) +
-        e_wt_cl * (WT - 70) / 70 +
-        e_tumtp_gist_cl * TUMTP_GIST - e_tumtp_gist_cl * (1 - TUMTP_GIST)
+        cov_wt_cl * (WT - 70) / 70 +
+        cov_tumtp_gist_cl * TUMTP_GIST - cov_tumtp_gist_cl * (1 - TUMTP_GIST)
     ) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     kd <- exp(lkd)

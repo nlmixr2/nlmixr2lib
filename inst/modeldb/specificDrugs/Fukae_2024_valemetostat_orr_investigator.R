@@ -89,7 +89,7 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male; the reference patient is male per the Table 2 footnote)",
-      notes = "Enters as a log-odds shift on the logit intercept (e_sexf_logit) and as a modifier of the exposure slope (e_sexf_slope). ATLL efficacy analysis set 48.7% female (Table 1).",
+      notes = "Enters as a log-odds shift on the logit intercept (cov_sexf_logit) and as a modifier of the exposure slope (cov_sexf_slope). ATLL efficacy analysis set 48.7% female (Table 1).",
       source_name = "Sex: female"
     ),
     ECOG_GE1 = list(
@@ -162,21 +162,21 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
     logit_ref        <- log(0.602 / (1 - 0.602)) ; label("Logit of the response probability for the reference patient (unitless)")  # Fukae 2024 Table 2, "Population mean" 0.602 (0.443, 0.770); ESS 3881, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    e_aucu_logit     <- log(1.22)    ; label("Log-odds of response per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")   # Fukae 2024 Table 2, OR 1.22 (0.632, 2.87); ESS 3398, Rhat 1.00
+    cov_aucu_logit     <- log(1.22)    ; label("Log-odds of response per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")   # Fukae 2024 Table 2, OR 1.22 (0.632, 2.87); ESS 3398, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
-    e_age_logit      <- log(1.01)    ; label("Log-odds shift on the response logit per 10-year increase in age (unitless)")               # Fukae 2024 Table 2, OR 1.01 (0.795, 1.28); ESS 9131, Rhat 1.00
-    e_ldh_logit      <- log(0.992)   ; label("Log-odds shift on the response logit per 300 U/L increase in baseline LDH (unitless)")      # Fukae 2024 Table 2, OR 0.992 (0.866, 1.12); ESS 11283, Rhat 1.00
-    e_wt_logit       <- log(0.984)   ; label("Log-odds shift on the response logit per 20 kg increase in body weight (unitless)")         # Fukae 2024 Table 2, OR 0.984 (0.765, 1.24); ESS 10884, Rhat 1.00
-    e_sexf_logit     <- log(1.02)    ; label("Log-odds shift on the response logit for female sex vs male reference (unitless)")          # Fukae 2024 Table 2, OR 1.02 (0.788, 1.63); ESS 6066, Rhat 1.00
-    e_ecog_ge1_logit <- log(0.903)   ; label("Log-odds shift on the response logit for ECOG PS >= 1 vs ECOG PS 0 reference (unitless)")    # Fukae 2024 Table 2, OR 0.903 (0.180, 1.18); ESS 2582, Rhat 1.00
+    cov_age_logit      <- log(1.01)    ; label("Log-odds shift on the response logit per 10-year increase in age (unitless)")               # Fukae 2024 Table 2, OR 1.01 (0.795, 1.28); ESS 9131, Rhat 1.00
+    cov_ldh_logit      <- log(0.992)   ; label("Log-odds shift on the response logit per 300 U/L increase in baseline LDH (unitless)")      # Fukae 2024 Table 2, OR 0.992 (0.866, 1.12); ESS 11283, Rhat 1.00
+    cov_wt_logit       <- log(0.984)   ; label("Log-odds shift on the response logit per 20 kg increase in body weight (unitless)")         # Fukae 2024 Table 2, OR 0.984 (0.765, 1.24); ESS 10884, Rhat 1.00
+    cov_sexf_logit     <- log(1.02)    ; label("Log-odds shift on the response logit for female sex vs male reference (unitless)")          # Fukae 2024 Table 2, OR 1.02 (0.788, 1.63); ESS 6066, Rhat 1.00
+    cov_ecog_ge1_logit <- log(0.903)   ; label("Log-odds shift on the response logit for ECOG PS >= 1 vs ECOG PS 0 reference (unitless)")    # Fukae 2024 Table 2, OR 0.903 (0.180, 1.18); ESS 2582, Rhat 1.00
 
     # ----- Covariate effects on the exposure slope (beta*_2) -----
-    e_age_slope      <- log(0.948)   ; label("Shift in the unbound-AUCss exposure slope per 10-year increase in age; logit scale (unitless)")          # Fukae 2024 Table 2, OR 0.948 (0.277, 1.12); ESS 1974, Rhat 1.00
-    e_ldh_slope      <- log(1.02)    ; label("Shift in the unbound-AUCss exposure slope per 300 U/L increase in baseline LDH; logit scale (unitless)") # Fukae 2024 Table 2, OR 1.02 (0.843, 1.48); ESS 5589, Rhat 1.00
-    e_wt_slope       <- log(0.995)   ; label("Shift in the unbound-AUCss exposure slope per 20 kg increase in body weight; logit scale (unitless)")    # Fukae 2024 Table 2, OR 0.995 (0.806, 1.21); ESS 10667, Rhat 1.00
-    e_sexf_slope     <- log(1.01)    ; label("Shift in the unbound-AUCss exposure slope for female sex vs male reference; logit scale (unitless)")     # Fukae 2024 Table 2, OR 1.01 (0.836, 1.33); ESS 7099, Rhat 1.00
-    e_ecog_ge1_slope <- log(0.998)   ; label("Shift in the unbound-AUCss exposure slope for ECOG PS >= 1 vs ECOG PS 0 reference; logit scale (unitless)")  # Fukae 2024 Table 2, OR 0.998 (0.797, 1.25); ESS 9591, Rhat 1.00
+    cov_age_slope      <- log(0.948)   ; label("Shift in the unbound-AUCss exposure slope per 10-year increase in age; logit scale (unitless)")          # Fukae 2024 Table 2, OR 0.948 (0.277, 1.12); ESS 1974, Rhat 1.00
+    cov_ldh_slope      <- log(1.02)    ; label("Shift in the unbound-AUCss exposure slope per 300 U/L increase in baseline LDH; logit scale (unitless)") # Fukae 2024 Table 2, OR 1.02 (0.843, 1.48); ESS 5589, Rhat 1.00
+    cov_wt_slope       <- log(0.995)   ; label("Shift in the unbound-AUCss exposure slope per 20 kg increase in body weight; logit scale (unitless)")    # Fukae 2024 Table 2, OR 0.995 (0.806, 1.21); ESS 10667, Rhat 1.00
+    cov_sexf_slope     <- log(1.01)    ; label("Shift in the unbound-AUCss exposure slope for female sex vs male reference; logit scale (unitless)")     # Fukae 2024 Table 2, OR 1.01 (0.836, 1.33); ESS 7099, Rhat 1.00
+    cov_ecog_ge1_slope <- log(0.998)   ; label("Shift in the unbound-AUCss exposure slope for ECOG PS >= 1 vs ECOG PS 0 reference; logit scale (unitless)")  # Fukae 2024 Table 2, OR 0.998 (0.797, 1.25); ESS 9591, Rhat 1.00
 
     # ----- No between-subject variability, no residual error -----
     # See Fukae_2024_valemetostat_orr_central.R for the full rationale:
@@ -194,23 +194,23 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
     zwt   <- (WT - 63) / 20
 
     # ----- Covariate effect on the logit intercept (x' beta*_1) -----
-    cov_logit <- e_age_logit  * zage +
-                 e_ldh_logit  * zldh +
-                 e_wt_logit   * zwt  +
-                 e_sexf_logit * SEXF +
-                 e_ecog_ge1_logit * ECOG_GE1
+    cov_logit <- cov_age_logit  * zage +
+                 cov_ldh_logit  * zldh +
+                 cov_wt_logit   * zwt  +
+                 cov_sexf_logit * SEXF +
+                 cov_ecog_ge1_logit * ECOG_GE1
 
     # ----- Covariate effect on the exposure slope (x' beta*_2) -----
-    cov_slope <- e_age_slope  * zage +
-                 e_ldh_slope  * zldh +
-                 e_wt_slope   * zwt  +
-                 e_sexf_slope * SEXF +
-                 e_ecog_ge1_slope * ECOG_GE1
+    cov_slope <- cov_age_slope  * zage +
+                 cov_ldh_slope  * zldh +
+                 cov_wt_slope   * zwt  +
+                 cov_sexf_slope * SEXF +
+                 cov_ecog_ge1_slope * ECOG_GE1
 
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_orr_investigator <- logit_ref +
-                              e_aucu_logit * zauc +
+                              cov_aucu_logit * zauc +
                               cov_logit +
                               cov_slope * zauc
 

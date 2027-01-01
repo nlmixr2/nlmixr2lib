@@ -56,14 +56,14 @@ The same information is available programmatically via
 | `lvc` (V2/F at 70 kg) | 48.9 L | Segal 2025 Table S1 (pooled) |
 | `lvp` (V3/F at 70 kg) | 176 L | Segal 2025 Table S1 (pooled) |
 | `lq` (Q/F at 70 kg) | 26.2 L/h | Segal 2025 Table S1 (pooled) |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Segal 2025 Table S1 equations for CL/F and Q/F |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Segal 2025 Table S1 equations for V2/F and V3/F |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Segal 2025 Table S1 equations for CL/F and Q/F |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Segal 2025 Table S1 equations for V2/F and V3/F |
 | `etalka` | 41.8 %CV -> 0.16103 | Segal 2025 Table S1 |
 | `etalcl` | 41.5 %CV -> 0.15890 | Segal 2025 Table S1 |
 | `etalvc` | 42.5 %CV -> 0.16604 | Segal 2025 Table S1 |
 | `etalvp` | 46.6 %CV -> 0.19652 | Segal 2025 Table S1 |
 | `etalq` | 65.3 %CV -> 0.35516 | Segal 2025 Table S1 |
-| `e_dis_healthy_ka` (healthy-volunteer effect on log ka) | 0 (fixed) | named in Cascino 2022 Results; value not reported in either paper |
+| `cov_dis_healthy_ka` (healthy-volunteer effect on log ka) | 0 (fixed) | named in Cascino 2022 Results; value not reported in either paper |
 | `addSd`, `propSd` | 0 (fixed) | not reported in either paper |
 | `Cc = central / vc * 1000` | mg/L to ng/mL | units |
 
@@ -241,7 +241,7 @@ position, with medians of about 0.93 L/h (supine, n = 11) and 0.85 L/h
 
 ```{r cl-check}
 p <- rxode2::rxode2(mod)$theta
-cl_175 <- unname(exp(p["lcl"]) * (17.5 / 70)^p["e_wt_cl"])
+cl_175 <- unname(exp(p["lcl"]) * (17.5 / 70)^p["cov_wt_cl"])
 cl_175
 stopifnot(abs(cl_175 / 0.89 - 1) < 0.2)
 ```
@@ -415,7 +415,7 @@ a stable target; observed CVs in Table 2 are 54-103%.
   (healthy volunteer or patient) was retained as a covariate on ka, but
   neither paper prints its value, form or reference population, and the
   Table S1 equation prints `ka = THETA_ka` with no covariate. The effect is
-  kept in the model structure as `e_dis_healthy_ka * DIS_HEALTHY` on log(ka)
+  kept in the model structure as `cov_dis_healthy_ka * DIS_HEALTHY` on log(ka)
   with the coefficient fixed to 0, so predictions equal the model as printed
   and a user can supply a value. The validation suggests that the printed
   ka of 0.571 1/h is the healthy-volunteer value: disposition reproduces

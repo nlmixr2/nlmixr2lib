@@ -80,9 +80,9 @@ Gupta_1999_oxybutynin_drymouth_study2 <- function() {
     label("Increment from logit P(score <= 1) to logit P(score <= 2); mu21 (unitless)") # Table IV 'mu21 (intercept, m = 2)' = 4.1 (SE 0.39); Appendix C model 25 mu2 = 4.1
     logitstep2 <- 4.57
     label("Increment from logit P(score <= 2) to logit P(score <= 3); mu31 (unitless)") # Table IV 'mu31 (intercept, m = 3)' = 4.57 (SE 0.80); Appendix C model 25 mu3 = 4.57
-    e_dose_dry_mouth <- -0.223
+    cov_dose_dry_mouth <- -0.223
     label("Linear effect of the daily oxybutynin XL dose on the cumulative logits; nu1 (1/(mg/day))") # Table IV 'nu1 (dose effect - XL)' = -0.223 (SE 0.036)
-    e_form_oxybutynin_ir_dose_dry_mouth <- -0.134
+    cov_form_oxybutynin_ir_dose_dry_mouth <- -0.134
     label("Additional dose slope for IR oxybutynin; nu2 - nu1 (1/(mg/day))") # Table IV 'nu2 (dose effect - IR)' = -0.357 (SE 0.058); -0.357 - (-0.223) = -0.134
 
     etalogite0 ~ 7.98 # Table IV 'eta (intersubject variability)' = 7.98 (SE 2.17); Appendix C model 25 '7.98 (2.17)'
@@ -90,7 +90,7 @@ Gupta_1999_oxybutynin_drymouth_study2 <- function() {
 
   model({
     # Eq. 7-10 with fp dropped (kappa not significant, model 20 vs 21).
-    slope <- e_dose_dry_mouth + e_form_oxybutynin_ir_dose_dry_mouth * FORM_OXYBUTYNIN_IR
+    slope <- cov_dose_dry_mouth + cov_form_oxybutynin_ir_dose_dry_mouth * FORM_OXYBUTYNIN_IR
     lp <- logite0 + slope * DOSE + etalogite0
 
     pcum1 <- expit(lp)

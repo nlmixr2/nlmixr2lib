@@ -79,7 +79,7 @@ Samineni_2022_venetoclax_infection_base <- function() {
     # with the axis-tick calibration and fitted logit-linear in AUC (residual
     # RMSE under 0.008 on the logit scale).
     logit_ref <- -0.930; label("Logit of the event probability at zero venetoclax exposure (unitless)") # Figure 5b fitted curve, digitised; p(0) = 0.283
-    e_auc_logit <- -0.119; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 5b fitted curve, digitised; figure p = 0.874
+    cov_auc_logit <- -0.119; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 5b fitted curve, digitised; figure p = 0.874
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
@@ -89,7 +89,7 @@ Samineni_2022_venetoclax_infection_base <- function() {
   })
 
   model({
-    logit_infection_grade3 <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    logit_infection_grade3 <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     prob_infection_grade3 <- expit(logit_infection_grade3)
 
     prob_infection_grade3 ~ add(addSd_prob_infection_grade3)

@@ -192,7 +192,7 @@ Guidi_2026_isavuconazole <- function() {
     label("Oral bioavailability relative to intravenous administration (fraction)") # Guidi 2026 Results: 100% oral bioavailability vs IV (Delta OFV = 0.0)
 
     # Covariate effect: linear BMI scaling on central volume, reference 25 kg/m^2.
-    e_bmi_vc <- fixed(1)
+    cov_bmi_vc <- fixed(1)
     label("Allometric power exponent of BMI on central volume of distribution (unitless)") # Guidi 2026 Table 2 equation V_i = TVV * (BMI_i / 25) * exp(eta_V,i) and Supplement ('power fixed at 1')
 
     # Inter-individual variability -- Guidi 2026 Table 2 reports omega as CV%
@@ -214,7 +214,7 @@ Guidi_2026_isavuconazole <- function() {
     # 1. Individual PK parameters (Table 2 equations)
     ka <- exp(lka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (BMI / 25)^e_bmi_vc
+    vc <- exp(lvc + etalvc) * (BMI / 25)^cov_bmi_vc
 
     # 2. Micro-constant
     kel <- cl / vc

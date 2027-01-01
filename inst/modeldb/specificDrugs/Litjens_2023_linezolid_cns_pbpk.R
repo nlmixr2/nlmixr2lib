@@ -47,7 +47,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
   # The four CNS states are the paper-mechanistic compartments of the
   # Gaohua 2016 / Verscheijden 2019 permeability-limited brain model. None
   # of them exists as a canonical brain_<region> entry in
-  # inst/references/compartment-names.md: brain_blood and brain_mass are
+  # data-raw/registers/compartments/: brain_blood and brain_mass are
   # the vascular and parenchymal halves of the blood-brain barrier, and the
   # two CSF states are anatomically distinct (cranial vs spinal), following
   # the csf_<site> idiom already used by Westerhout_2012_acetaminophen_rat_pbpk.

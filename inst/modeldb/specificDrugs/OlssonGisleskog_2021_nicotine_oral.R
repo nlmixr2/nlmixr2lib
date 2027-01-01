@@ -95,9 +95,9 @@ OlssonGisleskog_2021_nicotine_oral <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Absorption (Table 4).
@@ -144,8 +144,8 @@ OlssonGisleskog_2021_nicotine_oral <- function() {
   })
   model({
     # 1. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Time-dependent clearance change, Eq. 2:
     #    CL = CLbl * (1 + Emax * [T^pow/(Start^pow + T^pow) -

@@ -79,11 +79,11 @@ compared through week 24 (Chang 2021 Table 1).
 | Quantity | Value | Source |
 |---|---|---|
 | Gd+ lesion model, intercept `logit_cel_ro0` | -0.59 (SE 0.28) | Results, Modeling Results, para. 1 |
-| Gd+ lesion model, slope `e_ro_cel` | -0.09 (SE 0.01) per % | same |
+| Gd+ lesion model, slope `cov_ro_cel` | -0.09 (SE 0.01) per % | same |
 | Gd+ lesion count model, intercept `lcel_ro0` | 1.22 (SE 0.36) | Results, Modeling Results, para. 2 |
-| Gd+ lesion count model, slope `e_ro_cel_count` | -0.13 (SE 0.02) per % | same |
+| Gd+ lesion count model, slope `cov_ro_cel_count` | -0.13 (SE 0.02) per % | same |
 | Relapse model, intercept `logit_relapse_ro0` | -2.18 (SE 0.31) | Results, Modeling Results, para. 3 |
-| Relapse model, slope `e_ro_relapse` | -0.02 (SE 0.01) per % | same |
+| Relapse model, slope `cov_ro_relapse` | -0.02 (SE 0.01) per % | same |
 | Model form `g(mu_ij) = beta0 + x_ij * beta1` | logit or log link | Methods, Model Building |
 | Saturation distributions used to check the simulations | mean (95% PI) | Supplemental Table S1 |
 | Simulated outcomes at 48 weeks | bar labels | Figures 4, 5, 6 |

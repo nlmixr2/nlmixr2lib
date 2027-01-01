@@ -578,7 +578,7 @@ knitr::kable(
 
 * **FORM_CAPSULE covariate registration.** A new specific-scope
   `FORM_CAPSULE` canonical was added to
-  `inst/references/covariate-columns.md` for this model; the source
+  `data-raw/registers/covariates/` for this model; the source
   NONMEM column `PREP` (PREP = 1 = capsule, PREP = 0 = oral
   solution) maps to `FORM_CAPSULE` with the same orientation. A
   separate `FORM_TABLET` canonical (Kyhl 2016 nalmefene) already exists

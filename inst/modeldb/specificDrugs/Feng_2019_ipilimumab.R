@@ -124,9 +124,9 @@ Feng_2019_ipilimumab <- function() {
     # higher baseline tumor size"). The TB0 equation therefore uses the TB0
     # coefficient. See the vignette Errata.
     # ---------------------------------------------------------------------
-    e_ldhr_tb0 <- 0.868    ; label("Effect of log(LDHR) on baseline tumor burden TB0; linear multiplier coefficient (unitless)")            # Feng 2019 Table 2: LDH effect on TB0 = 0.868 (95% CI 0.752-0.984)
-    e_ldhr_tg  <- 0.771    ; label("Effect of log(LDHR) on linear tumor-growth rate TG; linear multiplier coefficient (unitless)")          # Feng 2019 Table 2: LDH effect on TG = 0.771 (95% CI 0.473-1.07)
-    e_cav_tg   <- -0.00342 ; label("Effect of Cavg1 on linear tumor-growth rate TG; linear multiplier coefficient (1/(ug/mL))")   # Feng 2019 Table 2: Exposure (Cavg1) effect on TG = -0.00342 (95% CI -0.00690 to 6.69E-05)
+    cov_ldhr_tb0 <- 0.868    ; label("Effect of log(LDHR) on baseline tumor burden TB0; linear multiplier coefficient (unitless)")            # Feng 2019 Table 2: LDH effect on TB0 = 0.868 (95% CI 0.752-0.984)
+    cov_ldhr_tg  <- 0.771    ; label("Effect of log(LDHR) on linear tumor-growth rate TG; linear multiplier coefficient (unitless)")          # Feng 2019 Table 2: LDH effect on TG = 0.771 (95% CI 0.473-1.07)
+    cov_cav_tg   <- -0.00342 ; label("Effect of Cavg1 on linear tumor-growth rate TG; linear multiplier coefficient (1/(ug/mL))")   # Feng 2019 Table 2: Exposure (Cavg1) effect on TG = -0.00342 (95% CI -0.00690 to 6.69E-05)
 
     # ---------------------------------------------------------------------
     # Interindividual variability. Feng 2019 Methods: P_i = P_TV * exp(eta),
@@ -212,9 +212,9 @@ Feng_2019_ipilimumab <- function() {
     # Covariate multipliers (Feng 2019 Table 2 footnote f). Both are linear
     # in the coefficient. LDHR = 1 (patient at the laboratory ULN) and
     # CAV = 0 (no exposure) each give a multiplier of exactly 1.
-    ldh_eff_tb0 <- 1 + log(LDHR) * e_ldhr_tb0
-    ldh_eff_tg  <- 1 + log(LDHR) * e_ldhr_tg
-    cav_eff_tg  <- 1 + CAV * e_cav_tg
+    ldh_eff_tb0 <- 1 + log(LDHR) * cov_ldhr_tb0
+    ldh_eff_tg  <- 1 + log(LDHR) * cov_ldhr_tg
+    cav_eff_tg  <- 1 + CAV * cov_cav_tg
 
     # Individual parameters: typical value * covariate multipliers * exp(eta).
     tb0  <- tb0_tv  * ldh_eff_tb0 * exp(etaltb0)

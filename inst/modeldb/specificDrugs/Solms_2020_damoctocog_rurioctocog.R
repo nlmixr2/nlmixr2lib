@@ -115,7 +115,7 @@ Solms_2020_damoctocog_rurioctocog <- function() {
 
     # Product effect on CL for rurioctocog alfa pegol vs damoctocog alfa pegol
     # (Solms 2020 Table 3).
-    e_form_fviii_rurioctocog_cl <- 1.21; label("Multiplicative factor on CL for rurioctocog alfa pegol vs damoctocog alfa pegol (unitless)") # Solms 2020 Table 3: Relative increase in CL for rurioctocog alfa pegol = 1.21 (SE 0.0396, CV/RSE 3.27%, 95% CI 1.13-1.29)
+    cov_form_fviii_rurioctocog_cl <- 1.21; label("Multiplicative factor on CL for rurioctocog alfa pegol vs damoctocog alfa pegol (unitless)") # Solms 2020 Table 3: Relative increase in CL for rurioctocog alfa pegol = 1.21 (SE 0.0396, CV/RSE 3.27%, 95% CI 1.13-1.29)
 
     # Interindividual variability (Solms 2020 Table 3, diagonal OMEGA).
     # Table 3 reports %CV alongside the NONMEM variance-scale SE, %RSE, and
@@ -125,7 +125,7 @@ Solms_2020_damoctocog_rurioctocog <- function() {
     # so omega^2 = (CV%/100)^2 reproduces the exact NONMEM OMEGA variances.
     etalcl ~ 0.412^2                         # Solms 2020 Table 3: 'Interindividual variability in CL, %CV' = 41.2 (variance SE 0.0615, RSE 36.3%, 95% CI 0.0491-0.290; omega^2 = 0.412^2 = 0.1697)
     etalvc ~ 0.130^2                         # Solms 2020 Table 3: 'Interindividual variability in V1, %CV' = 13.0 (variance SE 0.00574, RSE 34.1%, 95% CI 0.00558-0.0281; omega^2 = 0.130^2 = 0.0169)
-    etae_form_fviii_rurioctocog_cl ~ 0.115^2 # Solms 2020 Table 3: 'Interindividual variability in relative increase in CL for rurioctocog alfa pegol versus damoctocog alfa pegol, %CV' = 11.5 (variance SE 0.00429, RSE 32.4%, 95% CI 0.00484-0.0217; omega^2 = 0.115^2 = 0.0132)
+    etacov_form_fviii_rurioctocog_cl ~ 0.115^2 # Solms 2020 Table 3: 'Interindividual variability in relative increase in CL for rurioctocog alfa pegol versus damoctocog alfa pegol, %CV' = 11.5 (variance SE 0.00429, RSE 32.4%, 95% CI 0.00484-0.0217; omega^2 = 0.115^2 = 0.0132)
     etalq  ~ fixed(0.150^2)                  # Solms 2020 Table 3: 'Interindividual variability for Q rurioctocog alfa pegol, %CV' = 15.0 (fix); omega^2 = 0.150^2 = 0.0225
     etalvp ~ fixed(0.150^2)                  # Solms 2020 Table 3: 'Interindividual variability for V2 rurioctocog alfa pegol, %CV' = 15.0 (fix); omega^2 = 0.150^2 = 0.0225
 
@@ -145,9 +145,9 @@ Solms_2020_damoctocog_rurioctocog <- function() {
     # described by a two-compartment model fixing Q to a very small value
     # [0.001]'), reducing disposition to an effective one-compartment model.
     # For rurioctocog alfa pegol (FORM_FVIII_RURIOCTOCOG = 1), CL is multiplied
-    # by 1.21 * exp(etae_form_fviii_rurioctocog_cl) and peripheral exchange
+    # by 1.21 * exp(etacov_form_fviii_rurioctocog_cl) and peripheral exchange
     # uses Q = exp(lq + etalq) and V2 = exp(lvp + etalvp).
-    rel_cl_ruri <- e_form_fviii_rurioctocog_cl * exp(etae_form_fviii_rurioctocog_cl)
+    rel_cl_ruri <- cov_form_fviii_rurioctocog_cl * exp(etacov_form_fviii_rurioctocog_cl)
     cl <- exp(lcl + etalcl) * rel_cl_ruri^FORM_FVIII_RURIOCTOCOG
     vc <- exp(lvc + etalvc)
     q  <- exp(lq + etalq) * FORM_FVIII_RURIOCTOCOG + 0.001 * (1 - FORM_FVIII_RURIOCTOCOG)

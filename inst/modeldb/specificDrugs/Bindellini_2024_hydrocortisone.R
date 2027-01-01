@@ -195,15 +195,15 @@ Bindellini_2024_hydrocortisone <- function() {
     # ---- Hydrocortisone / cortisol PK (Table 2 Step 3 and FinalModel.mod) ----
     lka <- log(24); label("Oral hydrocortisone first-order absorption rate constant Ka (1/h)") # Table 2 Step 3 'Ka [1/h]' = 24.0; FinalModel.mod THETA(25) = 24
     lmtt <- log(0.868); label("Mean transit time of oral hydrocortisone at 5 mg dose MTT (h)") # Table 2 Step 3 'MTT [h] (5 mg dose)' = 0.868; FinalModel.mod THETA(26) = 0.868
-    e_dose_mtt <- 0.179; label("Power exponent of oral hydrocortisone dose on MTT (unitless)") # Table 2 Step 3 'Power Dose-MTT' = 0.179; FinalModel.mod THETA(36) = 0.179
+    cov_dose_mtt <- 0.179; label("Power exponent of oral hydrocortisone dose on MTT (unitless)") # Table 2 Step 3 'Power Dose-MTT' = 0.179; FinalModel.mod THETA(36) = 0.179
     lntr <- log(2.12); label("Number of transit compartments for oral hydrocortisone absorption Ntr (unitless)") # Table 2 Step 3 'Ntr' = 2.12; FinalModel.mod THETA(34) = 2.12
     logitfdepot <- qlogis(0.344); label("Logit oral bioavailability of hydrocortisone granules F (unitless)") # Table 2 Step 3 'F' = 0.344; FinalModel.mod THETA(27) = 0.344, logit-normal IIV
     lcl <- log(106); label("Unbound cortisol clearance at 70 kg CL (L/h)") # Table 2 Step 3 'CL [L/h] (70 kg)' = 106; FinalModel.mod THETA(28) = 106
     lvc <- log(2.15); label("Cortisol central volume of distribution at 70 kg Vc (L)") # Table 2 Step 3 'VC [L] (70 kg)' = 2.15; FinalModel.mod THETA(29) = 2.15
     lq <- log(89.9); label("Cortisol intercompartmental clearance at 70 kg Q (L/h)") # Table 2 Step 3 'Q [L/h] (70 kg)' = 89.9; FinalModel.mod THETA(30) = 89.9
     lvp <- log(61.7); label("Cortisol peripheral volume of distribution at 70 kg Vp (L)") # Table 2 Step 3 'Vp [L] (70 kg)' = 61.7; FinalModel.mod THETA(31) = 61.7
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Table 2 footnote and FinalModel.mod '(BW/70)**0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Table 2 footnote and FinalModel.mod '(BW/70)'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Table 2 footnote and FinalModel.mod '(BW/70)**0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Table 2 footnote and FinalModel.mod '(BW/70)'
 
     # ---- Cortisol plasma protein binding and initial central amount ----
     lkcbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG Kd, from Melin 2018 (nmol/L)") # Table 2 Step 3 'Kd [nmol/L]' = 9.71*; FinalModel.mod THETA(32) = 9.71 FIX
@@ -216,7 +216,7 @@ Bindellini_2024_hydrocortisone <- function() {
     # directly as concentration in pmol/L without a volume parameter, so SA1 and SA2
     # enter d/dt(effect) in pmol/(L*h) (implicit 1 L distribution volume).
     lsa1 <- log(1300); label("Morning ACTH surge amplitude at 70 kg SA1 (pmol/(L*h))") # Table 2 Step 3 'SA1 [pmol/h] (70 kg)' = 1300; FinalModel.mod THETA(1) = 1300
-    e_wt_sa1 <- 6.53; label("Power exponent of body weight on morning ACTH surge amplitude SA1 (unitless)") # Table 2 Step 3 'Power BW-SA1' = 6.53; FinalModel.mod THETA(37) = 6.53
+    cov_wt_sa1 <- 6.53; label("Power exponent of body weight on morning ACTH surge amplitude SA1 (unitless)") # Table 2 Step 3 'Power BW-SA1' = 6.53; FinalModel.mod THETA(37) = 6.53
     lsw1 <- log(0.606); label("Morning ACTH surge width SW1 (h)") # Table 2 Step 3 'SW1 [h]' = 0.606; FinalModel.mod THETA(2) = 0.606
     pt1 <- 6.3; label("Clock peak time of morning ACTH surge Pt1; 06:18 hh:mm (h)") # Table 2 Step 3 'Pt1 [hh:mm]' = 06:18; FinalModel.mod THETA(3) = 15.3 h after 15:00 = 06:18
     lsa2 <- log(50); label("Midday ACTH surge amplitude SA2 (pmol/(L*h))") # Table 2 Step 3 'SA2 [pmol/h]' = 50.0; FinalModel.mod THETA(4) = 50
@@ -274,14 +274,14 @@ Bindellini_2024_hydrocortisone <- function() {
 
     # 2. Individual hydrocortisone / cortisol PK parameters
     ka <- exp(lka)
-    mtt <- exp(lmtt) * exp(iov_mtt) * (dose_eff / 5)^e_dose_mtt
+    mtt <- exp(lmtt) * exp(iov_mtt) * (dose_eff / 5)^cov_dose_mtt
     ntr <- exp(lntr + etalntr)
     fdepot <- expit(logitfdepot + etalogitfdepot)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 3. Micro-constants and cortisol plasma protein binding
     kel <- cl / vc
@@ -306,7 +306,7 @@ Bindellini_2024_hydrocortisone <- function() {
     Cc_u <- central_u / vc
 
     # 4. Endogenous ACTH and HPA-axis feedback parameters
-    sa1 <- exp(lsa1 + etalsa1) * (WT / 70)^e_wt_sa1
+    sa1 <- exp(lsa1 + etalsa1) * (WT / 70)^cov_wt_sa1
     sw1 <- exp(lsw1)
     sa2 <- exp(lsa2)
     sw2 <- exp(lsw2)

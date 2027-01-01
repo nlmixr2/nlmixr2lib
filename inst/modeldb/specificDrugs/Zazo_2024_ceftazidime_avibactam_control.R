@@ -108,7 +108,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     # See the vignette "Assumptions and deviations" section.
     # ---------------------------------------------------------------
     llog10nmax <- log(9.89);    label("Maximum bacterial load capacity, log10 Nmax (log10 CFU/mL)")  # Table 6 Nmax: 9.89 [2.06]; see units note below
-    lkgrowth1  <- log(0.346);   label("First-order growth rate constant of the active population P1 (1/h)")  # Table 6 kgrowth,1: 0.346 [20.9]
+    lkgrow  <- log(0.346);   label("First-order growth rate constant of the active population P1 (1/h)")  # Table 6 kgrowth,1: 0.346 [20.9]
     lemax      <- log(0.240);   label("Maximum ceftazidime kill-rate constant (1/h)")                 # Table 6 Emax: 0.240 [16.0]
     lec50_a    <- log(52.3);    label("First coefficient A of the biexponential ceftazidime EC50 function (mg/L)")   # Table 6 A: 52.3 [17.2]
     lec50_b    <- log(12.6);    label("Second coefficient B of the biexponential ceftazidime EC50 function (mg/L)")  # Table 6 B: 12.6 [26.0]
@@ -150,7 +150,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     etalcls_avi ~ 0.07188243  # Table 5, control AVI CLs CV 27.3%; log(0.273^2 + 1)
 
     etallog10nmax ~ 0.00042427  # Table 6 Nmax     CV  2.06%; log(0.0206^2 + 1)
-    etalkgrowth1  ~ 0.04275389  # Table 6 kgrowth1 CV 20.9%;  log(0.209^2 + 1)
+    etalkgrow  ~ 0.04275389  # Table 6 kgrowth1 CV 20.9%;  log(0.209^2 + 1)
     etalemax      ~ 0.02527781  # Table 6 Emax     CV 16.0%;  log(0.160^2 + 1)
     etalec50_a    ~ 0.02915484  # Table 6 A        CV 17.2%;  log(0.172^2 + 1)
     etalec50_b    ~ 0.06541314  # Table 6 B        CV 26.0%;  log(0.260^2 + 1)
@@ -192,9 +192,9 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     # literally gives log10(Nmax) = 0.995 and a plateau near
     # 0.7 log10 CFU/mL instead of the published 6.57-9.23.
     log10nmax <- exp(llog10nmax + etallog10nmax)
-    kgrowth1  <- exp(lkgrowth1 + etalkgrowth1)
+    kgrow  <- exp(lkgrow + etalkgrow)
     # Table 6: kgrowth,2 = (1/10^7) * kgrowth,1 -- derived, not estimated.
-    kgrowth2  <- kgrowth1 / 1e7
+    kgrow_resting  <- kgrow / 1e7
     emax      <- exp(lemax + etalemax)
     ec50_a    <- exp(lec50_a + etalec50_a)
     ec50_b    <- exp(lec50_b + etalec50_b)
@@ -236,9 +236,9 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     p2  <- max(bact_resting, 0)
     cap <- 1 - log10(p1 + p2) / log10nmax
 
-    d/dt(bact_active)  <- i1 * kgrowth1 * cap * bact_active -
+    d/dt(bact_active)  <- i1 * kgrow * cap * bact_active -
       (i2 * kdeath1 + kconv) * bact_active
-    d/dt(bact_resting) <- kgrowth2 * cap * p2 + kconv * p1
+    d/dt(bact_resting) <- kgrow_resting * cap * p2 + kconv * p1
 
     # ---- 7. Drug disposition, with bacterial degradation of CAZ (Eq 9) ----
     # Eq 9 is written on the ceftazidime CONCENTRATION; because vc_caz is

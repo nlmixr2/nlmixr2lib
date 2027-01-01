@@ -15,7 +15,9 @@ source_aliases:
 - alias: AUC_verub
   note: '`AUC_verub` -- printed name in van Maanen 2025 Eq 4 and Figure 1.'
   from: bullet
-example_models: vanMaanen_2025_amyloid.R
+example_models:
+- vanMaanen_2025_amyloid.R
+- vanMaanen_2025_amyloid_page11724.R
 notes: 'Reference: enters via Emax-sigmoid form `Imax * AUC / (AUC + AUC50)`. Set
   to 0 in periods where verubecestat is not administered so the inhibition term vanishes
   and Kin returns to its typical (undrugged) value. Typical AUC values reverse-computed

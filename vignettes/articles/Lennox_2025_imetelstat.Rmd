@@ -73,7 +73,7 @@ for the substudy.
 
 | Item | Value | Source location |
 |---|---|---|
-| `e_on_treatment_e0` (treatment-specific intercept) | 4.51 ms (90% CI -0.346 to 9.364) | Results, concentration-QTc paragraph; Figure 4 caption equation |
+| `cov_on_treatment_e0` (treatment-specific intercept) | 4.51 ms (90% CI -0.346 to 9.364) | Results, concentration-QTc paragraph; Figure 4 caption equation |
 | `slope` | -0.024 ms per ug/mL (90% CI -0.0827 to 0.0347) | Results, concentration-QTc paragraph; Figure 4 caption equation |
 | Random intercept / residual variance | not reported, so `addSd` is `fixed(0)` and no eta is declared | Results (random slope removed; variances not printed) |
 | Model equation | DeltaDeltaQTcF = 4.51 - 0.024 x C | Methods, 'Clinical QTc Substudy Analyses'; Figure 4 caption |

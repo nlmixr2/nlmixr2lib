@@ -28,6 +28,6 @@ notes: Filed under the existing `lmtt_<context>` family by the maintainers' ruli
   single `bile_transit1` state has `n = 1` so the two readings coincide. The chain
   length and `mtt_bile` are not separately identifiable from a plasma profile, so
   both come from the source rather than from a fit. Pairs with `lkreab` (the reabsorption
-  leg the delayed flux feeds) and the `bile_transit<n>` compartment family in `compartment-names.md`.
+  leg the delayed flux feeds) and the `bile_transit<n>` compartment family in `data-raw/registers/compartments/`.
 gloss: canonical log-transformed bile-duct sub-compartment residence time
 section: Paper-named mechanistic parameters

@@ -1,0 +1,22 @@
+names:
+- lsf
+role: Lisofylline ((+/-)-LSF, 1-(5-hydroxyhexyl)-3,7-dimethylxanthine) species suffix.
+  Lisofylline is both an investigational non-selective PDE inhibitor and the carbonyl-reductase
+  reduction product of pentoxifylline, so the suffix serves parent + metabolite extractions
+  in which pentoxifylline is the parent and lisofylline is the interconversion metabolite
+  (`central_lsf`, `vc_lsf`, `Cc_lsf`, `lkel_lsf`).
+source_aliases:
+- alias: LSF
+  note: '`LSF` / `CLSF` / `VLSFm` -- Swierczek 2017 Table 2, Fig. 3 legend and Eq.
+    4 symbols.'
+  from: bullet
+example_models:
+- Swierczek_2017_pentoxifylline_rat.R
+- Swierczek_2017_lisofylline_rat.R
+notes: The reported metabolite volume for lisofylline is the apparent `VLSFm / fm`
+  (Swierczek 2017 Table 2); because the formation fraction `fm` and the metabolite
+  volume are not separately identifiable, `fm` is taken as 1 and the compartment is
+  tracked in apparent amount with apparent volume `VLSFm / fm`. See the sibling `ptx`
+  entry for the shared interconversion rationale.
+gloss: canonical lisofylline metabolite / sibling-drug suffix
+section: Cyclic-nucleotide second-messenger biomarker (Swierczek 2017)

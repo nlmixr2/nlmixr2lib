@@ -120,8 +120,8 @@ Kim_2022_baloxavir <- function() {
     ltlag2   <- log(1.42);     label("Absorption lag time of the zero-order input ALAG2 (h)")                     # Kim 2022 Table 2: ALAG2 = 1.42 h (RSE 8.7%)
 
     # Covariate effects (power functions centred on the reference weight)
-    e_wt_cl_q  <- 0.542; label("Power exponent on (WT/70) shared by CL/F, Q1/F and Q2/F (unitless)")    # Kim 2022 Table 2: effect of body weight on CL/F, Q1/F, Q2/F = 0.542 (RSE 74%)
-    e_wt_vc_vp <- 0.844; label("Power exponent on (WT/70) shared by Vc/F, Vp1/F and Vp2/F (unitless)")  # Kim 2022 Table 2: effect of body weight on Vc/F, Vp1/F, Vp2/F = 0.844 (RSE 29.3%)
+    cov_wt_cl_q  <- 0.542; label("Power exponent on (WT/70) shared by CL/F, Q1/F and Q2/F (unitless)")    # Kim 2022 Table 2: effect of body weight on CL/F, Q1/F, Q2/F = 0.542 (RSE 74%)
+    cov_wt_vc_vp <- 0.844; label("Power exponent on (WT/70) shared by Vc/F, Vp1/F and Vp2/F (unitless)")  # Kim 2022 Table 2: effect of body weight on Vc/F, Vp1/F, Vp2/F = 0.844 (RSE 29.3%)
 
     # Inter-individual variability. Table 2 prints the diagonals as 'CV%' and
     # the off-diagonals as bare numbers labelled 'correlation coefficient'.
@@ -148,12 +148,12 @@ Kim_2022_baloxavir <- function() {
     # Kim 2022 Methods: continuous covariates as power functions of
     # (covariate / median); Table 2 shares one exponent across the clearances
     # and one across the volumes.
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    q   <- exp(lq) * (WT / 70)^e_wt_cl_q
-    q2  <- exp(lq2) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vc_vp
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    q   <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    q2  <- exp(lq2) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vc_vp
 
     ka    <- exp(lka + etalka)
     tlag  <- exp(ltlag + etaltlag)

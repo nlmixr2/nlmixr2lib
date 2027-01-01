@@ -1,0 +1,452 @@
+---
+title: "Cabotegravir (Thoueille 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cabotegravir (Thoueille 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Thoueille_2023_cabotegravir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Thoueille_2023_cabotegravir"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=10475>
+* Source notes: This model was extracted solely from the PAGE 31 (2023) conference abstract (Abstr 10475). A subsequent full journal publication on an expanded Swiss HIV Cohort Study dataset from the same model family appeared in Thoueille P et al., *Clin Pharmacol Ther* 2024;115(6):1450-1459 (<https://doi.org/10.1002/cpt.3240>), tracked separately as `oasweep_Thoueille_2024_cabotegravir`.
+
+# Population
+
+The analysis was conducted within the nationwide multicenter Swiss HIV Cohort Study (SHCS-879) prospective therapeutic drug monitoring programme for real-life people living with HIV (PLWH) receiving long-acting injectable cabotegravir plus rilpivirine in Switzerland. A total of 622 cabotegravir concentrations, of which 501 were collected during the long-acting intramuscular dosing period (and 121 during the optional 1-month oral lead-in period), were measured across 154 PLWH and analysed in NONMEM.
+
+Following the optional 1-month oral lead-in, patients received intramuscular loading doses of cabotegravir followed by maintenance injections every 2 months or every 1 month according to the cited product labels. Nine patient-level covariates were collected and tested on the base model parameters (age, gender, ethnicity, bodyweight, body mass index, height, CKD-EPI eGFR, liver cirrhosis classified by Child-Pugh score, and heart failure classified by NYHA scale); only gender was retained. Baseline demographic summary tables are not printed in the conference abstract.
+
+The same metadata are available programmatically via `rxode2::rxode(readModelDb("Thoueille_2023_cabotegravir"))$population`.
+
+# Source trace
+
+Every parameter estimate and structural equation in `inst/modeldb/specificDrugs/Thoueille_2023_cabotegravir.R` carries an inline source-location comment. The table below collects the complete provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (1-cmt, distinct oral/IM `k12` and `V`, shared `CL`) | 1-cmt oral + IM | PAGE 31 (2023) Abstr 10475, Results |
+| `lka_oral` (`k12` oral) | `log(2.76)` (2.76 1/h) | Results: "k12 of 2.76 h^-1 ... for oral" |
+| `lka_im` (`k12` IM, men reference) | `log(0.0011)` (0.0011 1/h) | Results: "k12 of ... 0.0011 h^-1 (39%) ... for i.m." |
+| `lvc_oral` (`V` oral) | `log(10.6)` (10.6 L) | Results: "volumes of distribution of 10.6 L ... for oral" |
+| `lvc_im` (`V` IM) | `log(19)` (19 L) | Results: "volumes of distribution of ... 19 L (73%) ... for i.m." |
+| `lcl` (`CL`, shared) | `log(0.199)` (0.199 L/h) | Results: "an identical CL of 0.199 L/h (26%)" |
+| `cov_sexf_ka_im` (gender on `k12` IM) | `-0.43` (-43% in women) | Results: "43% slower k12 in women compared to men" |
+| `etalka_im` (IIV on `k12` IM) | `0.1415868` (39% CV) | Results: `log(1 + 0.39^2) = 0.1415868` |
+| `etalvc_im` (IIV on `V` IM) | `0.4271604` (73% CV) | Results: `log(1 + 0.73^2) = 0.4271604` |
+| `etalcl` (IIV on `CL`) | `0.0654125` (26% CV) | Results: `log(1 + 0.26^2) = 0.0654125` |
+| `etalka_oral` (IIV on `k12` oral) | `fixed(0)` | Not reported in abstract; encoded as `fixed(0)` (see Errata) |
+| `etalvc_oral` (IIV on `V` oral) | `fixed(0)` | Not reported in abstract; encoded as `fixed(0)` (see Errata) |
+| `propSd` (residual error) | `fixed(0)` | Not reported in abstract; encoded as `fixed(0)` (see Errata) |
+| `vc <- ROUTE_ORAL * vc_oral + (1 - ROUTE_ORAL) * vc_im` | Route switch | Results: distinct volumes for oral and i.m. administrations |
+| `d/dt(depot_oral)`, `d/dt(depot_im)`, `d/dt(central)` | 1-cmt linear ODE | Results: 1-cmt with first-order absorption (`k12`) and linear elimination (`k20 = CL/V`) |
+| `Cc <- 1000 * central / vc` | mg/L to ng/mL | Results: simulated concentrations reported in ng/mL |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Two simulation event tables are constructed to verify every quantitative claim reported in the abstract:
+
+1. **Single-dose oral typical-value profile** (30 mg oral tablet into `depot_oral`, `ROUTE_ORAL = 1`) sampled densely over 0-360 h to verify the abstract's derived oral `Tmax = 1.8 h` and elimination half-life `t1/2 = 37 h`.
+2. **24-week oral lead-in plus long-acting IM Q2M stochastic cohort** (`n = 200` men with `SEXF = 0` and `n = 200` women with `SEXF = 1`, disjoint subject IDs via `id_offset`):
+   - Weeks 0-4 (`0` to `648 h`, 28 daily doses): 30 mg oral cabotegravir once daily into `depot_oral` (`ROUTE_ORAL = 1`).
+   - Week 4 (`672 h`): 600 mg IM loading dose 1 into `depot_im` (`ROUTE_ORAL = 0`).
+   - Week 8 (`1344 h`): 600 mg IM loading dose 2 into `depot_im` (`ROUTE_ORAL = 0`), 4 weeks after the first loading dose.
+   - Week 16 (`2688 h`): 600 mg IM maintenance dose 1 into `depot_im` (`ROUTE_ORAL = 0`), 8 weeks after the second loading dose.
+   - Follow-up through Week 24 (`4032 h`), 8 weeks after the first maintenance dose.
+
+Because the abstract cites the FDA/EMA product labels without printing the milligram amounts, the standard labelled Cabenuva/Vocabria Q2M dosing schedule (30 mg PO QD, 600 mg IM) is used. Every event table uses LOCF covariate semantics (`covsInterpolation = "locf"`): `ROUTE_ORAL = 1` applies from `t = 0` through the final oral interval and switches to `ROUTE_ORAL = 0` at `t = 672 h` when the first IM injection is given.
+
+```{r cohort}
+set.seed(202310475)
+
+# 1. Single-dose 30 mg oral event table (typical subject)
+ev_oral_sd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, evid = 1L, amt = 30,
+    cmt = "depot_oral", SEXF = 0, ROUTE_ORAL = 1
+  ),
+  tibble::tibble(
+    id = 1L,
+    time = c(0, seq(0.1, 4, by = 0.1), seq(5, 24, by = 1), seq(30, 360, by = 6)),
+    evid = 0L, amt = NA_real_,
+    cmt = "central", SEXF = 0, ROUTE_ORAL = 1
+  )
+) |>
+  dplyr::mutate(treatment = "Oral 30 mg single dose") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# 2. Helper for 24-week oral lead-in + IM Q2M cohort (n <= 200 per arm)
+make_cohort_q2m <- function(n, sexf, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+
+  oral_doses <- tidyr::crossing(id = ids, time = seq(0, 648, by = 24)) |>
+    dplyr::mutate(
+      evid = 1L, amt = 30, cmt = "depot_oral",
+      SEXF = sexf, ROUTE_ORAL = 1, treatment = label
+    )
+
+  im_doses <- tidyr::crossing(id = ids, time = c(672, 1344, 2688)) |>
+    dplyr::mutate(
+      evid = 1L, amt = 600, cmt = "depot_im",
+      SEXF = sexf, ROUTE_ORAL = 0, treatment = label
+    )
+
+  # Dense sampling across Day 27 oral steady state [624, 648] and through 24 weeks
+  t_oral <- sort(unique(c(
+    0, seq(24, 624, by = 24),
+    seq(624, 648, by = 2), 625, 625.8,
+    671.99
+  )))
+  t_im <- sort(unique(c(
+    672, seq(672 + 24, 1344, by = 24),
+    seq(1344 + 48, 2688, by = 48),
+    seq(2688 + 48, 4032, by = 48)
+  )))
+
+  obs_oral <- tidyr::crossing(id = ids, time = t_oral) |>
+    dplyr::mutate(
+      evid = 0L, amt = NA_real_, cmt = "central",
+      SEXF = sexf, ROUTE_ORAL = 1, treatment = label
+    )
+
+  obs_im <- tidyr::crossing(id = ids, time = t_im) |>
+    dplyr::mutate(
+      evid = 0L, amt = NA_real_, cmt = "central",
+      SEXF = sexf, ROUTE_ORAL = 0, treatment = label
+    )
+
+  dplyr::bind_rows(oral_doses, im_doses, obs_oral, obs_im) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_24w <- dplyr::bind_rows(
+  make_cohort_q2m(n = 200L, sexf = 0, label = "Men",   id_offset =   0L),
+  make_cohort_q2m(n = 200L, sexf = 1, label = "Women", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(ev_24w[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Thoueille_2023_cabotegravir")
+ui  <- rxode2::rxode(mod)
+
+# Typical-value oral single-dose solve (tight tolerances for deterministic NCA)
+sim_sd <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  events = ev_oral_sd,
+  keep = "treatment",
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_sd$id)) sim_sd$id <- 1L
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+# Stochastic 24-week oral lead-in + IM Q2M solve (200 men + 200 women)
+sim_24w <- rxode2::rxSolve(
+  ui,
+  events = ev_24w,
+  keep = c("treatment", "SEXF", "ROUTE_ORAL"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_24w$Cc),
+  all(sim_24w$Cc >= -1e-6 * max(sim_24w$Cc))
+)
+```
+
+# Simulated PK profiles
+
+The conference abstract does not contain printed figures, but reports model-based simulations over 24 weeks comparing cabotegravir trough concentrations ($C_{\min}$) after oral administration and in women versus men at Week 8 (4 weeks after the first IM loading dose) and Week 24 (8 weeks after the first Q2M maintenance dose). The two figures below illustrate the single-dose oral profile and the 24-week oral-to-IM Q2M VPC with the abstract's reported median $C_{\min}$ benchmarks overlaid.
+
+```{r figure-oral-sd, fig.width = 7, fig.height = 4}
+ggplot2::ggplot(sim_sd |> dplyr::filter(time <= 120), ggplot2::aes(x = time, y = Cc)) +
+  ggplot2::geom_line(linewidth = 0.9, colour = "#1f78b4") +
+  ggplot2::geom_vline(xintercept = 1.8, linetype = "dashed", colour = "#e31a1c") +
+  ggplot2::annotate(
+    "text", x = 8, y = max(sim_sd$Cc) * 0.95, hjust = 0,
+    label = "Abstract Tmax = 1.8 h; t1/2 = 37 h", colour = "#e31a1c", size = 3.5
+  ) +
+  ggplot2::labs(
+    x = "Time after 30 mg oral dose (h)",
+    y = "Cabotegravir Cc (ng/mL)",
+    title = "Typical single-dose oral cabotegravir profile (30 mg)",
+    caption = "Typical-value simulation confirming derived oral Tmax (1.8 h) and half-life (37 h) of Thoueille et al. PAGE 31 (2023) Abstr 10475."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-24w-vpc, fig.width = 7.5, fig.height = 4.5}
+vpc_24w <- sim_24w |>
+  dplyr::mutate(week = time / 168) |>
+  dplyr::group_by(treatment, week) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(Cc, 0.025),
+    Q50  = stats::quantile(Cc, 0.50),
+    Q975 = stats::quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+abstract_pts <- tibble::tribble(
+  ~treatment, ~week, ~Cc_ref,
+  "Men",       4,     5044,
+  "Women",     4,     5044,
+  "Men",       8,     1788,
+  "Women",     8,     1349,
+  "Men",      24,     1131,
+  "Women",    24,     1436
+)
+
+ggplot2::ggplot(vpc_24w, ggplot2::aes(x = week, y = Q50, colour = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q025, ymax = Q975), alpha = 0.18, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.85) +
+  ggplot2::geom_point(
+    data = abstract_pts,
+    ggplot2::aes(x = week, y = Cc_ref, colour = treatment),
+    size = 2.8, shape = 21, fill = "white", stroke = 1.2, inherit.aes = FALSE
+  ) +
+  ggplot2::scale_y_log10() +
+  ggplot2::scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  ggplot2::labs(
+    x = "Time (weeks)",
+    y = "Cabotegravir Cc (ng/mL, log scale)",
+    colour = "Sex",
+    fill = "Sex",
+    title = "Simulated 24-week cabotegravir VPC (30 mg PO QD x 4 wk, then 600 mg IM Q2M)",
+    caption = "Lines and shaded bands show simulated medians and 95% prediction intervals (n = 200/arm). Open circles show median Cmin values reported in Thoueille et al. PAGE 31 (2023) Abstr 10475."
+  ) +
+  ggplot2::theme_bw()
+```
+
+The flip-flop reversal described in the abstract is reproduced clearly: because female sex lowers the rate-limiting IM absorption constant $k_{12,\text{IM}}$ by 43%, women have a lower trough at Week 8 (4 weeks after the first loading dose) when absorption is still building, but surpass men by Week 24 because slower depot depletion sustains higher trough levels across the 8-week maintenance interval.
+
+# PKNCA validation
+
+## Single-dose oral NCA
+
+```{r pknca-oral-sd, message = FALSE}
+sim_sd_nca <- sim_sd |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  ev_oral_sd |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_sd <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = int_sd))
+
+published_sd <- tibble::tribble(
+  ~treatment,               ~tmax, ~half.life,
+  "Oral 30 mg single dose",   1.8,       37.0
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_sd,
+  by = "treatment",
+  units = c(tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Single-dose oral cabotegravir (30 mg, typical value): simulated vs. abstract-reported Tmax and half-life.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic accuracy check: theoretical Tmax = 1.82 h (1.8 h on 0.1 h grid),
+# theoretical half-life = ln(2) / (0.199 / 10.6) = 36.92 h
+sd_res <- as.data.frame(nca_sd$result)
+stopifnot(
+  abs(sd_res$PPORRES[sd_res$PPTESTCD == "tmax"] - 1.8) <= 0.1,
+  abs(sd_res$PPORRES[sd_res$PPTESTCD == "half.life"] - 37.0) <= 0.5
+)
+```
+
+## 24-week oral steady-state and IM trough NCA
+
+PKNCA is evaluated over three dosing intervals of the 24-week simulation:
+
+- **Oral steady state (Day 27, 624-648 h)**: 26 days into 30 mg once-daily oral dosing (~17 oral half-lives), with `ROUTE_ORAL = 1` across the entire interval.
+- **IM Week 8 trough (672-1344 h)**: 4 weeks after the first 600 mg IM loading dose, with `ROUTE_ORAL = 0`.
+- **IM Week 24 trough (2688-4032 h)**: 8 weeks after the first 600 mg IM Q2M maintenance dose, with `ROUTE_ORAL = 0`.
+
+In each window, `clast.obs` equals the end-of-interval trough concentration ($C_{\min}$).
+
+```{r pknca-24w, message = FALSE}
+sim_24w_nca <- sim_24w |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_24w_nca <- dplyr::bind_rows(
+  sim_24w_nca,
+  sim_24w_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_24w <- PKNCA::PKNCAconc(
+  sim_24w_nca, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_24w <- PKNCA::PKNCAdose(
+  ev_24w |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+int_oral <- data.frame(start =  624, end =  648, cmax = TRUE, clast.obs = TRUE, auclast = TRUE)
+int_wk8  <- data.frame(start =  672, end = 1344, cmax = TRUE, clast.obs = TRUE, auclast = TRUE)
+int_wk24 <- data.frame(start = 2688, end = 4032, cmax = TRUE, clast.obs = TRUE, auclast = TRUE)
+
+nca_oral <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_24w, dose_24w, intervals = int_oral))
+nca_wk8  <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_24w, dose_24w, intervals = int_wk8))
+nca_wk24 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_24w, dose_24w, intervals = int_wk24))
+
+combined_res <- dplyr::bind_rows(
+  as.data.frame(nca_oral$result) |> dplyr::mutate(window = "Oral SS (Day 27)"),
+  as.data.frame(nca_wk8$result)  |> dplyr::mutate(window = "IM Week 8 (4 wk post-LD1)"),
+  as.data.frame(nca_wk24$result) |> dplyr::mutate(window = "IM Week 24 (8 wk post-MD1)")
+)
+
+published_24w <- tibble::tribble(
+  ~window,                      ~treatment, ~clast.obs,
+  "Oral SS (Day 27)",           "Men",            5044,
+  "Oral SS (Day 27)",           "Women",          5044,
+  "IM Week 8 (4 wk post-LD1)",  "Men",            1788,
+  "IM Week 8 (4 wk post-LD1)",  "Women",          1349,
+  "IM Week 24 (8 wk post-MD1)", "Men",            1131,
+  "IM Week 24 (8 wk post-MD1)", "Women",          1436
+)
+
+cmp_24w <- nlmixr2lib::ncaComparisonTable(
+  simulated = combined_res,
+  reference = published_24w,
+  by = c("window", "treatment"),
+  units = c(clast.obs = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_24w,
+  caption = "Simulated vs. abstract-reported median trough concentrations (Clast = end-of-interval Cmin) across oral steady state, Week 8, and Week 24. * differs from reference by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+```{r trough-pi-table}
+pi_ref <- tibble::tribble(
+  ~window,                      ~treatment, ~ref_med_ci,
+  "Oral SS (Day 27)",           "Men",      "5044 [2584 - 9071]",
+  "Oral SS (Day 27)",           "Women",    "5044 [2584 - 9071]",
+  "IM Week 8 (4 wk post-LD1)",  "Men",      "1788 [945 - 3432]",
+  "IM Week 8 (4 wk post-LD1)",  "Women",    "1349 [687 - 2731]",
+  "IM Week 24 (8 wk post-MD1)", "Men",      "1131 [389 - 2366]",
+  "IM Week 24 (8 wk post-MD1)", "Women",    "1436 [771 - 2575]"
+)
+
+pi_sim <- combined_res |>
+  dplyr::filter(PPTESTCD == "clast.obs") |>
+  dplyr::group_by(window, treatment) |>
+  dplyr::summarise(
+    med  = stats::median(PPORRES),
+    q025 = stats::quantile(PPORRES, 0.025),
+    q975 = stats::quantile(PPORRES, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    sim_med_pi = sprintf("%.0f [%.0f - %.0f]", med, q025, q975)
+  ) |>
+  dplyr::left_join(pi_ref, by = c("window", "treatment"))
+
+pi_sim |>
+  dplyr::select(window, treatment, ref_med_ci, sim_med_pi) |>
+  dplyr::rename(
+    "Window" = window,
+    "Sex" = treatment,
+    "Abstract median [CI95] (ng/mL)" = ref_med_ci,
+    "Simulated median [95% PI] (ng/mL)" = sim_med_pi
+  ) |>
+  knitr::kable(
+    caption = "Simulated medians and 95% prediction intervals (n = 200/arm) alongside the values reported in Thoueille et al. PAGE 31 (2023) Abstr 10475."
+  )
+
+# Cohort-robust validation assertions (headroom for 2-16 thread Monte Carlo spread):
+# - Oral SS median within 15% of 5044 ng/mL (realised ~0.5-5% across draws)
+# - Flip-flop reversal preserved: women lower than men at Week 8 and higher at Week 24
+wk8_m  <- pi_sim$med[pi_sim$window == "IM Week 8 (4 wk post-LD1)"  & pi_sim$treatment == "Men"]
+wk8_w  <- pi_sim$med[pi_sim$window == "IM Week 8 (4 wk post-LD1)"  & pi_sim$treatment == "Women"]
+wk24_m <- pi_sim$med[pi_sim$window == "IM Week 24 (8 wk post-MD1)" & pi_sim$treatment == "Men"]
+wk24_w <- pi_sim$med[pi_sim$window == "IM Week 24 (8 wk post-MD1)" & pi_sim$treatment == "Women"]
+oral_m <- pi_sim$med[pi_sim$window == "Oral SS (Day 27)"           & pi_sim$treatment == "Men"]
+oral_w <- pi_sim$med[pi_sim$window == "Oral SS (Day 27)"           & pi_sim$treatment == "Women"]
+
+stopifnot(
+  length(wk8_m) == 1L, length(wk8_w) == 1L,
+  length(wk24_m) == 1L, length(wk24_w) == 1L,
+  abs(oral_m / 5044 - 1) < 0.15,
+  abs(oral_w / 5044 - 1) < 0.15,
+  wk8_w < wk8_m,
+  wk24_w > wk24_m,
+  abs(wk8_m  / 1788 - 1) < 0.20,
+  abs(wk8_w  / 1349 - 1) < 0.20,
+  abs(wk24_m / 1131 - 1) < 0.20,
+  abs(wk24_w / 1436 - 1) < 0.20
+)
+```
+
+# Assumptions and deviations
+
+- **Abstract-only source (no full parameter table, figures, or control stream)**: This model is extracted solely from the PAGE 31 (2023) conference abstract (Abstr 10475, checked on page-meeting.org with no correction notice as of 2026-12-29). A later full journal article on an expanded Swiss HIV Cohort Study dataset from the same model family was published in Thoueille P et al., *Clin Pharmacol Ther* 2024;115(6):1450-1459 (<https://doi.org/10.1002/cpt.3240>, tracked separately as `oasweep_Thoueille_2024_cabotegravir`).
+- **Unreported IIV encoded as `fixed(0)` (`etalka_oral`, `etalvc_oral`)**: The abstract lists IIV CV% for `k12` IM (39%), `V` IM (73%), and `CL` (26%), and does not state IIV for `k12` oral or `V` oral. Both unreported IIVs are encoded as `fixed(0)` rather than class-typical placeholders. In addition, the wording "volumes of distribution of 10.6 L and 19 L (73%) for oral and i.m. administrations, respectively" could be read ambiguously as applying 73% CV to one or both volumes; assigning 73% CV solely to `V` IM (`etalvc_im`) and `0` to `V` oral (`etalvc_oral`) is confirmed quantitatively by the abstract's oral steady-state $C_{\min}$ 95% interval (`2584-9071 ng/mL`): `CL` IIV (26% CV) alone produces a large-sample 95% interval of `2592-9102 ng/mL` (matching both bounds within 0.3%), whereas adding 73% CV to `V` oral widens the lower 2.5th percentile down to ~1780 ng/mL.
+- **Unreported residual error encoded as `fixed(0)` (`propSd`)**: The conference abstract does not report the residual unexplained variability structure or magnitude. It is encoded as `propSd <- fixed(0)` so simulations represent noiseless individual concentrations without substituting an unverified placeholder.
+- **IIV scale**: Because the abstract reports IIV as CV% for a NONMEM population PK model without specifying an alternate transformation, variances are encoded under the standard log-normal conversion $\omega^2 = \log(1 + \text{CV}^2)$: `etalka_im = 0.1415868` (39% CV), `etalvc_im = 0.4271604` (73% CV), and `etalcl = 0.0654125` (26% CV).
+- **Base-model `k12` IM anchored as the male reference (`SEXF = 0`)**: The abstract reports the base-model `k12` IM (`0.0011 1/h`) and the covariate contrast ("43% slower `k12` in women compared to men") without printing a separate final-model table. Anchoring `lka_im = log(0.0011)` at `SEXF = 0` (men) so that women have `0.0011 * (1 - 0.43) = 0.000627 1/h` reproduces the abstract's Week 24 median $C_{\min}$ and 95% intervals within ~1% in both sexes (`1125 [384-2352]` vs `1131 [389-2366] ng/mL` in men; `1426 [758-2571]` vs `1436 [771-2575] ng/mL` in women) and reproduces Week 8 troughs within ~5-6%. Treating `0.0011 1/h` instead as a sex-pooled average with a higher male `k12` IM (~0.00120-0.00125 1/h) would depress men's Week 24 trough to ~1010-1050 ng/mL and inflate the Week 24 female/male contrast from +27% to ~+40%.
+- **Gender effect applied to `ka_im` only**: The abstract states a "significant association between gender and `k12`, with a 43% slower `k12` in women compared to men, resulting in lower `Cmax` but higher `Cmin` due to the flip-flop kinetics of cabotegravir after i.m. injection", and reports a single sex-pooled oral steady-state $C_{\min}$ alongside sex-stratified IM troughs. The effect (`cov_sexf_ka_im = -0.43`) is therefore applied to `ka_im` only.
+- **Apparent parameters without bioavailability (`F`)**: Bioavailability is not mentioned or estimated in the abstract; all clearances and distribution volumes are apparent (`CL/F`, `V_oral/F`, `V_im/F`) and no `f()` scaling is applied.
+- **Route-switched volume (`ROUTE_ORAL`) and covariate interpolation**: A single `central` compartment receives inputs from `depot_oral` and `depot_im`, with `vc <- ROUTE_ORAL * vc_oral + (1 - ROUTE_ORAL) * vc_im` evaluated under `covsInterpolation = "locf"`. During pure oral (`ROUTE_ORAL = 1`) or pure IM (`ROUTE_ORAL = 0`) periods this is exact. At the Week 4 transition from oral lead-in to the first IM injection (`t = 672 h`), switching `ROUTE_ORAL` from 1 to 0 instantaneously rescales the residual oral amount in `central` from `10.6 L` to `19 L`; because oral cabotegravir eliminates with `t1/2 = 37 h`, residual oral drug is negligible (< 0.05%) by the Week 8 trough 4 weeks later.
+- **Assumed labelled dosing schedule for validation**: The abstract refers to an optional 1-month oral lead-in, IM loading doses, and q1m or q2m maintenance per the FDA/EMA product labels [1-3] without printing milligram doses. Validation simulations use the standard labelled Q2M schedule (30 mg PO QD for 4 weeks, 600 mg IM at Weeks 4, 8, and 16), which reproduces every reported median $C_{\min}$ closely.
+- **Specimen verification (`central`)**: The abstract reports "cabotegravir concentrations" in `ng/mL` without explicitly printing the word "plasma"; `compartmentData$central$specimen` is set to `"plasma"` with `verified = FALSE`.

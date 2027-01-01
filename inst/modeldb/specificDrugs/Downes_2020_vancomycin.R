@@ -36,7 +36,7 @@ Downes_2020_vancomycin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "male",
-      notes = "Multiplicative factor 0.699 on CL if female (Table 4 footnote a: '(0.699 if female)'), encoded as e_sexf_cl^SEXF. 6 of 20 subjects (30%) were female (Table 2). The Discussion notes this sex effect on vancomycin CL had not been previously reported and may reflect the small sample.",
+      notes = "Multiplicative factor 0.699 on CL if female (Table 4 footnote a: '(0.699 if female)'), encoded as cov_sexf_cl^SEXF. 6 of 20 subjects (30%) were female (Table 2). The Discussion notes this sex effect on vancomycin CL had not been previously reported and may reflect the small sample.",
       source_name = "female sex"
     )
   )
@@ -121,13 +121,13 @@ Downes_2020_vancomycin <- function() {
     # tested as a random-effect parameter, estimated 0.74, 'thus we included
     # 0.75 as a fixed value'. Methods: 'V_d was scaled to 1 in the base model',
     # and the Table 4 footnote equation carries (WT/34) with no exponent.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/34) for CL (unitless)") # Results; Table 4 footnote a (WT/34)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/34) for V (unitless)")  # Methods; Table 4 footnote a (WT/34)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/34) for CL (unitless)") # Results; Table 4 footnote a (WT/34)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/34) for V (unitless)")  # Methods; Table 4 footnote a (WT/34)
 
     # Covariate effects on CL (Table 4 footnote a:
     # CL = 4.02 * (WT/34)^0.75 * (eGFR/145)^0.903 * (0.699 if female)).
-    e_crcl_cl <- 0.903; label("Power exponent on (CRCL/145) for CL (unitless)")       # Table 4: eGFR from FAScomb 0.903 (95% CI 0.48-1.33), RSE 24.1
-    e_sexf_cl <- 0.699; label("Multiplicative factor on CL for females (unitless)")   # Table 4: Female sex 0.699 (95% CI 0.48-0.92), RSE 16.0
+    cov_crcl_cl <- 0.903; label("Power exponent on (CRCL/145) for CL (unitless)")       # Table 4: eGFR from FAScomb 0.903 (95% CI 0.48-1.33), RSE 24.1
+    cov_sexf_cl <- 0.699; label("Multiplicative factor on CL for females (unitless)")   # Table 4: Female sex 0.699 (95% CI 0.48-0.92), RSE 16.0
 
     # IIV. Table 4 footnote b: IIV 'presented as percent coefficient of
     # variation calculated by the square root of the variance x 100', so
@@ -144,8 +144,8 @@ Downes_2020_vancomycin <- function() {
   })
   model({
     # Downes 2020 Table 4 footnote a.
-    cl <- exp(lcl + etalcl) * (WT / 34)^e_wt_cl * (CRCL / 145)^e_crcl_cl * e_sexf_cl^SEXF
-    vc <- exp(lvc) * (WT / 34)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 34)^cov_wt_cl * (CRCL / 145)^cov_crcl_cl * cov_sexf_cl^SEXF
+    vc <- exp(lvc) * (WT / 34)^cov_wt_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

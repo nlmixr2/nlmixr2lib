@@ -77,8 +77,8 @@ Charles_2007_tafenoquine <- function() {
 
     # Centered linear weight effects, parameterized as (1 + theta * WT/80.9).
     # See Charles 2007 Table 2 footnote a and Results paragraph 3.
-    e_wt_cl <- 0.448;       label("Linear coefficient of WT/80.9 on CL/F (unitless)")  # Charles 2007 Table 2 (theta_4 = 0.448)
-    e_wt_vc <- 0.713;       label("Linear coefficient of WT/80.9 on V/F (unitless)")   # Charles 2007 Table 2 (theta_5 = 0.713)
+    cov_wt_cl <- 0.448;       label("Linear coefficient of WT/80.9 on CL/F (unitless)")  # Charles 2007 Table 2 (theta_4 = 0.448)
+    cov_wt_vc <- 0.713;       label("Linear coefficient of WT/80.9 on V/F (unitless)")   # Charles 2007 Table 2 (theta_5 = 0.713)
 
     # IIV. omega^2 = log(CV^2 + 1):
     #   18% CV -> log(1 + 0.18^2) = 0.03189
@@ -101,8 +101,8 @@ Charles_2007_tafenoquine <- function() {
 
   model({
     # Centered linear weight effects (cohort mean = 80.9 kg, Table 2 footnote a)
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * WT / 80.9)
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * WT / 80.9)
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * WT / 80.9)
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * WT / 80.9)
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

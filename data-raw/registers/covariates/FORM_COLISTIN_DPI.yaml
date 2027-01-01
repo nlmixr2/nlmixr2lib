@@ -1,0 +1,26 @@
+names:
+- FORM_COLISTIN_DPI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = colistin (COLI) delivered as the INU-COLI dry powder by intratracheal
+  insufflation; 0 = colistin delivered as an aqueous solution (the model reference,
+  whether made from raw COLI or by dissolving the INU-COLI powder). In Tewes 2020 it
+  shifts only the saturable ELF-to-central influx half-saturation km, which is ~6-fold
+  lower for the dry powder.
+reference_category: 0 (aqueous colistin solution).
+source_aliases:
+- alias: km (dry powder) vs km (solutions)
+  note: '`km for particles as dry powder` (38 ug/mL) vs `km for solutions made from
+    raw COLI or INU-COLI powder` (236 ug/mL) -- Tewes 2020 Appendix D, Table A1; the
+    only parameter the authors found significantly different between formulations.'
+  from: bullet
+example_models: Tewes_2020_colistin_rat.R
+notes: Member of the `FORM_<drug>_<formulation>` family (siblings `FORM_TIOTROPIUM_SMI`,
+  `FORM_PACLITAXEL_SOLUTION`). Distinct from the oral `FORM_POWDER` (powder vs tablet
+  dissolution), which is scoped to oral solid dosage forms; this one contrasts an
+  inhaled/intratracheal dry powder against an aqueous solution for the same pulmonary
+  route. The two aqueous solutions in Tewes 2020 (raw COLI and dissolved INU-COLI
+  powder) are both the reference level, because their km did not differ.
+gloss: canonical for the colistin dry-powder-inhalation formulation indicator
+section: Formulation / assay / study

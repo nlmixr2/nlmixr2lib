@@ -140,11 +140,11 @@ PDF drops all of them.
 | SN-38 UGT1A1 covariate model | `k3e = theta_k3e exp(t_UGT1A1 I[TA(7)/TA(7)]) exp(eta)` | Eq. 7 |
 | eGFR definition | `175 SCr^-1.154 Age^-0.203 0.742^I(F) 1.212^I(Black)` | Eq. 1 |
 | `lcl` 0.237 L/h, `lvc` 5.05 L, `lk12` 6.78e-3, `lk21` 5.8e-4 | | Table 4, EP block |
-| `e_age_cl` -0.271, `e_bsa_cl` 1.32, `e_crcl_cl` 0.2, `e_bsa_vc` 1.1 | | Table 4, EP block |
+| `cov_age_cl` -0.271, `cov_bsa_cl` 1.32, `cov_crcl_cl` 0.2, `cov_bsa_vc` 1.1 | | Table 4, EP block |
 | `lvc_irinotecan` 1.8 L, `lkel_irinotecan` 27.6, `lk12_irinotecan` 18.8, `lk21_irinotecan` 3.2e-3 | | Table 4, Irinotecan block |
 | `lkel_sn38` 0.0602, `lk12_sn38` 0.23, `lk21_sn38` 8.75e-3 | | Table 4, SN38 block |
 | `lvc_sn38` 365 L | **Not from Table 4.** Back-solved from the reference SN-38 Cmax of 4.0 ng/mL via `AUC(SN-38) = Dose/(V3* k3e)`; see Deviations | Figure 5, "Reference 60 yrs" row |
-| `e_snp_ugt1a1_rs8175347_hom_kel_sn38` -0.67 | | Table 4, SN38 block |
+| `cov_snp_ugt1a1_rs8175347_hom_kel_sn38` -0.67 | | Table 4, SN38 block |
 | `lvc_sn38g` 11.6 L, `lkel_sn38g` 1.41, `lk12_sn38g` 0.548, `lk21_sn38g` 0.104 | | Table 4, SN38G block |
 | `lfm_sn38` 0.631, `lkel_apc` 0.0235, `lk12_apc` 0.0236, `lk21_apc` 1.39e-3 | | Table 4, APC block |
 | All IIV variances | | Table 4, right-hand column |

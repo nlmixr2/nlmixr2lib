@@ -8,7 +8,9 @@ description: 1 = subject enrolled in the VirTUAL consortium's observational, opp
   children and adolescents with HIV (NCT03923231); 0 = subject from the CHAPAS-4 trial
   (ISRCTN22964075). Subject-level (time-fixed).
 reference_category: 0 (CHAPAS-4).
-example_models: vanDyk_2026_atazanavir.R
+example_models:
+- vanDyk_2025_atazanavir.R
+- vanDyk_2026_atazanavir.R
 notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family. Because
   it acts only on the residual-error model, it has no effect on typical-value or individual-prediction
   simulations.

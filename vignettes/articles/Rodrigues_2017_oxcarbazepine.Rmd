@@ -88,11 +88,11 @@ final-model equation block).
 | `lvc_mhd` (Vc_MHD/F at 70 kg)   | log(54.8) -> 54.8 L/70 kg                | Table 3 + final-model equation; RSE 16% |
 | `lkbt` (KBT)                    | log(0.0622) -> 0.0622 1/h                | Table 3 + final-model equation; RSE 15% |
 | `lfdepot` (F)                   | fixed(log(1)) -> 1                       | Methods page 2697; cited Flesch 2011 absolute F = 0.99 |
-| `e_wt_cl`                       | 0.798                                    | Table 3, empirical model; RSE 26% |
-| `e_wt_vc`                       | 2.4                                      | Table 3, empirical model; RSE 17% |
-| `e_wt_cl_mhd`                   | 0.549                                    | Table 3, empirical model; RSE 21% |
-| `e_wt_vc_mhd`                   | 1.09                                     | Table 3, empirical model; RSE 13% |
-| `e_eiaed_cl_mhd`                | -0.257                                   | Table 3, empirical model; theta_nEIAEDs_CLMHD, RSE 42% |
+| `cov_wt_cl`                       | 0.798                                    | Table 3, empirical model; RSE 26% |
+| `cov_wt_vc`                       | 2.4                                      | Table 3, empirical model; RSE 17% |
+| `cov_wt_cl_mhd`                   | 0.549                                    | Table 3, empirical model; RSE 21% |
+| `cov_wt_vc_mhd`                   | 1.09                                     | Table 3, empirical model; RSE 13% |
+| `cov_eiaed_cl_mhd`                | -0.257                                   | Table 3, empirical model; theta_nEIAEDs_CLMHD, RSE 42% |
 | `etalcl` variance               | 0.393^2 = 0.1544                         | Table 3, empirical model; omega_CLOXC = 0.393, RSE 15% |
 | `etalvc` variance               | 0.601^2 = 0.3612                         | Table 3, empirical model; omega_VcOXC = 0.601, RSE 22% |
 | `etalq` variance                | 0.919^2 = 0.8446                         | Table 3, empirical model; omega_QOXC = 0.919, RSE 18% |

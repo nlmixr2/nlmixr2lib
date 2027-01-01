@@ -1,0 +1,22 @@
+names:
+- updrs_ii_iii
+role: Observed sum of Part II (activities of daily living, 13 items) and Part III
+  (motor examination, 14 items) of the original Unified Parkinson's Disease Rating
+  Scale, in points (0-108; higher is worse). Holds the ABSOLUTE score, not a change
+  from baseline. In the founding model it is an algebraic output formed as a
+  Hoehn-Yahr-stage-specific baseline plus a linear natural-progression slope, minus
+  an asymptotic exponential placebo effect and an Emax levodopa effect, both expressed
+  as fractions of the baseline score.
+source_aliases:
+- alias: UPDRS part II plus part III
+  note: '`UPDRS part II plus part III` / `S(t)` -- Mao 2016 Methods Equation 1 ("total
+    possible score of 108 with lower scores representing less disability").'
+  from: bullet
+example_models: Mao_2016_levodopa.R
+notes: 'Ratified by the maintainers 2026-12-28. The roman-numeral spelling follows
+  the covariate `SCORE_UPDRS_II` and marks the original (pre-2008) UPDRS. Distinct
+  from `updrs` (MDS-UPDRS Parts I-III total, 0-236), from the MDS-UPDRS subscale outputs
+  `updrs_part2` (0-52) and `updrs_part3` (0-132), and from `d_updrs` (change from
+  baseline in total UPDRS). The score is discrete but is modelled as continuous.'
+gloss: canonical original-UPDRS Part II + Part III total score output
+section: Paper-specific PD-endpoint output states

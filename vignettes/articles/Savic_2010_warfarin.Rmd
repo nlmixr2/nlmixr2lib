@@ -313,4 +313,4 @@ half-day; AUC scaled by clearance):
   proportional-odds (ordered-categorical) PD parameters (`alpha1`,
   `alpha2`, `beta`) and of the effect-compartment rate constant `ke0`.
   Entries for these parameters have been added to
-  `inst/references/parameter-names.md` alongside this model file.
+  `data-raw/registers/parameters/` alongside this model file.

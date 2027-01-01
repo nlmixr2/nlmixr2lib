@@ -70,8 +70,8 @@ Every `ini()` entry carries an in-file comment naming its origin in
 | `lvc` (V1) | 73.4 L | Table 2, row `V 1 (L)` |
 | `lq` (Q) | 38.8 L/h | Table 2, row `Q (L/h)` |
 | `lvp` (V2) | 87.6 L | Table 2, row `V 2 (L)` |
-| `e_bicarbonate_cl` | 0.0571 per mmol/L | Table 2, row `COV_CL_BICARB`; Equation 1 |
-| `e_crcl_cl` | 0.0038 per mL/min | Table 2, row `COV_CL_eGFR`; Equation 1 |
+| `cov_bicarbonate_cl` | 0.0571 per mmol/L | Table 2, row `COV_CL_BICARB`; Equation 1 |
+| `cov_crcl_cl` | 0.0038 per mL/min | Table 2, row `COV_CL_eGFR`; Equation 1 |
 | Covariate centring 25.7 mmol/L and 40.83 mL/min | -- | Equation 1; Results 3.2 |
 | `etalcl` | 25.8% CV, omega^2 0.0644 | Table 2, row `IIV CL`; footnote `%CV = sqrt(exp(OMEGA) - 1) x 100` |
 | `etalvc` | 53.9% CV, omega^2 0.2550 | Table 2, row `IIV V 1` |
@@ -89,8 +89,8 @@ The Discussion reports a total Vd (V1 + V2) of 161 L.
 ```{r deterministic}
 th <- ui$theta
 cl_typ <- function(bic, gfr) {
-  exp(th[["lcl"]]) * (1 + th[["e_bicarbonate_cl"]] * (bic - 25.7)) *
-    (1 + th[["e_crcl_cl"]] * (gfr - 40.83))
+  exp(th[["lcl"]]) * (1 + th[["cov_bicarbonate_cl"]] * (bic - 25.7)) *
+    (1 + th[["cov_crcl_cl"]] * (gfr - 40.83))
 }
 vss <- exp(th[["lvc"]]) + exp(th[["lvp"]])
 stopifnot(

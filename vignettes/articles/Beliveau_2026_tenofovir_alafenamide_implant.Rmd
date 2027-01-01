@@ -88,16 +88,16 @@ wrapped in `fixed()`); only the two Table 4 rows were estimated here.
 |---|---|---|---|
 | `lkel` | Ke(TAF) = 0.924 /h | Table 3, row "K e (TAF)"; footnote a = ln(2)/0.5 h x 0.66 | no (literature) |
 | `lvc` | (V/F)TAF = 62.6 L | Table 3, row "( V/F ) TAF" | no (literature) |
-| `e_dose_taf_mg_vc` | 0.618 | Table 4, row "Dose effect on TAF volume"; Results "Model performance" | **yes** |
+| `cov_dose_taf_mg_vc` | 0.618 | Table 4, row "Dose effect on TAF volume"; Results "Model performance" | **yes** |
 | `fm_tfv` | 9.24 | Table 4, row "F rel (TAF)"; placed on the TFV arm per Fig. S1 legend | **yes** |
 | `lvc_tfv` | (V/F)TFV = 1360 L at 70.8 kg | Table 3, row "( V/F ) TFV" | no (literature) |
-| `e_wt_vc_tfv` | 1 | Table 3, row "( V/F ) TFV" exponent | no (literature) |
+| `cov_wt_vc_tfv` | 1 | Table 3, row "( V/F ) TFV" exponent | no (literature) |
 | `lk12_tfv` | K12 = 0.2257 /h at 70.8 kg | Table 3, row "K 12" | no (literature) |
-| `e_wt_k12_tfv` | -0.25 | Table 3, row "K 12" exponent | no (literature) |
+| `cov_wt_k12_tfv` | -0.25 | Table 3, row "K 12" exponent | no (literature) |
 | `lk21_tfv` | K21 = 0.2981 /h at 70.8 kg | Table 3, row "K 21" | no (literature) |
-| `e_wt_k21_tfv` | -0.25 | Table 3, row "K 21" exponent | no (literature) |
+| `cov_wt_k21_tfv` | -0.25 | Table 3, row "K 21" exponent | no (literature) |
 | `lkel_tfv` | Ke(TFV) = 0.039 /h at 70.8 kg | Table 3, row "K e (TFV)" | no (literature) |
-| `e_wt_kel_tfv` | -0.25 | Table 3, row "K e (TFV)" exponent | no (literature) |
+| `cov_wt_kel_tfv` | -0.25 | Table 3, row "K e (TFV)" exponent | no (literature) |
 | `km_tfvdp` | Km = 29.3 ug/L | Table 3, row "K m" | no (literature) |
 | `lvmax_tfvdp` | Vmax = 1.44 fmol/10^6 cells/h | Table 3, row "V max" | no (literature) |
 | `lkel_tfvdp` | Ke(TFV-DP) = 0.006 /h | Table 3, row "K e (TFV-DP)" | no (literature) |

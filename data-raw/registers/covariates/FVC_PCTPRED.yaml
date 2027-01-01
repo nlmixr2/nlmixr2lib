@@ -32,7 +32,7 @@ notes: 'Reference: used with power-form effects `(FVC_PCTPRED / ref)^exponent` o
   the registered `fvcpp` and `fev1pp` states. Should a third member appear, promote
   the pair to an explicit `<MEASURE>_PCTPRED` family heading. Distinct from the OUTPUT-side
   canonicals `fvcpp` (absolute FVC percent predicted as a modelled state) and `fvcppcfb`
-  (its change from baseline) in `inst/references/compartment-names.md` -- use `FVC_PCTPRED`
+  (its change from baseline) in `data-raw/registers/compartments/` -- use `FVC_PCTPRED`
   only for the baseline value supplied as an input column, and note that a model may
   legitimately carry both, as `Chan_2017_ipf_fvc_mbma.R` does. Also distinct from
   an absolute-litre FVC, which has no canonical yet; register one following the `FEV1`

@@ -88,7 +88,7 @@ AUC = DOSE/CL) is identical in both.
 | `kout3 <- 1 / MRT_SVEGFR3`, `kin3 <- BAS_SVEGFR3 * kout3` | `.mod` `$PK` lines `KOUT3 = 1/MRT3`, `KIN3 = BAS3*KOUT3` |
 | `svegfr3(0) <- BAS_SVEGFR3` | `.mod` `$PK` line `A_0(1) = BAS3` |
 | `bm <- (svegfr3 - BAS_SVEGFR3) / BAS_SVEGFR3` | `.mod` `$ERROR` line `BM = ((VE3-BAS3)/BAS3)` |
-| `e_bm_px<i> * bm` (placebo on baseline logit) | `.mod` `$ERROR` lines `VE30 = THETA(13)*BM`, `VE31 = THETA(14)*BM`, ... |
+| `cov_bm_px<i> * bm` (placebo on baseline logit) | `.mod` `$ERROR` lines `VE30 = THETA(13)*BM`, `VE31 = THETA(14)*BM`, ... |
 | Per-state proportional-odds Markov logits | `.mod` `$ERROR` lines `B10 = THETA(1) + VE30 + ETA(1)`, etc. |
 | Cumulative-logit reparameterisation | nlmixr2 deviation from the .mod's B1 + B2 + B3 form (see Assumptions) |
 | Conditional `Y = P_xy` per (PDV, DV) | `.mod` `$ERROR` block lines after `;----PX0` (Markov + PO likelihood) |
@@ -104,10 +104,10 @@ AUC = DOSE/CL) is identical in both.
 | `clge1_px3 = 3.06` | `Output_real .lst` TH10 |
 | `clge2_px3 = 2.9697` | `Output_real .lst` TH10 + TH11 = 3.06 + -0.0903 |
 | `clge3_px3 = 2.3337` | `Output_real .lst` TH10 + TH11 + TH12 = 3.06 + -0.0903 + -0.636 |
-| `e_bm_px0 = -1.93` | `Output_real .lst` TH14 (= bundle .mod TH13) |
-| `e_bm_px1 = -4.62` | `Output_real .lst` TH15 (= bundle .mod TH14) |
-| `e_bm_px2 = -4.64` | `Output_real .lst` TH16 (= bundle .mod TH15) |
-| `e_bm_px3 = -3.32` | `Output_real .lst` TH17 (= bundle .mod TH16) |
+| `cov_bm_px0 = -1.93` | `Output_real .lst` TH14 (= bundle .mod TH13) |
+| `cov_bm_px1 = -4.62` | `Output_real .lst` TH15 (= bundle .mod TH14) |
+| `cov_bm_px2 = -4.64` | `Output_real .lst` TH16 (= bundle .mod TH15) |
+| `cov_bm_px3 = -3.32` | `Output_real .lst` TH17 (= bundle .mod TH16) |
 | `etaclge_px0 ~ 1.12` | `Output_real .lst` OMEGA(1,1) |
 | `etaclge_px1 ~ 1.57` | `Output_real .lst` OMEGA(2,2) |
 | `etaclge_px2 ~ 1.68` | `Output_real .lst` OMEGA(3,3) |
@@ -426,8 +426,8 @@ listing.
 
 * **Drug-free placebo coefficient name.** The source-paper "B1 + VE3
   + ETA" form would suggest naming the placebo coefficient `b_ve3_px<i>`
-  or similar. The model file uses `e_bm_px<i>` to fit the
-  `e_<cov>_<param>` covariate-effect convention even though `bm`
+  or similar. The model file uses `cov_bm_px<i>` to fit the
+  `cov_<cov>_<param>` covariate-effect convention even though `bm`
   (relative change in sVEGFR-3) is a state-derived quantity rather
   than a literal data-column covariate.
 

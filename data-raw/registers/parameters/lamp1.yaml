@@ -1,0 +1,23 @@
+names:
+- lamp1
+type: log-transformed-pk
+role: Log-scale absolute amplitude of the 24 h cosine harmonic in a two- (or more-)
+  harmonic circadian oscillation on a baseline, in the baseline's own units. Extends
+  the single-oscillation `lamp` / `ltacro` family to the case where the source fits
+  more than one harmonic, numbering the harmonics from the longest period. Paired
+  with [[ltacro1]] (its acrophase). The bare counterpart inside `model()` is `amp1`.
+source_aliases:
+- alias: Amplitude24
+  note: '`Amplitude24` / `A24` -- the 24 h-harmonic amplitude symbol in the bedaquiline
+    QTcF model (Tanneau 2021 Eq. 9).'
+  from: bullet
+example_models: vanBeek_2022_bedaquiline_QTcF.R
+notes: The multi-harmonic index (`1`, `2`, ...) follows the registered-model precedent
+  of `Cirincione_2017_mealQT_24h.R` (`tacro1` / `tacro2`) and `Kim_2017_fimasartan.R`
+  (`amp1` / `amp2`, `ac1` / `ac2`). Use the single `lamp` / `ltacro` when the model
+  fits one harmonic; number from the longest period when it fits several. Absolute
+  (baseline-unit) amplitude, distinct from the fractional circadian amplitudes `cl_circ_famp_day`
+  / `cl_circ_famp_night`.
+gloss: canonical log-transformed amplitude of the first (24 h) harmonic of a multi-harmonic
+  circadian oscillation
+section: Log-transformed structural PK parameters

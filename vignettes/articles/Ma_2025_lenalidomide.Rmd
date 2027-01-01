@@ -73,9 +73,9 @@ The same information is available programmatically via
 | `lka` (Ka) | 8.34 1/h, fixed | Table 3 `tvKa (h-1) [17] = 8.34 (fixed)`; Results "PopPK Modeling" (taken from Connarn 2018, reference 17) |
 | `lcl` (CL/F) | 7.4 L/h | Table 3 `tvCL/F = 7.4 (5.66)`; bootstrap 6.74-8.24 |
 | `lvc` (V/F) | 37.4 L | Table 3 `tvV/F = 37.4 (6.37)`; bootstrap 33.40-42.13 |
-| `e_crcl_cl` | 0.25 | Table 3 `thetaCCr = 0.25 (30.88)`; bootstrap 0.14-0.34 |
-| `e_wt_cl` | 0.75, fixed | Table 3 CL/F equation; Methods "Base Structural Model"; supplement Material IV `dCldwt(freeze) = 0.75` |
-| `e_wt_vc` | 1, fixed | Table 3 V/F equation; supplement Material IV `dVdwt(freeze) = 1` |
+| `cov_crcl_cl` | 0.25 | Table 3 `thetaCCr = 0.25 (30.88)`; bootstrap 0.14-0.34 |
+| `cov_wt_cl` | 0.75, fixed | Table 3 CL/F equation; Methods "Base Structural Model"; supplement Material IV `dCldwt(freeze) = 0.75` |
+| `cov_wt_vc` | 1, fixed | Table 3 V/F equation; supplement Material IV `dVdwt(freeze) = 1` |
 | `etalcl` | omega^2 = 0.025 | Results text "a variance of 0.025"; Table 3 `etaCL/F, %CV = 15.8` |
 | `propSd` | 0.495 | Table 3 `RV, %CV = 49.5 (13.0)` |
 | CL/F equation | `7.4 x (CCr/94.2)^0.25 x (WT/63)^0.75 x exp(eta)` | Results "PopPK Modeling" final expression; Table 3 |

@@ -1,0 +1,496 @@
+---
+title: "Levonorgestrel subdermal implants exposure-efficacy (Cole 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levonorgestrel subdermal implants exposure-efficacy (Cole 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cole_2024_levonorgestrel_norplant"))$reference`
+* Article: [Pharmaceuticals (Basel) 2024;17(12):1640](https://doi.org/10.3390/ph17121640) ([PMC11677509](https://pmc.ncbi.nlm.nih.gov/articles/PMC11677509/))
+
+Cole et al. (2024) evaluated the feasibility of an exposure-bracketing approach for
+regulatory approval of long-acting reversible contraceptive (LARC) products containing
+levonorgestrel (LNG). To define the lower (efficacy) exposure bracket, the authors
+compiled literature pharmacokinetic (PK) and pharmacodynamic (PD) data for three
+subdermal levonorgestrel implants -- Norplant, Sino-Implant, and Jadelle -- and
+fitted separate inhibitory $I_{max}$ concentration-response models relating
+timepoint-matched plasma LNG concentration (`conc`, in pg/mL) to the contraceptive
+failure rate quantified by the Pearl Index (`PI`, pregnancies per 100 woman-years,
+reported as a percentage) (Cole 2024 Methods Section 4.1.1, Equations 1 and 2):
+
+$$\mathrm{PI} = E_0 \left(1 - \frac{I_{max} \cdot \mathrm{conc}}{IC_{50} + \mathrm{conc}}\right)$$
+
+$$IC_{99} = \frac{IC_{50} \cdot 0.99}{I_{max} - 0.99}$$
+
+The baseline Pearl Index in the absence of levonorgestrel ($E_0 = 84\%$) was held
+at a common literature anchor derived from Lingineni et al. (2022) (cited as 2021 in
+Results Section 2.1.1), while $I_{max}$ and $IC_{50}$ were estimated separately for
+each implant product by nonlinear regression in R. Because no PK model was fitted in
+Cole 2024, each packaged model is a static algebraic exposure-response regression
+whose driving plasma LNG concentration enters through the `CAV` covariate column
+(pg/mL) and whose output is `pearl_index` (%). The three independent fits are
+packaged as three models that share this vignette:
+
+| Model | Implant product | Exposure column | Output | Source |
+|---|---|---|---|---|
+| `Cole_2024_levonorgestrel_norplant` | Norplant | `CAV` (pg/mL) | `pearl_index` (%) | Table 1, Norplant row |
+| `Cole_2024_levonorgestrel_sinoImplant` | Sino-Implant | `CAV` (pg/mL) | `pearl_index` (%) | Table 1, Sino-Implant row |
+| `Cole_2024_levonorgestrel_jadelle` | Jadelle | `CAV` (pg/mL) | `pearl_index` (%) | Table 1, Jadelle row |
+
+# Population
+
+The models represent healthy women of childbearing potential using levonorgestrel
+subdermal contraceptive implants designed to provide low progestogen release
+(approximately 40-50 ug/day in the first year; Methods Section 4.1.1). Cole 2024
+compiled timepoint-matched yearly literature summary data (Table 1) rather than
+individual-level records:
+
+* **Norplant**: 5 yearly PK-PD pairs over years 1 to 5 post-implantation; plasma LNG
+  concentrations from Croxatto (1993) paired with Pearl Index estimates from
+  Sivin (1988).
+* **Sino-Implant**: 4 yearly paired PK-PD points over years 1 to 4 post-implantation
+  (plus a year-5 Pearl Index of 4.59% without a matching PK value) from a randomized
+  trial in the Dominican Republic (Steiner et al., 2019).
+* **Jadelle**: 4 yearly paired PK-PD points at years 1, 2, 3, and 5 post-implantation
+  (plus PK-only rows at years 4, 6, and 7); plasma LNG concentrations from Sivin et
+  al. (2001) paired with Pearl Index estimates from the FDA Jadelle prescribing
+  information.
+* **Zero-concentration anchor**: baseline Pearl Index $E_0 = 84\%$ at 0 pg/mL LNG,
+  reflecting baseline population fertility without LNG contraception (Lingineni et
+  al., 2022).
+
+Individual subject counts, age ranges, body weights, and race/ethnicity distributions
+are not reported in Cole 2024. The same metadata are stored programmatically in each
+model's `$population` element (e.g.,
+`rxode2::rxode(readModelDb("Cole_2024_levonorgestrel_norplant"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry
+in `inst/modeldb/specificDrugs/Cole_2024_levonorgestrel_*.R`. The table below
+collects every structural equation, parameter estimate, and literature data anchor
+from Cole 2024.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural equation (`pearl_index`) | `E0 * (1 - (Imax * conc) / (IC50 + conc))` | Methods Section 4.1.1, Equation 1 |
+| Derived `IC99` equation | `(IC50 * 0.99) / (Imax - 0.99)` | Methods Section 4.1.1, Equation 2 |
+| `le0` (all 3 models) | `fixed(log(84))` (`E0 = 84%`) | Results Section 2.1.1; Methods Section 4.1.1 (Lingineni 2022) |
+| Norplant `limax` | `log(1.01)` (`101%`, RSE `3.1%`) | Table 1, Norplant row |
+| Norplant `lic50` | `log(5)` (`5 pg/mL`, RSE `185%`) | Table 1, Norplant row |
+| Norplant `IC99` (published full-precision) | `301 pg/mL` | Table 1, Norplant row |
+| Sino-Implant `limax` | `log(1.17)` (`117%`, RSE `9.7%`) | Table 1, Sino-Implant row |
+| Sino-Implant `lic50` | `log(45)` (`45 pg/mL`, RSE `65%`) | Table 1, Sino-Implant row |
+| Sino-Implant `IC99` (published full-precision) | `245 pg/mL` | Table 1, Sino-Implant row |
+| Jadelle `limax` | `log(1.03)` (`103%`, RSE `0.1%`) | Table 1, Jadelle row |
+| Jadelle `lic50` | `log(12)` (`12 pg/mL`, RSE `0%` integer) | Table 1, Jadelle row |
+| Jadelle `IC99` (published full-precision) | `268 pg/mL` | Table 1, Jadelle row |
+| `addSd` (all 3 models) | `fixed(0)` (not reported in source) | Not reported in Cole 2024 |
+| Efficacy target concentration bracket | `200-400 pg/mL` | Abstract; Results Section 2.1.1; Discussion |
+
+# Evaluating the models
+
+Each model is algebraic with no between-subject variability and no time dimension, so
+one observation row per plasma LNG concentration (`CAV`, in pg/mL) evaluates the
+concentration-response curve.
+
+```{r helpers}
+models <- c(
+  Norplant = "Cole_2024_levonorgestrel_norplant",
+  `Sino-Implant` = "Cole_2024_levonorgestrel_sinoImplant",
+  Jadelle = "Cole_2024_levonorgestrel_jadelle"
+)
+ui <- lapply(models, function(m) rxode2::rxode(readModelDb(m)))
+
+evalPi <- function(product, conc) {
+  d <- data.frame(
+    id = seq_along(conc),
+    time = 0,
+    evid = 0L,
+    amt = 0,
+    CAV = conc
+  )
+  # The models have no omega block; suppressWarnings() silences the expected
+  # multi-subject-without-omega notice (each row is one concentration point).
+  out <- suppressWarnings(
+    rxode2::rxSolve(ui[[product]], d, returnType = "data.frame")
+  )
+  stopifnot(!anyNA(out$pearl_index))
+  out$pearl_index
+}
+```
+
+## Closed-form verification
+
+At `CAV = 0 pg/mL`, every model must return the baseline Pearl Index `E0 = 84%`. At
+`CAV = IC50`, every model must return `E0 * (1 - Imax / 2)`. At the concentration
+`IC99_rounded = (IC50 * 0.99) / (Imax - 0.99)` computed from the rounded Table 1
+parameters, every model must return `E0 * (1 - 0.99) = 0.84%` (99% inhibition of
+baseline Pearl Index). Because the unconstrained `Imax` exceeds 1 for all three
+products, each algebraic curve crosses zero at `C_zero = IC50 / (Imax - 1)`.
+
+```{r closed-form}
+gates <- do.call(rbind, lapply(names(models), function(prod) {
+  th <- ui[[prod]]$theta
+  e0 <- exp(th[["le0"]])
+  imax <- exp(th[["limax"]])
+  ic50 <- exp(th[["lic50"]])
+  ic99_rounded <- (ic50 * 0.99) / (imax - 0.99)
+  c_zero <- ic50 / (imax - 1)
+  pred <- evalPi(prod, c(0, ic50, ic99_rounded, c_zero))
+  data.frame(
+    product = prod,
+    e0 = e0,
+    pi_at_0 = pred[1],
+    expected_at_ic50 = e0 * (1 - imax / 2),
+    pi_at_ic50 = pred[2],
+    ic99_rounded = ic99_rounded,
+    pi_at_ic99 = pred[3],
+    c_zero = c_zero,
+    pi_at_zero_cross = pred[4]
+  )
+}))
+
+gates |>
+  dplyr::rename(
+    "Product" = product,
+    "E0 (%)" = e0,
+    "PI at 0 pg/mL (%)" = pi_at_0,
+    "Expected PI at IC50 (%)" = expected_at_ic50,
+    "PI at IC50 (%)" = pi_at_ic50,
+    "IC99 from rounded params (pg/mL)" = ic99_rounded,
+    "PI at IC99 (%)" = pi_at_ic99,
+    "Zero-crossing conc (pg/mL)" = c_zero,
+    "PI at zero-crossing (%)" = pi_at_zero_cross
+  ) |>
+  knitr::kable(digits = 3, caption = "Closed-form checks of the three packaged Cole 2024 Imax models.")
+
+stopifnot(
+  all(abs(gates$pi_at_0 - 84) < 1e-8),
+  all(abs(gates$pi_at_ic50 - gates$expected_at_ic50) < 1e-8),
+  all(abs(gates$pi_at_ic99 - 0.84) < 1e-8),
+  all(abs(gates$pi_at_zero_cross) < 1e-8)
+)
+```
+
+## Published IC99 values and the 200-400 pg/mL efficacy bracket
+
+Cole 2024 Methods Section 4.1.1 notes explicitly that the `IC99` values printed in
+Table 1 (`301`, `245`, and `268 pg/mL` for Norplant, Sino-Implant, and Jadelle,
+respectively) were computed from the full-precision regression estimates, whereas
+`Imax` and `IC50` were rounded to integers in Table 1. Because `IC99` divides by
+`Imax - 0.99`, rounding `Imax` to the nearest integer percent has a noticeable effect
+when `Imax` is near `1.00` (for example, changing Norplant `Imax` from `1.010` to
+`1.006` shifts `IC99` from `247.5` to `309 pg/mL`). All three published and
+rounded-parameter `IC99` values fall inside the paper's `200-400 pg/mL` target
+efficacy bracket.
+
+```{r bracket-check}
+ic99_pub <- c(Norplant = 301, `Sino-Implant` = 245, Jadelle = 268)
+bracket_grid <- c(0, 50, 100, 200, 250, 300, 350, 400)
+
+bracket_tbl <- do.call(rbind, lapply(names(models), function(prod) {
+  vals <- evalPi(prod, bracket_grid)
+  data.frame(
+    product = prod,
+    ic99_published = ic99_pub[[prod]],
+    ic99_rounded = gates$ic99_rounded[gates$product == prod],
+    pi_200 = vals[bracket_grid == 200],
+    pi_250 = vals[bracket_grid == 250],
+    pi_300 = vals[bracket_grid == 300],
+    pi_at_ic99_pub = evalPi(prod, ic99_pub[[prod]])
+  )
+}))
+
+bracket_tbl |>
+  dplyr::rename(
+    "Product" = product,
+    "Published IC99 (pg/mL)" = ic99_published,
+    "Rounded-param IC99 (pg/mL)" = ic99_rounded,
+    "PI at 200 pg/mL (%)" = pi_200,
+    "PI at 250 pg/mL (%)" = pi_250,
+    "PI at 300 pg/mL (%)" = pi_300,
+    "PI at published IC99 (%)" = pi_at_ic99_pub
+  ) |>
+  knitr::kable(digits = 2, caption = "Published vs. rounded-parameter IC99 and predicted Pearl Index across the 200-400 pg/mL efficacy bracket.")
+
+stopifnot(
+  all(bracket_tbl$ic99_rounded > 200 & bracket_tbl$ic99_rounded < 400),
+  all(bracket_tbl$pi_200 > 0 & bracket_tbl$pi_200 < 5),
+  all(bracket_tbl$pi_300 < 0.84)
+)
+```
+
+# Replicating Figure 1 and Table 1
+
+The table and plots below pair every observed PK-PD data point from Cole 2024
+Table 1 against the packaged $I_{max}$ concentration-response curves, replicating
+Figure 1 of Cole 2024.
+
+```{r table1-observed}
+obs_tab1 <- tibble::tribble(
+  ~product,       ~year, ~conc, ~pi_obs,
+  "Norplant",     1L,    350,   0.20,
+  "Norplant",     2L,    330,   0.20,
+  "Norplant",     3L,    335,   0.90,
+  "Norplant",     4L,    271,   0.50,
+  "Norplant",     5L,    290,   1.10,
+  "Sino-Implant", 1L,    314,   0.00,
+  "Sino-Implant", 2L,    256,   0.28,
+  "Sino-Implant", 3L,    217,   0.34,
+  "Sino-Implant", 4L,    206,   3.54,
+  "Jadelle",      1L,    340,   0.08,
+  "Jadelle",      2L,    312,   0.10,
+  "Jadelle",      3L,    280,   0.13,
+  "Jadelle",      5L,    279,   0.88
+)
+
+obs_tab1 <- obs_tab1 |>
+  dplyr::mutate(
+    pi_pred = mapply(evalPi, product, conc)
+  )
+
+obs_tab1 |>
+  dplyr::rename(
+    "Product" = product,
+    "Year" = year,
+    "Plasma LNG (pg/mL)" = conc,
+    "Observed PI (%)" = pi_obs,
+    "Model PI (%)" = pi_pred
+  ) |>
+  knitr::kable(digits = 2, caption = "Observed Table 1 PK-PD pairs vs. packaged model predictions (negative Sino-Implant prediction at 314 pg/mL reflects unconstrained Imax = 1.17 above the 264.7 pg/mL zero-crossing).")
+```
+
+```{r figure-1}
+# Replicates Figure 1 of Cole 2024: Imax model fittings to LNG Pearl Index
+# concentration-response relationships on a log10 Pearl Index axis, with
+# reference lines at 50% (42%) and 1% (0.84%, i.e., 99% inhibition) of
+# baseline Pearl Index.
+conc_grid <- seq(0, 400, by = 1)
+curve_df <- do.call(rbind, lapply(names(models), function(prod) {
+  data.frame(
+    product = prod,
+    conc = conc_grid,
+    pi_pred = evalPi(prod, conc_grid)
+  )
+}))
+
+# Keep positive values for the log10 y-axis, matching Cole 2024 Figure 1.
+# Also include the shared zero-concentration baseline anchor (0 pg/mL, 84%).
+anchor_df <- data.frame(
+  product = names(models),
+  conc = 0,
+  pi_obs = 84
+)
+obs_plot <- dplyr::bind_rows(
+  obs_tab1 |> dplyr::select(product, conc, pi_obs) |> dplyr::filter(pi_obs > 0),
+  anchor_df
+)
+
+curve_pos <- curve_df |> dplyr::filter(pi_pred >= 0.05)
+
+ggplot(curve_pos, aes(conc, pi_pred, colour = product)) +
+  annotate("rect", xmin = 200, xmax = 400, ymin = 0.05, ymax = 100,
+           fill = "grey90", alpha = 0.5) +
+  geom_hline(yintercept = c(42, 0.84), linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = obs_plot, aes(y = pi_obs), size = 2.2) +
+  scale_y_log10(limits = c(0.05, 100)) +
+  coord_cartesian(xlim = c(0, 400)) +
+  labs(
+    x = "Plasma levonorgestrel concentration (pg/mL)",
+    y = "Pearl Index (%)",
+    colour = "Implant product",
+    title = "Figure 1 -- Imax fits to LNG implant Pearl Index concentration-response",
+    caption = paste(
+      "Replicates Figure 1 of Cole 2024 (implant curves). Dashed horizontal lines:",
+      "50% (42%) and 1% (0.84%, IC99) of baseline PI (84%). Shaded band: 200-400 pg/mL bracket."
+    )
+  ) +
+  theme_bw()
+```
+
+Note that Sino-Implant Year 1 (`314 pg/mL`, observed `PI = 0%`) is omitted from the
+log10 y-axis plot because `log10(0)` is undefined; at `314 pg/mL` the unconstrained
+Sino-Implant equation predicts `-2.11%` (past its `264.7 pg/mL` zero-crossing),
+producing the steep downward turn on the log y-axis noted in Cole 2024 Section 2.1.1.
+
+# Cross-check with the packaged Jadelle implant PK model (PKNCA)
+
+Cole 2024 does not include a population PK model, but `nlmixr2lib` already packages
+the Reinecke et al. (2018) population PK model for the Jadelle subdermal implant
+(`Reinecke_2018_levonorgestrel_implant`, 2 rods x 75 mg = 150 mg total LNG; serum
+total LNG in ng/L = pg/mL). As a consistency check across the two publications, we
+simulate typical-value 5-year Jadelle profiles across five body weights spanning the
+Reinecke 2018 implant cohort (`50, 58, 66, 75, 85 kg`, where `58 kg` is the Reinecke
+implant cohort median and `66 kg` is the comprehensive model centering weight),
+summarise yearly average concentrations (`cav`) with `PKNCA`, compare them against
+the Sivin et al. (2001) Jadelle concentrations in Cole 2024 Table 1, and evaluate
+`Cole_2024_levonorgestrel_jadelle` at those predicted exposures.
+
+```{r pknca-reinecke}
+pk_mod <- rxode2::rxode(readModelDb("Reinecke_2018_levonorgestrel_implant"))
+wts <- c(50, 58, 66, 75, 85)
+yr_h <- 365 * 24
+tobs_h <- sort(unique(c(0, seq(24, 5 * yr_h, by = 720), (1:5) * yr_h)))
+
+ev_pk <- do.call(rbind, lapply(seq_along(wts), function(i) {
+  rbind(
+    data.frame(
+      id = i, time = 0, amt = 150, evid = 1L,
+      cmt = "depot", dvid = NA_integer_, WT = wts[i],
+      treatment = "Jadelle 150 mg"
+    ),
+    data.frame(
+      id = i, time = tobs_h, amt = 0, evid = 0L,
+      cmt = "central", dvid = 1L, WT = wts[i],
+      treatment = "Jadelle 150 mg"
+    )
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
+
+sim_pk <- suppressWarnings(
+  rxode2::rxSolve(
+    pk_mod, events = ev_pk, omega = NA, maxsteps = 1e6,
+    keep = c("WT", "treatment"), returnType = "data.frame"
+  )
+)
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+
+sim_nca <- sim_pk |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment, WT)
+
+# Guarantee a time = 0 row per (id, treatment) for PKNCA.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment, WT) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = (0:4) * yr_h,
+  end = (1:5) * yr_h,
+  cav = TRUE,
+  cmin = TRUE,
+  cmax = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res) |>
+  dplyr::mutate(
+    year = as.integer(round(end / yr_h)),
+    WT = wts[id]
+  )
+
+# Compare the typical 58 kg subject (Reinecke 2018 implant median weight)
+# against Sivin 2001 Jadelle PK concentrations in Cole 2024 Table 1.
+sivin_ref <- data.frame(
+  year = 1:5,
+  sivin_pg_ml = c(340, 312, 280, 271, 279)
+)
+
+jadelle_58 <- nca_df |>
+  dplyr::filter(WT == 58, PPTESTCD == "cav") |>
+  dplyr::select(year, cav_pg_ml = PPORRES) |>
+  dplyr::left_join(sivin_ref, by = "year") |>
+  dplyr::mutate(
+    pct_diff = 100 * (cav_pg_ml - sivin_pg_ml) / sivin_pg_ml,
+    pred_pi = evalPi("Jadelle", cav_pg_ml)
+  )
+
+jadelle_58 |>
+  dplyr::rename(
+    "Year" = year,
+    "Reinecke 2018 Cav at 58 kg (pg/mL)" = cav_pg_ml,
+    "Cole 2024 Table 1 Jadelle PK (pg/mL)" = sivin_pg_ml,
+    "Difference (%)" = pct_diff,
+    "Predicted Jadelle PI (%)" = pred_pi
+  ) |>
+  knitr::kable(digits = 2, caption = "Yearly average LNG concentrations from Reinecke 2018 (typical 58 kg subject, PKNCA Cav) vs. Sivin 2001 Jadelle concentrations in Cole 2024 Table 1, and resulting Pearl Index predicted by Cole_2024_levonorgestrel_jadelle.")
+
+# Cross-paper consistency check: typical 58 kg Reinecke 2018 yearly Cav stays
+# within 15% of Sivin 2001 Jadelle Table 1 concentrations across all 5 years.
+stopifnot(
+  all(abs(jadelle_58$pct_diff) < 15),
+  all(jadelle_58$pred_pi > 0 & jadelle_58$pred_pi < 2)
+)
+```
+
+Across all five years of Jadelle use, the typical 58 kg woman in `Reinecke_2018_levonorgestrel_implant`
+maintains a yearly average serum LNG concentration within 10% of the Sivin et al.
+(2001) concentrations tabulated in Cole 2024 Table 1, yielding a predicted Pearl
+Index near 0.4% to 1.1% from `Cole_2024_levonorgestrel_jadelle`.
+
+# Assumptions and deviations
+
+* **Errata.** No erratum or correction notice is attached to the PMC record
+  (`PMC11677509`, version 1, checked 2026-12-29).
+* **No PK model in Cole 2024.** Cole 2024 compiled published plasma concentrations
+  and fitted static $I_{max}$ concentration-response curves without a PK model. The
+  driving plasma LNG concentration enters through the `CAV` covariate column (pg/mL),
+  relying on the paper's assumption that slow flip-flop implant release keeps plasma
+  LNG approximately constant over each Pearl Index calculation window (Results
+  Section 2.1.1).
+* **Oral LNG reference curve not packaged.** Figure 1 of Cole 2024 overlays a
+  reference oral LNG concentration-response curve derived from Lingineni et al.
+  (2022) (cited as 2021 in text). Cole 2024 does not report parameter estimates for
+  that oral curve; only the three newly fitted implant models (Norplant,
+  Sino-Implant, Jadelle) from Table 1 are packaged here.
+* **Fractional `Imax` scaling.** Table 1 displays `Imax` as a percentage (`101`,
+  `117`, `103%`), while Methods Equations 1 and 2 use `Imax` as a dimensionless
+  fraction (`0.99` in Equation 2). The packaged models store `limax` as `log(1.01)`,
+  `log(1.17)`, and `log(1.03)` so Equation 1 evaluates directly without an extra
+  division by 100.
+* **Unconstrained `Imax > 1` and zero-crossing.** As Cole 2024 notes in Section 3,
+  sparse and noisy implant data produced unconstrained `Imax` estimates slightly
+  above 100%, so Equation 1 predicts negative Pearl Index values above
+  `IC50 / (Imax - 1)` (`500.0`, `264.7`, and `400.0 pg/mL` for Norplant,
+  Sino-Implant, and Jadelle, respectively). The models reproduce Equation 1 verbatim
+  without clamping; users predicting above those concentrations should interpret
+  negative algebraic outputs as complete (near-zero Pearl Index) suppression.
+* **Rounding sensitivity of `IC99`.** As Cole 2024 Methods Section 4.1.1 states, the
+  published `IC99` values (`301`, `245`, and `268 pg/mL`) were calculated from
+  full-precision estimates before rounding Table 1 `Imax` and `IC50` to integers.
+  Evaluating Equation 2 on the rounded Table 1 values gives `247.5`, `247.5`, and
+  `297.0 pg/mL`.
+* **Jadelle `IC50` RSE.** Table 1 prints `Imax = 103 (0.1)` and `IC50 = 12 (0)` for
+  Jadelle, where all three products' `IC50` %RSE values are printed as rounded
+  integers (`185`, `65`, `0`). Because Methods Section 4.1.1 states that `Imax` and
+  `IC50` were estimated while only `E0` was fixed, and because full-precision
+  `IC99 = 268 pg/mL` differs from the rounded-integer value (`297.0 pg/mL`), `lic50`
+  is encoded as estimated (`log(12)`), not `fixed()`.
+* **Residual variability.** Cole 2024 does not report residual error standard
+  deviations for the nonlinear regressions, so `addSd <- fixed(0)` is used in all
+  three files and the models return typical-value exposure-response curves.
+* **Safety endpoints not packaged.** Cole 2024 reviewed weight gain, breakthrough
+  bleeding, and bone mineral density qualitatively and concluded that existing data
+  were insufficient to fit an exposure-response model or set an upper safety bracket
+  (Results Section 2.1.2).
+* **Reinecke 2018 PK cross-check.** The five-weight Jadelle PK simulation uses the
+  separately packaged `Reinecke_2018_levonorgestrel_implant` model as a cross-paper
+  consistency check, not as part of Cole 2024 itself.

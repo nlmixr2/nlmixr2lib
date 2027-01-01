@@ -113,12 +113,12 @@ th <- ui$theta
 
 terminal_half_life_days <- function(wt, ffm, theta) {
   fm <- wt - ffm
-  cl <- exp(theta[["lcl"]]) * (wt / 55)^theta[["e_wt_cl"]]
-  vc <- exp(theta[["lvc"]]) * (ffm / 42)^theta[["e_ffm_vc"]]
-  q <- exp(theta[["lq"]]) * (wt / 55)^theta[["e_wt_q"]]
-  vp <- exp(theta[["lvp"]]) * (fm / 13)^theta[["e_fm_vp"]]
-  q2 <- exp(theta[["lq2"]]) * (wt / 55)^theta[["e_wt_q2"]]
-  vp2 <- exp(theta[["lvp2"]]) * (wt / 55)^theta[["e_wt_vp2"]]
+  cl <- exp(theta[["lcl"]]) * (wt / 55)^theta[["cov_wt_cl"]]
+  vc <- exp(theta[["lvc"]]) * (ffm / 42)^theta[["cov_ffm_vc"]]
+  q <- exp(theta[["lq"]]) * (wt / 55)^theta[["cov_wt_q"]]
+  vp <- exp(theta[["lvp"]]) * (fm / 13)^theta[["cov_fm_vp"]]
+  q2 <- exp(theta[["lq2"]]) * (wt / 55)^theta[["cov_wt_q2"]]
+  vp2 <- exp(theta[["lvp2"]]) * (wt / 55)^theta[["cov_wt_vp2"]]
   k <- rbind(
     c(-(cl + q + q2) / vc, q / vp, q2 / vp2),
     c(q / vc, -q / vp, 0),

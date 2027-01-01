@@ -102,7 +102,7 @@ theta <- setNames(pk_ini$est, pk_ini$name)
 groups <- c("under 3 years", "3-5 years", "teenagers")
 grp_key <- c("", "3to5y", "12to15y")
 typ <- function(p, g) {
-  e <- if (g == "") 0 else theta[[paste0("e_age_", g, "_", p)]]
+  e <- if (g == "") 0 else theta[[paste0("cov_age_", g, "_", p)]]
   exp(theta[[paste0("l", p)]] + e)
 }
 cv_pct <- function(p) 100 * sqrt(exp(theta[[paste0("etal", p)]]) - 1)

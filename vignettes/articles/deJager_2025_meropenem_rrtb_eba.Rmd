@@ -66,13 +66,13 @@ Body weight is not reported.
 | CFU structure `log10 CFU = (B * exp(eta1) - S * exp(eta2) * cov * t) / ln(10)` | -- | Supplementary Text S1 (`IPRED = LOG10(EXP(INTERCEPT1)*EXP(-SLOPE1*TIME))`) |
 | `lrbase_cfu` (B, ln CFU/mL) | log(13.3) | Table S1 'Baseline CFU 13.3'; footnote a 5.78 log10 CFU/mL |
 | `lslope_cfu` (S, 1/day) | log(0.2) | Table S1 'Slope 0.2'; footnote b 0.087 log10 CFU/mL/day |
-| `e_blcfu_lslope_cfu` | 0.411 | Table S1 'Baseline CFU on slope'; centre 5.9 from Text S1 |
+| `cov_blcfu_lslope_cfu` | 0.411 | Table S1 'Baseline CFU on slope'; centre 5.9 from Text S1 |
 | `etalrbase_cfu`, `etalslope_cfu` | 0.208^2, 0.487^2 | Table S1 omega2 (%CV) 20.8 and 48.7 |
 | `addSd` (log10 CFU/mL) | 0.687 | Table S1 sigma2 (%CV) common 62.6 and replicate 28.3; additive only (Text S1 fixes the proportional sigmas at 0) |
 | TTP structure `TTP = exp(B * exp(eta1) * cav) * exp(S * exp(eta2) * t)` | -- | Supplementary Text S2 (`IPRED = EXP(INTERCEPT1)*EXP(SLOPE1*TIME)`) |
 | `lrbase_ttp` (B, ln h) | log(4.78) | Table S2 'Baseline TTP 4.78'; footnote a 119.1 h |
 | `lslope_ttp` (S, 1/day) | log(0.0351) | Table S2 'Slope 0.0351' |
-| `e_nolargecavity_lrbase_ttp` | 0.0873 | Table S2 cavity row; footnote b 51.85%; reference level `CAVMOD = 2 ; Most common` in Text S2 |
+| `cov_nolargecavity_lrbase_ttp` | 0.0873 | Table S2 cavity row; footnote b 51.85%; reference level `CAVMOD = 2 ; Most common` in Text S2 |
 | `etalrbase_ttp`, `etalslope_ttp` | 0.077^2, 0.588^2 | Table S2 omega2 (%CV) 7.7 and 58.8 |
 | `propSd` (fraction) | 0.1909 | Table S2 sigma2 (%CV) common 18.6 and replicate 4.3; proportional only (Text S2 fixes the additive sigmas at 0) |
 | Time unit (days) | -- | Table S1 footnote b ('log10CFU/mL/day'); slope x 14 reproduces the Figure 1 EBA |

@@ -53,7 +53,7 @@ were evaluated but did not have a statistically significant effect on CL.
 
 | Source column | Canonical column used here |
 | --- | --- |
-| `ATI` (antibodies to infliximab) | `ADA_POS` (per `inst/references/covariate-columns.md`) |
+| `ATI` (antibodies to infliximab) | `ADA_POS` (per `data-raw/registers/covariates/`) |
 | `SEX` (1 = female, 0 = male) | `SEXF` (same 0/1 encoding, canonical name) |
 
 ## Virtual population

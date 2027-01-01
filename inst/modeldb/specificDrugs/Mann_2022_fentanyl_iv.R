@@ -143,9 +143,9 @@ Mann_2022_fentanyl_iv <- function() {
     label("Biophase equilibration rate k1; no IIV reported (1/min)") # Table S1: k1 = 0.003 1/s = 0.18/min; reported with omega^2 = 0 (no IIV)
 
     # Fixed allometric exponents (a priori, Algera 2021 / Mann 2022)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on CL and Q (unitless)")  # Supplement 1 Pharmacokinetic Component: CL = CL_TV * (WT/70)^0.75
-    e_wt_vc  <- fixed(1)
+    cov_wt_vc  <- fixed(1)
     label("Body-weight allometric exponent on V1, V2, V3 (unitless)") # Supplement 1 Pharmacokinetic Component: V = V_TV * (WT/70)
 
     # IIV -- Table S1 reports log-scale variances omega^2 directly. The
@@ -169,12 +169,12 @@ Mann_2022_fentanyl_iv <- function() {
     wt_ratio <- WT / 70
 
     # Individual structural parameters
-    cl  <- exp(lcl  + etalcl)  * wt_ratio^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * wt_ratio^e_wt_vc
-    vp  <- exp(lvp  + etalvp)  * wt_ratio^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vc
-    q   <- exp(lq   + etalq)   * wt_ratio^e_wt_cl
-    q2  <- exp(lq2  + etalq2)  * wt_ratio^e_wt_cl
+    cl  <- exp(lcl  + etalcl)  * wt_ratio^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * wt_ratio^cov_wt_vc
+    vp  <- exp(lvp  + etalvp)  * wt_ratio^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc
+    q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
+    q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
     k1  <- exp(lk1)
 
     # Molecular weight constant for plasma -> molar conversion. Fentanyl

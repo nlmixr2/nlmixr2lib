@@ -98,7 +98,7 @@ Watt_2015_fluconazole <- function() {
         "analysis' lists ECMO support as a screened covariate; Table 1",
         "reports 21 of 40 subjects on ECMO support and 19 of 40 not on",
         "ECMO). Enters V via a multiplicative power factor",
-        "e_ecmo_status_vc^ECMO_STATUS so that V increases 39% for ECMO",
+        "cov_ecmo_status_vc^ECMO_STATUS so that V increases 39% for ECMO",
         "subjects (V = 0.93 * WT * 1.39^ECMO; Watt 2015 Table 3,",
         "'Coefficient for ECMO on V' = 1.39 with %RSE 7.8). Hemofiltration",
         "(univariable delta-OFV -10.61 on V) and CVVHD were screened in",
@@ -193,22 +193,22 @@ Watt_2015_fluconazole <- function() {
     # -----------------------------------------------------------------------
     # COVARIATE EFFECTS -- Watt 2015 Table 3.
     #
-    # e_ecmo_status_vc is the multiplicative power factor on V when on
-    # ECMO; the model body applies e_ecmo_status_vc^ECMO_STATUS so the
+    # cov_ecmo_status_vc is the multiplicative power factor on V when on
+    # ECMO; the model body applies cov_ecmo_status_vc^ECMO_STATUS so the
     # factor is 1 for non-ECMO subjects (1^0) and 1.39 for ECMO subjects
     # (1.39^1). Goti 2018 vancomycin (HEMODIAL on CL and Vc) and Patel
     # 2011 fluconazole (FILT_AGE_HI on CL_CVVHDF) are the closest
     # precedents for binary power-of-indicator encodings.
     #
-    # e_creat_cl is the power exponent on the centered serum-creatinine
-    # ratio (CREAT/0.4); the model body applies (CREAT/0.4)^e_creat_cl.
+    # cov_creat_cl is the power exponent on the centered serum-creatinine
+    # ratio (CREAT/0.4); the model body applies (CREAT/0.4)^cov_creat_cl.
     # The negative sign of the exponent encodes the physiologic
     # expectation that CL decreases as SCR rises (Watt 2015 Discussion:
     # 'CL decreased with increasing SCR level. This relationship also was
     # expected, as fluconazole is primarily excreted by the kidneys').
     # -----------------------------------------------------------------------
-    e_ecmo_status_vc <- 1.39;  label("Multiplicative power factor on V for ECMO_STATUS = 1; vs 0 (unitless)")  # Watt 2015 Table 3: Coefficient for ECMO on V = 1.39 (%RSE 7.8)
-    e_creat_cl       <- -0.29; label("Power exponent on (CREAT/0.4) for CL (unitless)")                          # Watt 2015 Table 3: Exponent for creatinine on CL = -0.29 (%RSE 9.9)
+    cov_ecmo_status_vc <- 1.39;  label("Multiplicative power factor on V for ECMO_STATUS = 1; vs 0 (unitless)")  # Watt 2015 Table 3: Coefficient for ECMO on V = 1.39 (%RSE 7.8)
+    cov_creat_cl       <- -0.29; label("Power exponent on (CREAT/0.4) for CL (unitless)")                          # Watt 2015 Table 3: Exponent for creatinine on CL = -0.29 (%RSE 9.9)
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Watt 2015 Table 3 (Random effects, CV%
@@ -250,12 +250,12 @@ Watt_2015_fluconazole <- function() {
     # CL scales linearly with body weight and is modulated by serum
     # creatinine via a centered power function. V scales linearly with
     # body weight and is multiplied by 1.39 for subjects on ECMO support
-    # (via the power-of-indicator encoding e_ecmo_status_vc^ECMO_STATUS,
+    # (via the power-of-indicator encoding cov_ecmo_status_vc^ECMO_STATUS,
     # which evaluates to 1 when ECMO_STATUS = 0 and to 1.39 when
     # ECMO_STATUS = 1).
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * WT * (CREAT / 0.4)^e_creat_cl
-    vc <- exp(lvc + etalvc) * WT * e_ecmo_status_vc^ECMO_STATUS
+    cl <- exp(lcl + etalcl) * WT * (CREAT / 0.4)^cov_creat_cl
+    vc <- exp(lvc + etalvc) * WT * cov_ecmo_status_vc^ECMO_STATUS
 
     # Micro-constant.
     kel <- cl / vc

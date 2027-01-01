@@ -266,10 +266,10 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # Covariate effects on the shallow baseline. Functional forms from the
     # supplementary NONMEM control stream; values from Table 2.
     # ---------------------------------------------------------------------
-    e_ntarget_lrbase_shallow <- 0.654
+    cov_ntarget_lrbase_shallow <- 0.654
     label("Power exponent of (NTARGET / 3) on the shallow baseline BASEL1 (unitless)") # Table 2: 'Exponent of relationship between number of target lesions and BASEL1' = 0.654, 90% CI 0.555-0.765
 
-    e_ecog1_lrbase_shallow <- 0.344
+    cov_ecog1_lrbase_shallow <- 0.344
     label("Fractional change in the shallow baseline BASEL1 for ECOG 1 versus ECOG 0 (unitless)") # Table 2: 'Fractional change in BASEL1 for ECOG status 1 compared to ECOG status 0' = 0.344, 90% CI 0.151-0.577
 
     # ---------------------------------------------------------------------
@@ -280,10 +280,10 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # deep portion fixed to 0, and every class except biphasic has the deep
     # portion fixed to 0 -- those are structural zeros, not parameters.
     # ---------------------------------------------------------------------
-    e_mix_escape_lrbase_shallow <- 2
+    cov_mix_escape_lrbase_shallow <- 2
     label("Multiplicative factor on the shallow baseline BASEL1 in the escape class (unitless)") # Table 2: 'Difference of BASEL1 in escape group relative to all other groups' = 2, bootstrap median 2, 90% CI 1.66-2.35
 
-    e_mix_fast_kdeath <- 4.17
+    cov_mix_fast_kdeath <- 4.17
     label("Multiplicative factor on the kill rate KD in the biphasic and monophasic-fast classes (unitless)") # Table 2: 'Difference in KD in biphasic and fast monophasic groups relative to slow monophasic group' = 4.17, 90% CI 3.42-4.85
 
     # ---------------------------------------------------------------------
@@ -308,13 +308,13 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     lgt_mono_fast <- -1.64
     label("Baseline logit of the monophasic-fast class versus the escape class (unitless)") # Supplementary Table 2B: BL4 = -1.64, bootstrap median -1.64, 90% CI -2.13 to -1.24
 
-    e_auc_lgt <- 5.61e-5
+    cov_auc_lgt <- 5.61e-5
     label("Shared additive effect on each class logit per mg*day/L of AUCss-6weeks above 6000 (1/(mg*day/L))") # Supplementary Table 2B: beta_AUC2 = 5.61 x 10^-5, 90% CI 0.785 x 10^-5 to 11.1 x 10^-5
 
-    e_nnodal_lgt <- 0.112
+    cov_nnodal_lgt <- 0.112
     label("Shared additive effect on each class logit per affected lymph node (unitless)") # Supplementary Table 2B: beta_NNODAL = 0.112, bootstrap median 0.116, 90% CI 0.0723-0.173
 
-    e_tumsld_lgt <- -6.72e-3
+    cov_tumsld_lgt <- -6.72e-3
     label("Shared additive effect on each class logit per mm of baseline tumor size above 98.15 mm (1/mm)") # Supplementary Table 2B: beta_BASE = -6.72 x 10^-3, bootstrap median -6.92 x 10^-3, 90% CI -9.11 x 10^-3 to -4.89 x 10^-3
 
     # ---------------------------------------------------------------------
@@ -324,7 +324,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # the supplementary control stream's $OMEGA initial estimates, which
     # back-transform to CV values bracketing the base and final tables.
     #
-    # There is deliberately NO eta on lkgrowth: the supplementary control
+    # There is deliberately NO eta on lkgrow: the supplementary control
     # stream declares `$OMEGA 0 FIX ; IIV_KL`, i.e. the source FIXED the
     # between-subject variance of the growth rate to zero, and Table 2
     # reports no IIV row for KL. A zero-variance eta is omitted rather than
@@ -377,20 +377,20 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # -------------------------------------------------------------------
     # Growth rate: common to all four classes, no between-subject variance
     # (source fixed IIV_KL to 0).
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
 
     # Kill rate: 0 in the escape class, the base KD in the monophasic-slow
     # class, and KD x 4.17 in the biphasic and monophasic-fast classes
     # (supplementary Table 1).
-    kdeath_factor <- MIX_MONO_SLOW + e_mix_fast_kdeath * (MIX_BIPHASIC + MIX_MONO_FAST)
+    kdeath_factor <- MIX_MONO_SLOW + cov_mix_fast_kdeath * (MIX_BIPHASIC + MIX_MONO_FAST)
     kdeath <- exp(lkdeath + etalkdeath) * kdeath_factor
 
     # Shallow baseline: covariate-adjusted, then scaled by 2.00 in the
     # escape class. A missing lesion count should be carried as NTARGET = 3,
     # which makes the power term exactly 1 (see covariateData notes).
-    base_cov <- (NTARGET / 3)^e_ntarget_lrbase_shallow *
-      (1 + e_ecog1_lrbase_shallow * (WHO_PS == 1))
-    base_class <- 1 + (e_mix_escape_lrbase_shallow - 1) * mix_escape
+    base_cov <- (NTARGET / 3)^cov_ntarget_lrbase_shallow *
+      (1 + cov_ecog1_lrbase_shallow * (WHO_PS == 1))
+    base_class <- 1 + (cov_mix_escape_lrbase_shallow - 1) * mix_escape
     basel_shallow <- exp(lrbase_shallow + etalrbase_shallow) * base_cov * base_class
 
     # Deep (static) baseline: present in the biphasic class only.
@@ -404,9 +404,9 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     #    to assign MIX_MONO_SLOW / MIX_BIPHASIC / MIX_MONO_FAST before
     #    solving the tumor-size model.
     # -------------------------------------------------------------------
-    cov_lgt <- e_auc_lgt * (AUC_PEMBRO - 6000) +
-      e_nnodal_lgt * NNODAL +
-      e_tumsld_lgt * (TUM_SLD - 98.15)
+    cov_lgt <- cov_auc_lgt * (AUC_PEMBRO - 6000) +
+      cov_nnodal_lgt * NNODAL +
+      cov_tumsld_lgt * (TUM_SLD - 98.15)
     lgt_slow <- lgt_mono_slow + cov_lgt
     lgt_bi <- lgt_biphasic + cov_lgt
     lgt_fast <- lgt_mono_fast + cov_lgt
@@ -423,7 +423,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     # Main-article Methods:
     #   y_i(t) = BASEL1_i * exp(KL * t - KD_i * t) + BASEL2_i
     # No ODE state is needed; the source itself is a NONMEM $PRED model.
-    TS <- basel_shallow * exp((kgrowth - kdeath) * time) + basel_deep
+    TS <- basel_shallow * exp((kgrow - kdeath) * time) + basel_deep
 
     # Log-scale residual SD, scaled per subject by exp(etalrv). The source
     # additionally floors W at 0.01 and the prediction at 1e-5; neither

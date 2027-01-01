@@ -434,17 +434,17 @@ Abdelgawad_2025_rifampicin <- function() {
     # disposition parameters via the fixed power exponents of 0.75 for
     # clearance parameters and 1 for volume parameters". Hardcoded in the
     # control stream $PK block rather than estimated as THETAs.
-    e_ffm_clint_max <- fixed(0.75)
+    cov_ffm_clint_max <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CLint,max (unitless)")            # control stream ALLMCL_FFM = (FFM/TVFFM)**0.75 with TVFFM = 46
-    e_ffm_q <- fixed(0.75)
+    cov_ffm_q <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Q (unitless)")                    # control stream TVQ = THETA(11)*ALLMCL_FFM
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)")                    # control stream ALLMV_FFM = (FFM/TVFFM) with TVFFM = 46
-    e_ffm_vp <- fixed(1)
+    cov_ffm_vp <- fixed(1)
     label("Allometric exponent of fat-free mass on Vp (unitless)")                   # control stream TVV2 = THETA(12)*ALLMV_FFM
-    e_ffm_q_liver <- fixed(0.75)
+    cov_ffm_q_liver <- fixed(0.75)
     label("Allometric exponent of fat-free mass on QH (unitless)")                   # control stream ALLMCL_H_FFM = (FFM/56.1)**0.75
-    e_ffm_v_liver <- fixed(1)
+    cov_ffm_v_liver <- fixed(1)
     label("Allometric exponent of fat-free mass on VH (unitless)")                   # control stream ALLMV_H_FFM = (FFM/56.1)
 
     # =======================================================================
@@ -545,12 +545,12 @@ Abdelgawad_2025_rifampicin <- function() {
     #     in play: 46 kg (the dataset median carried by the control stream as
     #     TVFFM) for the estimated disposition parameters and 56.1 kg for the
     #     fixed hepatic physiology.
-    allm_cl <- (FFM / 46)^e_ffm_clint_max
-    allm_q  <- (FFM / 46)^e_ffm_q
-    allm_v  <- (FFM / 46)^e_ffm_vc
-    allm_vp <- (FFM / 46)^e_ffm_vp
-    allm_qh <- (FFM / 56.1)^e_ffm_q_liver
-    allm_vh <- (FFM / 56.1)^e_ffm_v_liver
+    allm_cl <- (FFM / 46)^cov_ffm_clint_max
+    allm_q  <- (FFM / 46)^cov_ffm_q
+    allm_v  <- (FFM / 46)^cov_ffm_vc
+    allm_vp <- (FFM / 46)^cov_ffm_vp
+    allm_qh <- (FFM / 56.1)^cov_ffm_q_liver
+    allm_vh <- (FFM / 56.1)^cov_ffm_v_liver
 
     # --- 3. Dose-group and visit selection of the typical CLint,max. -------
     #     The four control-stream branches, written as mutually exclusive

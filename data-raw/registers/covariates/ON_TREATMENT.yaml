@@ -1,5 +1,4 @@
-names:
-- ON_TREATMENT
+names: ON_TREATMENT
 type: binary
 scope: general
 units: (binary)
@@ -38,6 +37,8 @@ example_models:
 - Husband_2021_radiation_dipg_mouse.R
 - Kalaria_2020_topiramate_bef.R
 - Kalaria_2020_topiramate_bdf.R
+- Chen_2021_ropinirole_updrs_total.R
+- Chen_2021_ropinirole_updrs_irt.R
 notes: Distinct from `TRT` (which is the Novakovic 2017 cladribine-cohort categorical
   indicator with three levels and a paper-specific 1-vs-2 cohort labelling) and from
   `DRUG_ORMU` / `DRUG_PRED` / `DRUG_OBI` (which are head-to-head drug-product comparator

@@ -107,13 +107,13 @@ Khosravan_2016_sunitinib <- function() {
     lq <- log(0.688); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 2 sunitinib 'Q/F, L/h' = 0.688 (0.651-0.725)
 
     # Covariate effects: Table 2 and Eqs. 1-2
-    e_age_cl <- -0.00702; label("Linear coefficient of (AGE - 58) on sunitinib CL/F (1/year)") # Table 2 'AGE on CL/F' = -0.00702 (-0.00916 to -0.00488); Eq. 1
-    e_race_asian_cl <- -0.152; label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Table 2 'RAC on CL/F' = -0.152 (-0.209 to -0.0954); Eq. 1
-    e_sexf_cl <- -0.193; label("Fractional change in sunitinib CL/F for females (unitless)") # Table 2 'SEX on CL/F' = -0.193 (-0.232 to -0.154); Eq. 1
-    e_tumtp_gist_cl <- 0.293; label("Fractional change in sunitinib CL/F for GIST vs RCC (unitless)") # Table 2 'TUMR on CL/F' = 0.293 (0.230-0.356); Eq. 1
-    e_wt_vc <- 0.281; label("Power exponent of WT/77.4 on sunitinib Vc/F (unitless)") # Table 2 'BWT on Vc/F' = 0.281 (0.128-0.434); Eq. 2
-    e_sexf_vc <- -0.213; label("Fractional change in sunitinib Vc/F for females (unitless)") # Table 2 'SEX on Vc/F' = -0.213 (-0.275 to -0.151); Eq. 2
-    e_tumtp_gist_vc <- 0.420; label("Fractional change in sunitinib Vc/F for GIST vs RCC (unitless)") # Table 2 'TUMR on Vc/F' = 0.420 (0.316-0.524); Eq. 2
+    cov_age_cl <- -0.00702; label("Linear coefficient of (AGE - 58) on sunitinib CL/F (1/year)") # Table 2 'AGE on CL/F' = -0.00702 (-0.00916 to -0.00488); Eq. 1
+    cov_race_asian_cl <- -0.152; label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Table 2 'RAC on CL/F' = -0.152 (-0.209 to -0.0954); Eq. 1
+    cov_sexf_cl <- -0.193; label("Fractional change in sunitinib CL/F for females (unitless)") # Table 2 'SEX on CL/F' = -0.193 (-0.232 to -0.154); Eq. 1
+    cov_tumtp_gist_cl <- 0.293; label("Fractional change in sunitinib CL/F for GIST vs RCC (unitless)") # Table 2 'TUMR on CL/F' = 0.293 (0.230-0.356); Eq. 1
+    cov_wt_vc <- 0.281; label("Power exponent of WT/77.4 on sunitinib Vc/F (unitless)") # Table 2 'BWT on Vc/F' = 0.281 (0.128-0.434); Eq. 2
+    cov_sexf_vc <- -0.213; label("Fractional change in sunitinib Vc/F for females (unitless)") # Table 2 'SEX on Vc/F' = -0.213 (-0.275 to -0.151); Eq. 2
+    cov_tumtp_gist_vc <- 0.420; label("Fractional change in sunitinib Vc/F for GIST vs RCC (unitless)") # Table 2 'TUMR on Vc/F' = 0.420 (0.316-0.524); Eq. 2
 
     # IIV: Table 2 reports interpatient variability as %CV; omega^2 = log(1 + CV^2)
     etalcl ~ 0.058756 # Table 2 sunitinib interpatient variability 'CL/F' = 24.6% (22.8-26.3%)
@@ -129,14 +129,14 @@ Khosravan_2016_sunitinib <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 58)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tumtp_gist_cl * TUMTP_GIST)
+      (1 + cov_age_cl * (AGE - 58)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tumtp_gist_cl * TUMTP_GIST)
     vc <- exp(lvc + etalvc) *
-      (WT / 77.4)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_tumtp_gist_vc * TUMTP_GIST)
+      (WT / 77.4)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_tumtp_gist_vc * TUMTP_GIST)
     vp <- exp(lvp)
     q <- exp(lq)
 

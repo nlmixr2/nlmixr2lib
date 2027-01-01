@@ -94,7 +94,7 @@ Jayachandran_2021_selenite <- function() {
 
     fdepot_int <- 3.02
     label("Intercept of the relative bioavailability-ln(dose) line, F at a 1 ug dose (unitless)") # Table 1 footnote 'F = -0.229 x ln(DOSE) + 3.02'
-    e_logdose_fdepot <- -0.229
+    cov_logdose_fdepot <- -0.229
     label("Slope of relative bioavailability per unit natural-log dose in ug (unitless)") # Table 1 footnote 'F = -0.229 x ln(DOSE) + 3.02'
 
     etalrbase ~ 0.02849 # Table 1 BASE IIV 17 %CV (RSE 46%); omega^2 = log(1 + 0.17^2)
@@ -118,7 +118,7 @@ Jayachandran_2021_selenite <- function() {
     central(0) <- rbase
 
     # Empirical dose-bioavailability relationship; DOSE in ug.
-    f(depot) <- fdepot_int + e_logdose_fdepot * log(DOSE_SELENITE_UG)
+    f(depot) <- fdepot_int + cov_logdose_fdepot * log(DOSE_SELENITE_UG)
 
     Cc <- central / vc
     Cc ~ add(addSd)

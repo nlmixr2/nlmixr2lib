@@ -142,9 +142,9 @@ Adehin_2026_artesunate <- function() {
     label("DHA peripheral volume at 70 kg (L)") # Table 2 'VPeripheral (DHA) (L)' = 13.3 (RSE 27.9%)
 
     # Fixed allometric exponents (Methods; supplement NONMEM code).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on clearances (unitless)") # Methods: exponent 0.75; NONMEM 0.75*LOG(WT/MEDIAN_WT)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on volumes (unitless)") # Methods: exponent 1.0; NONMEM 1.00*LOG(WT/MEDIAN_WT)
 
     # Fixed UGT maturation of DHA clearance (Methods, after Jamsen 2011;
@@ -194,8 +194,8 @@ Adehin_2026_artesunate <- function() {
   model({
     # Allometric size factors (70 kg reference) and DHA maturation, age in
     # months for the per-month Jamsen 2011 rate.
-    size_cl <- (WT / 70)^e_wt_cl
-    size_v <- (WT / 70)^e_wt_vc
+    size_cl <- (WT / 70)^cov_wt_cl
+    size_v <- (WT / 70)^cov_wt_vc
     age_mo <- AGE * 12
     mat_cl_dihydroart <- 1 + cl_pna_famp_dihydroart * exp(-exp(lcl_pna_kdes_dihydroart) * age_mo)
 
@@ -219,7 +219,7 @@ Adehin_2026_artesunate <- function() {
     k12_dihydroart <- q_dihydroart / vc_dihydroart
     k21_dihydroart <- q_dihydroart / vp_dihydroart
 
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     ke0 <- exp(lke0)
     ec50 <- exp(lec50)
     emax_mix1 <- exp(lemax_mix1)
@@ -246,8 +246,8 @@ Adehin_2026_artesunate <- function() {
     d/dt(effect) <- ke0 * (Cc_dihydroart - effect)
     kill_mix1 <- emax_mix1 * effect / (ec50 + effect)
     kill_mix2 <- emax_mix2 * effect / (ec50 + effect)
-    d/dt(parasite_sensitive) <- (kgrowth - kill_mix1) * parasite_sensitive
-    d/dt(parasite_resistant) <- (kgrowth - kill_mix2) * parasite_resistant
+    d/dt(parasite_sensitive) <- (kgrow - kill_mix1) * parasite_sensitive
+    d/dt(parasite_resistant) <- (kgrow - kill_mix2) * parasite_resistant
     parasite_sensitive(0) <- 1
     parasite_resistant(0) <- 1
 

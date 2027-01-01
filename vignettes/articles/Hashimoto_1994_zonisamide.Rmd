@@ -57,8 +57,8 @@ below collects them in one place for review.
 | `V` (typical Vc at 33 kg)        | 1.27 L/kg       | Table II, page 325; 1.27 * 33 = 41.91 L |
 | `Vmax` (typical at 33 kg)        | 27.6 mg/d/kg    | Table II; 27.6 * 33 = 910.8 mg/d      |
 | `Km`                             | 45.9 mg/L       | Table II, page 325 (45.9 ug/mL)       |
-| `theta1` (`e_wt_vc_vmax`)        | 0.741           | Table II, page 325 (95% CI 0.665-0.817) |
-| `theta2` (`e_conmed_cbz_vmax`)   | 1.13            | Table II, page 325 (95% CI 1.02-1.24) |
+| `theta1` (`cov_wt_vc_vmax`)        | 0.741           | Table II, page 325 (95% CI 0.665-0.817) |
+| `theta2` (`cov_conmed_cbz_vmax`)   | 1.13            | Table II, page 325 (95% CI 1.02-1.24) |
 | `omega_CL` -> `etalvmax` variance | 0.297^2 = 0.0882 | Table II (omega_CL = 29.7 % CV)      |
 | `sigma` (`propSd`)               | 0.178           | Table II, page 325 (95% CI 14.5-20.7 %)|
 

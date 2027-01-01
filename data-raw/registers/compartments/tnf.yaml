@@ -6,5 +6,6 @@ role: TNF-alpha indirect-response state (pg/mL) with LPS-stimulated zero-order p
 example_models:
 - Xiang_2018_baicalein.R
 - Swierczek_2023_dexamethasone.R
+- Shmarov_2022_psoriasis_uvb_qsp.R
 gloss: canonical TNF-alpha indirect-response state
 section: Inflammatory-mediator PD states

@@ -64,7 +64,7 @@ Denti_2015_ethambutol <- function() {
         "Clearance decreases by 1.41% per year of age (Results; Table 5),",
         "centred on the cohort-median age of 35 years (Table 5 footnote b).",
         "The functional form is not printed; a linear relationship",
-        "CL * (1 + e_age_cl * (AGE - 35)) is assumed."
+        "CL * (1 + cov_age_cl * (AGE - 35)) is assumed."
       ),
       source_name = "AGE"
     ),
@@ -147,14 +147,14 @@ Denti_2015_ethambutol <- function() {
     label("Number of absorption transit compartments (unitless)") # Table 5 'Number of absorption transit compartments NN' = 11.1 (90% CI 6.0-30.2)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)") # Table 5 'Bioavailability F' = 1 FIXED
-    e_age_cl <- -0.0141
+    cov_age_cl <- -0.0141
     label("Linear fractional change in clearance per year of age from 35 years (1/year)") # Table 5 'Effect of age on Clearance (% change per year)' = -1.41 (90% CI -1.76 to -1.09)
 
     # Allometric exponents: Anderson and Holford theoretical values (Methods);
     # no exponent is reported as estimated.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of total body weight on CL and Q (unitless)") # Methods 'Allometric scaling ... as advocated by Anderson and Holford'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of total body weight on Vc and Vp (unitless)") # Methods 'Allometric scaling ... as advocated by Anderson and Holford'
 
     # Approximate %CV read as the omega standard deviation on the log scale;
@@ -173,10 +173,10 @@ Denti_2015_ethambutol <- function() {
     oc2 <- (OCC == 2)
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2
 
-    cl <- exp(lcl) * (WT / 52)^e_wt_cl * (1 + e_age_cl * (AGE - 35))
-    vc <- exp(lvc) * (WT / 52)^e_wt_vc
-    q <- exp(lq) * (WT / 52)^e_wt_cl
-    vp <- exp(lvp) * (WT / 52)^e_wt_vc
+    cl <- exp(lcl) * (WT / 52)^cov_wt_cl * (1 + cov_age_cl * (AGE - 35))
+    vc <- exp(lvc) * (WT / 52)^cov_wt_vc
+    q <- exp(lq) * (WT / 52)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 52)^cov_wt_vc
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)

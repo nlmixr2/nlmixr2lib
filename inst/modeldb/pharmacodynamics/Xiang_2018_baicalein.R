@@ -74,7 +74,7 @@ Xiang_2018_baicalein <- function() {
         "shift encodes a control (CONC_BAI_UM = 0 -> f = 0) without",
         "the undefined ln(0) (see vignette Errata for the choice).",
         "Registered as the canonical CONC_BAI_UM in",
-        "inst/references/covariate-columns.md, an in-vitro applied",
+        "data-raw/registers/covariates/, an in-vitro applied",
         "drug-concentration covariate (the CONC_<DRUG>_<UNITS> family",
         "is distinct from the state-derived plasma concentration Cc",
         "and the CP_<DRUG> plasma-PD-driver family)."

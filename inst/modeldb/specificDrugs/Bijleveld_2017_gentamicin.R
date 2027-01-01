@@ -92,13 +92,13 @@ Bijleveld_2017_gentamicin <- function() {
     # b-e: TVCl uses (BW/70)^0.75, TVVc uses (BW/70)^1, TVQ uses (BW/70)^0.75,
     # TVVp uses (BW/70)^1). Reported without uncertainty; standard
     # West-style allometric exponents held constant.
-    e_wt_cl_q   <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Bijleveld 2017 Table 3 footnotes b, d
-    e_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)") # Bijleveld 2017 Table 3 footnotes c, e
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Bijleveld 2017 Table 3 footnotes b, d
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)") # Bijleveld 2017 Table 3 footnotes c, e
 
     # Postmenstrual-age power effect on CL (Bijleveld 2017 Table 3 Final
     # Model column: theta_ClPMA = 1.89, CV 26%). Enters as
     # (PMA_days / 225)^theta_ClPMA where 225 days is the cohort median.
-    e_page_cl   <- 1.89;        label("Power exponent of (PMA/225 days) on CL (unitless)") # Bijleveld 2017 Table 3 Final model: theta_ClPMA = 1.89
+    cov_page_cl   <- 1.89;        label("Power exponent of (PMA/225 days) on CL (unitless)") # Bijleveld 2017 Table 3 Final model: theta_ClPMA = 1.89
 
     # Inter-individual variability (Bijleveld 2017 Table 3 Final Model
     # column). Reported as %CV; for log-normal eta the variance on the
@@ -130,10 +130,10 @@ Bijleveld_2017_gentamicin <- function() {
     pma_days <- PAGE * 30.4375
 
     # Individual PK parameters (Bijleveld 2017 Table 3 footnotes b-e).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q   * (pma_days / 225)^e_page_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q   * (pma_days / 225)^cov_page_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

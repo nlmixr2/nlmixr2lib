@@ -189,7 +189,7 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
         "(V3INFTYPN1 = 0.836). For durlobactam the HABP and VABP Vc terms",
         "were merged into a single coefficient because 'they did not yield",
         "significantly different effects on PK from one another' (Results,",
-        "covariate-analysis paragraph), so durlobactam uses e_habp_vabp_vc",
+        "covariate-analysis paragraph), so durlobactam uses cov_habp_vabp_vc",
         "applied to DIS_HABP + DIS_VABP. The five infection-type indicators",
         "are mutually exclusive; the shared reference category (all five 0)",
         "is the uninfected Phase 1 healthy-subject / renal-impairment cohort.",
@@ -389,17 +389,17 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     # Errata for the later FE revision (0.660 durlobactam / 0.648 sulbactam),
     # whose refitted parameter table is not reported in the paper.
 
-    e_crcl_cl_renal <- 0.875; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Table 1 Durlobactam: 'CL R, CLcr power' = 0.875 (%SEM 12; SIR 90% CI [0.766, 0.988])
-    e_wt_cl         <- 0.646; label("Durlobactam body-weight power exponent on total CL (unitless)")  # Table 1 Durlobactam: CLWTKG1 = 0.646 (%SEM 19.4; SIR 90% CI [0.527, 0.783])
-    e_wt_vc         <- 0.521; label("Durlobactam body-weight power exponent on Vc (unitless)")        # Table 1 Durlobactam: V1WTKG1 = 0.521 (%SEM 27.0; SIR 90% CI [0.359, 0.704])
+    cov_crcl_cl_renal <- 0.875; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Table 1 Durlobactam: 'CL R, CLcr power' = 0.875 (%SEM 12; SIR 90% CI [0.766, 0.988])
+    cov_wt_cl         <- 0.646; label("Durlobactam body-weight power exponent on total CL (unitless)")  # Table 1 Durlobactam: CLWTKG1 = 0.646 (%SEM 19.4; SIR 90% CI [0.527, 0.783])
+    cov_wt_vc         <- 0.521; label("Durlobactam body-weight power exponent on Vc (unitless)")        # Table 1 Durlobactam: V1WTKG1 = 0.521 (%SEM 27.0; SIR 90% CI [0.359, 0.704])
 
-    e_renalimp_sev_cl     <- -0.58;  label("Durlobactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)")  # Table 1 Durlobactam: BCLCRNLT30 = -0.58 (%SEM 8.15; SIR 90% CI [-0.617, -0.547])
-    e_region_eastasia_cl  <- -0.199; label("Durlobactam proportional shift in total CL for East Asian region (fraction)")          # Table 1 Durlobactam: CLEASIAFL1 = -0.199 (%SEM 31.7; SIR 90% CI [-0.282, -0.117])
-    e_region_eastasia_vc  <- -0.263; label("Durlobactam proportional shift in Vc for East Asian region (fraction)")                # Table 1 Durlobactam: V1EASIAFL1 = -0.263 (%SEM 49.2; SIR 90% CI [-0.369, -0.147])
+    cov_renalimp_sev_cl     <- -0.58;  label("Durlobactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)")  # Table 1 Durlobactam: BCLCRNLT30 = -0.58 (%SEM 8.15; SIR 90% CI [-0.617, -0.547])
+    cov_region_eastasia_cl  <- -0.199; label("Durlobactam proportional shift in total CL for East Asian region (fraction)")          # Table 1 Durlobactam: CLEASIAFL1 = -0.199 (%SEM 31.7; SIR 90% CI [-0.282, -0.117])
+    cov_region_eastasia_vc  <- -0.263; label("Durlobactam proportional shift in Vc for East Asian region (fraction)")                # Table 1 Durlobactam: V1EASIAFL1 = -0.263 (%SEM 49.2; SIR 90% CI [-0.369, -0.147])
 
-    e_habp_vabp_vc   <- 1.52;  label("Durlobactam proportional shift in Vc for HABP or VABP (fraction)")  # Table 1 Durlobactam: V1INFTYPN1&2 (HABP and VABP) = 1.52 (%SEM 26.5; SIR 90% CI [1.12, 2.01]); the HABP and VABP terms were merged during model refinement
-    e_cuti_vc        <- 0.343; label("Durlobactam proportional shift in Vc for cUTI (fraction)")          # Table 1 Durlobactam: V1INFTYPN3 (cUTI) = 0.343 (%SEM 62.3; SIR 90% CI [0.165, 0.532])
-    e_bacteremia_vc  <- 3.32;  label("Durlobactam proportional shift in Vc for bacteremia (fraction)")    # Table 1 Durlobactam: V1INFTYPN4 (bacteremia) = 3.32 (%SEM 53.7; SIR 90% CI [2.05, 4.52])
+    cov_habp_vabp_vc   <- 1.52;  label("Durlobactam proportional shift in Vc for HABP or VABP (fraction)")  # Table 1 Durlobactam: V1INFTYPN1&2 (HABP and VABP) = 1.52 (%SEM 26.5; SIR 90% CI [1.12, 2.01]); the HABP and VABP terms were merged during model refinement
+    cov_cuti_vc        <- 0.343; label("Durlobactam proportional shift in Vc for cUTI (fraction)")          # Table 1 Durlobactam: V1INFTYPN3 (cUTI) = 0.343 (%SEM 62.3; SIR 90% CI [0.165, 0.532])
+    cov_bacteremia_vc  <- 3.32;  label("Durlobactam proportional shift in Vc for bacteremia (fraction)")    # Table 1 Durlobactam: V1INFTYPN4 (bacteremia) = 3.32 (%SEM 53.7; SIR 90% CI [2.05, 4.52])
 
     # =====================================================================
     # SULBACTAM structural parameters (Cammarata 2024 Table 1, Sulbactam
@@ -413,23 +413,23 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     fe_sbt <- fixed(0.479); label("Sulbactam fraction of total CL excreted renally (unitless)")
     # Table 1 Sulbactam: FE (%) = 0.479, shaded 'fixed or not estimated'.
 
-    e_crcl_cl_renal_sbt <- 1.14; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Table 1 Sulbactam: 'CL R, CLcr power' = 1.14 (%SEM 20.8; SIR 90% CI [0.920, 1.37])
-    e_wt_cl_sbt         <- 1.01; label("Sulbactam body-weight power exponent on total CL (unitless)")  # Table 1 Sulbactam: CLWTKG1 = 1.01 (%SEM 26.9; SIR 90% CI [0.795, 1.24])
-    e_wt_vc_sbt         <- 0.831; label("Sulbactam body-weight power exponent on Vc (unitless)")       # Table 1 Sulbactam: V3WTKG1 = 0.831 (%SEM 26.7; SIR 90% CI [0.573, 1.11])
+    cov_crcl_cl_renal_sbt <- 1.14; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Table 1 Sulbactam: 'CL R, CLcr power' = 1.14 (%SEM 20.8; SIR 90% CI [0.920, 1.37])
+    cov_wt_cl_sbt         <- 1.01; label("Sulbactam body-weight power exponent on total CL (unitless)")  # Table 1 Sulbactam: CLWTKG1 = 1.01 (%SEM 26.9; SIR 90% CI [0.795, 1.24])
+    cov_wt_vc_sbt         <- 0.831; label("Sulbactam body-weight power exponent on Vc (unitless)")       # Table 1 Sulbactam: V3WTKG1 = 0.831 (%SEM 26.7; SIR 90% CI [0.573, 1.11])
 
-    e_renalimp_sev_cl_sbt <- -0.635; label("Sulbactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)") # Table 1 Sulbactam: BCLCRNLT30 = -0.635 (%SEM 11; SIR 90% CI [-0.682, -0.578])
+    cov_renalimp_sev_cl_sbt <- -0.635; label("Sulbactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)") # Table 1 Sulbactam: BCLCRNLT30 = -0.635 (%SEM 11; SIR 90% CI [-0.682, -0.578])
 
-    e_habp_cl_sbt       <- -0.424; label("Sulbactam proportional shift in total CL for HABP (fraction)")       # Table 1 Sulbactam: CLINFTYPN1 (HABP) = -0.424 (%SEM 19.4; SIR 90% CI [-0.494, -0.346])
-    e_vabp_cl_sbt       <- -0.298; label("Sulbactam proportional shift in total CL for VABP (fraction)")       # Table 1 Sulbactam: CLINFTYPN2 (VABP) = -0.298 (%SEM 36.5; SIR 90% CI [-0.393, -0.195])
-    e_cuti_cl_sbt       <- -0.157; label("Sulbactam proportional shift in total CL for cUTI (fraction)")       # Table 1 Sulbactam: CLINFTYPN3 (cUTI) = -0.157 (%SEM 96.8; SIR 90% CI [-0.274, -0.00759])
-    e_bacteremia_cl_sbt <- -0.444; label("Sulbactam proportional shift in total CL for bacteremia (fraction)") # Table 1 Sulbactam: CLINFTYPN4 (bacteremia) = -0.444 (%SEM 20.9; SIR 90% CI [-0.537, -0.333])
-    e_ap_cl_sbt         <- -0.382; label("Sulbactam proportional shift in total CL for acute pyelonephritis (fraction)") # Table 1 Sulbactam: CLINFTYPN5 (AP) = -0.382 (%SEM 28.8; SIR 90% CI [-0.489, -0.253])
+    cov_habp_cl_sbt       <- -0.424; label("Sulbactam proportional shift in total CL for HABP (fraction)")       # Table 1 Sulbactam: CLINFTYPN1 (HABP) = -0.424 (%SEM 19.4; SIR 90% CI [-0.494, -0.346])
+    cov_vabp_cl_sbt       <- -0.298; label("Sulbactam proportional shift in total CL for VABP (fraction)")       # Table 1 Sulbactam: CLINFTYPN2 (VABP) = -0.298 (%SEM 36.5; SIR 90% CI [-0.393, -0.195])
+    cov_cuti_cl_sbt       <- -0.157; label("Sulbactam proportional shift in total CL for cUTI (fraction)")       # Table 1 Sulbactam: CLINFTYPN3 (cUTI) = -0.157 (%SEM 96.8; SIR 90% CI [-0.274, -0.00759])
+    cov_bacteremia_cl_sbt <- -0.444; label("Sulbactam proportional shift in total CL for bacteremia (fraction)") # Table 1 Sulbactam: CLINFTYPN4 (bacteremia) = -0.444 (%SEM 20.9; SIR 90% CI [-0.537, -0.333])
+    cov_ap_cl_sbt         <- -0.382; label("Sulbactam proportional shift in total CL for acute pyelonephritis (fraction)") # Table 1 Sulbactam: CLINFTYPN5 (AP) = -0.382 (%SEM 28.8; SIR 90% CI [-0.489, -0.253])
 
-    e_habp_vc_sbt       <-  0.836; label("Sulbactam proportional shift in Vc for HABP (fraction)")       # Table 1 Sulbactam: V3INFTYPN1 (HABP) = 0.836 (%SEM 25.3; SIR 90% CI [0.554, 1.15])
-    e_vabp_vc_sbt       <-  1.43;  label("Sulbactam proportional shift in Vc for VABP (fraction)")       # Table 1 Sulbactam: V3INFTYPN2 (VABP) = 1.43 (%SEM 19.5; SIR 90% CI [1.04, 1.84])
-    e_cuti_vc_sbt       <-  0.17;  label("Sulbactam proportional shift in Vc for cUTI (fraction)")       # Table 1 Sulbactam: V3INFTYPN3 (cUTI) = 0.17 (%SEM 89.8; SIR 90% CI [-0.00793, 0.362])
-    e_bacteremia_vc_sbt <-  1.85;  label("Sulbactam proportional shift in Vc for bacteremia (fraction)") # Table 1 Sulbactam: V3INFTYPN4 (bacteremia) = 1.85 (%SEM 44.7; SIR 90% CI [0.911, 2.96])
-    e_ap_vc_sbt         <- -0.704; label("Sulbactam proportional shift in Vc for acute pyelonephritis (fraction)") # Table 1 Sulbactam: V3INFTYPN5 (AP) = -0.704 (%SEM 13.2; SIR 90% CI [-0.824, -0.579])
+    cov_habp_vc_sbt       <-  0.836; label("Sulbactam proportional shift in Vc for HABP (fraction)")       # Table 1 Sulbactam: V3INFTYPN1 (HABP) = 0.836 (%SEM 25.3; SIR 90% CI [0.554, 1.15])
+    cov_vabp_vc_sbt       <-  1.43;  label("Sulbactam proportional shift in Vc for VABP (fraction)")       # Table 1 Sulbactam: V3INFTYPN2 (VABP) = 1.43 (%SEM 19.5; SIR 90% CI [1.04, 1.84])
+    cov_cuti_vc_sbt       <-  0.17;  label("Sulbactam proportional shift in Vc for cUTI (fraction)")       # Table 1 Sulbactam: V3INFTYPN3 (cUTI) = 0.17 (%SEM 89.8; SIR 90% CI [-0.00793, 0.362])
+    cov_bacteremia_vc_sbt <-  1.85;  label("Sulbactam proportional shift in Vc for bacteremia (fraction)") # Table 1 Sulbactam: V3INFTYPN4 (bacteremia) = 1.85 (%SEM 44.7; SIR 90% CI [0.911, 2.96])
+    cov_ap_vc_sbt         <- -0.704; label("Sulbactam proportional shift in Vc for acute pyelonephritis (fraction)") # Table 1 Sulbactam: V3INFTYPN5 (AP) = -0.704 (%SEM 13.2; SIR 90% CI [-0.824, -0.579])
 
     # =====================================================================
     # HEMODIALYSIS SUB-MODEL (Cammarata 2024 Table S4). The sub-model was
@@ -440,12 +440,12 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     # HDEFFECT is a multiplicative fold-change on TOTAL CL with its own IIV,
     # i.e. NONMEM HDEFFECT = THETA * EXP(ETA). It is stored here on the log
     # scale so that the same THETA * EXP(ETA) form is reproduced exactly by
-    # exp(e_hemodial_active_cl + eta), gated by the time-varying
+    # exp(cov_hemodial_active_cl + eta), gated by the time-varying
     # RRT_HEMODIAL_ACTIVE so that clearance reduces exactly to the plasma
     # value between sessions and in non-dialysed subjects.
     # =====================================================================
-    e_hemodial_active_cl     <- log(6.24); label("Log fold-increase in durlobactam total CL while hemodialysis is running (unitless)") # Table S4: CL-HDEFFECT (durlobactam) = 6.24 (%SEM 14.5); Results: 'the effects of HD with durlobactam and sulbactam caused an increase in CL by 6.24-fold and 8.19-fold, respectively'
-    e_hemodial_active_cl_sbt <- log(8.19); label("Log fold-increase in sulbactam total CL while hemodialysis is running (unitless)")   # Table S4: CL-HDEFFECT (sulbactam) = 8.19 (%SEM 23.2)
+    cov_hemodial_active_cl     <- log(6.24); label("Log fold-increase in durlobactam total CL while hemodialysis is running (unitless)") # Table S4: CL-HDEFFECT (durlobactam) = 6.24 (%SEM 14.5); Results: 'the effects of HD with durlobactam and sulbactam caused an increase in CL by 6.24-fold and 8.19-fold, respectively'
+    cov_hemodial_active_cl_sbt <- log(8.19); label("Log fold-increase in sulbactam total CL while hemodialysis is running (unitless)")   # Table S4: CL-HDEFFECT (sulbactam) = 8.19 (%SEM 23.2)
 
     # =====================================================================
     # EPITHELIAL LINING FLUID SUB-MODEL (Cammarata 2024 Table S6). Also
@@ -491,9 +491,9 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     etalvp_sbt ~ 0.196
     # Table 1 Sulbactam: omega^2 Vp = 0.196 (44.3 %CV, %SEM 25.7, shrinkage 50.0)
 
-    etae_hemodial_active_cl     ~ 0.124
+    etacov_hemodial_active_cl     ~ 0.124
     # Table S4: omega^2 CL-HDEFFECT (durlobactam) = 0.124 (35.2 %CV, %SEM 40.9, shrinkage 57.8)
-    etae_hemodial_active_cl_sbt ~ 0.316
+    etacov_hemodial_active_cl_sbt ~ 0.316
     # Table S4: omega^2 CL-HDEFFECT (sulbactam) = 0.316 (56.2 %CV, %SEM 52.3, shrinkage 58.1)
 
     # =====================================================================
@@ -526,27 +526,27 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     # proportional shifts are summed inside a single (1 + ...) bracket; the
     # shared reference category is the uninfected Phase 1 subject.
     # ------------------------------------------------------------------
-    infect_vc     <- 1 + e_habp_vabp_vc  * (DIS_HABP + DIS_VABP) +
-                         e_cuti_vc       * DIS_CUTI +
-                         e_bacteremia_vc * DIS_BACTEREMIA
+    infect_vc     <- 1 + cov_habp_vabp_vc  * (DIS_HABP + DIS_VABP) +
+                         cov_cuti_vc       * DIS_CUTI +
+                         cov_bacteremia_vc * DIS_BACTEREMIA
 
-    infect_cl_sbt <- 1 + e_habp_cl_sbt       * DIS_HABP +
-                         e_vabp_cl_sbt       * DIS_VABP +
-                         e_cuti_cl_sbt       * DIS_CUTI +
-                         e_bacteremia_cl_sbt * DIS_BACTEREMIA +
-                         e_ap_cl_sbt         * DIS_AP
+    infect_cl_sbt <- 1 + cov_habp_cl_sbt       * DIS_HABP +
+                         cov_vabp_cl_sbt       * DIS_VABP +
+                         cov_cuti_cl_sbt       * DIS_CUTI +
+                         cov_bacteremia_cl_sbt * DIS_BACTEREMIA +
+                         cov_ap_cl_sbt         * DIS_AP
 
-    infect_vc_sbt <- 1 + e_habp_vc_sbt       * DIS_HABP +
-                         e_vabp_vc_sbt       * DIS_VABP +
-                         e_cuti_vc_sbt       * DIS_CUTI +
-                         e_bacteremia_vc_sbt * DIS_BACTEREMIA +
-                         e_ap_vc_sbt         * DIS_AP
+    infect_vc_sbt <- 1 + cov_habp_vc_sbt       * DIS_HABP +
+                         cov_vabp_vc_sbt       * DIS_VABP +
+                         cov_cuti_vc_sbt       * DIS_CUTI +
+                         cov_bacteremia_vc_sbt * DIS_BACTEREMIA +
+                         cov_ap_vc_sbt         * DIS_AP
 
     # Hemodialysis fold-change on total CL. The gate is time-varying, so the
     # factor collapses to exp(0) = 1 between sessions and in every subject
     # who is not on dialysis.
-    hdeffect     <- exp((e_hemodial_active_cl     + etae_hemodial_active_cl)     * RRT_HEMODIAL_ACTIVE)
-    hdeffect_sbt <- exp((e_hemodial_active_cl_sbt + etae_hemodial_active_cl_sbt) * RRT_HEMODIAL_ACTIVE)
+    hdeffect     <- exp((cov_hemodial_active_cl     + etacov_hemodial_active_cl)     * RRT_HEMODIAL_ACTIVE)
+    hdeffect_sbt <- exp((cov_hemodial_active_cl_sbt + etacov_hemodial_active_cl_sbt) * RRT_HEMODIAL_ACTIVE)
 
     # ------------------------------------------------------------------
     # 2. Durlobactam individual PK parameters.
@@ -558,19 +558,19 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     #                          * (1 + theta_CLCRLT30 * (CLcr < 30))
     #                          * exp(eta_CL) * HDEFFECT^HD
     # ------------------------------------------------------------------
-    cl_renal  <- exp(lcl) * fe * (CRCL / 100)^e_crcl_cl_renal
+    cl_renal  <- exp(lcl) * fe * (CRCL / 100)^cov_crcl_cl_renal
     cl_nonren <- exp(lcl) * (1 - fe)
 
     cl <- (cl_renal + cl_nonren) *
-      (WT / 75)^e_wt_cl *
-      (1 + e_region_eastasia_cl * REGION_EASTASIA) *
-      (1 + e_renalimp_sev_cl * RENALIMP_SEV) *
+      (WT / 75)^cov_wt_cl *
+      (1 + cov_region_eastasia_cl * REGION_EASTASIA) *
+      (1 + cov_renalimp_sev_cl * RENALIMP_SEV) *
       exp(etalcl) *
       hdeffect
 
     vc <- exp(lvc + etalvc) *
-      (WT / 75)^e_wt_vc *
-      (1 + e_region_eastasia_vc * REGION_EASTASIA) *
+      (WT / 75)^cov_wt_vc *
+      (1 + cov_region_eastasia_vc * REGION_EASTASIA) *
       infect_vc
 
     q  <- exp(lq)
@@ -581,18 +581,18 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     #    carries no region effect but does carry infection-type effects on
     #    both CL and Vc).
     # ------------------------------------------------------------------
-    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 100)^e_crcl_cl_renal_sbt
+    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 100)^cov_crcl_cl_renal_sbt
     cl_nonren_sbt <- exp(lcl_sbt) * (1 - fe_sbt)
 
     cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) *
-      (WT / 75)^e_wt_cl_sbt *
+      (WT / 75)^cov_wt_cl_sbt *
       infect_cl_sbt *
-      (1 + e_renalimp_sev_cl_sbt * RENALIMP_SEV) *
+      (1 + cov_renalimp_sev_cl_sbt * RENALIMP_SEV) *
       exp(etalcl_sbt) *
       hdeffect_sbt
 
     vc_sbt <- exp(lvc_sbt + etalvc_sbt) *
-      (WT / 75)^e_wt_vc_sbt *
+      (WT / 75)^cov_wt_vc_sbt *
       infect_vc_sbt
 
     q_sbt  <- exp(lq_sbt)

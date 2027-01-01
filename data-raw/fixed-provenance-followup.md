@@ -101,7 +101,7 @@ a design change beyond this follow-up, but this group is the evidence for it.
 ## Related
 
 - Issue #479 and PR `fix/issues-474-479`.
-- `inst/references/parameter-names.md`, "Retired names" section.
+- `data-raw/registers/parameters/_preamble.md`, "Retired names" section.
 - `Marcantonio_2022_amivantamab` / `Marcantonio_2022_panitumumab` record
   `propSd = 0.01` with "not paper-derived" in the **units** string rather than the
   label, so the check does not see them. Either move the note into the label or

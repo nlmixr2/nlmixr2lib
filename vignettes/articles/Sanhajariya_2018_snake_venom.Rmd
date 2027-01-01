@@ -292,7 +292,7 @@ agrees with the population value.
   name for the snake-family indicator is not disclosed in Appendix
   Table A1. We registered the canonical column `SNAKEFAMILY_ELAPID`
   (binary; 1 = elapid bite, 0 = viperid reference) following the
-  paper's Section 2.2.3 prose. See `inst/references/covariate-columns.md`
+  paper's Section 2.2.3 prose. See `data-raw/registers/covariates/`
   for the full entry.
 - **`lfdepot` used without a depot compartment (semantic stretch).**
   The structural model has only a central compartment; the dose
@@ -300,8 +300,8 @@ agrees with the population value.
   parameter name `lfdepot` is normally paired with a `depot`
   compartment that drains to central. Here we reuse `lfdepot`
   (and the matching IIV / covariate-effect names `etalfdepot` /
-  `e_snakefamily_elapid_fdepot`) as the log of `F1`, with
-  `f(central) <- exp(lfdepot + e_snakefamily_elapid_fdepot * SNAKEFAMILY_ELAPID + etalfdepot)`.
+  `cov_snakefamily_elapid_fdepot`) as the log of `F1`, with
+  `f(central) <- exp(lfdepot + cov_snakefamily_elapid_fdepot * SNAKEFAMILY_ELAPID + etalfdepot)`.
   This stretch was approved by the maintainers to
   avoid introducing a new canonical parameter for a borderline
   case; the source paper's `F1` is the bioavailability of the

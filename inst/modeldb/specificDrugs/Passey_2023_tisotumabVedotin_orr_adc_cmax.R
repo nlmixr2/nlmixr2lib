@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_orr_adc_cmax <- function() {
 
   ini({
     logit_ref <- -4.074; label("Logit of the probability of IRC-confirmed objective response at CMAX = 0 ug/mL (unitless)") # digitised from Figure 2b (fitted curve, slope fixed at the printed value; not printed)
-    e_cmax_logit <- 0.066; label("Log-odds of IRC-confirmed objective response per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 2, 'IRC-confirmed objective response' base model: coefficient 0.066 (SE 0.029, p = 0.021); full covariate model 0.146 (SE 0.052, p = 0.005) not packaged
+    cov_cmax_logit <- 0.066; label("Log-odds of IRC-confirmed objective response per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 2, 'IRC-confirmed objective response' base model: coefficient 0.066 (SE 0.029, p = 0.021); full covariate model 0.146 (SE 0.052, p = 0.005) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_orr_adc_cmax <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_orr_central <- logit_ref + e_cmax_logit * CMAX
+    logit_orr_central <- logit_ref + cov_cmax_logit * CMAX
     prob_orr_central <- expit(logit_orr_central)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

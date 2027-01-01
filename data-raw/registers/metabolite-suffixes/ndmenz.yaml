@@ -21,7 +21,7 @@ notes: 'Follows the `ndm<drug>` contraction established by `ndmsel` (N-desmethyl
   resolves the same Fmet-versus-Vcn unidentifiability the other way round, by FIXING
   `fm` to 0.634 from a published enzalutamide PBPK model and estimating `Vcn` freely,
   so `central_ndmenz` holds a true amount. Whichever way a source resolves it, only
-  one of the pair can be estimated -- see the `fm` entry in `parameter-names.md`.
+  one of the pair can be estimated -- see the `fm` entry in `data-raw/registers/parameters/`.
   Note also that in the founding model the parent itself carries a suffix (`enz`)
   rather than the bare canonical names, because the substrate of interest in that
   paper is a third drug (talazoparib); a metabolite suffix does not imply that its

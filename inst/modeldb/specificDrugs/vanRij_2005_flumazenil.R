@@ -24,7 +24,7 @@ vanRij_2005_flumazenil <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear deviation from 70 kg on the central volume,",
-        "V1 * (1 + e_wt_vc * (WT - 70)) (van Rij 2005 Methods, Model 3;",
+        "V1 * (1 + cov_wt_vc * (WT - 70)) (van Rij 2005 Methods, Model 3;",
         "Table 2 'V1, weight (%)' 0.55 per kg). Cohort mean 69.7 kg,",
         "median 75 kg, range 38-105 kg (Table 1). A weight effect on V2 was",
         "dropped at backward elimination."
@@ -39,7 +39,7 @@ vanRij_2005_flumazenil <- function() {
       notes = paste(
         "van Rij 2005 'PROT is 0 for depression and 1 for epilepsy'",
         "(Methods, Model 2: theta1 * theta2^PROT). Enters as",
-        "e_dis_epilepsy_cl^DIS_EPILEPSY on CL. The reference cohort is the",
+        "cov_dis_epilepsy_cl^DIS_EPILEPSY on CL. The reference cohort is the",
         "17 depression patients; 34 of the 51 patients had epilepsy",
         "(Table 1). The paper considered and rejected anticonvulsant",
         "comedication as the mechanism (Discussion)."
@@ -114,8 +114,8 @@ vanRij_2005_flumazenil <- function() {
     lvp <- log(27.3); label("Peripheral volume of distribution V2 (L)") # Table 2 final model 'V2 (x 1000 mL)' 27.3 (COV 5.4%)
     lq <- log(2.51); label("Intercompartmental clearance Q (L/min)") # Table 2 final model 'Q (mL min-1)' 2510 (COV 6.5%) -> 2.51 L/min
 
-    e_dis_epilepsy_cl <- 0.80; label("Multiplicative factor on CL for epilepsy patients (unitless)") # Table 2 'CL, type of disease' 0.80 (COV 8.6%); Methods Model 2 theta2^PROT
-    e_wt_vc <- 0.0055; label("Linear fractional change in V1 per kg from 70 kg (1/kg)") # Table 2 'V1, weight (%)' 0.55 (COV 27.1%) per kg; Methods Model 3 (1 + theta2 * (WGT - 70))
+    cov_dis_epilepsy_cl <- 0.80; label("Multiplicative factor on CL for epilepsy patients (unitless)") # Table 2 'CL, type of disease' 0.80 (COV 8.6%); Methods Model 2 theta2^PROT
+    cov_wt_vc <- 0.0055; label("Linear fractional change in V1 per kg from 70 kg (1/kg)") # Table 2 'V1, weight (%)' 0.55 (COV 27.1%) per kg; Methods Model 3 (1 + theta2 * (WGT - 70))
 
     etalcl ~ log(1 + 0.252^2) # Table 2 final model 'CoCL (%)' 25.2; omega^2 = log(1 + 0.252^2)
     etalvc ~ log(1 + 0.217^2) # Table 2 final model 'CoV1 (%)' 21.7; omega^2 = log(1 + 0.217^2)
@@ -127,8 +127,8 @@ vanRij_2005_flumazenil <- function() {
   model({
     # Methods Model 2: CL = theta1 * theta2^PROT (PROT = 1 for epilepsy)
     # Methods Model 3: V1 = theta1 * (1 + theta2 * (WGT - 70))
-    cl <- exp(lcl + etalcl) * e_dis_epilepsy_cl^DIS_EPILEPSY
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 70))
+    cl <- exp(lcl + etalcl) * cov_dis_epilepsy_cl^DIS_EPILEPSY
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 70))
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
 

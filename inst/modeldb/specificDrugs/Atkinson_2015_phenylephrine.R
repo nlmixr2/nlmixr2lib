@@ -63,9 +63,9 @@ Atkinson_2015_phenylephrine <- function() {
     lfdepot <- log(0.014); label("Oral bioavailability relative to intravenous (fraction)") # Table 2 'Bioavailability oral' 0.014
 
     # Allometric exponents (Supplementary Appendix: PWR 0.75 clearances, 1 volumes, 0.25 half-times)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Suppl. Appendix allometric model
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Suppl. Appendix allometric model
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent on ka; Tabs scales (WT/70)^0.25 so ka scales (WT/70)^-0.25 (unitless)") # Suppl. Appendix PWR 0.25 on half-times
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Suppl. Appendix allometric model
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Suppl. Appendix allometric model
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent on ka; Tabs scales (WT/70)^0.25 so ka scales (WT/70)^-0.25 (unitless)") # Suppl. Appendix PWR 0.25 on half-times
 
     # Pharmacodynamics - direct-effect Emax on mean arterial pressure (Table 2)
     lrbase <- log(86.3); label("Baseline mean arterial pressure E0 (mmHg)") # Table 2 'E0' 86.3 mmHg
@@ -96,11 +96,11 @@ Atkinson_2015_phenylephrine <- function() {
 
   model({
     # Individual parameters
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
     tlag <- exp(ltlag)
 
     kel <- cl / vc

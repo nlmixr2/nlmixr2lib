@@ -19,7 +19,7 @@ notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Foll
   or seizure-rate state in a count / Poisson or Markov seizure-dynamics model, which
   carries a frequency through an ODE or a discrete-state chain; this is a per-patient
   threshold-crossing probability. Distinct also from the `SEIZURE_LOCUS_PARTIAL` and
-  `SEIZURE_ACUTE` covariate columns in `covariate-columns.md`, which are predictors
+  `SEIZURE_ACUTE` covariate columns in `data-raw/registers/covariates/`, which are predictors
   rather than endpoints. Unlike the `Fukae_2024_valemetostat_*` landmark models, the
   founding models here carry a genuine PK layer, so the probability is a function
   of a simulated concentration rather than of a covariate-supplied exposure metric;

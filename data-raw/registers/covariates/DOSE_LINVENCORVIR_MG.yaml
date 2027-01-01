@@ -15,7 +15,7 @@ source_aliases:
     BIO`, so the bioavailability cancels and only the nominal dose enters.'
   from: bullet
 example_models: Cosson_2021_linvencorvir.R
-notes: 'Reference: enters as `(DOSE_LINVENCORVIR_MG / 200)^e_dose_cl` on plasma clearance,
+notes: 'Reference: enters as `(DOSE_LINVENCORVIR_MG / 200)^cov_dose_cl` on plasma clearance,
   with exponent -0.684 in the founding model, so the clearance is 71.7 L/h at 200
   mg and about 12.7 L/h at 2,500 mg in non-Asian males (Cosson 2021 Results). Member
   of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A dedicated column rather than

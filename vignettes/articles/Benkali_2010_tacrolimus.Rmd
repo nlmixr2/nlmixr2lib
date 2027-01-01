@@ -56,7 +56,7 @@ The table below collects the entries in one place.
 | `lktr` (Erlang transit rate ktr) | 3.3 1/h | Table II, "Final model obtained with the whole dataset" column, ktr row |
 | `lvc` (V1/F apparent central volume) | 486 L | Table II, whole-dataset column, V1/F row |
 | `lcl` (CL/F for CYP3A5 nonexpressers, theta1) | 19 L/h | Table II, whole-dataset column, CL/F theta1 row |
-| `e_cyp3a5_expr_cl` (multiplier 1 + theta2) | 2.15 | Table II, whole-dataset column, CL/F theta2 row (theta2 = 1.15) |
+| `cov_cyp3a5_expr_cl` (multiplier 1 + theta2) | 2.15 | Table II, whole-dataset column, CL/F theta2 row (theta2 = 1.15) |
 | `lk12` (k56 central -> peripheral rate constant) | 0.09 1/h | Table II, whole-dataset column, k56 row |
 | `lk21` (k65 peripheral -> central rate constant) | 0.13 1/h | Table II, whole-dataset column, k65 row |
 | IIV ktr  (omega^2 = log(1 + 0.52^2) = 0.2393) | 52% CV | Table II, whole-dataset IIV column, ktr row |

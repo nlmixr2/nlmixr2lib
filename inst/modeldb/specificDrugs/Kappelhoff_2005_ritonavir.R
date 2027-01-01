@@ -46,8 +46,8 @@ Kappelhoff_2005_ritonavir <- function() {
       reference_category = "0 (no concomitant lopinavir)",
       notes = paste(
         "Effect on apparent oral clearance is a multiplicative power",
-        "form, CL/F = exp(lcl) * e_lpv_cl^CONMED_LPV, with",
-        "e_lpv_cl = 2.72 (Kappelhoff 2005 Results equation following",
+        "form, CL/F = exp(lcl) * cov_lpv_cl^CONMED_LPV, with",
+        "cov_lpv_cl = 2.72 (Kappelhoff 2005 Results equation following",
         "Table 2). 36 of the 186 subjects were on lopinavir/ritonavir",
         "in the source cohort (Table 1 'Lopinavir/Ritonavir (booster",
         "(n,%))' = 36 (19.4%)). Indinavir and saquinavir co-",
@@ -152,10 +152,10 @@ Kappelhoff_2005_ritonavir <- function() {
     # Kappelhoff 2005 Results equation (after Table 2):
     #   CL/F = 10.5 * 2.72^LPV
     # where LPV = 1 if subject is on lopinavir, 0 otherwise. Encoded
-    # as the multiplicative power form e_lpv_cl^CONMED_LPV inside
+    # as the multiplicative power form cov_lpv_cl^CONMED_LPV inside
     # model() so that exp(lcl) is preserved as the LPV = 0 typical
     # value.
-    e_lpv_cl <- 2.72;      label("Multiplicative factor on CL/F when CONMED_LPV = 1 (unitless)")  # Table 2 row "theta_LPV" = 2.72, RSE 11.7%
+    cov_lpv_cl <- 2.72;      label("Multiplicative factor on CL/F when CONMED_LPV = 1 (unitless)")  # Table 2 row "theta_LPV" = 2.72, RSE 11.7%
 
     # ============================================================
     # Inter-individual variability. Source reports CV%; convert to
@@ -193,7 +193,7 @@ Kappelhoff_2005_ritonavir <- function() {
     # Individual PK parameters. Lopinavir-driven increase in apparent
     # CL/F follows the multiplicative power form printed in the
     # Results section: CL/F_i = exp(lcl + etalcl) * 2.72^CONMED_LPV.
-    cl   <- exp(lcl + etalcl) * e_lpv_cl^CONMED_LPV
+    cl   <- exp(lcl + etalcl) * cov_lpv_cl^CONMED_LPV
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag)

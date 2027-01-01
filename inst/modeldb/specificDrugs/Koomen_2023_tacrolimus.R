@@ -170,28 +170,28 @@ Koomen_2023_tacrolimus <- function() {
     lkd <- log(0.24); label("Plasma concentration giving half-maximal erythrocyte binding, Kd (ng/mL)") # Table 2 'C50 (ng/mL)' 0.24 (RSE 10.4%); Eq. 10 Kd
 
     # Covariate effects on F (Eq. 8 and Table 2)
-    e_dose_tac_fdepot_prograf <- -0.64; label("Power exponent of daily dose / 2.5 mg on F, Prograf (unitless)") # Table 2 F Dose 'Prograft' power -0.64 (RSE 4.7%)
-    e_dose_tac_fdepot_envarsus <- -0.74; label("Power exponent of daily dose / 2.5 mg on F, Envarsus (unitless)") # Table 2 F Dose 'Envarsus' power -0.74 (RSE 9.7%)
-    e_dose_tac_fdepot_advagraf <- -0.62; label("Power exponent of daily dose / 2.5 mg on F, Advagraf (unitless)") # Table 2 F Dose 'Advagraf' power -0.62 (RSE 9.4%)
-    e_pod_fdepot <- -0.32; label("Exponential coefficient of time after transplantation (per 1000 h) in the Prograf F term 1 + exp(coef * time / 1000) (unitless)") # Table 2 'Time after transplantation' exponential -0.32 (RSE 8.9%); Eq. 8
-    e_fasted_fdepot <- -0.11; label("Proportional change in F when fasted, Prograf only (fraction)") # Table 2 'Prograft, fasted' proportional -0.11 (RSE 22.4%)
+    cov_dose_tac_fdepot_prograf <- -0.64; label("Power exponent of daily dose / 2.5 mg on F, Prograf (unitless)") # Table 2 F Dose 'Prograft' power -0.64 (RSE 4.7%)
+    cov_dose_tac_fdepot_envarsus <- -0.74; label("Power exponent of daily dose / 2.5 mg on F, Envarsus (unitless)") # Table 2 F Dose 'Envarsus' power -0.74 (RSE 9.7%)
+    cov_dose_tac_fdepot_advagraf <- -0.62; label("Power exponent of daily dose / 2.5 mg on F, Advagraf (unitless)") # Table 2 F Dose 'Advagraf' power -0.62 (RSE 9.4%)
+    cov_pod_fdepot <- -0.32; label("Exponential coefficient of time after transplantation (per 1000 h) in the Prograf F term 1 + exp(coef * time / 1000) (unitless)") # Table 2 'Time after transplantation' exponential -0.32 (RSE 8.9%); Eq. 8
+    cov_fasted_fdepot <- -0.11; label("Proportional change in F when fasted, Prograf only (fraction)") # Table 2 'Prograft, fasted' proportional -0.11 (RSE 22.4%)
 
     # Covariate effects on CL (Eq. 6 and Table 2)
-    e_hct_cl <- 0.49; label("Power exponent of haematocrit / 39% on CL (unitless)") # Table 2 CL Haematocrit power 0.49 (RSE 16.4%)
-    e_crcl_cl <- 0.07; label("Power exponent of eGFR / 51 mL/min/1.73 m^2 on CL (unitless)") # Table 2 CL eGFR power 0.07 (RSE 40.2%)
-    e_tx_lung_cl <- -0.22; label("Proportional change in CL for lung transplant recipients (fraction)") # Table 2 CL 'Transplantation type (lung recipient)' -0.22 (RSE 10.9%)
+    cov_hct_cl <- 0.49; label("Power exponent of haematocrit / 39% on CL (unitless)") # Table 2 CL Haematocrit power 0.49 (RSE 16.4%)
+    cov_crcl_cl <- 0.07; label("Power exponent of eGFR / 51 mL/min/1.73 m^2 on CL (unitless)") # Table 2 CL eGFR power 0.07 (RSE 40.2%)
+    cov_tx_lung_cl <- -0.22; label("Proportional change in CL for lung transplant recipients (fraction)") # Table 2 CL 'Transplantation type (lung recipient)' -0.22 (RSE 10.9%)
 
     # Covariate effect on V (Eq. 7 and Table 2)
-    e_haptoglobin_vc <- 0.13; label("Power exponent of haptoglobin / 1.4 g/L on V (unitless)") # Table 2 V Haptoglobin power 0.13 (RSE 31.2%)
+    cov_haptoglobin_vc <- 0.13; label("Power exponent of haptoglobin / 1.4 g/L on V (unitless)") # Table 2 V Haptoglobin power 0.13 (RSE 31.2%)
 
     # Covariate effects on Bmax (Eq. 9 and Table 2)
-    e_hct_bmax <- -0.43; label("Power exponent of haematocrit / 39% on Bmax (unitless)") # Table 2 Bmax Haematocrit power -0.43 (RSE 14.6%)
-    e_tchol_bmax <- -0.18; label("Power exponent of total cholesterol / 4.6 mmol/L on Bmax (unitless)") # Table 2 Bmax 'Total cholesterol' power -0.18 (RSE 16.4%)
-    e_haptoglobin_bmax <- -0.05; label("Power exponent of haptoglobin / 1.4 g/L on Bmax (unitless)") # Table 2 Bmax Haptoglobin power -0.05 (RSE 22.6%)
-    e_vitamin_b12_bmax <- 0.04; label("Power exponent of vitamin B12 / 320 pmol/L on Bmax (unitless)") # Table 2 Bmax 'Vitamin B12' power 0.04 (RSE 32.2%)
-    e_tx_lung_bmax <- 0.10; label("Proportional change in Bmax for lung transplant recipients (fraction)") # Table 2 Bmax 'Transplantation type (lung recipient)' 0.10 (RSE 21.9%)
-    e_conmed_mpa_bmax <- 0.14; label("Proportional change in Bmax with concomitant mycophenolic acid (fraction)") # Table 2 Bmax 'Mycophenolic acid' 0.14 (RSE 16.3%)
-    e_conmed_colecalciferol_bmax <- 0.05; label("Proportional change in Bmax with concomitant vitamin D3 (fraction)") # Table 2 Bmax 'Vitamin D use' 0.05 (RSE 28.3%)
+    cov_hct_bmax <- -0.43; label("Power exponent of haematocrit / 39% on Bmax (unitless)") # Table 2 Bmax Haematocrit power -0.43 (RSE 14.6%)
+    cov_tchol_bmax <- -0.18; label("Power exponent of total cholesterol / 4.6 mmol/L on Bmax (unitless)") # Table 2 Bmax 'Total cholesterol' power -0.18 (RSE 16.4%)
+    cov_haptoglobin_bmax <- -0.05; label("Power exponent of haptoglobin / 1.4 g/L on Bmax (unitless)") # Table 2 Bmax Haptoglobin power -0.05 (RSE 22.6%)
+    cov_vitamin_b12_bmax <- 0.04; label("Power exponent of vitamin B12 / 320 pmol/L on Bmax (unitless)") # Table 2 Bmax 'Vitamin B12' power 0.04 (RSE 32.2%)
+    cov_tx_lung_bmax <- 0.10; label("Proportional change in Bmax for lung transplant recipients (fraction)") # Table 2 Bmax 'Transplantation type (lung recipient)' 0.10 (RSE 21.9%)
+    cov_conmed_mpa_bmax <- 0.14; label("Proportional change in Bmax with concomitant mycophenolic acid (fraction)") # Table 2 Bmax 'Mycophenolic acid' 0.14 (RSE 16.3%)
+    cov_conmed_colecalciferol_bmax <- 0.05; label("Proportional change in Bmax with concomitant vitamin D3 (fraction)") # Table 2 Bmax 'Vitamin D use' 0.05 (RSE 28.3%)
 
     # Between-subject variability (Table 2; variances on the log scale, with
     # CV% = sqrt(exp(omega^2) - 1)). The covariance -0.02 gives r = -0.39.
@@ -216,30 +216,30 @@ Koomen_2023_tacrolimus <- function() {
     # Eq. 8: bioavailability. Dose is the daily dose; time after transplantation
     # enters in hours (POD * 24) divided by 1000. For Advagraf and Envarsus the
     # time term is 1 + exp(0) = 2, as printed.
-    e_dose_tac_fdepot <- form_prograf * e_dose_tac_fdepot_prograf +
-      form_envarsus * e_dose_tac_fdepot_envarsus +
-      form_advagraf * e_dose_tac_fdepot_advagraf
+    cov_dose_tac_fdepot <- form_prograf * cov_dose_tac_fdepot_prograf +
+      form_envarsus * cov_dose_tac_fdepot_envarsus +
+      form_advagraf * cov_dose_tac_fdepot_advagraf
     tx_time_h <- POD * 24
     fdepot <- exp(lfdepot + etalfdepot) *
-      (DOSE_TAC_MGD / 2.5)^e_dose_tac_fdepot *
-      (1 + e_fasted_fdepot * fasted * form_prograf) *
-      (1 + exp(e_pod_fdepot * tx_time_h / 1000 * form_prograf))
+      (DOSE_TAC_MGD / 2.5)^cov_dose_tac_fdepot *
+      (1 + cov_fasted_fdepot * fasted * form_prograf) *
+      (1 + exp(cov_pod_fdepot * tx_time_h / 1000 * form_prograf))
 
     # Eq. 6 (CL), Eq. 7 (V), Eq. 5 (ka)
     ka <- exp(lka)
-    cl <- exp(lcl) * (HCT / 39)^e_hct_cl * (CRCL / 51)^e_crcl_cl *
-      (1 + e_tx_lung_cl * TX_LUNG)
-    vc <- exp(lvc) * (HAPTOGLOBIN / 1.4)^e_haptoglobin_vc
+    cl <- exp(lcl) * (HCT / 39)^cov_hct_cl * (CRCL / 51)^cov_crcl_cl *
+      (1 + cov_tx_lung_cl * TX_LUNG)
+    vc <- exp(lvc) * (HAPTOGLOBIN / 1.4)^cov_haptoglobin_vc
     kel <- cl / vc
 
     # Eq. 9 (Bmax) and Eq. 10 (Kd)
-    bmax <- exp(lbmax + etalbmax) * (HCT / 39)^e_hct_bmax *
-      (TCHOL / 4.6)^e_tchol_bmax *
-      (HAPTOGLOBIN / 1.4)^e_haptoglobin_bmax *
-      (VITAMIN_B12 / 320)^e_vitamin_b12_bmax *
-      (1 + e_conmed_mpa_bmax * CONMED_MPA) *
-      (1 + e_tx_lung_bmax * TX_LUNG) *
-      (1 + e_conmed_colecalciferol_bmax * CONMED_COLECALCIFEROL)
+    bmax <- exp(lbmax + etalbmax) * (HCT / 39)^cov_hct_bmax *
+      (TCHOL / 4.6)^cov_tchol_bmax *
+      (HAPTOGLOBIN / 1.4)^cov_haptoglobin_bmax *
+      (VITAMIN_B12 / 320)^cov_vitamin_b12_bmax *
+      (1 + cov_conmed_mpa_bmax * CONMED_MPA) *
+      (1 + cov_tx_lung_bmax * TX_LUNG) *
+      (1 + cov_conmed_colecalciferol_bmax * CONMED_COLECALCIFEROL)
     kd <- exp(lkd)
 
     # Eq. 1: one-compartment plasma PK with first-order absorption

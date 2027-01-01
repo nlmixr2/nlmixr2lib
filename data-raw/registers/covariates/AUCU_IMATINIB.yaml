@@ -1,0 +1,40 @@
+names:
+- AUCU_IMATINIB
+type: continuous
+scope: specific
+units: ug*h/L
+description: 'Per-sample **unbound** (free, non-protein-bound) imatinib plasma area
+  under the concentration-time curve over the dosing interval at steady state, computed
+  as dose / CLu from individual post hoc Bayesian estimates of the unbound clearance.
+  Supplied as a data column, not computed by the consuming model: the Widmer 2008
+  concentration-effect analyses are static ordered-logistic regressions with no PK
+  layer, and the unbound clearance comes from the alpha1-acid glycoprotein (AGP) binding
+  version of the companion population PK model (Widmer N, Decosterd LA, Csajka C,
+  et al. "Population pharmacokinetics of imatinib and the role of alpha1-acid glycoprotein."
+  Br J Clin Pharmacol 2006;62(1):97-112). Imatinib is about 95% bound in plasma, mainly
+  to AGP, and AGP varies several-fold between patients, so the unbound and total exposures
+  rank patients differently. Units: Document per-model via `covariateData[[AUCU_IMATINIB]]$units`.'
+source_aliases:
+- alias: AUCu
+  note: '`AUCu` / `free AUC` -- Widmer 2008 Methods, Table 2 and Figures 1-2. No value
+    transformation.'
+  from: bullet
+example_models:
+- Widmer_2008_imatinib_ae_cml.R
+- Widmer_2008_imatinib_ae_gist.R
+- Widmer_2008_imatinib_orr_gist.R
+- Widmer_2008_imatinib_orr_gist_kitexon9wt.R
+- Widmer_2008_imatinib_orr_gist_kitexon11.R
+notes: 'Reference: enters as `log2(AUCU_IMATINIB / 500)`, so every coefficient is
+  per doubling of the unbound AUC (the scale of every Widmer 2008 odds ratio) and
+  the intercept is the logit at 500 ug*h/L, near the median of the digitised GIST
+  samples (550 ug*h/L; 5th-95th percentile 270-824 ug*h/L). Specific scope. Member
+  of the `AUC_<DRUG>` family with the unboundness marked in the stem, following `AUCU_VALE`,
+  so the plain `AUC_IMATINIB` name stays free for a total-exposure column. A consuming
+  model must not be fed a total AUC: total imatinib AUC is roughly twenty to fifty
+  times larger and would shift every logit by four or more doublings. Widmer 2008
+  defines the AUC as dose / CL over the dosing interval; most samples came from once-daily
+  regimens, and for the 800 mg/day (400 mg twice-daily) regimen the paper does not
+  say whether the AUC was per 12 h interval or per day.'
+gloss: canonical for unbound imatinib AUC over the dosing interval at steady state
+section: Drug exposure metrics

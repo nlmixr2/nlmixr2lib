@@ -89,13 +89,13 @@ entry in `inst/modeldb/specificDrugs/Chen_2025_ceftazidime.R` and
 |---|---|---|---|
 | Ceftazidime | `lcl` (tvCL) | 2.96 L/h | Table 2, row `tvCL`; also Eq. 1 |
 | Ceftazidime | `lvc` (tvV) | 17.76 L | Table 2, row `tvV`; also Eq. 2 |
-| Ceftazidime | `e_crcl_cl` | 0.44 | Table 2, row `dCLdCrCL`; also Eq. 1 |
+| Ceftazidime | `cov_crcl_cl` | 0.44 | Table 2, row `dCLdCrCL`; also Eq. 1 |
 | Ceftazidime | `etalcl` | 0.56 (SD) | Table 2, row `omega^2 CL`; Results text "55.71%" |
 | Ceftazidime | `etalvc` | 0.41 (SD) | Table 2, row `omega^2 V` |
 | Ceftazidime | `propSd` | 0.30 | Table 2, row `Proportional error` |
 | Avibactam | `lcl` (tvCL) | 3.09 L/h | Table 3, row `tvCL`; also Eq. 3 |
 | Avibactam | `lvc` (tvV) | 18.25 L | Table 3, row `tvV`; also Eq. 4 |
-| Avibactam | `e_crcl_cl` | 0.41 | Table 3, row `dCLdCrCL`; also Eq. 3 |
+| Avibactam | `cov_crcl_cl` | 0.41 | Table 3, row `dCLdCrCL`; also Eq. 3 |
 | Avibactam | `etalcl` | 0.67 (SD) | Table 3, row `omega^2 CL`; Results text "66.69%" |
 | Avibactam | `etalvc` | 0.51 (SD) | Table 3, row `omega^2 V` |
 | Avibactam | `propSd` | 0.32 | Table 3, row `Proportional error` |

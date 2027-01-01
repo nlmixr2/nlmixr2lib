@@ -100,9 +100,9 @@ Kovalenko_2020_sarilumab_tocilizumab_anc <- function() {
     # use 0.877, which is ln(2) / 19 h expressed per day.
     lkout <- fixed(log(0.877)); label("Neutrophil elimination rate constant, kout (1/day)") # Table 1 / control stream 'KOUT = 0.877' (Table 2 estimate column '0.887' is a misprint)
 
-    e_neut_rbase <- 0.887; label("Power exponent of baseline ANC / 4.75 on ANC0 (unitless)") # Table 2 'beta, ANCB on ANC0' = 0.887
-    e_neut_emax <- 0.549; label("Power exponent of baseline ANC / 4.75 on Emax (unitless)") # Table 2 'beta, ANCB on Emax' = 0.549
-    e_tocilizumab_ec50 <- 2.56; label("Exponential effect of tocilizumab (vs sarilumab) on EC50 (unitless)") # Table 2 'beta, drug on EC50' = 2.56
+    cov_neut_rbase <- 0.887; label("Power exponent of baseline ANC / 4.75 on ANC0 (unitless)") # Table 2 'beta, ANCB on ANC0' = 0.887
+    cov_neut_emax <- 0.549; label("Power exponent of baseline ANC / 4.75 on Emax (unitless)") # Table 2 'beta, ANCB on Emax' = 0.549
+    cov_tocilizumab_ec50 <- 2.56; label("Exponential effect of tocilizumab (vs sarilumab) on EC50 (unitless)") # Table 2 'beta, drug on EC50' = 2.56
 
     # Table 2 reports omega as the between-subject SD of the log-normal
     # random effect; the variance is its square.
@@ -115,9 +115,9 @@ Kovalenko_2020_sarilumab_tocilizumab_anc <- function() {
   })
 
   model({
-    rbase <- exp(lrbase + etalrbase) * (NEUT / 4.75)^e_neut_rbase
-    emax <- exp(lemax + etalemax) * (NEUT / 4.75)^e_neut_emax
-    ec50 <- exp(lec50) * exp(e_tocilizumab_ec50 * TOCILIZUMAB)
+    rbase <- exp(lrbase + etalrbase) * (NEUT / 4.75)^cov_neut_rbase
+    emax <- exp(lemax + etalemax) * (NEUT / 4.75)^cov_neut_emax
+    ec50 <- exp(lec50) * exp(cov_tocilizumab_ec50 * TOCILIZUMAB)
     kmarg <- exp(lkmarg)
     ktol <- exp(lktol)
     kout <- exp(lkout)

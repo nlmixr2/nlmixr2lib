@@ -24,7 +24,7 @@ Garcia_2025_garadacimab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (the source column is baseline weight, BLWT). Enters CL and Q with one shared power exponent and Vc and Vp with a second shared power exponent, both centred at 70 kg: `(WT / 70)^e_wt_cl` and `(WT / 70)^e_wt_vc` (Methods S1 PopPK code: LCLWT = THETA(7)*LOG(BLWT/70), LQWT = THETA(7)*LOG(BLWT/70), LV2WT = THETA(8)*LOG(BLWT/70), LV3WT = THETA(8)*LOG(BLWT/70)). Note that the FINAL model ESTIMATES both exponents (1.16 and 0.843); the fixed-allometry values 0.75 and 1 belong to the BASE model only (Table S4). Observed range 43.3-153 kg, median 79.2 kg.",
+      notes = "Time-fixed per subject (the source column is baseline weight, BLWT). Enters CL and Q with one shared power exponent and Vc and Vp with a second shared power exponent, both centred at 70 kg: `(WT / 70)^cov_wt_cl` and `(WT / 70)^cov_wt_vc` (Methods S1 PopPK code: LCLWT = THETA(7)*LOG(BLWT/70), LQWT = THETA(7)*LOG(BLWT/70), LV2WT = THETA(8)*LOG(BLWT/70), LV3WT = THETA(8)*LOG(BLWT/70)). Note that the FINAL model ESTIMATES both exponents (1.16 and 0.843); the fixed-allometry values 0.75 and 1 belong to the BASE model only (Table S4). Observed range 43.3-153 kg, median 79.2 kg.",
       source_name = "BLWT"
     ),
     RACE_JAPANESE = list(
@@ -155,16 +155,16 @@ Garcia_2025_garadacimab <- function() {
     #     back-transformed FOLD CHANGE exp(THETA). These are therefore
     #     entered here as log(fold change).
     # ------------------------------------------------------------------
-    e_wt_cl <- 1.16;  label("Power exponent of body weight on CL and Q, centred at 70 kg (unitless)")        # Table S4 final model "Weight effect on CL and Q" = 1.16 (95% CI 0.963-1.360); ESTIMATED, replacing the base model's fixed 0.750
-    e_wt_vc <- 0.843; label("Power exponent of body weight on Vc and Vp, centred at 70 kg (unitless)")       # Table S4 final model "Weight effect on V2 and V3" = 0.843 (95% CI 0.657-1.03); ESTIMATED, replacing the base model's fixed 1.00
+    cov_wt_cl <- 1.16;  label("Power exponent of body weight on CL and Q, centred at 70 kg (unitless)")        # Table S4 final model "Weight effect on CL and Q" = 1.16 (95% CI 0.963-1.360); ESTIMATED, replacing the base model's fixed 0.750
+    cov_wt_vc <- 0.843; label("Power exponent of body weight on Vc and Vp, centred at 70 kg (unitless)")       # Table S4 final model "Weight effect on V2 and V3" = 0.843 (95% CI 0.657-1.03); ESTIMATED, replacing the base model's fixed 1.00
 
-    e_race_japanese_cl <- log(1.27); label("Log fold change in CL for Japanese vs non-Japanese subjects (unitless)")    # Table S4 final model "Japanese effect on CL" = 1.27-fold (95% CI 1.11-1.44)
-    e_race_chinese_cl  <- log(1.02); label("Log fold change in CL for Chinese vs non-Chinese subjects (unitless)")      # Table S4 final model "Chinese effect on CL" = 1.02-fold (95% CI 0.861-1.21)
-    e_dis_hae_cl       <- log(1.05); label("Log fold change in CL for patients with HAE vs healthy volunteers (unitless)") # Table S4 final model "Patient effect on CL" = 1.05-fold (95% CI 0.952-1.17)
+    cov_race_japanese_cl <- log(1.27); label("Log fold change in CL for Japanese vs non-Japanese subjects (unitless)")    # Table S4 final model "Japanese effect on CL" = 1.27-fold (95% CI 1.11-1.44)
+    cov_race_chinese_cl  <- log(1.02); label("Log fold change in CL for Chinese vs non-Chinese subjects (unitless)")      # Table S4 final model "Chinese effect on CL" = 1.02-fold (95% CI 0.861-1.21)
+    cov_dis_hae_cl       <- log(1.05); label("Log fold change in CL for patients with HAE vs healthy volunteers (unitless)") # Table S4 final model "Patient effect on CL" = 1.05-fold (95% CI 0.952-1.17)
 
-    e_creat_cl <- -0.0343; label("Power exponent of baseline serum creatinine on CL, centred at 0.75 mg/dL (unitless)") # Table S4 final model "sCR effect on CL" = -0.0343 (95% CI -0.214 to 0.146)
-    e_alt_cl   <- -0.0773; label("Power exponent of baseline ALT on CL, centred at 25 U/L (unitless)")                  # Table S4 final model "ALT effect on CL" = -0.0773 (95% CI -0.148 to -0.0067)
-    e_tbili_cl <- -0.136;  label("Power exponent of baseline total bilirubin on CL, centred at 8 umol/L (unitless)")    # Table S4 final model "Bilirubin effect on CL" = -0.136 (95% CI -0.203 to -0.069)
+    cov_creat_cl <- -0.0343; label("Power exponent of baseline serum creatinine on CL, centred at 0.75 mg/dL (unitless)") # Table S4 final model "sCR effect on CL" = -0.0343 (95% CI -0.214 to 0.146)
+    cov_alt_cl   <- -0.0773; label("Power exponent of baseline ALT on CL, centred at 25 U/L (unitless)")                  # Table S4 final model "ALT effect on CL" = -0.0773 (95% CI -0.148 to -0.0067)
+    cov_tbili_cl <- -0.136;  label("Power exponent of baseline total bilirubin on CL, centred at 8 umol/L (unitless)")    # Table S4 final model "Bilirubin effect on CL" = -0.136 (95% CI -0.203 to -0.069)
 
     # ------------------------------------------------------------------
     # PK interindividual variability -- Table S5 FINAL model column, a full
@@ -258,16 +258,16 @@ Garcia_2025_garadacimab <- function() {
     # with a second shared exponent. The categorical covariates and the
     # remaining continuous covariates act on CL only.
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      exp(e_race_japanese_cl * RACE_JAPANESE +
-            e_race_chinese_cl * RACE_CHINESE +
-            e_dis_hae_cl * DIS_HAE) *
-      (CREAT / 0.75)^e_creat_cl *
-      (ALT / 25)^e_alt_cl *
-      (TBILI / 8)^e_tbili_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_cl *
+      exp(cov_race_japanese_cl * RACE_JAPANESE +
+            cov_race_chinese_cl * RACE_CHINESE +
+            cov_dis_hae_cl * DIS_HAE) *
+      (CREAT / 0.75)^cov_creat_cl *
+      (ALT / 25)^cov_alt_cl *
+      (TBILI / 8)^cov_tbili_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
 
     # Absolute bioavailability of the SC depot (logit scale, logit-scale IIV).

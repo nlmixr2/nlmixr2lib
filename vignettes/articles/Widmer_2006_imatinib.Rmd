@@ -99,10 +99,10 @@ primary models.
 | Demographic | `lcl` (`CL/F`) | `log(14.3)` (14.3 L/h, SE 7.1%) | Table 2, p. 103 (Appendix I final row: 12.8 L/h) |
 | Demographic | `lvc` (`Vd/F`) | `log(347)` (347 L, SE 17.9%) | Table 2, p. 103 (Appendix I final row: 258 L) |
 | Demographic | `lka` (`ka`) | `log(0.61)` (0.61 1/h, SE 30.0%) | Table 2, p. 103 (Appendix I final row: 0.437 1/h) |
-| Demographic | `e_wt_cl` (`theta_1`) | `12.7` L/h per `(WT - 70)/70` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
-| Demographic | `e_sexf_cl` (`theta_2`) | `0.8` L/h (`q = 1 - SEXF`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
-| Demographic | `e_age_cl` (`theta_3`) | `-2.1` L/h per `(AGE - 50)/50` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
-| Demographic | `e_tumtp_gist_cl` (`theta_4`) | `-1.0` L/h (`p = TUMTP_GIST`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_wt_cl` (`theta_1`) | `12.7` L/h per `(WT - 70)/70` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_sexf_cl` (`theta_2`) | `0.8` L/h (`q = 1 - SEXF`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_age_cl` (`theta_3`) | `-2.1` L/h per `(AGE - 50)/50` | Eq. 3 (p. 100), Appendix I final row (p. 107) |
+| Demographic | `cov_tumtp_gist_cl` (`theta_4`) | `-1.0` L/h (`p = TUMTP_GIST`) | Eq. 3 (p. 100), Appendix I final row (p. 107) |
 | Demographic | `etalcl`, `etalvc` | `0.12186` (36% CV), `0.33426` (63% CV) | Table 2 (p. 103), Eq. 14 (`log(CV^2 + 1)`) |
 | Demographic | `propSd` (`sigma`) | `0.31` (31% CV, SE 20.3%) | Table 2 (p. 103), Eq. 15 (p. 101) |
 | AGP & AGP-renal | `lcl` (`CLu/F`) | `log(1310)` (1310 L/h, SE 13.1%) | Table 2, p. 103 (Appendix IV `n = 51` BW+diag: 1180 L/h) |
@@ -110,13 +110,13 @@ primary models.
 | AGP & AGP-renal | `lka` (`ka`) | `log(0.61)` (0.61 1/h, SE 18.9%) | Table 2, p. 103 |
 | AGP & AGP-renal | `lkd` (`Kd`) | `log(0.0897)` (0.0897 mg/L; Table 2: 0.090, SE 14.3%) | Results p. 105 (`8.97e-2 mg/L`), Table 2 p. 103 |
 | AGP & AGP-renal | `l_agp` (`L`) | `11.7` mg/L per g/L AGP | Methods pp. 100-101 (`1000 * 493.6 / 42000`), 2010 Erratum PMC2911563 |
-| AGP & AGP-renal | `e_wt_cl` (`theta_1`) | `1000` L/h per `(WT - 70)/70` | Appendix IV `n = 51` BW row (p. 109) |
-| AGP & AGP-renal | `e_tumtp_gist_cl` (`theta_2`) | `-120` L/h (`p = TUMTP_GIST`) | Appendix IV `n = 51` BW+diagnosis row (p. 109) |
+| AGP & AGP-renal | `cov_wt_cl` (`theta_1`) | `1000` L/h per `(WT - 70)/70` | Appendix IV `n = 51` BW row (p. 109) |
+| AGP & AGP-renal | `cov_tumtp_gist_cl` (`theta_2`) | `-120` L/h (`p = TUMTP_GIST`) | Appendix IV `n = 51` BW+diagnosis row (p. 109) |
 | AGP & AGP-renal | `etalcl`, `etalvc` | `0.028490` (17% CV), `0.36158` (66% CV) | Table 2 (p. 103), Eq. 14 (`log(CV^2 + 1)`) |
 | AGP & AGP-renal | `propSd` (`sigma`) | `0.23` (23% CV, SE 20.3%) | Table 2 (p. 103), Eq. 15 (p. 101) |
 | AGP & AGP-renal | `d/dt(central)` & `Cu` | `ka*depot - CLu*Cu`, Eq. 11 in mg/L | Eqs. 1, 10, 11 (p. 100), Appendix II (p. 108), 2010 Erratum PMC2911563 |
-| AGP-renal only | `e_crcl_cl` (`theta_3`) | `336` L/h per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -5.7`) |
-| AGP-renal only | `e_crcl_vc` (`theta_4`) | `168` L per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -7.0`) |
+| AGP-renal only | `cov_crcl_cl` (`theta_3`) | `336` L/h per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -5.7`) |
+| AGP-renal only | `cov_crcl_vc` (`theta_4`) | `168` L per `(CRCL - 75)/75` | Eq. 5 (p. 101), Results p. 105, Appendix IV `n = 47` (`Delta OF = -7.0`) |
 
 # Reference-covariate equivalence
 

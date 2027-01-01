@@ -285,16 +285,16 @@ vandenBerg_2021_finerenone <- function() {
     # for each shared covariate (matches the paper's reported 17.1% AUC drop
     # for SGLT2i+: 1/1.10^2 = 0.826 = 17.4% drop, see Results paragraph 4).
     # =========================================================================
-    e_wt_vc      <- 0.501;   label("Power exponent of WT on Vc/F (unitless)")                            # van den Berg 2021 Table 2 'Effect of body weight on Vc/F = 0.501 (RSE 9.87%)'; centered at WT 85 kg
-    e_egfr_clf   <- 0.155;   label("Power exponent of time-varying eGFR-CKD-EPI on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of eGFR-EPI (time-varying) on CL/F and F = 0.155 (RSE 20.1%)'; centered at CRCL 39.1 mL/min/1.73 m^2
-    e_ht_clf     <- 0.720;   label("Power exponent of HT on CL/F and F (unitless)")                       # van den Berg 2021 Table 2 'Effect of body height on CL/F and F = 0.720 (RSE 16.1%)'; centered at HT 167 cm
-    e_creat_clf  <- 0.118;   label("Power exponent of CREAT on CL/F and F (unitless)")                    # van den Berg 2021 Table 2 'Effect of creatinine on CL/F and F = 0.118 (RSE 38.4%)'; centered at CREAT 1.51 mg/dL
-    e_korean_vc  <- log(1.29);  label("Log-multiplicative effect of Korean ethnicity on Vc/F (unitless)") # van den Berg 2021 Table 2 'Effect for Korean subjects on Vc/F = 1.29 (RSE 6.79%)'; encoded as log() because the NONMEM form is TH13^RACE_KOREAN i.e. multiplied by 1.29 only when RACE_KOREAN = 1
-    e_sglt_clf   <- log(1.10);  label("Log-multiplicative effect of long-term SGLT2 inhibitor use (CONMED_SGLT2I = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of SGLT2 inhibitor use (>=50% of on treatment period) on CL/F and F = 1.10 (RSE 2.23%)'
-    e_smoke_clf  <- log(1.04);  label("Log-multiplicative effect of ever-smoker status (current or former) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of smoking (current or former smokers) on CL/F and F = 1.04 (RSE 1.11%)'
-    e_ggt_clf    <- -0.0694; label("Power exponent of GGT on CL/F; CL/F only, NOT applied to F (unitless)") # van den Berg 2021 Table 2 'Effect of GGT on CL/F = -0.0694 (RSE 16.2%)'; centered at GGT 25 U/L
-    e_cypinhi_clf <- log(0.951); label("Log-multiplicative effect of strong/moderate/weak CYP3A4-inhibitor use >=50% of treatment (CONMED_CYP3A4_INH_HI = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of CYP3A4 inhibitor use (weak, moderate, or strong >=50% of on-treatment period) on CL/F and F = 0.951 (RSE 1.66%)'
-    e_cypinlo_clf <- log(0.996); label("Log-multiplicative effect of 'other' CYP3A4-inhibitor categories (CONMED_CYP3A4_INH_LO = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of CYP3A4 inhibitor use (other categories) on CL/F and F = 0.996 (RSE 2.17%)'
+    cov_wt_vc      <- 0.501;   label("Power exponent of WT on Vc/F (unitless)")                            # van den Berg 2021 Table 2 'Effect of body weight on Vc/F = 0.501 (RSE 9.87%)'; centered at WT 85 kg
+    cov_egfr_clf   <- 0.155;   label("Power exponent of time-varying eGFR-CKD-EPI on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of eGFR-EPI (time-varying) on CL/F and F = 0.155 (RSE 20.1%)'; centered at CRCL 39.1 mL/min/1.73 m^2
+    cov_ht_clf     <- 0.720;   label("Power exponent of HT on CL/F and F (unitless)")                       # van den Berg 2021 Table 2 'Effect of body height on CL/F and F = 0.720 (RSE 16.1%)'; centered at HT 167 cm
+    cov_creat_clf  <- 0.118;   label("Power exponent of CREAT on CL/F and F (unitless)")                    # van den Berg 2021 Table 2 'Effect of creatinine on CL/F and F = 0.118 (RSE 38.4%)'; centered at CREAT 1.51 mg/dL
+    cov_korean_vc  <- log(1.29);  label("Log-multiplicative effect of Korean ethnicity on Vc/F (unitless)") # van den Berg 2021 Table 2 'Effect for Korean subjects on Vc/F = 1.29 (RSE 6.79%)'; encoded as log() because the NONMEM form is TH13^RACE_KOREAN i.e. multiplied by 1.29 only when RACE_KOREAN = 1
+    cov_sglt_clf   <- log(1.10);  label("Log-multiplicative effect of long-term SGLT2 inhibitor use (CONMED_SGLT2I = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of SGLT2 inhibitor use (>=50% of on treatment period) on CL/F and F = 1.10 (RSE 2.23%)'
+    cov_smoke_clf  <- log(1.04);  label("Log-multiplicative effect of ever-smoker status (current or former) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of smoking (current or former smokers) on CL/F and F = 1.04 (RSE 1.11%)'
+    cov_ggt_clf    <- -0.0694; label("Power exponent of GGT on CL/F; CL/F only, NOT applied to F (unitless)") # van den Berg 2021 Table 2 'Effect of GGT on CL/F = -0.0694 (RSE 16.2%)'; centered at GGT 25 U/L
+    cov_cypinhi_clf <- log(0.951); label("Log-multiplicative effect of strong/moderate/weak CYP3A4-inhibitor use >=50% of treatment (CONMED_CYP3A4_INH_HI = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of CYP3A4 inhibitor use (weak, moderate, or strong >=50% of on-treatment period) on CL/F and F = 0.951 (RSE 1.66%)'
+    cov_cypinlo_clf <- log(0.996); label("Log-multiplicative effect of 'other' CYP3A4-inhibitor categories (CONMED_CYP3A4_INH_LO = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of CYP3A4 inhibitor use (other categories) on CL/F and F = 0.996 (RSE 2.17%)'
 
     # =========================================================================
     # Inter-individual variability - 2x2 block on (log)CL/F and (log)Vc/F.
@@ -322,18 +322,18 @@ vandenBerg_2021_finerenone <- function() {
     #    SMOKE_EVER derived from canonical SMOKE_NEVER (paper's "current or
     #    former" = (1 - SMOKE_NEVER), reference = never smoker).
     # ------------------------------------------------------------------------
-    cv_wt    <- (WT    / 85  )^e_wt_vc
-    cv_egfr  <- (CRCL  / 39.1)^e_egfr_clf
-    cv_ht    <- (HT    / 167 )^e_ht_clf
-    cv_creat <- (CREAT / 1.51)^e_creat_clf
-    cv_ggt   <- (GGT   / 25  )^e_ggt_clf
+    cv_wt    <- (WT    / 85  )^cov_wt_vc
+    cv_egfr  <- (CRCL  / 39.1)^cov_egfr_clf
+    cv_ht    <- (HT    / 167 )^cov_ht_clf
+    cv_creat <- (CREAT / 1.51)^cov_creat_clf
+    cv_ggt   <- (GGT   / 25  )^cov_ggt_clf
 
     smoke_ever <- 1 - SMOKE_NEVER
-    e_korean_eff  <- exp(e_korean_vc  * RACE_KOREAN)
-    e_sglt_eff    <- exp(e_sglt_clf   * CONMED_SGLT2I)
-    e_smoke_eff   <- exp(e_smoke_clf  * smoke_ever)
-    e_cypinhi_eff <- exp(e_cypinhi_clf * CONMED_CYP3A4_INH_HI)
-    e_cypinlo_eff <- exp(e_cypinlo_clf * CONMED_CYP3A4_INH_LO)
+    e_korean_eff  <- exp(cov_korean_vc  * RACE_KOREAN)
+    e_sglt_eff    <- exp(cov_sglt_clf   * CONMED_SGLT2I)
+    e_smoke_eff   <- exp(cov_smoke_clf  * smoke_ever)
+    e_cypinhi_eff <- exp(cov_cypinhi_clf * CONMED_CYP3A4_INH_HI)
+    e_cypinlo_eff <- exp(cov_cypinlo_clf * CONMED_CYP3A4_INH_LO)
 
     cov_cl_and_f <- cv_egfr * cv_ht * cv_creat * e_smoke_eff * e_sglt_eff * e_cypinhi_eff * e_cypinlo_eff
 

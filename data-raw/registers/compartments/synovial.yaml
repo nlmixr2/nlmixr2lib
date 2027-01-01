@@ -3,7 +3,7 @@ names:
 role: 'Synovial fluid of a joint as a kinetically distinct, mass-balanced state: the
   space an intra-articular dose is injected into and the matrix a joint aspirate samples.
   Exchanges with plasma `central` through the influx / efflux permeation pair `ps_synovial_influx`
-  / `ps_synovial_efflux` (see `lclin_<tissue>` in `parameter-names.md`), has its own
+  / `ps_synovial_efflux` (see `lclin_<tissue>` in `data-raw/registers/parameters/`), has its own
   volume `v_synovial`, and is observed as `Csynovial` with a `propSd_Csynovial` residual.'
 source_aliases:
 - alias: C2

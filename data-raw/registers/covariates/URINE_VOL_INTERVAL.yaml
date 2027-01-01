@@ -24,6 +24,7 @@ example_models:
 - Nayak_2021_rivipansel.R
 - Edwina_2023_fosfomycin.R
 - Wu_2023_paracetamol.R
+- Wallenburg_2022_piperacillin_tazobactam.R
 notes: 'Reference: a per-record divisor, not a centered or normalized covariate effect.
   No reference value applies. Deliberately NOT folded into either existing urine canonical,
   both of which were checked before ratification. `URINE_VOL_24H` is fixed to a 24-hour

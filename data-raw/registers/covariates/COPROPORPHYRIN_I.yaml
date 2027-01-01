@@ -1,0 +1,33 @@
+names:
+- COPROPORPHYRIN_I
+type: continuous
+scope: general
+units: ng/mL
+description: Endogenous serum or plasma coproporphyrin I (CPI) concentration, an
+  endogenous biomarker of hepatic organic anion transporting polypeptide 1B
+  (OATP1B1/OATP1B3) uptake activity. Enters population PK models as a continuous
+  covariate on the clearance of OATP1B substrate drugs (such as rosuvastatin).
+  May be supplied as a single per-subject measurement or as a time-varying
+  column; record sampling timing in per-model `covariateData[[COPROPORPHYRIN_I]]$notes`.
+source_aliases:
+- alias: CPI
+  note: '`CPI` -- the abbreviation used throughout Ye 2026 (Eq. 1 and Table 2); same
+    quantity and units (ng/mL), no transformation. Not adopted as the canonical
+    because `CPI` is ambiguous across clinical domains (checkpoint inhibitor,
+    clinical pulmonary infection score).'
+  from: bullet
+example_models: Ye_2026_rosuvastatin.R
+notes: 'Reference: continuous; centering value is model-specific (0.607 ng/mL in
+  Ye 2026, power exponent -0.566 on rosuvastatin CL/F). Carries no `_BL` suffix
+  because `_BL` asserts a pre-dose baseline draw, whereas Ye 2026 collected a
+  single post-dose serum sample per participant paired with the rosuvastatin PK
+  sample (most > 6 h post-dose, predominantly 6-8 h) and future models may supply
+  time-varying CPI. Distinct from endogenous turnover models
+  (`Barnett_2018_coproporphyrin_I.R`, `Yoshida_2018_coproporphyrin_I_rifampin.R`,
+  `Yoshida_2018_coproporphyrin_I_GDC0810.R`,
+  `Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R`,
+  `Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R`), where coproporphyrin I
+  is the simulated analyte rather than a covariate data column.'
+gloss: canonical for serum or plasma coproporphyrin I concentration, an endogenous
+  OATP1B biomarker
+section: Renal / hepatic function

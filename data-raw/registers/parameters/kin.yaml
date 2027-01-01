@@ -14,7 +14,7 @@ notes: 'Codified 2026-05-28 per the naming audit. The compartment-suffixed forms
   in semi-physiologic / dosimetry models that parameterise transport as first-order
   rate constants rather than as clearances: `kin_<tissue>` is central-to-tissue uptake
   and `kout_<tissue>` is tissue-to-central return, both 1/time. `<compartment>` must
-  be a canonical compartment from `compartment-names.md`. Prefer these role-based
+  be a canonical compartment from `data-raw/registers/compartments/`. Prefer these role-based
   names over the source paper''s numeric micro-constants (`k12`, `k21`, `k13`, ...)
   whenever the compartments are anatomically named -- the canonical `k12` / `k21`
   / `k13` / `k31` entries mean central-to-`peripheral1` / `peripheral2` exchange specifically,

@@ -89,7 +89,7 @@ Wang_2019_imatinib <- function() {
     lvc <- log(222); label("Apparent central volume of distribution Vc/F (L)")  # Yang 2025 Table 1: Vc/F = 222
 
     # ----- Covariate effect on CL/F -----
-    e_wt_cl <- 0.228; label("Power exponent of (WT / 70) on CL/F (unitless)")  # Yang 2025 Table 1: (TBW/70)^0.228
+    cov_wt_cl <- 0.228; label("Power exponent of (WT / 70) on CL/F (unitless)")  # Yang 2025 Table 1: (TBW/70)^0.228
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports only 'CV%(CL): 18.2%' for this row: no
@@ -112,7 +112,7 @@ Wang_2019_imatinib <- function() {
   model({
     # ----- 1. Individual parameters -----
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc)
 
     # ----- 2. Micro-constants -----

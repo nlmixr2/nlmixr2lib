@@ -12,7 +12,7 @@ Ma_2022_fluorouracil_colon38_weekly_mouse_qsp <- function() {
   vignette <- "Ma_2022_fluorouracil_qsp"
 
   # Mechanistic states of the Ma 2022 cellular sub-model with no canonical
-  # analogue in inst/references/compartment-names.md (A4, A5, A6, A7, A8, A9,
+  # analogue in data-raw/registers/compartments/ (A4, A5, A6, A7, A8, A9,
   # Nucp, U and the drug-free DSB reference trajectory N_DSB,0).
   paper_specific_compartments <- c(
     "intracellular",

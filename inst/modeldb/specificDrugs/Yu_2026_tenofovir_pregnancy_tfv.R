@@ -111,7 +111,7 @@ Yu_2026_tenofovir_pregnancy_tfv <- function() {
     # Apparent clearance, estimated separately in each pregnancy state.
     # ESM Table S1 prints one absolute CL/F per state rather than a
     # reference value plus offsets, so each state carries an explicit
-    # stratum suffix (parameter-names.md, "Stratum-suffixed parameters")
+    # stratum suffix (data-raw/registers/parameters/, "Stratum-suffixed parameters")
     # and none keeps the bare `lcl`. The paper's covariate equation
     # (Methods 2.4.4) is additive, TVP = th1 + TRI2*th2 + TRI3*th3 +
     # PP*th4, which is exactly a per-state absolute value.

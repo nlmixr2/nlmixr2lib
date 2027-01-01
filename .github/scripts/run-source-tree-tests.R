@@ -6,7 +6,7 @@
 # WHY
 #
 # Tests that read _pkgdown.yml, vignettes/articles/, .claude/, R/ or
-# inst/references/ through the checkout skip under R CMD check and covr, which
+# data-raw/registers/ through the checkout skip under R CMD check and covr, which
 # run the tests against an installed copy. Those tests gate the naming
 # registers, the article links and the locale-stable navbar, and while they
 # skipped in every CI job they went red only when someone ran them by hand.

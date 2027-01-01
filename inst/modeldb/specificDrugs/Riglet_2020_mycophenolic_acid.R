@@ -119,10 +119,10 @@ Riglet_2020_mycophenolic_acid <- function() {
     lv_pbmc <- log(1980); label("Apparent PBMC volume Vcell/F (L)") # Table 3 Vcell/F = 1980 L (RSE 18%)
 
     # Covariate effects (Table 3 'Covariate model'; forms Eq. 5 and Eq. 6)
-    e_crcl_cl <- 0.38; label("Power exponent of CrCL on CLu/F, reference 54.81 mL/min (unitless)") # Table 3 beta CLu/F,CrCL = 0.38 (RSE 19%)
-    e_crcl_vp <- -1.03; label("Power exponent of CrCL on Vpu/F, reference 54.81 mL/min (unitless)") # Table 3 beta Vpu/F,CrCL = -1.03 (RSE 40%)
-    e_alb_kns <- 1.46; label("Power exponent of baseline albumin on theta_pb, reference 37 g/L (unitless)") # Table 3 beta theta_pb,HSA = 1.46 (RSE 15%)
-    e_snp_abcb1_rs1045642_hom_clef <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F; exp(-0.64) = 0.527 (unitless)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
+    cov_crcl_cl <- 0.38; label("Power exponent of CrCL on CLu/F, reference 54.81 mL/min (unitless)") # Table 3 beta CLu/F,CrCL = 0.38 (RSE 19%)
+    cov_crcl_vp <- -1.03; label("Power exponent of CrCL on Vpu/F, reference 54.81 mL/min (unitless)") # Table 3 beta Vpu/F,CrCL = -1.03 (RSE 40%)
+    cov_alb_kns <- 1.46; label("Power exponent of baseline albumin on theta_pb, reference 37 g/L (unitless)") # Table 3 beta theta_pb,HSA = 1.46 (RSE 15%)
+    cov_snp_abcb1_rs1045642_hom_clef <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F; exp(-0.64) = 0.527 (unitless)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
 
     # Inter-individual variability. Table 3 prints IIV as CV%; converted to
     # log-normal variances with omega^2 = log(CV^2 + 1). Vcu/F, Qu/F, CLin/F
@@ -186,12 +186,12 @@ Riglet_2020_mycophenolic_acid <- function() {
     # (Eq. 6 read as exp(beta * indicator), see the vignette).
     d1 <- exp(ld1 + etald1 + iov_d1)
     vc <- exp(lvc)
-    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 54.81)^e_crcl_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 54.81)^cov_crcl_cl
     q <- exp(lq + iov_q)
-    vp <- exp(lvp + etalvp + iov_vp) * (CRCL / 54.81)^e_crcl_vp
-    kns <- exp(lkns + etalkns) * (ALB / 37)^e_alb_kns
+    vp <- exp(lvp + etalvp + iov_vp) * (CRCL / 54.81)^cov_crcl_vp
+    kns <- exp(lkns + etalkns) * (ALB / 37)^cov_alb_kns
     clin <- exp(lclin)
-    clef <- exp(lclef + etalclef + iov_clef + e_snp_abcb1_rs1045642_hom_clef * SNP_ABCB1_RS1045642_HOM)
+    clef <- exp(lclef + etalclef + iov_clef + cov_snp_abcb1_rs1045642_hom_clef * SNP_ABCB1_RS1045642_HOM)
     v_pbmc <- exp(lv_pbmc + iov_vpbmc)
 
     # The central compartment holds unbound MPA (Figure 2): its volume Vcu/F

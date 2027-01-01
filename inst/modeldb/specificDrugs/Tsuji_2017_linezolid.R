@@ -177,14 +177,14 @@ Tsuji_2017_linezolid <- function() {
     label("Logit-transformed fraction unbound; FU = 0.823; 18% protein binding (unitless)")   # Tsuji 2017 Table 2 (FU)
 
     # Covariate effects on PK
-    e_age_cl_nonren <- -0.021;
+    cov_age_cl_nonren <- -0.021;
     label("KAGECL: linear slope of non-renal CL on (AGE - 69), per year (1/year)")           # Tsuji 2017 Table 2 (KAGECL)
 
     # Fixed allometric exponents per Tsuji 2017 Methods Equation 3 ("PWR fixed
     # to 0.75 for CL and Q, and 1 for VC and VP"); also fixed for the
     # 70 kg standardisation of CrCl inside RF.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Tsuji 2017 Methods Equation 3
-    e_wt_vc_vp <- fixed(1.00); label("Allometric exponent on VC and VP (unitless)") # Tsuji 2017 Methods Equation 3
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Tsuji 2017 Methods Equation 3
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric exponent on VC and VP (unitless)") # Tsuji 2017 Methods Equation 3
 
     # PD structural parameters (Friberg-style turnover; Tsuji 2017 Table 2).
     lmtt     <- log(113);     label("Mean transit time MTT; Ntr = 3, Ktr = 4/MTT (h)") # Tsuji 2017 Table 2 (MTT)
@@ -227,14 +227,14 @@ Tsuji_2017_linezolid <- function() {
 
   model({
     # ---- Size factor (allometric on weight, reference 70 kg) ----
-    fsize_cl <- (WT / 70)^e_wt_cl_q
-    fsize_vc <- (WT / 70)^e_wt_vc_vp
+    fsize_cl <- (WT / 70)^cov_wt_cl_q
+    fsize_vc <- (WT / 70)^cov_wt_vc_vp
 
     # ---- Age effect on non-renal CL (linear fractional change about 69 y) ----
-    fage_cl <- 1 + e_age_cl_nonren * (AGE - 69)
+    fage_cl <- 1 + cov_age_cl_nonren * (AGE - 69)
 
     # ---- Renal function ratio (size-standardised CrCl normalised to 100 mL/min/70 kg) ----
-    crcl_70 <- CRCL * (70 / WT)^e_wt_cl_q
+    crcl_70 <- CRCL * (70 / WT)^cov_wt_cl_q
     rf      <- crcl_70 / 100
 
     # ---- Individual PK parameters ----

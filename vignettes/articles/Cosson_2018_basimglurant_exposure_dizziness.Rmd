@@ -79,21 +79,21 @@ collects them.
 | `lktr_fed` | log(0.999) 1/h | Table 1, Ktr fed; Ktr equation |
 | `ltlag_fasted` | log(0.212) h | Table 1, lag time fasted; Tlag equation |
 | `ltlag_fed` | log(0.120) h | Table 1, lag time fed; Tlag equation |
-| `e_race_asian_ktr_fasted` | -0.588 | Table 1 (magnitude 0.588); sign from Ktr equation `(1 - 0.588 * ETHN)` |
-| `e_sex_cl` | 0.401 | Table 1, gender on CL; CL/F equation |
-| `e_smoke_cl` | 1.08 | Table 1, smoking on CL; CL/F equation |
-| `e_wt_vc` | 0.879 | Table 1, body weight on Vc; Vc/F equation `(WT/71)^0.879` |
-| `e_smoke_vc` | 0.397 | Table 1, smoking on Vc; Vc/F equation |
-| `e_sex_q` | -0.213 | Table 1, gender on Q; Q/F equation |
-| `e_wt_vp` | 1.71 | Table 1, body weight on Vp; Vp/F equation `(WT/71)^1.71` |
-| `e_sex_vp` | -0.434 | Table 1, gender on Vp; Vp/F equation |
-| `e_race_asian_fdepot` | 1.26 (ratio) | Table 1, ethnicity on F; Figure 2; Discussion (see Errata 1) |
+| `cov_race_asian_ktr_fasted` | -0.588 | Table 1 (magnitude 0.588); sign from Ktr equation `(1 - 0.588 * ETHN)` |
+| `cov_sex_cl` | 0.401 | Table 1, gender on CL; CL/F equation |
+| `cov_smoke_cl` | 1.08 | Table 1, smoking on CL; CL/F equation |
+| `cov_wt_vc` | 0.879 | Table 1, body weight on Vc; Vc/F equation `(WT/71)^0.879` |
+| `cov_smoke_vc` | 0.397 | Table 1, smoking on Vc; Vc/F equation |
+| `cov_sex_q` | -0.213 | Table 1, gender on Q; Q/F equation |
+| `cov_wt_vp` | 1.71 | Table 1, body weight on Vp; Vp/F equation `(WT/71)^1.71` |
+| `cov_sex_vp` | -0.434 | Table 1, gender on Vp; Vp/F equation |
+| `cov_race_asian_fdepot` | 1.26 (ratio) | Table 1, ethnicity on F; Figure 2; Discussion (see Errata 1) |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` block | CV 71.3, 25.9, 36.3, 37.4%; six correlations | Table 1, BSV and correlation rows |
 | `etalktr_fasted` | CV 41.9% | Table 1 |
 | `etalktr_fed` | CV 53.8% | Table 1 |
 | `propSd` | 0.262 | Table 1, proportional residual error (see Errata 2) |
 | `logit_ref` | -2.970 | Table 2, intercept |
-| `e_cmax_logit` | 0.412 per ng/mL | Table 2, slope |
+| `cov_cmax_logit` | 0.412 per ng/mL | Table 2, slope |
 | `addSd_prob_dizziness` | 0.001 (fixed) | not from the source; placeholder for the Bernoulli likelihood |
 | Absorption chain | depot + 2 transit compartments, all at Ktr | Results: "a chain of three compartments, including the depot compartment" |
 | Disposition | 2 compartments, first-order elimination | Abstract; Results "PK results" |
@@ -633,7 +633,7 @@ mod <- c(table3$model_med, table3$model_lo, table3$model_hi)
 stopifnot(all(abs(mod - pub) <= pmax(0.6, 0.03 * pub)))
 
 # Odds ratio per ng/mL (Table 2 and Discussion: 1.510).
-stopifnot(abs(exp(rxode2::rxode(dz_mod)$theta[["e_cmax_logit"]]) - 1.510) < 0.001)
+stopifnot(abs(exp(rxode2::rxode(dz_mod)$theta[["cov_cmax_logit"]]) - 1.510) < 0.001)
 ```
 
 ## Figure 4 -- exposure-response curve

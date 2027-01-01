@@ -73,8 +73,8 @@ collects them in one place for review.
 | `cl` equation | `7.37 * (CLcr/106.5)^1.35` | Results 3.2.2 |
 | `lvc` | log(30.7) | Table 2, final model, V |
 | `lcl` | log(7.37) | Table 2, final model, CL |
-| `e_wt_vc` | 2.16 | Table 2, WT_V |
-| `e_crcl_cl` | 1.35 | Table 2, CLcr_CL |
+| `cov_wt_vc` | 2.16 | Table 2, WT_V |
+| `cov_crcl_cl` | 1.35 | Table 2, CLcr_CL |
 | `etalvc` | 0.241^2 = 0.058081 | Table 2, omega V = 24.1%; CV% = sqrt(omega^2) x 100 (Methods 2.2.1) |
 | `etalcl` | 0.208^2 = 0.043264 | Table 2, omega CL = 20.8% |
 | `expSd` | 0.217 | Table 2, epsilon = 21.7%; exponential residual (Methods Equation 2) |

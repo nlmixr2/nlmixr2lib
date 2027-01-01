@@ -1,0 +1,272 @@
+---
+title: "Doxycycline in channel catfish (Xu 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxycycline in channel catfish (Xu 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Xu_2020_doxycycline_catfish"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.3389/fvets.2020.577234>\n")
+cat("* Open access full text (PMC): <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7674781/>\n")
+```
+
+`r ui$description`
+
+Xu 2020 measured the absolute oral bioavailability of doxycycline in channel
+catfish by giving one group of fish a 5 mg/kg intravenous bolus and another a
+50 mg/kg oral gavage dose. The intravenous profile was fitted by a
+two-compartment open model in the Chinese 3P97 software (Table 2). The oral
+profile showed three concentration peaks (2, 8 and 72 h), which the authors
+attribute to enterohepatic recycling; they did not fit any compartmental model
+to it and analysed it by NCA only (Table 3). This package therefore contains
+the intravenous two-compartment model only.
+
+# Population
+
+Two hundred channel catfish (*Ictalurus punctatus*) of both sexes, mean body
+weight 150.3 +/- 10.2 g, were acclimatised for two weeks in flowing well water
+at 24.0 +/- 0.3 degC (Animals and Management section). Blood was sampled
+destructively: about 2 mL from the caudal vessels of six fish per nominal time
+point (0.083, 0.17, 0.5, 1, 2, 4, 6, 8, 16, 24, 48, 96 and 144 h), with plasma
+doxycycline measured by UPLC-UV (LOQ 50 ug/L). Because every time point used
+different fish, the model was fitted to the mean profile; the "n = 6" in
+Table 2 is the number of fish per time point.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Table 2 reports the fitted bi-exponential coefficients and the secondary
+constants derived from them, but not the clearance/volume parameterisation
+used here. The four structural parameters are computed from the coefficients
+A, B, alpha and beta and the dose (the identities are written out in the model
+file).
+
+| Item | Value | Source |
+|---|---|---|
+| Structure: two-compartment, IV bolus, central elimination | -- | Pharmacokinetic Analysis section; Table 2 (K10, K12, K21) |
+| A, B | 81.28, 14.1 ug/mL | Table 2 |
+| alpha, beta | 2.79, 0.042 1/h | Table 2 |
+| `lvc` = log(Dose / (A + B)) | 0.052422 L/kg | Derived from Table 2 A, B |
+| `lcl` = log(k10 * Vc) | 0.013704 L/h/kg | Derived; Table 2 Cl prints 14.00 mL/h/kg (see Assumptions) |
+| `lq` = log(k12 * Vc) | 0.11126 L/h/kg | Derived; Table 2 K12 = 2.12 1/h |
+| `lvp` = log(Vc * k12 / k21) | 0.24821 L/kg | Derived; Table 2 K12 = 2.12, K21 = 0.45 1/h |
+| `propSd` | fixed(0) | Not reported (naive-pooled fit) |
+| Dose route and level | 5 mg/kg IV, caudal vein | Oral Administration, Intravenous Administration, and Sampling section |
+
+# Typical-value simulation
+
+```{r simulate}
+mod <- readModelDb("Xu_2020_doxycycline_catfish")
+
+# Doses are in mg/kg; observe the central ODE state, which returns Cc.
+obs_times <- sort(unique(c(0, seq(0.01, 1, by = 0.01), seq(1.05, 144, by = 0.05))))
+ev_iv <- rxode2::et(amt = 5, cmt = "central", time = 0) |>
+  rxode2::et(time = obs_times, cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L)
+
+sim <- rxode2::rxSolve(mod, ev_iv, returnType = "data.frame")
+sim <- sim |> dplyr::filter(!is.na(Cc))
+```
+
+## Closed-form check
+
+A two-compartment IV bolus is exactly the bi-exponential
+`C(t) = A exp(-alpha t) + B exp(-beta t)`. The packaged model must reproduce
+the paper's fitted Table 2 curve; the only differences are from the rounding
+of the derived parameters.
+
+```{r closed-form}
+A <- 81.28; B <- 14.1; alpha <- 2.79; beta <- 0.042
+cf <- sim |>
+  dplyr::mutate(
+    Cc_table2 = A * exp(-alpha * time) + B * exp(-beta * time),
+    rel_diff = (Cc - Cc_table2) / Cc_table2
+  )
+# Same drawn parameters on both sides (typical values, no randomness): the
+# difference is pure parameter rounding plus ODE solver tolerance.
+stopifnot(max(abs(cf$rel_diff)) < 0.002)
+signif(max(abs(cf$rel_diff)), 3)
+```
+
+## Table 2 secondary constants
+
+```{r secondary}
+p <- exp(c(cl = unname(ui$theta["lcl"]), vc = unname(ui$theta["lvc"]),
+           q = unname(ui$theta["lq"]), vp = unname(ui$theta["lvp"])))
+k10 <- p[["cl"]] / p[["vc"]]
+k12 <- p[["q"]] / p[["vc"]]
+k21 <- p[["q"]] / p[["vp"]]
+disc <- sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)
+alpha_m <- (k10 + k12 + k21 + disc) / 2
+beta_m <- (k10 + k12 + k21 - disc) / 2
+
+secondary <- data.frame(
+  parameter = c("K10 (1/h)", "K12 (1/h)", "K21 (1/h)", "alpha (1/h)", "beta (1/h)",
+                "t1/2 alpha (h)", "t1/2 beta (h)", "C0 = A + B (ug/mL)",
+                "Vss (mL/kg)", "AUC0-inf (ug*h/mL)", "Cl (mL/h/kg)"),
+  model = c(k10, k12, k21, alpha_m, beta_m, log(2) / alpha_m, log(2) / beta_m,
+            5 / p[["vc"]], 1000 * (p[["vc"]] + p[["vp"]]), 5 / p[["cl"]],
+            1000 * p[["cl"]]),
+  table2 = c(0.26, 2.12, 0.45, 2.79, 0.042, 0.25, 16.51, 95.37, 300.00, 364.99, 14.00)
+) |>
+  dplyr::mutate(pct_diff = 100 * (model - table2) / table2)
+
+# Every printed constant except Cl agrees to within its printed rounding
+# (the coarsest is K10 = 0.26, two significant figures, +/- 1.9%).
+stopifnot(all(abs(secondary$pct_diff[secondary$parameter != "Cl (mL/h/kg)"]) < 2))
+# Cl is the documented exception: Dose / AUC0-inf from the paper's own AUC.
+stopifnot(abs(secondary$pct_diff[secondary$parameter == "Cl (mL/h/kg)"] + 2.1) < 0.2)
+
+secondary |>
+  dplyr::mutate(model = signif(model, 4), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename("Parameter" = parameter, "Model" = model,
+                "Xu 2020 Table 2" = table2, "% difference" = pct_diff) |>
+  knitr::kable(caption = "Secondary constants implied by the packaged parameters vs Table 2.")
+```
+
+## Replicating Figure 1A
+
+The observed means below are from the text for the first three time points
+(93.14, 41.70 and 46.46 ug/mL at 0.083, 0.167 and 0.5 h, Results section) and
+were digitised by the maintainers from Figure 1A for the rest (approximate,
+read from a log axis). Figure 1A's line is a smoothed connection of the means,
+not the model fit.
+
+```{r figure-1a, fig.cap = "Replicates Figure 1A of Xu 2020: doxycycline in plasma after a 5 mg/kg IV bolus. Line: packaged two-compartment model; points: observed means (text and digitised)."}
+obs_fig1a <- data.frame(
+  time = c(0.083, 0.167, 0.5, 1, 2, 4, 6, 8, 16, 24, 48, 72, 96, 144),
+  Cc = c(93.14, 41.70, 46.46, 17, 15.5, 10.5, 9.2, 8.5, 6.5, 5.8, 3.6, 2.6, 1.25, 0.65),
+  source = c(rep("text", 3), rep("digitised Figure 1A", 11))
+)
+ggplot(sim, aes(time, Cc)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = obs_fig1a, aes(shape = source), size = 2) +
+  scale_y_log10(limits = c(0.01, 1000)) +
+  labs(x = "Time (h)", y = "Doxycycline (ug/mL)", shape = NULL) +
+  theme_bw()
+```
+
+```{r terminal}
+model_at <- function(t) A * exp(-alpha * t) + B * exp(-beta * t)
+terminal <- obs_fig1a |>
+  dplyr::filter(time >= 16) |>
+  dplyr::mutate(model = signif(model_at(time), 3), ratio_obs_to_model = round(Cc / model, 2))
+knitr::kable(terminal, caption = "Model (Table 2 curve) vs observed means from 16 h on.")
+```
+
+The Table 2 fit follows the data to about 24 h but falls away from the observed
+terminal phase: at 72 h the model gives `r signif(model_at(72), 2)` ug/mL
+against an observed mean of about 2.6 ug/mL, and at 144 h
+`r signif(model_at(144), 2)` ug/mL against about 0.65 ug/mL. The paper's own
+NCA of the same intravenous data (Table 3) gives a terminal rate constant of
+0.019 1/h (t1/2 36.26 h), half the two-compartment beta of 0.042 1/h, and an
+AUC0-144 of 514.45 ug*h/mL against the model's 364.99. The authors discuss
+this difference between the compartmental and non-compartmental estimates
+(Discussion, paragraph 3) and report the bioavailability from the NCA values
+(43.84%, versus 61.79% from the compartmental AUC). The packaged model is the
+published two-compartment fit, unchanged; it should be used knowing that it
+under-predicts concentrations beyond about 48 h.
+
+# NCA of the simulated profile
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  # A single-subject solve returns no id column; add it for PKNCA grouping.
+  dplyr::mutate(id = 1L, treatment = "IV 5 mg/kg") |>
+  dplyr::select(id, time, Cc, treatment)
+nca_dose <- data.frame(id = 1L, time = 0, amt = 5, treatment = "IV 5 mg/kg")
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, vss.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide
+```
+
+```{r nca-compare}
+# The reference values are the Table 2 compartmental quantities, which are
+# the like-for-like comparison for a simulation from the Table 2 model.
+# Simulated cmax is the concentration at the time-zero record, i.e. C0.
+published <- data.frame(
+  treatment = "IV 5 mg/kg",
+  cmax = 95.37, aucinf.obs = 364.99, half.life = 16.51
+)
+simulated <- nca_wide |>
+  dplyr::select(treatment, cmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (typical value) NCA vs Xu 2020 Table 2. * differs from reference by >20%.")
+
+# Deterministic single-profile solve: the NCA must land on the Table 2 values.
+stopifnot(
+  abs(simulated$cmax / 95.37 - 1) < 0.01,
+  abs(simulated$aucinf.obs / 364.99 - 1) < 0.01,
+  abs(simulated$half.life / 16.51 - 1) < 0.02
+)
+```
+
+No row is starred. Tmax is not compared: for an intravenous bolus the
+simulated maximum is at time zero, while the paper's Table 3 Tmax (0.083 h) is
+simply the first sampling time.
+
+# Assumptions and deviations
+
+- **Parameterisation derived, not printed.** Table 2 does not print Vc, CL, Q
+  or Vp. They are computed from the fitted coefficients A, B, alpha and beta
+  and the 5 mg/kg dose, and reproduce every printed secondary constant within
+  its rounding.
+- **Clearance.** Table 2 prints Cl = 14.00 mL/h/kg, which is inconsistent with
+  its own AUC0-inf (Dose / AUC = 5000 / 364.99 = 13.70 mL/h/kg) and with
+  K10 x Vc. The AUC-consistent value 13.70 mL/h/kg is used; using 14.00 would
+  shift the AUC to 357 ug*h/mL (-2.1%).
+- **No variability terms.** The fit was a naive-pooled regression of mean
+  concentrations (destructive sampling, six fish per time point), so no
+  between-fish variability exists to report, and the paper gives no residual
+  error model or weighting. `propSd` is fixed at zero; simulations are
+  typical-value curves.
+- **Oral arm not modelled.** The authors fitted no compartmental model to the
+  50 mg/kg oral profile (three peaks, attributed to enterohepatic recycling),
+  so no absorption parameters or bioavailability are included. The NCA
+  bioavailability of 43.84% (Table 3) uses the NCA intravenous AUC, not this
+  model.
+- **Body-weight normalised units.** Dose in mg/kg, volumes in L/kg and
+  clearances in L/h/kg, as in the source. Whole-fish values scale linearly
+  with body weight; the study weight was about 150 g.
+- **Temperature.** All fish were held at 24 degC; doxycycline disposition in
+  fish depends on water temperature, so the parameters should not be
+  extrapolated to other temperatures.
+- **Figure 1A data.** The observed means beyond 0.5 h were digitised by the
+  maintainers and are approximate; they are used for illustration only and
+  no check depends on them.

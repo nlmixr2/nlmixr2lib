@@ -217,10 +217,10 @@ Shah_2019_cefotiam <- function() {
     # Reproduced verbatim by the supplement Madonna listing as
     # FWTCL = (LBM/53)**0.75 and FWTV = (LBM/53).
     # ------------------------------------------------------------------------
-    e_lbm_cl_q <- fixed(0.75)
+    cov_lbm_cl_q <- fixed(0.75)
     label("Allometric (LBM) exponent on CL_R,u, CL_NR,u, CLd_shallow,u, CLd_deep,u (unitless)")
     # Shah 2019 Equation 2 and Section 2.6.3 (exponent fixed, not estimated)
-    e_lbm_vc_vp <- fixed(1.00)
+    cov_lbm_vc_vp <- fixed(1.00)
     label("Allometric (LBM) exponent on V1u, V2u, V3u (unitless)")
     # Shah 2019 Equation 1 and Section 2.6.3 (exponent fixed, not estimated)
 
@@ -317,13 +317,13 @@ Shah_2019_cefotiam <- function() {
     # unbound fractions were estimated. The same form applies to every
     # clearance and, with the volume exponent, to every volume.
     # ---------------------------------------------------------------------
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (LBM / lbm_ref)^e_lbm_cl_q
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (LBM / lbm_ref)^e_lbm_cl_q
-    q <- exp(lq + etalq) * (LBM / lbm_ref)^e_lbm_cl_q
-    q2 <- exp(lq2 + etalq2) * (LBM / lbm_ref)^e_lbm_cl_q
-    vc <- exp(lvc + etalvc) * (LBM / lbm_ref)^e_lbm_vc_vp
-    vp <- exp(lvp + etalvp) * (LBM / lbm_ref)^e_lbm_vc_vp
-    vp2 <- exp(lvp2 + etalvp2) * (LBM / lbm_ref)^e_lbm_vc_vp
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (LBM / lbm_ref)^cov_lbm_cl_q
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (LBM / lbm_ref)^cov_lbm_cl_q
+    q <- exp(lq + etalq) * (LBM / lbm_ref)^cov_lbm_cl_q
+    q2 <- exp(lq2 + etalq2) * (LBM / lbm_ref)^cov_lbm_cl_q
+    vc <- exp(lvc + etalvc) * (LBM / lbm_ref)^cov_lbm_vc_vp
+    vp <- exp(lvp + etalvp) * (LBM / lbm_ref)^cov_lbm_vc_vp
+    vp2 <- exp(lvp2 + etalvp2) * (LBM / lbm_ref)^cov_lbm_vc_vp
 
     # ---------------------------------------------------------------------
     # Unbound fraction: the four-way cohort-by-sex selector. This reproduces

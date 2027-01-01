@@ -250,11 +250,11 @@ Edrich_2015_heparin <- function() {
     # reference -- THETA(3) is bounded above by 2 and 0.23/0.12 = 1.92
     # only just fits.
     # =================================================================
-    e_warflo_slope <- 0.23 / 0.12
+    cov_warflo_slope <- 0.23 / 0.12
     label("Multiplier on k_ACT for chronic warfarin with INR < 2 (unitless)")                 # Table 3: median k_ACT 0.23 (group W low) / 0.12 (group n) = 1.92. Inside the supplement bound (1, 2) for THETA(3)
-    e_warfhi_slope <- 0.30 / 0.12
+    cov_warfhi_slope <- 0.30 / 0.12
     label("Multiplier on k_ACT for chronic warfarin with INR >= 2 (unitless)")                # Table 3: median k_ACT 0.30 (group W high) / 0.12 (group n) = 2.50. Inside the supplement bound (1, 4) for THETA(4)
-    e_dabigatran_slope <- 0.13 / 0.12
+    cov_dabigatran_slope <- 0.13 / 0.12
     label("Multiplier on k_ACT for chronic dabigatran stopped about 27 h earlier (unitless)")  # Table 3: median k_ACT 0.13 (group D) / 0.12 (group n) = 1.08. Inside the supplement bound (0.6, 1.5) for THETA(5)
 
     # =================================================================
@@ -305,9 +305,9 @@ Edrich_2015_heparin <- function() {
 
     groupmod <-
       neither * 1 +
-      warflo * e_warflo_slope +
-      warfhi * e_warfhi_slope +
-      CONMED_DABIGATRAN * e_dabigatran_slope
+      warflo * cov_warflo_slope +
+      warfhi * cov_warfhi_slope +
+      CONMED_DABIGATRAN * cov_dabigatran_slope
 
     # --- Individual parameters ---------------------------------------
     # vc is the estimated blood volume: a per-kg constant (L/kg) chosen

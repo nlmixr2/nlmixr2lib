@@ -234,7 +234,7 @@ LaporteAmargos_2026_piperacillin <- function() {
     # and normalised to their median values', which is exactly a power term
     # on the normalized covariate.
     # =========================================================================
-    e_crcl_cl <- 0.64
+    cov_crcl_cl <- 0.64
     label("Power exponent of Cockcroft-Gault creatinine clearance on clearance (unitless)")
     # Table 2 row 'CrCL effect on CL = 0.64 (27.2%)'; bootstrap median 0.62
     # (0.23-0.91). Printed as the exponent in the Results equation.
@@ -308,7 +308,7 @@ LaporteAmargos_2026_piperacillin <- function() {
     # between-subject and between-occasion variability entering additively
     # on the log scale per the supplement's
     # theta_ik = theta_p * exp(eta_i) * exp(eta_ik).
-    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 99.3)^e_crcl_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 99.3)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     # --- 3. Micro-constants -----------------------------------------------

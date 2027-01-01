@@ -71,18 +71,18 @@ Leroux_2016_cefotaxime <- function() {
     # their estimation by use of the model ... did not significantly improve
     # the fit of the data."). Applied to both CL and Q (clearance terms) and
     # to both V1 and V2 (volume terms).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Leroux 2016 Results: fixed at 0.75
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on Q (unitless)")   # Leroux 2016 Results: fixed at 0.75
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on V1 (unitless)")  # Leroux 2016 Results: fixed at 1
-    e_wt_vp <- fixed(1.00); label("Allometric exponent on V2 (unitless)")  # Leroux 2016 Results: fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Leroux 2016 Results: fixed at 0.75
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent on Q (unitless)")   # Leroux 2016 Results: fixed at 0.75
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on V1 (unitless)")  # Leroux 2016 Results: fixed at 1
+    cov_wt_vp <- fixed(1.00); label("Allometric exponent on V2 (unitless)")  # Leroux 2016 Results: fixed at 1
 
     # Maturation effects on CL (Leroux 2016 Table 4 final model). Both
     # exponents estimated (not fixed). FGA = (GA / 30)^theta_5,
     # FPNA = (PNA_days / 12)^theta_6. The PNA term is reparameterised
     # in model() to use the canonical PNA in months (1.665 kg reference
     # weight stays as-is for WT in kg).
-    e_ga_cl  <- 2.27; label("Gestational-age exponent on CL; FGA = (GA / 30)^e_ga_cl (unitless)")  # Leroux 2016 Table 4: theta_5 = 2.27
-    e_pna_cl <- 0.28; label("Postnatal-age exponent on CL; FPNA = (PNA_months / 0.3943)^e_pna_cl (unitless)") # Leroux 2016 Table 4: theta_6 = 0.28
+    cov_ga_cl  <- 2.27; label("Gestational-age exponent on CL; FGA = (GA / 30)^cov_ga_cl (unitless)")  # Leroux 2016 Table 4: theta_5 = 2.27
+    cov_pna_cl <- 0.28; label("Postnatal-age exponent on CL; FPNA = (PNA_months / 0.3943)^cov_pna_cl (unitless)") # Leroux 2016 Table 4: theta_6 = 0.28
 
     # Inter-individual variability. Leroux 2016 Table 4 reports "IIV (%) for
     # CL = 21.0" (CV%); under the exponential eta model documented in
@@ -105,15 +105,15 @@ Leroux_2016_cefotaxime <- function() {
     # PNA: paper uses days with reference 12 days; canonical PNA is months,
     #   so the reference is converted to 12 / 30.4375 = 0.3943 months and
     #   the input column is expected to carry PNA in months.
-    fga  <- (GA / 30)^e_ga_cl
-    fpna <- (PNA / 0.3943)^e_pna_cl
+    fga  <- (GA / 30)^cov_ga_cl
+    fpna <- (PNA / 0.3943)^cov_pna_cl
 
     # Individual PK parameters. WT (current weight) in kg with reference
     # 1.665 kg = 1665 g per Leroux 2016 Table 4.
-    cl <- exp(lcl + etalcl) * (WT / 1.665)^e_wt_cl * fga * fpna
-    vc <- exp(lvc)          * (WT / 1.665)^e_wt_vc
-    vp <- exp(lvp)          * (WT / 1.665)^e_wt_vp
-    q  <- exp(lq)           * (WT / 1.665)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 1.665)^cov_wt_cl * fga * fpna
+    vc <- exp(lvc)          * (WT / 1.665)^cov_wt_vc
+    vp <- exp(lvp)          * (WT / 1.665)^cov_wt_vp
+    q  <- exp(lq)           * (WT / 1.665)^cov_wt_q
 
     # Two-compartment IV; cefotaxime is given as a direct IV injection or
     # short (15-30 min) IV infusion into the central compartment.

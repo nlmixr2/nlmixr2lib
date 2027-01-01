@@ -31,6 +31,7 @@ example_models:
 - Leber_2023_everolimus_sheep.R
 - Leber_2023_methylprednisolone_sheep.R
 - Spiric_2026_amikacin.R
+- Scharf_2022_vancomycin.R
 notes: 'Named `ACTIVE` rather than `STATUS` on the same split the RRT family uses:
   hemoadsorption is administered as a discrete, usually short session (6 h in Leber
   2023, and commonly 8-24 h in critical care), so the per-time-point gate is the useful

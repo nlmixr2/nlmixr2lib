@@ -106,7 +106,7 @@ Hartmann_2026_nintedanib_fvcpp <- function() {
       reference_category = "0 (adult), the level the adult prior describes.",
       notes = paste(
         "Time-fixed per subject. Effect on the annual rate of change:",
-        "slope = slope_placebo + e_child_slope_placebo * CHILD, i.e. an",
+        "slope = slope_placebo + cov_child_slope_placebo * CHILD, i.e. an",
         "ADDITIVE offset in percent predicted per year, from the final",
         "control stream (Data S1) TVPLSL = PLSLCOV + TVPLSL with",
         "PLSLCOV = PLSLSTUDYN337 = THETA(5).",
@@ -272,7 +272,7 @@ Hartmann_2026_nintedanib_fvcpp <- function() {
     slope_placebo <- -4.74; label("Typical adult annual rate of change in FVC percent predicted under placebo; % predicted/year (%/year)")  # Table 2 row 'Slope' = -4.74 %/year (RSE 4.24%), footnote a 'Supported by adult priors'; Data S1 $THETA 1 initial -4.78463, identical to the $THETAP adult prior. The Discussion quotes the adult rate as -4.78%/year
 
     # ----- Pediatric offset on the slope (released from the adult prior) -----
-    e_child_slope_placebo <- 2.28; label("Additive change in the annual rate of change in FVC percent predicted for a pediatric patient; % predicted/year (%/year)")  # Table 2 row 'Pediatric change in slope' = 2.28 %/year (RSE 41.2%), footnote b 'Translating into a slope of -2.45FVC%predicted/year for a pediatric patient'; -4.74 + 2.28 = -2.46. Data S1 $THETA 5 initial (-1.00,4.7832,20). Section 3.4: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
+    cov_child_slope_placebo <- 2.28; label("Additive change in the annual rate of change in FVC percent predicted for a pediatric patient; % predicted/year (%/year)")  # Table 2 row 'Pediatric change in slope' = 2.28 %/year (RSE 41.2%), footnote b 'Translating into a slope of -2.45FVC%predicted/year for a pediatric patient'; -4.74 + 2.28 = -2.46. Data S1 $THETA 5 initial (-1.00,4.7832,20). Section 3.4: with the covariate describing the difference in slope for pediatric patients, the pediatric slope was released from the adult prior
 
     # ----- Emax drug effect (supported by the adult prior) -----
     emax <- 4.17; label("Maximum improvement in the annual rate of change in FVC percent predicted over placebo; % predicted/year (%/year)")  # Table 2 row 'Rate of change in FVC %predicted at maximum drug effect (Emax)' = 4.17 %/year (RSE 12.6%), footnote a 'Supported by adult priors'; Data S1 $THETA 2 initial 4.33916, identical to the $THETAP adult prior
@@ -299,7 +299,7 @@ Hartmann_2026_nintedanib_fvcpp <- function() {
     # Control stream: TVPLSL = THETA(1); TVPLSL = PLSLCOV + TVPLSL;
     # PLSL = TVPLSL + ETA(1)*TVETAPLSL. The eta is ADDITIVE, in
     # % predicted per year, so an individual slope may be positive.
-    slope_i <- slope_placebo + e_child_slope_placebo * CHILD + etaslope_placebo
+    slope_i <- slope_placebo + cov_child_slope_placebo * CHILD + etaslope_placebo
 
     # ----- Emax disease-modifying drug effect -----
     # Control stream: DREFF = EMAX*CPREPRED/(EC50+CPREPRED). A placebo

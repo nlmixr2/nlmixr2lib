@@ -47,9 +47,9 @@ The same information is available programmatically via
 | `lvc` (V1, 70 kg) | log(3.9) L | Table 5, final model |
 | `lq` (Q, 70 kg) | log(1.6) L/min | Table 5, final model |
 | `lvp` (V2, 70 kg) | log(21.2) L | Table 5, final model |
-| `e_oct1_asg0_cl` | log(0.83) | Table 5 'Factor for OCT1 homozygotes' |
-| `e_wt_cl` (CL and Q) | 0.75, fixed | Table 5 gamma CL, gamma Q; Eq. 2 |
-| `e_wt_vc` (V1 and V2) | 1, fixed | Table 5 gamma V1, gamma V2; Eq. 2 |
+| `cov_oct1_asg0_cl` | log(0.83) | Table 5 'Factor for OCT1 homozygotes' |
+| `cov_wt_cl` (CL and Q) | 0.75, fixed | Table 5 gamma CL, gamma Q; Eq. 2 |
+| `cov_wt_vc` (V1 and V2) | 1, fixed | Table 5 gamma V1, gamma V2; Eq. 2 |
 | `etalcl` | 0.173^2 | Table 5 'Omega on CL' = 0.173, read as an SD |
 | `propSd` | 0.2478 | Table 5 'Residual error, Proportional', read as an SD |
 | Final covariate model | n/a | Supplement Table 2, run 10 |

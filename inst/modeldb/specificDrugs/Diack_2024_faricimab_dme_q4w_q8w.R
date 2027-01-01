@@ -70,9 +70,9 @@ Diack_2024_faricimab_dme_q4w_q8w <- function() {
     # Supplementary Table S3, 'Q4W, Q8W at W52' block (PDF screenshot verified
     # for minus signs dropped by text extraction).
     logit_ref <- -1.51; label("Logit intercept for Q4W or Q8W dosing at Week 52 in DME (unitless)") # Table S3: Intercept = -1.51 (SE 0.5421, RSE 35.89%, 95% CI -2.573 to -0.4478, P = 0.005)
-    e_thalf_vitreous_logit <- -0.1777; label("Log-odds of Q4W/Q8W dosing per 1 day increase in VH t1/2 (1/day)") # Table S3: VH t1/2 = -0.1777 (SE 0.05093, RSE 28.67%, 95% CI -0.2775 to -0.07783, P < 0.0005)
-    e_central_subfield_thickness_bl_logit <- 0.004783; label("Log-odds of Q4W/Q8W dosing per 1 um increase in baseline CST (1/um)") # Table S3: CST = 0.004783 (SE 0.000802, RSE 16.78%, 95% CI 0.00321-0.006355, P < 0.0005)
-    e_treatment_naive_logit <- -0.6854; label("Log-odds shift for treatment-naive vs previously treated DME patients (unitless)") # Table S3: Naive = -0.6854 (SE 0.2255, RSE 32.9%, 95% CI -1.127 to -0.2434, P = 0.002)
+    cov_thalf_vitreous_logit <- -0.1777; label("Log-odds of Q4W/Q8W dosing per 1 day increase in VH t1/2 (1/day)") # Table S3: VH t1/2 = -0.1777 (SE 0.05093, RSE 28.67%, 95% CI -0.2775 to -0.07783, P < 0.0005)
+    cov_central_subfield_thickness_bl_logit <- 0.004783; label("Log-odds of Q4W/Q8W dosing per 1 um increase in baseline CST (1/um)") # Table S3: CST = 0.004783 (SE 0.000802, RSE 16.78%, 95% CI 0.00321-0.006355, P < 0.0005)
+    cov_treatment_naive_logit <- -0.6854; label("Log-odds shift for treatment-naive vs previously treated DME patients (unitless)") # Table S3: Naive = -0.6854 (SE 0.2255, RSE 32.9%, 95% CI -1.127 to -0.2434, P = 0.002)
 
     # Bernoulli source likelihood (R glm); fixed placeholder additive SD.
     addSd_prob_q4w_q8w_w52 <- fixed(0.001); label("Placeholder additive residual SD on typical-value event probability; Bernoulli source likelihood; not published (fraction)") # not from source; see vignette Assumptions and deviations
@@ -80,9 +80,9 @@ Diack_2024_faricimab_dme_q4w_q8w <- function() {
 
   model({
     logit_q4w_q8w_w52 <- logit_ref +
-      e_thalf_vitreous_logit * THALF_VITREOUS +
-      e_central_subfield_thickness_bl_logit * CENTRAL_SUBFIELD_THICKNESS_BL +
-      e_treatment_naive_logit * TREATMENT_NAIVE
+      cov_thalf_vitreous_logit * THALF_VITREOUS +
+      cov_central_subfield_thickness_bl_logit * CENTRAL_SUBFIELD_THICKNESS_BL +
+      cov_treatment_naive_logit * TREATMENT_NAIVE
     prob_q4w_q8w_w52 <- expit(logit_q4w_q8w_w52)
     prob_q4w_q8w_w52 ~ add(addSd_prob_q4w_q8w_w52)
   })

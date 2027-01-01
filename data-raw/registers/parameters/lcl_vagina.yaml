@@ -31,7 +31,7 @@ example_models:
 - Leung_2023_tenofovir.R
 - Leung_2023_emtricitabine.R
 notes: 'The metabolite members take the tissue AND the metabolite token. This is a
-  deliberate exception to the single-suffix advice in the `tfvdp` entry of `compartment-names.md`:
+  deliberate exception to the single-suffix advice in the `tfvdp` entry of `data-raw/registers/compartments/`:
   these names are registered explicitly, so they validate as canonical without `.isPkParam()`
   having to strip two suffixes.'
 gloss: canonical log-transformed clearances out of a mucosal-tissue compartment

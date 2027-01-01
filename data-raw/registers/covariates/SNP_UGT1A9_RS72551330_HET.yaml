@@ -1,0 +1,20 @@
+names:
+- SNP_UGT1A9_RS72551330_HET
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *UGT1A9* \*3 98T>C coding polymorphism
+  (rs72551330; M33T substitution), which reduces UGT1A9 activity for some substrates.
+  1 = heterozygous (T/C); 0 = wild type (T/T). Time-fixed per subject (germline genotype).'
+reference_category: 0 (T/T wild type).
+source_aliases:
+- alias: RS30
+  note: '`RS30` -- used in `Marshall_2021_ertugliflozin_ugt1a9_auc.R` (0 = T/T, 1 = T/C).'
+  from: bullet
+example_models:
+- Marshall_2021_ertugliflozin_ugt1a9_auc.R
+notes: 'No homozygous (C/C) carriers were present in the founding data set (Marshall
+  2021); a source that models them should register `SNP_UGT1A9_RS72551330_HOM` alongside
+  this entry rather than recoding this column.'
+gloss: canonical for UGT1A9 *3 heterozygote indicator
+section: Pharmacogenomic SNPs

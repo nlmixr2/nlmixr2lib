@@ -12,8 +12,8 @@ source_aliases:
   note: '`DOSE_mgkg` -- Tran 2026 analysis-code column.'
   from: bullet
 example_models: Tran_2026_cis43ls.R
-notes: 'Reference: enters log Vc linearly and uncentred, `exp(e_dose_vc * DOSE_CIS43LS_MGKG)`
-  with `e_dose_vc = -0.0028` (Tran 2026 Table 1). Fitted doses: 10 and 40 mg/kg. Well-formed
+notes: 'Reference: enters log Vc linearly and uncentred, `exp(cov_dose_vc * DOSE_CIS43LS_MGKG)`
+  with `cov_dose_vc = -0.0028` (Tran 2026 Table 1). Fitted doses: 10 and 40 mg/kg. Well-formed
   member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A covariate, not the dosed
   amount: the infusion `amt` in mg is `DOSE_CIS43LS_MGKG * WT`, and the two must agree
   in a simulation.'

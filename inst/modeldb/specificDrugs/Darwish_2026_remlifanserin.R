@@ -149,8 +149,8 @@ Darwish_2026_remlifanserin <- function() {
     # Covariate effects. Both are the paper's own printed coefficients; the
     # equations they enter are quoted verbatim in Darwish 2026 Section 3.2 and
     # reproduced in model() below.
-    e_sexf_vc <- -131; label("Additive shift in apparent central volume for females (L)") # Table 1, 'Additive shift in V/F for females' = -131 (RSE 16.8%; bootstrap -131, 95% CI -174 to -90.4)
-    e_fed_tlag <- 0.290; label("Proportional shift in absorption lag time when dosed fed (unitless)") # Table 1, 'Proportional shift in ALAG1 for fed status' = 0.290 (RSE 10.4%)
+    cov_sexf_vc <- -131; label("Additive shift in apparent central volume for females (L)") # Table 1, 'Additive shift in V/F for females' = -131 (RSE 16.8%; bootstrap -131, 95% CI -174 to -90.4)
+    cov_fed_tlag <- 0.290; label("Proportional shift in absorption lag time when dosed fed (unitless)") # Table 1, 'Proportional shift in ALAG1 for fed status' = 0.290 (RSE 10.4%)
 
     # Interindividual variability. Darwish 2026 Table 1 prints IIV only as a
     # percent CV, so each variance below is back-transformed with the
@@ -184,9 +184,9 @@ Darwish_2026_remlifanserin <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
     # Darwish 2026 Section 3.2: V/F_i = 930 L - 131 * female_i
-    vc <- (exp(lvc) + e_sexf_vc * SEXF) * exp(etalvc)
+    vc <- (exp(lvc) + cov_sexf_vc * SEXF) * exp(etalvc)
     # Darwish 2026 Section 3.2: ALAG1_i = 0.0300 d * (1 + 0.290 * fed_i)
-    tlag <- exp(ltlag) * (1 + e_fed_tlag * FED) * exp(etaltlag)
+    tlag <- exp(ltlag) * (1 + cov_fed_tlag * FED) * exp(etaltlag)
 
     kel <- cl / vc
 

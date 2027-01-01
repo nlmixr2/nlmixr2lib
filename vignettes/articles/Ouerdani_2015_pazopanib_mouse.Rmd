@@ -45,8 +45,8 @@ Equations from Ouerdani 2015 Methods Equation 1 (preclinical fit with `n = 1`); 
 | `lk_cyto0` (a0)                | `log(0.251)`         | Table 1 preclinical a = 0.251 (RSE 13%)                                       |
 | `lk_res` (d)                   | `log(0.196)`         | Table 1 preclinical d = 0.196 (RSE 26%)                                       |
 | `lK0`                          | `log(543)`           | Table 1 preclinical K0 = 543 (RSE 15%)                                        |
-| `e_auc_pazo_k_aa` (b_c)        | `0.332`              | Table 1 preclinical b_c = 0.332 (RSE 15%)                                     |
-| `e_auc_pazo_k_cyto` (b_a)      | `fixed(0)`           | Paper text: ba initially estimated at 0.0002 then fixed to 0                  |
+| `cov_auc_pazo_k_aa` (b_c)        | `0.332`              | Table 1 preclinical b_c = 0.332 (RSE 15%)                                     |
+| `cov_auc_pazo_k_cyto` (b_a)      | `fixed(0)`           | Paper text: ba initially estimated at 0.0002 then fixed to 0                  |
 | `n`                            | `fixed(1)`           | Methods + Results: best preclinical fit at n = 1 (profile-tested 0.5-3)       |
 | `etalk_tumor`                  | `0.2809` (= 0.53^2)  | Table 1 preclinical IIV on k = 53% (RSE 108%)                                 |
 | `etalk_aa0`                    | `0.0361` (= 0.19^2)  | Table 1 preclinical IIV on c0 = 19% (RSE 127%)                                |

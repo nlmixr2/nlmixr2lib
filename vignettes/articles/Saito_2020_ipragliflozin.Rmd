@@ -112,14 +112,14 @@ consolidates the full provenance across both models.
 | Shared UGE layer | `lumax` (`FAC <= 18000`) | `72.3 g/24 h` (fixed; `72300 mg/24 h / 1000`) | ESM pp. 2-3 NONMEM `$PRED` |
 | Shared UGE layer | `lumax_hifac` (`FAC > 18000`) | `107 g/24 h` (fixed; `107000 mg/24 h / 1000`) | ESM pp. 2-3 NONMEM `$PRED` |
 | Shared UGE layer | `luec50` | `1590 ng*h/mL` (fixed) | ESM pp. 2-3 NONMEM `$PRED` |
-| Shared UGE layer | `e_fpg_umax` | `1.37` (fixed; ref `100 mg/dL`) | ESM pp. 2-3 NONMEM `$PRED` |
-| Shared UGE layer | `e_crcl_umax` | `0.623` (fixed; ref `90 mL/min`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `cov_fpg_umax` | `1.37` (fixed; ref `100 mg/dL`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `cov_crcl_umax` | `0.623` (fixed; ref `90 mL/min`) | ESM pp. 2-3 NONMEM `$PRED` |
 | FPG | Combined equation `fpg = FPG + st - de` | n/a | Main text Eq. 1; ESM p. 2 `$PRED` |
 | FPG | Delay `ce = uged * (1 - exp(-ke0 * t)) / (1 - exp(-ke0 * 52))` | `T = 52 weeks` | Main text Eqs. 3 & 6; ESM p. 2 `$PRED` |
 | FPG | Disease progression `st = dp * (1 - exp(-kpbo * t))` | n/a | Main text Eq. 4; ESM p. 2 `$PRED` |
 | FPG | `lec50` (`EC50`) | `39.4 g/24 h` (RSE 21.4%) | ESM Table S1; main text Eq. 5 |
 | FPG | `lemax` (`Emax` at `FPG = 162 mg/dL`) | `45.3 mg/dL` (RSE 8.30%) | ESM Table S1; main text Eq. 5 |
-| FPG | `e_fpg_emax` (`FPGB effect on Emax`) | `2.52` (RSE 5.30%, ref `162 mg/dL`) | ESM Table S1; main text Eq. 5 |
+| FPG | `cov_fpg_emax` (`FPGB effect on Emax`) | `2.52` (RSE 5.30%, ref `162 mg/dL`) | ESM Table S1; main text Eq. 5 |
 | FPG | `lke0` (`keq`) | `0.283 /week` (RSE 14.5%) | ESM Table S1; main text Eq. 6 |
 | FPG | `pmax` (`DP`) | `5.48 mg/dL` (RSE 28.5%) | ESM Table S1; main text Eq. 4 |
 | FPG | `lkpbo` (`K`) | `0.553 /week` (RSE 32.7%) | ESM Table S1; main text Eq. 4 |
@@ -133,7 +133,7 @@ consolidates the full provenance across both models.
 | HbA1c | Disease progression `st = dp * (1 - exp(-kpbo * t)) + slope_placebo * t` | n/a | Main text Eq. 7; ESM p. 3 `$PRED` |
 | HbA1c | `lec50` (`EC50`) | `24.1 g/24 h` (RSE 11.9%) | ESM Table S2; main text Eq. 8 |
 | HbA1c | `lemax` (`Emax` at `HBA1C = 7.9%`) | `1.56 %` (RSE 9.40%) | ESM Table S2; main text Eq. 8 |
-| HbA1c | `e_hba1c_emax` (`HBA1CB effect on Emax`) | `3.36` (RSE 13.8%, ref `7.9%`) | ESM Table S2; main text Eq. 8 |
+| HbA1c | `cov_hba1c_emax` (`HBA1CB effect on Emax`) | `3.36` (RSE 13.8%, ref `7.9%`) | ESM Table S2; main text Eq. 8 |
 | HbA1c | `pmax` (`DP`) | `0.0229 %` (RSE 795%) | ESM Table S2; main text Eq. 7 |
 | HbA1c | `lkpbo` (`K`) | `0.0708 /week` (RSE 22.2%) | ESM Table S2; main text Eq. 7 |
 | HbA1c | `slope_placebo` (`SL`) | `0.0123 %/week` (RSE 15.1%) | ESM Table S2; Discussion p. 960 (`0.0123% per week`) |

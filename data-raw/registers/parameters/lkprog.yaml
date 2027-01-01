@@ -7,7 +7,7 @@ role: First-order rate constant (1 / time) that sets how fast a disease-progress
   (time since onset, age, or study time). In a sigmoid trajectory it is the steepness
   of the transition; in a linear one it is the slope. Log form `lkprog` carries the
   `ini()` typical value and the exponential IIV `etalkprog` when the rate is constrained
-  positive; covariate effects are `e_<cov>_kprog`. The bare `kprog` is the `ini()`
+  positive; covariate effects are `cov_<cov>_kprog`. The bare `kprog` is the `ini()`
   name when the source estimates a signed rate or gives it an additive random effect.
 source_aliases:
 - alias: k

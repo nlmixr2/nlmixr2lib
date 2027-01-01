@@ -112,10 +112,9 @@ Zhang_2011_nutlin3a <- function() {
     etalkel   ~ log(1 + 0.064^2)  # Table 2 (IIV kel =  6.4%)
     etalvmax ~ 0.153    # log(0.406^2 + 1); Table 2 (IIV Vmax = 40.6%)
 
-    # Residual error (Table 2): 35.6% -- encoded as proportional SD on the
-    # linear scale. The paper does not state whether this is additive on
-    # log-scale (= proportional on linear scale) or strictly proportional;
-    # 35.6% is consistent with either interpretation for a fitted model.
+    # Residual error (Table 2): 35.6%. The paper does not state whether it is
+    # additive on log-transformed concentrations or proportional. Encoded as
+    # proportional.
     propSd   <- 0.356   ; label("Proportional residual error (fraction)")  # Table 2 (Residual error = 35.6%)
   })
 

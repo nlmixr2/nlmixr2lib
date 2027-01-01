@@ -160,15 +160,15 @@ Liu_2024_ciprofol <- function() {
     # Covariate effects, all on the log scale as printed in Equation 3. The
     # categorical effects keep the paper's sign and are applied to the
     # complement of the canonical indicator (see covariateData notes).
-    e_wt_cl <- 0.578; label("Power exponent of (WT / 62 kg) on CL (unitless)") # Table 2: 'Impact of body weight on CL' = 0.578 (RSE 11.7%); Eq. 3
-    e_age_vc <- 0.496; label("Power exponent of (AGE / 33 years) on V1 (unitless)") # Table 2: 'Impact of age on V1' = 0.496 (RSE 25.7%); Eq. 3
-    e_sexf_cl <- 0.089; label("Log-scale effect of female sex on CL (unitless)") # Eq. 3: +0.089 * (sex = female); Table 2 factor 1.09 (RSE 2.52%)
-    e_venous_cl <- -0.195; label("Log-scale effect of a venous sample on CL (unitless)") # Eq. 3: -0.195 * (blood sampling site = vein); Table 2 factor 0.823 (RSE 2.44%)
-    e_noncritill_cl <- -0.237; label("Log-scale effect of a non-ICU population on CL (unitless)") # Eq. 3: -0.237 * ICU; Table 2 'Impact of ICU on CL' factor 0.789 (RSE 4.36%)
-    e_shortinf_cl <- 0.229; label("Log-scale effect of a short-term-infusion study on CL (unitless)") # Eq. 3: +0.229 * FLG; Table 2 factor 1.26 (RSE 3.18%)
-    e_shortinf_vp <- -2.08; label("Log-scale effect of a short-term-infusion study on V2 (unitless)") # Eq. 3: -2.08 * FLG; Table 2 factor 0.125 (RSE 8.59%)
-    e_shortinf_q2 <- 0.802; label("Log-scale effect of a short-term-infusion study on Q3 (unitless)") # Eq. 3: +0.802 * FLG; Table 2 factor 2.23 (RSE 6.35%)
-    e_shortinf_vp2 <- -1.62; label("Log-scale effect of a short-term-infusion study on V3 (unitless)") # Eq. 3: -1.62 * FLG; Table 2 factor 0.198 (RSE 9.62%)
+    cov_wt_cl <- 0.578; label("Power exponent of (WT / 62 kg) on CL (unitless)") # Table 2: 'Impact of body weight on CL' = 0.578 (RSE 11.7%); Eq. 3
+    cov_age_vc <- 0.496; label("Power exponent of (AGE / 33 years) on V1 (unitless)") # Table 2: 'Impact of age on V1' = 0.496 (RSE 25.7%); Eq. 3
+    cov_sexf_cl <- 0.089; label("Log-scale effect of female sex on CL (unitless)") # Eq. 3: +0.089 * (sex = female); Table 2 factor 1.09 (RSE 2.52%)
+    cov_venous_cl <- -0.195; label("Log-scale effect of a venous sample on CL (unitless)") # Eq. 3: -0.195 * (blood sampling site = vein); Table 2 factor 0.823 (RSE 2.44%)
+    cov_noncritill_cl <- -0.237; label("Log-scale effect of a non-ICU population on CL (unitless)") # Eq. 3: -0.237 * ICU; Table 2 'Impact of ICU on CL' factor 0.789 (RSE 4.36%)
+    cov_shortinf_cl <- 0.229; label("Log-scale effect of a short-term-infusion study on CL (unitless)") # Eq. 3: +0.229 * FLG; Table 2 factor 1.26 (RSE 3.18%)
+    cov_shortinf_vp <- -2.08; label("Log-scale effect of a short-term-infusion study on V2 (unitless)") # Eq. 3: -2.08 * FLG; Table 2 factor 0.125 (RSE 8.59%)
+    cov_shortinf_q2 <- 0.802; label("Log-scale effect of a short-term-infusion study on Q3 (unitless)") # Eq. 3: +0.802 * FLG; Table 2 factor 2.23 (RSE 6.35%)
+    cov_shortinf_vp2 <- -1.62; label("Log-scale effect of a short-term-infusion study on V3 (unitless)") # Eq. 3: -1.62 * FLG; Table 2 factor 0.198 (RSE 9.62%)
 
     # Diagonal IIV (control stream $OMEGA has six diagonal elements). Table 2
     # prints IIV in percent; the control stream's $OMEGA values (0.0361,
@@ -204,17 +204,17 @@ Liu_2024_ciprofol <- function() {
     cl <- exp(
       lcl +
         etalcl +
-        e_wt_cl * log(WT / 62) +
-        e_venous_cl * venous +
-        e_sexf_cl * SEXF +
-        e_shortinf_cl * shortinf +
-        e_noncritill_cl * noncritill
+        cov_wt_cl * log(WT / 62) +
+        cov_venous_cl * venous +
+        cov_sexf_cl * SEXF +
+        cov_shortinf_cl * shortinf +
+        cov_noncritill_cl * noncritill
     )
-    vc <- exp(lvc + etalvc + e_age_vc * log(AGE / 33))
+    vc <- exp(lvc + etalvc + cov_age_vc * log(AGE / 33))
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp + e_shortinf_vp * shortinf)
-    q2 <- exp(lq2 + etalq2 + e_shortinf_q2 * shortinf)
-    vp2 <- exp(lvp2 + etalvp2 + e_shortinf_vp2 * shortinf)
+    vp <- exp(lvp + etalvp + cov_shortinf_vp * shortinf)
+    q2 <- exp(lq2 + etalq2 + cov_shortinf_q2 * shortinf)
+    vp2 <- exp(lvp2 + etalvp2 + cov_shortinf_vp2 * shortinf)
 
     kel <- cl / vc
     k12 <- q / vc

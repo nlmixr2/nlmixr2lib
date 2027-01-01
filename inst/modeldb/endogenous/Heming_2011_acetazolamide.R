@@ -109,11 +109,11 @@ Heming_2011_acetazolamide <- function() {
     label("Maximal fractional increase in bicarbonate elimination Emax (unitless)")
 
     # Covariate effects on the bicarbonate baseline Bicar0 (Heming 2011 Table 2).
-    e_saps_ii_rbase <- -0.112
+    cov_saps_ii_rbase <- -0.112
     label("Power exponent of (SAPS_II/50) on Bicar0 (unitless)") # Table 2 'x SAPS II effect (SAPS II/50)' = -0.112 (39% rse)
-    e_chloride_rbase <- -1.18
+    cov_chloride_rbase <- -1.18
     label("Power exponent of (CHLORIDE/100) on Bicar0 (unitless)") # Table 2 'x Serum chloride effect (chloride/100)' = -1.18 (17% rse)
-    e_steroid_rbase <- 1.092
+    cov_steroid_rbase <- 1.092
     label("Multiplicative factor on Bicar0 if systemic corticosteroid present (unitless)") # Table 2 'x Corticosteroid effect, if present' = 1.092 (41% rse)
 
     # Between-subject variability (exponential). Table 2 reports Monolix omega
@@ -139,9 +139,9 @@ Heming_2011_acetazolamide <- function() {
     # Bicar0 = TV(Bicar0) * (SAPS II/50)^-0.112 * (chloride/100)^-1.18
     #          * (1.092 if systemic corticosteroid). Heming 2011 Table 2 / Results.
     rbase <- exp(lrbase + etalrbase) *
-      (SAPS_II / 50)^e_saps_ii_rbase *
-      (CHLORIDE / 100)^e_chloride_rbase *
-      e_steroid_rbase^CONMED_STEROID
+      (SAPS_II / 50)^cov_saps_ii_rbase *
+      (CHLORIDE / 100)^cov_chloride_rbase *
+      cov_steroid_rbase^CONMED_STEROID
 
     # Individual bicarbonate turnover-loss rate, reduced by concomitant
     # furosemide: kout = TV(kout) * [1 - DOSE_FUR/(DOSE_FUR + Fur50)].

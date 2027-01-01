@@ -75,10 +75,10 @@ Ramesh_2025_adtkd_umod_egfr <- function() {
 
     # Power covariate effects (Supplementary S1 Equation S2), centred on the
     # observation-weighted means printed in Supplementary S2.
-    e_age_base_t50max <- 0.93; label("Power exponent of age at first clinic visit on DPT50 (unitless)") # Table 2A beta_AFCV_DPT50 = 0.93 (RSE 2.05%)
-    e_crcl_base_hill_late <- -0.68; label("Power exponent of eGFR at first clinic visit on gamma2 (unitless)") # Table 2A beta_eGFR_FCV_gamma2 = -0.68 (RSE 28.9%)
-    e_age_base_hill_late <- 1.14; label("Power exponent of age at first clinic visit on gamma2 (unitless)") # Table 2A beta_AFCV_gamma2 = 1.14 (RSE 20.29%)
-    e_crcl_base_e0 <- 1; label("Power exponent of eGFR at first clinic visit on DP0 (unitless)") # Table 2A beta_eGFR_FCV_DP0 = 1 (RSE 1.38%)
+    cov_age_base_t50max <- 0.93; label("Power exponent of age at first clinic visit on DPT50 (unitless)") # Table 2A beta_AFCV_DPT50 = 0.93 (RSE 2.05%)
+    cov_crcl_base_hill_late <- -0.68; label("Power exponent of eGFR at first clinic visit on gamma2 (unitless)") # Table 2A beta_eGFR_FCV_gamma2 = -0.68 (RSE 28.9%)
+    cov_age_base_hill_late <- 1.14; label("Power exponent of age at first clinic visit on gamma2 (unitless)") # Table 2A beta_AFCV_gamma2 = 1.14 (RSE 20.29%)
+    cov_crcl_base_e0 <- 1; label("Power exponent of eGFR at first clinic visit on DP0 (unitless)") # Table 2A beta_eGFR_FCV_DP0 = 1 (RSE 1.38%)
 
     # Log-normal IIV. Table 2A prints omega as the SD of the random effect
     # with the %CV in brackets; the variances are written as log(1 + CV^2),
@@ -96,13 +96,13 @@ Ramesh_2025_adtkd_umod_egfr <- function() {
     # TIME = age at the visit, Supplementary S2).
     age <- t
 
-    e0 <- exp(le0 + etale0) * (CRCL_BASE / 43.4044)^e_crcl_base_e0
+    e0 <- exp(le0 + etale0) * (CRCL_BASE / 43.4044)^cov_crcl_base_e0
     imax <- expit(logitimax)
-    t50max <- exp(lt50max + etalt50max) * (AGE_BASE / 35.2138)^e_age_base_t50max
+    t50max <- exp(lt50max + etalt50max) * (AGE_BASE / 35.2138)^cov_age_base_t50max
     hill_i <- hill * exp(etahill)
     hill_late_i <- hill_late * exp(etahill_late) *
-      (CRCL_BASE / 43.4044)^e_crcl_base_hill_late *
-      (AGE_BASE / 35.2138)^e_age_base_hill_late
+      (CRCL_BASE / 43.4044)^cov_crcl_base_hill_late *
+      (AGE_BASE / 35.2138)^cov_age_base_hill_late
 
     # Asymmetric sigmoid of Supplementary S2 'Asymmetrical_Model_Code': the
     # Hill coefficient is gamma1 up to DPT50 and gamma2 beyond it. The two

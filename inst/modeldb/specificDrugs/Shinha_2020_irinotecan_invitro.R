@@ -115,13 +115,13 @@ Shinha_2020_irinotecan_invitro <- function() {
     # Simvastatin: CES2 expression halved, so Ep 0.004 -> 0.002 (Table II
     # 'w/ SV'; Section III.C 'set to 0.2% because the CES2 expression would be
     # half', citing ref. 20).
-    e_conmed_simvastatin_eh <- fixed(0.5); label("Fractional reduction of the CPT-11 extraction ratio with concomitant simvastatin (fraction)") # Table II 'Ep' w/ SV 0.002 vs 0.004 = 1 - 0.5
+    cov_conmed_simvastatin_eh <- fixed(0.5); label("Fractional reduction of the CPT-11 extraction ratio with concomitant simvastatin (fraction)") # Table II 'Ep' w/ SV 0.002 vs 0.004 = 1 - 0.5
 
     # PD: Eq. 7, cell density / control cell density = -0.086 * ln(AUC) + 0.512,
     # AUC of SN-38 in h*ng/uL. Built from the literature (ref. 17) before the
     # chip experiments and held constant here.
     viability_ref <- fixed(0.512); label("Cell density ratio at an SN-38 AUC of 1 h*ng/uL; fraction of control (fraction)") # Eq. 7 intercept 0.512
-    e_auc_sn38 <- fixed(-0.086); label("Change in cell density ratio per unit natural-log SN-38 AUC; fraction of control (fraction)") # Eq. 7 slope -0.086
+    cov_auc_sn38 <- fixed(-0.086); label("Change in cell density ratio per unit natural-log SN-38 AUC; fraction of control (fraction)") # Eq. 7 slope -0.086
   })
 
   model({
@@ -129,7 +129,7 @@ Shinha_2020_irinotecan_invitro <- function() {
     q_liver <- exp(lq_liver)
 
     # Simvastatin inhibits CES2-mediated conversion of CPT-11 (Table II)
-    eh_i <- eh * (1 - e_conmed_simvastatin_eh * CONMED_SIMVASTATIN)
+    eh_i <- eh * (1 - cov_conmed_simvastatin_eh * CONMED_SIMVASTATIN)
 
     # Eq. 5: k = CL / Vd = Q * E / Vd
     kel <- q_liver * eh_i / vc
@@ -148,6 +148,6 @@ Shinha_2020_irinotecan_invitro <- function() {
     # relationship is an empirical log-linear fit and is only meaningful for
     # SN-38 AUC values near the 72-h experimental range (about 3-20 h*ng/uL);
     # it diverges as auc_sn38 -> 0.
-    viability <- 100 * (viability_ref + e_auc_sn38 * log(auc_sn38))
+    viability <- 100 * (viability_ref + cov_auc_sn38 * log(auc_sn38))
   })
 }

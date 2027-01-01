@@ -198,21 +198,21 @@ Morganroth_2015_moxifloxacin <- function() {
     # and "Concentration-by-country interaction" rows). Encoded as
     # additive shifts on the intercept and slope respectively.
     # ------------------------------------------------------------------
-    e_race_white_int_ddqtcf <- fixed(2.58)
+    cov_race_white_int_ddqtcf <- fixed(2.58)
     label("Additive DDQTcF intercept shift in Caucasian (USA) subjects (ms)")
     # Morganroth 2015 Table 4 "Country" row: 2.58 ms (SE 1.82, P =
-    # 0.1606). Applied as e_race_white_int_ddqtcf * RACE_WHITE so
+    # 0.1606). Applied as cov_race_white_int_ddqtcf * RACE_WHITE so
     # Caucasian intercept = 1.71 + 2.58 = 4.29 ms, matching the "USA
     # Intercept" value in Table 4 "Estimates of prediction lines by
     # ethnicity" block. Encoded fixed() because the covariate effect
     # value is a reported estimate of the paper's Eq. 1 fixed-effects
     # regression, not a re-fittable IIV or residual parameter.
 
-    e_race_white_slope_ddqtcf <- fixed(-0.24)
+    cov_race_white_slope_ddqtcf <- fixed(-0.24)
     label("Additive DDQTcF slope shift in Caucasian (USA) subjects (ms/(ug/mL))")
     # Morganroth 2015 Table 4 "Concentration-by-country interaction"
     # row: -0.24 ms per ug/mL (SE 0.89, P = 0.7853). Applied as
-    # e_race_white_slope_ddqtcf * RACE_WHITE so Caucasian slope =
+    # cov_race_white_slope_ddqtcf * RACE_WHITE so Caucasian slope =
     # 2.58 - 0.24 = 2.34 ms per ug/mL, matching the "USA Slope vs
     # plasma concentration" value in Table 4 "Estimates of prediction
     # lines by ethnicity" block.
@@ -258,8 +258,8 @@ Morganroth_2015_moxifloxacin <- function() {
     #      DDQTcF = (alpha + rho * RACE_WHITE)
     #             + (beta + gamma * RACE_WHITE) * Cc
     # ================================================================
-    intercept_ddqtcf <- int_ddqtcf   + e_race_white_int_ddqtcf   * RACE_WHITE
-    slope_ind        <- slope_ddqtcf + e_race_white_slope_ddqtcf * RACE_WHITE
+    intercept_ddqtcf <- int_ddqtcf   + cov_race_white_int_ddqtcf   * RACE_WHITE
+    slope_ind        <- slope_ddqtcf + cov_race_white_slope_ddqtcf * RACE_WHITE
 
     DDQTcF <- intercept_ddqtcf + slope_ind * Cc
 

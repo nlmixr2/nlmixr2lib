@@ -24,6 +24,6 @@ notes: 'Reference: used with linear-deviation forms `(1 + slope * (IRON_BL - ref
   the circulating transport pool. For iron-replacement products whose model output
   is the drug-derived increment above the endogenous baseline, `IRON_BL` is the baseline
   that must be added back to predict total serum iron. The covariate-effect parameter
-  form is `e_iron_bl_<param>`.'
+  form is `cov_iron_bl_<param>`.'
 gloss: canonical for baseline (pre-dose) serum total iron concentration
 section: Hematology

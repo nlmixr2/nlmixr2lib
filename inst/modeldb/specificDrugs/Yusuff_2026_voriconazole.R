@@ -26,7 +26,7 @@ Yusuff_2026_voriconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 together with CYP2C19_PM = 0, i.e. the pooled normal (*1/*1), rapid (*1/*17) and ultrarapid (*17/*17) metabolizer 'wild-type' group of Yusuff 2026 Figure 2 and Figure S5.",
-      notes = "Yusuff 2026 estimates ONE shared effect for intermediate and poor metabolizers together ('patients carrying reduced-function alleles (intermediate/poor metabolizers) had 36% lower CL2 compared with normal metabolizers (beta = -0.44, RSE 60%)', Results and Table 2). It is encoded with the two register indicators summed, exp(e_cyp2c19impm_cl_late * (CYP2C19_IM + CYP2C19_PM)); the indicators are mutually exclusive, so the sum is 0 or 1. Genotype-to-phenotype map from Yusuff 2026 Results: IM = *1/*2 and *2/*17 (n = 12). The effect acts on the LATE intrinsic clearance only.",
+      notes = "Yusuff 2026 estimates ONE shared effect for intermediate and poor metabolizers together ('patients carrying reduced-function alleles (intermediate/poor metabolizers) had 36% lower CL2 compared with normal metabolizers (beta = -0.44, RSE 60%)', Results and Table 2). It is encoded with the two register indicators summed, exp(cov_cyp2c19impm_cl_late * (CYP2C19_IM + CYP2C19_PM)); the indicators are mutually exclusive, so the sum is 0 or 1. Genotype-to-phenotype map from Yusuff 2026 Results: IM = *1/*2 and *2/*17 (n = 12). The effect acts on the LATE intrinsic clearance only.",
       source_name = "CYP2C19 genotype (IM/PM vs WT)"
     ),
     CYP2C19_PM = list(
@@ -104,7 +104,7 @@ Yusuff_2026_voriconazole <- function() {
 
     # CYP2C19 intermediate/poor metabolizer effect on the late clearance,
     # natural-log scale: exp(-0.44) = 0.644, i.e. 36% lower CL2.
-    e_cyp2c19impm_cl_late <- -0.44; label("Log-scale effect of CYP2C19 IM/PM status on late clearance CL2 (unitless)") # Yusuff 2026 Table 2: genotype effect on CL2 = -0.44 (RSE 60.0%)
+    cov_cyp2c19impm_cl_late <- -0.44; label("Log-scale effect of CYP2C19 IM/PM status on late clearance CL2 (unitless)") # Yusuff 2026 Table 2: genotype effect on CL2 = -0.44 (RSE 60.0%)
 
     # IIV: log-normal; Table 2 prints CV% = sqrt(exp(omega^2) - 1) * 100,
     # so omega^2 = log(1 + CV^2). No IIV on CLseq0 or T1/2,seq (Table 2 'NC').
@@ -122,7 +122,7 @@ Yusuff_2026_voriconazole <- function() {
     # Individual parameters (log-normal IIV).
     vc <- exp(lvc + etalvc) * (WT / 70)
     cl_early <- exp(lcl + etalcl)
-    cl_late <- exp(lcl_late + e_cyp2c19impm_cl_late * (CYP2C19_IM + CYP2C19_PM) + etalcl_late)
+    cl_late <- exp(lcl_late + cov_cyp2c19impm_cl_late * (CYP2C19_IM + CYP2C19_PM) + etalcl_late)
     cl_t50 <- exp(lcl_t50 + etalcl_t50)
     cl_exp_component <- exp(lcl_exp_component)
     cl_exp_kdes <- exp(lcl_exp_kdes)

@@ -1,0 +1,30 @@
+names:
+- CP_SIMUROSERTIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of simurosertib (TAK-931; an oral
+  cell division cycle 7 kinase inhibitor), supplied directly as a time-varying covariate
+  rather than computed from a coupled PK model. Used in PD-only linear mixed-effects
+  concentration-ECG models (QTcF, heart rate, uncorrected QT with a population RR
+  correction) that take simurosertib exposure as an external input.
+source_aliases:
+- alias: C_TAK931
+  note: '`C_TAK931` -- the time-matched TAK-931 plasma concentration of Zhou 2022
+    (doi:10.1002/cpdd.1075) Equations 1 and 3.'
+  from: bullet
+example_models:
+- Zhou_2022_simurosertib_QTcF.R
+- Zhou_2022_simurosertib_HR.R
+- Zhou_2022_simurosertib_QTcP.R
+notes: 'Reference: enters as a direct linear-slope term `slope * CP_SIMUROSERTIB_NGML`;
+  the slopes are reported per ng/mL, so no in-model unit rescaling is needed. Set
+  to 0 on pre-dose records. Geometric mean steady-state Cmax is 231 ng/mL after
+  50 mg once daily and 341 ng/mL after 80 mg once daily (Zhou 2022 Results). Uses
+  the INN simurosertib rather than the development code TAK-931, matching the companion
+  population PK model `Zhou_2022_simurosertib.R`, which can supply a simulated concentration
+  trajectory. Specific scope; simurosertib-specific, following the `CP_<drug>_<units>`
+  family.'
+gloss: canonical for instantaneous simurosertib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

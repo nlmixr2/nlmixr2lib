@@ -659,7 +659,7 @@ rather than by the bulk of the interval.
 * **Lean body weight is registered as the canonical `FFM`, not `LBM`.** The
   paper calls the covariate "lean body weight" but computes it with the
   Janmahasatian equations (Supplemental Methods; Supplemental Table 3 footnote
-  a). `inst/references/covariate-columns.md` discriminates `FFM` from `LBM` by
+  a). `data-raw/registers/covariates/` discriminates `FFM` from `LBM` by
   the estimating formula -- `FFM` is defined as the Janmahasatian quantity,
   `LBM` covers the Boer / Hume / James forms -- so the canonical mapping is
   `FFM` with `source_name = "LBW"`. No value transformation is involved.

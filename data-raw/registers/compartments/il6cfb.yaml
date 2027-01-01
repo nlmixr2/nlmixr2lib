@@ -1,0 +1,12 @@
+names:
+- il6cfb
+role: 'Percent reduction from baseline in serum interleukin-6 (IL-6) concentration,
+  used as an inflammatory-marker endpoint by exposure-response models that fit the
+  percent change directly. **Sign convention: POSITIVE for improvement** (a lower
+  IL-6). Algebraic output in the founding model (no ODE state).'
+example_models: Breedveld_2018_etanercept_il6.R
+notes: Named under the `<state>cfb` convention. Distinct from `il6`, the absolute
+  IL-6 indirect-response state; `il6cfb` is a percent change and does not collide
+  with it.
+gloss: canonical percent reduction from baseline in serum interleukin-6 output
+section: Rheumatoid-arthritis joint-count and inflammatory-marker percent-change outputs

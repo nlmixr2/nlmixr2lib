@@ -1,0 +1,20 @@
+names:
+- TUMTP_MCA205
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subcutaneous murine MCA205 syngeneic fibrosarcoma tumor model, 0
+  = other syngeneic tumor model. Subject-level (time-fixed).
+reference_category: 0 (CT26 syngeneic tumor model in `Voronova_2021_imaradenant_mouse_qsp.R`,
+  when both `TUMTP_MC38` and `TUMTP_MCA205` are 0).
+source_aliases:
+- alias: Model
+  note: '`Model` (`Model == "MCA205"`) -- Voronova 2021 Monolix control stream `run01_finalref.mlxtran`
+    and Table S2 (`beta_MCA205`). Decompose into `TUMTP_MCA205 = as.integer(Model
+    == "MCA205")`.'
+  from: bullet
+example_models: Voronova_2021_imaradenant_mouse_qsp.R
+notes: Auto-approved member of the `TUMTP_<type>` family for preclinical syngeneic
+  tumor lines.
+gloss: canonical for murine MCA205 syngeneic fibrosarcoma tumor-model indicator
+section: Oncology

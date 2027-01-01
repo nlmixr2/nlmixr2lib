@@ -15,5 +15,6 @@ example_models:
 - Aouri_2017_rilpivirine.R
 - Goggin_2004_emfilermin.R
 - Heathman_2024_efavirenz.R
+- FDA_2007_terbinafine.R
 gloss: canonical bare zero-order absorption duration
 section: Bare structural PK parameters

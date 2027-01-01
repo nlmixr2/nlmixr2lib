@@ -2,6 +2,10 @@ names:
 - lkgrow
 type: paper-named-param
 role: Log-transformed counterpart of `kgrow` for use in `ini`.
-example_models: Hien_2017_cipargamin.R
+example_models:
+- Hien_2017_cipargamin.R
+- Nielsen_2007_semimechanistic_antibiotic_pd.R
+- Ahmad_2015_tetracycline_ecoli_susceptible.R
+- Zazo_2024_ceftazidime_avibactam_icu.R
 gloss: canonical log-transformed growth-rate parameter
 section: Paper-named mechanistic parameters

@@ -250,7 +250,7 @@ Alghamdi_2019_cycloserine <- function() {
     # Table 2 final model, row 'CL/ F (liter/h)' = 2.00 (RSE 11.9%). Results:
     # 'The CL/F of cycloserine was estimated to be 2.00 liter/h in healthy
     # subjects and 1.03 liter/h in patients'. This is the HEALTHY-subject
-    # value; the patient shift is e_patient_cl below.
+    # value; the patient shift is cov_patient_cl below.
 
     # ------------------------------------------------------------------------
     # Covariate effects. Methods gives the two functional forms explicitly;
@@ -262,16 +262,16 @@ Alghamdi_2019_cycloserine <- function() {
     # i.e. an exponential shift on a 0/1 indicator, and a power function of the
     # covariate normalised to its MEDIAN.
     # ------------------------------------------------------------------------
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Power exponent on (WT / 59.0) for V/F (unitless)")
     # Table 2 final model, row 'beta V, wt' = '1.00, fixed'. Results: 'followed
     # allometric scaling, with the exponent fixed to 1'.
-    e_patient_cl <- -0.660
+    cov_patient_cl <- -0.660
     label("Exponential shift on CL/F for TB/NTM patients vs healthy subjects (unitless)")
     # Table 2 final model, row 'beta CL, patients (vs HS)' = -0.660 (RSE 18.7%,
     # P < 0.0001). Applied to the PATIENT indicator (1 - DIS_HEALTHY); see
     # covariateData$DIS_HEALTHY for the polarity note.
-    e_crcl_cl <- 0.413
+    cov_crcl_cl <- 0.413
     label("Power exponent on (CRCL / 89.1) for CL/F (unitless)")
     # Table 2 final model, row 'beta CL, CrCL' = 0.413 (RSE 18.1%, P < 0.0001).
 
@@ -359,10 +359,10 @@ Alghamdi_2019_cycloserine <- function() {
     # ----------------------------------------------------------------------
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 59.0)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 59.0)^cov_wt_vc
     cl <- exp(lcl + etalcl + iov_cl) *
-      exp(e_patient_cl * dis_patient) *
-      (CRCL / 89.1)^e_crcl_cl
+      exp(cov_patient_cl * dis_patient) *
+      (CRCL / 89.1)^cov_crcl_cl
 
     # 3. Micro-constant.
     kel <- cl / vc

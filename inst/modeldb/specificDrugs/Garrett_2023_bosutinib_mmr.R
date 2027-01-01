@@ -59,14 +59,14 @@ Garrett_2023_bosutinib_mmr <- function() {
 
   ini({
     logit_ref <- -4.5; label("Logit of P(MMR) at Ctrough = 1 ng/mL (unitless)") # Table S2 MMR Intercept -4.5 (95% CI -6.1, -3.1); equation 1
-    e_ctrough_logit <- 1.3; label("Log-odds of MMR per unit increase in log(Ctrough) (unitless)") # Table S2 MMR log(Ctrough) 1.3 (1.0, 1.7); odds ratio 3.8 (2.7, 5.7); equation 1
+    cov_ctrough_logit <- 1.3; label("Log-odds of MMR per unit increase in log(Ctrough) (unitless)") # Table S2 MMR log(Ctrough) 1.3 (1.0, 1.7); odds ratio 3.8 (2.7, 5.7); equation 1
 
     # Placeholder residual, not from the source: the likelihood is Bernoulli.
     addSd_prob_mmr <- fixed(0.001); label("Placeholder additive residual SD on prob_mmr; the source likelihood is Bernoulli (fraction)") # not from source; see the vignette Assumptions and deviations
   })
 
   model({
-    logit_mmr <- logit_ref + e_ctrough_logit * log(CTROUGH)
+    logit_mmr <- logit_ref + cov_ctrough_logit * log(CTROUGH)
     prob_mmr <- expit(logit_mmr)
     prob_mmr ~ add(addSd_prob_mmr)
   })

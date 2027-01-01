@@ -96,20 +96,20 @@ below collects them in one place for review.
 | `lvc` (Vc_REF, L)                  | log(3.48) | Ahamadi 2017 Table 3, Vc = 3.48 L                                       |
 | `lq`  (Q_REF, L/day)               | log(0.795)| Ahamadi 2017 Table 3, Q = 0.795 L/day                                   |
 | `lvp` (Vp_REF, L)                  | log(4.06) | Ahamadi 2017 Table 3, Vp = 4.06 L                                       |
-| `e_wt_cl_q` (power, WT on CL/Q)    | 0.595     | Ahamadi 2017 Table 3, alpha for CL and Q                                |
-| `e_wt_vc_vp` (power, WT on Vc/Vp)  | 0.489     | Ahamadi 2017 Table 3, alpha for Vc or Vp                                |
-| `e_alb_cl` (power, ALB on CL)      | -0.907    | Ahamadi 2017 Table 3, ALB on CL                                         |
-| `e_tsld_cl` (power, TUM_SLD on CL) | 0.0872    | Ahamadi 2017 Table 3, BSLD on CL                                        |
-| `e_crcl_cl` (power, CRCL on CL)    | 0.135     | Ahamadi 2017 Table 3, eGFR on CL                                        |
-| `e_sexf_cl` (prop, female on CL)   | -0.152    | Ahamadi 2017 Table 3, Sex on CL                                         |
-| `e_nsclc_cl` (prop, NSCLC on CL)   | 0.145     | Ahamadi 2017 Table 3, Cancer type on CL                                 |
-| `e_ecog_ge1_cl` (prop, ECOG_GE1 on CL) | -0.0739 | Ahamadi 2017 Table 3, Baseline ECOG-PS on CL                          |
-| `e_ipi_cl` (prop, PRIOR_IPI on CL) | 0.140     | Ahamadi 2017 Table 3, IPI status on CL                                  |
-| `e_alb_vc` (power, ALB on Vc)      | -0.208    | Ahamadi 2017 Table 3, ALB on Vc                                         |
-| `e_sexf_vc` (prop, female on Vc)   | -0.134    | Ahamadi 2017 Table 3, Sex on Vc                                         |
-| `e_ipi_vc` (prop, PRIOR_IPI on Vc) | 0.0736    | Ahamadi 2017 Table 3, IPI status on Vc                                  |
+| `cov_wt_cl_q` (power, WT on CL/Q)    | 0.595     | Ahamadi 2017 Table 3, alpha for CL and Q                                |
+| `cov_wt_vc_vp` (power, WT on Vc/Vp)  | 0.489     | Ahamadi 2017 Table 3, alpha for Vc or Vp                                |
+| `cov_alb_cl` (power, ALB on CL)      | -0.907    | Ahamadi 2017 Table 3, ALB on CL                                         |
+| `cov_tsld_cl` (power, TUM_SLD on CL) | 0.0872    | Ahamadi 2017 Table 3, BSLD on CL                                        |
+| `cov_crcl_cl` (power, CRCL on CL)    | 0.135     | Ahamadi 2017 Table 3, eGFR on CL                                        |
+| `cov_sexf_cl` (prop, female on CL)   | -0.152    | Ahamadi 2017 Table 3, Sex on CL                                         |
+| `cov_nsclc_cl` (prop, NSCLC on CL)   | 0.145     | Ahamadi 2017 Table 3, Cancer type on CL                                 |
+| `cov_ecog_ge1_cl` (prop, ECOG_GE1 on CL) | -0.0739 | Ahamadi 2017 Table 3, Baseline ECOG-PS on CL                          |
+| `cov_ipi_cl` (prop, PRIOR_IPI on CL) | 0.140     | Ahamadi 2017 Table 3, IPI status on CL                                  |
+| `cov_alb_vc` (power, ALB on Vc)      | -0.208    | Ahamadi 2017 Table 3, ALB on Vc                                         |
+| `cov_sexf_vc` (prop, female on Vc)   | -0.134    | Ahamadi 2017 Table 3, Sex on Vc                                         |
+| `cov_ipi_vc` (prop, PRIOR_IPI on Vc) | 0.0736    | Ahamadi 2017 Table 3, IPI status on Vc                                  |
 | IIV block `etalcl + etalvc`        | c(0.134, 0.0, 0.0417) | Ahamadi 2017 Table 3, omega^2_CL/Q and omega^2_Vc/Vp; cov set to 0 (see Assumptions) |
-| `propSd`                           | 0.272     | Ahamadi 2017 Table 3, residual error SD                                 |
+| `expSd`                           | 0.272     | Ahamadi 2017 Table 3, residual error SD                                 |
 
 Equations: linear two-compartment micro-constant form with shared
 allometric scaling. The structural CL equation reproduces Ahamadi 2017
@@ -393,8 +393,8 @@ can be cross-checked against the packaged model:
 | Vc                                        | 3.48 L                             | `exp(lvc) = 3.48 L`                              |
 | Q                                         | 0.795 L/day                        | `exp(lq) = 0.795 L/day`                          |
 | Vp                                        | 4.06 L                             | `exp(lvp) = 4.06 L`                              |
-| Allometric exponent on CL/Q               | 0.595                              | `e_wt_cl_q = 0.595`                              |
-| Allometric exponent on Vc/Vp              | 0.489                              | `e_wt_vc_vp = 0.489`                             |
+| Allometric exponent on CL/Q               | 0.595                              | `cov_wt_cl_q = 0.595`                              |
+| Allometric exponent on Vc/Vp              | 0.489                              | `cov_wt_vc_vp = 0.489`                             |
 | Terminal half-life                        | 27.3 days                          | beta = (kel + k12 + k21 - sqrt((kel + k12 + k21)^2 - 4 kel k21)) / 2; t_1/2 = ln(2) / beta ~ 25.8 days at reference covariates (close, within 6%) |
 | Time to steady state                      | ~129 days                          | Visualised in the typical-value plot above       |
 | Accumulation factor (AUC) at Q3W          | ~2.2-fold                          | Reproducible by computing AUC_first / AUC_ss     |
@@ -467,10 +467,9 @@ land in the 25-30 day range for the typical reference subject.
   subjects had missing tumor burden and were imputed to the cohort
   median (86 mm) per Methods.
 - **Residual error.** Ahamadi 2017 used "additive residual error on
-  the log scale" (i.e., NONMEM `Y = LOG(F) + EPS(1)`), which is
-  equivalent to a proportional residual error in linear space with
-  SD = sigma. The packaged model encodes this as `Cc ~ prop(propSd)`
-  with `propSd = 0.272`.
+  the log scale" (i.e., NONMEM `Y = LOG(F) + EPS(1)`), a lognormal
+  residual. The packaged model encodes this as `Cc ~ lnorm(expSd)`
+  with `expSd = 0.272`.
 - **IV infusion duration.** All simulations use a 30-minute IV
   infusion (DUR = 0.5/24 day) matching the standard pembrolizumab
   administration in the KEYNOTE trials. The paper does not specify

@@ -15,7 +15,7 @@ OrtizZacarias_2018_fosfomycin_iv <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Ortiz Zacarias 2018 Sect. 2.2 Covariates: 'A mean-centered linear relationship between creatinine clearance (CLCR) and clearance (CL) was reported, and incorporated as such in the simulated clearance for the ith individual', Equation 5: CLi = [CLTV + 0.0141 * (CLCR,i - 103)] * exp(gi). The centering constant 103 mL/min and the simulated CLCR distribution (mean 103, SD 41 mL/min, truncated at the minimum and maximum reported values) were taken from Sauermann et al. (reference 32 of the source paper), NOT from the cohort the PK parameters came from. The estimating equation for CLCR is not named in the source paper; the values are raw mL/min with no BSA normalization, which is within scope of the canonical CRCL column per inst/references/covariate-columns.md. Because the effect is additive and mean-centered, exp(lcl) is the typical CL at CLCR = 103 mL/min, not a renal-function-free intercept.",
+      notes = "Source column CLCR. Ortiz Zacarias 2018 Sect. 2.2 Covariates: 'A mean-centered linear relationship between creatinine clearance (CLCR) and clearance (CL) was reported, and incorporated as such in the simulated clearance for the ith individual', Equation 5: CLi = [CLTV + 0.0141 * (CLCR,i - 103)] * exp(gi). The centering constant 103 mL/min and the simulated CLCR distribution (mean 103, SD 41 mL/min, truncated at the minimum and maximum reported values) were taken from Sauermann et al. (reference 32 of the source paper), NOT from the cohort the PK parameters came from. The estimating equation for CLCR is not named in the source paper; the values are raw mL/min with no BSA normalization, which is within scope of the canonical CRCL column per data-raw/registers/covariates/. Because the effect is additive and mean-centered, exp(lcl) is the typical CL at CLCR = 103 mL/min, not a renal-function-free intercept.",
       source_name = "CLCR"
     )
   )
@@ -52,7 +52,7 @@ OrtizZacarias_2018_fosfomycin_iv <- function() {
 
     # Covariate effect. Equation 5 is additive and mean-centered at
     # 103 mL/min, so the slope carries units of L/h per mL/min.
-    e_crcl_cl <- 0.0141
+    cov_crcl_cl <- 0.0141
     label("Slope of the mean-centered linear CLCR effect on CL (L/h/(mL/min))") # Table 1 row 'COV CLCR-CL' = 0.0141; Equation 5
 
     # Inter-individual variability. Sect. 2.1: 'IIV was reported to be
@@ -77,7 +77,7 @@ OrtizZacarias_2018_fosfomycin_iv <- function() {
     # Individual clearance follows Equation 5 exactly: the mean-centered
     # additive CLCR term is added to the typical clearance BEFORE the
     # multiplicative log-normal eta is applied.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 103)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 103)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

@@ -127,7 +127,7 @@ Setiawan_2022_levofloxacin <- function() {
     # ------------------------------------------------------------------------
     lcl <- log(0.358)
     label("Intercept of the linear CL ~ eGFR relationship (L/h)") # Results: CL = (0.044*eGFR) + 0.358
-    e_crcl_cl <- 0.044
+    cov_crcl_cl <- 0.044
     label("eGFR slope on CL (L/h/(mL/min/1.73 m^2))") # Results: CL = (0.044*eGFR) + 0.358
 
     # Volumes and intercompartmental clearance: Table 2 MEAN of the NPAG
@@ -174,7 +174,7 @@ Setiawan_2022_levofloxacin <- function() {
     # 1. Individual parameters. eGFR CKD-EPI (CRCL, mL/min/1.73 m^2) acts on
     #    clearance only, additively on the linear scale (Results equation), with
     #    log-normal IIV around the covariate-predicted value.
-    cl <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

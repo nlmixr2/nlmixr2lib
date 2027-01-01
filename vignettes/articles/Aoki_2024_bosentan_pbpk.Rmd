@@ -561,7 +561,7 @@ and those two models should be extracted from that paper.
   sub-compartments of the dispersion liver are named `is_liver1..5` and
   `int_liver1..5`, following the canonical PBPK sub-compartment stems
   (`is_` interstitial/extracellular, `int_` intracellular) of
-  `inst/references/compartment-names.md`; only the 1..5 dispersion index is
+  `data-raw/registers/compartments/`; only the 1..5 dispersion index is
   paper-specific and it is declared in `paper_specific_compartments`. The
   paper's `C_HepEx`/`C_Hep`, `X_FreeR`/`X_RDcomplex` and `R_Occupancy` map to
   these, to the canonical `target`/`complex`, and to `occupancy` respectively.

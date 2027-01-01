@@ -133,21 +133,21 @@ in `inst/modeldb/specificDrugs/Mehta_2018_*.R`. Collected here:
 | FF | `lvc` | `fixed(0.31)` (1.36 L) | Table 1, V2/F row, "(Fixed)"; Suppl. Table 1 `$THETA 0.31 FIX` |
 | FF | `lq` | 5.74 (311 L/h) | Table 1, Q/F row, "Combined Model Ln Estimates" |
 | FF | `lvp` | 4.66 (106 L) | Table 1, V3/F row, "Combined Model Ln Estimates" |
-| FF | `e_race_*_cl` | `fixed(0)` | Suppl. Table 1 `$PK` CLRACE1 block (form only); no Table 1 row |
+| FF | `cov_race_*_cl` | `fixed(0)` | Suppl. Table 1 `$PK` CLRACE1 block (form only); no Table 1 row |
 | FF | `addSd` | `fixed(0)` | Suppl. Table 1 `$PROB ... CONST ERROR`, `Y=IPRED+SIG*ERR(1)` (form only) |
 | UMEC | `lka` | log(40.3) | Table 2, umeclidinium KA row (RSE 300%) |
 | UMEC | `lcl` | log(210) | Table 2, umeclidinium CL/F row (RSE 2.9%) |
 | UMEC | `lvc` | log(1170) | Table 2, umeclidinium V2/F row (RSE 1.12%) |
 | UMEC | `lq` | log(854) | Table 2, umeclidinium Q/F row (RSE 5.4%) |
 | UMEC | `lvp` | log(16200) | Table 2, umeclidinium V3/F row (RSE 7.28%) |
-| UMEC | `e_wt_cl`, `e_age_cl`, `e_crcl_cl`, `e_wt_vc` | `fixed(0)` | Suppl. Table 2 `$PK MU_1`/`MU_2` (form only); no Table 2 rows |
+| UMEC | `cov_wt_cl`, `cov_age_cl`, `cov_crcl_cl`, `cov_wt_vc` | `fixed(0)` | Suppl. Table 2 `$PK MU_1`/`MU_2` (form only); no Table 2 rows |
 | UMEC | `addSd`, `propSd` | `fixed(0)` | Suppl. Table 2 `$ERROR SD=SQRT(SIG*SIG+SIG2*SIG2)` (form only) |
 | VI | `lka` | log(19.6) | Table 2, vilanterol KA row (RSE 9.5%) |
 | VI | `lcl` | log(41.6) | Table 2, vilanterol CL/F row (RSE 1.5%) |
 | VI | `lvc` | log(271) | Table 2, vilanterol V2/F row (RSE 2.1%) |
 | VI | `lq` | log(116) | Table 2, vilanterol Q/F row (RSE 4.4%) |
 | VI | `lvp` | log(1280) | Table 2, vilanterol V3/F row (RSE 4.6%) |
-| VI | `e_wt_cl`, `e_age_cl` | `fixed(0)` | Suppl. Table 3 `$PK MU_1` (form only); no Table 2 rows |
+| VI | `cov_wt_cl`, `cov_age_cl` | `fixed(0)` | Suppl. Table 3 `$PK MU_1` (form only); no Table 2 rows |
 | VI | `addSd`, `propSd` | `fixed(0)` | Suppl. Table 3 `$ERROR SD=SQRT(SIG*SIG+SIG2*SIG2)` (form only) |
 | all | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Suppl. Tables 1-3, `$SUBROUTINES ADVAN4 TRANS4` |
 | all | `Cc <- central / vc` | n/a | Suppl. Tables 1-3, `S2 = V2/1000` (see Units) |

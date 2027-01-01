@@ -119,7 +119,7 @@ Every `ini()` value carries an in-file comment naming its origin. Collected here
 | `lkfeces` (paper k10) | 1.24 1/h (SD 0.55) | Table 1, row k10 |
 | `lktr` (paper k23) | 0.34 1/h (SD 0.10) | Table 1, row k23 |
 | `lkbile` (paper kb) | 0.50 1/h (SD 0.18) | Table 1, row kb |
-| `e_crcl_cl` | 0.0141 L/h per mL/min | Table 1, row COV CLCR-CL; Equation 5 |
+| `cov_crcl_cl` | 0.0141 L/h per mL/min | Table 1, row COV CLCR-CL; Equation 5 |
 | CLCR centering value | 103 mL/min | Equation 5; Section 2.2 (from Sauermann et al.) |
 | `etalcl` | 0.238 (variance) | Table 1, CL row, IIV column |
 | `etalvc` | 0.238 * 1.64 = 0.39032 (variance) | Table 1, Vc row, IIV column (printed literally as `0.238 * 1.64`) |

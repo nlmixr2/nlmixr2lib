@@ -62,9 +62,9 @@ home dose) were collected at week 24.
 | `lka` absorption rate constant | 1.34 1/h | Supplemental Table 2 |
 | `lfdepot` relative bioavailability | 1 (fixed) | Supplemental Table 2 |
 | `ltlag` absorption lag time | 0.442 h | Supplemental Table 2 |
-| `e_rifampicin_cl` rifampicin effect on CL | +99.1% | Supplemental Table 2; Results; Abstract |
-| `e_selfadmin_iov` BOV-on-F scaling after an unobserved dose | 2.13-fold | Supplemental Table 2; Results |
-| `e_ffm_cl`, `e_ffm_vc` allometric exponents, 20 kg FFM reference | 0.75, 1 (fixed) | appendix p 4; Supplemental Table 2 footnote b; Supplemental Figure 5 caption |
+| `cov_rifampicin_cl` rifampicin effect on CL | +99.1% | Supplemental Table 2; Results; Abstract |
+| `cov_selfadmin_iov` BOV-on-F scaling after an unobserved dose | 2.13-fold | Supplemental Table 2; Results |
+| `cov_ffm_cl`, `cov_ffm_vc` allometric exponents, 20 kg FFM reference | 0.75, 1 (fixed) | appendix p 4; Supplemental Table 2 footnote b; Supplemental Figure 5 caption |
 | `etalcl` BSV CL | 23.0% CV -> omega^2 0.0529 | Supplemental Table 2, footnote c |
 | `etaiov_ka_*` BOV ka | 85.1% CV -> 0.724 | Supplemental Table 2, footnote c |
 | `etaiov_fdepot_*` BOV F | 42.5% CV -> 0.181 | Supplemental Table 2, footnote c |

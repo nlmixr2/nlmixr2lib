@@ -102,7 +102,7 @@ Meenks_2023_flucloxacillin <- function() {
     # fr is dimensionless ('the unbound renal clearance of flucloxacillin
     # divided by the creatinine clearance', Table 2 footnote), so model()
     # converts CLcr from mL/min to L/h before multiplying.
-    e_crcl_cl <- 19
+    cov_crcl_cl <- 19
     label("Ratio fr of unbound flucloxacillin clearance to CKD-EPI creatinine clearance (unitless)") # Table 2 final model fr (CL/CLcr) = 19 [RSE 13%]; bootstrap median 19 (95% CI 12-27)
 
     # Unbound volume of distribution, per 70 kg total body weight.
@@ -121,7 +121,7 @@ Meenks_2023_flucloxacillin <- function() {
     # so the signed exponent stored here is -0.67 (fu falls as albumin
     # rises). ex carries its own log-normal IIV in Table 2, applied
     # multiplicatively to the signed exponent in model().
-    e_alb_fu <- -0.67
+    cov_alb_fu <- -0.67
     label("Power exponent of (ALB / 21.2) on fu; printed as -ex (unitless)") # Table 2 final model ex = 0.67 [RSE 16%]; bootstrap median 0.63 (95% CI 0.29-1.14); sign from the printed equation (Alb/21.2)^-ex
 
     # ------------------------------------------------------------------
@@ -133,10 +133,10 @@ Meenks_2023_flucloxacillin <- function() {
     #   fu 26% -> log(1 + 0.26^2) = 0.065413
     #   ex 88% -> log(1 + 0.88^2) = 0.573462
     # ------------------------------------------------------------------
-    etae_crcl_cl ~ 0.408195 # Table 2 final model 'IIV fr' = 71% (bootstrap 70%)
+    etacov_crcl_cl ~ 0.408195 # Table 2 final model 'IIV fr' = 71% (bootstrap 70%)
     etalvc ~ 0.533917 # Table 2 final model 'IIV V' = 84% (bootstrap 80%)
     etalfu ~ 0.065413 # Table 2 final model 'IIV fu' = 26% (bootstrap 23%)
-    etae_alb_fu ~ 0.573462 # Table 2 final model 'IIV ex' = 88% (bootstrap 78%)
+    etacov_alb_fu ~ 0.573462 # Table 2 final model 'IIV ex' = 88% (bootstrap 78%)
 
     # ------------------------------------------------------------------
     # Residual error: proportional on each endpoint (Additional file 1:
@@ -153,7 +153,7 @@ Meenks_2023_flucloxacillin <- function() {
   model({
     # 1. Individual unbound clearance: CL = fr * CLcr (Results equation),
     #    with CLcr converted from mL/min/1.73 m^2 to L/h (* 60 / 1000).
-    fr <- e_crcl_cl * exp(etae_crcl_cl)
+    fr <- cov_crcl_cl * exp(etacov_crcl_cl)
     cl <- fr * CRCL * 60 / 1000
 
     # 2. Unbound volume, linear in total body weight per 70 kg.
@@ -161,7 +161,7 @@ Meenks_2023_flucloxacillin <- function() {
 
     # 3. Unbound fraction: fu = 0.217 * (Alb / 21.2)^-ex, with log-normal
     #    IIV on both fu and the exponent ex.
-    ex_alb <- e_alb_fu * exp(etae_alb_fu)
+    ex_alb <- cov_alb_fu * exp(etacov_alb_fu)
     fu <- exp(lfu + etalfu) * (ALB / 21.2)^ex_alb
 
     # 4. One-compartment ODE on the UNBOUND amount; intravenous doses

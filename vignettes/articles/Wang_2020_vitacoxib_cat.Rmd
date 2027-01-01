@@ -92,7 +92,7 @@ An **oral** administration is two dose records at the same time: a bolus into
 | `ld1` (Tk0) | 3.76 h | Table 2 "Zero-order absorption rate constant (P.O)" (a duration, unit h) |
 | `logitfdepot` (F) | 0.578 | Table 2 "Bioavailability (P.O)" |
 | `logitffo` (Fr) | 0.20 | Table 2 "Fraction absorbed through 1st order" |
-| `e_wt_vc` | 0.41 on log(WT / 2.9) | Table 2 "Bodyweight effect on V1"; Equation 2; Methods "Inclusion of Covariate Relationships" |
+| `cov_wt_vc` | 0.41 on log(WT / 2.9) | Table 2 "Bodyweight effect on V1"; Equation 2; Methods "Inclusion of Covariate Relationships" |
 | `etalka`, `etalq` | 0.01, fixed | Table 2 CV 10.0%; Results "Parameter Estimates": set to 0.1 |
 | `etald1`, `etalvc`, `etalvp`, `etalcl` | CV 31.5, 37.4, 109, 46.0% | Table 2 CV column, `log(1 + CV^2)` |
 | `etalogitffo`, `etalogitfdepot` | SD 0.08, 0.265 (logit scale) | Table 2 CV column |

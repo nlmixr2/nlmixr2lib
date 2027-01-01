@@ -1,0 +1,23 @@
+names:
+- MILK_PRODUCTION_RATE_INFECTED
+type: continuous
+scope: general
+units: L/day
+description: Daily milk production rate of the infected (mastitic) mammary gland
+  of a lactating animal in a unilateral mastitis or split-udder pharmacokinetic study.
+  Sibling of `MILK_PRODUCTION_RATE_HEALTHY` for studies tracking paired healthy and
+  infected mammary glands.
+source_aliases:
+- alias: milk production of infected mammary gland
+  note: 'Screened in Lorenzutti 2021 Section 2.3 and summarised in Table 1 (Infected
+    Gland Milk production = 0.12 +/- 0.15 L/day); not retained in the final model.'
+  from: bullet
+example_models:
+- Lorenzutti_2021_marbofloxacin_goat_pk.R
+notes: 'General scope because mastitic-gland milk yield is a drug-agnostic physiological
+  covariate in veterinary mastitis PK studies. Named with the spelled-out `_RATE`
+  suffix (like `INSULIN_SECRETION_RATE`) rather than `_VOL`, because L/day is a
+  volumetric production rate rather than a static volume. Companion to
+  `MILK_PRODUCTION_RATE_HEALTHY`.'
+gloss: canonical for daily milk production rate of the infected mammary gland
+section: Lactation and veterinary physiology

@@ -18,6 +18,6 @@ example_models: Chan_2021_gdc0334.R
 notes: The prefix names the challenge agent, because the dermal blood flow response
   to capsaicin (a TRPV1 challenge, `cidbf` in `Vu_2017_erenumab.R`) is a different
   endpoint on the same instrument. The pre-challenge flow measured on the same image
-  is the covariate `DERMAL_BLOOD_FLOW_BL` in `covariate-columns.md`, not this output.
+  is the covariate `DERMAL_BLOOD_FLOW_BL` in `data-raw/registers/covariates/`, not this output.
 gloss: canonical AITC-induced dermal blood flow response output
 section: Paper-specific PD-endpoint output states

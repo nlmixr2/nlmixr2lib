@@ -13,7 +13,10 @@ source_aliases:
     Mahar 2025 Table S2 adds a stage 6 for dialysis-dependent subjects (eGFR < 15
     mL/min/1.73 m^2 and on HD or PD) to separate them from stage-5 non-dialysis subjects.'
   from: bullet
-example_models: Mahar_2025_daprodustat.R
+example_models:
+- Mahar_2025_daprodustat.R
+- Takita_2022_coproporphyrin_I_rifampicin_pbpk.R
+- Takita_2022_pitavastatin_pbpk.R
 notes: 'Reference: used with a normalized power form `(CHRONIC_KIDNEY_DISEASE_STAGE
   / ref)^exponent`. Reference observed: 5 (Mahar 2025 control stream `medStage`).
   Any extension of the 1-5 scale (such as Mahar 2025''s stage 6) is paper-specific

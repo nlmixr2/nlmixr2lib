@@ -72,7 +72,7 @@ Wu_2012_sirolimus <- function() {
     # the population median 35.1% (Table 1 footnote). Positive exponent means
     # CL DECREASES with INCREASING hematocrit (Discussion: HCT 35.1 -> 44.7
     # drops CL from 12.9 to 12.4 L/h, ~4% change).
-    e_hct_cl <- 0.14; label("Power exponent on (35.1/HCT) for CL1/F (unitless)")  # Table 1 NONMEM theta2 = 0.14 (55.4% RSE)
+    cov_hct_cl <- 0.14; label("Power exponent on (35.1/HCT) for CL1/F (unitless)")  # Table 1 NONMEM theta2 = 0.14 (55.4% RSE)
 
     # IIV - Wu 2012 Methods "Eq. 1: P_ij = PTV_j * exp(eta_ij)" (log-normal).
     # Table 1 reports IIV as a percentage; converted via omega^2 = log(1 + CV^2).
@@ -95,7 +95,7 @@ Wu_2012_sirolimus <- function() {
   model({
     # Individual PK parameters (apparent values; F folded into CL/V).
     # Hematocrit centered on the population median 35.1%.
-    cl   <- exp(lcl + etalcl) * (35.1 / HCT)^e_hct_cl
+    cl   <- exp(lcl + etalcl) * (35.1 / HCT)^cov_hct_cl
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)

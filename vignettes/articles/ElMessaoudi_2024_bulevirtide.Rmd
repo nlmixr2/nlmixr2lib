@@ -81,8 +81,8 @@ The same information is available programmatically via
 | `lkout_alt` (ca) | log(1.56 1/day) | Table 2 |
 | `lrbase_alt` (A0) | log(102 U/L) | Table 2 |
 | `lrmin_alt` (Ainf, young male) | log(43.4 U/L) | Table 2 |
-| `e_sexf_rmin_alt` | log(33.1/43.4) | Table 2 (Ainf-Females); Results '0.76-fold decrease' |
-| `e_age_rmin_alt` | log(58.2/43.4) | Table 2 (Ainf-elderly); Results '1.3-fold increase' |
+| `cov_sexf_rmin_alt` | log(33.1/43.4) | Table 2 (Ainf-Females); Results '0.76-fold decrease' |
+| `cov_age_rmin_alt` | log(58.2/43.4) | Table 2 (Ainf-elderly); Results '1.3-fold increase' |
 | `logiteps_blv` | logit(0.903) | Table 2 |
 | `logiteps_pegifn` | logit(0.924) | Table 2 |
 | 8.5-day Peg-IFN delay | applied to `TRT_PEGINTERFERON_ALFA` | Methods 'Estimating effects of Peg-IFN'; Monolix `tlag` |

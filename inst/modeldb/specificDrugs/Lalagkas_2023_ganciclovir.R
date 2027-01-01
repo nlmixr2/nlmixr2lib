@@ -132,9 +132,9 @@ Lalagkas_2023_ganciclovir <- function() {
     # is therefore an estimated effect; the body-weight exponents 0.75 (CL, Q) and
     # 1 (Vc, Vp) are the canonical allometric values imposed by the authors and
     # are encoded as fixed.
-    e_crcl_cl <- 0.817      ; label("Power exponent of CKD-EPI eGFR on CL; reference 55 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Lalagkas 2023): (CKD-EPI/55)^0.817
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on CL and Q; reference 70 kg (unitless)")             # Yang 2023 Table 3 (Lalagkas 2023): (BW/70)^0.75 on CL and Q
-    e_wt_vc_vp <- fixed(1)  ; label("Allometric exponent of WT on Vc and Vp; linear, reference 70 kg (unitless)")    # Yang 2023 Table 3 (Lalagkas 2023): (BW/70) on Vc and Vp
+    cov_crcl_cl <- 0.817      ; label("Power exponent of CKD-EPI eGFR on CL; reference 55 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Lalagkas 2023): (CKD-EPI/55)^0.817
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on CL and Q; reference 70 kg (unitless)")             # Yang 2023 Table 3 (Lalagkas 2023): (BW/70)^0.75 on CL and Q
+    cov_wt_vc_vp <- fixed(1)  ; label("Allometric exponent of WT on Vc and Vp; linear, reference 70 kg (unitless)")    # Yang 2023 Table 3 (Lalagkas 2023): (BW/70) on Vc and Vp
 
     # Between-subject variability. Yang 2023 Methods define the reported
     # percentage as %CV = sqrt(omega^2) * 100%, i.e. omega equals the tabulated
@@ -154,10 +154,10 @@ Lalagkas_2023_ganciclovir <- function() {
   model({
     # Individual parameters: allometric body-weight scaling on all four
     # disposition parameters plus a CKD-EPI eGFR power effect on CL.
-    cl <- exp(lcl + etalcl) * (CRCL / 55)^e_crcl_cl * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (CRCL / 55)^cov_crcl_cl * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot + etalfdepot)

@@ -18,7 +18,7 @@ example_models: Gebreyesus_2024_cefazolin.R
 notes: 'Reference: enters as the volume of a lumped circuit compartment rather than
   as a centred effect. Ratified by the maintainers 2026-11-06 (PMC11881764). Modality-neutral
   like the `circuit_*` compartment namespace and the extracorporeal-circuit parameters
-  in `parameter-names.md`, so an ECMO or CRRT paper with a per-patient prime volume
+  in `data-raw/registers/parameters/`, so an ECMO or CRRT paper with a per-patient prime volume
   reuses it rather than adding a modality sibling. A per-subject data column, distinct
   from the `v_filter` parameter (a fixed device blood-side volume set in `ini()`).
   Distinct from `T_CPB` (bypass duration) and from the `CPB_ON` / `CPB_REWARM` phase

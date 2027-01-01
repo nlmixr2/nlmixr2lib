@@ -13,7 +13,7 @@ notes: Holds a blood-pressure value (mmHg), not a drug concentration. Systolic a
   diastolic pressure are fitted as separate models in both founding papers, so keep
   them as two states in two files rather than collapsing them into one multi-output
   model; the related drug-induced *relative* change covariate used downstream is `DBP_REL`
-  in `covariate-columns.md`. A paper that fits systolic pressure *jointly* with mean
+  in `data-raw/registers/covariates/`. A paper that fits systolic pressure *jointly* with mean
   arterial pressure and heart rate uses `sbp` alongside `map` / `hr` as parallel outputs
   of one multi-output model -- see `Dings_2026_cafedrine_theodrenaline_ephedrine.R`.
 gloss: canonical systolic blood pressure PD state

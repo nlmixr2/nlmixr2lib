@@ -111,8 +111,8 @@ Snelder_2020_finerenone_uacr <- function() {
     lq <- fixed(log(0.433)); label("Apparent intercompartmental clearance Q/F (L/h)") # ESM Table S1 final model 'Q/F, L/h' = 0.433
     ltlag <- fixed(log(0.215)); label("Absorption lag time (h)") # ESM Table S1 'Lag time, h' = 0.215 (fixed)
     lfdepot <- fixed(log(1)); label("Relative bioavailability at median eGFR-MDRD (fraction)") # ESM Table S1 'F' = 1 (fixed)
-    e_wt_vc <- fixed(0.449); label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
-    e_crcl_cl <- fixed(0.101); label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
+    cov_wt_vc <- fixed(0.449); label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
+    cov_crcl_cl <- fixed(0.101); label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
 
     # UACR indirect-response model: final ESM Table S2 estimates
     lrbase <- log(96.8); label("Typical baseline UACR, screening UACR <= 300 mg/g (mg/g)") # ESM Table S2 final model 'Baseline UACR; cat2, mg/g' = 96.8
@@ -120,7 +120,7 @@ Snelder_2020_finerenone_uacr <- function() {
     lkout <- log(0.0014); label("First-order UACR loss rate constant kout (1/h)") # ESM Table S2 final model 'kout, 1/h' = 0.0014
     limax <- fixed(log(1)); label("Maximum fractional inhibition of kin (fraction)") # ESM Table S2 'Imax' = 1 (fixed)
     lic50 <- log(12.9); label("Finerenone concentration giving half-maximal inhibition of kin (ug/L)") # ESM Table S2 final model 'IC50, ug/L' = 12.9
-    e_japanese_resvar <- 0.692; label("Multiplicative factor on the UACR residual variance for Japanese subjects (unitless)") # ESM Table S2 final model 'Ethnic effect on sigma2add, %' = 69.2 (footnote a: sigma2add = 0.125 in Japanese)
+    cov_japanese_resvar <- 0.692; label("Multiplicative factor on the UACR residual variance for Japanese subjects (unitless)") # ESM Table S2 final model 'Ethnic effect on sigma2add, %' = 69.2 (footnote a: sigma2add = 0.125 in Japanese)
 
     etalka ~ fixed(0.585) # ESM Table S1 final model 'omega2 Ka (IIV)' = 0.585
     etalcl + etalvc ~ fixed(c(0.2, 0.0928, 0.0927)) # ESM Table S1 final model 'omega2 CL/F' = 0.2, 'omega2 CL/F x V/F' = 0.0928, 'omega2 V/F' = 0.0927
@@ -130,8 +130,8 @@ Snelder_2020_finerenone_uacr <- function() {
   })
   model({
     # PK layer (Snelder_2020_finerenone)
-    cov_crcl <- 1 + e_crcl_cl * (log(CRCL) - log(63.53))
-    cov_wt <- 1 + e_wt_vc * (log(WT) - log(88.5))
+    cov_crcl <- 1 + cov_crcl_cl * (log(CRCL) - log(63.53))
+    cov_wt <- 1 + cov_wt_vc * (log(WT) - log(88.5))
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * cov_crcl
@@ -173,7 +173,7 @@ Snelder_2020_finerenone_uacr <- function() {
 
     # UACR was fitted on the log scale; the residual variance is 69.2% as
     # large in Japanese subjects
-    expSd_i <- expSd * sqrt(1 + RACE_JAPANESE * (e_japanese_resvar - 1))
+    expSd_i <- expSd * sqrt(1 + RACE_JAPANESE * (cov_japanese_resvar - 1))
     uacr ~ lnorm(expSd_i)
   })
 }

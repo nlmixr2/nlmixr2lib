@@ -84,8 +84,8 @@ tafenoquine 300/600/1200 mg and 52 for moxifloxacin (Table 2).
 |---|---|---|
 | Model structure | baseline + circadian (two cosines) + linear drug effect | Supplementary Appendix S1; Results 'PK/PD Model' |
 | `rbase` (baseline, male non-black) | 399 ms | Table 3 'Baseline male white+' |
-| `e_sexf_rbase` (additive female shift) | +11 ms (410 - 399) | Table 3 'Baseline female white+' 410 ms |
-| `e_race_black_rbase` (additive black-race shift) | -8 ms (391 - 399) | Table 3 'Baseline male black race' 391 ms |
+| `cov_sexf_rbase` (additive female shift) | +11 ms (410 - 399) | Table 3 'Baseline female white+' 410 ms |
+| `cov_race_black_rbase` (additive black-race shift) | -8 ms (391 - 399) | Table 3 'Baseline male black race' 391 ms |
 | `amp_8h` / `acrophase_8h` | 4.2 ms / -10.1 h | Table 3 'Amplitude 8 h' / 'tmax 8 h' |
 | `amp_24h` / `acrophase_24h` | 4.0 ms / -4.5 h | Table 3 'Amplitude 24 h' / 'tmax 24 h' |
 | `slope_tafenoquine` | 0.5 ms per ug/mL | Table 3 'Tafenoquine slope' (RSE 175%; 95% CI -1.0, 2.3) |

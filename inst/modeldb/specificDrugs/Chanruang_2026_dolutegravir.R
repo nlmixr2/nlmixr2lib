@@ -117,18 +117,18 @@ Chanruang_2026_dolutegravir <- function() {
     # =========================================================================
     # Covariate effects.
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")
     # Chanruang 2026 Table 2 row 'CL-WT' = 0.75 FIX; Methods 2.4, 'exponents
     # fixed at 0.75 for CL/F and 1 for apparent volume of distribution (V/F)'.
     # Self-check: (71/61)^0.75 = 1.1207, the Results 'a 10 kg increase in BW
     # was associated with a 12.06% increase in CL/F'.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)")
     # Chanruang 2026 Table 2 row 'V-WT' = 1 FIX; Methods 2.4.
 
-    e_ugt1a1pm_nr1i2tt_cl <- -0.251
+    cov_ugt1a1pm_nr1i2tt_cl <- -0.251
     label("Fractional change in CL/F for UGT1A1 poor metabolizers who are also NR1I2 63396 TT (unitless)")
     # Chanruang 2026 Equation (1) term (1 + thetaG3 x G3) and Results 3.1,
     # 'The DTG CL/F was 25.1% lower in PLWH carrying the Group 3 variant
@@ -176,8 +176,8 @@ Chanruang_2026_dolutegravir <- function() {
     # 2. Individual parameters. Chanruang 2026 Equation (1):
     #      CL/F = 0.835 x (WT/61)^0.75 x (1 + thetaG3 x G3)
     #    with V/F scaled on the same 61 kg reference at exponent 1 (Methods).
-    cl <- exp(lcl + etalcl) * (WT / 61)^e_wt_cl * (1 + e_ugt1a1pm_nr1i2tt_cl * g3)
-    vc <- exp(lvc + etalvc) * (WT / 61)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 61)^cov_wt_cl * (1 + cov_ugt1a1pm_nr1i2tt_cl * g3)
+    vc <- exp(lvc + etalvc) * (WT / 61)^cov_wt_vc
     ka <- exp(lka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot + etalfdepot)

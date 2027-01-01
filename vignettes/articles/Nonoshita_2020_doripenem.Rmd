@@ -71,8 +71,8 @@ below collects them in one place for review.
 | `lvc` | 10.04 L | Table 3, population mean |
 | `lvp` | 8.13 L | Table 3, population mean |
 | `lq` | 3.53 L/h | Table 3, population mean |
-| `e_crcl_cl_offcrrt` | 0.64 | Results final-model equation |
-| `e_crcl_cl_oncrrt` | 0.42 | Results final-model equation |
+| `cov_crcl_cl_offcrrt` | 0.64 | Results final-model equation |
+| `cov_crcl_cl_oncrrt` | 0.42 | Results final-model equation |
 | `fu` | 0.919 (fixed, from the literature) | Results final-model equation (Hori 2006) |
 | CRCL centring values | 62.25 and 52.75 mL/min (stratum medians) | Results final-model equation; Discussion |
 | `etalcl_offcrrt` | 7.3% CV -> 0.0053149 | Table 3; Discussion |

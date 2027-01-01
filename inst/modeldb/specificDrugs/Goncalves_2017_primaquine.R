@@ -94,8 +94,8 @@ Goncalves_2017_primaquine <- function() {
     lq_liver <- fixed(log(49.5)); label("Liver plasma flow QH at 70 kg (L/h)") # Methods 'We assumed a liver plasma flow (QH) of 49.5 liters/h'
 
     # Allometric exponents fixed (Methods; Table 2 footnote).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on all flows and clearances; QH, CLint,MAO, CLint,CYP2D6, CLCPQ (unitless)") # Methods 'fixed at 0.75 ... for flow'
-    e_wt_vc <- fixed(1); label("Allometric exponent on all volumes; VPQ, VCPQ (unitless)") # Methods 'fixed at ... 1 for ... volume parameters'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on all flows and clearances; QH, CLint,MAO, CLint,CYP2D6, CLCPQ (unitless)") # Methods 'fixed at 0.75 ... for flow'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on all volumes; VPQ, VCPQ (unitless)") # Methods 'fixed at ... 1 for ... volume parameters'
 
     # Inter-individual variability, exponential model (Methods). Table 2
     # prints each as '%'; read as the log-normal CV and converted with
@@ -127,13 +127,13 @@ Goncalves_2017_primaquine <- function() {
 
     # 2. Individual parameters with allometric scaling to 70 kg.
     mat <- exp(lmat)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vc_cpq <- exp(lvc_cpq) * (WT / 70)^e_wt_vc
-    clint_hepatic_mao <- exp(lclint_hepatic_mao + etalclint_hepatic_mao) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vc_cpq <- exp(lvc_cpq) * (WT / 70)^cov_wt_vc
+    clint_hepatic_mao <- exp(lclint_hepatic_mao + etalclint_hepatic_mao) * (WT / 70)^cov_wt_cl
     # CLint,CYP2D6,i = AS * CLint,CYP2D6,pop (Methods).
-    clint_hepatic_cyp2d6 <- CYP2D6 * exp(lclint_hepatic_cyp2d6) * (WT / 70)^e_wt_cl
-    cl_cpq <- exp(lcl_cpq) * (WT / 70)^e_wt_cl
-    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
+    clint_hepatic_cyp2d6 <- CYP2D6 * exp(lclint_hepatic_cyp2d6) * (WT / 70)^cov_wt_cl
+    cl_cpq <- exp(lcl_cpq) * (WT / 70)^cov_wt_cl
+    q_liver <- exp(lq_liver) * (WT / 70)^cov_wt_cl
 
     # 3. Transit absorption, ktr = (n + 1)/MAT with n = 2 transit
     #    compartments (Methods; Figure 2: k12 = k23 = k34 = 3/MAT).

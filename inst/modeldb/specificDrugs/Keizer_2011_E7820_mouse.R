@@ -87,7 +87,7 @@ Keizer_2011_E7820_mouse <- function() {
     # kin (input rate) reported as 3.21 %/day; kout (output rate) reported
     # as 0.143 /day. Cross-check at steady state: kin / I_base = 3.21/22.5
     # = 0.1427 ~= 0.143 -- consistent. The model below makes kin a derived
-    # quantity from rbase and kout (parameter-names.md canonical baseline
+    # quantity from rbase and kout (data-raw/registers/parameters/ canonical baseline
     # form: rbase + kout drive the turnover; kin solved from steady state).
     # ------------------------------------------------------------------
     lrbase   <- log(22.5)    ; label("Baseline alpha2-integrin expression I_base (%)")            # Keizer 2011 Table III preclinical I_base = 22.5% (RSE 1%)

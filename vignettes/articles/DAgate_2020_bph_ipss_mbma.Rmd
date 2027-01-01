@@ -75,9 +75,9 @@ x 30 = 0.0606 (Table 2: 0.061), `THETA(3) = 218 days` / 30 = 7.27 (Table 2:
 | DISP | `ldisp` | 0.347 points/month | Table 2 |
 | DELTA placebo | `ldelta_pbo` | 0.061 /month | Table 2 |
 | Placebo T1/2 | `lthalf_pbo` | 7.263 months | Table 2 |
-| BPHDUR on placebo magnitude | `e_t_sympt_bph_delta_pbo` | -0.025 /year, centred at 4 y | Table 2; linear form and centre from control stream `DELTpBPHDUR` |
-| IPSSb on DISP | `e_ipss_bl_disp` | 0.027 /point, centred at 16 | Table 2; linear form and centre from control stream `DISPIPSS0` |
-| Alcohol use on placebo T1/2 | `e_alcohol_use_thalf_pbo` | -0.135 | Table 2; form from control stream `T12pALCU` |
+| BPHDUR on placebo magnitude | `cov_t_sympt_bph_delta_pbo` | -0.025 /year, centred at 4 y | Table 2; linear form and centre from control stream `DELTpBPHDUR` |
+| IPSSb on DISP | `cov_ipss_bl_disp` | 0.027 /point, centred at 16 | Table 2; linear form and centre from control stream `DISPIPSS0` |
+| Alcohol use on placebo T1/2 | `cov_alcohol_use_thalf_pbo` | -0.135 | Table 2; form from control stream `T12pALCU` |
 | DELTA tamsulosin | `ldelta_tamsulosin` | 0.015 /month | Table 3 |
 | DELTA dutasteride | `ldelta_dutasteride` | 0.016 /month | Table 3 |
 | DELTA watchful waiting | `ldelta_ww` | 0.018 /month | Table 3 |

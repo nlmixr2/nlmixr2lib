@@ -28,7 +28,7 @@ Liu_2018_pneumocystis_mouse_qsp <- function() {
   vignette <- "Liu_2018_pneumocystis_qsp"
 
   # The two Pneumocystis life-cycle stages are genuinely paper-mechanistic
-  # states with no canonical analogue in inst/references/compartment-names.md:
+  # states with no canonical analogue in data-raw/registers/compartments/:
   # `trophic` is the vegetative, actively proliferating trophic form and `asci`
   # the non-proliferating ascus (cyst) form that the echinocandins target. They
   # are NOT bacterial MTP subpopulations (`fbugs` / `sbugs` / `nbugs`), which

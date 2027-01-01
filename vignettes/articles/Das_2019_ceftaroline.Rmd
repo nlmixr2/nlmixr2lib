@@ -71,12 +71,12 @@ phase 1 study.
 | `lq_ceftaroline` (Qc) | 8.39 L/h | Suppl Table S3 |
 | `lvp_ceftaroline` (Vpc) | 9.58 L | Suppl Table S3 |
 | `lcl_hemodialysis_ceftaroline` | 11.18 (L/h) | Suppl Table S3, 'CLc, dialysis' |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 fixed; 70 kg | Suppl Methods, Covariate analysis |
-| `e_age_cl_ceftaroline` | -0.23 on (AGE/36) | Suppl Table S3 |
-| `e_crcl_cl_ceftaroline` | 0.54 on (NCrCL/80) | Suppl Table S3 |
-| `e_rrt_hemodial_status_cl_ceftaroline` | 0.34 | Suppl Table S3, 'ESRD effect on CLc' |
-| `e_dis_healthy_cl_ceftaroline` | 1.16 | Suppl Table S3, 'Patient status effect on CLc' |
-| `e_dis_healthy_vc_ceftaroline` | 1.59 | Suppl Table S3, 'Patient status effect on Vcc' |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 fixed; 70 kg | Suppl Methods, Covariate analysis |
+| `cov_age_cl_ceftaroline` | -0.23 on (AGE/36) | Suppl Table S3 |
+| `cov_crcl_cl_ceftaroline` | 0.54 on (NCrCL/80) | Suppl Table S3 |
+| `cov_rrt_hemodial_status_cl_ceftaroline` | 0.34 | Suppl Table S3, 'ESRD effect on CLc' |
+| `cov_dis_healthy_cl_ceftaroline` | 1.16 | Suppl Table S3, 'Patient status effect on CLc' |
+| `cov_dis_healthy_vc_ceftaroline` | 1.59 | Suppl Table S3, 'Patient status effect on Vcc' |
 | `etalcl`, `etalvc` | CV 0.92, 0.92 | Suppl Table S3 |
 | `etalka` | CV 0.33, fixed | Suppl Table S3 |
 | `etalcl_ceftaroline`, `etalvc_ceftaroline` | CV 0.26, 0.24, correlation 0.65 | Suppl Table S3 |
@@ -460,9 +460,9 @@ med_for <- function(m) {
 variants <- list(
   "As packaged (renal term below 80; printed values are healthy)" = mod,
   "Renal term unrestricted above 80" = mod |>
-    rxode2::model(crcl_cl <- (CRCL / ref_crcl)^(e_crcl_cl_ceftaroline * (1 - RRT_HEMODIAL_STATUS))),
+    rxode2::model(crcl_cl <- (CRCL / ref_crcl)^(cov_crcl_cl_ceftaroline * (1 - RRT_HEMODIAL_STATUS))),
   "Printed CLc and Vcc are the patient values" = mod |>
-    rxode2::ini(e_dis_healthy_cl_ceftaroline = 1, e_dis_healthy_vc_ceftaroline = 1)
+    rxode2::ini(cov_dis_healthy_cl_ceftaroline = 1, cov_dis_healthy_vc_ceftaroline = 1)
 )
 sens <- lapply(names(variants), function(v) med_for(variants[[v]]) |> mutate(variant = v)) |>
   bind_rows()

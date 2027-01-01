@@ -143,7 +143,7 @@ Baklouti_2026_amoxicillin <- function() {
 
     # Unidirectional plasma-to-milk transfer. Member of the registered
     # k_<from>_<to> directional-transfer family (see the k_central_elf
-    # entry in inst/references/parameter-names.md, whose Notes cite
+    # entry in data-raw/registers/parameters/, whose Notes cite
     # k_central_milk / k_milk_central in Wattanakul_2024_primaquine.R).
     # Here it is ESTIMATED rather than derived from a q / vc pair, so it
     # takes the log-transformed ini() form.

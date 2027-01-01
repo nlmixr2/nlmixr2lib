@@ -388,7 +388,7 @@ liraglutide arm of AWARD-6).
   means T2DM. The model file inverts the sign so `DIS_DIAB = 0` gives
   the HV parameter set and `DIS_DIAB = 1` gives the T2DM parameter set,
   which is the pattern every other T2DM covariate follows in the
-  library (see `inst/references/covariate-columns.md`).
+  library (see `data-raw/registers/covariates/`).
 - **No PKNCA validation.** This is an endogenous/mechanistic model
   without a monotonic drug PK profile as its primary readout. PKNCA is
   not applicable to a glucose-clamp postprandial curve; the appropriate

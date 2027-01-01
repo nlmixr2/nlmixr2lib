@@ -1,15 +1,33 @@
 names:
 - lcmax
+- cmax
 - lfoldx
 type: model-family-param
-role: Parameters of one mechanism that these papers reuse.
+role: 'Parameters of one mechanism that these cellular-kinetic papers reuse. `lcmax`
+  / `cmax`: maximum (peak) transgene-copy or CAR-T cell concentration reached at the
+  end of the exponential expansion phase in a piecewise analytical cellular kinetic
+  model (concentration, e.g. copies/ug genomic DNA); log-transformed in `ini()`, bare
+  `cmax` inside `model()`.'
 name_notes:
-  lcmax: log-transformed maximum cellular-therapy transgene level after expansion.
+  lcmax: log-transformed maximum cellular-therapy transgene or CAR-T cell level after
+    expansion.
+  cmax: bare (natural-scale) maximum cellular-therapy transgene or CAR-T cell level
+    inside `model()`.
   lfoldx: log-transformed fold expansion of a cellular-therapy transgene from baseline
     to peak.
 example_models:
 - Bian_2026_cd19cart_il6kd.R
 - Mu_2022_equecabtageneAutoleucel.R
 - Stein_2019_Tisagenlecleucel.R
-gloss: canonical parameters shared by the Bian 2026 and Mu 2022 and Stein 2019 models
+- Ogasawara_2021_lisocabtageneMaraleucel.R
+gloss: canonical parameters shared by the Bian 2026, Mu 2022, Stein 2019 and Ogasawara
+  2021 cellular-kinetic models
 section: Parameters shared within one model lineage
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- Stein 2019 Table 1 and Figure 2; Ogasawara 2021 Equations 4-6 and
+    Table 2.'
+  from: bullet
+notes: Ratified by the maintainers 2026-12-07 (formally registering the token already
+  used by `Stein_2019_Tisagenlecleucel.R`). Distinct from `Cc`, which is the time-varying
+  concentration observable.

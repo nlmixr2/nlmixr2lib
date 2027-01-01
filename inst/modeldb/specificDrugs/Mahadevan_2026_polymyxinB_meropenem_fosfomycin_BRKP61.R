@@ -16,7 +16,7 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP61 <- function() {
   # for its fosfomycin state.
   #
   # The bacterial states use the canonical N-drug subpopulation scheme
-  # `bact_<pheno>..._<pheno><digit>` (compartment-names.md, "Bacterial
+  # `bact_<pheno>..._<pheno><digit>` (data-raw/registers/compartments/, "Bacterial
   # subpopulation states"): one spelled-out phenotype token per drug in the
   # model's drug order -- here PMB, MEM, FOF -- and a trailing digit for the
   # Bulitta / Wicha life-cycle state (1 = vegetative, 2 = replicating). These

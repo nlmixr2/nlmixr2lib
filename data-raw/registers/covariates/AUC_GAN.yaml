@@ -16,7 +16,9 @@ source_aliases:
   note: '`AUC_mAb` (for gantenerumab) -- printed name in van Maanen 2025 Eq 6 and
     Figure 1.'
   from: bullet
-example_models: vanMaanen_2025_amyloid.R
+example_models:
+- vanMaanen_2025_amyloid.R
+- vanMaanen_2025_amyloid_page11724.R
 notes: 'Reference: set to 0 in periods where gantenerumab is not administered. Reference
   regimen (Table S3): GRADUATE 1/2 titration to 1020 mg every 4 weeks (delivered as
   510 mg SC Q2W) after a 9-month step-up sequence of 120 -> 255 -> 510 -> 1020 mg

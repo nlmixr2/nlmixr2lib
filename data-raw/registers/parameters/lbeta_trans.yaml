@@ -1,0 +1,19 @@
+names:
+- lbeta_trans
+- beta_trans
+type: paper-named-param
+role: Log-transformed transmission proportionality constant in a compartmental SIR-type
+  epidemic model relating the per-susceptible infection hazard `kin` to the `infectious`
+  pool size and any vaccination or preventive-effect multiplier (`kin = beta_trans
+  * infectious * preventive_effect`). Inside `model()` the bare name is `beta_trans`.
+source_aliases:
+- alias: Slope
+  note: '`Slope`, `tvSlope` -- used in `Otani_2022_influenza.R` (Table 1 and Supplementary
+    Material 1 Phoenix NLME code).'
+  from: bullet
+example_models: Otani_2022_influenza.R
+notes: Ratified by the maintainers 2026-12-07. Distinct from `lbeta` (terminal-phase
+  hybrid PK disposition rate constant or within-host target-cell infection rate) and
+  `lslope` (generic PD linear slope).
+gloss: canonical log-transformed epidemic transmission slope coefficient
+section: Paper-named mechanistic parameters

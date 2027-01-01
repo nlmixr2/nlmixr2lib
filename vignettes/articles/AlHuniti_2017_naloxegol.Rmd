@@ -43,7 +43,7 @@ mod <- readModelDb("AlHuniti_2017_naloxegol")
 ui <- rxode2::rxode(mod)
 theta <- ui$theta
 omega_e0 <- ui$omega["etalogite0", "etalogite0"]
-theta[c("logite0", "e_dose_logit", "ltmed_drop", "e_dose_tmed_drop", "lalfa_drop")]
+theta[c("logite0", "cov_dose_logit", "ltmed_drop", "cov_dose_tmed_drop", "lalfa_drop")]
 omega_e0
 ```
 
@@ -66,9 +66,9 @@ sequential cohorts were each randomized 1:1 to placebo or naloxegol 5, 25 or
 | Weibull density `p(t) = ln2 * gamma / t~ * (t / t~)^(gamma - 1) * exp(-ln2 * (t / t~)^gamma)` | -- | Methods, Model development (second equation) |
 | Median time to dropout `t~ = B + beta * Dose` | -- | Methods, Model development (third equation) |
 | `logite0` (E0) | -0.51 | Table 2 |
-| `e_dose_logit` (alpha) | 0.061 per mg | Table 2 |
+| `cov_dose_logit` (alpha) | 0.061 per mg | Table 2 |
 | `ltmed_drop` (B) | log(110 days) | Table 2 |
-| `e_dose_tmed_drop` (beta) | -1.2 days per mg | Table 2 |
+| `cov_dose_tmed_drop` (beta) | -1.2 days per mg | Table 2 |
 | `lalfa_drop` (gamma) | log(1.4) | Table 2 |
 | `etalogite0` (variance of E0) | 2.6 | Table 2 |
 | `addSd_prob_sbm_response`, `addSd_sur` | 0.001, fixed | not from the source (placeholders) |

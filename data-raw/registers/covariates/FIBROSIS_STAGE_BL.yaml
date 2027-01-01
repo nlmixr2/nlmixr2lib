@@ -1,0 +1,22 @@
+names:
+- FIBROSIS_STAGE_BL
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Liver fibrosis stage read from the subject''s baseline (first) liver
+  biopsy, as an integer 0-4 on the Kleiner (NASH CRN) or Brunt scale: 0 = no fibrosis,
+  1 = perisinusoidal or periportal fibrosis, 2 = perisinusoidal and portal/periportal
+  fibrosis, 3 = bridging fibrosis, 4 = cirrhosis. Time-fixed per subject. A member
+  of the `<MEASURE>_BL` family: the baseline of the stage that the same model predicts.'
+reference_category: n/a -- in the founding model it selects the initial state of a
+  Markov chain over the five stages (probability 1 in the baseline stage), not a typical-value
+  shift.
+example_models: Meyer_2023_nafld_fibrosis.R
+notes: Record the staging system per model; Kleiner (NASH CRN) and Brunt staging both
+  run 0-4 for NAFLD / NASH, whereas METAVIR (F0-F4) and Ishak (0-6) are the viral-hepatitis
+  scales and would need their own canonical if a model depends on the scale's definition.
+  Distinct from `NASF` (a composite of the NAFLD activity score and the fibrosis stage,
+  0-12), from `LSM` (liver stiffness by transient elastography, a non-invasive surrogate
+  in kPa) and from the `HEPIMP_*` hepatic-impairment classes.
+gloss: canonical for histological liver fibrosis stage at the baseline biopsy
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -73,7 +73,7 @@ FDA_2012_saquinavir_reviewer <- function() {
         "fasting, depending on the study (Section 3.2.1); paediatric meals",
         "were assumed to approximate the 20 g fat meal (Section 3.2.2).",
         "Fasting (FED = 0) changes relative bioavailability by the fraction",
-        "e_fast_fdepot = -0.19 relative to a low-fat meal (Table 13). The",
+        "cov_fast_fdepot = -0.19 relative to a low-fat meal (Table 13). The",
         "medium-fat (40 g) meal effect, a 4% decrease, was removed from the",
         "final model, so 20 g and 40 g fat meals share F = 1."
       ),
@@ -149,18 +149,18 @@ FDA_2012_saquinavir_reviewer <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability F1 for a low- or medium-fat meal (unitless)") # Table 13: 'F1 (Bioavailability for low or medium meal)' = 1, no RSE (fixed reference)
 
-    e_wt_cl <- 0.69
+    cov_wt_cl <- 0.69
     label("Power exponent of body weight (WT/40) on CL/F (unitless)") # Table 13: 'Normalized bodyweight (40 kg) on clearance' = 0.69 (RSE 15.7%, CI95 0.48-0.90)
-    e_rtv_auc_12h_cl <- -0.89
+    cov_rtv_auc_12h_cl <- -0.89
     label("Power exponent of ritonavir AUC (AUC/8.9) on CL/F (unitless)") # Table 13: 'Normalized RTV AUC on clearance' = -0.89 (RSE 9.1%, CI95 -1.04 to -0.73)
-    e_wt_vc <- 0.46
+    cov_wt_vc <- 0.46
     label("Power exponent of body weight (WT/40) on V/F (unitless)") # Table 13: 'Normalized bodyweight (40 kg) on volume' = 0.46 (RSE 31%, CI95 0.18-0.74)
-    e_rtv_auc_12h_vc <- -0.72
+    cov_rtv_auc_12h_vc <- -0.72
     label("Power exponent of ritonavir AUC (AUC/8.9) on V/F (unitless)") # Table 13: 'Normalized RTV AUC on volume' = -0.72 (RSE 13.1%, CI95 -0.90 to -0.54)
 
-    e_highfat_fdepot <- 1.28
+    cov_highfat_fdepot <- 1.28
     label("Fractional change in F1 with a high-fat meal relative to a low-fat meal (unitless)") # Table 13: 'Meal with fat (relative to low fat meal)' = 1.28 (RSE 24.5%, CI95 0.66-1.90)
-    e_fast_fdepot <- -0.19
+    cov_fast_fdepot <- -0.19
     label("Fractional change in F1 when fasting relative to a low-fat meal (unitless)") # Table 13: 'Fasting (relative to low fat meal)' = -0.19 (RSE 65.9%, CI95 -0.44 to 0.06)
 
     # Table 13 'Inter-Individual Variability Parameters (CV%)', exponential
@@ -208,18 +208,18 @@ FDA_2012_saquinavir_reviewer <- function() {
       occ4 * etaiov_lvc_4 + occ5 * etaiov_lvc_5 + occ6 * etaiov_lvc_6
 
     # Table 13 covariate equations.
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 40)^e_wt_cl *
-      (CONMED_RTV_AUC_12H / 8.9)^e_rtv_auc_12h_cl
-    vc <- exp(lvc + etalvc + iov_vc) * (WT / 40)^e_wt_vc *
-      (CONMED_RTV_AUC_12H / 8.9)^e_rtv_auc_12h_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 40)^cov_wt_cl *
+      (CONMED_RTV_AUC_12H / 8.9)^cov_rtv_auc_12h_cl
+    vc <- exp(lvc + etalvc + iov_vc) * (WT / 40)^cov_wt_vc *
+      (CONMED_RTV_AUC_12H / 8.9)^cov_rtv_auc_12h_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     kel <- cl / vc
 
     # Food effects on relative bioavailability, fractional changes from the
     # low-fat-meal reference F1 = 1.
-    fdepot <- exp(lfdepot) * (1 + e_highfat_fdepot * FED_HIGHFAT) *
-      (1 + e_fast_fdepot * (1 - FED))
+    fdepot <- exp(lfdepot) * (1 + cov_highfat_fdepot * FED_HIGHFAT) *
+      (1 + cov_fast_fdepot * (1 - FED))
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

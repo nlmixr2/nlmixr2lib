@@ -79,16 +79,16 @@ used only to show assay sensitivity.
 | Model structure (both endpoints) | linear mixed-effects, Eq. 1 / Eq. 3 | Methods |
 | QTcF `e0` (theta0) | -0.0062 ms | Table 1 |
 | QTcF `slope` (theta1) | 0.0026 ms/(ng/mL) | Table 1 |
-| QTcF `e_on_treatment_e0` (theta2) | 0.3141 ms | Table 1 |
-| QTcF `e_qtc_bl_e0` (theta3) | -0.0577 ms/ms | Table 1 |
-| QTcF `e_ntime0p5_e0` ... `e_ntime24_e0` (theta4-theta10) | -2.678, -1.851, -3.152, -2.666, -7.052, -3.402, -5.103 ms | Table 1 |
+| QTcF `cov_on_treatment_e0` (theta2) | 0.3141 ms | Table 1 |
+| QTcF `cov_qtc_bl_e0` (theta3) | -0.0577 ms/ms | Table 1 |
+| QTcF `cov_ntime0p5_e0` ... `cov_ntime24_e0` (theta4-theta10) | -2.678, -1.851, -3.152, -2.666, -7.052, -3.402, -5.103 ms | Table 1 |
 | QTcF IIV SD intercept / slope / correlation | 3.315 ms / 0.0014 ms/(ng/mL) / -0.5294 | Table 1 |
 | QTcF residual SD | 5.075 ms | Table 1 |
 | HR `e0` (theta0) | -0.669 bpm | Table 2 |
 | HR `slope` (theta1) | 0.0031 bpm/(ng/mL) | Table 2 |
-| HR `e_on_treatment_e0` (theta2) | -0.1979 bpm | Table 2 |
-| HR `e_hr_bl_e0` (theta3) | -0.1544 bpm/bpm | Table 2 |
-| HR `e_ntime0p5_e0` ... `e_ntime24_e0` (theta4-theta10) | 0.0797, -0.299, -0.7794, -0.5218, 5.689, 4.274, 3.111 bpm | Table 2 |
+| HR `cov_on_treatment_e0` (theta2) | -0.1979 bpm | Table 2 |
+| HR `cov_hr_bl_e0` (theta3) | -0.1544 bpm/bpm | Table 2 |
+| HR `cov_ntime0p5_e0` ... `cov_ntime24_e0` (theta4-theta10) | 0.0797, -0.299, -0.7794, -0.5218, 5.689, 4.274, 3.111 bpm | Table 2 |
 | HR IIV SD intercept / slope / correlation | 1.594 bpm / 0.0016 bpm/(ng/mL) / -0.4389 | Table 2 |
 | HR residual SD | 3.264 bpm | Table 2 |
 | Baseline QTcF centering | 400 ms (assumed; groups 399.2-400.7) | Results |

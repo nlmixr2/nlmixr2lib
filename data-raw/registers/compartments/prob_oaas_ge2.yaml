@@ -1,0 +1,31 @@
+names:
+- prob_oaas_ge2
+- prob_oaas_ge3
+- prob_oaas_ge4
+- prob_oaas_ge5
+role: Cumulative probabilities (0..1) of reaching at least score m (m = 2, 3, 4, or
+  5) on the ASCENDING five-level Observer's Assessment of Alertness/Sedation (OAA/S)
+  numbering used by Koo 2015 (Table 1), where 1 = responds readily to name spoken
+  in normal tone (baseline/alert), 2 = lethargic response to name in normal tone,
+  3 = responds only after name spoken loudly and/or repeatedly, 4 = responds only
+  after mild prodding or shaking, and 5 = does not respond to mild prodding or shaking.
+source_aliases:
+- alias: P(effect>=m)
+  note: '`P_ij(effect >= m)` for m = 2, 3, 4, 5 (Koo 2015 Methods equation, Table
+    3, Figure 4A).'
+  from: bullet
+example_models:
+- Koo_2015_propofol_sedation.R
+notes: 'Members of the `prob_<endpoint>` family (validated by `probOutputRegex`).
+  **Orientation warning**: Koo 2015 numbers the five OAA/S levels in ASCENDING order
+  of sedation depth (1 = alert, 5 = unresponsive), the reverse of the traditional
+  descending 5-to-1 OAA/S numbering in `prob_oaas_le1` ... `prob_oaas_le4` (`Jun_2019_propofol.R`).
+  Consequently `_ge<m>` (`P(OAA/S >= m)`) increases with sedative effect-site concentration
+  and has strictly increasing Ce50 values across m = 2, 3, 4, 5 (1.61, 1.78, 1.91,
+  2.17 ug/mL). Because Koo 2015 fits each threshold m as an independent sigmoid with
+  its own Hill slope `lambda(m)` and independent log-normal IIV on `Ce50(m)`, adjacent
+  cumulative curves are not constrained to remain non-crossing, and exact per-score
+  probabilities are not defined from these independent models. Score 1 is the drug-free
+  baseline (`P(OAA/S >= 1) = 1`).'
+gloss: cumulative probabilities of ascending-numbered OAA/S sedation scores (>=2 to >=5)
+section: Survival / dropout cumulative-hazard compartments
