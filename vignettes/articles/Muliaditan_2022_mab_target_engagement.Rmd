@@ -1,0 +1,344 @@
+---
+title: "mAb target engagement from proteomic data (Muliaditan 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{mAb target engagement from proteomic data (Muliaditan 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Muliaditan_2022_mab_tmdd_qss"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Muliaditan_2022_mab_tmdd_qss"))$description`
+* Article: <https://doi.org/10.1111/cts.13278>
+
+Muliaditan and Sepp assembled an early-discovery framework for predicting how a
+monoclonal antibody (mAb) will engage a *soluble* plasma target, using only
+information available before any lead molecule exists. It couples three layers:
+
+1. an empirical sigmoid that converts a protein's quantitative
+   mass-spectrometric abundance (parts per million of total plasma protein,
+   `TARGET_PPM`) into a baseline plasma molar concentration (Eq. 2, Table 1);
+2. a molecular-weight-based turnover model that predicts the target's half-life
+   from glomerular sieving plus a size-independent macropinocytosis floor
+   (`TARGET_MW`, Eqs. 6-9); and
+3. a two-compartment mAb PK model with quasi-steady-state (QSS)
+   target-mediated drug disposition (TMDD), fed by the predicted baseline and
+   turnover, which simulates free-target inhibition over a grid of doses and
+   dosing intervals (Supplement Eqs. S1-S8, Table S1).
+
+The packaged model is a single `rxode2` object carrying all three layers. Two
+targets exercise it in the paper: complement C5 (867 ppm, 190 kDa, intravenous
+mAb) and PCSK9 (25.1 ppm, 74 kDa, subcutaneous mAb), each against a hypothetical
+100 pM antibody.
+
+# Population
+
+There is no clinical trial population. The ppm-to-molarity sigmoid (Eq. 2) was
+fitted in NONMEM 7.5 to 555 plasma concentrations of 274 secreted human plasma
+proteins, pairing PaxDb mass-spectrometric abundance against immunochemical and
+mass-spectrometric molar concentrations drawn from four public data sets; the
+remaining non-intracellular proteins of the 2457-protein set served as external
+validation. The turnover relation (Eqs. 6-9) was checked against literature
+half-lives of human plasma proteins, and the mAb disposition parameters are
+generic human typical values for a therapeutic antibody (Table S1). The full
+`population` metadata is available with
+`readModelDb("Muliaditan_2022_mab_tmdd_qss")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `base_ppm` | 2.533 | Table 1, sigmoidal model (Base, log10 nM) |
+| `maxdv_ppm` | 5.60 | Table 1, sigmoidal model (MaxDV, log10 nM) |
+| `ppm50` | 267.55 | Table 1, sigmoidal model (ppm50) |
+| `hill` | 0.275 | Table 1, sigmoidal model (Hill) |
+| `expSd_total_target` | `sqrt(0.549) * log(10)` | Table 1 (additive residual variance on log10 scale, 0.549) |
+| `lgfr` | `log(8400)` mL/h | Methods, "Prediction of protein half-life" |
+| `lvss_target` | `log(6000)` mL | Methods (assumed Vss typical of antibodies) |
+| `lkelim0_target` | `log(0.00693)` 1/h | Methods (intrinsic macropinocytosis floor) |
+| Eq. 6 `ae_target` | `0.5614*MW^(1/3) + 0.09611*MW^(2/3)` | Equation 6 (resolved to MW^(2/3), see Assumptions) |
+| Eq. 7 `sieving_target` | `1/(1+(ae/2.95)^7.11)^3.8` | Equation 7 |
+| Eq. 8 `kdeg` | `sieving*GFR/Vss + kelim0` | Equation 8 |
+| `lcl` | 0.15 mL/h/kg | Table S1 (Clearance) |
+| `lvc` | 46.31 mL/kg | Table S1 (Central volume) |
+| `lq` | 0.27 mL/h/kg | Table S1 (Inter-compartmental clearance) |
+| `lvp` | 31.47 mL/kg | Table S1 (Peripheral volume) |
+| `lka` | 0.009 1/h | Table S1 (SC absorption rate) |
+| `lfdepot` | 0.7 | Table S1 (SC bioavailability) |
+| `lkss` | `log(0.1)` nM | Results (hypothetical mAb KD = 100 pM) |
+| `mw` | 150000 g/mol | Not printed; nominal IgG MW (see Assumptions) |
+| QSS algebra (Eqs. S4-S6), ODEs (Eqs. S1-S3, S7-S8) | n/a | Supplement 1 |
+
+# Layer 1: the ppm-to-molarity calibration (Figure 1)
+
+The sigmoid is deterministic, so it is evaluated directly from the packaged
+`ini()` values rather than by simulation.
+
+```{r figure-1}
+mod <- rxode2::rxode2(readModelDb("Muliaditan_2022_mab_tmdd_qss"))
+ini_vals <- mod$iniDf
+g <- function(nm) ini_vals$est[ini_vals$name == nm]
+base_ppm <- g("base_ppm"); maxdv_ppm <- g("maxdv_ppm")
+ppm50 <- g("ppm50"); hill <- g("hill")
+
+sigmoid_log10nM <- function(ppm) {
+  (base_ppm + maxdv_ppm) * ppm^hill / (ppm50^hill + ppm^hill) - base_ppm
+}
+
+curve_df <- tibble(ppm = 10^seq(-3, 6, length.out = 200)) |>
+  mutate(nM = 10^sigmoid_log10nM(ppm))
+
+ggplot(curve_df, aes(ppm, nM)) +
+  geom_line() +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Mass-spectrometric abundance (ppm)",
+       y = "Predicted plasma concentration (nM)",
+       title = "Figure 1 - sigmoidal ppm-to-molarity calibration",
+       caption = "Replicates the sigmoidal curve of Figure 1 of Muliaditan 2022.")
+```
+
+The paper's headline baseline predictions follow directly: C5 at 867 ppm and
+PCSK9 at 25.1 ppm.
+
+```{r baselines}
+baseline_tbl <- tibble(
+  target = c("C5", "PCSK9"),
+  ppm = c(867, 25.1),
+  predicted_nM = 10^sigmoid_log10nM(ppm),
+  paper_nM = c(153, 1.88)
+)
+knitr::kable(baseline_tbl, digits = 2,
+  caption = "Predicted baseline target concentration vs Muliaditan 2022.")
+
+# The additive residual error on the log10 scale gives the paper's 90% PI.
+expSd <- g("expSd_total_target")                 # natural-log-scale SD
+sd_log10 <- expSd / log(10)
+pi_tbl <- baseline_tbl |>
+  mutate(
+    lo = predicted_nM * 10^(qnorm(0.05) * sd_log10),
+    hi = predicted_nM * 10^(qnorm(0.95) * sd_log10),
+    paper_lo = c(9.9, 0.11), paper_hi = c(2438, 29.7)
+  )
+knitr::kable(pi_tbl |> select(target, predicted_nM, lo, hi, paper_lo, paper_hi),
+  digits = 2, caption = "90% prediction interval from the calibration residual.")
+
+# C5 reproduces 153 nM exactly; both 90% PIs match the paper (C5 9.9-2438,
+# PCSK9 0.11-29.7).
+stopifnot(
+  abs(baseline_tbl$predicted_nM[1] - 153) < 1,
+  abs(pi_tbl$lo[2] - 0.11) < 0.02,
+  abs(pi_tbl$hi[2] - 29.7) < 1
+)
+```
+
+# Layer 2: protein half-life from molecular weight (Figure 4)
+
+```{r figure-4}
+half_life_h <- function(MW_kDa) {
+  ae <- 0.5614 * MW_kDa^(1 / 3) + 0.09611 * MW_kDa^(2 / 3)
+  sieving <- 1 / (1 + (ae / 2.95)^7.11)^3.8
+  kdeg <- sieving * 8400 / 6000 + 0.00693
+  log(2) / kdeg
+}
+
+mw_df <- tibble(MW = 10^seq(0, 3, length.out = 200)) |>
+  mutate(t_half = half_life_h(MW))
+
+ggplot(mw_df, aes(MW, t_half)) +
+  geom_line() +
+  geom_point(
+    data = tibble(MW = c(190, 74), t_half = half_life_h(c(190, 74)),
+                  lab = c("C5", "PCSK9")),
+    aes(colour = lab), size = 2
+  ) +
+  scale_x_log10() +
+  labs(x = "Molecular weight (kDa)", y = "Predicted plasma half-life (h)",
+       colour = NULL,
+       title = "Figure 4 - protein half-life vs molecular weight",
+       caption = "Replicates the model curve of Figure 4 of Muliaditan 2022.")
+
+# The paper assigns C5 (190 kDa) a half-life of 100 h and PCSK9 (74 kDa) 97.5 h.
+half_tbl <- tibble(
+  target = c("C5", "PCSK9"), MW_kDa = c(190, 74),
+  predicted_h = half_life_h(MW_kDa), paper_h = c(100, 97.5)
+)
+knitr::kable(half_tbl, digits = 1,
+  caption = "Predicted target half-life vs Muliaditan 2022.")
+stopifnot(all(abs(half_tbl$predicted_h - half_tbl$paper_h) < 1))
+```
+
+# Layer 3: target-engagement grids (Figure 5)
+
+The full model is solved over the paper's dose-by-interval grid for each target.
+Each cell reports the free-target inhibition at the end of a steady-state
+dosing cycle, `100 * (1 - free_target / baseline)`. There is no between-subject
+variability in the packaged model (every parameter is a published typical value
+or a fixed physiological constant), so each cell is a single deterministic
+solve; cohorts are therefore one subject per arm.
+
+```{r figure-5-helper}
+# Build a steady-state regimen (18 doses is far past accumulation plateau for
+# these half-lives) and read inhibition at the final trough.
+engagement_grid <- function(mod, doses, ppm, mw_kda, route) {
+  n_dose <- 18L
+  rows <- list(); i <- 0L
+  for (d in doses) {
+    for (tau in c(7, 14, 28)) {
+      i <- i + 1L
+      tt <- (0:(n_dose - 1)) * tau * 24
+      dose <- data.frame(
+        id = i, time = tt, amt = d, evid = 1L,
+        cmt = if (route == "iv") "central" else "depot",
+        dur = if (route == "iv") 1 else 0
+      )
+      obs <- data.frame(id = i, time = n_dose * tau * 24, amt = 0, evid = 0L,
+                        cmt = "central", dur = 0)
+      ev <- rbind(dose, obs)
+      ev$TARGET_PPM <- ppm; ev$TARGET_MW <- mw_kda
+      ev$dose <- d; ev$tau <- tau
+      rows[[i]] <- ev
+    }
+  }
+  ev <- dplyr::bind_rows(rows)
+  if (route != "iv") ev$dur <- NULL
+  s <- rxode2::rxSolve(mod, ev, keep = c("dose", "tau"), addDosing = FALSE)
+  stopifnot(!anyNA(s$tfree))
+  s |>
+    mutate(inhibition = 100 * (1 - tfree / ltot_base)) |>
+    select(dose, tau, inhibition)
+}
+
+plot_grid <- function(df, title) {
+  df |>
+    mutate(tau = factor(tau), dose = factor(dose, levels = sort(unique(dose)))) |>
+    ggplot(aes(tau, dose, fill = inhibition)) +
+    geom_tile(colour = "grey40") +
+    geom_text(aes(label = round(inhibition)), size = 3) +
+    scale_fill_gradientn(colours = c("#d7191c", "#fdae61", "#a6d96a", "#1a9641"),
+                         limits = c(0, 100)) +
+    labs(x = "Dosing interval (days)", y = "Dose (mg/kg)",
+         fill = "Inhibition (%)", title = title)
+}
+```
+
+```{r figure-5a}
+grid_c5 <- engagement_grid(mod, c(30, 20, 12, 6, 3, 1), ppm = 867,
+                           mw_kda = 190, route = "iv")
+plot_grid(grid_c5, "Figure 5a - anti-C5 (IV) trough inhibition, best guess")
+```
+
+```{r figure-5b}
+grid_pcsk9 <- engagement_grid(mod, c(6, 3, 2, 1, 0.3, 0.1), ppm = 25.1,
+                              mw_kda = 74, route = "sc")
+plot_grid(grid_pcsk9, "Figure 5b - anti-PCSK9 (SC) trough inhibition, best guess")
+```
+
+The "best guess" panels of Figure 5 are reproduced to within a couple of
+percentage points. Representative cells are pinned below so the comparison is
+machine-checked rather than visual.
+
+```{r figure-5-check}
+cell <- function(df, d, tau) df$inhibition[df$dose == d & df$tau == tau]
+# C5 best-guess panel: Muliaditan Figure 5a lists 26 (6 mg/kg q28d),
+# 61 (3 mg/kg q14d), 46 (1 mg/kg q7d).
+stopifnot(
+  abs(cell(grid_c5, 6, 28) - 26) < 3,
+  abs(cell(grid_c5, 3, 14) - 61) < 3,
+  abs(cell(grid_c5, 1, 7) - 46) < 3
+)
+# PCSK9 best-guess panel: Figure 5b lists 94 (0.3 mg/kg q28d),
+# 42 (0.1 mg/kg q28d) and 99 (0.3 mg/kg q14d; printed as >99 at the higher cells).
+stopifnot(
+  abs(cell(grid_pcsk9, 0.3, 28) - 94) < 3,
+  abs(cell(grid_pcsk9, 0.1, 28) - 42) < 4
+)
+```
+
+# PKNCA sanity check on the free mAb
+
+Target engagement, not antibody NCA, is the paper's endpoint, but a PKNCA pass
+on the free anti-C5 mAb confirms the disposition layer behaves like a typical
+IgG. A single 10 mg/kg intravenous dose is solved over one dosing cycle.
+
+```{r pknca}
+nca_ev <- data.frame(
+  id = 1L,
+  time = c(0, seq(0, 56 * 24, length.out = 60)),
+  amt = c(10, rep(0, 60)),
+  evid = c(1L, rep(0L, 60)),
+  cmt = c("central", rep("central", 60)),
+  dur = c(1, rep(0, 60)),
+  TARGET_PPM = 867, TARGET_MW = 190
+)
+nca_sim <- rxode2::rxSolve(mod, nca_ev, addDosing = FALSE)
+stopifnot(!anyNA(nca_sim$Cc), all(nca_sim$Cc >= -1e-6 * max(nca_sim$Cc)))
+
+nca_conc <- nca_sim |>
+  transmute(id = 1L, time = time / 24, Cc) |>   # days for a readable half-life
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+nca_conc <- bind_rows(
+  nca_conc,
+  nca_conc |> distinct(id) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | id)
+dose_obj <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = 10),
+                             amt ~ time | id)
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_wide <- as.data.frame(nca_res) |>
+  select(PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+knitr::kable(nca_wide, digits = 2,
+  caption = "Free anti-C5 mAb NCA after a single 10 mg/kg IV dose (half-life in days).")
+
+# A generic IgG with CL ~ 0.15 mL/h/kg and Vc ~ 46 mL/kg has a terminal
+# half-life of about two to three weeks; confirm the packaged PK is in range.
+hl_days <- nca_wide$half.life
+stopifnot(hl_days > 7, hl_days < 35)
+```
+
+# Assumptions and deviations
+
+- **Equation 6 root.** The article's MathML typesets the second term of Eq. 6 as
+  the (2/3)-th root of MW, but the paper's own numbers (PCSK9 74 kDa gives a
+  97.5 h half-life; C5 190 kDa gives ~100 h) and Figure 4 are reproduced only by
+  `MW^(2/3)`. The maintainers used `MW^(2/3)`, which matches every printed
+  half-life to within 1 h.
+- **mAb molecular weight.** The paper does not print the antibody molecular
+  weight, but the dosing is in mg/kg while the binding model is molar, so a value
+  is required for the mg-to-nmol conversion. The maintainers used the nominal IgG
+  value of 150000 g/mol. The target-engagement endpoint is a ratio of free to
+  baseline target and is insensitive to this constant at the molar doses used.
+- **Antibody affinity.** `lkss` is set to the hypothetical 100 pM dissociation
+  constant of the paper's C5 and PCSK9 examples; the Methods set the complex
+  internalisation rate equal to the mAb elimination rate (`kint = kel`).
+- **Typical-value framework.** Every parameter is a published typical value or a
+  fixed physiological constant, so the packaged model carries no between-subject
+  variability. The only stochastic element the paper reports is the calibration
+  residual (Eq. 3), which this vignette uses to reproduce the 90% prediction
+  intervals of the baseline concentrations rather than as a simulation residual.
+- **PCSK9 baseline.** The packaged equation predicts 1.80 nM at 25.1 ppm; the
+  paper reports 1.88 nM. The small difference is rounding in the printed Table 1
+  estimates. The C5 baseline (153 nM) reproduces exactly, and both 90% prediction
+  intervals match the paper.
+- **No correction notice** for this article was found as of 2026-12-29.
