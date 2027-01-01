@@ -32,7 +32,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
   # (HSPC pool), `hb`, `RBC` and `PLT` are canonical; the erythroid-lineage
   # states and the two aging chains are declared here pending the
   # maintainers' ratification as a canonical hematopoiesis family.
-  paper_specific_compartments <- c("bfue", "cfue", "nor", "ret", "rbc")
+  paper_specific_compartments <- c("bfue", "cfue", "nor", "ret")
   paper_specific_parameters <- c(
     "lyield_megakaryocyte_platelet",
     "lkdiff_ery",
@@ -67,7 +67,12 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     ),
     nor = list(analyte = "normoblasts", units = "cells/L", specimen = "tissue", verified = TRUE),
     ret = list(analyte = "reticulocytes", units = "cells/L", specimen = "blood cell", verified = TRUE),
-    rbc = list(analyte = "mature red blood cells", units = "cells/L", specimen = "blood cell", verified = TRUE),
+    erythrocytes = list(
+      analyte = "mature red blood cells",
+      units = "cells/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     hb = list(analyte = "hemoglobin", units = "g/dL", specimen = "whole blood", verified = TRUE),
     mk1 = list(analyte = "megakaryocytic precursor cells", units = "cells/L", specimen = "tissue", verified = TRUE),
     mk2 = list(analyte = "megakaryocytic precursor cells", units = "cells/L", specimen = "tissue", verified = TRUE),
@@ -328,7 +333,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     d/dt(cfue) <- 2^n_doublings_bfue_cfue * bfue / t_ep - cfue / t_ep
     d/dt(nor) <- 2^n_doublings_cfue_normoblast * cfue / t_ep - nor / t_ep
     d/dt(ret) <- nor / t_ep - ret / t_ret
-    d/dt(rbc) <- ret / t_ret - rbc / mtt_rbc
+    d/dt(erythrocytes) <- ret / t_ret - erythrocytes / mtt_rbc
 
     # -------------------------------------------------------------------
     # Hemoglobin (equation 15)
@@ -374,7 +379,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     cfue(0) <- cfue0
     nor(0) <- nor0
     ret(0) <- ret0
-    rbc(0) <- rbc0
+    erythrocytes(0) <- rbc0
     hb(0) <- rbase_hb
     mk1(0) <- mk0
     mk2(0) <- mk0
@@ -404,7 +409,7 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
     Cc <- mgL_to_ugdL * central / vc
     # The measured red-cell count includes reticulocytes (see the ret0 / rbc0
     # split above).
-    RBC <- ret + rbc
+    RBC <- ret + erythrocytes
     # Platelets are the total across all 10 aging compartments (equation 21).
     PLT <- plt1 + plt2 + plt3 + plt4 + plt5 + plt6 + plt7 + plt8 + plt9 + plt10
     HGB <- hb

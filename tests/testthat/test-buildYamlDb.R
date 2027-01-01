@@ -103,6 +103,19 @@ test_that("two files registering one name are refused", {
   expect_error(buildYamlDb(dir), "already registered")
 })
 
+test_that("entry files that differ only by letter case are refused", {
+  # Checked on the paths, since a case-insensitive file system cannot hold the
+  # pair this guards against.
+  expect_error(
+    .yamlDbCheckFileCase(c("reg/ANC.yaml", "reg/MBL.yaml", "reg/mbl.yaml", "reg/Psa.yaml", "reg/psa.yaml")),
+    "entry files that differ only by letter case: MBL.yaml, Psa.yaml, mbl.yaml, psa.yaml; put their names in one file",
+    fixed = TRUE
+  )
+  files <- c("reg/ANC.yaml", "reg/anc_count.yaml")
+  expect_identical(.yamlDbCheckFileCase(files), files)
+  expect_identical(.yamlDbCheckFileCase(character()), character())
+})
+
 test_that("a file not named for its first name is refused", {
   dir <- .testRegister(
     list("wrongname.yaml" = c("names: [konset]", "type: bare-pk", "role: A role.")),

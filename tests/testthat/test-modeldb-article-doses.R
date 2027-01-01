@@ -125,7 +125,7 @@ articleStateDoses <- rbind(
   ),
   data.frame(
     model = "Albrecht_2022_dabrafenib_qsp",
-    state = "cyp3a4_free",
+    state = "cyp3a4_unbound",
     reason = paste(
       "the enzyme-feedback check displaces the endogenous free CYP3A4 pool at t = 0",
       "and follows its return to baseline; no drug is given"

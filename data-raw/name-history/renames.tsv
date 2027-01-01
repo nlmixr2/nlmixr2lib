@@ -23405,3 +23405,6 @@ incoming-models		vandenBrink_2018_quinpirole_rat	model variable	qin	cl_brain_inf
 incoming-models		vandenBrink_2018_quinpirole_rat	model variable	qout	cl_brain_efflux	sibling of a renamed name in the same model
 incoming-models		Herrgardh_2023_insulinResistance_qsp	parameter	k_sec	responsivity_glucose_rate	pancreatic responsivity to the rate of glucose change; k_sec read as the registered ksec
 incoming-models		Herrgardh_2023_topiramate_qsp	parameter	k_sec	responsivity_glucose_rate	pancreatic responsivity to the rate of glucose change; k_sec read as the registered ksec
+red-cell-count		Cao_2025_ferricCarboxymaltose_rat	state	rbc	erythrocytes	the mature red-cell count state; rbc is drug in red cells
+red-cell-count		Fan_2023_rHuEPO_romiplostim_rat	state	rbc	erythrocytes	the mature red-cell count state; rbc is drug in red cells
+red-cell-count		Singh_2015_phi1_mouse_qsp	state	rbc_m	erythrocytes	the mature red-cell count state, under the registered name

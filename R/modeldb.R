@@ -1303,12 +1303,12 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # Remove all but the `keep` most recently written signature-keyed caches beside
 # `path`, so that retired signatures do not accumulate.
 .modeldbCachePrune <- function(path, keep = 6L) {
-  files <- list.files(dirname(path), pattern = "^modeldb-cache-[0-9a-f]{12}[.]rds$", full.names = TRUE)
+  files <- .collateListFiles(dirname(path), pattern = "^modeldb-cache-[0-9a-f]{12}[.]rds$", full.names = TRUE)
   files <- setdiff(files, path)
   if (length(files) < keep) {
     return(invisible(character()))
   }
-  old <- files[order(file.mtime(files), decreasing = TRUE)][-seq_len(keep - 1L)]
+  old <- files[.collateOrder(file.mtime(files), decreasing = TRUE)][-seq_len(keep - 1L)]
   unlink(old)
   invisible(old)
 }

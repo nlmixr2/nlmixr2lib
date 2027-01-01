@@ -34,8 +34,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
     "epo_mrna",
     "epo_transit",
     "epo_plasma",
-    "retic",
-    "rbc_m"
+    "retic"
   )
   paper_specific_parameters <- c(
     "power_hif1_ksyn_mrna",
@@ -81,7 +80,12 @@ Singh_2015_phi1_mouse_qsp <- function() {
       specimen = "whole blood",
       verified = TRUE
     ),
-    rbc_m = list(analyte = "mature red blood cells", units = "cells/L", specimen = "whole blood", verified = TRUE)
+    erythrocytes = list(
+      analyte = "mature red blood cells",
+      units = "cells/L",
+      specimen = "whole blood",
+      verified = TRUE
+    )
   )
 
   population <- list(
@@ -220,12 +224,12 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # baseline drift of ~Nkin*SL*EPO_plasma0). The assumed 24-day RBC lifespan
     # (TRBC) therefore does not remove cells within the published 10-day
     # window; see the vignette Errata.
-    d/dt(rbc_m) <- kin_rbc * (1 + slope_epo * epo_plasma) - kin_rbc * (1 + slope_epo * epo_plasma0)
-    rbc_m(0) <- rbase_rbc * (1 - retic0 / 100)
+    d/dt(erythrocytes) <- kin_rbc * (1 + slope_epo * epo_plasma) - kin_rbc * (1 + slope_epo * epo_plasma0)
+    erythrocytes(0) <- rbase_rbc * (1 - retic0 / 100)
 
     # Total RBC (Eq. 20) and hemoglobin (Eq. 22). The reticulocyte % is
     # converted to a count with the baseline RBC denominator.
-    RBC <- rbc_m + (retic / 100) * rbase_rbc
+    RBC <- erythrocytes + (retic / 100) * rbase_rbc
     HGB <- mch_average * RBC / 10
 
     # Active-PHD2 ratio reported in Fig. 4c

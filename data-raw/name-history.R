@@ -246,6 +246,13 @@ withFormerNames <- function(lines, block) {
 # renames that later steps made to the same name in the same model.
 currentNames <- function(ledger, stepOrder) {
   stepIndex <- match(ledger$step, stepOrder)
+  if (anyNA(stepIndex)) {
+    stop(
+      "the ledger names step(s) that steps.tsv does not list: ",
+      paste(unique(ledger$step[is.na(stepIndex)]), collapse = ", "),
+      call. = FALSE
+    )
+  }
   key <- paste(ledger$model, ledger$from, sep = "\r")
   rowsOfKey <- split(seq_len(nrow(ledger)), key)
   now <- ledger$to
@@ -275,6 +282,8 @@ formerNames <- function(write = TRUE, root = ".") {
   ledger <- readTsv(file.path(root, historyDir, "renames.tsv"))
   stepOrder <- readTsv(file.path(root, historyDir, "steps.tsv"))$step
   ledger$to <- currentNames(ledger, stepOrder)
+  # A name renamed away and later back is in use again, not a former name.
+  ledger <- ledger[ledger$from != ledger$to, , drop = FALSE]
   ledger <- ledger[ledger$kind %in% names(registerOfKind), , drop = FALSE]
   ledger$register <- unname(registerOfKind[ledger$kind])
   blocks <- list()
