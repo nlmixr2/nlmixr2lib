@@ -177,7 +177,7 @@ Girard_2012_pimasertib <- function() {
     label("Log of Weibull baseline-hazard scale parameter; 1/week^alpha at TIME = 1 (not stated)")
     # .lst TH16 = -3.32E+00 (LNLAMBDA). Source: LAMBDA = EXP(THETA(16)).
 
-    lalfa_haz <- 0.232
+    lhaz_shape <- 0.232
     label("Log of Weibull baseline-hazard shape parameter (unitless)")
     # .lst TH17 = 2.32E-01 (LNALPHA). Source: ALPHA = EXP(THETA(17)).
 
@@ -243,8 +243,8 @@ Girard_2012_pimasertib <- function() {
     #    hazard; the source DVID == 4 / DVID == 5 likelihood expressions
     #    Y = exp(-cumhaz)*hazard / Y = exp(-cumhaz) consume cumhaz).
     haz_base <- exp(lhaz_base)
-    alfa_haz  <- exp(lalfa_haz)
-    hazard <- haz_base * alfa_haz * (time + 1e-12)^(alfa_haz - 1) * exp(cov_dose_haz * DOSE)
+    haz_shape  <- exp(lhaz_shape)
+    hazard <- haz_base * haz_shape * (time + 1e-12)^(haz_shape - 1) * exp(cov_dose_haz * DOSE)
     d/dt(cumhaz) <- hazard
     survival <- exp(-cumhaz)
 

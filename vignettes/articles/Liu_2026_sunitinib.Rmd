@@ -99,7 +99,7 @@ collects them.
 | `cov_alb_k_s_stable_s_progression`, `cov_hgb_k_s_stable_s_progression`, `cov_age_k_s_stable_s_progression` | -0.165, -0.0255, -0.0892 | Table S4 'Covariate effects'; footnote 2 centring |
 | `cov_ecog_ge1_k_s_stable_s_progression`, `cov_tdiag_gt1y_k_s_stable_s_progression` | log(1.48), log(0.950) | Table S4 HRs |
 | `cov_alb_k_s_progression_s_death`, `cov_tdiag_gt1y_k_s_progression_s_death` | -0.0731, log(0.678) | Table S4 |
-| `lam_haz_makeham`, `gm_alpha`, `gm_beta` (fixed) | 0.0007, 0.00018645, 0.11425 per year | Table S4 footnote d (Missov and Lenart 2013) |
+| `haz_rate_makeham`, `gm_alpha`, `gm_beta` (fixed) | 0.0007, 0.00018645, 0.11425 per year | Table S4 footnote d (Missov and Lenart 2013) |
 
 # Population PK model
 

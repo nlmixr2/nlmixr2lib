@@ -60,12 +60,12 @@ The table below collects them for review.
 | `slope_bmd_menopause_transition` (transition slope, %/yr of baseline) | -1.66 | Plan 2012 Results, 'Structural parameter estimates'. |
 | `slope_bmd_early_postmenopause` (postmenopausal slope, %/yr) | -0.85 | Plan 2012 Results, 'Structural parameter estimates'. |
 | `slope_bmd_late_postmenopause` (final slope, %/yr) | -0.34 | Plan 2012 Results, 'Structural parameter estimates'. |
-| `llam_haz_fracture` (log baseline hazard at BMD = bmd_ref) | -5.5 (95% CI -5.49 to -5.54) | Plan 2012 Figure 5 right-panel caption. |
+| `lhaz_rate_fracture` (log baseline hazard at BMD = bmd_ref) | -5.5 (95% CI -5.49 to -5.54) | Plan 2012 Figure 5 right-panel caption. |
 | `coef_bmd_haz` (BMD effect on hazard) | 1.5 (95% CI 1.49-1.52) | Plan 2012 Figure 5 right-panel caption. |
 | `bmd_ref` (hazard-centring BMD, fixed) | 0.8 g/cm^2 | Plan 2012 Figure 4 caption ('BMD = 0.8 g/cm^2, alpha = 1'). |
 | `addSd` (additive residual SD on BMD) | 0.131 g/cm^2 (95% CI 0.127-0.136) | Plan 2012 Results, BMD panel ('sigma = 0.131'). |
 | BMD piecewise-linear equation | `BMD(t) = b + slope_bmd_menopause_transition*t_{-1,2} + slope_bmd_early_postmenopause*t_{2,5} + slope_bmd_late_postmenopause*t_{5,inf}` | Plan 2012 Methods, 'Models', BMD line; structural form cited from reference [5] (Greendale 2012, J Bone Miner Res). |
-| Hazard equation | `h(t) = exp(llam_haz_fracture * (1 + coef_bmd_haz * (BMD(t) - bmd_ref)))` | Plan 2012 Figure 5 right-panel caption. |
+| Hazard equation | `h(t) = exp(lhaz_rate_fracture * (1 + coef_bmd_haz * (BMD(t) - bmd_ref)))` | Plan 2012 Figure 5 right-panel caption. |
 | Survival equation | `S(t) = exp(-(integral h(u) du from t_{j-1} to t_j)^alpha)`, with `alpha = 1` in final model | Plan 2012 Methods, 'Models', Fracture-risk line; final-model alpha = 1 per Figure 4 caption. |
 
 # Virtual cohort
@@ -145,7 +145,7 @@ ggplot(sim_stoch, aes(time, sim, group = id)) +
 ## Figure 4: constant-hazard survival from FMP
 
 For comparison, Plan 2012 Figure 4 shows the survival curve under a constant
-(time-invariant) hazard fixed at `exp(llam_haz_fracture) = exp(-5.5) ~ 4.1e-3`
+(time-invariant) hazard fixed at `exp(lhaz_rate_fracture) = exp(-5.5) ~ 4.1e-3`
 events/yr (the value of the time-varying hazard at BMD = `bmd_ref` = 0.8
 g/cm^2). Below we reconstruct this constant-hazard reference by holding the
 hazard constant at its t = 0 value.
@@ -234,7 +234,7 @@ publish <- tibble::tribble(
   "slope_bmd_menopause_transition",      "-1.66 %/yr",    "-1.66",
   "slope_bmd_early_postmenopause",      "-0.85 %/yr",    "-0.85",
   "slope_bmd_late_postmenopause",      "-0.34 %/yr",    "-0.34",
-  "llam_haz_fracture",   "-5.5 (95% CI -5.49 to -5.54)", "-5.5",
+  "lhaz_rate_fracture",   "-5.5 (95% CI -5.49 to -5.54)", "-5.5",
   "coef_bmd_haz", "1.5 (95% CI 1.49-1.52)",      "1.5",
   "BMDbar",    "0.8 g/cm^2 (fixed)",           "0.8 (fixed)",
   "alpha",     "1 (fixed; exponential RTTE)",  "1 (encoded as cumhaz ODE without alpha exponent)",
@@ -293,7 +293,7 @@ knitr::kable(publish,
   poster's 'Investigated covariates' list also enumerates `observed BMD`
   (a time-fixed baseline observation) and `FMPage`; neither has a
   reported coefficient in the poster, and the right-panel caption of
-  Figure 5 shows only `llam_haz_fracture` and `coef_bmd_haz`. The model therefore
+  Figure 5 shows only `lhaz_rate_fracture` and `coef_bmd_haz`. The model therefore
   encodes only the BMD(t)-driven covariate effect.
 
 # Source note

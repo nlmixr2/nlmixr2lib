@@ -77,8 +77,6 @@ Bukkems_2023_lonoctocogAlfa_bleed <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz")
-
   compartmentData <- list(
     central = list(analyte = "lonoctocog alfa (FVIII activity)", units = "IU", specimen = "plasma", verified = TRUE),
     peripheral1 = list(
@@ -139,13 +137,13 @@ Bukkems_2023_lonoctocogAlfa_bleed <- function() {
     # them rounded. Appendix S3 converts the scale from per year to per hour
     # as THETA(1)/24/365.
     # ------------------------------------------------------------------
-    llam_haz <- log(6.36754 / (24 * 365)); label("Scale of the Weibull bleeding hazard at zero FVIII, lambda (1/h)") # Appendix S3 THETA(1) = 6.36754 per year; Table 3 'Scale' 6.37 year^-1 (RSE 14.3%)
-    lgam_haz <- log(0.776767); label("Shape of the Weibull bleeding hazard, gamma (unitless)") # Appendix S3 THETA(3) = 0.776767; Table 3 'Shape' 0.78 (RSE 2.2%)
+    lhaz_rate <- log(6.36754 / (24 * 365)); label("Scale of the Weibull bleeding hazard at zero FVIII, lambda (1/h)") # Appendix S3 THETA(1) = 6.36754 per year; Table 3 'Scale' 6.37 year^-1 (RSE 14.3%)
+    lhaz_shape <- log(0.776767); label("Shape of the Weibull bleeding hazard, gamma (unitless)") # Appendix S3 THETA(3) = 0.776767; Table 3 'Shape' 0.78 (RSE 2.2%)
     lic50 <- log(8.90353); label("FVIII activity halving the bleeding hazard (IU/dL)") # Appendix S3 THETA(2) = 8.90353; Table 3 'IC50' 8.90 IU/dL (RSE 11.7%)
 
     # The random effect sits on lambda (Appendix S3: SCALE = PSCALE *
     # EXP(ETA(1))), not on the whole hazard as printed in Equation 1.
-    etallam_haz ~ 2.47759 # Appendix S3 $OMEGA 2.47759 (IIV_HAZ); Table 3 330.8 CV% = sqrt(exp(2.47759) - 1)
+    etalhaz_rate ~ 2.47759 # Appendix S3 $OMEGA 2.47759 (IIV_HAZ); Table 3 330.8 CV% = sqrt(exp(2.47759) - 1)
 
     # The source fits the RTTE likelihood directly, so there is no
     # observation-error model to translate. This placeholder additive
@@ -174,8 +172,8 @@ Bukkems_2023_lonoctocogAlfa_bleed <- function() {
     Cc <- central / vc + rbase
 
     # --- bleeding hazard ------------------------------------------------
-    lam <- exp(llam_haz + etallam_haz)
-    gam <- exp(lgam_haz)
+    lam <- exp(lhaz_rate + etalhaz_rate)
+    gam <- exp(lhaz_shape)
     ic50 <- exp(lic50)
 
     # Time is time since the subject's first record (study start); it is not

@@ -96,9 +96,9 @@ Hansson_2013_sunitinib_os <- function() {
     # ----------------------------------------------------------------------
 
     # Weibull scale (lambda).
-    llam_haz  <- log(0.0079 / 168); label("Weibull baseline-hazard scale lambda; Hansson 2013 Table 2 row 'lambda (/week) = 0.0079' (1/h)") # Table 2 lambda = 0.0079/week (RSE 55%); converted /168 -> 4.7024e-5 /h
+    lhaz_rate  <- log(0.0079 / 168); label("Weibull baseline-hazard scale lambda; Hansson 2013 Table 2 row 'lambda (/week) = 0.0079' (1/h)") # Table 2 lambda = 0.0079/week (RSE 55%); converted /168 -> 4.7024e-5 /h
     # Weibull shape (alpha).
-    lalfa_haz <- log(1.15);         label("Weibull baseline-hazard shape alpha; Hansson 2013 Table 2 row 'alpha' (unitless)")              # Table 2 alpha = 1.15 (RSE 9.1%)
+    lhaz_shape <- log(1.15);         label("Weibull baseline-hazard shape alpha; Hansson 2013 Table 2 row 'alpha' (unitless)")              # Table 2 alpha = 1.15 (RSE 9.1%)
 
     # Log-linear hazard modulators.
     cov_neut_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
@@ -130,8 +130,8 @@ Hansson_2013_sunitinib_os <- function() {
 
   model({
     # Back-transformed structural parameters
-    lam_haz       <- exp(llam_haz)
-    alfa_haz      <- exp(lalfa_haz)
+    haz_rate       <- exp(lhaz_rate)
+    haz_shape      <- exp(lhaz_shape)
     lamcens_haz   <- exp(llamcens_haz)
     alfacens_haz  <- exp(lalfacens_haz)
 
@@ -140,7 +140,7 @@ Hansson_2013_sunitinib_os <- function() {
     # finite at t = 0 without affecting the integrated cumulative hazard.
     # Mirrors the Zecchin_2016_survival convention.
     del <- 1e-6
-    hazard <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
+    hazard <- haz_rate * haz_shape * (haz_rate * (t + del))^(haz_shape - 1) *
       exp(cov_neut_haz * NEUT + cov_dbprel_haz * DBP_REL + cov_tumor_haz * TUMSZ)
 
     # Cumulative hazard and survival probability (death).

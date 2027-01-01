@@ -15,7 +15,7 @@ Cerou_2026_tusamitamab_pfs <- function() {
     concentration = "CTROUGH in uM; hazard in 1/day; sur = progression-free probability"
   )
 
-  paper_specific_parameters <- c("lscale_haz", "lshape_haz")
+  paper_specific_parameters <- c("lscale_haz")
 
   compartmentData <- list(
     cumhaz = list(
@@ -92,7 +92,7 @@ Cerou_2026_tusamitamab_pfs <- function() {
 
   ini({
     lscale_haz <- log(69.84); label("Scale of the log-logistic baseline hazard of progression (day)") # Cerou 2026 Table S3: Te = 69.84 day (RSE 2.89%)
-    lshape_haz <- log(2.4); label("Shape of the log-logistic baseline hazard of progression (unitless)") # Cerou 2026 Table S3: s = 2.4 (RSE NaN)
+    lhaz_shape <- log(2.4); label("Shape of the log-logistic baseline hazard of progression (unitless)") # Cerou 2026 Table S3: s = 2.4 (RSE NaN)
     cov_ctrough_haz <- -6.51; label("Log-hazard change per uM of previous-cycle ADC Ctrough (1/uM)") # Cerou 2026 Table S3: beta Ctrough = -6.51 (RSE 29.9%)
     cov_tumtp_nsclc_haz <- -0.63; label("Log hazard ratio for the non-squamous NSCLC cohort (unitless)") # Cerou 2026 Table S3: betaLungCohort (Yes) = -0.63 (RSE 24.7%)
     cov_alpr_haz <- 0.32; label("Power exponent of normalized alkaline phosphatase on the hazard (unitless)") # Cerou 2026 Table S3: betalogtALKN = 0.32 (RSE 36.8%)
@@ -103,11 +103,11 @@ Cerou_2026_tusamitamab_pfs <- function() {
 
   model({
     scale_haz <- exp(lscale_haz)
-    shape_haz <- exp(lshape_haz)
+    haz_shape <- exp(lhaz_shape)
 
     # Log-logistic baseline hazard in time since the first dose (t = 0);
     # Table S3 'h (-) 1.0' is a hazard multiplier fixed to 1.
-    haz0 <- (shape_haz / scale_haz) * (t / scale_haz)^(shape_haz - 1) / (1 + (t / scale_haz)^shape_haz)
+    haz0 <- (haz_shape / scale_haz) * (t / scale_haz)^(haz_shape - 1) / (1 + (t / scale_haz)^haz_shape)
     lhr <- cov_ctrough_haz * CTROUGH +
       cov_tumtp_nsclc_haz * TUMTP_NSCLC +
       cov_alpr_haz * log(ALPR / 0.863) +

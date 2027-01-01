@@ -8,7 +8,7 @@ role: 'Log-transformed baseline hazard (1/time) of a parametric time-to-event su
   time dependence; Weibull or Gompertz shapes add their own shape parameter. Inside
   `model()` the bare name is `haz_base`. An event suffix (`lhaz_base_os`, `lhaz_base_pfs`,
   `lhaz_base_hold`) names which event the hazard belongs to, and a period suffix (`lhaz_base_p1`)
-  names one piece of a piecewise-constant baseline. A Weibull scale parameter is `llam_haz`,
+  names one piece of a piecewise-constant baseline. A Weibull scale parameter is `lhaz_rate`,
   not this.'
 source_aliases:
 - alias: lambda

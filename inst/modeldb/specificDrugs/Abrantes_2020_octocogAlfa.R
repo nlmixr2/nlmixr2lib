@@ -137,8 +137,6 @@ Abrantes_2020_octocogAlfa <- function() {
     notes = "Post-hoc pooled analysis of LEOPOLD I (NCT01029340), LEOPOLD II (NCT01233258) and LEOPOLD kids (NCT01311648) (Abrantes 2020 Table 1, Table S1). Median bleeding observation period 12.0 months (range 3.08-13.1); 6 months in LEOPOLD kids. Eleven patients contributed PK only. PK and RTTCE components estimated simultaneously (IMPMAP, NONMEM 7.4.3); covariates added afterwards by FREM with the fixed effects fixed. The Abrantes 2019 forecasting study used the same 172 patients (51 aged < 12 years, 121 aged >= 12 years)."
   )
 
-  paper_specific_parameters <- c("llam05_haz", "llam20_haz")
-
   ini({
     # ------------------------------------------------------------------
     # PK (Abrantes 2020 Table 2; Abrantes 2019 Supplemental Text eq. 1-7).
@@ -167,9 +165,9 @@ Abrantes_2020_octocogAlfa <- function() {
     # eq. 1-3 and 6-12). Hazards are per year; time in the Gompertz term is
     # years since study start.
     # ------------------------------------------------------------------
-    llam05_haz <- log(2.82); label("Bleeding hazard at FVIII 0.5 IU/dL one year after study start (1/year)") # Abrantes 2020 Table 2 'lambda 0.5 IU/dL, year-1' = 2.82 (RSE 17.6%)
-    llam20_haz <- log(1.00); label("Bleeding hazard at FVIII 20 IU/dL one year after study start (1/year)") # Abrantes 2020 Table 2 'lambda 20 IU/dL, year-1' = 1.00 (RSE 17.3%)
-    gomp_haz <- -0.566; label("Gompertz shape factor of the bleeding hazard (1/year)") # Abrantes 2020 Table 2 'gamma, year-1' = -0.566 (RSE 26.1%); Abrantes 2019 eq. 1
+    lhaz_rate_fviii05 <- log(2.82); label("Bleeding hazard at FVIII 0.5 IU/dL one year after study start (1/year)") # Abrantes 2020 Table 2 'lambda 0.5 IU/dL, year-1' = 2.82 (RSE 17.6%)
+    lhaz_rate_fviii20 <- log(1.00); label("Bleeding hazard at FVIII 20 IU/dL one year after study start (1/year)") # Abrantes 2020 Table 2 'lambda 20 IU/dL, year-1' = 1.00 (RSE 17.3%)
+    haz_gompertz <- -0.566; label("Gompertz shape factor of the bleeding hazard (1/year)") # Abrantes 2020 Table 2 'gamma, year-1' = -0.566 (RSE 26.1%); Abrantes 2019 eq. 1
 
     # The source models the logits of P(moderate or severe) = b1 + eta and
     # P(severe) = b1 + b2 + eta. Stored in the library's cumulative-from-
@@ -203,16 +201,16 @@ Abrantes_2020_octocogAlfa <- function() {
     Cc <- central / vc
 
     # --- bleeding hazard --------------------------------------------------
-    lam05_haz <- exp(llam05_haz)
-    lam20_haz <- exp(llam20_haz)
+    haz_rate_fviii05 <- exp(lhaz_rate_fviii05)
+    haz_rate_fviii20 <- exp(lhaz_rate_fviii20)
     # Supplementary Appendix eq. 2-3: hazard scale at zero FVIII one year
     # after study start, and the FVIII activity halving the hazard.
-    lam_haz <- lam05_haz * lam20_haz * (0.5 - 20) / (lam05_haz * 0.5 - lam20_haz * 20)
-    ic50 <- (lam05_haz * 0.5 - lam20_haz * 20) / (lam20_haz - lam05_haz)
+    haz_rate <- haz_rate_fviii05 * haz_rate_fviii20 * (0.5 - 20) / (haz_rate_fviii05 * 0.5 - haz_rate_fviii20 * 20)
+    ic50 <- (haz_rate_fviii05 * 0.5 - haz_rate_fviii20 * 20) / (haz_rate_fviii20 - haz_rate_fviii05)
 
     # Model time is hours from study start; the Gompertz term uses years.
     t_year <- t / 8760
-    hazard_year <- lam_haz * exp(gomp_haz * (t_year - 1)) * (1 - Cc / (Cc + ic50)) * exp(etalhaz)
+    hazard_year <- haz_rate * exp(haz_gompertz * (t_year - 1)) * (1 - Cc / (Cc + ic50)) * exp(etalhaz)
     hazard <- hazard_year / 8760
 
     d/dt(cumhaz) <- hazard

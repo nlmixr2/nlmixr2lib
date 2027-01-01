@@ -68,15 +68,15 @@ Kowalski_2008_valdecoxib_dropout <- function() {
   )
 
   ini({
-    llam_haz_drop_pr0 <- log(1.31)
+    lhaz_rate_drop_pr0 <- log(1.31)
     label("Baseline dropout hazard while the last observed PR score is 0, lambda_0 (1/h)") # Table 2 Model IIB: lambda_0 = 1.31 (RSE 4.6%)
-    llam_haz_drop_pr1 <- log(0.246)
+    lhaz_rate_drop_pr1 <- log(0.246)
     label("Baseline dropout hazard while the last observed PR score is 1, lambda_1 (1/h)") # Table 2 Model IIB: lambda_1 = 0.246 (RSE 6.5%)
-    llam_haz_drop_pr2 <- log(0.0446)
+    lhaz_rate_drop_pr2 <- log(0.0446)
     label("Baseline dropout hazard while the last observed PR score is 2, lambda_2 (1/h)") # Table 2 Model IIB: lambda_2 = 0.0446 (RSE 13.2%)
-    llam_haz_drop_pr3 <- log(0.00668)
+    lhaz_rate_drop_pr3 <- log(0.00668)
     label("Baseline dropout hazard while the last observed PR score is 3, lambda_3 (1/h)") # Table 2 Model IIB: lambda_3 = 0.00668 (RSE 18.7%)
-    llam_haz_drop_pr4 <- log(0.000958)
+    lhaz_rate_drop_pr4 <- log(0.000958)
     label("Baseline dropout hazard while the last observed PR score is 4, lambda_4 (1/h)") # Table 2 Model IIB: lambda_4 = 0.000958 (RSE 45.4%)
 
     slope_time_haz_drop <- 0.0470
@@ -90,18 +90,18 @@ Kowalski_2008_valdecoxib_dropout <- function() {
 
   model({
     # Equation (6): baseline hazard for the last observed PR score m.
-    lambda_drop <- exp(llam_haz_drop_pr0)
+    lambda_drop <- exp(lhaz_rate_drop_pr0)
     if (SCORE_PAIN_RELIEF == 1) {
-      lambda_drop <- exp(llam_haz_drop_pr1)
+      lambda_drop <- exp(lhaz_rate_drop_pr1)
     }
     if (SCORE_PAIN_RELIEF == 2) {
-      lambda_drop <- exp(llam_haz_drop_pr2)
+      lambda_drop <- exp(lhaz_rate_drop_pr2)
     }
     if (SCORE_PAIN_RELIEF == 3) {
-      lambda_drop <- exp(llam_haz_drop_pr3)
+      lambda_drop <- exp(lhaz_rate_drop_pr3)
     }
     if (SCORE_PAIN_RELIEF == 4) {
-      lambda_drop <- exp(llam_haz_drop_pr4)
+      lambda_drop <- exp(lhaz_rate_drop_pr4)
     }
 
     # (t - 1)+: the time trend starts at 1 h, when rescue medication was

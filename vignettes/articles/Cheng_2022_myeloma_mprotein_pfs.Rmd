@@ -300,9 +300,9 @@ sim_pfs <- function(study, rcfb_scale = 1) {
     left_join(w4 %>% filter(study == !!study) %>% select(id, rcfb4_mprotein), by = "id")
   d$RCFB4_MPROTEIN <- d$rcfb4_mprotein * rcfb_scale
   d$etalte_haz <- d$z_te * pfs_omega[[study]][["te"]]
-  d$etalalfa_haz <- d$z_p * pfs_omega[[study]][["p"]]
+  d$etalhaz_shape <- d$z_p * pfs_omega[[study]][["p"]]
   keep_cols <- c("id", "study", "arm", "trt", "RCFB4_MPROTEIN", "B2M", "ECOG_GE1",
-                 "LINE_2L", "etalte_haz", "etalalfa_haz")
+                 "LINE_2L", "etalte_haz", "etalhaz_shape")
   ev <- merge(d[, keep_cols], data.frame(time = pfs_times), by = NULL)
   ev <- ev[order(ev$id, ev$time), ]
   ev$evid <- 0

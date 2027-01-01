@@ -46,7 +46,7 @@ FDA_2007_sunitinib_ttpd_base <- function() {
 
   ini({
     le0 <- log(263); label("Weibull time-scale parameter E0 at zero exposure, lambda = ln(2)/E0 (day)") # Table PM3 (parametric survival) model 1 'Base' B1 = 263; OBJ 1010.214
-    lalfa_haz <- log(2.1); label("Weibull shape parameter gamma (unitless)") # Table PM3 (parametric survival) model 1 'Base' gamma = 2.1
+    lhaz_shape <- log(2.1); label("Weibull shape parameter gamma (unitless)") # Table PM3 (parametric survival) model 1 'Base' gamma = 2.1
 
     etale0 ~ 0.714025 # Table PM3 (parametric survival) model 1 'Base' ETA 84.5% -> 0.845^2; the review does not name the parameter carrying the ETA (assumed E0, see vignette)
   })
@@ -57,7 +57,7 @@ FDA_2007_sunitinib_ttpd_base <- function() {
     # (lambda*t), the standard Weibull form the review names.
     e0 <- exp(le0 + etale0)
     lam <- log(2) / e0
-    alfa <- exp(lalfa_haz)
+    alfa <- exp(lhaz_shape)
     cumhaz <- (lam * t)^alfa
     sur <- exp(-cumhaz)
   })

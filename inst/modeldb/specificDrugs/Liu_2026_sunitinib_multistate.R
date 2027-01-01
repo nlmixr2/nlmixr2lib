@@ -266,7 +266,7 @@ Liu_2026_sunitinib_multistate <- function() {
     # Stable -> death and response -> death fixed to the age-specific natural
     # death rate hGM(age) = 0.0007 + 0.00018645 * exp(0.11425 * (age - 30)) per
     # year (Table S4 footnote d; Missov and Lenart 2013).
-    lam_haz_makeham <- fixed(0.0007)
+    haz_rate_makeham <- fixed(0.0007)
     label("Gompertz-Makeham age-independent (Makeham) hazard c (1/year)") # Table S4 footnote d: 0.0007
     gm_alpha <- fixed(0.00018645)
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Table S4 footnote d: 0.00018645
@@ -315,7 +315,7 @@ Liu_2026_sunitinib_multistate <- function() {
     k_s_disc_other_s_death <- k_s_disc_s_death
 
     # Background mortality at baseline age, per year -> per week.
-    gmHazYear <- lam_haz_makeham + gm_alpha * exp(gm_beta * (AGE - 30))
+    gmHazYear <- haz_rate_makeham + gm_alpha * exp(gm_beta * (AGE - 30))
     k_s_stable_s_death <- gmHazYear / 52.1429
     k_s_response_s_death <- k_s_stable_s_death
 

@@ -253,7 +253,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Appendix S2: ALPH = 1.8645e-04
     gm_beta <- fixed(0.11425)
     label("Gompertz-Makeham rate of ageing beta; per year of age (1/year)") # Appendix S2: BETA = 0.11425
-    lam_haz_makeham <- fixed(0.0007)
+    haz_rate_makeham <- fixed(0.0007)
     label("Gompertz-Makeham age-independent (Makeham) hazard c (1/year)") # Appendix S2: CVALUE = 0.0007
     gm_gamma <- fixed(0.1)
     label("Gompertz-Makeham frailty variance gamma (unitless)") # Appendix S2: GAMA = 0.1
@@ -290,7 +290,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     # see the vignette Assumptions section. 52.1429 weeks per year.
     gmX <- exp(gm_beta * (AGE - 30))
     gmY <- gm_alpha * gm_gamma / gm_beta
-    gmHazYear <- lam_haz_makeham + gm_alpha * gmX / (1 + gmY * (gmX - 1))
+    gmHazYear <- haz_rate_makeham + gm_alpha * gmX / (1 + gmY * (gmX - 1))
     k_s_stable_s_death <- gmHazYear / 52.1429
 
     # Weibull hazards in time since treatment initiation (equation 9). The

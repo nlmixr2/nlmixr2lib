@@ -418,7 +418,7 @@ former_names:
   models: 1
   step: greek-letters
 - name: lalpha_haz
-  now: lslope_lam_haz
+  now: lslope_haz_rate
   models: 2
   step: greek-letters
 - name: lalpha_mcv
@@ -989,5 +989,9 @@ former_names:
   now: slope_rev_sr9009
   models: 1
   step: not-absorption
+- name: lslope_lam_haz
+  now: lslope_haz_rate
+  models: 2
+  step: hazard-family
 gloss: canonical log-transformed steepness of a logistic exposure-response sigmoid
 section: Paper-named mechanistic parameters

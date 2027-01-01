@@ -61,17 +61,17 @@ model).
 |---|---|---|
 | Liver: hazard | `h(t) = lambda * f(Cpre,ss) * gamma * t^(gamma - 1)` | Table 4 footnote equation |
 | Liver: drug effect | `f = exp(PH_Cpre * log(1 + Cpre,ss) * (1 + PH_Gender) * (1 + PH_Study))` | Table 4 footnote equation |
-| Liver: `llam_haz` | log(0.000994) 1/day | Table 4, final model |
-| Liver: `lgam_haz` | log(0.371) | Table 4, final model |
+| Liver: `lhaz_rate` | log(0.000994) 1/day | Table 4, final model |
+| Liver: `lhaz_shape` | log(0.371) | Table 4, final model |
 | Liver: `slope` (PH_Cpre) | 0.579 | Table 4, final model |
 | Liver: `cov_sexf_slope` (PH_Gender) | 0.668 | Table 4, final model |
 | Liver: `cov_study_inbuild_slope` (PH_Study) | 0.328 | Table 4, final model |
 | Diarrhea: hazard | `h(t) = lambda * gamma * t^(gamma - 1)`, lambda per group | Additional file 1 Table S7 equation |
-| Diarrhea: `llam_haz_placebo` | log(0.0125) 1/day | Table S7, ITT model |
-| Diarrhea: `llam_haz_dose50` | log(0.0136) 1/day | Table S7, ITT model |
-| Diarrhea: `llam_haz_dose100` | log(0.0288) 1/day | Table S7, ITT model |
-| Diarrhea: `llam_haz_dose150` | log(0.0609) 1/day | Table S7, ITT model |
-| Diarrhea: `lgam_haz` | log(0.478) | Table S7, ITT model |
+| Diarrhea: `lhaz_rate_placebo` | log(0.0125) 1/day | Table S7, ITT model |
+| Diarrhea: `lhaz_rate_dose50` | log(0.0136) 1/day | Table S7, ITT model |
+| Diarrhea: `lhaz_rate_dose100` | log(0.0288) 1/day | Table S7, ITT model |
+| Diarrhea: `lhaz_rate_dose150` | log(0.0609) 1/day | Table S7, ITT model |
+| Diarrhea: `lhaz_shape` | log(0.478) | Table S7, ITT model |
 | Both: `addSd` | 0.001, fixed | not from the source (placeholder) |
 
 # Liver enzyme elevations
@@ -145,8 +145,8 @@ sensitivity-analysis estimates.
 ```{r liver-fig1}
 mod_liver_sens <- mod_liver |>
   rxode2::ini(
-    llam_haz = log(0.000733),
-    lgam_haz = log(0.382),
+    lhaz_rate = log(0.000733),
+    lhaz_shape = log(0.382),
     slope = 0.640,
     cov_sexf_slope = 0.741,
     cov_study_inbuild_slope = 0
@@ -306,11 +306,11 @@ file through `ini()`:
 ```{r diarrhea-actual}
 mod_diarrhea_actual <- mod_diarrhea |>
   rxode2::ini(
-    llam_haz_placebo = log(0.0117),
-    llam_haz_dose50 = log(0.0125),
-    llam_haz_dose100 = log(0.0282),
-    llam_haz_dose150 = log(0.0603),
-    lgam_haz = log(0.490)
+    lhaz_rate_placebo = log(0.0117),
+    lhaz_rate_dose50 = log(0.0125),
+    lhaz_rate_dose100 = log(0.0282),
+    lhaz_rate_dose150 = log(0.0603),
+    lhaz_shape = log(0.490)
   )
 rxode2::rxSolve(mod_diarrhea_actual, dgrid, returnType = "data.frame") |>
   filter(time == 365) |>

@@ -80,10 +80,10 @@ first-seizure and p2 for subsequent-seizure sub-models).
 
 | Parameter (canonical) | Value | Source location |
 |---|---|---|
-| `llam_haz_1st` | `log(0.000733)` | Table 3 k1 = 0.000733 /day |
-| `lalfa_haz_1st`   | `log(0.493)`    | Table 3 p1 = 0.493 |
-| `llam_haz_2nd` | `log(0.00889)`  | Table 3 k2 = 0.00889 /day |
-| `lalfa_haz_2nd`   | `log(0.713)`    | Table 3 p2 = 0.713 |
+| `lhaz_rate_1st` | `log(0.000733)` | Table 3 k1 = 0.000733 /day |
+| `lhaz_shape_1st`   | `log(0.493)`    | Table 3 p1 = 0.493 |
+| `lhaz_rate_2nd` | `log(0.00889)`  | Table 3 k2 = 0.00889 /day |
+| `lhaz_shape_2nd`   | `log(0.713)`    | Table 3 p2 = 0.713 |
 | `cov_nsp3m_lt2_1st`  | `-1.12` | Table 3 NSP3M(<2)*k1 (HR = 0.58 per Table 4) |
 | `cov_nsp3m_7_50_1st` | `+1.94` | Table 3 NSP3M(7-50)*k1 (HR = 2.60 per Table 4) |
 | `cov_nsp3m_gt50_1st` | `+3.30` | Table 3 NSP3M(>50)*k1 (HR = 5.09 per Table 4) |
@@ -95,7 +95,7 @@ first-seizure and p2 for subsequent-seizure sub-models).
 | `cov_auc_lcm_2nd` | `-0.00751` | Table 3 AUC_LCM*k2 |
 | `cov_auc_cbz_2nd` | `-0.0153`  | Table 3 AUC_CBZ*k2 |
 | `cov_age_1st`     | `-0.0256`  | Table 3 AGE*k1 (LCM only; HR AGE 65 vs 41 = 0.74 per Table 4) |
-| `etallam_haz_2nd` variance | `2.03^2 = 4.1209` | Table 3 IIV ln(k2) SD = 2.03 |
+| `etalhaz_rate_2nd` variance | `2.03^2 = 4.1209` | Table 3 IIV ln(k2) SD = 2.03 |
 | AUC reference LCM | `104 mg*h/L` | Table 3 note c ("AUC centered on typical value at the first dose level" = 200 mg/day LCM) |
 | AUC reference CBZ | `132 mg*h/L` | Section 3.4 first paragraph ("typical CBZ AUC of 132 mg*h/L ... 70-kg patient receiving CBZ-CR 400 mg/day") |
 | AGE reference     | `41 years`   | Table 3 note d ("AGE centered on 41 years") + Table 1 cohort median |

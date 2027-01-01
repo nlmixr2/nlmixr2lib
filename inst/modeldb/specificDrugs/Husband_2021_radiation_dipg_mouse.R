@@ -123,13 +123,13 @@ Husband_2021_radiation_dipg_mouse <- function() {
     label("Hill coefficient of the cumulative-dose inhibition of kg (unitless)") # Supplementary Material Mlxtran code: 'gamma = 5 ; Hill coefficient' (not in Table 1)
 
     # Survival: Weibull hazard scaled by tumour BLI (Table 1).
-    llam_haz <- log(1320)
+    lhaz_rate <- log(1320)
     label("Weibull scale Te of the survival hazard, SJDIPGx37 untreated reference (day)") # Table 1: Te = 1320 (RSE 6.3%)
-    lalfa_haz <- log(5.3)
+    lhaz_shape <- log(5.3)
     label("Weibull shape p of the survival hazard (unitless)") # Table 1: p = 5.3 (RSE 0.36%)
-    cov_sjdipgx7_lam_haz <- 0.323
+    cov_sjdipgx7_haz_rate <- 0.323
     label("Log-scale shift in Te for the SJDIPGx7 line (unitless)") # Table 1: beta line7 on Te = 0.323 (RSE 19.5%)
-    cov_on_treatment_lam_haz <- 0.663
+    cov_on_treatment_haz_rate <- 0.663
     label("Log-scale shift in Te for radiated mice (unitless)") # Table 1: beta treat on Te = 0.663 (RSE 8.3%)
 
     # IIV: Table 1 reports the SD of the log-normal random effect; variance = SD^2.
@@ -137,7 +137,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     etaltsmax ~ 1.1236 # Table 1: IIV TVMAX SD 1.06 (RSE 19.7%) -> 1.06^2
     etalkkill ~ 0.057121 # Table 1: IIV k1 SD 0.239 (RSE 16.7%) -> 0.239^2
     etalmtt_effect ~ 0.082944 # Table 1: IIV tau SD 0.288 (RSE 16.2%) -> 0.288^2
-    etallam_haz ~ 0.013225 # Table 1: IIV Te SD 0.115 (RSE 29%) -> 0.115^2
+    etalhaz_rate ~ 0.013225 # Table 1: IIV Te SD 0.115 (RSE 29%) -> 0.115^2
 
     # Residual error on BLI (proportional).
     propSd <- 0.39
@@ -153,9 +153,9 @@ Husband_2021_radiation_dipg_mouse <- function() {
     kkill <- exp(lkkill + etalkkill) * (TUM_BIOLUMINESCENCE / 843900)^cov_tum_bioluminescence_kkill
     mtt_effect <- exp(lmtt_effect + cov_tum_bioluminescence_high_mtt_effect * high_bli + etalmtt_effect)
     ic50 <- exp(lic50)
-    lam_haz <- exp(llam_haz + cov_sjdipgx7_lam_haz * CELLLINE_SJDIPGX7 +
-      cov_on_treatment_lam_haz * ON_TREATMENT + etallam_haz)
-    alfa_haz <- exp(lalfa_haz)
+    haz_rate <- exp(lhaz_rate + cov_sjdipgx7_haz_rate * CELLLINE_SJDIPGX7 +
+      cov_on_treatment_haz_rate * ON_TREATMENT + etalhaz_rate)
+    haz_shape <- exp(lhaz_shape)
 
     # Radiation input: each fraction (Gy) is a bolus into rad_depot, which
     # empties at a fixed 100/day (Mlxtran 'ddt_A1 = -100*A1'); the emptied
@@ -179,7 +179,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
 
     # Survival: Weibull hazard multiplied by the current BLI; the Mlxtran
     # code sets the hazard to 0 before t = 0.1 day.
-    haz <- tumor_size * (alfa_haz / lam_haz) * (t / lam_haz)^(alfa_haz - 1)
+    haz <- tumor_size * (haz_shape / haz_rate) * (t / haz_rate)^(haz_shape - 1)
     if (t < 0.1) haz <- 0
     d/dt(cumhaz) <- haz
     surv <- exp(-cumhaz)

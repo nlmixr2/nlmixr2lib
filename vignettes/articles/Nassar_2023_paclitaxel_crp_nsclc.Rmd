@@ -90,7 +90,7 @@ progression-free at day 42 (observed median PFS 7.07 months), the OS model the
 | `lt_median`, `sd_log_time` | 9.11, 0.906 | Table 3 |
 | `cov_crpday42_haz`, `cov_crpchange_haz` (PFS) | 0.109, -0.26 | Table 3 |
 | OS hazard, Equations 3-4 | -- | Results 'Overall Survival Model' |
-| `llam_haz`, `lalfa_haz` | 1.6e-5 1/h, 1.68 | Table 4 |
+| `lhaz_rate`, `lhaz_shape` | 1.6e-5 1/h, 1.68 | Table 4 |
 | `cov_crpday42_haz`, `cov_crpchange_haz`, `cov_tumsz_haz`, `cov_lmet_haz` (OS) | 0.781, -0.392, 0.491, 1.02 | Table 4 |
 | Landmark 1008 h | day 42 | Methods 2.2.2 |
 

@@ -86,7 +86,7 @@ collects them.
 | Dose-dependent `*_500mg`, `*_1200mg` | Table 2 | Table 2 'dose-dependent' columns |
 | `cov_metge1_k_s_stable_s_progression` | -1.431 / -1.430 | Table 2; coding from Supplementary Table S3 |
 | `k25 = 0` | -- | Appendix S2 `$DES` |
-| Gompertz-Makeham `gm_alpha`, `gm_beta`, `lam_haz_makeham`, `gm_gamma` | 1.8645e-4, 0.11425, 0.0007, 0.1 | Appendix S2 `$PK` |
+| Gompertz-Makeham `gm_alpha`, `gm_beta`, `haz_rate_makeham`, `gm_gamma` | 1.8645e-4, 0.11425, 0.0007, 0.1 | Appendix S2 `$PK` |
 
 # Population PK model
 

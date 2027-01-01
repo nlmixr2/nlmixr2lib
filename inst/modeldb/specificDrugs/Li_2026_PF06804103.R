@@ -37,8 +37,6 @@ Li_2026_PF06804103 <- function() {
     concentration = "ug/mL"
   )
 
-  paper_specific_parameters <- c("lgam_haz")
-
   compartmentData <- list(
     central = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),
@@ -153,10 +151,10 @@ Li_2026_PF06804103 <- function() {
 
     # ---- Repeated time-to-event grade >= 2 peripheral neuropathy (Li 2026 Table 2) ----
     lktr <- -7.47; label("Log transit rate constant into and out of the neuropathy transit and effect compartments (1/h)") # Table 2 'Thetalog(KTR) (hr-1)' = -7.47 (RSE 12%)
-    lslope_lam_haz <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
-    lgam_haz <- -0.959; label("Log Weibull shape parameter (unitless)") # Table 2 'Thetalog(gamma)' = -0.959 (RSE 10%)
+    lslope_haz_rate <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
+    lhaz_shape <- -0.959; label("Log Weibull shape parameter (unitless)") # Table 2 'Thetalog(gamma)' = -0.959 (RSE 10%)
 
-    etalslope_lam_haz ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
+    etalslope_haz_rate ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
 
     # ---- Tumor dynamics (Li 2026 Table 3) ----
     lkgrow <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
@@ -193,8 +191,8 @@ Li_2026_PF06804103 <- function() {
     # The hazard is driven by the concentration in ng/mL (the units of the
     # authors' simulation code, Supporting Information S1), i.e. 1000 * Cc.
     ktr <- exp(lktr)
-    slope_lam_haz <- exp(lslope_lam_haz + etalslope_lam_haz)
-    gam_haz <- exp(lgam_haz)
+    slope_haz_rate <- exp(lslope_haz_rate + etalslope_haz_rate)
+    haz_shape <- exp(lhaz_shape)
     cp_ngml <- 1000 * Cc
 
     d/dt(transit1) <- ktr * cp_ngml - ktr * transit1
@@ -202,10 +200,10 @@ Li_2026_PF06804103 <- function() {
 
     # Weibull hazard (Supporting Information S2 eq 3-4); the 1e-6 offsets
     # and the zero hazard at t = 0 follow the authors' $DES block.
-    lam_haz <- slope_lam_haz * effect
+    haz_rate <- slope_haz_rate * effect
     hazard <- 0
     if (t > 0) {
-      hazard <- gam_haz * (lam_haz + 1e-6)^gam_haz * (t + 1e-6)^(gam_haz - 1)
+      hazard <- haz_shape * (haz_rate + 1e-6)^haz_shape * (t + 1e-6)^(haz_shape - 1)
     }
     d/dt(cumhaz) <- hazard
     surv <- exp(-cumhaz)

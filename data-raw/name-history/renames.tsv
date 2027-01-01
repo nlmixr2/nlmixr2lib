@@ -21624,3 +21624,169 @@ partners		Wu_2012_sirolimus	parameter	lvmax	lvmax_absorption	maximum absorption 
 partners		Zeigler_2021_cardiacFibroblast_postMI_qsp	parameter	kd2_mmp	k_rise_mmp_activity	rise rate of the MMP activity curve, not a dissociation constant
 partners		Zeigler_2021_cardiacFibroblast_postMI_qsp	parameter	kd3_mmp	k_fall_mmp_activity	fall rate of the MMP activity curve, not a dissociation constant
 partners		Zeigler_2021_cardiacFibroblast_postMI_qsp	model variable	kd1_mmp	scale_mmp_activity	scale of the MMP activity curve, not a dissociation constant
+hazard-family		Girard_2012_pimasertib	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		NA_NA_tte_gompertz_ev2	parameter	lgomp_haz_ev2	lhaz_gompertz_ev2	Gompertz hazard coefficient, with the family word first
+hazard-family		NA_NA_tte_loglogistic	parameter	lshape_haz_compev2	lhaz_shape_compev2	hazard shape, with the family word first
+hazard-family		NA_NA_tte_lognormal	parameter	ltime_haz_compev1	lhaz_time_compev1	hazard scale written as a time, with the family word first
+hazard-family		Zecchin_2016_survival	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Zecchin_2016_survival	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Hansson_2013_sunitinib_os	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Hansson_2013_sunitinib_os	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Abrantes_2020_octocogAlfa	parameter	llam05_haz	lhaz_rate_fviii05	hazard at factor VIII 0.5 IU/dL; lam is an abbreviated Greek letter
+hazard-family		Abrantes_2020_octocogAlfa	parameter	llam20_haz	lhaz_rate_fviii20	hazard at factor VIII 20 IU/dL; lam is an abbreviated Greek letter
+hazard-family		Abrantes_2020_octocogAlfa	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Abrantes_2020_octocogAlfa	model variable	lam_haz	haz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Abrantes_2020_octocogAlfa_jointBleed	parameter	llam05_haz	lhaz_rate_fviii05	hazard at factor VIII 0.5 IU/dL; lam is an abbreviated Greek letter
+hazard-family		Abrantes_2020_octocogAlfa_jointBleed	parameter	llam20_haz	lhaz_rate_fviii20	hazard at factor VIII 20 IU/dL; lam is an abbreviated Greek letter
+hazard-family		Abrantes_2020_octocogAlfa_jointBleed	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Abrantes_2020_octocogAlfa_jointBleed	model variable	lam_haz	haz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Albitar_2021_clozapine	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Albitar_2021_clozapine	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Baaz_2023_panitumumab_folfox_dropout	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Baaz_2023_panitumumab_folfox_dropout	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Bjornsson_2011_naproxcinod	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Bjornsson_2011_naproxcinod	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Bukkems_2023_lonoctocogAlfa_bleed	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Bukkems_2023_lonoctocogAlfa_bleed	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Cerou_2024_amcenestrant	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Cerou_2024_amcenestrant	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Cerou_2024_amcenestrant_ameera12	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Cerou_2024_amcenestrant_ameera12	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Cerou_2026_tusamitamab_pfs	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Cerou_2026_tusamitamab_tgi_pfs	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Cheng_2022_lenalidomide_mm009_pfs	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Cheng_2022_pomalidomide_mm003_pfs	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Cheng_2022_pomalidomide_mm007_pfs	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Delavenne_2020_simoctocogAlfa	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Eissing_2027_finerenone_cvrtte	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Eissing_2027_finerenone_cvrtte	parameter	gam_haz	haz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Eissing_2027_finerenone_cvrtte	parameter	gam_haz_hf270	haz_shape_hf270	hazard shape; gam is an abbreviated Greek letter
+hazard-family		FDA_2007_sunitinib_ttpd_base	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		FDA_2007_sunitinib_ttpd_emax	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		FDA_2007_sunitinib_ttpd_linear	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		FDA_2021_avapritinib_mttr	parameter	gomp_haz_early	haz_gompertz_early	Gompertz hazard coefficient, with the family word first
+hazard-family		FDA_2021_avapritinib_mttr	parameter	gomp_haz_late	haz_gompertz_late	Gompertz hazard coefficient, with the family word first
+hazard-family		FDA_2021_avapritinib_teae	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Franck_2021_amoxicillin_mpla_mouse	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Hansson_2013_sunitinib_svegfr3_os	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Hansson_2013_sunitinib_svegfr3_os	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Hong_2026_datopotamab_os	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Husband_2021_radiation_dipg_mouse	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Husband_2021_radiation_dipg_mouse	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Ibrahim_2023_ibrutinib_competing_risk	parameter	llam_haz_dropout	lhaz_rate_dropout	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Ibrahim_2023_ibrutinib_competing_risk	parameter	llam_haz_death	lhaz_rate_death	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Karatza_2022_bevacizumab_os_uniform_lasso	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Karatza_2022_bevacizumab_os_uniform_lrt	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Karatza_2022_bevacizumab_pfs_weibull_lasso	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Karatza_2022_bevacizumab_pfs_weibull_lasso	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Karatza_2022_bevacizumab_pfs_weibull_lrt	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Karatza_2022_bevacizumab_pfs_weibull_lrt	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Kasai_2021_zoledronicAcid_fracture_bmd	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kasai_2021_zoledronicAcid_fracture_bmd	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Kasai_2021_zoledronicAcid_fracture_tracp5b	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kasai_2021_zoledronicAcid_fracture_tracp5b	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Keutzer_2023_linezolid_anemia	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Keutzer_2023_linezolid_anemia	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Keutzer_2023_linezolid_neuropathy	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Keutzer_2023_linezolid_neuropathy	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Koomen_2020_dapagliflozin_gti	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Koomen_2020_dapagliflozin_gti	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Koomen_2020_dapagliflozin_uti	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Koomen_2020_dapagliflozin_uti	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Koomen_2021_atrasentan_kidney	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Koomen_2021_atrasentan_kidney	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Koopman_2025_albutrepenonacogAlfa_bleed	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Koopman_2025_albutrepenonacogAlfa_bleed_damageCausing	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Koopman_2025_albutrepenonacogAlfa_bleed_nuisance	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_SC75416_dropout	parameter	llam_haz_drop_pr0	lhaz_rate_drop_pr0	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_SC75416_dropout	parameter	llam_haz_drop_pr1	lhaz_rate_drop_pr1	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_SC75416_dropout	parameter	llam_haz_drop_pr2	lhaz_rate_drop_pr2	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_SC75416_dropout	parameter	llam_haz_drop_pr3	lhaz_rate_drop_pr3	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_SC75416_dropout	parameter	llam_haz_drop_pr4	lhaz_rate_drop_pr4	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_valdecoxib_dropout	parameter	llam_haz_drop_pr0	lhaz_rate_drop_pr0	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_valdecoxib_dropout	parameter	llam_haz_drop_pr1	lhaz_rate_drop_pr1	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_valdecoxib_dropout	parameter	llam_haz_drop_pr2	lhaz_rate_drop_pr2	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_valdecoxib_dropout	parameter	llam_haz_drop_pr3	lhaz_rate_drop_pr3	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Kowalski_2008_valdecoxib_dropout	parameter	llam_haz_drop_pr4	lhaz_rate_drop_pr4	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Krishnan_2021_docetaxel_multistate	parameter	lam_haz_makeham	haz_rate_makeham	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Krishnan_2021_docetaxel_os	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Krishnan_2021_docetaxel_os	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Li_2026_PF06804103	parameter	lslope_lam_haz	lslope_haz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Li_2026_PF06804103	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Li_2026_PF06804103	model variable	lam_haz	haz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Lindauer_2017_lacosamide_seizure	parameter	llam_haz_1st	lhaz_rate_1st	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Lindauer_2017_lacosamide_seizure	parameter	lalfa_haz_1st	lhaz_shape_1st	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Lindauer_2017_lacosamide_seizure	parameter	llam_haz_2nd	lhaz_rate_2nd	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Lindauer_2017_lacosamide_seizure	parameter	lalfa_haz_2nd	lhaz_shape_2nd	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Liu_2023_bintrafuspAlfa_multistate	parameter	lam_haz_makeham	haz_rate_makeham	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Liu_2023_bintrafuspAlfa_multistate_dose	parameter	lam_haz_makeham	haz_rate_makeham	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Liu_2026_sunitinib_multistate	parameter	lam_haz_makeham	haz_rate_makeham	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Lu_2017_polatuzumab_neuropathy	parameter	lslope_lam_haz	lslope_haz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Lu_2017_polatuzumab_neuropathy	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Nagy_2017_obiltoxaximab_survival	parameter	llam_haz_death	lhaz_rate_death	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Nagy_2017_obiltoxaximab_survival	parameter	alfa_haz	haz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Nassar_2023_paclitaxel_os	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Nassar_2023_paclitaxel_os	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Netterberg_2020_atezolizumab_os_c5mald	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Niloy_2026b_MTMSATrp_mouse	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Ojara_2023_paclitaxel_os	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Ojara_2023_paclitaxel_os	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Panjasawatwong_2020_tbm_mortality	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Panjasawatwong_2020_tbm_mortality	parameter	llam_haz_tbm_grade_ii	lhaz_rate_tbm_grade_ii	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Panjasawatwong_2020_tbm_mortality	parameter	llam_haz_tbm_grade_iii	lhaz_rate_tbm_grade_iii	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Panjasawatwong_2020_tbm_mortality	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Park_2023_bevacizumab_os	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Park_2023_bevacizumab_os	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Park_2023_bevacizumab_pfs	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Park_2023_bevacizumab_pfs	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Pitoy_2024_isatuximab	parameter	lshape_haz_pfs	lhaz_shape_pfs	hazard shape, with the family word first
+hazard-family		Pitoy_2024_isatuximab	parameter	ltime_haz_pfs	lhaz_time_pfs	hazard scale written as a time, with the family word first
+hazard-family		Schindler_2017_axitinib_os	parameter	ltime_haz_os	lhaz_time_os	hazard scale written as a time, with the family word first
+hazard-family		Schindler_2017_axitinib_os	parameter	ltime_haz_cens	lhaz_time_cens	hazard scale written as a time, with the family word first
+hazard-family		Schmid_2021_nintedanib_diarrhea	parameter	llam_haz_placebo	lhaz_rate_placebo	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Schmid_2021_nintedanib_diarrhea	parameter	llam_haz_dose50	lhaz_rate_dose50	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Schmid_2021_nintedanib_diarrhea	parameter	llam_haz_dose100	lhaz_rate_dose100	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Schmid_2021_nintedanib_diarrhea	parameter	llam_haz_dose150	lhaz_rate_dose150	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Schmid_2021_nintedanib_diarrhea	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Schmid_2021_nintedanib_diarrhea	model variable	lam_haz	haz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Schmid_2021_nintedanib_liver_enzyme	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Schmid_2021_nintedanib_liver_enzyme	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Sheng_2026_sugemalimab_pfs_bicr	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Sheng_2026_sugemalimab_pfs_inv	parameter	gomp_haz	haz_gompertz	Gompertz hazard coefficient, with the family word first
+hazard-family		Srimani_2022_ixazomib_mprotein	parameter	ltime_haz_relapse	lhaz_time_relapse	hazard scale written as a time, with the family word first
+hazard-family		Srimani_2022_ixazomib_mprotein	parameter	lshape_haz_relapse	lhaz_shape_relapse	hazard shape, with the family word first
+hazard-family		Srimani_2022_ixazomib_mprotein	parameter	offset_time_haz_relapse	offset_haz_time_relapse	hazard scale written as a time, with the family word first
+hazard-family		Tan_2025_pazopanib_livertox	parameter	shape_haz	haz_shape	hazard shape, with the family word first
+hazard-family		Thai_2023_isatuximab	parameter	ltime_haz_pfs	lhaz_time_pfs	hazard scale written as a time, with the family word first
+hazard-family		Thai_2023_isatuximab	parameter	lshape_haz_pfs	lhaz_shape_pfs	hazard shape, with the family word first
+hazard-family		VeyratFollet_2000_docetaxel_dropout	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		VeyratFollet_2000_docetaxel_os	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		VeyratFollet_2000_docetaxel_ttp	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Wattanakul_2026_paracetamol_fcta	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Wattanakul_2026_paracetamol_fcta	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Wattanakul_2026_paracetamol_fctb	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Wattanakul_2026_paracetamol_fctb	parameter	lshape_haz	lhaz_shape	hazard shape, with the family word first
+hazard-family		Wong_2025_efanesoctocog_bleed_adult	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Wong_2025_efanesoctocog_bleed_adult	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Wong_2025_efanesoctocog_bleed_pediatric	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Wong_2025_efanesoctocog_bleed_pediatric	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Xu_2024_pyrazinamide_tbOutcome	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Xu_2024_pyrazinamide_tbOutcome	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Morales_2023_type1Diabetes	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Morales_2023_type1Diabetes	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Neant_2021_covid19_mortality	parameter	llam_haz_os	lhaz_rate_os	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Plan_2012_bmd_fracture	parameter	llam_haz_fracture	lhaz_rate_fracture	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Ramesh_2025_adtkd_muc1_kf	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Ramesh_2025_adtkd_muc1_kf	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Ramesh_2025_adtkd_umod_kf	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Ramesh_2025_adtkd_umod_kf	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Singh_2023_asthma_exacerbation	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Solans_2023_TB_tscc	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Solans_2023_TB_tscc	parameter	lgam_haz	lhaz_shape	hazard shape; gam is an abbreviated Greek letter
+hazard-family		Desmee_2015_PSA_mCRPC	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Desmee_2015_PSA_mCRPC	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Li_2017_nhl_pfs_mbma	parameter	lalfa_haz	lhaz_shape	hazard shape; alfa is an abbreviated Greek letter
+hazard-family		Li_2017_nhl_pfs_mbma	parameter	ltime_haz	lhaz_time	hazard scale written as a time, with the family word first
+hazard-family		Netterberg_2018_breast_cancer_FN_tte_atFN	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Netterberg_2018_breast_cancer_FN_tte_preFN	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter
+hazard-family		Netterberg_2018_breast_cancer_FN_tte_prechemo	parameter	llam_haz	lhaz_rate	hazard scale written as a rate; lam is an abbreviated Greek letter

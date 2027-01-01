@@ -284,7 +284,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Supplementary S3: ALPH = 1.65e-04
     gm_beta <- fixed(0.117)
     label("Gompertz-Makeham rate of ageing beta per year of age (1/year)") # Supplementary S3: BETA = 0.117
-    lam_haz_makeham <- fixed(0.0007)
+    haz_rate_makeham <- fixed(0.0007)
     label("Gompertz-Makeham age-independent (Makeham) hazard c (1/year)") # Supplementary S3: CVALUE = 0.0007
     gm_gamma <- fixed(0.097)
     label("Gompertz-Makeham frailty variance gamma (unitless)") # Supplementary S3: GAMA = 0.097
@@ -322,7 +322,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # the hazard is switched on after week 9 (control stream IF(T.LE.9)).
     gmX <- exp(gm_beta * (AGE - 30))
     gmY <- gm_alpha * gm_gamma / gm_beta
-    gmHazYear <- lam_haz_makeham + gm_alpha * gmX / (1 + gmY * (gmX - 1))
+    gmHazYear <- haz_rate_makeham + gm_alpha * gmX / (1 + gmY * (gmX - 1))
     k_s_stable_s_death <- (t > 9) * gmHazYear / 52.1429
     k_s_response_s_death <- k_s_stable_s_death
 

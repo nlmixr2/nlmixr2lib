@@ -1,12 +1,12 @@
 names:
-- ltime_haz
-- time_haz
+- lhaz_time
+- haz_time
 type: paper-named-param
 role: 'Log-transformed scale parameter of a parametric time-to-event hazard written
-  as a TIME, in the model''s time units: the Weibull `Te` of `h(t) = (alfa / Te) *
-  (t / Te)^(alfa - 1)`, the time by which the cumulative hazard reaches 1 (63.2% of
+  as a TIME, in the model''s time units: the Weibull `Te` of `h(t) = (haz_shape / Te) *
+  (t / Te)^(haz_shape - 1)`, the time by which the cumulative hazard reaches 1 (63.2% of
   subjects have had the event without covariates or drug). Inside `model()` the bare
-  name is `time_haz`. It pairs with the shape `lalfa_haz`, as `llam_haz` does.'
+  name is `haz_time`. It pairs with the shape `lhaz_shape`, as `lhaz_rate` does.'
 source_aliases:
 - alias: Te
   note: '`Te` -- Cerou 2024 Table 3 (''Te'', day).'
@@ -24,39 +24,63 @@ notes: The same name carries the scale `Te` of a UNIFORM event-time distribution
   TTE library 'uniform' model, `h(t) = 1 / (Te - t)`, survival `1 - t/Te`), where
   `Te` is the time at which survival reaches zero rather than 63.2% (`Karatza_2022_bevacizumab_os_uniform_lasso.R`);
   the model's `description` names the distribution. The reciprocal parameterisation
-  of `llam_haz` (`Te = 1 / lam`), kept as a separate name because the printed quantity
+  of `lhaz_rate` (`Te = 1 / haz_rate`), kept as a separate name because the printed quantity
   has time units and storing it as a rate would hide what the paper reported. A model
-  that prints `Te` but stores its reciprocal uses `llam_haz` with a `1 / Te` source
+  that prints `Te` but stores its reciprocal uses `lhaz_rate` with a `1 / Te` source
   alias instead; pick the name that matches what `ini()` actually holds. Not `lthalf`,
   which is an elimination half-life, and not `ltmat50`, which is a maturation midpoint.
 former_names:
 - name: llambda
-  now: ltime_haz
+  now: lhaz_time
   models: 2
   step: one-meaning
 - name: beta0_cens
-  now: ltime_haz_cens
+  now: lhaz_time_cens
   models: 1
   step: greek-letters
 - name: beta0_os
-  now: ltime_haz_os
+  now: lhaz_time_os
   models: 1
   step: greek-letters
 - name: lalpha_compev1
-  now: ltime_haz_compev1
+  now: lhaz_time_compev1
   models: 1
   step: greek-letters
 - name: lalpha_relapse
-  now: ltime_haz_relapse
+  now: lhaz_time_relapse
   models: 1
   step: greek-letters
 - name: llambda
-  now: ltime_haz
+  now: lhaz_time
   models: 1
   step: greek-letters
 - name: llambda_pfs
-  now: ltime_haz_pfs
+  now: lhaz_time_pfs
   models: 2
   step: greek-letters
+- name: ltime_haz
+  now: lhaz_time
+  models: 11
+  step: hazard-family
+- name: ltime_haz_cens
+  now: lhaz_time_cens
+  models: 1
+  step: hazard-family
+- name: ltime_haz_compev1
+  now: lhaz_time_compev1
+  models: 1
+  step: hazard-family
+- name: ltime_haz_os
+  now: lhaz_time_os
+  models: 1
+  step: hazard-family
+- name: ltime_haz_pfs
+  now: lhaz_time_pfs
+  models: 2
+  step: hazard-family
+- name: ltime_haz_relapse
+  now: lhaz_time_relapse
+  models: 1
+  step: hazard-family
 gloss: canonical log-transformed Weibull characteristic time of a time-to-event hazard
 section: Paper-named mechanistic parameters

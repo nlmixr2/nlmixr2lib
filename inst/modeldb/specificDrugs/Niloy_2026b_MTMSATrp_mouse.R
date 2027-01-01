@@ -129,7 +129,7 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # Log-logistic TTE model -- Table 2 and Eq. 2-3
     # ------------------------------------------------------------
     lscale_event_time <- log(703.17); label("Typical log-logistic scale Te,pop (median event time at median covariates and zero exposure) (h)") # Table 2: Te = 703.17 (RSE 4.72)
-    lshape_haz <- fixed(log(4)); label("Log-logistic shape s (unitless)") # Table 2: s = 4, not estimated; Table S6 note: s not identifiable
+    lhaz_shape <- fixed(log(4)); label("Log-logistic shape s (unitless)") # Table 2: s = 4, not estimated; Table S6 note: s not identifiable
     cov_tumorExpGrowth_scale_event_time <- -0.75; label("Coefficient of median-normalized lambda0 on the TTE scale (unitless)") # Table 2: beta_lambda0 = -0.75 (RSE 8.3)
     cov_tumorLinGrowth_scale_event_time <- -0.46; label("Coefficient of median-normalized lambda1 on the TTE scale (unitless)") # Table 2: beta_lambda1 = -0.46 (RSE 17.9)
     cov_cav_scale_event_time <- 0.63; label("Coefficient of median-normalized regimen average concentration on the TTE scale (unitless)") # Table 2: beta_Cavg = 0.63 (RSE 10.4)
@@ -199,13 +199,13 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
       exp(cov_tumorExpGrowth_scale_event_time * (tumorExpGrowth / med_tumorExpGrowth - 1)) *
       exp(cov_tumorLinGrowth_scale_event_time * (tumorLinGrowth / med_tumorLinGrowth - 1)) *
       exp(cov_cav_scale_event_time * CAV / med_cav)
-    shape_haz <- exp(lshape_haz)
+    haz_shape <- exp(lhaz_shape)
 
     # Closed-form log-logistic survival; shape 4 > 1 so the hazard is 0 at t = 0
     tscaled <- t / scale_event_time
-    hazard <- (shape_haz / scale_event_time) * tscaled^(shape_haz - 1) / (1 + tscaled^shape_haz)
-    cumhaz <- log(1 + tscaled^shape_haz)
-    sur <- 1 / (1 + tscaled^shape_haz)
+    hazard <- (haz_shape / scale_event_time) * tscaled^(haz_shape - 1) / (1 + tscaled^haz_shape)
+    cumhaz <- log(1 + tscaled^haz_shape)
+    sur <- 1 / (1 + tscaled^haz_shape)
 
     tumor_size ~ add(addSd_tumor_size) + prop(propSd_tumor_size) + combined1()
   })

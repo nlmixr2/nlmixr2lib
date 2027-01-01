@@ -387,10 +387,10 @@ Li_2017_nhl_pfs_mbma <- function() {
     # See the vignette Errata; nothing here is tuned or back-solved.
     # ==================================================================
 
-    lalfa_haz <- log(0.79)
+    lhaz_shape <- log(0.79)
     label("Weibull shape parameter k, the Weibull slope; log scale (unitless)") # Table S1 Final Model, row 'k' = 0.79 (RSE 4.3%, 95% CI 0.72, 0.85). Log-transformed here to keep k > 0; the source estimated it on the natural scale.
 
-    ltime_haz <- log(110)
+    lhaz_time <- log(110)
     label("Weibull scale parameter lambda for the reference cohort; log scale (month)") # Table S1 Final Model, row 'lambda' = 110 (RSE 26.5%, 95% CI 52.8, 167.2). Months, per the Figure 2 visual-predictive-check x-axis 'Time(month)'.
 
     # ------------------------------------------------------------------
@@ -411,28 +411,28 @@ Li_2017_nhl_pfs_mbma <- function() {
     # and were removed in backward elimination.
     # ------------------------------------------------------------------
 
-    cov_norituximab_ltime_haz <- -1.13
+    cov_norituximab_lhaz_time <- -1.13
     label("Effect on log-lambda of the cohort NOT receiving rituximab; log scale (unitless)") # Table S1 Final Model, row 'No rituximab on lambda' = -1.13 (RSE 9.4%, 95% CI -1.34, -0.92). Applies to (1 - CONMED_RITUX): exp(1.13) = 3.10-fold longer median PFS with rituximab, the 'Rituximab' point in Figure 3A.
 
-    cov_chop_ltime_haz <- 0.819
+    cov_chop_lhaz_time <- 0.819
     label("Effect on log-lambda of a CHOP or CHOP-like regimen; log scale (unitless)") # Table S1 Final Model, row 'CHOP/CHOP-like on lambda' = 0.819 (RSE 26.7%, 95% CI 0.39, 1.25); exp(0.819) = 2.27-fold, the 'CHOP/CHOP-like' point in Figure 3A.
 
-    cov_nonchemoother_ltime_haz <- 0.813
+    cov_nonchemoother_lhaz_time <- 0.813
     label("Effect on log-lambda of any other non-chemotherapy drug in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Other drugs on lambda' = 0.813 (RSE 8%, 95% CI 0.69, 0.94); exp(0.813) = 2.25-fold, the 'Other drugs' point in Figure 3A.
 
-    cov_bendamustine_ltime_haz <- 1.39
+    cov_bendamustine_lhaz_time <- 1.39
     label("Effect on log-lambda of bendamustine in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Bendamustine on lambda' = 1.39 (RSE 15.7%, 95% CI 0.96, 1.82); exp(1.39) = 4.01-fold, the largest treatment effect and the 'Bendamustine' point in Figure 3A.
 
-    cov_fl_ltime_haz <- 0.46
+    cov_fl_lhaz_time <- 0.46
     label("Effect on log-lambda per unit fraction of follicular-lymphoma patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Follicular lymphoma on lambda' = 0.46 (RSE 25%, 95% CI 0.23, 0.68); exp(0.46) = 1.58, the 60% longer median PFS versus MCL quoted in the Abstract and plotted in Figure 3B.
 
-    cov_dlbcl_ltime_haz <- -1.41
+    cov_dlbcl_lhaz_time <- -1.41
     label("Effect on log-lambda per unit fraction of DLBCL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'DLBCL on lambda' = -1.41 (RSE 8.5%, 95% CI -1.64, -1.18); exp(-1.41) = 0.244, the '25% of MCL' median PFS quoted in the Abstract and plotted in Figure 3B.
 
-    cov_othernhl_ltime_haz <- -0.17
+    cov_othernhl_lhaz_time <- -0.17
     label("Effect on log-lambda per unit fraction of other-NHL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Other lymphomas on lambda' = -0.17 (RSE 113%, 95% CI -0.54, 0.21 -- brackets zero); exp(-0.17) = 0.84, reported as 'similar to the MCL patient population' (Figure 3B).
 
-    cov_experienced_ltime_haz <- -1.85
+    cov_experienced_lhaz_time <- -1.85
     label("Effect on log-lambda per unit fraction of treatment-experienced patients in the cohort; log scale (unitless)") # Table S1 Final Model, row '% experienced patients on lambda' = -1.85 (RSE 12.8%, 95% CI -2.32, -1.39). Applies to (100 - LINE_1L_PCT)/100; exp(-1.85) = 0.157, the 'All experienced patients' point in Figure 3C.
 
     # ==================================================================
@@ -515,7 +515,7 @@ Li_2017_nhl_pfs_mbma <- function() {
 
     # 1. Weibull shape for this cohort. No covariate was retained on k;
     #    only the between-study random effect acts here.
-    alfa_haz <- exp(lalfa_haz + eta_study_lk)
+    haz_shape <- exp(lhaz_shape + eta_study_lk)
 
     # 2. Weibull scale for this cohort, in months. The two INVERTED
     #    polarities are the easiest thing to get wrong in this model and
@@ -527,16 +527,16 @@ Li_2017_nhl_pfs_mbma <- function() {
     fracExperienced <- (100 - LINE_1L_PCT) / 100
 
     covLambda <-
-      cov_norituximab_ltime_haz * noRituximab +
-      cov_chop_ltime_haz * CONMED_CHOP +
-      cov_bendamustine_ltime_haz * CONMED_BENDAMUSTINE +
-      cov_nonchemoother_ltime_haz * CONMED_NONCHEMO_OTHER +
-      cov_fl_ltime_haz * (TUMTP_FL_PCT / 100) +
-      cov_dlbcl_ltime_haz * (TUMTP_DLBCL_PCT / 100) +
-      cov_othernhl_ltime_haz * (TUMTP_OTHER_NHL_PCT / 100) +
-      cov_experienced_ltime_haz * fracExperienced
+      cov_norituximab_lhaz_time * noRituximab +
+      cov_chop_lhaz_time * CONMED_CHOP +
+      cov_bendamustine_lhaz_time * CONMED_BENDAMUSTINE +
+      cov_nonchemoother_lhaz_time * CONMED_NONCHEMO_OTHER +
+      cov_fl_lhaz_time * (TUMTP_FL_PCT / 100) +
+      cov_dlbcl_lhaz_time * (TUMTP_DLBCL_PCT / 100) +
+      cov_othernhl_lhaz_time * (TUMTP_OTHER_NHL_PCT / 100) +
+      cov_experienced_lhaz_time * fracExperienced
 
-    time_haz <- exp(ltime_haz + covLambda + eta_study_llambda)
+    haz_time <- exp(lhaz_time + covLambda + eta_study_llambda)
 
     # 3. Cumulative hazard of progression or death, (t/lambda)^k. This
     #    is the observed quantity's model prediction: cumhaz = -ln(PFS),
@@ -557,7 +557,7 @@ Li_2017_nhl_pfs_mbma <- function() {
     #    defect: ln(-ln(PFS)) is undefined wherever PFS = 1, so the
     #    source's own transformed dataset cannot contain a t = 0 record
     #    either. Place observation records at t > 0.
-    cumhaz <- (t / time_haz)^alfa_haz
+    cumhaz <- (t / haz_time)^haz_shape
 
     # 4. Progression-free probability, the quantity Li 2017 plots as
     #    '% PFS' in the Figure 2 visual predictive check.
@@ -568,7 +568,7 @@ Li_2017_nhl_pfs_mbma <- function() {
     #    Table S1 coefficient gives the median-PFS-time ratio plotted
     #    in Figure 3. For the reference cohort:
     #    110 * log(2)^(1/0.79) = 69.1 months.
-    tmed <- time_haz * log(2)^(1 / alfa_haz)
+    tmed <- haz_time * log(2)^(1 / haz_shape)
 
     # 6. Observation. The residual is additive on
     #    ln(-ln(PFS)) = ln(cumhaz), which is a log-normal residual on

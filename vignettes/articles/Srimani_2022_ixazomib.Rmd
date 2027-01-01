@@ -79,8 +79,8 @@ table collects the equations and the parameters.
 | Dropout hazard | n/a | Equations 8-9 |
 | `lhaz_base_drop`, `slope_rss_haz_drop`, `let50_drop`, `lt0_drop`, `lslope_mprotein_haz_drop`, `lthreshold_mprotein_haz_drop` | -10.1, 1.25e-5, 8.14, 6.86, -6.60, 0.148 | Table 2 |
 | Relapse hazard (log-logistic AFT) | n/a | Equations 10-12 |
-| `lsf_haz_relapse`, `ltime_haz_relapse`, `lshape_haz_relapse`, `probit_tnadir0` | -1.23, 10.9, 0.938, -1.67 | Table 2 |
-| `cov_cc_time_haz_relapse`, `cov_k_response_time_haz_relapse`, `offset_time_haz_relapse` | 0.0509, -2960, 0.0509 | Table 2 |
+| `lsf_haz_relapse`, `lhaz_time_relapse`, `lhaz_shape_relapse`, `probit_tnadir0` | -1.23, 10.9, 0.938, -1.67 | Table 2 |
+| `cov_cc_haz_time_relapse`, `cov_k_response_haz_time_relapse`, `offset_haz_time_relapse` | 0.0509, -2960, 0.0509 | Table 2 |
 | PFS hazard | n/a | Equation 13 |
 | `lhaz_base_pfs`, `cov_aucwk_pfs`, `let50_pfs` | -9.21, -0.00108, 7.82 | Table 2 |
 | `cov_kr_pfs`, `cov_yss_pfs`, `cov_mcprot_pfs` | 0.798, 0.680, 0.784 | Table 2 |

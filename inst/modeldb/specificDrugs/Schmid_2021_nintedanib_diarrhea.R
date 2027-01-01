@@ -25,10 +25,6 @@ Schmid_2021_nintedanib_diarrhea <- function() {
   )
   vignette <- "Schmid_2021_nintedanib_exposure_safety"
 
-  paper_specific_parameters <- c(
-    "lgam_haz"
-  )
-
   units <- list(
     time = "day",
     dosing = "(no dose events; the randomised nintedanib dose enters through the DOSE_NINTEDANIB_MG covariate column)",
@@ -121,15 +117,15 @@ Schmid_2021_nintedanib_diarrhea <- function() {
     # Additional file 1 Table S7, model based on treatment group (ITT);
     # NONMEM $ESTIMATION METHOD = 0 LIKE. Different lambda per treatment group,
     # shared gamma.
-    llam_haz_placebo <- log(0.0125)
+    lhaz_rate_placebo <- log(0.0125)
     label("Weibull scale factor lambda, placebo; cumulative hazard is lambda * t^gamma with t in days (1/day)") # Table S7 ITT: Placebo lambda = 0.0125 1/day (RSE 15.2%)
-    llam_haz_dose50 <- log(0.0136)
+    lhaz_rate_dose50 <- log(0.0136)
     label("Weibull scale factor lambda, nintedanib 50 mg BID (1/day)") # Table S7 ITT: 50 mg BID lambda = 0.0136 1/day (RSE 27.3%)
-    llam_haz_dose100 <- log(0.0288)
+    lhaz_rate_dose100 <- log(0.0288)
     label("Weibull scale factor lambda, nintedanib 100 mg BID (1/day)") # Table S7 ITT: 100 mg BID lambda = 0.0288 1/day (RSE 21.1%)
-    llam_haz_dose150 <- log(0.0609)
+    lhaz_rate_dose150 <- log(0.0609)
     label("Weibull scale factor lambda, nintedanib 150 mg BID (1/day)") # Table S7 ITT: 150 mg BID lambda = 0.0609 1/day (RSE 11.3%)
-    lgam_haz <- log(0.478)
+    lhaz_shape <- log(0.478)
     label("Weibull shape factor gamma, shared by all treatment groups (unitless)") # Table S7 ITT: Shape factor gamma = 0.478 (RSE 3.99%)
 
     # The source likelihood is the time-to-event density; this placeholder
@@ -148,16 +144,16 @@ Schmid_2021_nintedanib_diarrhea <- function() {
     if (DOSE_NINTEDANIB_MG == 50) d50 <- 1
     if (DOSE_NINTEDANIB_MG == 100) d100 <- 1
     if (DOSE_NINTEDANIB_MG == 150) d150 <- 1
-    lam_haz <- exp(llam_haz_placebo) * d0 + exp(llam_haz_dose50) * d50 +
-      exp(llam_haz_dose100) * d100 + exp(llam_haz_dose150) * d150
-    gam_haz <- exp(lgam_haz)
+    haz_rate <- exp(lhaz_rate_placebo) * d0 + exp(lhaz_rate_dose50) * d50 +
+      exp(lhaz_rate_dose100) * d100 + exp(lhaz_rate_dose150) * d150
+    haz_shape <- exp(lhaz_shape)
 
     # Table S7 equation h(t) = lambda * gamma * t^(gamma - 1). The offset keeps
     # t^(gamma - 1) finite at t = 0 (gamma < 1). It removes lambda * del^gamma
     # from the cumulative hazard, which is why it is this small: with
     # gamma = 0.478 that is about 2e-6 of the day-1 value.
     del <- 1e-12
-    hazard <- lam_haz * gam_haz * (t + del)^(gam_haz - 1)
+    hazard <- haz_rate * haz_shape * (t + del)^(haz_shape - 1)
 
     cumhaz(0) <- 0
     d/dt(cumhaz) <- hazard

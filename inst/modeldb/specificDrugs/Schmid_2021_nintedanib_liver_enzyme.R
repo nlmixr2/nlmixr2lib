@@ -25,10 +25,6 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
   )
   vignette <- "Schmid_2021_nintedanib_exposure_safety"
 
-  paper_specific_parameters <- c(
-    "lgam_haz"
-  )
-
   units <- list(
     time = "day",
     dosing = "(no dose events; nintedanib exposure enters through the CTROUGH covariate column, in ng/mL)",
@@ -153,9 +149,9 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
     # Final exposure-liver enzyme elevation model, Schmid 2021 Table 4 (first
     # block: 2014 reference ranges of ALT and AST for INBUILD). NONMEM
     # $ESTIMATION METHOD = 0 LIKE; time-to-first-event likelihood.
-    llam_haz <- log(0.000994)
+    lhaz_rate <- log(0.000994)
     label("Weibull scale factor lambda of the baseline hazard; cumulative baseline hazard is lambda * t^gamma with t in days (1/day)") # Table 4: Scale factor lambda = 0.000994 1/day (RSE 37.9%)
-    lgam_haz <- log(0.371)
+    lhaz_shape <- log(0.371)
     label("Weibull shape factor gamma of the baseline hazard (unitless)") # Table 4: Shape factor gamma = 0.371 (RSE 11.2%)
     slope <- 0.579
     label("Log-linear drug-effect coefficient PH_Cpre on log(1 + CTROUGH), males in TOMORROW/INPULSIS/SENSCIS (unitless)") # Table 4: Log-linear coefficient of drug effect (male, TOMORROW, INPULSIS, SENSCIS) = 0.579 (RSE 21.8%)
@@ -171,8 +167,8 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
   })
 
   model({
-    lam_haz <- exp(llam_haz)
-    gam_haz <- exp(lgam_haz)
+    haz_rate <- exp(lhaz_rate)
+    haz_shape <- exp(lhaz_shape)
 
     # Table 4 equations: h(t) = lambda * f(Cpre,ss) * gamma * t^(gamma - 1),
     # f(Cpre,ss) = exp(PH_Cpre * log(1 + Cpre,ss) * (1 + PH_Gender) * (1 + PH_Study)).
@@ -184,7 +180,7 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
     # small: with gamma = 0.371 that is about 4e-5 of the day-1 value (a 1e-6
     # day offset would remove 0.6%).
     del <- 1e-12
-    hazard <- lam_haz * drug_eff * gam_haz * (t + del)^(gam_haz - 1)
+    hazard <- haz_rate * drug_eff * haz_shape * (t + del)^(haz_shape - 1)
 
     cumhaz(0) <- 0
     d/dt(cumhaz) <- hazard

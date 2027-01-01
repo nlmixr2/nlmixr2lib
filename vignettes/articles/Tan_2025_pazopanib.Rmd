@@ -78,7 +78,7 @@ structures and the final values.
 | `propSd`, `addSd` | 0.24, 4.71 mg/L | Table 2 residual-error rows; control stream `W = SQRT(THETA(4)**2*IPRED**2 + THETA(5)**2)` |
 | Toxicity: Gompertz hazard `lam * RF * exp(shape * t)` | n/a | Methods Eqs. 2-3, 6; supplement TTE control stream `$DES` |
 | `lhaz_base` | log(0.0021) 1/day | Table 3 'Lamda' |
-| `shape_haz` | -0.012 1/day | Table 3 'SHAPE' |
+| `haz_shape` | -0.012 1/day | Table 3 'SHAPE' |
 | `cov_ctrough_haz` | 1.21 | Table 3 'Cmin,ss coefficient' (exp(1.21) = 3.35) |
 | `ctrough_cut` | 34 mg/L, fixed | Table 3 footnote; control stream `IF(trough.GT.34)`; Supplementary Table S1 |
 | Tumor: `dSLD/dt = p * SLD - kkill * exp(-res * t) * SLD` | n/a | Fig. 2, Eqs. 7-8; supplement tumor control streams `$DES` |

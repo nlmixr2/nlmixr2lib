@@ -133,8 +133,8 @@ Zecchin_2016_survival <- function() {
     # carries lambda in units of 1/day; Table 2 reports lambda = 0.036 in
     # 1/month (paper convention), which converts to ~0.001183/day via the
     # 30.4375-day average month — matching the .lst FINAL TH1.
-    llam_haz  <- log(0.001183); label("Weibull baseline-hazard scale parameter, lambda_OS (1/day)")  # Output_real_OS.lst FINAL TH1 = 1.18E-03; Zecchin 2016 Table 2 lambda_OS = 0.036 (1/month) = 0.001183 (1/day)
-    lalfa_haz <- log(2.004);    label("Weibull baseline-hazard shape parameter, alpha_OS (unitless)") # Output_real_OS.lst FINAL TH2 = 2.00E+00; Zecchin 2016 Table 2 alpha_OS = 1.99
+    lhaz_rate  <- log(0.001183); label("Weibull baseline-hazard scale parameter, lambda_OS (1/day)")  # Output_real_OS.lst FINAL TH1 = 1.18E-03; Zecchin 2016 Table 2 lambda_OS = 0.036 (1/month) = 0.001183 (1/day)
+    lhaz_shape <- log(2.004);    label("Weibull baseline-hazard shape parameter, alpha_OS (unitless)") # Output_real_OS.lst FINAL TH2 = 2.00E+00; Zecchin 2016 Table 2 alpha_OS = 1.99
     cov_sld0_haz <- 0.2084;       label("Hazard log-linear coefficient on baseline SLD/70 (unitless)")  # Output_real_OS.lst FINAL TH3 = 2.08E-01; Zecchin 2016 Table 2 gamma_SLD0 = 0.189 (small rounding)
     cov_tsr_haz  <- 0.9036;       label("Hazard log-linear coefficient on tumour-size ratio TSR(t) capped at week 12 (unitless)") # Output_real_OS.lst FINAL TH4 = 9.04E-01; Zecchin 2016 Table 2 gamma_TSR = 0.893
     cov_nwls_haz <- 1.230;        label("Hazard log-linear coefficient on new-lesion indicator NEW_LESION (unitless)") # Output_real_OS.lst FINAL TH5 = 1.23E+00; Zecchin 2016 Table 2 gamma_NewLes = 1.23
@@ -154,8 +154,8 @@ Zecchin_2016_survival <- function() {
   })
   model({
     # Back-transformed Weibull parameters
-    lam_haz  <- exp(llam_haz)
-    alfa_haz <- exp(lalfa_haz)
+    haz_rate  <- exp(lhaz_rate)
+    haz_shape <- exp(lhaz_shape)
 
     # Fitted-baseline SLD in mm and the time-fixed normalised baseline-SLD
     # covariate term. TVSLD0 = 70 mm is the cohort-average reference
@@ -184,10 +184,10 @@ Zecchin_2016_survival <- function() {
 
     # Weibull baseline hazard with covariate-effect log-linear modulation.
     # The DEL = 1e-6 small-time offset matches the source $DES / $ERROR
-    # blocks and keeps the (lam_haz * t)^(alfa_haz - 1) term finite at
+    # blocks and keeps the (haz_rate * t)^(haz_shape - 1) term finite at
     # t = 0 without affecting the integrated cumulative hazard.
     del <- 1e-6
-    hazard <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
+    hazard <- haz_rate * haz_shape * (haz_rate * (t + del))^(haz_shape - 1) *
       exp(cov_sld0_haz * nsld0 + cov_tsr_haz * wts +
           cov_nwls_haz * NEW_LESION + cov_ecog_haz * ECOG_GE1)
 

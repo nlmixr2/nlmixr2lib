@@ -146,16 +146,16 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
     # runs on a month time axis (units$time above) while the three sister
     # PK-PD models run on a day axis.
     # ------------------------------------------------------------------
-    llam_haz_dropout <- log(0.00908)
+    lhaz_rate_dropout <- log(0.00908)
     label("Log baseline transition rate constant from alive to dropout (1/month)")  # Table 2 lambda12 = 0.00908 (95% CI 0.0053-0.0155)
-    llam_haz_death <- log(0.00275)
+    lhaz_rate_death <- log(0.00275)
     label("Log baseline transition rate constant from alive to death (1/month)")  # Table 2 lambda13 = 0.00275 (95% CI 0.00102-0.00743)
 
-    cov_wbc_lam_haz_dropout <- -0.89
+    cov_wbc_haz_rate_dropout <- -0.89
     label("Power coefficient of the model-predicted leukocyte count (referenced to 12 x10^9 cells/L) on the dropout transition rate (unitless)")  # Table 2 'Coefficient of past model-predicted leukocyte count on lambda12' = -0.89 (95% CI -1.47 to -0.304); footnote e
-    cov_tumsz_lam_haz_death <- 0.563
+    cov_tumsz_haz_rate_death <- 0.563
     label("Power coefficient of the model-predicted SPD (referenced to 1400 mm^2 = 14 cm^2) on the death transition rate (unitless)")  # Table 2 'Coefficient of past model-predicted SPD on lambda13' = 0.563 (95% CI 0.077-1.05); footnote f
-    cov_del17p_lam_haz_death <- 1.42
+    cov_del17p_haz_rate_death <- 1.42
     label("Log-hazard coefficient for deletion(17p) on the death transition rate; HR = exp(1.42) = 4.14 (unitless)")  # Table 2 'Coefficient of deletion (17p)' = 1.42 (95% CI 0.153-2.7); footnote f places it on lambda13
 
     # ------------------------------------------------------------------
@@ -182,22 +182,22 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
     #    biomarker referenced to the value printed in the footnote, which
     #    is exactly exp(coef * log(x / ref)).
     # ------------------------------------------------------------------
-    lam_haz_dropout <- exp(llam_haz_dropout) * exp(cov_wbc_lam_haz_dropout * log(WBC / 12))
-    lam_haz_death <- exp(llam_haz_death) *
-      exp(cov_tumsz_lam_haz_death * log(TUMSZ / 1400) + cov_del17p_lam_haz_death * TUM_17P_DEL)
+    haz_rate_dropout <- exp(lhaz_rate_dropout) * exp(cov_wbc_haz_rate_dropout * log(WBC / 12))
+    haz_rate_death <- exp(lhaz_rate_death) *
+      exp(cov_tumsz_haz_rate_death * log(TUMSZ / 1400) + cov_del17p_haz_rate_death * TUM_17P_DEL)
 
     # ------------------------------------------------------------------
     # 2. Multistate ODE system (Ibrahim 2023 Appendix S2, equations
     #    S1-S3). s_alive is the single transient state; s_dropout and
     #    s_death are absorbing. All patients start alive and on study.
     # ------------------------------------------------------------------
-    d/dt(s_alive)   <- -lam_haz_dropout * s_alive - lam_haz_death * s_alive  # eq. S1
+    d/dt(s_alive)   <- -haz_rate_dropout * s_alive - haz_rate_death * s_alive  # eq. S1
     s_alive(0)      <- 1
 
-    d/dt(s_dropout) <- lam_haz_dropout * s_alive                        # eq. S2
+    d/dt(s_dropout) <- haz_rate_dropout * s_alive                        # eq. S2
     s_dropout(0)    <- 0
 
-    d/dt(s_death)   <- lam_haz_death * s_alive                        # eq. S3
+    d/dt(s_death)   <- haz_rate_death * s_alive                        # eq. S3
     s_death(0)      <- 0
 
     # ------------------------------------------------------------------

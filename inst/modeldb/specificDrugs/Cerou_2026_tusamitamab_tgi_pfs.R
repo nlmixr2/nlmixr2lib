@@ -214,7 +214,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
 
     # ----- PFS: Cerou 2026 Table 3, efficacy model -----
     lscale_haz <- log(117.270); label("Scale of the log-logistic baseline hazard of progression Te (day)") # Cerou 2026 Table 3: Te = 117.270 days (RSE 12%)
-    lshape_haz <- log(2.433); label("Shape of the log-logistic baseline hazard of progression s (unitless)") # Cerou 2026 Table 3: s = 2.433 (RSE 10%)
+    lhaz_shape <- log(2.433); label("Shape of the log-logistic baseline hazard of progression s (unitless)") # Cerou 2026 Table 3: s = 2.433 (RSE 10%)
     cov_slope_haz <- 5.031; label("Log-hazard change per mm/day of instantaneous tumour-size slope (day/mm)") # Cerou 2026 Table 3: beta link_TS: slopeTS = 5.031 (RSE 15%)
     cov_alpr_haz <- 0.974; label("Power exponent of normalized alkaline phosphatase on the PFS hazard (unitless)") # Cerou 2026 Table 3: beta logtALKN = 0.974 (RSE 35%)
     cov_bmi_haz <- -2.017; label("Power exponent of BMI on the PFS hazard (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.017 (RSE 36%)
@@ -325,8 +325,8 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
 
     # ----- PFS: log-logistic baseline hazard x E x exp(beta * dTS/dt) -----
     scale_haz <- exp(lscale_haz)
-    shape_haz <- exp(lshape_haz)
-    haz0 <- (shape_haz / scale_haz) * (t / scale_haz)^(shape_haz - 1) / (1 + (t / scale_haz)^shape_haz)
+    haz_shape <- exp(lhaz_shape)
+    haz0 <- (haz_shape / scale_haz) * (t / scale_haz)^(haz_shape - 1) / (1 + (t / scale_haz)^haz_shape)
     hazmult <- exp(cov_alpr_haz * log(ALPR / 0.75) + cov_bmi_haz * log(BMI / 22.747) + cov_sexf_haz * SEXF)
     # Numerical guards, not part of the source model: in fast-growing tumours
     # exp(5.031 * dTS/dt) overflows and the solver fails. Capping the link term

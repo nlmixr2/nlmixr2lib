@@ -262,8 +262,8 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     # not adding `eta*` terms on these parameters (standing nlmixr2lib policy:
     # unreported IIV with structural values present -> typical-value only when
     # no fixed(0) variance is required).
-    lslope_lam_haz <- log(2.26e-6); label("Drug effect parameter alpha on the log scale (mL/ng/h)")                # Lu 2017 Table 1: alpha = 2.26e-6 (RSE 49.2%)
-    lalfa_haz  <- log(1.37);    label("Weibull function shape parameter beta; log domain (unitless)")            # Lu 2017 Table 1: beta = 1.37 (RSE 15.1%)
+    lslope_haz_rate <- log(2.26e-6); label("Drug effect parameter alpha on the log scale (mL/ng/h)")                # Lu 2017 Table 1: alpha = 2.26e-6 (RSE 49.2%)
+    lhaz_shape  <- log(1.37);    label("Weibull function shape parameter beta; log domain (unitless)")            # Lu 2017 Table 1: beta = 1.37 (RSE 15.1%)
     lke0_haz   <- log(3.60e-4); label("Effect-compartment distribution rate constant k1e; log domain; ke0 = k1e (1/h)") # Lu 2017 Table 1: k1e = 3.60e-4 (RSE 73.8%); ke0 = k1e
 
     # ----- Lu 2017 TTE PD covariate effects (Table 1, THETA(4)-THETA(15); normal domain) -----
@@ -359,8 +359,8 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     # dCe/dt = k1e * Cc - ke0 * Ce, with ke0 = k1e (single rate constant).
     # 'effect' is the rxode2 state; the bare-name 'ce' below is the
     # algebraic synonym used in the hazard equation.
-    alpha_pn <- exp(lslope_lam_haz)
-    beta_pn  <- exp(lalfa_haz)
+    alpha_pn <- exp(lslope_haz_rate)
+    beta_pn  <- exp(lhaz_shape)
     k1e      <- exp(lke0_haz)
 
     d/dt(effect) <- k1e * Cc - k1e * effect

@@ -57,7 +57,7 @@ FDA_2007_sunitinib_ttpd_emax <- function() {
     le0 <- log(170); label("Weibull time-scale parameter E0 at zero exposure (day)") # Table PM3 (parametric survival) model 3 'Emax' B1 = 170; OBJ 1009.380
     lemax <- log(645); label("Maximal increase of the Weibull time scale with total-drug AUC, Emax (day)") # Table PM3 (parametric survival) model 3 'Emax' Emax = 645
     lauc50 <- log(11.8); label("Total-drug AUC giving half the maximal increase of the time scale, EC50 (ug*h/mL)") # Table PM3 (parametric survival) model 3 'Emax' EC50 = 11.8
-    lalfa_haz <- log(2.1); label("Weibull shape parameter gamma (unitless)") # Table PM3 (parametric survival) model 3 'Emax' gamma = 2.1
+    lhaz_shape <- log(2.1); label("Weibull shape parameter gamma (unitless)") # Table PM3 (parametric survival) model 3 'Emax' gamma = 2.1
 
     etale0 ~ 0.697225 # Table PM3 (parametric survival) model 3 'Emax' ETA 83.5% -> 0.835^2; the review does not name the parameter carrying the ETA (assumed E0, see vignette)
   })
@@ -71,7 +71,7 @@ FDA_2007_sunitinib_ttpd_emax <- function() {
     emax <- exp(lemax)
     auc50 <- exp(lauc50)
     lam <- log(2) / (e0 + emax * AUC_SUNITOT / (auc50 + AUC_SUNITOT))
-    alfa <- exp(lalfa_haz)
+    alfa <- exp(lhaz_shape)
     cumhaz <- (lam * t)^alfa
     sur <- exp(-cumhaz)
   })

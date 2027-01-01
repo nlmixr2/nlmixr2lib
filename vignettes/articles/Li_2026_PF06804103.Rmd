@@ -62,9 +62,9 @@ str(readModelDb("Li_2026_PF06804103")()$population)
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | 0.06063, 0.01875, 0.009123, 0.07759 | Table 1, omega2 |
 | `expSd` | 0.3589 | Table 1, ThetaRes. Error (SD on the log scale, table footnote) |
 | `lktr` | -7.47 | Table 2, Thetalog(KTR) |
-| `lslope_lam_haz` | -15.2 | Table 2, Thetalog(alpha) |
-| `lgam_haz` | -0.959 | Table 2, Thetalog(gamma) |
-| `etalslope_lam_haz` | 0.0205 | Table 2, omega2 log(alpha) |
+| `lslope_haz_rate` | -15.2 | Table 2, Thetalog(alpha) |
+| `lhaz_shape` | -0.959 | Table 2, Thetalog(gamma) |
+| `etalslope_haz_rate` | 0.0205 | Table 2, omega2 log(alpha) |
 | `lkgrow` | log(1.958e-5 1/h) | Table 3, ThetaKG |
 | `lkkill` | log(4.079e-5 1/h per ug/mL) | Table 3, ThetaKD |
 | `lkdecay_drug_effect` | log(0.0015 1/h) | Table 3, Thetalambda |

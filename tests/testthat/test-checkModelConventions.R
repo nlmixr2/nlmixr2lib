@@ -3874,11 +3874,11 @@ test_that("registered names and members of registered families pass the registra
     "lkkill",
     "lkkill_docetaxel",
     "lhaz_base_os",
-    "llam_haz",
-    "lk0",
+    "lhaz_rate",
+    "lk0_elimination",
     "lrbase_vegf",
     "lauc50_pbtk",
-    "ltime_haz",
+    "lhaz_time",
     "lkkill_max",
     "lkdeath_lung",
     "lkin_cd4t_pre",
@@ -3887,7 +3887,7 @@ test_that("registered names and members of registered families pass the registra
     "lhaz_base_nonmeasurable",
     "lrbase_target_cd3_bonemarrow",
     "rpg0_os",
-    "lclin_liver",
+    "lcl_liver_influx",
     "cov_wt_cl",
     "lcl_female"
   )) {
@@ -4032,10 +4032,10 @@ test_that("the RECIST measurability levels are registered stratum levels", {
 })
 
 test_that("an unregistered name that is a source alias names the canonical", {
-  # `K0C` is the source alias of `k0` / `lk0`; `lK0C` is its log form.
-  hit <- .registrationIssues("lK0C")
+  # `keo` is a source alias of `ke0` / `lke0`; `lkeo` is its log form.
+  hit <- .registrationIssues("lkeo")
   expect_equal(hit$severity, "error")
-  expect_match(hit$message, "the registered 'k0' spelled differently", fixed = TRUE)
+  expect_match(hit$message, "the registered 'ke0' spelled differently", fixed = TRUE)
 })
 
 test_that("thetas rxode2 generates for a likelihood are not checked for registration", {

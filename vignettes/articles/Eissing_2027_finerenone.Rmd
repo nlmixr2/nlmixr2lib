@@ -549,7 +549,7 @@ mk_cv_coh <- function(n, arm, id0) {
     DIS_DIAB = stats::rbinom(n, 1, 2439 / 6001),
     CRCL_BASE = exp(stats::rnorm(n, log(61), 0.3)),
     DOSE_AVG_PCTRANK = stats::runif(n),
-    etallam_haz = stats::rnorm(n, 0, sqrt(1.90))
+    etalhaz_rate = stats::rnorm(n, 0, sqrt(1.90))
   )
 }
 coh <- rbind(mk_cv_coh(n, "placebo", 0L), mk_cv_coh(n, "20 mg", n))
@@ -564,7 +564,7 @@ solve_gap <- function(sub, tstate) {
   covs <- sub[, cov_cols]
   covs$T_STATE_ENTRY <- tstate
   ev <- cbind(ev, covs[match(ev$id, covs$id), setdiff(names(covs), "id")])
-  # Frailties come from the etallam_haz column, so no omega is simulated;
+  # Frailties come from the etalhaz_rate column, so no omega is simulated;
   # rxode2 warns that a multi-subject solve has no omega.
   suppressWarnings(rxode2::rxSolve(cv, ev, omega = NA, returnType = "data.frame"))
 }
@@ -609,7 +609,7 @@ ggplot(mcf, aes(time / 30.4, mean_events, colour = arm)) +
 # Frailty pass-through: the solved baseline hazard carries each subject's eta.
 first_rows <- eta_check[!duplicated(eta_check$id), ]
 eta_back <- log(first_rows$lam / first_rows$pf) - (-9.33)
-eta_in <- coh$etallam_haz[match(first_rows$id, coh$id)]
+eta_in <- coh$etalhaz_rate[match(first_rows$id, coh$id)]
 # Event times within a subject must increase.
 mono <- ev_sim |>
   dplyr::group_by(id) |>

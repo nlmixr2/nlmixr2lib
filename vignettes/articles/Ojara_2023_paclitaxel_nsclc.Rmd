@@ -86,8 +86,8 @@ str(os()$population)
 | `lhaz_base` (dropout lambda0) | 0.000473 1/h | Table S4, right column (both arms) |
 | `cov_tsshrink_haz` (dropout beta) | -1.88 | Table S4, right column |
 | OS hazard `lambda * alpha * (lambda * t)^(alpha - 1) * exp(E_CRP*(CRP - 23.5)) * exp(E_RS8*(RS8 - 80))` | n/a | Equation 5; Appendix S1 `$DES` |
-| `llam_haz` (OS lambda) | 0.00010 1/h | Table 2, Weibull covariate model |
-| `lalfa_haz` (OS alpha) | 1.29 | Table 2, Weibull covariate model |
+| `lhaz_rate` (OS lambda) | 0.00010 1/h | Table 2, Weibull covariate model |
+| `lhaz_shape` (OS alpha) | 1.29 | Table 2, Weibull covariate model |
 | `cov_crp_haz` | 0.00744 per mg/L | Table 2, Weibull covariate model |
 | `cov_rcfb8_haz` | 0.0233 per % | Table 2, Weibull covariate model |
 | Centring values CRP 23.5 mg/L, RS8 80.0% | n/a | Appendix S1 NONMEM `$PK` comments and `$DES` |
@@ -386,7 +386,7 @@ ini_os <- os()$iniDf
 tho <- setNames(ini_os$est, ini_os$name)
 median_os_wk <- function(crp, rs8_pct) {
   m <- exp(tho[["cov_crp_haz"]] * (crp - 23.5) + tho[["cov_rcfb8_haz"]] * (rs8_pct - 80))
-  (log(2) / m)^(1 / exp(tho[["lalfa_haz"]])) / exp(tho[["llam_haz"]]) / 168
+  (log(2) / m)^(1 / exp(tho[["lhaz_shape"]])) / exp(tho[["lhaz_rate"]]) / 168
 }
 os_checks <- tibble::tibble(
   Covariates = c("Medians (CRP 23.5, RS8 80%)", "Both 5th percentiles", "Both 95th percentiles"),

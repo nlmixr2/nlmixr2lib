@@ -66,7 +66,7 @@ NA_NA_tte_lognormal <- function() {
     # THETA values. ini() values therefore match the .lst FINAL THETA
     # values one-to-one.
     lsd_log_time_haz_compev1 <- log(1.42);   label("Competing Event 1 log-normal lambda parameter; sigma; .mod TH1 (unitless)")        # Output_simulated_runCOMPEV1_101.res FINAL TH1 = 1.42E+00
-    ltime_haz_compev1  <- log(984);    label("Competing Event 1 log-normal alpha parameter; median time scale, .mod TH2 (day)")  # Output_simulated_runCOMPEV1_101.res FINAL TH2 = 9.84E+02
+    lhaz_time_compev1  <- log(984);    label("Competing Event 1 log-normal alpha parameter; median time scale, .mod TH2 (day)")  # Output_simulated_runCOMPEV1_101.res FINAL TH2 = 9.84E+02
     cov_age_compev1   <- 50.9;        label("Competing Event 1 hazard log-linear coefficient on (AGE - 55) years; .mod TH3; rescaled to coef/1000 inside model() (1/year)")  # Output_simulated_runCOMPEV1_101.res FINAL TH3 = 5.09E+01
 
     # No IIV. Source NONMEM run wires ETA(1) on lambda with `$OMEGA 0 FIX`
@@ -80,7 +80,7 @@ NA_NA_tte_lognormal <- function() {
   model({
     # Back-transformed shape and scale.
     sd_log_time_haz_compev1 <- exp(lsd_log_time_haz_compev1)
-    time_haz_compev1  <- exp(ltime_haz_compev1)
+    haz_time_compev1  <- exp(lhaz_time_compev1)
 
     # Covariate effect on the hazard (centred-deviation form, multiplicative).
     val <- exp((cov_age_compev1 / 1000) * (AGE - 55))
@@ -91,7 +91,7 @@ NA_NA_tte_lognormal <- function() {
     pi_const <- 3.1415927
     fac      <- sqrt(2 * pi_const)
     del      <- 1e-8
-    num      <- log((t + del) / time_haz_compev1)
+    num      <- log((t + del) / haz_time_compev1)
     pdf_t    <- (1 / (fac * sd_log_time_haz_compev1 * (t + del))) *
       exp(-(num^2) / (2 * sd_log_time_haz_compev1 * sd_log_time_haz_compev1))
     surv_ln  <- 1 - pnorm(num / sd_log_time_haz_compev1)

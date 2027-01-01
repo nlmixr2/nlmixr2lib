@@ -150,8 +150,8 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
     # TRACP-5b = 400 mU/dL with no prevalent vertebral fracture. Time is in
     # days: exp(-9.37) * 730^1.06 reproduces the 2-year risks of Figures 3-4.
     # ---------------------------------------------------------------
-    llam_haz <- -9.37; label("Log Weibull scale lambda at TRACP-5b = 400 mU/dL and no baseline vertebral fracture; log(day^-gamma) (not stated)") # Kasai 2021 Table 2: theta1 = -9.37 (CV 9.10%)
-    lalfa_haz <- log(1.06); label("Weibull shape gamma (unitless)") # Kasai 2021 Table 2: gamma = 1.06 (CV 11.6%)
+    lhaz_rate <- -9.37; label("Log Weibull scale lambda at TRACP-5b = 400 mU/dL and no baseline vertebral fracture; log(day^-gamma) (not stated)") # Kasai 2021 Table 2: theta1 = -9.37 (CV 9.10%)
+    lhaz_shape <- log(1.06); label("Weibull shape gamma (unitless)") # Kasai 2021 Table 2: gamma = 1.06 (CV 11.6%)
     cov_tracp5b_haz <- 0.781; label("Effect of log TRACP-5b (centred on log 400) on log lambda (unitless)") # Kasai 2021 Table 2: theta2 = 0.781 (CV 29.2%)
     cov_vertebral_fracture_count_bl_haz <- 0.351; label("Effect of each baseline vertebral fracture on log lambda, per fracture (unitless)") # Kasai 2021 Table 2: theta3 = 0.351 (CV 28.9%)
 
@@ -235,10 +235,10 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
     # Kasai 2021 Table 2: Weibull hazard with the predicted TRACP-5b profile
     # (the drift-adjusted marker that Figure 2A compares with observations)
     # as a time-varying covariate.
-    alfa_haz <- exp(lalfa_haz)
-    lam_haz <- exp(llam_haz + cov_tracp5b_haz * (log(TRACP5b) - log(TRACP5B_REF)) +
+    haz_shape <- exp(lhaz_shape)
+    haz_rate <- exp(lhaz_rate + cov_tracp5b_haz * (log(TRACP5b) - log(TRACP5B_REF)) +
       cov_vertebral_fracture_count_bl_haz * VERTEBRAL_FRACTURE_COUNT_BL)
-    hazard <- lam_haz * alfa_haz * t^(alfa_haz - 1)
+    hazard <- haz_rate * haz_shape * t^(haz_shape - 1)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)

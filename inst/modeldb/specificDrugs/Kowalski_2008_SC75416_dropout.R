@@ -70,15 +70,15 @@ Kowalski_2008_SC75416_dropout <- function() {
   )
 
   ini({
-    llam_haz_drop_pr0 <- log(0.834)
+    lhaz_rate_drop_pr0 <- log(0.834)
     label("Baseline dropout hazard while the last observed PR score is 0, lambda_0 (1/h)") # Table 2 Model IB: lambda_0 = 0.834 (RSE 9.1%)
-    llam_haz_drop_pr1 <- log(0.148)
+    lhaz_rate_drop_pr1 <- log(0.148)
     label("Baseline dropout hazard while the last observed PR score is 1, lambda_1 (1/h)") # Table 2 Model IB: lambda_1 = 0.148 (RSE 21.6%)
-    llam_haz_drop_pr2 <- log(0.0275)
+    lhaz_rate_drop_pr2 <- log(0.0275)
     label("Baseline dropout hazard while the last observed PR score is 2, lambda_2 (1/h)") # Table 2 Model IB: lambda_2 = 0.0275 (RSE 40.7%)
-    llam_haz_drop_pr3 <- log(0.00419)
+    lhaz_rate_drop_pr3 <- log(0.00419)
     label("Baseline dropout hazard while the last observed PR score is 3, lambda_3 (1/h)") # Table 2 Model IB: lambda_3 = 0.00419 (RSE 70.6%)
-    llam_haz_drop_pr4 <- log(0.00273)
+    lhaz_rate_drop_pr4 <- log(0.00273)
     label("Baseline dropout hazard while the last observed PR score is 4, lambda_4 (1/h)") # Table 2 Model IB: lambda_4 = 0.00273 (RSE 100.0%)
 
     slope_time_haz_drop <- fixed(0)
@@ -92,18 +92,18 @@ Kowalski_2008_SC75416_dropout <- function() {
 
   model({
     # Equation (6): baseline hazard for the last observed PR score m.
-    lambda_drop <- exp(llam_haz_drop_pr0)
+    lambda_drop <- exp(lhaz_rate_drop_pr0)
     if (SCORE_PAIN_RELIEF == 1) {
-      lambda_drop <- exp(llam_haz_drop_pr1)
+      lambda_drop <- exp(lhaz_rate_drop_pr1)
     }
     if (SCORE_PAIN_RELIEF == 2) {
-      lambda_drop <- exp(llam_haz_drop_pr2)
+      lambda_drop <- exp(lhaz_rate_drop_pr2)
     }
     if (SCORE_PAIN_RELIEF == 3) {
-      lambda_drop <- exp(llam_haz_drop_pr3)
+      lambda_drop <- exp(lhaz_rate_drop_pr3)
     }
     if (SCORE_PAIN_RELIEF == 4) {
-      lambda_drop <- exp(llam_haz_drop_pr4)
+      lambda_drop <- exp(lhaz_rate_drop_pr4)
     }
 
     # (t - 1)+: the time trend starts at 1 h, when rescue medication was

@@ -34,7 +34,6 @@ Netterberg_2020_atezolizumab_os_c5mald <- function() {
   )
   vignette <- "Netterberg_2020_atezolizumab_os"
 
-  paper_specific_parameters <- c("lbl_il18_pool")
   units <- list(
     time = "day",
     dosing = "mg",
@@ -218,7 +217,7 @@ Netterberg_2020_atezolizumab_os_c5mald <- function() {
     # Overall survival model - C5MALD censoring strategy (Table 3, Gompertz)
     lhaz_base <- log(6.39e-3)
     label("Gompertz baseline hazard scale at t = 0 Scale_Gomp (1/week)") # Table 3 C5MALD Scale_Gomp = 6.39e-3 week^-1 (RSE 56%)
-    gomp_haz <- -17.8e-3
+    haz_gompertz <- -17.8e-3
     label("Gompertz shape parameter on log hazard Shape_Gomp (1/week)") # Table 3 C5MALD Shape_Gomp = -17.8e-3 week^-1 (RSE 62%)
     cov_nlr_haz <- 0.175
     label("Log-hazard slope for baseline neutrophil-to-lymphocyte ratio centered at 3.7 (unitless)") # Table 3 C5MALD beta_NLR = 0.175 (RSE 83%)
@@ -307,7 +306,7 @@ Netterberg_2020_atezolizumab_os_c5mald <- function() {
 
     # Overall survival hazard (Eq. 1, C5MALD Gompertz model; per day, t/7 in weeks)
     hazard <- haz_base / 7 * exp(
-      gomp_haz * (t / 7) +
+      haz_gompertz * (t / 7) +
         cov_nlr_haz * (NLR - 3.7) +
         cov_alp_haz * (ALP - 82) +
         cov_tumor_size_rcfb_haz * tumor_size_rcfb

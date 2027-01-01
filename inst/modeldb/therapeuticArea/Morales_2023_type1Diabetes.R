@@ -158,9 +158,9 @@ Morales_2023_type1Diabetes <- function() {
     cov_ogtt_glu_ratio_bl_e0 <- 0.79; label("Power exponent of baseline GLU120/GLU0 ratio / 1.25818 on DP0 (unitless)") # Table 2 'beta_DP0_logtBSCORE_GLURATIO' = 0.79 (RSE 1.71%)
 
     # Weibull time-to-diagnosis model (Eqs. 2 and 4). The paper's scale Te is
-    # a time; llam_haz carries its reciprocal so lam_haz = 1 / Te.
-    llam_haz <- log(1 / 91.81); label("Reciprocal of the Weibull scale Te at GLU120 = 112 mg/dL (1/year)") # Table 2 'Te' = 91.81 years (RSE 4.33%)
-    lalfa_haz <- log(1.20); label("Weibull shape p (unitless)") # Table 2 'p' = 1.20 (RSE 0.683%)
+    # a time; lhaz_rate carries its reciprocal so haz_rate = 1 / Te.
+    lhaz_rate <- log(1 / 91.81); label("Reciprocal of the Weibull scale Te at GLU120 = 112 mg/dL (1/year)") # Table 2 'Te' = 91.81 years (RSE 4.33%)
+    lhaz_shape <- log(1.20); label("Weibull shape p (unitless)") # Table 2 'p' = 1.20 (RSE 0.683%)
     cov_glucose_2h_haz <- 6.13; label("Power exponent of predicted GLU120 / 112 mg/dL on the Weibull rate 1/Te (unitless)") # Table 2 'beta_Te' = 6.13 (RSE 2.29%)
 
     # Between-subject variability: Table 2 SDs, squared to variances. The
@@ -206,10 +206,10 @@ Morales_2023_type1Diabetes <- function() {
     glucose_2h <- e0 + emax * fsig
 
     # Eq. 4: Te' = exp(ln Te - beta_Te * ln(GLU120(t) / 112)), so the Weibull
-    # rate 1/Te' = lam_haz * (GLU120 / 112)^beta_Te. The hazard uses the
+    # rate 1/Te' = haz_rate * (GLU120 / 112)^beta_Te. The hazard uses the
     # individual prediction without residual error (Supplementary S3 'E').
-    lam <- exp(llam_haz) * (glucose_2h / 112)^cov_glucose_2h_haz
-    alfa <- exp(lalfa_haz)
+    lam <- exp(lhaz_rate) * (glucose_2h / 112)^cov_glucose_2h_haz
+    alfa <- exp(lhaz_shape)
     hazard <- alfa * lam * (lam * t)^(alfa - 1)
 
     d/dt(cumhaz) <- hazard

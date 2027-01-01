@@ -153,7 +153,7 @@ median_at <- function(time, surv) {
 }
 typ_med <- typ |>
   group_by(model, endpoint, covariates, genotype) |>
-  summarise(Te = first(time_haz), p = first(alfa_haz),
+  summarise(Te = first(haz_time), p = first(haz_shape),
             median_model = median_at(time, surv), .groups = "drop") |>
   mutate(median_closed = ifelse(endpoint == "PFS", Te * log(2)^(1 / p), Te / 2),
          rel_diff = median_model / median_closed - 1)
@@ -350,7 +350,7 @@ population-median checks above take its place.
 * **Body weight in the LRT PFS model enters uncentred.** The Methods describe
   continuous covariates as median-normalised power terms, but the printed
   estimates are only consistent with `Te = 139 * exp(0.0115 * WT)` (see
-  "Body weight in the LRT PFS model"). The packaged `ltime_haz` of this model
+  "Body weight in the LRT PFS model"). The packaged `lhaz_time` of this model
   is therefore the intercept at `WT = 0`, not a typical value, and `WT` must
   be supplied in kg.
 * **IIV conversion.** Table 3 prints `IIV (CV%)`; the variances are

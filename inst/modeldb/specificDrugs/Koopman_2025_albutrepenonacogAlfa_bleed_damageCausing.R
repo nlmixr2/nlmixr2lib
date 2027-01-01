@@ -124,12 +124,12 @@ Koopman_2025_albutrepenonacogAlfa_bleed_damageCausing <- function() {
     # stored in the published 1/year units and converted to 1/h inside
     # model() by dividing by 8760 (24 * 365 h/year) to match PK time (h).
     # ------------------------------------------------------------------
-    llam_haz <- log(3.33); label("Baseline exponential hazard of a damage-causing bleed at zero FIX activity, lambda (1/year)") # Table 3 'Damage-causing bleeds': Scale, lambda = 3.33 year^-1 (RSE 28%)
+    lhaz_rate <- log(3.33); label("Baseline exponential hazard of a damage-causing bleed at zero FIX activity, lambda (1/year)") # Table 3 'Damage-causing bleeds': Scale, lambda = 3.33 year^-1 (RSE 28%)
     lic50    <- log(12.2); label("Central FIX activity halving the damage-causing bleed hazard, IC50 (IU/dL)")                # Table 3 'Damage-causing bleeds': IC50 = 12.2 IU/dL (RSE 36%)
 
     # IIV on bleeding hazard (Table 3 'Damage-causing bleeds': 275 CV%, RSE 11%,
     # Shr 23%). Log-normal variance omega^2 = log(2.75^2 + 1) = 2.147392.
-    etallam_haz ~ 2.147392 # Table 3 'Damage-causing bleeds': IIV Hazard = 275 CV% (RSE 11%) [Shr 23%]; log(2.75^2 + 1)
+    etalhaz_rate ~ 2.147392 # Table 3 'Damage-causing bleeds': IIV Hazard = 275 CV% (RSE 11%) [Shr 23%]; log(2.75^2 + 1)
 
     # Placeholder additive residual on the survivor function; not paper-derived.
     addSd <- fixed(0.001); label("Placeholder additive residual error on the survivor-function output sur; not paper-derived (unitless)")
@@ -155,7 +155,7 @@ Koopman_2025_albutrepenonacogAlfa_bleed_damageCausing <- function() {
     Cc    <- central / vc + rbase
 
     # --- bleeding hazard (Eq. 2) ----------------------------------------
-    lam  <- exp(llam_haz + etallam_haz)
+    lam  <- exp(lhaz_rate + etalhaz_rate)
     ic50 <- exp(lic50)
 
     # Convert instantaneous hazard from 1/year to 1/h to match PK time (h).

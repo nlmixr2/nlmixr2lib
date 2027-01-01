@@ -61,10 +61,10 @@ Panjasawatwong_2020_tbm_mortality <- function() {
     # lambda = (10^theta)(TBM Severity); the 10^theta form is how the
     # authors estimated lambda in NONMEM, and the printed values are
     # already on the lambda scale.
-    llam_haz <- log(5.74e-9); label("Weibull scale factor lambda for TBM severity grade I, the reference grade (1/h)") # Table S3 'Baseline (hr-1) Grade I' = 5.74x10^-9 (RSE 73.8%; bootstrap 95% CI 6.38x10^-17 to 1.34x10^-8)
-    llam_haz_tbm_grade_ii <- log(2.35e-6); label("Weibull scale factor lambda for TBM severity grade II (1/h)") # Table S3 'Baseline (hr-1) Grade II' = 2.35x10^-6 (RSE 87.0%; bootstrap 95% CI 1.73x10^-10 to 2.87x10^-6)
-    llam_haz_tbm_grade_iii <- log(7.94e-5); label("Weibull scale factor lambda for TBM severity grade III (1/h)") # Table S3 'Baseline (hr-1) Grade III' = 7.94x10^-5 (RSE 11.7%; bootstrap 95% CI 5.70x10^-6 to 4.84x10^-4)
-    lalfa_haz <- log(0.391); label("Weibull shape factor alpha (unitless)") # Table S3 'Slope' = 0.391 (RSE 15.3%; bootstrap 95% CI 0.304 to 0.545); the Table S3 legend calls alpha the shape factor
+    lhaz_rate <- log(5.74e-9); label("Weibull scale factor lambda for TBM severity grade I, the reference grade (1/h)") # Table S3 'Baseline (hr-1) Grade I' = 5.74x10^-9 (RSE 73.8%; bootstrap 95% CI 6.38x10^-17 to 1.34x10^-8)
+    lhaz_rate_tbm_grade_ii <- log(2.35e-6); label("Weibull scale factor lambda for TBM severity grade II (1/h)") # Table S3 'Baseline (hr-1) Grade II' = 2.35x10^-6 (RSE 87.0%; bootstrap 95% CI 1.73x10^-10 to 2.87x10^-6)
+    lhaz_rate_tbm_grade_iii <- log(7.94e-5); label("Weibull scale factor lambda for TBM severity grade III (1/h)") # Table S3 'Baseline (hr-1) Grade III' = 7.94x10^-5 (RSE 11.7%; bootstrap 95% CI 5.70x10^-6 to 4.84x10^-4)
+    lhaz_shape <- log(0.391); label("Weibull shape factor alpha (unitless)") # Table S3 'Slope' = 0.391 (RSE 15.3%; bootstrap 95% CI 0.304 to 0.545); the Table S3 legend calls alpha the shape factor
     # No interindividual variability and no residual error: Table S3
     # reports only the four fixed effects. A time-to-event likelihood is
     # carried by the event / censoring density, not by an observation-error
@@ -74,11 +74,11 @@ Panjasawatwong_2020_tbm_mortality <- function() {
     # Scale factor for the subject's baseline grade (grade I when both
     # indicators are 0; Table S3 'lambda = (10^theta)(TBM Severity)').
     tbmGradeI <- 1 - TBM_GRADE_II - TBM_GRADE_III
-    lam <- exp(llam_haz) *
+    lam <- exp(lhaz_rate) *
       tbmGradeI +
-      exp(llam_haz_tbm_grade_ii) * TBM_GRADE_II +
-      exp(llam_haz_tbm_grade_iii) * TBM_GRADE_III
-    alfa <- exp(lalfa_haz)
+      exp(lhaz_rate_tbm_grade_ii) * TBM_GRADE_II +
+      exp(lhaz_rate_tbm_grade_iii) * TBM_GRADE_III
+    alfa <- exp(lhaz_shape)
 
     # Weibull hazard (Table S3 equation). Because alpha < 1 the hazard is
     # infinite at t = 0 and falls with time, so the cumulative hazard is

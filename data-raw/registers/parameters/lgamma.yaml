@@ -19,7 +19,7 @@ notes: 'Ratified by the maintainers 2026-12-07 with the Andrews 2021 artefenomel
   The entry covers exactly the names it lists; `lgamma_<x>` and `gamma_<x>` are not
   admitted by it. A paper''s `gamma` that is anything else takes the name of what it is. A Hill coefficient is `lhill`; the Friberg feedback exponent `lpow_feedback`;
   the exponent of a power-function drug effect `lpow_drug_effect`; a power-law growth
-  exponent `lpow_tumor_growth`; a log-logistic hazard shape `lshape_haz`; a free-virus
+  exponent `lpow_tumor_growth`; a log-logistic hazard shape `lhaz_shape`; a free-virus
   clearance `lkel_virus`; a kill rate constant `lkkill`; a linear feedback gain `lgain_feedback`;
   the terminal hybrid rate constant `lgamma_disp`.'
 gloss: canonical log-transformed shape exponent of a generalized logistic / Gompertz

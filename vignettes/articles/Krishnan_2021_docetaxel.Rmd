@@ -111,7 +111,7 @@ str(readModelDb("Krishnan_2021_docetaxel")()$population)
 | `logitprob_dropout`, `cov_new_lesion_prob_dropout`, `cov_progression_sld_prob_dropout` | -4.59, 2.88, 1.99 | Table 3 |
 | Progression = SLD 20% and 5 mm above nadir | definition | Table 3 footnote |
 | Weibull hazard of death with log-linear predictors | form | Methods, Overall survival model; Table S2 |
-| `llam_haz`, `lalfa_haz` | 1.55e-3 /week, 0.993 | Table S2 (lambda_OS printed as 1.55; see below) |
+| `lhaz_rate`, `lhaz_shape` | 1.55e-3 /week, 0.993 | Table S2 (lambda_OS printed as 1.55; see below) |
 | `cov_new_lesion_haz`, `cov_ttg_sld_haz`, `cov_sld_haz` | 0.927, -0.0134 /week, 0.311 | Table S2 |
 | log(SLD) as the SLD predictor | transform | Table S1, 'SLD time course (SLDt) (log-transformed)' |
 
@@ -791,7 +791,7 @@ lam_cands <- c(
   "1.55e-3 per week (packaged)" = 1.55e-3
 )
 os_fit <- bind_rows(lapply(names(lam_cands), function(nm) {
-  m <- suppressMessages(rxode2::ini(mod_os, llam_haz = log(lam_cands[[nm]])))
+  m <- suppressMessages(rxode2::ini(mod_os, lhaz_rate = log(lam_cands[[nm]])))
   solve_fixed(m, os_data) |>
     group_by(time) |>
     summarise(surv = mean(sur), .groups = "drop") |>

@@ -77,7 +77,7 @@ Netterberg_2018_breast_cancer_FN_tte_atFN <- function() {
     slope_il6_crp <- 1.05;    label("Slope of RCFB_IL-6(t) into CRP production (unitless)")             # Netterberg 2018 Table 2 Slope = 1.05
 
     # ----- TTE when-FN-occurs parameters (Eq. 3c; Table 2 when-FN-occurs column) -----
-    llam_haz   <- log(7.61e-5); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 when-FN-occurs h0 = 7.61e-5 (RSE 120%)
+    lhaz_rate   <- log(7.61e-5); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 when-FN-occurs h0 = 7.61e-5 (RSE 120%)
     slope_crp_haz <- 2.33;          label("Hazard log-linear coefficient on LN_CRP(t) (unitless)")             # Netterberg 2018 Table 2 when-FN-occurs beta4 = 2.33 (RSE 12%); paper Table units LN_CRP(t)^-1
 
     # ----- Biomarker IIV / IOV (mirror the biomarker model) -----
@@ -124,8 +124,8 @@ Netterberg_2018_breast_cancer_FN_tte_atFN <- function() {
 
     # ----- Hazard (Eq. 3c) with 3.5-day delay -----
     ln_crp  <- log(crp / bl_crp)
-    lam_haz      <- exp(llam_haz)
-    haz_raw <- lam_haz * exp(slope_crp_haz * ln_crp)
+    haz_rate      <- exp(lhaz_rate)
+    haz_raw <- haz_rate * exp(slope_crp_haz * ln_crp)
     hazard  <- ifelse(t < 84, 0, haz_raw)
 
     d/dt(cumhaz) <- hazard

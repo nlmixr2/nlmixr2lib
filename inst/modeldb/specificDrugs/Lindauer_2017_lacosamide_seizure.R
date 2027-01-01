@@ -127,12 +127,12 @@ Lindauer_2017_lacosamide_seizure <- function() {
 
     # First-seizure Weibull baseline hazard (typical patient aged 41 years,
     # NSP3M = 2-6 reference category, typical CBZ AUC 132 mg*h/L).
-    llam_haz_1st <- log(0.000733); label("Log Weibull scale lambda for time-to-first-seizure hazard (1/day)")   # Lindauer 2017 Table 3 k1 = 0.000733 (90% CI 0.000534-0.000957)
-    lalfa_haz_1st   <- log(0.493);    label("Log Weibull shape p for time-to-first-seizure hazard (unitless)")     # Lindauer 2017 Table 3 p1 = 0.493 (90% CI 0.464-0.531)
+    lhaz_rate_1st <- log(0.000733); label("Log Weibull scale lambda for time-to-first-seizure hazard (1/day)")   # Lindauer 2017 Table 3 k1 = 0.000733 (90% CI 0.000534-0.000957)
+    lhaz_shape_1st   <- log(0.493);    label("Log Weibull shape p for time-to-first-seizure hazard (unitless)")     # Lindauer 2017 Table 3 p1 = 0.493 (90% CI 0.464-0.531)
 
     # Subsequent-seizure Weibull baseline hazard.
-    llam_haz_2nd <- log(0.00889);  label("Log Weibull scale lambda for time-to-second-and-subsequent-seizure hazard (1/day)") # Lindauer 2017 Table 3 k2 = 0.00889 (90% CI 0.00606-0.013)
-    lalfa_haz_2nd   <- log(0.713);    label("Log Weibull shape p for time-to-second-and-subsequent-seizure hazard (unitless)")   # Lindauer 2017 Table 3 p2 = 0.713 (90% CI 0.675-0.75)
+    lhaz_rate_2nd <- log(0.00889);  label("Log Weibull scale lambda for time-to-second-and-subsequent-seizure hazard (1/day)") # Lindauer 2017 Table 3 k2 = 0.00889 (90% CI 0.00606-0.013)
+    lhaz_shape_2nd   <- log(0.713);    label("Log Weibull shape p for time-to-second-and-subsequent-seizure hazard (unitless)")   # Lindauer 2017 Table 3 p2 = 0.713 (90% CI 0.675-0.75)
 
     # NSP3M category effects on log(lam_1st) (Lindauer 2017 Table 3
     # 'NSP3M ( * ) * k1' rows; reference category 2-6 seizures).
@@ -162,7 +162,7 @@ Lindauer_2017_lacosamide_seizure <- function() {
     # random-effect parameter eta is only included in the second hazard
     # equation'). Table 3 reports the SD 2.03 directly (not variance);
     # enter as var = SD^2 = 4.1209.
-    etallam_haz_2nd ~ 4.1209  # Lindauer 2017 Table 3 IIV ln(k2) SD = 2.03 (90% CI 1.85-2.2)
+    etalhaz_rate_2nd ~ 4.1209  # Lindauer 2017 Table 3 IIV ln(k2) SD = 2.03 (90% CI 1.85-2.2)
 
     # Residual error placeholder. The source NONMEM run uses the survival
     # / event-density likelihood (Laplace); no observation-error model.
@@ -176,10 +176,10 @@ Lindauer_2017_lacosamide_seizure <- function() {
 
   model({
     # Back-transformed Weibull structural parameters.
-    lam1_typical <- exp(llam_haz_1st)
-    p1           <- exp(lalfa_haz_1st)
-    lam2_typical <- exp(llam_haz_2nd + etallam_haz_2nd)
-    p2           <- exp(lalfa_haz_2nd)
+    lam1_typical <- exp(lhaz_rate_1st)
+    p1           <- exp(lhaz_shape_1st)
+    lam2_typical <- exp(lhaz_rate_2nd + etalhaz_rate_2nd)
+    p2           <- exp(lhaz_shape_2nd)
 
     # NSP3M-category contribution to ln(lam).
     cov_nsp3m_1st <- cov_nsp3m_lt2_1st * NSP3M_LT2 + cov_nsp3m_7_50_1st * NSP3M_7_50 + cov_nsp3m_gt50_1st * NSP3M_GT50

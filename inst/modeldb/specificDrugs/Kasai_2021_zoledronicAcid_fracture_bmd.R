@@ -147,8 +147,8 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
     # no BMD change and no prevalent vertebral fracture. Time in days, as
     # in Kasai_2021_zoledronicAcid_fracture_tracp5b.
     # ---------------------------------------------------------------
-    llam_haz <- -9.36; label("Log Weibull scale lambda at no BMD change and no baseline vertebral fracture; log(day^-gamma) (not stated)") # Kasai 2021 Table 4: theta1 = -9.36 (CV 9.96%)
-    lalfa_haz <- log(1.06); label("Weibull shape gamma (unitless)") # Kasai 2021 Table 4: gamma = 1.06 (CV 13.3%)
+    lhaz_rate <- -9.36; label("Log Weibull scale lambda at no BMD change and no baseline vertebral fracture; log(day^-gamma) (not stated)") # Kasai 2021 Table 4: theta1 = -9.36 (CV 9.96%)
+    lhaz_shape <- log(1.06); label("Weibull shape gamma (unitless)") # Kasai 2021 Table 4: gamma = 1.06 (CV 13.3%)
     cov_bmdpct_haz <- -0.115; label("Effect of the percent change from baseline in lumbar BMD on log lambda (1/%)") # Kasai 2021 Table 4: theta2 = -0.115 (CV 50.4%)
     cov_vertebral_fracture_count_bl_haz <- 0.352; label("Effect of each baseline vertebral fracture on log lambda, per fracture (unitless)") # Kasai 2021 Table 4: theta3 = 0.352 (CV 58.5%)
 
@@ -234,10 +234,10 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
     # per-fraction reading of theta2 = -0.115 would move the hazard by under
     # 1% across the observed BMD range and could not be significant.
     bmd_pct_change <- 100 * (bmd - BMD_BL) / BMD_BL
-    alfa_haz <- exp(lalfa_haz)
-    lam_haz <- exp(llam_haz + cov_bmdpct_haz * bmd_pct_change +
+    haz_shape <- exp(lhaz_shape)
+    haz_rate <- exp(lhaz_rate + cov_bmdpct_haz * bmd_pct_change +
       cov_vertebral_fracture_count_bl_haz * VERTEBRAL_FRACTURE_COUNT_BL)
-    hazard <- lam_haz * alfa_haz * t^(alfa_haz - 1)
+    hazard <- haz_rate * haz_shape * t^(haz_shape - 1)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)

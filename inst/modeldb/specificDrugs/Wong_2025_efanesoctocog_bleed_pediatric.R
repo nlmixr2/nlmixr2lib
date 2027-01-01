@@ -57,7 +57,7 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz", "coef_fviii", "lpow_fviii")
+  paper_specific_parameters <- c("coef_fviii", "lpow_fviii")
 
   compartmentData <- list(
     central = list(analyte = "efanesoctocog alfa (FVIII activity)", units = "IU", specimen = "plasma", verified = TRUE),
@@ -103,8 +103,8 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     # ------------------------------------------------------------------
     # RTTE -- Table S6, pediatric (<12 years) re-estimated model column.
     # ------------------------------------------------------------------
-    llam_haz <- log(0.0000429); label("Constant (scale) of the Weibull base hazard, lambda (1/h)") # Table S6 pediatric 'Constant of the base hazard (lambda)' = 0.0000429 1/h (RSE 58.2%)
-    lgam_haz <- log(0.694); label("Shape of the Weibull base hazard, gamma (unitless)") # Table S6 pediatric 'Shape parameter of the base hazard (gamma)' = 0.694 (RSE 14.5%)
+    lhaz_rate <- log(0.0000429); label("Constant (scale) of the Weibull base hazard, lambda (1/h)") # Table S6 pediatric 'Constant of the base hazard (lambda)' = 0.0000429 1/h (RSE 58.2%)
+    lhaz_shape <- log(0.694); label("Shape of the Weibull base hazard, gamma (unitless)") # Table S6 pediatric 'Shape parameter of the base hazard (gamma)' = 0.694 (RSE 14.5%)
     coef_fviii <- -0.00535; label("Constant of the FVIII-activity effect on the hazard, beta (dL/IU)") # Table S6 pediatric 'Constant of the FVIII effect (beta)' = -0.00535 dL/IU (RSE 1.55%)
     lpow_fviii <- log(1.27); label("Power exponent of FVIII activity in the hazard effect, alpha (unitless)") # Table S6 pediatric 'Shape parameter of FVIII effect (alpha)' = 1.27 (RSE 4.37%)
 
@@ -131,8 +131,8 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     Cc <- central / vc
 
     # --- bleed hazard -----------------------------------------------------
-    lam <- exp(llam_haz)
-    gam <- exp(lgam_haz)
+    lam <- exp(lhaz_rate)
+    gam <- exp(lhaz_shape)
     pow_fviii <- exp(lpow_fviii)
 
     # Time since the start of efanesoctocog alfa treatment. With gamma < 1

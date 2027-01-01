@@ -50,7 +50,7 @@ Table 2 and Table 3 of the paper:
   `ALP`, `PDL1_TUM_POS`, and extrapolated `RCFB-TS(t) (ext.)`).
 * `Netterberg_2020_atezolizumab_os_c5mald` -- Censored a maximum of 5 months
   after the last dose (C5MALD; 28 deaths, follow-up to 4.7 years). Gompertz
-  baseline hazard with negative shape parameter (`gomp_haz = -17.8e-3 1/week`,
+  baseline hazard with negative shape parameter (`haz_gompertz = -17.8e-3 1/week`,
   producing a monotonically decreasing hazard), `NLR`, `ALP`, and extrapolated
   `RCFB-TS(t) (ext.)`.
 
@@ -105,7 +105,7 @@ table below collects all parameters and equations across the four models.
 | AAD OS: `lhaz_base`, `cov_lymph_abs_haz`, `cov_alp_haz`, `cov_tumor_size_rcfb_haz` | Scale_exp 0.00968876 1/week (RSE 12%), beta_LYM -0.779978 L/(10^9 cells) (37%), beta_ALP 0.0058953 L/U (22%), beta_RCFB-TS(c-f.) 1.44389 (18%) | Table 3 (AAD column); Supinfo `$THETA(20..23)` |
 | C2YE OS: `lhaz_base`, `cov_nlr_haz`, `cov_alp_haz`, `cov_pdl1_tum_pos_haz`, `cov_tumor_size_rcfb_haz` | Scale_exp 8.12e-3 1/week (15%), beta_NLR 0.154 (31%), beta_ALP 4.84e-3 L/U (44%), beta_PD-L1 -0.505 (63%), beta_RCFB-TS(ext.) 1.26 (55%) | Table 3 (C2YE column) |
 | C2YASOT OS: `lhaz_base`, `cov_nlr_haz`, `cov_alp_haz`, `cov_pdl1_tum_pos_haz`, `cov_tumor_size_rcfb_haz` | Scale_exp 7.95e-3 1/week (48%), beta_NLR 0.159 (29%), beta_ALP 4.67e-3 L/U (87%), beta_PD-L1 -0.486 (67%), beta_RCFB-TS(ext.) 1.32 (17%) | Table 3 (C2YASOT column) |
-| C5MALD OS: `lhaz_base`, `gomp_haz`, `cov_nlr_haz`, `cov_alp_haz`, `cov_tumor_size_rcfb_haz` | Scale_Gomp 6.39e-3 1/week (56%), Shape_Gomp -17.8e-3 1/week (62%), beta_NLR 0.175 (83%), beta_ALP 5.12e-3 L/U (8.4%), beta_RCFB-TS(ext.) 1.63 (39%) | Table 3 (C5MALD column) |
+| C5MALD OS: `lhaz_base`, `haz_gompertz`, `cov_nlr_haz`, `cov_alp_haz`, `cov_tumor_size_rcfb_haz` | Scale_Gomp 6.39e-3 1/week (56%), Shape_Gomp -17.8e-3 1/week (62%), beta_NLR 0.175 (83%), beta_ALP 5.12e-3 L/U (8.4%), beta_RCFB-TS(ext.) 1.63 (39%) | Table 3 (C5MALD column) |
 | Centering medians: `LYMPH_ABS`, `ALP`, `NLR` | 1.2 x 10^9 cells/L, 82 U/L, 3.7 | Table S1; Supinfo `LYM - 1.2`, `ALP - 82` |
 | Hazard equation `h(t) = h0(t) * exp(sum(beta * cov) + beta_TS * RCFB-TS(t))` | Exponential (AAD/C2YE/C2YASOT) and Gompertz (C5MALD) | Methods Equation 1, Equations 1a-1b, Supinfo `$DES` |
 

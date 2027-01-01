@@ -624,7 +624,7 @@ what it is (drop the `l` for a natural-scale parameter):
 | the exponent of a power-function drug effect, `slope * Cc^γ` | `lpow_drug_effect`, `lpow_drug_effect_<output>` |
 | the exponent on tumour size in power-law growth, `kge * tumor_size^γ` | `lpow_tumor_growth` |
 | another exponent, on a biomarker or precursor | `lpow_<driver or response>` (e.g. `lpow_glucose_hba1c`), declared in `paper_specific_parameters` unless registered |
-| the shape of a log-logistic hazard | `lshape_haz`, `lshape_haz_<endpoint>` |
+| the shape of a log-logistic hazard | `lhaz_shape`, `lhaz_shape_<endpoint>` |
 | the clearance rate of free virus | `lkel_virus` |
 | a kill or death rate constant | `lkkill`, `lkkill_<target>` |
 | inhibition per unit of an inhibitor, `1 / (1 + γ * x)` | `lslope_inhibition_<x>` |

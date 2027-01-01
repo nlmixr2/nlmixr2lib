@@ -169,7 +169,7 @@ Singh_2023_asthma_exacerbation <- function() {
     # centring values of the footnote equation). Time unit: year (the phase
     # shift is printed in years and the base hazard reproduces the 1-year
     # exacerbation probabilities of Figure 2 on a per-year scale).
-    llam_haz <- log(0.188); label("Base hazard of the first exacerbation for the reference patient on FP (1/year)") # Table 1: Base hazard (thetaBASE) 0.188 (SE 0.0045, RSE 2.4%)
+    lhaz_rate <- log(0.188); label("Base hazard of the first exacerbation for the reference patient on FP (1/year)") # Table 1: Base hazard (thetaBASE) 0.188 (SE 0.0045, RSE 2.4%)
 
     cov_acq5_bl_haz <- 0.207; label("Fractional increase in hazard per ACQ-5 point above a baseline of 2 (unitless)") # Table 1: fHAZ ACQ-5 0.207 (RSE 30.4%)
     cov_sexf_haz <- 0.327; label("Fractional increase in hazard for women relative to men (unitless)") # Table 1: fHAZ female 0.327 (RSE 25.4%)
@@ -208,7 +208,7 @@ Singh_2023_asthma_exacerbation <- function() {
     tcal <- TCAL_START + t
     f_season <- exp(haz_seasonal_amp * sin(2 * pi * (tcal + haz_seasonal_phase)))
 
-    hazard <- exp(llam_haz) * f_cov * f_trt * f_season
+    hazard <- exp(lhaz_rate) * f_cov * f_trt * f_season
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)

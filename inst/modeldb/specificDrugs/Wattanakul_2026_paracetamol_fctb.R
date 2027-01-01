@@ -55,9 +55,9 @@ Wattanakul_2026_paracetamol_fctb <- function() {
 
   ini({
     # Wattanakul 2026 supplement Table S1, 'Fever clearance time B'
-    llam_haz <- log(0.0776)
+    lhaz_rate <- log(0.0776)
     label("Scale parameter lambda of the log-logistic hazard (1/h)") # Table S1 Fever clearance time B: lambda = 0.0776 (RSE 7.7%)
-    lshape_haz <- log(2.37)
+    lhaz_shape <- log(2.37)
     label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table S1 Fever clearance time B: gamma = 2.37 (RSE 3.9%)
     cov_auc_paracetamol_haz <- 0.00126
     label("Linear effect of paracetamol AUC0-72h on the hazard; fractional increase (1/(mg*h/L))") # Table S1 Fever clearance time B: theta_AUC72H = 0.126 per 100 mg*h/L (RSE 50.0%), divided by 100
@@ -66,14 +66,14 @@ Wattanakul_2026_paracetamol_fctb <- function() {
   })
 
   model({
-    lam_haz <- exp(llam_haz)
-    shape_haz <- exp(lshape_haz)
+    haz_rate <- exp(lhaz_rate)
+    haz_shape <- exp(lhaz_shape)
     eff_auc <- 1 + cov_auc_paracetamol_haz * AUC_PARACETAMOL
 
     # Supplement S3 log-logistic hazard; the 1e-6 offset is the stream's
     # 'DEL = 1E-6', which keeps (lambda * t)^(gamma - 1) finite at t = 0.
-    hazard <- eff_auc * lam_haz * shape_haz * (lam_haz * t + 1e-6)^(shape_haz - 1) /
-      (1 + (lam_haz * t + 1e-6)^shape_haz)
+    hazard <- eff_auc * haz_rate * haz_shape * (haz_rate * t + 1e-6)^(haz_shape - 1) /
+      (1 + (haz_rate * t + 1e-6)^haz_shape)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

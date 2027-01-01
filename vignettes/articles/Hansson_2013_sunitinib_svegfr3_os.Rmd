@@ -91,8 +91,8 @@ same convention used by `Hansson_2013a` / `Hansson_2013b`).
 | Drug effect `eff = AUC / (EC50 + AUC)` (simple Imax) | n/a | inline | Paper Table 2: IMAX fixed to 1; no Hill on sVEGFR-3 |
 | Per-cycle exposure summary `auc = DOSE / CLI` | n/a | inline | Paper Methods: "AUC was calculated as Dose/(CL/F)" |
 | Relative-change driver `bm_svegfr3 = (svegfr3 - BAS_SVEGFR3) / BAS_SVEGFR3` | n/a | inline | Paper Eq. 6: "model-predicted relative change from baseline for sVEGFR-3" |
-| `llam_haz = log(0.00596 / 24 / 7)` | -10.25 | `lam_haz = exp(llam_haz)` | Paper Table 3 Survival "lambda (per week)" = 0.00596 (RSE 49%) |
-| `lalfa_haz = log(1.23)` | 0.207 | `alfa_haz = exp(lalfa_haz)` | Paper Table 3 Survival "alpha" = 1.23 (RSE 6.9%) |
+| `lhaz_rate = log(0.00596 / 24 / 7)` | -10.25 | `haz_rate = exp(lhaz_rate)` | Paper Table 3 Survival "lambda (per week)" = 0.00596 (RSE 49%) |
+| `lhaz_shape = log(1.23)` | 0.207 | `haz_shape = exp(lhaz_shape)` | Paper Table 3 Survival "alpha" = 1.23 (RSE 6.9%) |
 | `cov_svegfr3_haz = 3.77` | 3.77 | `exp(cov_svegfr3_haz * bm_svegfr3)` | Paper Table 3 Survival "beta1 sVEGFR-3" = 3.77 (RSE 16%) |
 | `cov_tumbase_haz = 0.00237` | 0.00237 | `exp(cov_tumbase_haz * TUMSZ)` | Paper Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237 (RSE 28%) |
 | `llam_cens = log(0.0017 / 24 / 7)` | -11.51 | `lam_cens = exp(llam_cens)` | Paper Table 3 Survival "lambda_cens (per week)" = 0.0017 (RSE 46%); Figure 4 caption |

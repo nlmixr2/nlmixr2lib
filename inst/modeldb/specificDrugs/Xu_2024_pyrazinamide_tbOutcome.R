@@ -126,8 +126,8 @@ Xu_2024_pyrazinamide_tbOutcome <- function() {
     # EQ1: h = lambda * beta * (lambda * t)^(beta - 1); survival EQ2:
     # S = exp(-H). The authors label lambda 'Baseline hazard' and list the
     # covariate effects 'on baseline hazard', i.e. on lambda.
-    llam_haz <- log(10^-3.29); label("Weibull scale lambda at the covariate medians (1/day)") # Table E2: Baseline hazard = 10^-3.29 (RSE 7.5%)
-    lalfa_haz <- log(2.46); label("Weibull shape beta (unitless)") # Table E2: Shape = 2.46 (RSE 30.0%)
+    lhaz_rate <- log(10^-3.29); label("Weibull scale lambda at the covariate medians (1/day)") # Table E2: Baseline hazard = 10^-3.29 (RSE 7.5%)
+    lhaz_shape <- log(2.46); label("Weibull shape beta (unitless)") # Table E2: Shape = 2.46 (RSE 30.0%)
 
     # Covariate effects on lambda (Table E2 footnotes give the functional
     # forms: power, exponential and linear, centred at population medians).
@@ -137,14 +137,14 @@ Xu_2024_pyrazinamide_tbOutcome <- function() {
   })
 
   model({
-    lam_haz <- exp(llam_haz) *
+    haz_rate <- exp(lhaz_rate) *
       (AUC_PYRAZINAMIDE / 323)^cov_auc_haz *
       exp(cov_ct_xpert_haz * (XPERT_CYCLE_THRESHOLD_BL - 17.1)) *
       (1 + cov_age_haz * (AGE - 30))
-    alfa_haz <- exp(lalfa_haz)
+    haz_shape <- exp(lhaz_shape)
 
     # Weibull hazard (supplement EQ1). t is time since randomization in days.
-    hazard <- lam_haz * alfa_haz * (lam_haz * t)^(alfa_haz - 1)
+    hazard <- haz_rate * haz_shape * (haz_rate * t)^(haz_shape - 1)
     d/dt(cumhaz) <- hazard
     sur <- exp(-cumhaz)
   })

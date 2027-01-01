@@ -112,8 +112,8 @@ Koomen_2021_atrasentan_kidney <- function() {
   ini({
     # Koomen 2021 Table 2, 'Composite kidney outcome' rows; the time unit is
     # days (control stream 'TRANSLATE(TIME/24)' on hourly data, Figure 2 axis).
-    llam_haz <- log(380.51e-6); label("Rate parameter lambda of the log-logistic hazard (1/day)") # Table 2 Baseline hazard = 380.51 (RSE 32.38%); control stream BASE = THETA(1)/1000000
-    lshape_haz <- log(2.14); label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table 2 Shape parameter = 2.14 (RSE 4.43%)
+    lhaz_rate <- log(380.51e-6); label("Rate parameter lambda of the log-logistic hazard (1/day)") # Table 2 Baseline hazard = 380.51 (RSE 32.38%); control stream BASE = THETA(1)/1000000
+    lhaz_shape <- log(2.14); label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table 2 Shape parameter = 2.14 (RSE 4.43%)
     imax <- fixed(1); label("Maximum fractional reduction of the hazard by atrasentan (fraction)") # Supplementary control stream THETA(10) '1.0 FIX ;10. Emax'
     lauc50 <- log(128.49); label("Atrasentan AUC giving half the maximal hazard reduction (ng*h/mL)") # Table 2 AUC50 = 128.49 ng.h/mL (RSE 44.50%)
     cov_uacr_haz <- 1.14; label("Coefficient of log baseline UACR, UACR in mg/g, in the log hazard (unitless)") # Table 2 log UACR = 1.14 (RSE 6.10%)
@@ -122,14 +122,14 @@ Koomen_2021_atrasentan_kidney <- function() {
     cov_crcl_haz <- -2.28; label("Coefficient of eGFR / 40 mL/min/1.73 m^2 in the log hazard (unitless)") # Table 2 eGFR = -2.28 (RSE 10.71%)
     cov_race_white_haz <- -0.75; label("Additive effect of White race on the log hazard (unitless)") # Table 2 Whites = -0.75 (RSE 22.90%)
     cov_race_asian_haz <- -0.40; label("Additive effect of Asian race on the log hazard (unitless)") # Table 2 Asians = -0.40 (RSE 44.10%)
-    cov_uacr_red_shape_haz <- 0.48; label("Exponential effect of the enrichment-period UACR reduction (fraction) on the shape gamma (unitless)") # Table 2 UACR reduction % on shape = 0.48 (RSE 24.22%)
+    cov_uacr_red_haz_shape <- 0.48; label("Exponential effect of the enrichment-period UACR reduction (fraction) on the shape gamma (unitless)") # Table 2 UACR reduction % on shape = 0.48 (RSE 24.22%)
     # The control stream carries ETA(1) on the baseline hazard with
     # '$OMEGA 0.0 FIX', so there is no between-subject variability and no
     # residual error: the likelihood is the survival / hazard density.
   })
 
   model({
-    lam_haz <- exp(llam_haz)
+    haz_rate <- exp(lhaz_rate)
     auc50 <- exp(lauc50)
 
     # Control stream COVRED = (URUACPRC/100)*THETA(7), with URUACPRC the
@@ -138,7 +138,7 @@ Koomen_2021_atrasentan_kidney <- function() {
     if (uacr_red < -2) {
       uacr_red <- -2
     }
-    shape_haz <- exp(lshape_haz) * exp(cov_uacr_red_shape_haz * uacr_red)
+    haz_shape <- exp(lhaz_shape) * exp(cov_uacr_red_haz_shape * uacr_red)
 
     # Control stream $PK: uncentred covariate terms summed in the exponent.
     lcov <- cov_uacr_haz * log(UACR) + cov_alb_haz * ALB / 40 + cov_age_haz * AGE / 65 +
@@ -149,7 +149,7 @@ Koomen_2021_atrasentan_kidney <- function() {
 
     # Control stream $DES: log-logistic hazard, zero at t <= 0.
     if (t > 0) {
-      hazard <- shape_haz * lam_haz^shape_haz * t^(shape_haz - 1) / (1 + (lam_haz * t)^shape_haz) * exp(lcov) * hr_drug
+      hazard <- haz_shape * haz_rate^haz_shape * t^(haz_shape - 1) / (1 + (haz_rate * t)^haz_shape) * exp(lcov) * hr_drug
     } else {
       hazard <- 0
     }

@@ -89,7 +89,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     "log_cfu_spleen",
     "t_above_mic"
   )
-  paper_specific_parameters <- c("lgam_haz", "lkmpla_spleen", "lkamx_spleen", "lsa_haz", "lsw_haz", "lpt_haz")
+  paper_specific_parameters <- c("lkmpla_spleen", "lkamx_spleen", "lsa_haz", "lsw_haz", "lpt_haz")
 
   population <- list(
     species = "mouse (RjOrl:Swiss / CD-1 and Balb/cJRj, female, S. pneumoniae serotype 1 pneumonia model)",
@@ -184,7 +184,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     label("Surge amplitude of the baseline hazard SA (1/h)") # Table 2: SA = 0.0404 1/h (RSE 20.9%)
     lsw_haz <- log(35.7)
     label("Surge width at half-maximum intensity SW (h)") # Table 2: SW = 35.7 h (RSE 17.3%)
-    lgam_haz <- log(2.24)
+    lhaz_shape <- log(2.24)
     label("Shape parameter of the surge peak gamma (unitless)") # Table 2: gamma = 2.24 (RSE 26.0%)
     lpt_haz <- log(89.2)
     label("Peak time of the baseline hazard PT after infection (h)") # Table 2: PT = 89.2 h (RSE 4.80%)
@@ -265,9 +265,9 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     d/dt(t_above_mic) <- (Cc >= mic)
     sa_haz <- exp(lsa_haz)
     sw_haz <- exp(lsw_haz)
-    gam_haz <- exp(lgam_haz)
+    haz_shape <- exp(lhaz_shape)
     pt_haz <- exp(lpt_haz)
-    hazard0 <- sa_haz / (((t - pt_haz)^2 / sw_haz^2)^gam_haz + 1)
+    hazard0 <- sa_haz / (((t - pt_haz)^2 / sw_haz^2)^haz_shape + 1)
     d/dt(cumhaz) <- hazard0
     hr_haz <- exp(cov_tmic_haz * t_above_mic + cov_conmed_mpla_haz * CONMED_MPLA)
     hazard <- hazard0 * hr_haz

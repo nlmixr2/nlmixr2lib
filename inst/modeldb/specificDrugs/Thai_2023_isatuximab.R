@@ -226,8 +226,8 @@ Thai_2023_isatuximab <- function() {
     propSd <- 0.0721; label("Proportional residual error on serum M-protein (fraction)") # Table 3: sigma proportional = 7.21%
 
     # --- PFS submodel (Thai 2023 Table 3, time-to-event part).
-    ltime_haz_pfs <- log(272); label("Log-logistic scale (characteristic time) Te of the baseline PFS hazard (day)") # Table 3: Te = 272
-    lshape_haz_pfs <- log(1.56); label("Log-logistic shape s of the baseline PFS hazard (unitless)") # Table 3: s = 1.56
+    lhaz_time_pfs <- log(272); label("Log-logistic scale (characteristic time) Te of the baseline PFS hazard (day)") # Table 3: Te = 272
+    lhaz_shape_pfs <- log(1.56); label("Log-logistic shape s of the baseline PFS hazard (unitless)") # Table 3: s = 1.56
     cov_dexamethasone_pfs <- -0.363; label("Log-hazard coefficient of dexamethasone co-administration on PFS (unitless)") # Table 3: beta8~Dex = Y = -0.363
     cov_emd_pfs <- 0.799; label("Log-hazard coefficient of plasmacytoma presence on PFS (unitless)") # Table 3: beta9~PCYTOMA = Y = 0.799
     cov_b2m_pfs <- -1.76e-7; label("Log-hazard coefficient of log(B2M/4.53) on PFS (unitless)") # Table 3: beta10~B2MG = -1.76E-07
@@ -288,10 +288,10 @@ Thai_2023_isatuximab <- function() {
 
     # --- PFS: log-logistic baseline hazard x exp(baseline covariates + link
     # coefficient * dM/dt), with hazard from time 0 (first dose).
-    time_haz_pfs <- exp(ltime_haz_pfs)
-    shape_haz_pfs <- exp(lshape_haz_pfs)
-    tsc_pfs <- t / time_haz_pfs
-    hazard0_pfs <- (shape_haz_pfs / time_haz_pfs) * tsc_pfs^(shape_haz_pfs - 1) / (1 + tsc_pfs^shape_haz_pfs)
+    haz_time_pfs <- exp(lhaz_time_pfs)
+    haz_shape_pfs <- exp(lhaz_shape_pfs)
+    tsc_pfs <- t / haz_time_pfs
+    hazard0_pfs <- (haz_shape_pfs / haz_time_pfs) * tsc_pfs^(haz_shape_pfs - 1) / (1 + tsc_pfs^haz_shape_pfs)
     # The log-hazard is capped at 50 only to avoid floating-point overflow:
     # with M-protein regrowing at several g/L/day, 6.65 * dM/dt exceeds the
     # range of exp(), and at the cap the hazard (> 1e18 /day after the first

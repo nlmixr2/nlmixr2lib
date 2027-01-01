@@ -98,27 +98,27 @@ Karatza_2022_bevacizumab_os_uniform_lasso <- function() {
   ini({
     # Karatza 2022 Table 3, OS 'Covariate model based on the LASSO'
     # (OFV 414.65, condition number 3.6). Monolix 2019R2, SAEM.
-    ltime_haz <- log(1320); label("Uniform-distribution end time Te of OS (survival reaches 0), both variants wild type (day)") # Table 3: Te = 1320 days (RSE 20.2%)
-    cov_icam1_rs1799969_time_haz <- 1.11; label("Effect of an ICAM1 rs1799969 variant allele on log Te (unitless)") # Table 3: 'ICAM241 on Te' = 1.11 (RSE 42.3%); Mlxtran 'beta_Te_ICAM241_1*[ICAM241 = 1]'
-    cov_vegfa_rs1570360_time_haz <- 0.909; label("Effect of a VEGFA rs1570360 variant allele on log Te (unitless)") # Table 3: 'V1154 on Te' = 0.909 (RSE 46.2%); Mlxtran 'beta_Te_V1154_1*[V1154 = 1]'
+    lhaz_time <- log(1320); label("Uniform-distribution end time Te of OS (survival reaches 0), both variants wild type (day)") # Table 3: Te = 1320 days (RSE 20.2%)
+    cov_icam1_rs1799969_haz_time <- 1.11; label("Effect of an ICAM1 rs1799969 variant allele on log Te (unitless)") # Table 3: 'ICAM241 on Te' = 1.11 (RSE 42.3%); Mlxtran 'beta_Te_ICAM241_1*[ICAM241 = 1]'
+    cov_vegfa_rs1570360_haz_time <- 0.909; label("Effect of a VEGFA rs1570360 variant allele on log Te (unitless)") # Table 3: 'V1154 on Te' = 0.909 (RSE 46.2%); Mlxtran 'beta_Te_V1154_1*[V1154 = 1]'
 
     # 'IIV (CV%)' converted to log-normal variance: omega^2 = log(CV^2 + 1)
-    etaltime_haz ~ 0.15841 # Table 3: IIV Te = 41.43 CV% (RSE 34.6%)
+    etalhaz_time ~ 0.15841 # Table 3: IIV Te = 41.43 CV% (RSE 34.6%)
   })
   model({
     # Mlxtran: log(Te) = log(Te_pop) + beta_Te_ICAM241_1*[ICAM241 = 1] +
     # beta_Te_V1154_1*[V1154 = 1] + eta_Te
-    time_haz <- exp(ltime_haz + cov_icam1_rs1799969_time_haz * SNP_ICAM1_RS1799969 +
-      cov_vegfa_rs1570360_time_haz * SNP_VEGFA_RS1570360 + etaltime_haz)
+    haz_time <- exp(lhaz_time + cov_icam1_rs1799969_haz_time * SNP_ICAM1_RS1799969 +
+      cov_vegfa_rs1570360_haz_time * SNP_VEGFA_RS1570360 + etalhaz_time)
 
     # Mlxtran: t_sat = min(t, Te - 1e-5); h = 1/(Te - t_sat). The saturation
     # keeps the hazard finite at and after Te. Integrating h gives the
     # cumulative hazard -log(1 - t_sat/Te), so survival is 1 - t/Te until Te
     # (about 1e-5/Te at Te) and the Monolix hazard keeps it there, at zero
     # for practical purposes, afterwards.
-    t_sat <- min(t, time_haz - 1e-5)
-    hazard <- 1 / (time_haz - t_sat)
-    cumhaz <- -log(1 - t_sat / time_haz)
-    surv <- max(1 - t / time_haz, 0)
+    t_sat <- min(t, haz_time - 1e-5)
+    hazard <- 1 / (haz_time - t_sat)
+    cumhaz <- -log(1 - t_sat / haz_time)
+    surv <- max(1 - t / haz_time, 0)
   })
 }

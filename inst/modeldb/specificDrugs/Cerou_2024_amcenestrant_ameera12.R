@@ -208,8 +208,8 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     lke0 <- fixed(log(0.005)); label("Effect-delay transit rate constant ke0 (1/day)") # Table 3: ke0 = 0.005 (fixed by grid search, Data S1)
 
     # PFS: Weibull baseline hazard and TS-slope link
-    ltime_haz <- log(165); label("Weibull scale Te of the PFS baseline hazard (day)") # Table 3: Te = 165 day
-    lalfa_haz <- log(0.79); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.79
+    lhaz_time <- log(165); label("Weibull scale Te of the PFS baseline hazard (day)") # Table 3: Te = 165 day
+    lhaz_shape <- log(0.79); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.79
     cov_tsslope_haz <- 10.20; label("Log-hazard coefficient on the instantaneous TS slope dTS/dt (day/mm)") # Table 3: beta Slope = 10.20
     cov_alpr_haz <- 0.93; label("Effect of log(ALPR/0.89) on log PFS hazard (unitless)") # Table 3: beta E logtALKN = 0.93
 
@@ -241,8 +241,8 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     imax <- exp(limax)
     ic50 <- exp(lic50)
     ke0 <- exp(lke0 + etalke0)
-    time_haz <- exp(ltime_haz)
-    alfa_haz <- exp(lalfa_haz)
+    haz_time <- exp(lhaz_time)
+    haz_shape <- exp(lhaz_shape)
     e_cov_haz <- exp(cov_alpr_haz * logt_alpr)
 
     # Amcenestrant PK from per-subject inputs (Data S1 Monolix model)
@@ -283,7 +283,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     # because an ODE keeps integrating past progression, and exp() of a fast
     # regrowth slope overflows while survival is already zero.
     link <- min(cov_tsslope_haz * ts_slope, 50)
-    hazard <- (alfa_haz / time_haz) * ((t + 1e-6) / time_haz)^(alfa_haz - 1) * e_cov_haz * exp(link)
+    hazard <- (haz_shape / haz_time) * ((t + 1e-6) / haz_time)^(haz_shape - 1) * e_cov_haz * exp(link)
     d/dt(cumhaz) <- hazard
     surv <- exp(-cumhaz)
 

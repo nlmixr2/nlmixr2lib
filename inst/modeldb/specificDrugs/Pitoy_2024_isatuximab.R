@@ -234,8 +234,8 @@ Pitoy_2024_isatuximab <- function() {
     propSd <- 0.08; label("Proportional residual error on serum M-protein (fraction)") # Table 3: sigma_proportional = 0.08 (RSE 4%)
 
     # --- PFS submodel (Pitoy 2024 Table 3, log-logistic TTE part).
-    lshape_haz_pfs <- log(1.86); label("Log-logistic shape parameter alpha of the baseline PFS hazard (unitless)") # Table 3: alpha = 1.86 (RSE 10%)
-    ltime_haz_pfs <- log(293.3); label("Log-logistic scale parameter lambda of the baseline PFS hazard (day)") # Table 3: lambda = 293.3 days (RSE 27%)
+    lhaz_shape_pfs <- log(1.86); label("Log-logistic shape parameter alpha of the baseline PFS hazard (unitless)") # Table 3: alpha = 1.86 (RSE 10%)
+    lhaz_time_pfs <- log(293.3); label("Log-logistic scale parameter lambda of the baseline PFS hazard (day)") # Table 3: lambda = 293.3 days (RSE 27%)
     cov_mprotein_slope_pfs <- 14; label("Log-hazard coefficient beta_M of the serum M-protein slope dM/dt on PFS (day*L/g)") # Table 3: beta_M = 14 (RSE 9%)
     cov_b2m_pfs <- 0.52; label("Log-hazard coefficient beta_B2MBL of log(B2M/4.38) on PFS (unitless)") # Table 3: beta_B2MBL = 0.52 (RSE 20%)
     cov_dexamethasone_pfs <- -0.59; label("Log-hazard coefficient beta_DEX of dexamethasone co-administration on PFS (unitless)") # Table 3: beta_DEX = -0.59 (RSE 20%)
@@ -313,10 +313,10 @@ Pitoy_2024_isatuximab <- function() {
 
     # --- PFS: log-logistic baseline hazard * exp(baseline covariates + link
     # coefficient * dM/dt), with hazard starting at t = 0 (first dose).
-    time_haz_pfs <- exp(ltime_haz_pfs)
-    shape_haz_pfs <- exp(lshape_haz_pfs)
-    tsc_pfs <- t / time_haz_pfs
-    hazard0_pfs <- (shape_haz_pfs / time_haz_pfs) * tsc_pfs^(shape_haz_pfs - 1) / (1 + tsc_pfs^shape_haz_pfs)
+    haz_time_pfs <- exp(lhaz_time_pfs)
+    haz_shape_pfs <- exp(lhaz_shape_pfs)
+    tsc_pfs <- t / haz_time_pfs
+    hazard0_pfs <- (haz_shape_pfs / haz_time_pfs) * tsc_pfs^(haz_shape_pfs - 1) / (1 + tsc_pfs^haz_shape_pfs)
     # Cap log-hazard multiplier at 50 to avoid floating-point overflow when
     # extreme IIV draws drive rapid regrowth; at the cap survival is already 0.
     linpred_pfs <- cov_dexamethasone_pfs * CONMED_DEXAMETHASONE +

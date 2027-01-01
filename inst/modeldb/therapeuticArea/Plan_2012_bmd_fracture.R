@@ -222,7 +222,7 @@ Plan_2012_bmd_fracture <- function() {
     # caption to Figure 5.
     # =====================================================================
 
-    llam_haz_fracture   <- -5.5   ; label("Log baseline fracture hazard at BMD = bmd_ref; h(t = 0) = exp(theta_h * 1) if BMD(0) = bmd_ref (1/year)")
+    lhaz_rate_fracture   <- -5.5   ; label("Log baseline fracture hazard at BMD = bmd_ref; h(t = 0) = exp(theta_h * 1) if BMD(0) = bmd_ref (1/year)")
     # Plan 2012 Results, Figure 5 right-panel caption: 'theta_h = -5.5 (95% CI -5.49 to -5.54)'.
 
     coef_bmd_haz <- 1.5    ; label("BMD effect on hazard: modulation of theta_h via (1 + theta_bmd * (BMD - bmd_ref)) (unitless)")
@@ -300,7 +300,7 @@ Plan_2012_bmd_fracture <- function() {
     #    BMD > bmd_ref the hazard falls.
     # =====================================================================
 
-    hazard <- exp(llam_haz_fracture * (1 + coef_bmd_haz * (BMD - bmd_ref)))
+    hazard <- exp(lhaz_rate_fracture * (1 + coef_bmd_haz * (BMD - bmd_ref)))
 
     # =====================================================================
     # 4. Cumulative-hazard ODE. The poster Results section ('Fracture

@@ -234,7 +234,7 @@ Neant_2021_covid19_mortality <- function() {
     label("OS log-hazard-ratio coefficient for chronic pulmonary disease (unitless)") # Table 2 Model F: chronic pulmonary disease HR 2.31 (RSE 36.8%)
     cov_vl_os <- log(1.31)
     label("OS log-hazard-ratio coefficient per log10 viral load, nu (unitless)") # Table 2 Model F: viral load HR 1.31 per log10 copies/mL (RSE 17.0%)
-    llam_haz_os <- fixed(log(1))
+    lhaz_rate_os <- fixed(log(1))
     label("Baseline overall-survival hazard rate lambda; NOT reported, held at 1/day (1/day)") # Methods: exponential baseline hazard with constant rate lambda; value not reported in paper or SI
   })
 
@@ -291,14 +291,14 @@ Neant_2021_covid19_mortality <- function() {
     # RELATIVE overall-survival hazard: the viral-load coupling (HR 1.31 per
     # log10) and the risk-factor hazard ratios are reproduced, but the
     # absolute survival level is not (see vignette Errata).
-    lam_haz_os <- exp(llam_haz_os)
+    haz_rate_os <- exp(lhaz_rate_os)
     rel_hazard_os <- exp(
       cov_male_os * (1 - SEXF) +
         cov_age65_os * AGE_GE65 +
         cov_cpd_os * DIS_PULM_CHRONIC +
         cov_vl_os * log10_viral_load
     )
-    hazard_os <- lam_haz_os * rel_hazard_os
+    hazard_os <- haz_rate_os * rel_hazard_os
     d/dt(cumhaz_os) <- hazard_os
     sur_os <- exp(-cumhaz_os)
 
