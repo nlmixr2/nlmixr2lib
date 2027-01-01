@@ -1,0 +1,23 @@
+names:
+- a_released
+role: 'Cumulative amount of drug released from a release device (vaginal ring, implant)
+  since its insertion, in mass units. An output, not a tissue: in the founding model
+  it is algebraic, the integral of the in vivo release-rate function from the time
+  since insertion (burst plus released fast and slow phases), and is observed once
+  per subject as the load minus the drug left in the device at removal.'
+source_aliases:
+- alias: Pvivo
+  note: '`Pvivo(t)` -- Tosca 2021 Eq. 5 (''cumulative release''), observed as `Pvivo,observed`
+    (Eq. 6) and fitted with its own additive residual error (`varamount`, Table 7).'
+  from: bullet
+example_models: Tosca_2021_progesterone.R
+notes: >-
+  Ratified by the maintainers 2026-12-29 with the Tosca 2021 extraction. Sits
+  on the `a_<process>` amount namespace (`a_metabolized`, `a_oral`, `a_urine`), the
+  family covering cumulative process amounts. The stem differs on purpose from the
+  `amt_` stem of the `lamt_burst_<load>` / `lamt_fast_<load>` release parameters:
+  those are ini() parameters carrying fixed release amounts and follow the parameter
+  register, whereas this is an output amount and follows the compartment register.
+  Its residual SD is `addSd_a_released`.
+gloss: canonical cumulative amount released from a release device
+section: PBPK organ-amount compartments (a_<organ> namespace)
