@@ -37,6 +37,10 @@ Luo_2026_hepatitisBVaccine <- function() {
     )
   )
 
+  # The output is the paper's fitted scale, log10 anti-HBs; it is not a
+  # compartment and has no registered canonical.
+  paper_specific_compartments <- c("log10_antihbs")
+
   population <- list(
     species = "human",
     n_subjects = 160L,
@@ -55,7 +59,7 @@ Luo_2026_hepatitisBVaccine <- function() {
     # Luo 2026 Table 4 (lme4 fit of log10(anti-HBs) ~ Month + (1 + Month | id),
     # Section 3.5). Time is in months since vaccination; the intercept is the
     # extrapolated value at month 0 (the first sample was at month 1).
-    e0 <- 2.64
+    rbase <- 2.64
     label("Typical log10 anti-HBs concentration in mIU/mL at month 0 (unitless)") # Table 4 'Intercept' 2.64 (SE 0.07)
     slope_time <- -0.05
     label("Typical change in log10 anti-HBs concentration per month (1/month)") # Table 4 'Time (Month)' -0.05 (SE 0.01)
@@ -64,18 +68,18 @@ Luo_2026_hepatitisBVaccine <- function() {
     # represents the random intercept, delta2^2 represents the random slope').
     # Table 4 does not report the intercept-slope correlation that lme4
     # estimates for (1 + Month | id); it is encoded as zero (see the vignette).
-    etae0 ~ 0.82 # Table 4 'delta1^2' 0.82
+    etarbase ~ 0.82 # Table 4 'delta1^2' 0.82
     etaslope_time ~ 0.02 # Table 4 'delta2^2' 0.02
 
     addSd <- 0.244949
     label("Additive residual SD of log10 anti-HBs (unitless)") # Table 4 'delta^2' (residual variance) 0.06; SD = sqrt(0.06)
   })
   model({
-    e0_i <- e0 + etae0
+    rbase_i <- rbase + etarbase
     slope_i <- slope_time + etaslope_time
 
     # Section 3.5: log10(GMC) ~ time(Month) + (1 + time(Month) | id)
-    log10_antihbs <- e0_i + slope_i * t
+    log10_antihbs <- rbase_i + slope_i * t
 
     log10_antihbs ~ add(addSd)
   })

@@ -64,9 +64,9 @@ on the university (Table 3 footnote):
 | Item | Value | Source |
 |---|---|---|
 | Model formula | `log10(anti-HBs) ~ Month + (1 + Month | id)` | Section 3.5; Section 2.4-2.5 (lme4, R 4.4.1) |
-| `e0` (intercept, log10 mIU/mL at month 0) | 2.64 (SE 0.07) | Table 4 'Intercept' |
+| `rbase` (intercept, log10 mIU/mL at month 0) | 2.64 (SE 0.07) | Table 4 'Intercept' |
 | `slope_time` (log10 mIU/mL per month) | -0.05 (SE 0.01) | Table 4 'Time (Month)' |
-| `etae0` (random-intercept variance) | 0.82 | Table 4 'delta1^2' and footnote |
+| `etarbase` (random-intercept variance) | 0.82 | Table 4 'delta1^2' and footnote |
 | `etaslope_time` (random-slope variance) | 0.02 | Table 4 'delta2^2' and footnote |
 | Intercept-slope covariance | not reported; encoded as 0 | see Assumptions |
 | `addSd` (residual SD, log10) | sqrt(0.06) = 0.2449 | Table 4 'delta^2' (residual variance) 0.06 |
@@ -83,7 +83,7 @@ checked on a typical-value solve.
 ```{r typical}
 mod <- readModelDb("Luo_2026_hepatitisBVaccine")
 ini_df <- as.data.frame(rxode2::rxode2(mod)$iniDf)
-e0 <- ini_df$est[ini_df$name == "e0"]
+rbase <- ini_df$est[ini_df$name == "rbase"]
 slope <- ini_df$est[ini_df$name == "slope_time"]
 
 typ_events <- data.frame(id = 1L, time = seq(0, 40, by = 0.1), evid = 0L)
@@ -95,7 +95,7 @@ t_protect
 # Section 3.5 / Figure 3: "the average antibody level dropping below the
 # protective antibody level at 32.8 months". This is (2.64 - 1) / 0.05 exactly.
 stopifnot(abs(t_protect - 32.8) < 0.01)
-stopifnot(abs(t_protect - (e0 - 1) / -slope) < 1e-6)
+stopifnot(abs(t_protect - (rbase - 1) / -slope) < 1e-6)
 ```
 
 ```{r fig3, fig.cap = "Replicates the population line of Figure 3 of Luo 2026: typical log10 anti-HBs against months since the booster, with the 10 mIU/mL threshold (red) and the end of follow-up at month 5 (blue). Points are the observed log10 GMCs of Table 3."}
@@ -135,7 +135,7 @@ fixed effects. This comparison is deterministic (no simulation).
 ```{r gmc-check}
 gmc_cmp <- obs_gmc |>
   mutate(
-    model_log10 = e0 + slope * month,
+    model_log10 = rbase + slope * month,
     model_gmc = 10^model_log10,
     diff_log10 = log10_gmc - model_log10
   )
@@ -168,17 +168,17 @@ averages over them.
 The seroprotection rate (SPR) is the proportion of subjects with anti-HBs
 >= 10 mIU/mL, i.e. log10 >= 1. With normal random effects and residual, and
 the intercept-slope covariance at zero, the model's SPR at month `t` is
-`pnorm((e0 + slope * t - 1) / sqrt(omega_e0 + omega_slope * t^2 + sigma^2))`.
+`pnorm((rbase + slope_time * t - 1) / sqrt(omega_rbase + omega_slope * t^2 + sigma^2))`.
 
 ```{r spr-analytic}
 om <- rxode2::rxode2(mod)$omega
-v0 <- om["etae0", "etae0"]
+v0 <- om["etarbase", "etarbase"]
 v1 <- om["etaslope_time", "etaslope_time"]
 sig2 <- ini_df$est[ini_df$name == "addSd"]^2
 
 spr_cmp <- obs_gmc |>
   mutate(
-    model_spr = pnorm((e0 + slope * month - 1) / sqrt(v0 + v1 * month^2 + sig2)),
+    model_spr = pnorm((rbase + slope * month - 1) / sqrt(v0 + v1 * month^2 + sig2)),
     diff_pct = 100 * (spr - model_spr)
   )
 spr_cmp |>
@@ -289,7 +289,7 @@ m1 <- sim_sum |> filter(month == 1)
 m1 |> select(university, high, low, non)
 # High responders at month 1, pooled: the model's analytic share is
 # P(log10 >= 2) at t = 1.
-high_m1 <- pnorm((e0 + slope - 2) / sqrt(v0 + v1 + sig2))
+high_m1 <- pnorm((rbase + slope - 2) / sqrt(v0 + v1 + sig2))
 high_m1
 stopifnot(high_m1 > 0.68, high_m1 < 0.85)
 ```
@@ -301,7 +301,7 @@ that `(1 + Month | id)` estimates. Its ICC (0.93) and marginal / conditional
 R^2 (0.01 / 0.93) depend on the random-effect variance averaged over the
 observed design, which with a random slope involves that covariance. The
 layout of Table 4 matches the `sjPlot::tab_model()` output, whose ICC and R^2
-come from `performance`, which averages `omega_e0 + 2 * cov * t + omega_slope *
+come from `performance`, which averages `omega_rbase + 2 * cov * t + omega_slope *
 t^2` over the observation times (Johnson 2014). Under that reading the
 statistics can be checked against the design of Table 3.
 
@@ -356,7 +356,7 @@ conservative in its tails.
 
 * **Intercept-slope correlation.** `lme4` estimates a correlation for
   `(1 + Month | id)`, but Table 4 does not report it. It is encoded as zero
-  (independent `etae0` and `etaslope_time`). The ICC check above suggests the
+  (independent `etarbase` and `etaslope_time`). The ICC check above suggests the
   fitted value may be about -0.3; the typical line, the 32.8-month crossing
   and the GMC comparison do not depend on it.
 * **Residual error.** Section 2.4 says the measurement-error variance was
