@@ -2937,6 +2937,44 @@ checkModelConventions <- function(model, verbose = TRUE) {
   )
 }
 
+# The Greek letter an unregistered parameter name leads with, after an optional
+# transform prefix, or NA. A letter counts when it stands alone, before `_` or a
+# digit, or fused to `max`, `min` or `pop` (`phimax`, `alphapop`). `lam_x` is
+# lambda and not `l` + `am_x`, so the name is read with and without its prefix.
+# An analyte named for a letter (`alpha_secretase`) is not a symbol.
+.greekLedName <- function(name, conv) {
+  # Longest first: `logit` before the `l` it begins with.
+  prefixes <- conv$transformPrefixes[order(-nchar(conv$transformPrefixes))]
+  prefix <- paste0("^(", paste(prefixes, collapse = "|"), ")(?=.)")
+  letter <- paste0("^(", paste(conv$greekLetterTokens, collapse = "|"), ")($|_|[0-9]|(max|min|pop)$)")
+  for (form in unique(c(name, sub(prefix, "", name, perl = TRUE)))) {
+    isAnalyte <- any(startsWith(form, conv$greekLedAnalytes))
+    hit <- regmatches(form, regexec(letter, form))[[1L]]
+    if (!isAnalyte && length(hit) > 0L) {
+      return(hit[[2L]])
+    }
+  }
+  NA_character_
+}
+
+.greekNameIssue <- function(name, letter) {
+  .issue(
+    "greek_parameter",
+    "error",
+    name,
+    sprintf(
+      "Parameter '%s' is named for a symbol ('%s'), which means unrelated things in different papers.",
+      name,
+      letter
+    ),
+    paste(
+      "Name it for what the quantity is (`hill_<x>`, `pow_<x>`, `kdeath_<x>`, `kdecay_<x>`, `haz_rate`, ...),",
+      "or use the registered name for that quantity, and keep the paper's symbol in the label().",
+      "A `paper_specific_parameters` declaration does not cover a symbol."
+    )
+  )
+}
+
 # Parameter registration -------------------------------------------------------
 #
 # Every fixed effect in ini() must be covered by data-raw/registers/parameters/ (see
@@ -3017,6 +3055,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
           )
         )
       )
+      next
+    }
+    greek <- .greekLedName(nm, conv)
+    if (!is.na(greek)) {
+      issues <- rbind(issues, .greekNameIssue(nm, greek))
       next
     }
     # The model declared this name as one its own mechanism contributes.
