@@ -338,8 +338,7 @@ test_that(".addDirToModelDbCached drops stale entries for files not on disk", {
     "ghost.R" = list(hash = "deadbeef", row = data.frame(name = "ghost"))
   )
   result <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = staleEntries)
-  expect_false("ghost.R" %in% names(result$entries))
-  expect_true("PK_1cmt.R" %in% names(result$entries))
+  expect_named(result$entries, "PK_1cmt.R")
 })
 
 test_that(".addDirToModelDbCached reuses a stale convention verdict unless a recheck is asked for", {
@@ -520,7 +519,7 @@ test_that("a naming error found from cached facts stops the build and drops the 
   )
   errors <- get(".conventionErrorEnv", envir = asNamespace("nlmixr2lib"))$byModel
   expect_named(errors, "PK_1cmt")
-  expect_true("lzznotaregisteredname" %in% errors$PK_1cmt$name)
+  expect_identical(unique(errors$PK_1cmt$name), "lzznotaregisteredname")
   expect_true(all(errors$PK_1cmt$severity == "error"))
   expect_false("PK_1cmt.R" %in% names(res$entries))
   expect_error(nlmixr2lib:::.conventionErrorsStopIfAny(), "convention error(s) in 1 model(s)", fixed = TRUE)

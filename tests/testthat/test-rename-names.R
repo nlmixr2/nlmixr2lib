@@ -282,7 +282,7 @@ test_that("a call that shares a parameter's back-transformed name is never renam
   plan <- tool$planModel(file, data.frame(from = "logitf", to = "logitfdepot", stringsAsFactors = FALSE))
   expect_identical(plan$pairs$old, "logitf")
   expect_identical(plan$problems, character(0))
-  expect_true(any(grepl("f(depot) <- f_oral", strsplit(plan$text, "\n")[[1]], fixed = TRUE)))
+  expect_identical(strsplit(plan$text, "\n")[[1]][[8L]], "    f(depot) <- f_oral")
   # Where the same name is both a variable and a call, the text cannot be
   # rewritten for one and not the other, so the rename is refused.
   both <- sub("f_oral <- expit(logitf)", "f <- expit(logitf)", model, fixed = TRUE)
@@ -375,7 +375,7 @@ test_that("a name rxode2 reserves is never renamed", {
   root <- .renameFixture(model)
   file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
   plan <- tool$planModel(file, data.frame(from = "lt", to = "ltime_scale", stringsAsFactors = FALSE))
-  expect_true("a name rxode2 reserves: t" %in% plan$problems)
+  expect_identical(plan$problems, "a name rxode2 reserves: t")
 })
 
 test_that("the initial condition of a state follows a rename of the state", {
