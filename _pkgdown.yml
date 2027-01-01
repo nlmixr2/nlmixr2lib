@@ -6482,6 +6482,8 @@ navbar:
         href: articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol.html
       - text: "FluticasoneFuroate (Siederer 2016)"
         href: articles/Siederer_2016_fluticasoneFuroate_vilanterol.html
+      - text: "Flutriciclamide (Feeney 2016)"
+        href: articles/Feeney_2016_flutriciclamide.html
       - text: "Fluvoxamine cyp2d6 (Britz 2019)"
         href: articles/Britz_2019_fluvoxamine.html
       - text: "Fluvoxamine rat (Geldof 2008)"
@@ -18839,6 +18841,7 @@ articles:
   - articles/Fediuk_2021_ertugliflozin
   - articles/Fediuk_2021_varenicline
   - articles/Fediuk_2021b_ertugliflozin_ethnicity
+  - articles/Feeney_2016_flutriciclamide
   - articles/FehlingKaschek_2019_trastuzumab_skbr3
   - articles/Feillet_2008_sapropterin
   - articles/Feldmuller_2025_zabedosertib

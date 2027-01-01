@@ -1,0 +1,26 @@
+names:
+- CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML
+type: continuous
+scope: specific
+units: kBq/mL
+description: 'Instantaneous total radioactivity concentration of [18F]flutriciclamide
+  ([18F]GE-180) and its radiometabolites in ARTERIAL WHOLE BLOOD, supplied directly
+  as a time-varying covariate column. In a brain PET tissue-compartment model it
+  is the intravascular contribution to the region-of-interest signal, weighted by
+  the fractional blood volume (`fvasc_brain`); it does not drive tissue uptake.'
+source_aliases:
+- alias: Cwb(t)
+  note: '`Cwb(t)` / "whole-blood activity curve" -- Feeney 2016 Methods (continuous
+    automated blood sampling for the first 15 min plus manual arterial samples) and
+    Figure 4c ("5 % whole-blood activity curve").'
+  from: bullet
+example_models: Feeney_2016_flutriciclamide.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML)`
+  so rxode2 interpolates linearly between samples; 0 at tracer injection. Specific
+  scope; [18F]flutriciclamide-specific. Follows the matrix-prefixed `C<SITE>_<DRUG>_<UNITS>`
+  pattern (`CPORTAL_FLUDEOXYGLUCOSE_KBQML`). NOT metabolite-corrected: the blood-volume
+  term of a PET region of interest sees every radioactive species in the vessels.
+  Must be supplied in the same unit as `CP_FLUTRICICLAMIDE_KBQML`.'
+gloss: canonical for instantaneous arterial whole-blood total [18F]flutriciclamide
+  radioactivity concentration as the vascular-fraction term of a PET tissue model
+section: Drug exposure metrics

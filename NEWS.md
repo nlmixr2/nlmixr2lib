@@ -33,7 +33,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Hadjichrysanthou 2016 influenza A target-cell-limited (TV) viral dynamics models ([doi:10.1098/rsif.2016.0289](https://doi.org/10.1098/rsif.2016.0289)) -- 12 untreated (placebo) healthy adults experimentally infected with influenza A/Texas H1N1, one model per volunteer.
+- Add Feeney 2016 flutriciclamide ([18F]GE-180) ([doi:10.1007/s00259-016-3444-z](https://doi.org/10.1007/s00259-016-3444-z)) -- TSPO brain PET two-tissue compartment kinetics in healthy adults.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
