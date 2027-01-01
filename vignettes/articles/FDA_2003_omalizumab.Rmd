@@ -86,12 +86,12 @@ or race distributions. The same information is available programmatically via
 | `lcl_complex` (CL_C/F) | log(0.613) L/day | Table 6 |
 | `lvc` (V_X/F = V_E/F) | log(8.07) L | Table 6 |
 | `lvc_complex` (V_C/F) | log(2.13) L | Table 6 |
-| `lp_ige` (R_E/F) | log(857/190) nmol/day | Table 6 (857 ug/day); MW 190 kDa from Hayashi 2007 |
-| `lkd0` | log(1.84) nM | Table 6 |
-| `alpha` | 0.0921 | Table 6 |
+| `lkprod_ige` (R_E/F) | log(857/190) nmol/day | Table 6 (857 ug/day); MW 190 kDa from Hayashi 2007 |
+| `lkd_omalizumab_ige_ref` | log(1.84) nM | Table 6 |
+| `pow_kd_omalizumab_ige_ratio` | 0.0921 | Table 6 |
 | `cov_wt_cl`, `cov_wt_cl_ige`, `cov_wt_cl_complex` | 0.851, 1.51, 1.53 | Table 6 covariates |
-| `cov_wt_vc`, `cov_wt_vc_complex`, `cov_wt_p_ige` | 1.04, 1.25, 1.59 | Table 6 covariates |
-| `cov_immunoglobulin_e_cl_ige`, `_p_ige`, `_kd0` | 0.345, 0.637, 0.122 | Table 6 covariates |
+| `cov_wt_vc`, `cov_wt_vc_complex`, `cov_wt_kprod_ige` | 1.04, 1.25, 1.59 | Table 6 covariates |
+| `cov_immunoglobulin_e_cl_ige`, `_kprod_ige`, `_kd_omalizumab_ige_ref` | 0.345, 0.637, 0.122 | Table 6 covariates |
 | Reference 70 kg, 365 ng/mL | n/a | Table 6 footnotes * and ** |
 | IIV variances (ka, CL_X, CL_E, CL_C, V_X, V_C, R_E, Kd) | 1.14, 0.0858, 0.0298, 0.0295, 0.0383, 1.54, 0.065, 0.055 | Table 6 |
 | Covariances CL_X:V_X, CL_C:R_E | 0.0448, -0.0198 | Table 6 |
@@ -247,7 +247,7 @@ sim <- rxode2::rxSolve(
   returnType = "data.frame",
   addDosing = FALSE
 )
-stopifnot(!anyNA(sim$Cc), !anyNA(sim$totalIgE), !anyNA(sim$freeIgE))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$IgE_total), !anyNA(sim$IgE_unbound))
 stopifnot(nrow(sim) == nrow(subjects))
 ```
 
@@ -255,7 +255,7 @@ stopifnot(nrow(sim) == nrow(subjects))
 
 ```{r table7}
 table7 <- tibble::tribble(
-  ~age_group, ~ige_cat, ~Cc, ~totalIgE, ~freeIgE,
+  ~age_group, ~ige_cat, ~Cc, ~IgE_total, ~IgE_unbound,
   "Pediatric", "30-200 IU/mL", 44.1, 1058, 11.9,
   "Pediatric", "200-500 IU/mL", 79.7, 2322, 14.5,
   "Pediatric", "500-700 IU/mL", 130, 3447, 15.2,
@@ -264,15 +264,15 @@ table7 <- tibble::tribble(
   "Adult", "200-500 IU/mL", 73.3, 2342, 14.7,
   "Adult", "500-700 IU/mL", 112, 3217, 15.2
 ) |>
-  pivot_longer(c(Cc, totalIgE, freeIgE), names_to = "output", values_to = "published")
+  pivot_longer(c(Cc, IgE_total, IgE_unbound), names_to = "output", values_to = "published")
 
 sim_med <- sim |>
   group_by(age_group, ige_cat) |>
   summarise(
-    Cc = median(Cc), totalIgE = median(totalIgE), freeIgE = median(freeIgE),
+    Cc = median(Cc), IgE_total = median(IgE_total), IgE_unbound = median(IgE_unbound),
     .groups = "drop"
   ) |>
-  pivot_longer(c(Cc, totalIgE, freeIgE), names_to = "output", values_to = "simulated")
+  pivot_longer(c(Cc, IgE_total, IgE_unbound), names_to = "output", values_to = "simulated")
 
 cmp7 <- table7 |>
   left_join(sim_med, by = c("age_group", "ige_cat", "output")) |>
@@ -283,7 +283,7 @@ cmp7 |>
   mutate(
     output = recode(output,
       Cc = "Total omalizumab (ug/mL)",
-      totalIgE = "Total IgE (ng/mL)", freeIgE = "Free IgE (ng/mL)"
+      IgE_total = "Total IgE (ng/mL)", IgE_unbound = "Free IgE (ng/mL)"
     ),
     simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)
   ) |>
@@ -315,8 +315,8 @@ IgE of 1155 ng/mL, about 480 IU/mL).
 
 ```{r table7-figure, fig.cap = "Simulated steady-state troughs (boxes: 5th, 25th, 50th, 75th, 95th percentiles) with the review's Table 7 medians (red points)."}
 sim |>
-  select(age_group, ige_cat, Cc, totalIgE, freeIgE) |>
-  pivot_longer(c(Cc, totalIgE, freeIgE), names_to = "output") |>
+  select(age_group, ige_cat, Cc, IgE_total, IgE_unbound) |>
+  pivot_longer(c(Cc, IgE_total, IgE_unbound), names_to = "output") |>
   group_by(age_group, ige_cat, output) |>
   summarise(
     q05 = quantile(value, 0.05), q25 = quantile(value, 0.25),
@@ -366,10 +366,10 @@ sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod),
   events = typ_events, keep = "who",
   returnType = "data.frame", addDosing = FALSE
 )
-stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$freeIgE))
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$IgE_unbound))
 
 sim_typ |>
-  select(time, who, `Total omalizumab (ug/mL)` = Cc, `Total IgE (ng/mL)` = totalIgE, `Free IgE (ng/mL)` = freeIgE) |>
+  select(time, who, `Total omalizumab (ug/mL)` = Cc, `Total IgE (ng/mL)` = IgE_total, `Free IgE (ng/mL)` = IgE_unbound) |>
   pivot_longer(-c(time, who)) |>
   ggplot(aes(time / 7, value, colour = who)) +
   geom_line() +
@@ -380,7 +380,7 @@ sim_typ |>
   theme(legend.position = "bottom")
 
 # Baseline free IgE equals the input baseline IgE (no drug on board).
-stopifnot(all(abs(sim_typ$freeIgE[sim_typ$time == 0] / (150 * 2.42) - 1) < 1e-6))
+stopifnot(all(abs(sim_typ$IgE_unbound[sim_typ$time == 0] / (150 * 2.42) - 1) < 1e-6))
 ```
 
 # PKNCA: single subcutaneous dose in healthy atopic adults
@@ -490,7 +490,7 @@ stopifnot(
   review, so the constants the sponsor used cannot be checked; the related
   library models use 150 kDa for omalizumab.
 - **Initial total IgE.** Before the first dose total IgE equals the subject's
-  baseline IgE (`total_target(0) = IMMUNOGLOBULIN_E / MW_IgE * V_E`), as in
+  baseline IgE (`target_total(0) = IMMUNOGLOBULIN_E / MW_IgE * V_E`), as in
   the Hayashi and Lowe models. The review does not state how the sponsor
   initialised this state.
 - **IgE units.** The dosing tables use IU/mL and the model uses ng/mL; the
@@ -502,7 +502,7 @@ stopifnot(
   category sizes and covariate distributions within category are not
   reported. Adults with baseline IgE above 700 IU/mL are excluded because
   Table 5 does not dose them. Steady state is taken at the week-24 trough.
-- **Parameter name `alpha`.** The Kd concentration-ratio exponent keeps the
+- **Parameter name `pow_kd_omalizumab_ige_ratio`.** The Kd concentration-ratio exponent keeps the
   name used by `Hayashi_2007_omalizumab`, `Lowe_2009_omalizumab` and
   `Brekkan_2018_omalizumab` for the same quantity, although the convention
   check warns that it resembles the registered hybrid rate constant `lalpha`.

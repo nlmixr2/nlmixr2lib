@@ -118,7 +118,7 @@ FDA_2009_certolizumabPegol <- function() {
 
     cov_ada_cl <- 2.91; label("Fold change in CL/F when antibody positive (unitless)") # p. 72 '(2.91)^ABFL'; QBR table second 'Clearance in antibody negative patients' row 2.91 [2.64-3.18]
     cov_wt_cl <- 0.600; label("Power exponent of (WT/71.5) on CL/F (unitless)") # p. 72 '(WT/71.5)^0.6'; QBR table 'Clearance/BW' 0.600 [0.525-0.675]
-    cov_form_acetate_f <- 0.811; label("Relative bioavailability of the Study 050 acetate-buffered liquid (fraction)") # p. 72 'F_FORM=4 = 0.811'; QBR table 0.811 [0.788-0.834]
+    cov_form_certolizumab_acetate_fdepot <- 0.811; label("Relative bioavailability of the Study 050 acetate-buffered liquid (fraction)") # p. 72 'F_FORM=4 = 0.811'; QBR table 0.811 [0.788-0.834]
 
     # Inter-individual variability -- QBR table (review p. 22), 'Estimate (%CV)' where
     # %CV = 100 x sqrt(variance) (synopsis p. 71), so variance = (%CV/100)^2. The covariance
@@ -148,7 +148,7 @@ FDA_2009_certolizumabPegol <- function() {
 
     # Each SC dose is infused into the depot over D1 (dose records use rate = -2).
     dur(depot) <- d1
-    f(depot) <- cov_form_acetate_f^FORM_CERTOLIZUMAB_ACETATE
+    f(depot) <- cov_form_certolizumab_acetate_fdepot^FORM_CERTOLIZUMAB_ACETATE
 
     # mg / L = ug/mL
     Cc <- central / vc

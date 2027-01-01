@@ -86,7 +86,7 @@ str(rxode2::rxode(readModelDb("FDA_2009_certolizumabPegol"))$population)
 | `lvc` | log(8.01) L | Synopsis Results, p. 72; QBR table p. 22 |
 | `cov_ada_cl` | 2.91 (fold) | Synopsis Results, p. 72 ('(2.91)^ABFL'); QBR table p. 22 (second 'Clearance in antibody negative patients' row) |
 | `cov_wt_cl` | 0.600, reference 71.5 kg | Synopsis Results, p. 72; QBR table p. 22 ('Clearance/BW') |
-| `cov_form_acetate_f` | 0.811 | Synopsis Results, p. 72 ('F~FORM=4~'); QBR table p. 22 (labelled 'Absorption rate constant with solution formulation') |
+| `cov_form_certolizumab_acetate_fdepot` | 0.811 | Synopsis Results, p. 72 ('F~FORM=4~'); QBR table p. 22 (labelled 'Absorption rate constant with solution formulation') |
 | `etalka` | 0.391^2^ | QBR table p. 22 (39.1 %CV) |
 | `etald1` | 0.559^2^ | QBR table p. 22 (55.9 %CV) |
 | `etalcl` | 0.308^2^ | QBR table p. 22 (30.8 %CV) |

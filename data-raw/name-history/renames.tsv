@@ -23408,3 +23408,10 @@ incoming-models		Herrgardh_2023_topiramate_qsp	parameter	k_sec	responsivity_gluc
 red-cell-count		Cao_2025_ferricCarboxymaltose_rat	state	rbc	erythrocytes	the mature red-cell count state; rbc is drug in red cells
 red-cell-count		Fan_2023_rHuEPO_romiplostim_rat	state	rbc	erythrocytes	the mature red-cell count state; rbc is drug in red cells
 red-cell-count		Singh_2015_phi1_mouse_qsp	state	rbc_m	erythrocytes	the mature red-cell count state, under the registered name
+incoming-models		FDA_2003_omalizumab	parameter	lp_ige	lkprod_ige	IgE production rate, as in Hayashi 2007 and Lowe 2009
+incoming-models		FDA_2003_omalizumab	parameter	lkd0	lkd_omalizumab_ige_ref	Kd at equal total omalizumab and IgE, as in Hayashi 2007
+incoming-models		FDA_2003_omalizumab	parameter	alpha	pow_kd_omalizumab_ige_ratio	exponent of the molar ratio on Kd, as in Hayashi 2007; no Greek-led names
+incoming-models		FDA_2003_omalizumab	state	total_target	target_total	binding state in full and last
+incoming-models		FDA_2003_omalizumab	output	totalIgE	IgE_total	binding state in full and last, as in Hayashi 2007
+incoming-models		FDA_2003_omalizumab	output	freeIgE	IgE_unbound	unbound, not free; binding state last
+incoming-models		FDA_2009_certolizumabPegol	parameter	cov_form_acetate_f	cov_form_certolizumab_acetate_fdepot	named for its covariate FORM_CERTOLIZUMAB_ACETATE and for fdepot
