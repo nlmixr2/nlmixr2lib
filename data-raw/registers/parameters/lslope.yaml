@@ -981,5 +981,9 @@ former_names:
   now: lslope_stimulation_kout
   models: 1
   step: short-stems
+- name: lke_cowa
+  now: lslope_exponential_cowa
+  models: 1
+  step: same-thing
 gloss: canonical log-transformed steepness of a logistic exposure-response sigmoid
 section: Paper-named mechanistic parameters

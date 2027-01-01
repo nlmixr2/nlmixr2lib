@@ -32,7 +32,6 @@ Kim_2024_meropenem <- function() {
   # biological matrix. Verified against Kim 2024 Methods 4.2 (plasma
   # meropenem measured by LC-MS/MS) and 4.3 (ADVAN3 TRANS4 two-compartment
   # model with central and one peripheral compartment).
-  paper_specific_parameters <- c("scale_etalvc")
 
   compartmentData <- list(
     central = list(analyte = "meropenem", units = "mg", specimen = "plasma", verified = TRUE),
@@ -172,6 +171,8 @@ Kim_2024_meropenem <- function() {
       "two-compartment model was retained. Final-model OFV -175.610."
     )
   )
+
+  paper_specific_parameters <- c("scale_etalvc")
 
   ini({
     # ---- Structural parameters (Kim 2024 Table 2, final model) ----

@@ -62,8 +62,6 @@ Ahmed_2015_topiramate <- function() {
     notes = "Pooled across three randomized crossover studies (Ahmed 2015 Table 1). Study I: n=12, two PK / PD visits with rich PK sampling (15 timepoints over 120 h, three COWA timepoints 0.25/2.5/6 h post-dose). Study II: n=11 (placebo-controlled), one sparse PK sample and one COWA test 2-3 h post-dose. Study III: n=9, single sparse PK / single COWA timepoint (third-period 2 mg lorazepam arm excluded from the modelling dataset). External validation cohort (n=9, single 200 mg oral dose) referenced but not used for model fitting."
   )
 
-  paper_specific_parameters <- c("lke_cowa")
-
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters at the 70 kg reference weight, full
@@ -91,7 +89,7 @@ Ahmed_2015_topiramate <- function() {
     # subject has been administered the COWA test four or more times.
     # ------------------------------------------------------------------
     lrbase     <- log(42.5);   label("Typical baseline COWA score BL; words per three 60-s trials (unitless)")        # Ahmed 2015 Table 3 (BL = 42.5)
-    lke_cowa   <- log(0.157);  label("Exponential decline constant KE on COWA per plasma TPM (L/mg)")       # Ahmed 2015 Table 3 (KE = 0.157)
+    lslope_exponential_cowa   <- log(0.157);  label("Exponential decline constant KE on COWA per plasma TPM (L/mg)")       # Ahmed 2015 Table 3 (KE = 0.157)
     cov_practice_cowa <- 0.12;   label("Fractional increase in baseline COWA after >= 4 test administrations (unitless)") # Ahmed 2015 Table 3 (theta_NCOWA>=4 = 1.12, encoded here as the fractional shift +0.12)
 
     # ------------------------------------------------------------------
@@ -155,9 +153,9 @@ Ahmed_2015_topiramate <- function() {
     # page 6 and Table 3). OCC is the canonical integer covariate for
     # the test-administration count; the threshold is OCC >= 4.
     rbase    <- exp(lrbase + etalrbase)
-    ke_cowa  <- exp(lke_cowa)
+    slope_exponential_cowa  <- exp(lslope_exponential_cowa)
     practice <- 1 + cov_practice_cowa * (OCC >= 4)
-    COWA     <- rbase * practice * exp(-ke_cowa * Cc)
+    COWA     <- rbase * practice * exp(-slope_exponential_cowa * Cc)
 
     # 7. Route-conditional proportional residual error on plasma TPM
     # (Ahmed 2015 Table 2): propSd collapses to propSd_Cc_oral when

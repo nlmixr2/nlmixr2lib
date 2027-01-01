@@ -13,7 +13,6 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("fetal")
-  paper_specific_parameters <- c("scale_etalvc")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -130,6 +129,8 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     regions = "United States (multi-centre clinical study, NICHD-funded Obstetrical-Fetal Pharmacology Research Network)",
     notes = "Demographics from Sharma 2016 Results 'Data'. 61 women enrolled (Methods 'Patients and drug administration'); 2 excluded for missing dosing information; 59 contributed to the analysis. 1514 plasma 17-OHPC concentrations including 18 cord-blood concentrations contributed to the population PK fit. Sampling design: two 7-day intensive PK occasions (PK1 at 20-24 weeks, PK2 at 31-34 weeks) per subject, with a 28-day extended-sampling cohort of 18 women drawn on days 9, 11, 14, 17, 20, 24, 28 after the start of PK2; cord blood collected when possible at delivery from a maternal vein and umbilical cord (artery or vein). Bioanalytical assay: HPLC-MS/MS, range 1-200 ng/mL, LLOQ 1 ng/mL, inter-/intra-assay variability 7.9%/5.2% at 10 ng/mL. Estimation method: FOCEI in NONMEM VII (ICON Development Solutions); bootstrap n = 500 (490 converged) per Results 'Final model evaluation'. ClinicalTrials.gov NCT00409825."
   )
+
+  paper_specific_parameters <- c("scale_etalvc")
 
   ini({
     # ============================================================

@@ -21459,3 +21459,16 @@ short-stems		Catozzi_2023_oxaliplatin_exvivo_pbpk	parameter	lkb_rbc_human	lkon_r
 short-stems		Catozzi_2023_oxaliplatin_exvivo_pbpk	model variable	kb_plasma	kon_plasma	model variable, the partner of koff_plasma
 short-stems		Catozzi_2023_oxaliplatin_exvivo_pbpk	model variable	kb_rbc	kon_rbc	model variable, the partner of koff_rbc
 short-stems		Gall_2023_doxorubicin_human	parameter	citss	rbase_citrulline	steady-state (baseline) plasma citrulline
+same-thing		Bulitta_2009_ceftazidime	parameter	log10_cfuo	log10_cfu0	registered log10 initial inoculum; letter o for zero
+same-thing		Bulitta_2009_ceftazidime	model variable	cfuo	cfu0	initial inoculum; letter o for zero
+same-thing		Nakamura_2024_linagliptin_human_pbpk	parameter	fdif_duodenum	f_dif_duodenum	registered duodenal fraction of small-intestinal diffusion area
+same-thing		Nakamura_2024_linagliptin_human_pbpk	parameter	fdif_jejunum	f_dif_jejunum	registered jejunal fraction of small-intestinal diffusion area
+same-thing		Nakamura_2024_linagliptin_human_pbpk	parameter	fdif_ileum	f_dif_ileum	registered ileal fraction of small-intestinal diffusion area
+same-thing		Nakamura_2024_linagliptin_human_pbpk	parameter	fpgp_duodenum	f_pgp_duodenum	registered duodenal fraction of small-intestinal P-gp
+same-thing		Nakamura_2024_linagliptin_human_pbpk	parameter	fpgp_jejunum	f_pgp_jejunum	registered jejunal fraction of small-intestinal P-gp
+same-thing		Nakamura_2024_linagliptin_human_pbpk	parameter	fpgp_ileum	f_pgp_ileum	registered ileal fraction of small-intestinal P-gp
+same-thing		Ahmed_2015_topiramate	parameter	lke_cowa	lslope_exponential_cowa	coefficient of concentration inside an exponential effect, not an elimination rate
+same-thing		Chiesa_2020_treosulfan_mortality	covariate	HSCT_HLA_MISMATCH	HCT_HLA_MISMATCH	HCT_ is the registered transplant prefix
+same-thing		Chiesa_2020_treosulfan_mortality	parameter	cov_hsct_hla_mismatch_haz	cov_hct_hla_mismatch_haz	HCT_ is the registered transplant prefix
+same-thing		Zhong_2026_abatacept	covariate	HSCT_URD_7OF8	HCT_URD_7OF8	HCT_ is the registered transplant prefix
+same-thing		Zhong_2026_abatacept	covariate	HSCT_URD_8OF8	HCT_URD_8OF8	HCT_ is the registered transplant prefix
