@@ -36,7 +36,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Chawla 2025 molnupiravir exposure-response models for viral mutation and viral load ([doi:10.1111/cts.70184](https://doi.org/10.1111/cts.70184)) -- adults with COVID-19 in MOVe-IN, MOVe-OUT and P006.
+- Add Lombardi 2025 TBI-223 and M2 concentration-QTc models ([doi:10.1128/aac.01542-24](https://doi.org/10.1128/aac.01542-24)) -- healthy adults given single oral doses of TBI-223.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
