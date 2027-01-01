@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yin 2017 QX-314 + bupivacaine nerve block ([doi:10.1371/journal.pone.0174421](https://doi.org/10.1371/journal.pone.0174421)) -- weighted modification exposure-response model of sensory and motor sciatic nerve-block duration in rats.
+- Add Clegg 2017 VEGF/PlGF isoform whole-body QSP model with VEGFR trafficking and VEGFR2 phosphorylation ([doi:10.1371/journal.pcbi.1005445](https://doi.org/10.1371/journal.pcbi.1005445)) -- typical healthy adult (endogenous VEGF system; no drug).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
