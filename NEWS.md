@@ -2,7 +2,8 @@
 
 # development version
 
-- Add Ankomah 2012 antimycobacterial net-growth pharmacodynamics ([doi:10.1371/journal.ppat.1002487](https://doi.org/10.1371/journal.ppat.1002487)) -- five in-vitro single-drug Regoes-Hill time-kill fits (rifampin, amikacin, clarithromycin, streptomycin, moxifloxacin) against *Mycobacterium marinum* ATCC BAA-535/M.
+- Add Schmidl 2012 zirconium biokinetic models, HMGU and ICRP ([doi:10.1186/1752-0509-6-95](https://doi.org/10.1186/1752-0509-6-95)) -- compartmental toxicokinetics of ingested zirconium in healthy adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
