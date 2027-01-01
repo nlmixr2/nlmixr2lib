@@ -7042,6 +7042,18 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "Glycopyrronium fev1 auc0 12 (Arievich 2012)"
+        href: articles/Arievich_2012_glycopyrronium.html
+      - text: "Glycopyrronium fev1 auc0 24 (Arievich 2012)"
+        href: articles/Arievich_2012_glycopyrronium.html
+      - text: "Glycopyrronium fev1 auc0 4 (Arievich 2012)"
+        href: articles/Arievich_2012_glycopyrronium.html
+      - text: "Glycopyrronium fev1 auc12 24 (Arievich 2012)"
+        href: articles/Arievich_2012_glycopyrronium.html
+      - text: "Glycopyrronium peak fev1 (Arievich 2012)"
+        href: articles/Arievich_2012_glycopyrronium.html
+      - text: "Glycopyrronium trough fev1 (Arievich 2012)"
+        href: articles/Arievich_2012_glycopyrronium.html
       - text: "GlycyrrhizicAcid rat (Koga 2013)"
         href: articles/Koga_2013_glycyrrhizin.html
       - text: "GlycyrrhizicAcidDiethylEster rat (Koga 2013)"
@@ -17528,6 +17540,7 @@ articles:
   - articles/Areberg_2014_vortioxetine
   - articles/Aregbe_2012_alvespimycin
   - articles/Argasinski_2012_metal
+  - articles/Arievich_2012_glycopyrronium
   - articles/Arikci_2025_lysergide
   - articles/Armeni_2025_oat_avenanthramides_avenacosides
   - articles/Arora_2009_hiv_resistance

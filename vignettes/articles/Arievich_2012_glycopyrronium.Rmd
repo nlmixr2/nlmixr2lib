@@ -1,0 +1,420 @@
+---
+title: "Glycopyrronium bromide once- versus twice-daily FEV1 dose-response (Arievich 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glycopyrronium bromide once- versus twice-daily FEV1 dose-response (Arievich 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Arievich 2012 compared once-daily (OD) and twice-daily (BID) inhaled
+glycopyrronium bromide (NVA237) in a dose-finding trial in moderate-to-severe
+COPD. For every spirometry endpoint the steady-state dose-response was
+characterised by averaging eight nonlinear mixed-effects models, weighted by
+their Bayesian information criterion. The paper reports the model-averaged
+predictions, not the parameters. Six landmark dose-response models are
+packaged, one per endpoint for which the paper prints model-averaged
+predictions:
+
+| Model | Endpoint (placebo-adjusted, steady state) |
+|---|---|
+| `Arievich_2012_glycopyrronium_trough_fev1` | Trough FEV1 (primary endpoint) |
+| `Arievich_2012_glycopyrronium_fev1_auc0_24` | FEV1 AUC0-24h / 24 h |
+| `Arievich_2012_glycopyrronium_fev1_auc0_12` | FEV1 AUC0-12h / 12 h |
+| `Arievich_2012_glycopyrronium_fev1_auc0_4` | FEV1 AUC0-4h / 4 h |
+| `Arievich_2012_glycopyrronium_fev1_auc12_24` | FEV1 AUC12-24h / 12 h |
+| `Arievich_2012_glycopyrronium_peak_fev1` | Peak FEV1 |
+
+* Citation: `r rxode2::rxode(readModelDb("Arievich_2012_glycopyrronium_trough_fev1"))$reference`
+* Description (trough FEV1 model): `r rxode2::rxode(readModelDb("Arievich_2012_glycopyrronium_trough_fev1"))$description`
+* Article: <https://doi.org/10.1186/1471-2466-12-74> (open access; Additional
+  file 2, "Appendix 2. Analysis methodology", describes the eight candidate
+  models)
+
+# Population
+
+A double-blind, randomised, eight-treatment, two-period balanced incomplete
+block trial (NCT01119950; April-December 2010; 50 centres in Belgium, Germany,
+Hungary, India, the Netherlands, Poland, Romania, Spain and the USA). Each
+patient received two of placebo, glycopyrronium 12.5, 25, 50 or 100 ug OD, or
+12.5, 25 or 50 ug BID, for 28 days each with a 7-day washout. The OD arms
+inhaled placebo in the evening to keep the regimens blinded. 385 patients were
+randomised and treated (the modified ITT population) and 341 completed; mean
+age 61.2 years (range 40-81), 65.0% male, mean post-bronchodilator FEV1 53% of
+predicted, FEV1/FVC < 0.7, smoking history at least 10 pack-years (Results;
+Table 1). The dose-response analysis used spirometry from days 1, 7, 14 and 28;
+pharmacodynamic steady state was reached by day 7.
+
+```{r population}
+str(readModelDb("Arievich_2012_glycopyrronium_trough_fev1")()$population)
+```
+
+# Source trace
+
+The structural equation is printed as Eq. (1) of the Statistical analyses
+section (and in Appendix 2):
+
+$$\text{effect} = \frac{E_{max}\,\text{dose}^{\gamma}}{\left(ED_{50}/\theta^{I(BID)}\right)^{\gamma} + \text{dose}^{\gamma}}$$
+
+with dose the total daily dose, a common Emax for both regimens, and the
+regimen acting as a potency modifier. The parameters were not printed. The
+maintainers back-solved them as described below.
+
+| Quantity | Source location | Packaged as |
+|---|---|---|
+| Equation form, total daily dose, common Emax, BID potency modifier | Eq. (1); Statistical analyses; Appendix 2 | `model()` of every file |
+| Trough FEV1 predictions, 7 regimens | Table 2, block 'Trough FEV1 at steady state' | back-solved `lemax`, `led50`, `e_regi_bid_ed50`, `lhill` of `..._trough_fev1` |
+| FEV1 AUC0-24h predictions | Table 2, block 'FEV1 AUC0-24h at steady state' | back-solved parameters of `..._fev1_auc0_24` |
+| FEV1 AUC0-12h predictions | Table 2, block 'FEV1 AUC0-12h at steady state' | back-solved parameters of `..._fev1_auc0_12` |
+| FEV1 AUC0-4h predictions | Table 2, block 'FEV1 AUC0-4h at steady state' | back-solved parameters of `..._fev1_auc0_4` |
+| FEV1 AUC12-24h predictions | Table 2, block 'FEV1 AUC12-24h at steady state' | back-solved parameters of `..._fev1_auc12_24` |
+| Peak FEV1 predictions, 3 regimens | Results, 'Secondary endpoint: peak FEV1 at Day 28' | back-solved `lemax`, `led50`, `e_regi_bid_ed50` of `..._peak_fev1`; `lhill` fixed at 0 (gamma = 1) |
+| Residual error | not reported | `addSd_FEV1cfb` fixed at 0 |
+
+Each Table 2 block prints, for the seven active regimens, the absolute
+increase over placebo (L, three decimals) and the same value as a percentage
+of the "projected maximum effect of any glycopyrronium bromide dose" (whole
+percent). The ratio of the two rows pins Emax by itself. The full equation is
+fitted to both rows at once, each weighted by its printing precision
+(0.0005 L, 0.5 percentage points).
+
+## Re-deriving the packaged parameters
+
+```{r backsolve}
+regimens <- data.frame(
+  regimen = c("12.5 ug OD", "25 ug OD", "12.5 ug BID", "50 ug OD",
+              "25 ug BID", "100 ug OD", "50 ug BID"),
+  DOSE_GLYCOPYRRONIUM_UGD = c(12.5, 25, 25, 50, 50, 100, 100),
+  REGI_BID = c(0, 0, 1, 0, 1, 0, 1)
+)
+# Arievich 2012 Table 2: absolute increase over placebo (L) and % of the
+# projected maximum effect, in the column order of `regimens`.
+table2 <- list(
+  trough_fev1 = list(
+    y = c(0.051, 0.079, 0.115, 0.109, 0.141, 0.137, 0.160),
+    p = c(27, 42, 62, 59, 76, 73, 85)
+  ),
+  fev1_auc0_24 = list(
+    y = c(0.058, 0.089, 0.098, 0.123, 0.131, 0.152, 0.158),
+    p = c(29, 45, 49, 62, 66, 76, 79)
+  ),
+  fev1_auc0_12 = list(
+    y = c(0.085, 0.121, 0.104, 0.152, 0.139, 0.176, 0.166),
+    p = c(41, 58, 51, 74, 67, 85, 80)
+  ),
+  fev1_auc0_4 = list(
+    y = c(0.105, 0.138, 0.122, 0.165, 0.153, 0.183, 0.175),
+    p = c(51, 67, 59, 80, 74, 88, 84)
+  ),
+  fev1_auc12_24 = list(
+    y = c(0.051, 0.079, 0.112, 0.111, 0.141, 0.141, 0.163),
+    p = c(26, 40, 57, 56, 71, 71, 82)
+  )
+)
+# Results text, peak FEV1: 50 ug OD, 25 ug BID, 12.5 ug BID.
+peak <- data.frame(
+  regimen = c("50 ug OD", "25 ug BID", "12.5 ug BID"),
+  DOSE_GLYCOPYRRONIUM_UGD = c(50, 50, 25),
+  REGI_BID = c(0, 1, 1),
+  y = c(0.168, 0.156, 0.126),
+  p = c(82, 76, 61)
+)
+
+eq1 <- function(par, dose, bid, estimate_hill) {
+  emax <- exp(par[1])
+  ed50 <- exp(par[2]) / exp(par[3])^bid
+  hill <- if (estimate_hill) exp(par[4]) else 1
+  emax * dose^hill / (ed50^hill + dose^hill)
+}
+
+backsolve <- function(dose, bid, y, p, estimate_hill) {
+  objective <- function(par) {
+    pred <- eq1(par, dose, bid, estimate_hill)
+    sum(((pred - y) / 0.0005)^2) + sum(((100 * pred / exp(par[1]) - p) / 0.5)^2)
+  }
+  start <- c(log(0.19), log(30), log(1.5), 0)[seq_len(3 + estimate_hill)]
+  fit <- optim(start, objective, control = list(maxit = 1e4, reltol = 1e-14))
+  fit <- optim(fit$par, objective, method = "BFGS",
+               control = list(reltol = 1e-14))
+  stopifnot(fit$convergence == 0)
+  out <- exp(fit$par)
+  if (!estimate_hill) out <- c(out, 1)
+  stats::setNames(out, c("emax", "ed50", "theta", "hill"))
+}
+
+refit <- lapply(names(table2), function(ep) {
+  backsolve(regimens$DOSE_GLYCOPYRRONIUM_UGD, regimens$REGI_BID,
+            table2[[ep]]$y, table2[[ep]]$p, estimate_hill = TRUE)
+})
+names(refit) <- names(table2)
+refit$peak_fev1 <- backsolve(peak$DOSE_GLYCOPYRRONIUM_UGD, peak$REGI_BID,
+                             peak$y, peak$p, estimate_hill = FALSE)
+
+packaged <- lapply(names(refit), function(ep) {
+  ini <- rxode2::rxode(readModelDb(paste0("Arievich_2012_glycopyrronium_", ep)))$iniDf
+  v <- stats::setNames(ini$est, ini$name)
+  c(emax = exp(v[["lemax"]]), ed50 = exp(v[["led50"]]),
+    theta = v[["e_regi_bid_ed50"]], hill = exp(v[["lhill"]]))
+})
+names(packaged) <- names(refit)
+
+cmp <- dplyr::bind_rows(lapply(names(refit), function(ep) {
+  data.frame(endpoint = ep, parameter = names(refit[[ep]]),
+             refit = unname(refit[[ep]]), packaged = unname(packaged[[ep]]))
+})) |>
+  dplyr::mutate(rel_diff_pct = 100 * (packaged / refit - 1))
+knitr::kable(cmp, digits = 4)
+
+# The packaged values are the fit rounded to four significant figures; the
+# optimiser start and tolerances are fixed, so only rounding separates them.
+stopifnot(max(abs(cmp$rel_diff_pct)) < 0.5)
+```
+
+# Virtual cohort
+
+The packaged models carry no random effect and no residual variability, so
+each regimen is one typical patient. The models are algebraic, with no state
+carried between records, so the regimens are laid out as successive
+observation records of a single subject, each carrying its own total daily
+dose and regimen flag. A placebo record (dose 0) is added as well.
+
+```{r cohort}
+events <- dplyr::bind_rows(
+  regimens,
+  data.frame(regimen = "Placebo", DOSE_GLYCOPYRRONIUM_UGD = 0, REGI_BID = 0)
+) |>
+  dplyr::mutate(id = 1L, time = dplyr::row_number() - 1, evid = 0L) |>
+  dplyr::select(id, time, evid, DOSE_GLYCOPYRRONIUM_UGD, REGI_BID, regimen)
+```
+
+# Simulation
+
+```{r simulate}
+endpoints <- c("trough_fev1", "fev1_auc0_24", "fev1_auc0_12", "fev1_auc0_4",
+               "fev1_auc12_24", "peak_fev1")
+# No eta is declared, so `omega = NA` is not passed (rxode2 errors when the
+# sentinel is given to a model with no random effects).
+sims <- dplyr::bind_rows(lapply(endpoints, function(ep) {
+  mod <- readModelDb(paste0("Arievich_2012_glycopyrronium_", ep))
+  s <- rxode2::rxSolve(mod, events = events, keep = "regimen") |>
+    as.data.frame()
+  s$endpoint <- ep
+  s
+}))
+stopifnot(!anyNA(sims$FEV1cfb), nrow(sims) == length(endpoints) * nrow(events))
+# Placebo makes the drug term exactly zero.
+stopifnot(all(sims$FEV1cfb[sims$regimen == "Placebo"] == 0))
+```
+
+# Replicate Table 2 of Arievich 2012
+
+```{r table2}
+emax_by_ep <- vapply(packaged, function(x) x[["emax"]], numeric(1))
+tab_sim <- sims |>
+  dplyr::filter(endpoint != "peak_fev1", regimen != "Placebo") |>
+  dplyr::mutate(pct_emax = 100 * FEV1cfb / emax_by_ep[endpoint])
+tab_pub <- dplyr::bind_rows(lapply(names(table2), function(ep) {
+  data.frame(endpoint = ep, regimen = regimens$regimen,
+             published_L = table2[[ep]]$y, published_pct = table2[[ep]]$p)
+}))
+tab <- dplyr::inner_join(tab_pub, tab_sim, by = c("endpoint", "regimen")) |>
+  dplyr::mutate(diff_mL = 1000 * (FEV1cfb - published_L),
+                diff_pct = pct_emax - published_pct)
+stopifnot(nrow(tab) == 35L)
+
+tab |>
+  dplyr::select(endpoint, regimen, published_L, FEV1cfb, diff_mL,
+                published_pct, pct_emax) |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "Regimen" = regimen,
+    "Published (L)" = published_L, "Model (L)" = FEV1cfb,
+    "Difference (mL)" = diff_mL, "Published % Emax" = published_pct,
+    "Model % Emax" = pct_emax
+  ) |>
+  knitr::kable(digits = c(0, 0, 3, 4, 2, 0, 1))
+
+# Deterministic typical-value predictions against a table printed to
+# 0.001 L and whole percent: the bound is the rounding plus the
+# four-significant-figure rounding of the packaged parameters.
+stopifnot(max(abs(tab$diff_mL)) < 0.7, max(abs(tab$diff_pct)) < 1.0)
+```
+
+The peak-FEV1 model against the three regimens printed in the Results text:
+
+```{r peak}
+pk_tab <- sims |>
+  dplyr::filter(endpoint == "peak_fev1") |>
+  dplyr::inner_join(peak, by = c("regimen", "DOSE_GLYCOPYRRONIUM_UGD", "REGI_BID")) |>
+  dplyr::mutate(diff_mL = 1000 * (FEV1cfb - y),
+                pct_emax = 100 * FEV1cfb / emax_by_ep[["peak_fev1"]])
+stopifnot(nrow(pk_tab) == 3L, max(abs(pk_tab$diff_mL)) < 0.7,
+          max(abs(pk_tab$pct_emax - pk_tab$p)) < 1.0)
+pk_tab |>
+  dplyr::select(regimen, y, FEV1cfb, diff_mL, p, pct_emax) |>
+  dplyr::rename("Regimen" = regimen, "Published (L)" = y, "Model (L)" = FEV1cfb,
+                "Difference (mL)" = diff_mL, "Published % Emax" = p,
+                "Model % Emax" = pct_emax) |>
+  knitr::kable(digits = c(0, 3, 4, 2, 0, 1))
+```
+
+# Checks against statements the back-solve did not use
+
+The fits used only the Table 2 rows (and the three peak-FEV1 values). The
+paper makes several further quantitative statements about the same
+model-averaged curves. The packaged models should reproduce them.
+
+```{r holdout}
+mk <- function(ep) {
+  p <- packaged[[ep]]
+  function(dose, bid) {
+    ed50 <- p[["ed50"]] / p[["theta"]]^bid
+    p[["emax"]] * dose^p[["hill"]] / (ed50^p[["hill"]] + dose^p[["hill"]])
+  }
+}
+grid <- seq(12.5, 100, by = 0.1)
+
+# 1. Abstract: 'a small separation (<= 37 mL) between BID and OD dose-response
+#    curves for mean trough FEV1', and Results: 'approximately 35 mL, favouring
+#    BID, for total daily doses in the range of 25-50 ug'.
+f_tr <- mk("trough_fev1")
+sep_trough <- 1000 * (f_tr(grid, 1) - f_tr(grid, 0))
+sep_25_50 <- 1000 * (f_tr(c(25, 50), 1) - f_tr(c(25, 50), 0))
+
+# 2. Abstract and Results: 'FEV1 AUC0-24h maximum difference for equivalent
+#    daily dose regimens: 8 mL'.
+f_24 <- mk("fev1_auc0_24")
+sep_auc24 <- 1000 * abs(f_24(grid, 1) - f_24(grid, 0))
+
+# 3. Results: % of Emax printed to one decimal for 50 ug OD, 25 ug BID and
+#    12.5 ug BID (Table 2 prints whole percent).
+pct_text <- data.frame(
+  endpoint = rep(c("fev1_auc0_4", "fev1_auc0_12", "fev1_auc12_24"), each = 3),
+  dose = rep(c(50, 50, 25), 3), bid = rep(c(0, 1, 1), 3),
+  published = c(79.7, 73.7, 58.9, 73.6, 67.1, 50.5, 56.4, 71.4, 56.6)
+)
+pct_text$model <- mapply(function(ep, d, b) 100 * mk(ep)(d, b) / packaged[[ep]][["emax"]],
+                         pct_text$endpoint, pct_text$dose, pct_text$bid)
+
+data.frame(
+  statement = c("Max BID-OD trough separation (mL), paper <= 37",
+                "BID-OD trough separation at 25 ug/day (mL), paper ~35",
+                "BID-OD trough separation at 50 ug/day (mL), paper ~35",
+                "Max |BID-OD| AUC0-24h separation (mL), paper 8"),
+  model = c(max(sep_trough), sep_25_50, max(sep_auc24))
+) |> knitr::kable(digits = 1)
+knitr::kable(pct_text, digits = 1)
+
+stopifnot(
+  max(sep_trough) <= 37.5, max(sep_trough) > 33,
+  all(abs(sep_25_50 - 35) < 4),
+  abs(max(sep_auc24) - 8) < 1.5,
+  max(abs(pct_text$model - pct_text$published)) < 1.5
+)
+
+# 4. 'OD profiles were above the BID profiles over the first 12 hours, and
+#    below over the last 12 hours' at total daily doses of 25, 50 and 100 ug.
+tdd <- c(25, 50, 100)
+stopifnot(
+  all(mk("fev1_auc0_12")(tdd, 0) > mk("fev1_auc0_12")(tdd, 1)),
+  all(mk("fev1_auc0_4")(tdd, 0) > mk("fev1_auc0_4")(tdd, 1)),
+  all(mk("fev1_auc12_24")(tdd, 0) < mk("fev1_auc12_24")(tdd, 1))
+)
+```
+
+The trough separation is `r round(max(sep_trough), 1)` mL at its maximum
+(paper: at most 37 mL). The AUC0-24h separation peaks at
+`r round(max(sep_auc24), 1)` mL (paper: 8 mL). The one-decimal percentages agree to within
+`r round(max(abs(pct_text$model - pct_text$published)), 1)` percentage points.
+
+# Replicate Figures 1-3 of Arievich 2012
+
+Figures 1, 2 and 3 plot the model-averaged placebo-adjusted dose-response for
+OD and BID dosing against total daily dose. The 90% confidence bands came from
+the paper's model-uncertainty simulation and cannot be reproduced without the
+eight models' covariance matrices, so only the central curves are shown.
+
+```{r figures-1-3, fig.width = 7, fig.height = 7, fig.cap = "Replicates the central curves of Figures 1 (trough FEV1), 2 (FEV1 AUC0-24h) and 3 (peak FEV1) of Arievich 2012, plus the AUC0-4h, AUC0-12h and AUC12-24h endpoints of Table 2. Points: the published model-averaged values (Table 2 and, for peak FEV1, the Results text)."}
+curve_events <- tidyr::expand_grid(
+  DOSE_GLYCOPYRRONIUM_UGD = seq(0, 100, by = 1), REGI_BID = c(0, 1)
+) |>
+  dplyr::mutate(id = 1L, time = dplyr::row_number() - 1, evid = 0L)
+curves <- dplyr::bind_rows(lapply(endpoints, function(ep) {
+  mod <- readModelDb(paste0("Arievich_2012_glycopyrronium_", ep))
+  s <- rxode2::rxSolve(mod, events = curve_events) |> as.data.frame()
+  s$endpoint <- ep
+  s
+}))
+stopifnot(!anyNA(curves$FEV1cfb))
+pts <- dplyr::bind_rows(
+  tab_pub |> dplyr::left_join(regimens, by = "regimen") |>
+    dplyr::rename(FEV1cfb = published_L),
+  peak |> dplyr::mutate(endpoint = "peak_fev1") |> dplyr::rename(FEV1cfb = y)
+)
+lab <- function(x) ifelse(x == 1, "BID", "OD")
+ggplot(curves, aes(DOSE_GLYCOPYRRONIUM_UGD, 1000 * FEV1cfb,
+                   colour = lab(REGI_BID))) +
+  geom_line() +
+  geom_point(data = pts) +
+  facet_wrap(~endpoint) +
+  labs(x = "Total daily dose (ug)", y = "Placebo-adjusted FEV1 change (mL)",
+       colour = "Regimen")
+```
+
+# PKNCA validation
+
+Not applicable. These are landmark steady-state dose-response models with no
+time dimension and no drug concentration: their input is the total daily
+dose and their output is a placebo-adjusted FEV1 change. The paper reports no
+pharmacokinetic data. The validation above (back-solve re-derivation, Table 2
+reproduction and the statements the fit did not use) takes the place of an
+NCA comparison.
+
+# Assumptions and deviations
+
+* **Back-solved parameters.** Arievich 2012 prints no Emax, ED50, theta or
+  gamma for any endpoint. Every value in these files was back-solved by the
+  maintainers from the printed model-averaged predictions (Table 2; for peak
+  FEV1, the Results text) and is annotated as such in the model files. The fit
+  reproduces every printed value to within its rounding.
+* **A single Emax curve stands in for a model average.** The paper's curve is
+  a BIC-weighted average of up to eight fitted models, some with gamma fixed
+  at 1 and some with gamma estimated, and an average of Emax curves is not
+  itself exactly an Emax curve. One sigmoid Emax curve per endpoint
+  nonetheless reproduces all seven printed regimens to rounding. The
+  back-solved gamma values (0.94-1.00) sit between the two families. Outside
+  the studied 12.5-100 ug/day range the packaged curve is an extrapolation.
+* **Peak FEV1, gamma fixed at 1.** Only three regimens are printed, and only
+  one is once daily, so gamma is not identifiable. It is fixed at 1, the value
+  the paper itself used for its per-timepoint steady-state analyses.
+  The once-daily ED50 rests on the single 50 ug OD value.
+* **Placebo-adjusted output only.** The placebo response (E0), the covariate
+  adjustments (period-baseline FEV1, the two components of ipratropium
+  reversibility, smoking status, baseline inhaled corticosteroid use and
+  period), the longitudinal day-1-to-day-28 components and the
+  inter-individual, inter-occasion and residual variances were all estimated
+  but none is printed. The models therefore return the typical
+  placebo-adjusted steady-state response, carry no random effects, and carry
+  a residual SD fixed at 0.
+* **Day-1 response not packaged.** The candidate models also described the
+  response on day 1 (a separate ED50 or an onset time course). No day-1
+  predictions or parameters are printed, so only the steady-state (day 28)
+  curve is encoded.
+* **FEV1 at 12 h and the 24-hour profiles** (Figure 4) came from separate
+  per-timepoint fits that are not tabulated. The one printed value (74 mL for
+  12.5 ug BID at 12 h) is not enough to recover a curve, so those analyses are
+  not packaged.
+* **Time-standardised AUCs.** The paper divides each FEV1 AUC by the length of
+  its interval ("The AUC measures were standardized by the length of time
+  interval"), so the AUC endpoints are in litres, like trough FEV1.

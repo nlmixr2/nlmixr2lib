@@ -1,0 +1,33 @@
+names:
+- FEV1cfb
+role: Change in absolute forced expiratory volume in 1 second, a signed volume, used
+  as the observation variable when the model's structural equation targets a change
+  score rather than the absolute FEV1. Change-score sibling of `FEV1`, named by the
+  library-wide `<state>cfb` convention. The reference of the change -- the patient's
+  own baseline, or the placebo arm (a placebo-adjusted treatment difference) -- must
+  be stated in each model's `description` and `units`, because it cannot be read
+  off the name.
+source_aliases:
+- alias: FEV1cfb
+  note: '`absolute increase over placebo`, `placebo-adjusted trough FEV1`, `treatment
+    difference` (Arievich 2012 Table 2) -- translate to `FEV1cfb`.'
+  from: header
+example_models:
+- Arievich_2012_glycopyrronium_trough_fev1.R
+- Arievich_2012_glycopyrronium_fev1_auc0_24.R
+- Arievich_2012_glycopyrronium_fev1_auc0_12.R
+- Arievich_2012_glycopyrronium_fev1_auc0_4.R
+- Arievich_2012_glycopyrronium_fev1_auc12_24.R
+- Arievich_2012_glycopyrronium_peak_fev1.R
+notes: 'Formed by applying the library-wide `<state>cfb` change-from-baseline convention
+  (see `bcvacfb`) to the registered `FEV1` state, so the name follows from two existing
+  rulings rather than being newly minted; `dbpcfb` and `fvcppcfb` already use the
+  suffix for a placebo-corrected change. Holds a volume in whichever unit the source
+  reports, as `FEV1` does, so the per-model `units` field fixes the scale. A time-standardised
+  FEV1 area under the curve (AUC divided by the length of its interval, as Arievich
+  2012 reports it) is a volume too and takes the same name, with the interval stated
+  in the model file name and `description`. Distinct from `fev1pp` and `fvcppcfb`,
+  which are percent-predicted quantities. Residual error on this output uses the
+  `<param>_FEV1cfb` suffix form (`addSd_FEV1cfb`).'
+gloss: canonical change in absolute FEV1 output
+section: Paper-specific PD-endpoint output states

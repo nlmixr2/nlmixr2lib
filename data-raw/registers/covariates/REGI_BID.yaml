@@ -21,7 +21,12 @@ example_models:
 - vanDyk_2026_atazanavir.R
 - Winzenborg_2020_elagolix.R
 - Maleki_2024b_brepocitinib.R
-- vanDyk_2025_atazanavir.R
+- Arievich_2012_glycopyrronium_trough_fev1.R
+- Arievich_2012_glycopyrronium_fev1_auc0_24.R
+- Arievich_2012_glycopyrronium_fev1_auc0_12.R
+- Arievich_2012_glycopyrronium_fev1_auc0_4.R
+- Arievich_2012_glycopyrronium_fev1_auc12_24.R
+- Arievich_2012_glycopyrronium_peak_fev1.R
 notes: 'Specific scope because the QD-vs-BID contrast is study-specific; future regimen-comparison
   models that contrast different schedules should either extend this entry''s example
   list (when QD is the reference) or register a sibling indicator (`REGI_TID`, `REGI_QW`)
