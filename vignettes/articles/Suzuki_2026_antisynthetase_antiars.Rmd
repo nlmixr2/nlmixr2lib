@@ -65,9 +65,9 @@ antibody measurements.
 |---|---|---|
 | Model form: log-titer linear in group, time and group x time, random patient intercept | | Methods 'Statistical analyses'; Table 2 footnote |
 | `lrbase` (intercept, IOI) | 3.8170 | Table 2 'Intercept' (SE 0.3443) |
-| `e_dis_antisynthetase_multiorgan_lrbase` (MOI shift in intercept) | 1.0079 | Table 2 'MOI group' (SE 0.4433) |
+| `cov_dis_antisynthetase_multiorgan_lrbase` (MOI shift in intercept) | 1.0079 | Table 2 'MOI group' (SE 0.4433) |
 | `slope_time` (time slope, IOI, 1/day) | -0.0010 | Table 2 'Time, days' (SE 0.0003) |
-| `e_dis_antisynthetase_multiorgan_slope_time` (MOI shift in slope, 1/day) | 0.0007 | Table 2 'MOI x time' (SE 0.0003) |
+| `cov_dis_antisynthetase_multiorgan_slope_time` (MOI shift in slope, 1/day) | 0.0007 | Table 2 'MOI x time' (SE 0.0003) |
 | Time origin: days since the first antibody measurement | | Supplementary Figure 2 x-axis 'Days' |
 | Natural logarithm | | Inferred: 3.8170 back-transforms to 45.5 index (log10 would give 6,561 index, far above the observed 0-220) |
 | `DIS_ANTISYNTHETASE_MULTIORGAN` definition (two or more organ domains at diagnosis) | | Methods 'Group stratification' |

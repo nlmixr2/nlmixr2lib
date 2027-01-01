@@ -23,6 +23,10 @@ Suzuki_2026_antisynthetase_antiars <- function() {
   )
   vignette <- "Suzuki_2026_antisynthetase_antiars"
 
+  # Serum anti-ARS autoantibody titer. Spelled like the registered
+  # `antipla2r`, with `anti` joined to the antigen.
+  paper_specific_compartments <- c("antiars")
+
   units <- list(
     time = "day",
     dosing = "(none; immunosuppressive treatment is not an input of the model)",
@@ -111,15 +115,15 @@ Suzuki_2026_antisynthetase_antiars <- function() {
     # random patient intercept. Fitted in Python 3.10. The random-intercept
     # variance and the residual variance are not reported.
     lrbase <- 3.8170; label("Log typical anti-ARS titer at the first measurement, isolated organ involvement, titer in index (unitless)") # Table 2, 'Intercept' = 3.8170 (SE 0.3443, 95% CI 3.1421 to 4.4919)
-    e_dis_antisynthetase_multiorgan_lrbase <- 1.0079; label("Shift in log typical anti-ARS titer at the first measurement for multiple organ involvement, titer in index (unitless)") # Table 2, 'MOI group' = 1.0079 (SE 0.4433, 95% CI 0.1390 to 1.8767)
+    cov_dis_antisynthetase_multiorgan_lrbase <- 1.0079; label("Shift in log typical anti-ARS titer at the first measurement for multiple organ involvement, titer in index (unitless)") # Table 2, 'MOI group' = 1.0079 (SE 0.4433, 95% CI 0.1390 to 1.8767)
     slope_time <- -0.0010; label("Slope of log anti-ARS titer with time, isolated organ involvement (1/day)") # Table 2, 'Time, days' = -0.0010 (SE 0.0003, 95% CI -0.0016 to -0.0004)
-    e_dis_antisynthetase_multiorgan_slope_time <- 0.0007; label("Shift in the slope of log anti-ARS titer with time for multiple organ involvement (1/day)") # Table 2, 'MOI x time' = 0.0007 (SE 0.0003, 95% CI 0.0001 to 0.0013)
+    cov_dis_antisynthetase_multiorgan_slope_time <- 0.0007; label("Shift in the slope of log anti-ARS titer with time for multiple organ involvement (1/day)") # Table 2, 'MOI x time' = 0.0007 (SE 0.0003, 95% CI 0.0001 to 0.0013)
   })
   model({
     # Group-specific intercept and slope (Table 2; reference = isolated
     # organ involvement).
-    lantiars0 <- lrbase + e_dis_antisynthetase_multiorgan_lrbase * DIS_ANTISYNTHETASE_MULTIORGAN
-    slope <- slope_time + e_dis_antisynthetase_multiorgan_slope_time * DIS_ANTISYNTHETASE_MULTIORGAN
+    lantiars0 <- lrbase + cov_dis_antisynthetase_multiorgan_lrbase * DIS_ANTISYNTHETASE_MULTIORGAN
+    slope <- slope_time + cov_dis_antisynthetase_multiorgan_slope_time * DIS_ANTISYNTHETASE_MULTIORGAN
 
     # t = days since the first anti-ARS measurement (Supplementary Figure 2
     # x-axis 'Days', every trajectory starting at 0). Natural log: an
