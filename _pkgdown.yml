@@ -6252,8 +6252,8 @@ navbar:
         href: articles/Bista_2015_fentanyl.html
       - text: "Fentanyl (FDA 2003)"
         href: articles/FDA_2003_fentanyl.html
-      - text: "Fentanyl (Kurian 2026)"
-        href: articles/Kurian_2026_fentanyl.html
+      - text: "Fentanyl (Grabnar 2022)"
+        href: articles/Grabnar_2022_fentanyl.html
       - text: "Fentanyl (Oosten 2016)"
         href: articles/Oosten_2016_fentanyl.html
       - text: "Fentanyl (Shenoy 2024)"
@@ -19350,6 +19350,7 @@ articles:
   - articles/Goyal_2022_eCD4Ig_shiv_remission
   - articles/Goyal_2022_remdesivir_monkey_qsp
   - articles/Goyal_2022_vancomycin
+  - articles/Grabnar_2022_fentanyl
   - articles/Gracia_2025_cr51edta_tc99mdtpa
   - articles/Grafeneder_2024_clopidogrel
   - articles/Granda_2024_kidney_pbpk
