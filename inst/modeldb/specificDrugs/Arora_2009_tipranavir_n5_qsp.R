@@ -13301,24 +13301,24 @@ Arora_2009_tipranavir_n5_qsp <- function() {
   )
 
   ini({
-    kprolif_target <- fixed(0.624); label('Uninfected-cell proliferation rate lambda (1/day)')  # Methods 'Model Parameters': lambda = 0.624 day^-1
-    kdeath_target <- fixed(0.018); label('Uninfected-cell death rate dT (1/day)')  # Methods: dT = 0.018 day^-1
-    kdeath_infected <- fixed(1.44); label('Infected-cell death rate delta (1/day)')  # Methods: delta = 1.44 day^-1
-    n_burst <- fixed(1000); label('Viral burst size N (virions/cell)')  # Methods: burst size = 10^3
-    kel_virus <- fixed(0.35); label('Free-virion clearance rate c (1/day)')  # Methods: c = 0.35 day^-1
-    kinfect <- fixed(1e-8); label('Infection rate constant of uninfected cells k0 (1/day)')  # Methods: k0 = 10^-8 day^-1
-    kinfect_super <- fixed(0.7e-8); label('Superinfection rate constant of singly infected cells k1 (1/day)')  # Methods: k1 = 0.7*k0
-    f_mutation_site <- fixed(3e-5); label('Point-mutation rate per site per replication mu (fraction)')  # Methods: mu = 3e-5 per site per replication
-    f_recombination_site <- fixed(8.3e-4); label('Recombination (crossover) rate per nucleotide per replication rho (fraction)')  # Methods: rho = 8.3e-4 crossovers per site per replication
-    l_locus <- fixed(100); label('Separation between adjacent resistance loci l, in nucleotides (unitless)')  # Figs 3-5: l = 100 nucleotides
-    efficacy_wildtype <- fixed(0.85); label('Drug efficacy against wild type eps0 (fraction)')  # Fig 3: eps0 = 0.85 (400 nM tipranavir)
-    efficacy_resistant <- fixed(0.25); label('Drug efficacy against the n-mutation strain epsn (fraction)')  # Fig 3: epsn = 0.25
-    epistasis_e <- fixed(0); label('Epistasis E between resistance loci, in log-fitness units (unitless)')  # Figs 4-5A: E = 0
-    t_passage <- fixed(3.5); label('Serial-passage duration tp (day)')  # Model Predictions: tp ~ 3.5 days
-    dt_check <- fixed(0.1); label('Emergence-check / passage-boundary grid step (day)')  # Text S1 integration step dt (figures insensitive, <0.2% from 0.0005 to 0.1 day)
-    ic_emerge <- fixed(0); label('Seed count for an infected-cell state at its emergence time (cells)')  # Methods p.8 writes Ti(wi)=1; all published figures match 0 (see vignette Errata)
-    target0 <- fixed(1e6); label('Uninfected cells seeded at the start of every passage T0 (cells)')  # Fig 4: T0 = 10^6 cells
-    virus0 <- fixed(5e5); label('Wild-type virions at the start of passage 1 V00 (virions)')  # Fig 4: V00 = 5e5 virions
+    kprolif_target <- fixed(0.624); label("Uninfected-cell proliferation rate lambda (1/day)")  # Methods 'Model Parameters': lambda = 0.624 day^-1
+    kdeath_target <- fixed(0.018); label("Uninfected-cell death rate dT (1/day)")  # Methods: dT = 0.018 day^-1
+    kdeath_infected <- fixed(1.44); label("Infected-cell death rate delta (1/day)")  # Methods: delta = 1.44 day^-1
+    n_burst <- fixed(1000); label("Viral burst size N (virions/cell)")  # Methods: burst size = 10^3
+    kel_virus <- fixed(0.35); label("Free-virion clearance rate c (1/day)")  # Methods: c = 0.35 day^-1
+    kinfect <- fixed(1e-8); label("Infection rate constant of uninfected cells k0 (1/day)")  # Methods: k0 = 10^-8 day^-1
+    kinfect_super <- fixed(0.7e-8); label("Superinfection rate constant of singly infected cells k1 (1/day)")  # Methods: k1 = 0.7*k0
+    f_mutation_site <- fixed(3e-5); label("Point-mutation rate per site per replication mu (fraction)")  # Methods: mu = 3e-5 per site per replication
+    f_recombination_site <- fixed(8.3e-4); label("Recombination (crossover) rate per nucleotide per replication rho (fraction)")  # Methods: rho = 8.3e-4 crossovers per site per replication
+    l_locus <- fixed(100); label("Separation between adjacent resistance loci l, in nucleotides (unitless)")  # Figs 3-5: l = 100 nucleotides
+    efficacy_wildtype <- fixed(0.85); label("Drug efficacy against wild type eps0 (fraction)")  # Fig 3: eps0 = 0.85 (400 nM tipranavir)
+    efficacy_resistant <- fixed(0.25); label("Drug efficacy against the n-mutation strain epsn (fraction)")  # Fig 3: epsn = 0.25
+    epistasis_e <- fixed(0); label("Epistasis E between resistance loci, in log-fitness units (unitless)")  # Figs 4-5A: E = 0
+    t_passage <- fixed(3.5); label("Serial-passage duration tp (day)")  # Model Predictions: tp ~ 3.5 days
+    dt_check <- fixed(0.1); label("Emergence-check / passage-boundary grid step (day)")  # Text S1 integration step dt (figures insensitive, <0.2% from 0.0005 to 0.1 day)
+    ic_emerge <- fixed(0); label("Seed count for an infected-cell state at its emergence time (cells)")  # Methods p.8 writes Ti(wi)=1; all published figures match 0 (see vignette Errata)
+    target0 <- fixed(1e6); label("Uninfected cells seeded at the start of every passage T0 (cells)")  # Fig 4: T0 = 10^6 cells
+    virus0 <- fixed(5e5); label("Wild-type virions at the start of passage 1 V00 (virions)")  # Fig 4: V00 = 5e5 virions
   })
 
   model({

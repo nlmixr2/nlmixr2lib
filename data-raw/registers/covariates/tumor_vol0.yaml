@@ -2,7 +2,7 @@ names:
 - tumor_vol0
 type: continuous
 scope: specific
-units: model's tumor-size units (g in Simeoni 2004; arbitrary weight units in Li 2012)
+units: (model-specific)
 description: Per-subject initial size of the modelled tumor, supplied in the data
   and used as the initial condition of the first (proliferating or total) tumor state
   of a Simeoni-family or other mechanistic tumor-growth ODE, `cycling_cells(0) <-

@@ -156,14 +156,14 @@ FDA_2011_esomeprazole_iv_oral <- function() {
     addSd_sfn <- fixed(0.03); label("Sulphone metabolite additive residual SD (umol/L)") # Table 5 'Suladd (umol/L)' 0.03 Fixed
 
     # IIV (Table 5 'IIV%', read as 100 * sqrt(omega^2)); disposition IIV fixed
-    etalcl_3a4 ~ fixed(0.6241) # Table 5 IIV 79% Fixed; 0.79^2
-    etalcl_2c19 ~ fixed(0.3249) # Table 5 IIV 57% Fixed; 0.57^2
-    etalcl_5oh ~ fixed(0.2025) # Table 5 IIV 45% Fixed; 0.45^2
-    etalcl_sfn ~ fixed(0.3481) # Table 5 IIV 59% Fixed; 0.59^2
-    etalvc ~ fixed(0.3721) # Table 5 IIV 61% Fixed; 0.61^2
-    etalq ~ fixed(0.2704) # Table 5 IIV 52% Fixed; 0.52^2
-    etalvp ~ fixed(0.1296) # Table 5 IIV 36% Fixed; 0.36^2
-    etalvc_5oh ~ fixed(0.3136) # Table 5 IIV 56% shared by both metabolite volumes (footnote e), Fixed; 0.56^2
+    etalcl_3a4 ~ fixed(0.6241) # Table 5 IIV 79%; 0.79^2
+    etalcl_2c19 ~ fixed(0.3249) # Table 5 IIV 57%; 0.57^2
+    etalcl_5oh ~ fixed(0.2025) # Table 5 IIV 45%; 0.45^2
+    etalcl_sfn ~ fixed(0.3481) # Table 5 IIV 59%; 0.59^2
+    etalvc ~ fixed(0.3721) # Table 5 IIV 61%; 0.61^2
+    etalq ~ fixed(0.2704) # Table 5 IIV 52%; 0.52^2
+    etalvp ~ fixed(0.1296) # Table 5 IIV 36%; 0.36^2
+    etalvc_5oh ~ fixed(0.3136) # Table 5 IIV 56% shared by both metabolite volumes (footnote e); 0.56^2
     etalogitfdepot ~ 0.760384 # Table 5 IIV 87.2% on F at log(PNA_days) = 6, logit scale; 0.872^2
     etalmtt ~ 0.1681 # Table 5 IIV 41% on MTT; 0.41^2
     etalntr ~ 1.0816 # Table 5 IIV 104% on n; 1.04^2
