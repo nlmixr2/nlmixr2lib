@@ -1,0 +1,10 @@
+names:
+- prob_tesnv_gt9
+role: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex`; this entry documents what the endpoint means. The probability that more than 9 treatment-emergent single nucleotide variants (TESNV, variant allele frequency of 2% or more) per 10,000 nucleotides of SARS-CoV-2 RNA, relative to baseline, are present at any post-baseline visit.
+example_models: Chawla_2025_molnupiravir_tesnv_gt9.R
+notes: 'Landmark exposure-response output driven by the steady-state NHC AUC0-12 of
+  molnupiravir. A probability, not a measured count; it carries a placeholder additive
+  residual because the source likelihood is Bernoulli. Distinct from the low-frequency nucleotide substitution outputs (`prob_lns_gt<n>`), which use a lower allele-frequency window.'
+gloss: probability of more than 9 treatment-emergent single nucleotide variants relative to baseline
+section: Paper-specific PD-endpoint output states
