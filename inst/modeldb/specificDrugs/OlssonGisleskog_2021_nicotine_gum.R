@@ -197,11 +197,11 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
 
     # IOV over study periods 1-5; occasions 2-5 share the occasion-1
     # variance per $OMEGA BLOCK(1) SAME.
-    etaiov_fsw_1 ~ 1.04 # Table 5 'IOV Frsw' 1.04 (logit scale); ESM output OMEGA(11,11) 1.04E+00
-    etaiov_fsw_2 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_3 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_4 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_5 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_1 ~ 1.04 # Table 5 'IOV Frsw' 1.04 (logit scale); ESM output OMEGA(11,11) 1.04E+00
+    etaiov_f_swallowed_2 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_3 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_4 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_5 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
     etaiov_fcentral_1 ~ 0.164 # Table 5 'IOV pre-washout nicotine dose' 42.2% CV; ESM output OMEGA(16,16) 1.64E-01
     etaiov_fcentral_2 ~ fixed(0.164) # $OMEGA BLOCK(1) SAME
     etaiov_fcentral_3 ~ fixed(0.164) # $OMEGA BLOCK(1) SAME
@@ -220,8 +220,8 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     oc3 <- (OCC == 3)
     oc4 <- (OCC == 4)
     oc5 <- (OCC == 5)
-    iov_f_swallowed <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2 + oc3 * etaiov_fsw_3 +
-      oc4 * etaiov_fsw_4 + oc5 * etaiov_fsw_5
+    iov_f_swallowed <- oc1 * etaiov_f_swallowed_1 + oc2 * etaiov_f_swallowed_2 + oc3 * etaiov_f_swallowed_3 +
+      oc4 * etaiov_f_swallowed_4 + oc5 * etaiov_f_swallowed_5
     iov_fcentral <- oc1 * etaiov_fcentral_1 + oc2 * etaiov_fcentral_2 +
       oc3 * etaiov_fcentral_3 + oc4 * etaiov_fcentral_4 +
       oc5 * etaiov_fcentral_5

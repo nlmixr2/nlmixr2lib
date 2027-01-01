@@ -155,10 +155,10 @@ Riglet_2020_mycophenolic_acid <- function() {
     etaiov_vp_2 ~ fixed(0.58339)
     etaiov_vp_3 ~ fixed(0.58339)
     etaiov_vp_4 ~ fixed(0.58339)
-    etaiov_clef_1 ~ 0.60328 # Table 3 CLout/F IOV 91%: log(0.91^2 + 1)
-    etaiov_clef_2 ~ fixed(0.60328)
-    etaiov_clef_3 ~ fixed(0.60328)
-    etaiov_clef_4 ~ fixed(0.60328)
+    etaiov_cl_efflux_pbmc_1 ~ 0.60328 # Table 3 CLout/F IOV 91%: log(0.91^2 + 1)
+    etaiov_cl_efflux_pbmc_2 ~ fixed(0.60328)
+    etaiov_cl_efflux_pbmc_3 ~ fixed(0.60328)
+    etaiov_cl_efflux_pbmc_4 ~ fixed(0.60328)
     etaiov_vpbmc_1 ~ 0.10337 # Table 3 Vcell/F IOV 33%: log(0.33^2 + 1)
     etaiov_vpbmc_2 ~ fixed(0.10337)
     etaiov_vpbmc_3 ~ fixed(0.10337)
@@ -180,7 +180,7 @@ Riglet_2020_mycophenolic_acid <- function() {
     iov_cl <- occ1 * etaiov_cl_1 + occ2 * etaiov_cl_2 + occ3 * etaiov_cl_3 + occ4 * etaiov_cl_4
     iov_q <- occ1 * etaiov_q_1 + occ2 * etaiov_q_2 + occ3 * etaiov_q_3 + occ4 * etaiov_q_4
     iov_vp <- occ1 * etaiov_vp_1 + occ2 * etaiov_vp_2 + occ3 * etaiov_vp_3 + occ4 * etaiov_vp_4
-    iov_cl_efflux_pbmc <- occ1 * etaiov_clef_1 + occ2 * etaiov_clef_2 + occ3 * etaiov_clef_3 + occ4 * etaiov_clef_4
+    iov_cl_efflux_pbmc <- occ1 * etaiov_cl_efflux_pbmc_1 + occ2 * etaiov_cl_efflux_pbmc_2 + occ3 * etaiov_cl_efflux_pbmc_3 + occ4 * etaiov_cl_efflux_pbmc_4
     iov_vpbmc <- occ1 * etaiov_vpbmc_1 + occ2 * etaiov_vpbmc_2 + occ3 * etaiov_vpbmc_3 + occ4 * etaiov_vpbmc_4
 
     # Individual parameters. Continuous covariates enter as powers of

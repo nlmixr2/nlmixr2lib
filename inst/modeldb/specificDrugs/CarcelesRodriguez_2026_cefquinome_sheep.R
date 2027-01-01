@@ -103,12 +103,12 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     etaiov_fdepot_1 ~ 0.0324 # Table S1 gamma_F = 0.18
     etaiov_fdepot_2 ~ fixed(0.0324)
     etaiov_fdepot_3 ~ fixed(0.0324)
-    etaiov_ra_1 ~ 0.009025 # Table S1 gamma_ka = 0.095
-    etaiov_ra_2 ~ fixed(0.009025)
-    etaiov_ra_3 ~ fixed(0.009025)
-    etaiov_gam1_1 ~ 0.005329 # Table S1 gamma_gamma = 0.073
-    etaiov_gam1_2 ~ fixed(0.005329)
-    etaiov_gam1_3 ~ fixed(0.005329)
+    etaiov_rate_weibull_1 ~ 0.009025 # Table S1 gamma_ka = 0.095
+    etaiov_rate_weibull_2 ~ fixed(0.009025)
+    etaiov_rate_weibull_3 ~ fixed(0.009025)
+    etaiov_shape_weibull_1 ~ 0.005329 # Table S1 gamma_gamma = 0.073
+    etaiov_shape_weibull_2 ~ fixed(0.005329)
+    etaiov_shape_weibull_3 ~ fixed(0.005329)
 
     addSd <- 0.037; label("Additive residual error (ug/mL)") # Table 1 a = 0.037; Table S1 a = 0.037
     propSd <- 0.047; label("Proportional residual error (fraction)") # Table 1 b = 0.047 (Table S1 prints 0.048)
@@ -118,8 +118,8 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     occ2 <- (OCC == 2)
     occ3 <- (OCC == 3)
     iov_fdepot <- occ1 * etaiov_fdepot_1 + occ2 * etaiov_fdepot_2 + occ3 * etaiov_fdepot_3
-    iov_rate_weibull <- occ1 * etaiov_ra_1 + occ2 * etaiov_ra_2 + occ3 * etaiov_ra_3
-    iov_shape_weibull <- occ1 * etaiov_gam1_1 + occ2 * etaiov_gam1_2 + occ3 * etaiov_gam1_3
+    iov_rate_weibull <- occ1 * etaiov_rate_weibull_1 + occ2 * etaiov_rate_weibull_2 + occ3 * etaiov_rate_weibull_3
+    iov_shape_weibull <- occ1 * etaiov_shape_weibull_1 + occ2 * etaiov_shape_weibull_2 + occ3 * etaiov_shape_weibull_3
 
     # Monolix logit-normal bioavailability and Equation 6 covariate form
     logitf_ind <- logitfdepot + etalogitfdepot + iov_fdepot

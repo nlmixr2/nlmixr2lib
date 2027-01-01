@@ -177,9 +177,9 @@ Panetta_2024_palbociclib_anc <- function() {
     etaiov_ic50_1 ~ log(0.242^2 + 1)
     label("Inter-occasion variability in IC50, occasion 1 (log-scale variance)")  # Table 3A: IOV IC50 = 24.2% (RSE 149.4%) -> 0.05692
     etaiov_ic50_2 ~ fix(log(0.242^2 + 1))                                         # same IOV magnitude on occasion 2
-    etaiov_fktr_1 ~ 0.4350^2
+    etaiov_ratio_ktr_kin_1 ~ 0.4350^2
     label("Inter-occasion variability in logit(fk_bp), occasion 1 (logit-scale variance)")  # Table 3A: IOV k_bp = 5.8% (RSE 123.7%)
-    etaiov_fktr_2 ~ fix(0.4350^2)                                                  # same IOV magnitude on occasion 2
+    etaiov_ratio_ktr_kin_2 ~ fix(0.4350^2)                                                  # same IOV magnitude on occasion 2
 
     # CL/F inter-occasion variability carried over from the PK layer.
     etaltlag ~ 0.67^2  # Table 2, AST column: IIV Tlag = 0.67 (reported as a standard deviation)
@@ -205,7 +205,7 @@ Panetta_2024_palbociclib_anc <- function() {
     iov_cl   <- oc1 * etaiov_cl_1   + oc2 * etaiov_cl_2
     iov_kin  <- oc1 * etaiov_kin_1  + oc2 * etaiov_kin_2
     iov_ic50 <- oc1 * etaiov_ic50_1 + oc2 * etaiov_ic50_2
-    iov_ratio_ktr_kin <- oc1 * etaiov_fktr_1 + oc2 * etaiov_fktr_2
+    iov_ratio_ktr_kin <- oc1 * etaiov_ratio_ktr_kin_1 + oc2 * etaiov_ratio_ktr_kin_2
 
     # ---- 2. Individual parameters ----
     tlag <- exp(ltlag + etaltlag)

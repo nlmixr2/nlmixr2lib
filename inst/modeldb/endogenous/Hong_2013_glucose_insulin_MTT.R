@@ -151,14 +151,14 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # intra-individual variability across the placebo / palosuran arms.
     # Eq. 11 gives the variance as (CV / 100)^2, as for the IIV block above.
     # ---------------------------------------------------------------------
-    etaiov_clg_1 ~ 0.657^2           # CLG IOV 65.7% CV -> var = 0.432
-    etaiov_clg_2 ~ fixed(0.657^2)    # SAME-equivalent: equal to the occasion-1 variance
-    etaiov_clg_3 ~ fixed(0.657^2)    # SAME-equivalent: equal to the occasion-1 variance
-    etaiov_clg_4 ~ fixed(0.657^2)    # SAME-equivalent: equal to the occasion-1 variance
-    etaiov_vg_1  ~ 0.195^2           # VG  IOV 19.5% CV -> var = 0.0380
-    etaiov_vg_2  ~ fixed(0.195^2)    # SAME-equivalent: equal to the occasion-1 variance
-    etaiov_vg_3  ~ fixed(0.195^2)    # SAME-equivalent: equal to the occasion-1 variance
-    etaiov_vg_4  ~ fixed(0.195^2)    # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_cl_glucose_insulin_independent_1 ~ 0.657^2           # CLG IOV 65.7% CV -> var = 0.432
+    etaiov_cl_glucose_insulin_independent_2 ~ fixed(0.657^2)    # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_cl_glucose_insulin_independent_3 ~ fixed(0.657^2)    # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_cl_glucose_insulin_independent_4 ~ fixed(0.657^2)    # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_vc_glucose_1  ~ 0.195^2           # VG  IOV 19.5% CV -> var = 0.0380
+    etaiov_vc_glucose_2  ~ fixed(0.195^2)    # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_vc_glucose_3  ~ fixed(0.195^2)    # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_vc_glucose_4  ~ fixed(0.195^2)    # SAME-equivalent: equal to the occasion-1 variance
 
     # ---------------------------------------------------------------------
     # Residual error (Table II "Residual proportional error" column).
@@ -186,10 +186,10 @@ Hong_2013_glucose_insulin_MTT <- function() {
     oc2 <- (OCC == 2)
     oc3 <- (OCC == 3)
     oc4 <- (OCC == 4)
-    iov_cl_glucose_insulin_independent <- oc1 * etaiov_clg_1 + oc2 * etaiov_clg_2 +
-               oc3 * etaiov_clg_3 + oc4 * etaiov_clg_4
-    iov_vc_glucose  <- oc1 * etaiov_vg_1  + oc2 * etaiov_vg_2 +
-               oc3 * etaiov_vg_3  + oc4 * etaiov_vg_4
+    iov_cl_glucose_insulin_independent <- oc1 * etaiov_cl_glucose_insulin_independent_1 + oc2 * etaiov_cl_glucose_insulin_independent_2 +
+               oc3 * etaiov_cl_glucose_insulin_independent_3 + oc4 * etaiov_cl_glucose_insulin_independent_4
+    iov_vc_glucose  <- oc1 * etaiov_vc_glucose_1  + oc2 * etaiov_vc_glucose_2 +
+               oc3 * etaiov_vc_glucose_3  + oc4 * etaiov_vc_glucose_4
 
     # Disposition fixed-from-HGC, plus the per-occasion IOV on CLG and VG
     # reported in Table II.
