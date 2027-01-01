@@ -1,0 +1,29 @@
+names:
+- FORM_ENTRECTINIB_F1_PED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = pediatric patient in Study RXDX-101-03 (STARTRK-NG) administered
+  the entrectinib F1 capsule formulation, 0 = adult patient (any formulation, including
+  F1 where relative bioavailability vs F2A is assumed 1) or any patient receiving
+  the F2A, F2B, or commercial F06 capsule formulation. Captures the study-specific
+  pediatric F1 relative bioavailability factor (0.912) in the FDA NDA 212726 full
+  covariate population PK model.
+reference_category: 0 (F2A/F2B/F06 capsule formulation, or adult patient receiving
+  F1 formulation; relative bioavailability = 1).
+source_aliases:
+- alias: F1 formulation on F1 in pediatrics
+  note: '"F1 formulation on F1 in pediatrics" -- used in `FDA_2019_entrectinib.R`
+    (FDA NDA 212726 Multi-disciplinary Review, Section 19.4.2, Table 78 p. 266;
+    relative bioavailability of F1 compared to F2A in pediatric patients in Study
+    RXDX-101-03 estimated at 0.912, while F1 vs F2A in adults was fixed to 1).'
+  from: bullet
+example_models:
+- FDA_2019_entrectinib.R
+notes: Member of the `FORM_<drug>_<formulation>` family, qualified with `_PED` because
+  the FDA NDA 212726 reviewer model applies the F1 relative bioavailability parameter
+  exclusively to pediatric patients in Study RXDX-101-03 (while holding adult F1
+  relative bioavailability at 1; Table 77 lists N = 68 on F1 overall and N = 16 in
+  RXDX-101-03). Set to 0 when simulating adults or commercial F06 capsules.
+gloss: canonical for pediatric entrectinib F1 capsule formulation indicator
+section: Formulation / assay / study

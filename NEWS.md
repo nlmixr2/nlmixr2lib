@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2021 (NDA 209899 SUPPL-1) ozanimod (`FDA_2021_ozanimod`) and major active metabolite CC112273 (`FDA_2021_ozanimod_CC112273`) population PK models ([FDA review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/209899Orig1s001.pdf)) -- sponsor-fitted two-compartment models pooling healthy volunteers, patients with relapsing multiple sclerosis, and patients with ulcerative colitis (registers `DIS_RMS`).
+- Add FDA 2019 (NDA 212726 ORIG-1) entrectinib (ROZLYTREK) population PK model (`FDA_2019_entrectinib`, [FDA Multi-disciplinary Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/451_212726_entrectinib_multidisciplinary_BPCA.pdf)) -- FDA pharmacometrics reviewer full-covariate one-compartment model with sequential zero- and first-order absorption in 276 adult and pediatric patients with advanced or metastatic solid tumors (STARTRK-1, STARTRK-2, STARTRK-NG); registers `CONMED_ARA` and `FORM_ENTRECTINIB_F1_PED`.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
