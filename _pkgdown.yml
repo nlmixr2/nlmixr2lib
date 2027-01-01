@@ -5946,6 +5946,8 @@ navbar:
         href: articles/deWit_2016_everolimus.html
       - text: "Everolimus (vanErp 2016)"
         href: articles/vanErp_2016_everolimus.html
+      - text: "Everolimus infection (Franz 2018)"
+        href: articles/Franz_2018_everolimus.html
       - text: "Everolimus model1 (Zwart 2021)"
         href: articles/Zwart_2021_everolimus.html
       - text: "Everolimus model2 (Zwart 2021)"
@@ -5956,8 +5958,14 @@ navbar:
         href: articles/Itohara_2022_everolimus.html
       - text: "Everolimus retrospective (Lee 2025)"
         href: articles/Lee_2025_everolimus.html
+      - text: "Everolimus seizure frequency (Franz 2018)"
+        href: articles/Franz_2018_everolimus.html
+      - text: "Everolimus seizure response (Franz 2018)"
+        href: articles/Franz_2018_everolimus.html
       - text: "Everolimus sheep (Leber 2023)"
         href: articles/Leber_2023_immunosuppressants_hemoperfusion.html
+      - text: "Everolimus stomatitis (Franz 2018)"
+        href: articles/Franz_2018_everolimus.html
       - text: "Evinacumab (Bihorel 2025)"
         href: articles/Bihorel_2025_evinacumab.html
       - text: "Evinacumab (Pu 2021)"
@@ -18956,6 +18964,7 @@ articles:
   - articles/Franken_2017_midazolam
   - articles/Franken_2022_tacrolimus
   - articles/Franken_2026_guanabenz
+  - articles/Franz_2018_everolimus
   - articles/Franzese_2022_ceftazidime_avibactam
   - articles/Franzese_2026_pdl1_nsclc_mbma
   - articles/Fratoni_2023_funobactam_mouse

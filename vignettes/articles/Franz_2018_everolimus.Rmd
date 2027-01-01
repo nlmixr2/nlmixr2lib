@@ -1,0 +1,366 @@
+---
+title: "Everolimus exposure-response in TSC-associated seizures (Franz 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Everolimus exposure-response in TSC-associated seizures (Franz 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+Franz DN, Lawson JA, Yapici Z, Brandt C, Kohrman MH, Wong M, Milh M,
+Wiemer-Kruel A, Voi M, Coello N, Cheung W, Grosch K, French JA. *Everolimus
+dosing recommendations for tuberous sclerosis complex-associated refractory
+seizures.* Epilepsia. 2018;59(6):1188-1197.
+[doi:10.1111/epi.14085](https://doi.org/10.1111/epi.14085).
+
+Franz 2018 is the exposure-response analysis of EXIST-3, the phase 3 trial of
+everolimus titrated to a low (3-7 ng/mL) or high (9-15 ng/mL) trough in
+patients with tuberous sclerosis complex (TSC) and refractory partial-onset
+seizures. Exposure is the **time-normalised trough** (TN-Cmin): each patient's
+model-predicted daily predose concentration averaged over an analysis
+interval. The paper fits four regressions on it, and nlmixr2lib packages each
+as its own model:
+
+| Model | Regression | Output |
+|---|---|---|
+| `Franz_2018_everolimus_seizure_response` | conditional logistic, stratified by age subgroup: response (>= 50% reduction in seizure frequency) | `lor`, `odds_ratio` |
+| `Franz_2018_everolimus_seizure_frequency` | multiplicative linear regression of log postbaseline seizure frequency | `dlsr28`, `sf_ratio` |
+| `Franz_2018_everolimus_stomatitis` | extended Cox, stratified by age subgroup: time to first stomatitis | `lhr`, `hr` |
+| `Franz_2018_everolimus_infection` | extended Cox, stratified by age subgroup: time to first infection or infestation | `lhr`, `hr` |
+
+All four take TN-Cmin as the `CTROUGH` data column and have no PK layer.
+The paper also fits a power model of daily trough against leading dose and
+age subgroup (a linear mixed-effects model on the log scale) to predict the
+daily troughs, but it prints none of its coefficients, so that model is not
+packaged (see Assumptions and deviations).
+
+# Population
+
+EXIST-3 randomised 366 patients to placebo (n = 119), low-exposure (LE, n =
+117) or high-exposure (HE, n = 130) everolimus. Age ranged from 2.2 to 56.3
+years (median 9.7 years in LE and 10.1 years in HE), and 82% of patients were
+younger than 18 years. Randomisation, and every regression below, was
+stratified by age subgroup (< 6, 6 to < 12, 12 to < 18 and >= 18 years).
+Median BSA-adjusted doses were 5.2 (LE) and 7.5 (HE) mg/m^2/day, and median
+end-of-core-phase troughs were 5.1 and 8.3 ng/mL. The efficacy analyses use
+244 everolimus-treated patients with a maintenance-period TN-Cmin (15 below
+3 ng/mL, 147 at 3-7, 52 at > 7 to < 9 and 30 at 9-15 ng/mL); the safety
+analysis uses 245 (Table 1). Weight, sex and race are not reported in this
+paper; the trial's baseline characteristics were published separately.
+
+```{r population}
+mod_names <- c(
+  "Franz_2018_everolimus_seizure_response",
+  "Franz_2018_everolimus_seizure_frequency",
+  "Franz_2018_everolimus_stomatitis",
+  "Franz_2018_everolimus_infection"
+)
+mods <- setNames(lapply(mod_names, readModelDb), mod_names)
+str(mods[[1]]()$meta$population, give.attr = FALSE)
+```
+
+# Source trace
+
+| Quantity | Model | Value | Source |
+|---|---|---|---|
+| Odds ratio of response per twofold TN-Cmin | seizure_response | 2.17 (1.339-3.524) | Results, 'Cmin-efficacy relationship analysis' |
+| Odds ratio of response per unit baseline SF | seizure_response | 0.978 (0.959-0.998) | same paragraph |
+| Baseline SF unit (seizures per day) | seizure_response | -- | Methods, definition of SF |
+| Reduction in postbaseline SF per twofold TN-Cmin | seizure_frequency | 28% (12%-42%) | Results, 'Minimum efficacious concentration'; Figure 3C caption |
+| Predicted fold change from baseline at TN-Cmin 5.3 ng/mL | seizure_frequency | 95% CI 0.537-0.695, centre 0.611 | same section; Figure 3D caption |
+| Placebo predicted fold change | (comparison only) | 95% CI 0.696-0.879; line at -0.25 | Results; Figure 3D caption |
+| Hazard ratio of stomatitis per twofold TN-Cmin | stomatitis | 1.092 (0.866-1.376) | Results, 'Cmin-safety relationship'; per twofold from Abstract |
+| Hazard ratio of infection or infestation per twofold TN-Cmin | infection | 1.060 (0.85-1.33) | same |
+| Log2 exposure scale | all | -- | Methods ('per a twofold increase'); Abstract |
+| Response rates by TN-Cmin band | (validation only) | 14.0%, 29.9%, 44.2%, 50% | Results; Figure 3A |
+| Median % SF reduction by TN-Cmin band | (validation only) | 35.6%, 39.7%, 47.7% | Results; Figure 3B |
+
+# Evaluating the models
+
+None of the models has a time course or dose events. Each is evaluated on a
+grid of covariate values, one observation row per point, with the
+covariates on the event table.
+
+```{r helper}
+eval_mod <- function(name, covs, out) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L)
+  ev <- cbind(ev, covs)
+  s <- as.data.frame(rxode2::rxSolve(mods[[name]], events = ev,
+                                     returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs), !anyNA(s[[out]]))
+  s[[out]]
+}
+# Baseline seizure frequency enters through the canonical log 28-day rate;
+# 1 seizure per day is log(28).
+lsr28 <- function(per_day) log(28 * per_day)
+```
+
+## Every printed ratio, recovered through the model equations
+
+Each row moves one covariate of a reference patient and reads the ratio back
+through `model()`. This tests the log2 exposure scale, the conversion of
+`LSR28_BL` back to seizures per day, the 5.3 ng/mL centring and the signs,
+not only the transcription.
+
+```{r ratios}
+ref_sf <- lsr28(1)
+or_ctr <- eval_mod("Franz_2018_everolimus_seizure_response",
+                   data.frame(CTROUGH = c(5, 10), LSR28_BL = ref_sf), "odds_ratio")
+or_sf <- eval_mod("Franz_2018_everolimus_seizure_response",
+                  data.frame(CTROUGH = 5, LSR28_BL = lsr28(c(1, 2))), "odds_ratio")
+sf_ctr <- eval_mod("Franz_2018_everolimus_seizure_frequency",
+                   data.frame(CTROUGH = c(5, 10, 5.3)), "sf_ratio")
+hr_st <- eval_mod("Franz_2018_everolimus_stomatitis",
+                  data.frame(CTROUGH = c(5, 10)), "hr")
+hr_inf <- eval_mod("Franz_2018_everolimus_infection",
+                   data.frame(CTROUGH = c(5, 10)), "hr")
+
+checks <- tibble::tribble(
+  ~quantity, ~published, ~model,
+  "Odds ratio of response, twofold TN-Cmin", 2.17, or_ctr[2] / or_ctr[1],
+  "Odds ratio of response, +1 seizure/day baseline", 0.978, or_sf[2] / or_sf[1],
+  "Postbaseline SF ratio, twofold TN-Cmin", 1 - 0.28, sf_ctr[2] / sf_ctr[1],
+  "SF fold change from baseline at 5.3 ng/mL", sqrt(0.537 * 0.695), sf_ctr[3],
+  "Hazard ratio of stomatitis, twofold TN-Cmin", 1.092, hr_st[2] / hr_st[1],
+  "Hazard ratio of infection, twofold TN-Cmin", 1.060, hr_inf[2] / hr_inf[1]
+)
+checks |>
+  dplyr::rename("Quantity" = quantity, "Published" = published, "Model" = model) |>
+  knitr::kable(digits = 4, caption = "Printed ratios recovered from the packaged models.")
+# Pure arithmetic on the same numbers: a tight bound is correct here.
+stopifnot(max(abs(checks$model / checks$published - 1)) < 1e-9)
+```
+
+## Internal consistency of the printed intervals
+
+Only point estimates and 95% confidence intervals are printed. A Wald
+interval is symmetric on the log scale, so the geometric centre of each
+interval should return its point estimate. This confirms that every ratio
+was estimated on the log scale, and it is the basis for taking the
+geometric centre of the 5.3 ng/mL interval, which has no printed point
+estimate, as the anchor of the seizure-frequency model.
+
+```{r ci}
+ci <- tibble::tribble(
+  ~quantity, ~estimate, ~lower, ~upper,
+  "OR, twofold TN-Cmin", 2.17, 1.339, 3.524,
+  "OR, baseline SF", 0.978, 0.959, 0.998,
+  "SF ratio, twofold TN-Cmin", 0.72, 1 - 0.42, 1 - 0.12,
+  "HR stomatitis", 1.092, 0.866, 1.376,
+  "HR infection", 1.060, 0.85, 1.33,
+  "Placebo SF fold change", exp(-0.25), 0.696, 0.879
+) |>
+  mutate(geometric_centre = sqrt(lower * upper),
+         rel_diff = geometric_centre / estimate - 1)
+ci |>
+  dplyr::rename("Quantity" = quantity, "Estimate" = estimate, "Lower" = lower,
+                "Upper" = upper, "Geometric centre" = geometric_centre,
+                "Relative difference" = rel_diff) |>
+  knitr::kable(digits = 4, caption = "Geometric centre of each printed 95% CI against its point estimate. The placebo estimate is the '-0.25' line of Figure 3D.")
+# The printed bounds carry two to four significant digits, so allow 1.5%.
+stopifnot(all(abs(ci$rel_diff) < 0.015))
+```
+
+The placebo row is the decisive one: Figure 3D draws placebo at -0.25 on the
+log scale, and exp(-0.25) = 0.779 matches the geometric centre 0.782 of its
+printed interval, not the arithmetic centre 0.788.
+
+# Seizure response: relative odds against the observed response rates
+
+The conditional logistic model has no intercept, so it predicts odds ratios,
+not probabilities. The paper's response rates by TN-Cmin band give an
+independent check: anchoring the odds at the 3-7 ng/mL band (29.9%, the
+largest band, n = 147) and applying the model's odds ratio predicts the rate
+in the other bands. Each band is represented by its geometric midpoint, the
+< 3 ng/mL band by 2 ng/mL, and baseline seizure frequency is held fixed.
+These are marginal rates over patients with different baseline seizure
+frequencies and age strata, so the comparison is approximate.
+
+```{r response-bands}
+bands <- tibble::tribble(
+  ~band, ~ctrough, ~n, ~observed,
+  "< 3 ng/mL", 2, 15, 0.140,
+  "3-7 ng/mL", sqrt(3 * 7), 147, 0.299,
+  "> 7 to < 9 ng/mL", sqrt(7 * 9), 52, 0.442,
+  "9-15 ng/mL", sqrt(9 * 15), 30, 0.500
+)
+bands$or <- eval_mod("Franz_2018_everolimus_seizure_response",
+                     data.frame(CTROUGH = bands$ctrough, LSR28_BL = ref_sf),
+                     "odds_ratio")
+anchor_odds <- 0.299 / (1 - 0.299) / bands$or[2]
+bands <- bands |>
+  mutate(predicted = anchor_odds * or / (1 + anchor_odds * or))
+bands |>
+  select(band, n, observed, predicted) |>
+  mutate(observed = 100 * observed, predicted = 100 * predicted) |>
+  dplyr::rename("TN-Cmin band" = band, "n" = n,
+                "Observed response (%)" = observed,
+                "Predicted from odds ratio (%)" = predicted) |>
+  knitr::kable(digits = 1, caption = "Response rate by TN-Cmin band (Results; Figure 3A) against the rate implied by the packaged odds ratio, anchored at the 3-7 ng/mL band.")
+# The three non-anchor bands are small (n = 15-52); their observed 95% CIs
+# span about 30 percentage points (Results), so 10 points is a structural check.
+stopifnot(all(abs(bands$predicted - bands$observed)[-2] < 0.10))
+```
+
+The odds ratio of 2.17 per doubling reproduces the three non-anchor bands to
+within about 5 percentage points, including the < 3 ng/mL band that the paper
+describes as similar to placebo (14.0% observed against 15.0% on placebo).
+
+# Seizure frequency: replication of Figure 3D
+
+```{r fig3d, fig.cap = "Replicates Figure 3D of Franz 2018: predicted change from baseline in log seizure frequency against TN-Cmin. Grey band, the placebo prediction (95% CI 0.696-0.879, line at -0.25). Dotted line, the 5.3 ng/mL threshold."}
+grid <- data.frame(CTROUGH = exp(seq(log(1), log(20), length.out = 60)))
+grid$dlsr28 <- eval_mod("Franz_2018_everolimus_seizure_frequency", grid, "dlsr28")
+ggplot(grid, aes(CTROUGH, dlsr28)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = log(0.696), ymax = log(0.879),
+           alpha = 0.2) +
+  geom_hline(yintercept = -0.25, colour = "grey40") +
+  geom_vline(xintercept = 5.3, linetype = "dotted") +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(x = "TN-Cmin (ng/mL, log scale)",
+       y = "Change from baseline in log seizure frequency") +
+  theme_bw()
+```
+
+The point-estimate line reaches the placebo prediction (-0.25) at about
+`r sprintf("%.1f", 5.3 * (exp(-0.25) / sqrt(0.537 * 0.695))^(1 / log2(0.72)))`
+ng/mL, in line with the paper's observation that patients below 3 ng/mL
+responded like placebo. The 5.3 ng/mL threshold is where the two confidence
+intervals stop overlapping, and the model does not carry those intervals.
+
+```{r sf-bands}
+sf_bands <- tibble::tribble(
+  ~band, ~ctrough, ~n, ~observed_median_reduction,
+  "3-7 ng/mL", sqrt(3 * 7), 147, 35.6,
+  "> 7 to < 9 ng/mL", sqrt(7 * 9), 52, 39.7,
+  "9-15 ng/mL", sqrt(9 * 15), 30, 47.7
+)
+sf_bands$predicted_reduction <- 100 * (1 - eval_mod(
+  "Franz_2018_everolimus_seizure_frequency",
+  data.frame(CTROUGH = sf_bands$ctrough), "sf_ratio"
+))
+sf_bands |>
+  select(band, n, observed_median_reduction, predicted_reduction) |>
+  dplyr::rename("TN-Cmin band" = band, "n" = n,
+                "Observed median reduction (%)" = observed_median_reduction,
+                "Predicted reduction (%)" = predicted_reduction) |>
+  knitr::kable(digits = 1, caption = "Median percentage reduction from baseline in seizure frequency by TN-Cmin band (Results; Figure 3B) against the model's prediction at the band's geometric midpoint.")
+stopifnot(
+  # The lowest band, where most patients sit, agrees closely.
+  abs(sf_bands$predicted_reduction[1] - sf_bands$observed_median_reduction[1]) < 5,
+  # Both rise with exposure.
+  all(diff(sf_bands$predicted_reduction) > 0),
+  all(diff(sf_bands$observed_median_reduction) > 0)
+)
+```
+
+The model agrees with the 3-7 ng/mL band (n = 147) and overpredicts the
+reduction in the two higher bands by about 10 percentage points. The two
+statistics differ: the observed values are medians of each patient's
+percentage reduction, unadjusted for baseline seizure frequency, while the
+model returns a geometric-mean fold change at the typical baseline of the
+published figure. The parameters were not adjusted.
+
+# Safety: relative hazard over the observed exposure range
+
+```{r safety, fig.cap = "Relative hazard of a first stomatitis or infection event against TN-Cmin, relative to a patient at 5 ng/mL. Neither effect is statistically significant."}
+grid_s <- data.frame(CTROUGH = exp(seq(log(1), log(20), length.out = 60)))
+ref5 <- data.frame(CTROUGH = 5)
+safety <- bind_rows(
+  data.frame(grid_s, endpoint = "Stomatitis",
+             hr = eval_mod("Franz_2018_everolimus_stomatitis", grid_s, "hr") /
+               eval_mod("Franz_2018_everolimus_stomatitis", ref5, "hr")),
+  data.frame(grid_s, endpoint = "Infections and infestations",
+             hr = eval_mod("Franz_2018_everolimus_infection", grid_s, "hr") /
+               eval_mod("Franz_2018_everolimus_infection", ref5, "hr"))
+)
+ggplot(safety, aes(CTROUGH, hr, colour = endpoint)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  scale_x_log10() +
+  labs(x = "TN-Cmin (ng/mL, log scale)", y = "Hazard relative to 5 ng/mL",
+       colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Across the recommended 5-15 ng/mL range the hazard of a first stomatitis
+event rises by `r sprintf("%.0f%%", 100 * (1.092^log2(3) - 1))` and that of a
+first infection by `r sprintf("%.0f%%", 100 * (1.060^log2(3) - 1))`.
+
+# PKNCA
+
+There is no PK layer and no concentration-time profile in any of the four
+models, so a non-compartmental analysis does not apply; PKNCA is loaded only
+for consistency with the other articles.
+
+# Assumptions and deviations
+
+* **Power PK model not packaged.** The daily trough was predicted from a
+  linear mixed-effects power model (log trough on log leading daily dose and
+  age subgroup, random patient effect). Its coefficients and variance are not
+  printed anywhere in the paper or its supplement, so it cannot be packaged,
+  and the dose recommendations of Table 2 and the titration simulation of
+  Figure 4 cannot be reproduced. Users must supply TN-Cmin themselves.
+  Table S1 (median dose-normalised trough by age and CYP3A4/P-gp inducer
+  status) is descriptive and is not a fitted model.
+* **No intercept for the response model.** The conditional logistic
+  regression is stratified by age subgroup, so its stratum intercepts are
+  conditioned out and never estimated; the model returns odds ratios only,
+  against a reference patient at TN-Cmin = 1 ng/mL with zero baseline
+  seizures.
+* **No baseline hazard for the safety models.** As for any Cox model; only
+  ratios of `hr` are meaningful. The extended Cox models used TN-Cmin as a
+  time-varying covariate over four intervals (titration and maintenance
+  periods of the core and extension phases, Methods); the printed hazard
+  ratios are for the core phase (Results).
+* **Per-doubling scale of the hazard ratios.** The Results print the hazard
+  ratios without a unit; the Abstract states that the analysis concerned
+  twofold increases in TN-Cmin, which matches the Methods' per-doubling odds
+  ratio. The models use log2(TN-Cmin).
+* **Unit of the baseline seizure-frequency odds ratio.** The Results give
+  0.978 per unit of baseline SF without a unit. The Methods define SF as
+  seizures per day, so the model applies 0.978 per seizure per day, linearly.
+  The responder definition uses the average weekly seizure frequency; if the
+  paper's regression used seizures per week, the per-day effect would be
+  0.978^7 = 0.856. The exposure odds ratio does not depend on this.
+* **Baseline seizure frequency column.** The model takes the canonical
+  `LSR28_BL` (natural log of seizures per 28 days) and converts it back to
+  seizures per day with `exp(LSR28_BL) / 28`.
+* **Seizure-frequency model anchored on the printed prediction.** The
+  regression's intercept and baseline-SF coefficient are not printed. The
+  model is anchored instead on the printed 95% CI of the predicted fold
+  change at TN-Cmin = 5.3 ng/mL (0.537-0.695), using its geometric centre
+  0.611, which the placebo interval shows is the right centre (see the CI
+  check above). The prediction therefore applies at the typical baseline
+  seizure frequency of Figure 3D and carries no baseline-SF dependence.
+* **Placebo not modelled.** Placebo patients have no exposure (log2(0) is
+  undefined); the placebo fold change (0.782, 95% CI 0.696-0.879) is given
+  here for comparison only.
+* **Age strata.** All four regressions are stratified by age subgroup, which
+  only affects the unencoded intercepts or baseline hazards, so no age
+  covariate is needed.
+
+## Errata
+
+Europe PMC lists no erratum or correction for Franz 2018 (checked
+2026-12-31).
