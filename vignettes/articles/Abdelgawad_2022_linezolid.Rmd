@@ -1,0 +1,619 @@
+---
+title: "Linezolid (Abdelgawad 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Abdelgawad 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Abdelgawad_2022_linezolid"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Abdelgawad_2022_linezolid"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=10052>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/6954-PAGE2022.poster.Noha.Abdelgawad.Final.pdf>
+
+This model describes the plasma and lumbar cerebrospinal fluid (CSF)
+pharmacokinetics of oral linezolid in HIV-positive adults with tuberculous
+meningitis (TBM) co-treated with high-dose rifampicin (35 mg/kg/day) in the
+Phase 2b LASER-TBM study, as presented at PAGE 30 (2022, Abstract 10052 and
+accompanying poster).
+
+**Relation to `Abdelgawad_2024_linezolid`.** This PAGE 2022 presentation is an
+earlier interim analysis of the same 30-participant LASER-TBM cohort that was
+later published in full and packaged as `Abdelgawad_2024_linezolid`. Both models
+share the same structural backbone (Savic transit absorption, one-compartment
+Michaelis-Menten elimination scaled allometrically on fat-free mass, and a
+hypothetical CSF effect compartment with a broken-stick CSF total protein effect
+on the pseudo-partition coefficient), but their parameter estimates differ by
+more than rounding (`CLmax` 6.82 vs 7.25 L/h, `km` 33.3 vs 27.2 mg/L, `V` 41.5
+vs 40.8 L, `MTT` 0.234 vs 0.211 h, `NN` 4.27 vs 5.68, `ke0` 0.192 vs 0.198 1/h,
+`PPCmax` 0.377 vs 0.365, CSF proportional error 85.8% vs 91.5%), and this 2022
+poster freely estimated both the CSF protein breakpoint (`0.979` vs `1.18` g/L)
+and the fractional slope (`1.38` per g/L, whereas `Abdelgawad_2024_linezolid`
+fixed the intercept to zero so the slope was constrained to `1 / 1.18 = 0.847`).
+
+# Population
+
+The analysis used data from the experimental linezolid arms of LASER-TBM, a
+Phase 2b randomized trial enrolling HIV-positive adults with tuberculous
+meningitis across four public hospitals in South Africa. Thirty participants
+received oral linezolid 1200 mg once daily for the first 28 days followed by
+600 mg once daily for the next 28 days, alongside high-dose rifampicin
+(35 mg/kg/day), isoniazid, pyrazinamide, and ethambutol, with or without
+high-dose aspirin. The poster reports 247 plasma concentrations (the abstract
+text states 237) and 28 lumbar CSF concentrations measured by LC-MS/MS
+(LLOQ 0.1 mg/L for both matrices). Intensive plasma sampling was collected on
+day 3 (predose and 0.5, 1, 2, 3, 6, 8-10, and 24 h post-dose) and sparse plasma
+sampling on day 28 (predose, 2, and 4 h post-dose), with one lumbar CSF sample
+per visit randomised across 1-3, 3-6, 6-10, and 24 h post-dose windows.
+
+Baseline demographics are given in poster Table 1 (`N = 30`): median age
+40 years (range 27-56), 12 females (40%) and 18 males (60%), median weight
+59 kg (range 30-96; abstract text reports 60 kg), median height 1.61 m
+(range 1.48-1.80, available for 12/30 participants), median fat-free mass 45 kg
+(range 30-59, available for 12/30 participants; missing heights were imputed via
+multiple regression on weight and sex), and median CSF protein 1.46 g/L
+(range 0.310-55.0, available for 17/30 participants).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Abdelgawad_2022_linezolid")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Abdelgawad_2022_linezolid.R`. Final
+parameter estimates and structural equations come from the PAGE 2022 poster
+(Table 2, Figure 1, Figure 2, and Results text), which supersedes the earlier
+linear-elimination summary printed in the conference abstract text.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvmax` | log(6.82 * 33.3) = log(227.106 mg/h) | Poster Table 2 `CLmax` 6.82 (5.94-7.82) L/h and `km` 33.3 (20.5-48.7) mg/L; Poster Figure 1 `Vmax = CLmax * km` |
+| `lkm` | log(33.3 mg/L) | Poster Table 2 `km` 33.3 (20.5-48.7) mg/L |
+| `lvc` | log(41.5 L) | Poster Table 2 `V` 41.5 (39.1-44.0) L |
+| `lka` | log(1.21 1/h) | Poster Table 2 `ka` 1.21 (0.894-1.70) 1/h |
+| `lmtt` | log(0.234 h) | Poster Table 2 `MTT` 0.234 (0.132-0.339) h |
+| `lntr` | log(4.27) | Poster Table 2 `NN` 4.27 (2.02-6.92) |
+| `lfdepot` | fixed(log(1)) | Poster Table 2 `F` 1 Fixed |
+| `lke0` | log(0.192 1/h) | Poster Table 2 `k_P-CSF` 0.192 (0.0980-0.284) 1/h; footnote c t1/2 3.61 (2.44-7.07) h |
+| `lkp_csf` | log(0.377) | Poster Table 2 `PPC` 0.377 (0.284-0.507) |
+| `csf_total_protein_breakpoint` | 0.979 g/L | Poster Table 2 `CSF protein max PPC` 0.979 (0.718-1.36) mg/mL (`1 mg/mL = 1 g/L`) |
+| `e_csf_tpro_kp_csf` | 1.38 1/(g/L) | Poster Table 2 `CSF protein effect on PPC slope` 1.38 (0.799-2.08) `(mg/mL)^-1`; Poster Figure 2 |
+| `e_ffm_vmax` | fixed(0.75) | Poster Results ("Clearance and volume were allometrically scaled by FFM"); theory-based 0.75 assumed |
+| `e_ffm_vc` | fixed(1) | Poster Results ("Clearance and volume were allometrically scaled by FFM"); theory-based 1 assumed |
+| `etalvmax` | 0.010404 = 0.102^2 | Poster Table 2 BSV in `CLmax` 10.2% (6.32-13.0) |
+| `etabvv_vmax_1`, `_2` | 0.046225 = 0.215^2 | Poster Table 2 BVV in `CLmax` 21.5% (16.7-26.8); two PK visits (day 3 and day 28) |
+| `etaiov_ka_1` .. `_5` | 0.900601 = 0.949^2 | Poster Table 2 BOV in `ka` 94.9% (71.3-119) |
+| `etaiov_mtt_1` .. `_5` | 1.7689 = 1.33^2 | Poster Table 2 BOV in `MTT` 133% (96.0-169) |
+| `propSd` | 0.196 | Poster Table 2 Plasma proportional error 19.6% (17.7-22.7) |
+| `addSd` | 0.396 mg/L | Poster Table 2 Plasma additive error 0.396 (0.195-0.574) mg/L |
+| `propSd_Ccsf` | 0.858 | Poster Table 2 CSF proportional error 85.8% (68.8-97.1) |
+| `addSd_Ccsf` | fixed(0.02) mg/L | Poster Table 2 CSF additive error 0.02 Fixed mg/L; footnote d (20% of 0.1 mg/L LLOQ) |
+| `d/dt(depot) = transit(ntr, mtt, fdepot) - ka * depot`, `f(depot) = 0` | n/a | Poster Figure 1 (transit chain `ktr` into Gut depot, `ka` into Plasma) |
+| `d/dt(central) = ka * depot - vmax * Cc / (km + Cc)` | n/a | Poster Figure 1 (eliminating rate `(Vmax / (km + Cp)) / V`) |
+| `d/dt(csf) = ke0 * (kp_csf * Cc - csf)` | n/a | Poster Figure 1 (hypothetical Lumbar CSF effect compartment, `k_P-CSF` and `PPC_P-CSF`) |
+| `kp_csf = PPCmax * max(0, 1 + slope * (min(CSF_TPRO, brk) - brk))` | n/a | Poster Table 2 and Figure 2 (see Assumptions and deviations) |
+
+# Structural checks
+
+Several quantities reported in the poster follow directly by arithmetic from the
+packaged parameter values and can be verified deterministically.
+
+```{r structural-checks}
+mod <- readModelDb("Abdelgawad_2022_linezolid")
+th <- rxode2::rxode(mod)$theta
+
+clmax_mod <- exp(th[["lvmax"]]) / exp(th[["lkm"]])
+t_half_eq <- log(2) / exp(th[["lke0"]])
+ppc_max <- exp(th[["lkp_csf"]])
+brk <- th[["csf_total_protein_breakpoint"]]
+slp <- th[["e_csf_tpro_kp_csf"]]
+ppc_step_01 <- ppc_max * slp * 0.1
+x_zero <- brk - 1 / slp
+ppc_med <- ppc_max * max(0, 1 + slp * (min(1.46, brk) - brk))
+
+structural <- tibble::tibble(
+  Quantity = c(
+    "Maximal clearance CLmax = Vmax / km (L/h)",
+    "Plasma-CSF equilibration half-life = log(2) / ke0 (h)",
+    "PPC increase per 0.1 mg/mL CSF protein below breakpoint",
+    "Extrapolated CSF protein where linear PPC reaches 0 (g/L)",
+    "PPC at Table 1 median CSF protein of 1.46 g/L (fraction)"
+  ),
+  Model = c(clmax_mod, t_half_eq, ppc_step_01, x_zero, ppc_med),
+  Published = c(6.82, 3.61, 0.0512, NA_real_, 0.38),
+  Source = c(
+    "Poster Table 2 CLmax",
+    "Poster Table 2 footnote c ('3.61 hours')",
+    "Poster Results text ('+0.0512 per 0.1 mg/mL')",
+    "Poster Figure 2 lower left intercept (~0.25 g/L)",
+    "Poster Results / Conclusions ('on average 38%')"
+  )
+)
+
+knitr::kable(
+  structural,
+  digits = 4,
+  caption = "Exact structural relationships versus values reported on the PAGE 2022 poster."
+)
+
+stopifnot(
+  abs(clmax_mod - 6.82) < 1e-6,
+  abs(t_half_eq - 3.61) < 0.01,
+  abs(ppc_step_01 - 0.0512) / 0.0512 < 0.02
+)
+```
+
+The equilibration half-life reproduces the poster's `3.61 h` to three
+significant figures (`3.6101 h`), and the absolute PPC increment per `0.1 mg/mL`
+of CSF protein (`0.377 * 1.38 * 0.1 = 0.0520`) matches the poster's prose value
+(`0.0512`) within 1.6%.
+
+# Virtual cohort
+
+Original observed data are not publicly available. The virtual cohort below uses
+the baseline cohort medians from poster Table 1 (`FFM = 45 kg`,
+`CSF_TPRO = 1.46 g/L`), dosed once daily to steady state with the two trial
+regimens: `1200 mg` daily (days 1-28) and `600 mg` daily (days 29-56). Two
+hundred virtual participants per dose arm carry the published random effects.
+
+```{r cohort}
+set.seed(20220628)
+
+tau <- 24        # dosing interval (h)
+n_dose <- 8      # daily doses to reach steady state
+t_end <- tau * n_dose
+n_per_arm <- 200 # cap: never more than 200 participants per arm
+
+make_arm <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  dosing <- tidyr::expand_grid(
+    id = ids,
+    time = seq(0, tau * (n_dose - 1), by = tau)
+  ) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "depot")
+  # Observations point to ODE state `central` with `dvid = 1L` because the model
+  # declares two endpoints (Cc and Ccsf); rxSolve returns both observables.
+  obs <- tidyr::expand_grid(
+    id = ids,
+    time = seq(0, t_end, by = 0.25)
+  ) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::mutate(
+      FFM = 45,        # poster Table 1 median fat-free mass (kg)
+      CSF_TPRO = 1.46, # poster Table 1 median CSF protein (g/L)
+      OCC = 1,
+      treatment = paste(dose, "mg")
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(1200, id_offset = 0L),
+  make_arm(600, id_offset = 1000L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "FFM", "CSF_TPRO"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  dplyr::n_distinct(sim$id) == 2 * n_per_arm,
+  !anyNA(sim$Cc),
+  !anyNA(sim$Ccsf),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Ccsf >= -1e-6 * max(sim$Ccsf))
+)
+
+mod_typical <- rxode2::zeroRe(mod)
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = dplyr::filter(events, id %in% c(1L, 1001L)),
+  keep = c("treatment"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typical$Cc),
+  !anyNA(sim_typical$Ccsf)
+)
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Abdelgawad 2022.", fig.height = 3.5}
+# Replicates poster Figure 2: broken-stick relationship between CSF total
+# protein and the pseudo-partition coefficient, read directly from the model.
+ppc_grid <- tibble::tibble(
+  id = seq_len(80),
+  CSF_TPRO = seq(0.26, 6.0, length.out = 80)
+) |>
+  dplyr::mutate(FFM = 45, OCC = 1) |>
+  tidyr::expand_grid(time = c(0, 1)) |>
+  dplyr::mutate(
+    amt = ifelse(time == 0, 1200, NA_real_),
+    evid = ifelse(time == 0, 1L, 0L),
+    cmt = ifelse(time == 0, "depot", "central"),
+    dvid = ifelse(time == 0, NA_integer_, 1L)
+  )
+
+ppc_curve <- rxode2::rxSolve(
+  mod_typical,
+  events = ppc_grid,
+  keep = "CSF_TPRO",
+  useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::distinct(CSF_TPRO, kp_csf)
+
+stopifnot(
+  !anyNA(ppc_curve$kp_csf),
+  all(abs(ppc_curve$kp_csf[ppc_curve$CSF_TPRO >= brk] - ppc_max) < 1e-6)
+)
+
+ggplot(ppc_curve, aes(CSF_TPRO, kp_csf)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = brk, linetype = "dashed", colour = "blue") +
+  geom_hline(yintercept = ppc_max, linetype = "dotted") +
+  labs(
+    x = "CSF total protein (g/L)",
+    y = "Pseudo-partition coefficient (PPC)",
+    title = "Figure 2 - PPC versus CSF total protein",
+    caption = paste0(
+      "Dashed: estimated breakpoint ", brk, " g/L. ",
+      "Dotted: plateau PPCmax ", ppc_max,
+      " (slope ", slp, " per g/L below breakpoint)."
+    )
+  )
+```
+
+The reproduced broken-stick curve matches poster Figure 2: `PPC` climbs steeply
+from near zero at `CSF_TPRO = 0.26 g/L` through `0.128` at `0.50 g/L` and
+`0.258` at `0.75 g/L`, hitting its plateau of `0.377` at the `0.979 g/L`
+breakpoint and remaining flat thereafter.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Abdelgawad 2022."}
+# Replicates poster Figure 3: steady-state plasma and CSF concentration-time
+# visual predictive check (median and 5th-95th percentile bands). The poster VPC
+# pools predominantly day-3 1200 mg intensive profiles; both 1200 mg and 600 mg
+# steady-state profiles are shown here for completeness.
+profile_band <- sim |>
+  dplyr::filter(time >= t_end - tau) |>
+  dplyr::mutate(tad = time - (t_end - tau)) |>
+  tidyr::pivot_longer(c(Cc, Ccsf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(
+    matrix = factor(
+      dplyr::recode(matrix, Cc = "Plasma", Ccsf = "CSF"),
+      levels = c("Plasma", "CSF")
+    )
+  ) |>
+  dplyr::group_by(treatment, matrix, tad) |>
+  dplyr::summarise(
+    lo = quantile(conc, 0.05),
+    md = quantile(conc, 0.50),
+    hi = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(profile_band, aes(tad, md, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~matrix) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Linezolid concentration (mg/L)",
+    colour = "Daily dose",
+    fill = "Daily dose",
+    title = "Figure 3 - Steady-state plasma and CSF concentration-time profiles",
+    caption = "Lines: simulated median; ribbons: 5th-95th percentiles (n = 200 per arm, FFM = 45 kg, CSF protein = 1.46 g/L)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+For the 1200 mg once-daily regimen (which constitutes the intensive day-3 plasma
+data in poster Figure 3), the simulated plasma median peaks near 24 mg/L around
+2.5 h post-dose and declines to ~1.6 mg/L at 24 h, matching the observed and
+simulated median trajectory in poster Figure 3. In CSF, the 3.61 h equilibration
+half-life damps the peak and delays Tmax to ~7.5 h while sustaining trough
+concentrations near 1.6 mg/L.
+
+# PKNCA validation
+
+Neither the PAGE 2022 abstract nor the accompanying poster reports a summary
+table of non-compartmental parameters. Below, steady-state exposures over the
+final 24 h dosing interval are computed with `PKNCA` for both matrices and both
+dosing regimens, followed by two exact structural checks (steady-state CSF/plasma
+mass balance and saturable-elimination nonlinearity).
+
+```{r pknca}
+ss_start <- t_end - tau
+ss_end <- t_end
+
+nca_one <- function(conc_col) {
+  vals <- sim[[conc_col]]
+  stopifnot(
+    !anyNA(vals),
+    all(vals >= -1e-6 * max(vals))
+  )
+
+  sim_nca <- sim |>
+    dplyr::transmute(id, time, treatment, Cc = pmax(.data[[conc_col]], 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time-zero row per (treatment, id) so PKNCA anchors the profile
+  # cleanly without missing-start warnings.
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(treatment, id, time, .keep_all = TRUE) |>
+    dplyr::arrange(treatment, id, time)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+
+  dose_df <- events |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment)
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+
+  intervals <- data.frame(
+    start = ss_start,
+    end = ss_end,
+    cmax = TRUE,
+    tmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_plasma <- nca_one("Cc")
+nca_csf <- nca_one("Ccsf")
+
+c24 <- sim |>
+  dplyr::filter(time == ss_end) |>
+  dplyr::select(id, treatment, Plasma = Cc, CSF = Ccsf) |>
+  tidyr::pivot_longer(c(Plasma, CSF), names_to = "matrix", values_to = "PPORRES") |>
+  dplyr::mutate(PPTESTCD = "ctrough")
+
+simulated_long <- dplyr::bind_rows(
+  as.data.frame(nca_plasma$result) |> dplyr::mutate(matrix = "Plasma"),
+  as.data.frame(nca_csf$result) |> dplyr::mutate(matrix = "CSF")
+) |>
+  dplyr::select(id, treatment, matrix, PPTESTCD, PPORRES) |>
+  dplyr::bind_rows(c24) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "ctrough"))
+
+nca_summary <- simulated_long |>
+  dplyr::group_by(matrix, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.2f (%.2f - %.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(matrix, treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(matrix, treatment, cmax, tmax, auclast, ctrough) |>
+  dplyr::rename(
+    "Matrix" = matrix,
+    "Daily dose" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "C24 (mg/L)" = ctrough
+  )
+
+knitr::kable(
+  nca_summary,
+  caption = "Simulated steady-state NCA metrics (median and 5th-95th percentile, n = 200 per arm, FFM = 45 kg, CSF protein = 1.46 g/L)."
+)
+```
+
+## Mass balance: steady-state CSF/plasma AUC ratio equals PPC
+
+Integrating `d(csf)/dt = ke0 * (kp_csf * Cc - csf)` over a complete steady-state
+dosing interval gives `AUC_csf / AUC_plasma = kp_csf` identically for every
+subject, regardless of dose, absorption kinetics, or saturable elimination.
+
+```{r mass-balance}
+auc_ratio <- simulated_long |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, matrix, treatment, PPORRES) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = PPORRES) |>
+  dplyr::mutate(ratio = CSF / Plasma)
+
+ppc_expected <- ppc_max * max(0, 1 + slp * (min(1.46, brk) - brk))
+
+auc_ratio |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    min_ratio = min(ratio),
+    med_ratio = median(ratio),
+    max_ratio = max(ratio),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(expected = ppc_expected) |>
+  dplyr::rename(
+    "Daily dose" = treatment,
+    "Subjects" = n,
+    "Min ratio" = min_ratio,
+    "Median ratio" = med_ratio,
+    "Max ratio" = max_ratio,
+    "Expected (PPC)" = expected
+  ) |>
+  knitr::kable(
+    digits = 5,
+    caption = "Per-subject steady-state CSF/plasma AUC ratio versus expected PPC."
+  )
+
+stopifnot(max(abs(auc_ratio$ratio - ppc_expected)) < 0.005 * ppc_expected)
+```
+
+## Saturable elimination
+
+Michaelis-Menten elimination (`km = 33.3 mg/L`) implies more-than-dose-proportional
+steady-state plasma exposure when doubling the daily dose from 600 mg to 1200 mg.
+Checking on the deterministic typical profiles with `PKNCA` confirms this directly.
+
+```{r nonlinearity}
+typ_conc <- sim_typical |>
+  dplyr::select(id, time, treatment, Cc) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+typ_dose <- events |>
+  dplyr::filter(id %in% c(1L, 1001L), evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+typ_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(typ_conc, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(typ_dose, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = ss_start, end = ss_end, auclast = TRUE)
+  )
+)
+
+typ_auc <- as.data.frame(typ_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::transmute(
+    treatment,
+    auc = PPORRES,
+    dose = as.numeric(sub(" mg", "", treatment)),
+    dose_norm_auc = auc / dose
+  )
+
+typ_auc |>
+  dplyr::select(treatment, auc, dose_norm_auc) |>
+  dplyr::rename(
+    "Daily dose" = treatment,
+    "Typical AUC0-24 (mg*h/L)" = auc,
+    "Dose-normalised AUC (mg*h/L per mg)" = dose_norm_auc
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Typical-subject steady-state plasma AUC showing saturable-elimination nonlinearity."
+  )
+
+auc_ratio_dose <- typ_auc$dose_norm_auc[typ_auc$dose == 1200] /
+  typ_auc$dose_norm_auc[typ_auc$dose == 600]
+stopifnot(auc_ratio_dose > 1.15)
+```
+
+# Assumptions and deviations
+
+## Errata and source discrepancies
+
+- **Poster final model supersedes the conference abstract text.** The PAGE 2022
+  abstract text describes an earlier linear-elimination model (237 plasma
+  samples, `CL/F = 5 L/h`, `V/F = 37 L`, `PPC = 29%`, `keq = 0.198 1/h`, and
+  BOV on bioavailability `F`). The accompanying PAGE 2022 poster reports the
+  updated final model (247 plasma samples, Michaelis-Menten elimination with
+  `CLmax = 6.82 L/h`, `km = 33.3 mg/L`, `V = 41.5 L`, `PPC = 0.377`,
+  `keq = 0.192 1/h`, and the CSF total protein effect on `PPC`). The poster's
+  final model is packaged here.
+- **CSF protein broken-stick slope versus poster text and Figure 2 axis typo.**
+  Poster Table 2 reports `PPC = 0.377`, breakpoint `CSF protein max PPC = 0.979 mg/mL`,
+  and `CSF protein effect on PPC slope = 1.38 (mg/mL)^-1`, while the poster text
+  states that for each `0.1 mg/mL` increase in CSF protein, PPC increases by
+  `0.0512` up to `0.979 mg/mL`. Under the fractional-slope broken-stick
+  parameterisation `PPC = PPCmax * (1 + slope * (CSF_TPRO - breakpoint))` below
+  the breakpoint, the absolute increase per `0.1 mg/mL` is
+  `0.377 * 1.38 * 0.1 = 0.0520`, agreeing with `0.0512` within 1.6% (consistent
+  with rounding or pre-SIR intermediates in the poster prose) and matching
+  poster Figure 2 visually (zero crossing near `0.254 g/L`, `PPC = 0.128` at
+  `0.50 g/L`, `PPC = 0.258` at `0.75 g/L`, and plateau `0.377` at `0.979 g/L`).
+  Below `0.979 - 1 / 1.38 = 0.254 g/L` (below the observed dataset minimum), the
+  linear multiplier would become negative, so the packaged model floors it at
+  `0`. Note also that poster Figure 2 misprints its x-axis label as `mg/L`
+  rather than `mg/mL` (`= g/L`, as used in Table 1 and Table 2).
+- **Allometric exponents and reference fat-free mass not printed on poster.**
+  The poster states that clearance and volume were allometrically scaled by FFM
+  but does not print the exponents or reference FFM (Table 2 places superscript
+  `b` on `CLmax`, `V`, and plasma additive error, while footnote `b` prints only
+  the LLOQ lower-limit note for additive error). Theory-based allometric
+  exponents (`0.75` on `Vmax`/`CLmax`, `1` on `V`) are encoded as `fixed()`, and
+  the poster Table 1 cohort median `FFM = 45 kg` is used as the reference
+  (corroborated by the Figure 3 VPC plasma peak of ~24-25 mg/L at 1200 mg and by
+  the later publication `Abdelgawad_2024_linezolid`).
+- **Baseline weight discrepancy.** Poster Table 1 lists median weight as 59 kg
+  (30-96 kg), whereas the conference abstract text lists 60 kg (30-96 kg); both
+  are noted in `population`.
+- **Errata check.** As a conference abstract and poster (no DOI), no formal
+  corrigendum applies as of 2026-12-29; the subsequent peer-reviewed analysis of
+  the LASER-TBM cohort is packaged separately as `Abdelgawad_2024_linezolid`.
+
+## Other modelling assumptions
+
+- **No unreported IIV or residual error required `fixed(0)`.** Poster Table 2
+  reports point estimates and 95% CIs for all random-effect and residual-error
+  terms in the model (BSV on `CLmax`, BVV on `CLmax`, BOV on `ka` and `MTT`, and
+  combined proportional-plus-additive residual error in both plasma and CSF,
+  with CSF additive error fixed to `0.02 mg/L`).
+- **Reported variabilities are omega standard deviations on the log scale.**
+  Consistent with the UCT Pharmacometrics reporting convention verified in
+  `Abdelgawad_2024_linezolid`, tabulated BSV, BVV, and BOV percentages are taken
+  as `100 * sqrt(omega^2)` rather than `100 * sqrt(exp(omega^2) - 1)`, so
+  packaged variances are `(percentage / 100)^2`.
+- **Occasion structure and visit mapping.** The poster depicts two PK visits
+  (day 3 and day 28) and estimates BVV on `CLmax` plus BOV on `ka` and `MTT`,
+  without stating the number of dosing occasions. The five-occasion multiplexer
+  (`OCC` 1-5, with occasions 1, 2, 5 mapped to day 3 and occasions 3, 4 mapped
+  to day 28) aligns with `Abdelgawad_2024_linezolid` for the same LASER-TBM
+  dataset so identical event tables work across both models; repeated variances
+  are pinned with `fix()`.
+- **Derived `Vmax` parameterisation.** The canonical nlmixr2lib parameter for
+  Michaelis-Menten maximum rate is `lvmax`, so `lvmax = log(6.82 * 33.3)` is
+  encoded directly from `CLmax * km` (matching poster Figure 1). Because `km`
+  carries no random effect, placing BSV and BVV on `vmax` is mathematically
+  identical to placing them on `CLmax`.
+- **Covariates tested and not retained.** Abstract Results report that duration
+  of rifampicin treatment on `CL/F` and `F`, creatinine clearance on `CL/F`, and
+  age on `CL/F` were tested and not statistically significant; none are encoded.
+  The model is conditional on the high-dose rifampicin co-treatment background
+  of LASER-TBM.
+- **Height imputation and BLQ censoring.** Imputation of missing heights (18/30
+  participants) and LC-MS/MS LLOQ censoring (`0.1 mg/L`) are estimation-time
+  data-handling procedures rather than structural model equations and are not
+  reproduced in `model()`.
+- **`non-mu referenced` note.** Expected on model load because the occasion
+  multiplexers place the IOV/BVV etas outside a simple mu-referenced expression.

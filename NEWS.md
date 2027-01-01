@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ravix 2022 (`Ravix_2022_lacosamide`, PAGE 30 Abstr 10027) one-compartment oral and IV lacosamide population PK model -- adults and children older than 4 years with epilepsy under routine therapeutic drug monitoring, with allometric body weight scaling and a power creatinine clearance effect on clearance.
+- Add Abdelgawad 2022 linezolid ([PAGE 30 (2022) Abstr 10052](https://www.page-meeting.org/?abstract=10052)) -- HIV-positive adults with tuberculous meningitis, plasma and cerebrospinal fluid.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
