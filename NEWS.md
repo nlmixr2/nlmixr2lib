@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kristensen 2026 insulin icodec ([doi:10.1007/s40262-026-01710-9](https://doi.org/10.1007/s40262-026-01710-9)) -- adults with type 1 or type 2 diabetes on once-weekly icodec in the phase II and ONWARDS 2, 3, 4 and 6 trials.
+
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
 - Add Park 2018 remifentanil probability of adequate sedation ([doi:10.17245/jdapm.2018.18.5.295](https://doi.org/10.17245/jdapm.2018.18.5.295)) -- ASA I-II adults undergoing maxillary plate removal under dexmedetomidine sedation.

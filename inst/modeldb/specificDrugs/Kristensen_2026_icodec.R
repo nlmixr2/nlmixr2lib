@@ -15,7 +15,7 @@ Kristensen_2026_icodec <- function() {
     "The Effect of Intrinsic Factors on the Pharmacokinetics of Once-Weekly",
     "Insulin Icodec in Type 1 and Type 2 Diabetes: A Population",
     "Pharmacokinetic Analysis of Phase II and Phase III Trials.",
-    "Clin Pharmacokinet. 2026. doi:10.1007/s40262-026-01710-9",
+    "Clin Pharmacokinet. 2026;65(12):1891-1903. doi:10.1007/s40262-026-01710-9",
     "(Electronic Supplementary Material Table S3, full model).",
     "Unit conversion 1 U icodec = 6 nmol from the 700 U/mL formulation and its",
     "4,200 nmol/mL strength (Philis-Tsimikas A et al. Drugs. 2025;85:1253-1268.",
@@ -134,35 +134,99 @@ Kristensen_2026_icodec <- function() {
       source_name = "Ethnicity"
     ),
     ADA_PEAK_TITER_QUARTILE_1 = list(
-      description = "Anti-insulin icodec antibody positive with peak titre in the first quartile (1 = yes)",
+      description = paste(
+        "Anti-insulin icodec antibody peak-titre band 1 (1 = antibody-positive",
+        "with peak titre in the first quartile of the antibody-positive",
+        "peak-titre distribution, as banded by the authors; 0 = otherwise).",
+        "The authors' band cut-points are unpublished, so it cannot be derived",
+        "from ADA_TITER"
+      ),
       units = "(binary)",
       type = "binary",
-      reference_category = "0; all four quartile indicators 0 = antibody-negative (the paper's reference)",
-      notes = "Quartiles of peak titre among antibody-positive participants; cut-points not printed.",
+      reference_category = paste(
+        "0; all four ADA_PEAK_TITER_QUARTILE_* indicators 0 = antibody-negative,",
+        "the paper's reference"
+      ),
+      notes = paste(
+        "The quartile band is the authors' own: quartiles of each",
+        "participant's peak titre over the trial among the antibody-positive",
+        "participants of this analysis, of unequal size because many peak",
+        "titres tied (Table 4 footnote d; 348 (28.0%) of 1244 in band 1). The",
+        "cut-point titres are not printed; supply the band as data. At most one",
+        "of the four indicators is 1."
+      ),
       source_name = "Ab pos (1st quartile)"
     ),
     ADA_PEAK_TITER_QUARTILE_2 = list(
-      description = "Anti-insulin icodec antibody positive with peak titre in the second quartile (1 = yes)",
+      description = paste(
+        "Anti-insulin icodec antibody peak-titre band 2 (1 = antibody-positive",
+        "with peak titre in the second quartile of the antibody-positive",
+        "peak-titre distribution, as banded by the authors; 0 = otherwise).",
+        "The authors' band cut-points are unpublished, so it cannot be derived",
+        "from ADA_TITER"
+      ),
       units = "(binary)",
       type = "binary",
-      reference_category = "0",
-      notes = "See ADA_PEAK_TITER_QUARTILE_1.",
+      reference_category = paste(
+        "0; all four ADA_PEAK_TITER_QUARTILE_* indicators 0 = antibody-negative,",
+        "the paper's reference"
+      ),
+      notes = paste(
+        "The quartile band is the authors' own: quartiles of each",
+        "participant's peak titre over the trial among the antibody-positive",
+        "participants of this analysis, of unequal size because many peak",
+        "titres tied (Table 4 footnote d; 237 (19.0%) of 1244 in band 2). The",
+        "cut-point titres are not printed; supply the band as data. At most one",
+        "of the four indicators is 1."
+      ),
       source_name = "Ab pos (2nd quartile)"
     ),
     ADA_PEAK_TITER_QUARTILE_3 = list(
-      description = "Anti-insulin icodec antibody positive with peak titre in the third quartile (1 = yes)",
+      description = paste(
+        "Anti-insulin icodec antibody peak-titre band 3 (1 = antibody-positive",
+        "with peak titre in the third quartile of the antibody-positive",
+        "peak-titre distribution, as banded by the authors; 0 = otherwise).",
+        "The authors' band cut-points are unpublished, so it cannot be derived",
+        "from ADA_TITER"
+      ),
       units = "(binary)",
       type = "binary",
-      reference_category = "0",
-      notes = "See ADA_PEAK_TITER_QUARTILE_1.",
+      reference_category = paste(
+        "0; all four ADA_PEAK_TITER_QUARTILE_* indicators 0 = antibody-negative,",
+        "the paper's reference"
+      ),
+      notes = paste(
+        "The quartile band is the authors' own: quartiles of each",
+        "participant's peak titre over the trial among the antibody-positive",
+        "participants of this analysis, of unequal size because many peak",
+        "titres tied (Table 4 footnote d; 192 (15.4%) of 1244 in band 3). The",
+        "cut-point titres are not printed; supply the band as data. At most one",
+        "of the four indicators is 1."
+      ),
       source_name = "Ab pos (3rd quartile)"
     ),
     ADA_PEAK_TITER_QUARTILE_4 = list(
-      description = "Anti-insulin icodec antibody positive with peak titre in the fourth quartile (1 = yes)",
+      description = paste(
+        "Anti-insulin icodec antibody peak-titre band 4 (1 = antibody-positive",
+        "with peak titre in the fourth quartile of the antibody-positive",
+        "peak-titre distribution, as banded by the authors; 0 = otherwise).",
+        "The authors' band cut-points are unpublished, so it cannot be derived",
+        "from ADA_TITER"
+      ),
       units = "(binary)",
       type = "binary",
-      reference_category = "0",
-      notes = "See ADA_PEAK_TITER_QUARTILE_1.",
+      reference_category = paste(
+        "0; all four ADA_PEAK_TITER_QUARTILE_* indicators 0 = antibody-negative,",
+        "the paper's reference"
+      ),
+      notes = paste(
+        "The quartile band is the authors' own: quartiles of each",
+        "participant's peak titre over the trial among the antibody-positive",
+        "participants of this analysis, of unequal size because many peak",
+        "titres tied (Table 4 footnote d; 165 (13.3%) of 1244 in band 4). The",
+        "cut-point titres are not printed; supply the band as data. At most one",
+        "of the four indicators is 1."
+      ),
       source_name = "Ab pos (4th quartile)"
     )
   )
@@ -191,8 +255,13 @@ Kristensen_2026_icodec <- function() {
     weight_p5_p95 = "55.8-116.2 kg",
     sex_female_pct = 41.8,
     race_ethnicity = c(
-      White = 68.4, Asian_Japan = 10.2, Asian_China = 5.6, Asian_other = 9.4,
-      Black = 3.9, Other_or_not_reported = 2.5, HispanicLatino = 13.0
+      White = 68.4,
+      Asian_Japan = 10.2,
+      Asian_China = 5.6,
+      Asian_other = 9.4,
+      Black = 3.9,
+      Other_or_not_reported = 2.5,
+      HispanicLatino = 13.0
     ),
     disease_state = "Type 2 diabetes (76.9%; insulin-naive or insulin-treated) or type 1 diabetes (23.1%)",
     albumin_mean = "4.5 g/dL (SD 0.3); range 3.2-5.4 g/dL",
@@ -210,22 +279,22 @@ Kristensen_2026_icodec <- function() {
     lcl <- log(0.0450); label("Apparent clearance CL/F for the reference individual (L/h)") # ESM Table S3: CL/F = 0.0450 L/h
     lvc <- log(9.79); label("Apparent volume of distribution V/F for the reference individual (L)") # ESM Table S3: V/F = 9.79 L
 
-    e_age_65_74_cl <- 0.956; label("CL/F ratio, age 65-74 y vs 18-64 y (unitless)") # ESM Table S3: 65-74 years/18-64 years = 0.956
-    e_age_ge75_cl <- 0.905; label("CL/F ratio, age >= 75 y vs 18-64 y (unitless)") # ESM Table S3: >=75 years/18-64 years = 0.905
-    e_sexm_cl <- 1.00; label("CL/F ratio, male vs female (unitless)") # ESM Table S3: Male/Female = 1.00
-    e_t1d_cl <- 0.862; label("CL/F ratio, T1D vs T2D (unitless)") # ESM Table S3: T1D/T2D = 0.862
-    e_race_japan_cl <- 0.985; label("CL/F ratio, Asian living in Japan vs White (unitless)") # ESM Table S3: Asian (Japan)/White = 0.985
-    e_race_china_cl <- 1.01; label("CL/F ratio, Asian living in mainland China or Taiwan vs White (unitless)") # ESM Table S3: Asian (China)/White = 1.01
-    e_race_asian_oth_cl <- 0.937; label("CL/F ratio, Asian living in other countries vs White (unitless)") # ESM Table S3: Asian (other countries)/White = 0.937
-    e_race_black_cl <- 0.922; label("CL/F ratio, Black or African American vs White (unitless)") # ESM Table S3: Black or African American/White = 0.922
-    e_hispanic_cl <- 1.02; label("CL/F ratio, Hispanic or Latino vs not (unitless)") # ESM Table S3: Hispanic or Latino/Not Hispanic or Latino = 1.02
-    e_wt_cl <- 0.732; label("Body-weight power exponent on CL/F (unitless)") # ESM Table S3: Body weight exponent on CL/F = 0.732
-    e_wt_vc <- 0.703; label("Body-weight power exponent on V/F (unitless)") # ESM Table S3: Body weight exponent on V/F = 0.703
-    e_alb_cl <- 0.25; label("Serum-albumin power exponent on CL/F (unitless)") # ESM Table S3: Serum albumin exponent on CL/F = 0.25
-    e_ada_q1_cl <- 1.01; label("CL/F ratio, antibody-positive peak-titre quartile 1 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (1st quartile)/Ab neg = 1.01
-    e_ada_q2_cl <- 0.999; label("CL/F ratio, antibody-positive peak-titre quartile 2 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (2nd quartile)/Ab neg = 0.999
-    e_ada_q3_cl <- 0.943; label("CL/F ratio, antibody-positive peak-titre quartile 3 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (3rd quartile)/Ab neg = 0.943
-    e_ada_q4_cl <- 0.828; label("CL/F ratio, antibody-positive peak-titre quartile 4 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (4th quartile)/Ab neg = 0.828
+    cov_age_65_74_cl <- 0.956; label("CL/F ratio, age 65-74 y vs 18-64 y (unitless)") # ESM Table S3: 65-74 years/18-64 years = 0.956
+    cov_age_ge75_cl <- 0.905; label("CL/F ratio, age >= 75 y vs 18-64 y (unitless)") # ESM Table S3: >=75 years/18-64 years = 0.905
+    cov_sexm_cl <- 1.00; label("CL/F ratio, male vs female (unitless)") # ESM Table S3: Male/Female = 1.00
+    cov_t1d_cl <- 0.862; label("CL/F ratio, T1D vs T2D (unitless)") # ESM Table S3: T1D/T2D = 0.862
+    cov_region_japan_cl <- 0.985; label("CL/F ratio, Asian living in Japan vs White (unitless)") # ESM Table S3: Asian (Japan)/White = 0.985
+    cov_region_china_cl <- 1.01; label("CL/F ratio, Asian living in mainland China or Taiwan vs White (unitless)") # ESM Table S3: Asian (China)/White = 1.01
+    cov_race_asian_cl <- 0.937; label("CL/F ratio, Asian living in other countries vs White (unitless)") # ESM Table S3: Asian (other countries)/White = 0.937
+    cov_race_black_cl <- 0.922; label("CL/F ratio, Black or African American vs White (unitless)") # ESM Table S3: Black or African American/White = 0.922
+    cov_race_hispanic_cl <- 1.02; label("CL/F ratio, Hispanic or Latino vs not (unitless)") # ESM Table S3: Hispanic or Latino/Not Hispanic or Latino = 1.02
+    cov_wt_cl <- 0.732; label("Body-weight power exponent on CL/F (unitless)") # ESM Table S3: Body weight exponent on CL/F = 0.732
+    cov_wt_vc <- 0.703; label("Body-weight power exponent on V/F (unitless)") # ESM Table S3: Body weight exponent on V/F = 0.703
+    cov_alb_cl <- 0.25; label("Serum-albumin power exponent on CL/F (unitless)") # ESM Table S3: Serum albumin exponent on CL/F = 0.25
+    cov_ada_peak_titer_quartile_1_cl <- 1.01; label("CL/F ratio, antibody-positive peak-titre quartile 1 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (1st quartile)/Ab neg = 1.01
+    cov_ada_peak_titer_quartile_2_cl <- 0.999; label("CL/F ratio, antibody-positive peak-titre quartile 2 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (2nd quartile)/Ab neg = 0.999
+    cov_ada_peak_titer_quartile_3_cl <- 0.943; label("CL/F ratio, antibody-positive peak-titre quartile 3 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (3rd quartile)/Ab neg = 0.943
+    cov_ada_peak_titer_quartile_4_cl <- 0.828; label("CL/F ratio, antibody-positive peak-titre quartile 4 vs antibody-negative (unitless)") # ESM Table S3: Ab pos (4th quartile)/Ab neg = 0.828
 
     # IIV: CV% converted with omega^2 = log(CV^2 + 1). The CL/F-V/F covariance
     # was estimated (Methods) but not printed, so the etas are left uncorrelated.
@@ -250,18 +319,18 @@ Kristensen_2026_icodec <- function() {
     race_china <- RACE_ASIAN * REGION_CHINA * (1 - REGION_JAPAN)
     race_asian_oth <- RACE_ASIAN * (1 - REGION_JAPAN) * (1 - REGION_CHINA)
 
-    cov_cl <- e_age_65_74_cl^age_65_74 * e_age_ge75_cl^age_ge75 *
-      e_sexm_cl^(1 - SEXF) * e_t1d_cl^(1 - DIS_DIAB_TYPE2) *
-      e_race_japan_cl^race_japan * e_race_china_cl^race_china *
-      e_race_asian_oth_cl^race_asian_oth * e_race_black_cl^RACE_BLACK *
-      e_hispanic_cl^RACE_HISPANIC *
-      (WT / wt_ref)^e_wt_cl * (alb_gdl / alb_ref_gdl)^e_alb_cl *
-      e_ada_q1_cl^ADA_PEAK_TITER_QUARTILE_1 * e_ada_q2_cl^ADA_PEAK_TITER_QUARTILE_2 *
-      e_ada_q3_cl^ADA_PEAK_TITER_QUARTILE_3 * e_ada_q4_cl^ADA_PEAK_TITER_QUARTILE_4
+    mult_cl <- cov_age_65_74_cl^age_65_74 * cov_age_ge75_cl^age_ge75 *
+      cov_sexm_cl^(1 - SEXF) * cov_t1d_cl^(1 - DIS_DIAB_TYPE2) *
+      cov_region_japan_cl^race_japan * cov_region_china_cl^race_china *
+      cov_race_asian_cl^race_asian_oth * cov_race_black_cl^RACE_BLACK *
+      cov_race_hispanic_cl^RACE_HISPANIC *
+      (WT / wt_ref)^cov_wt_cl * (alb_gdl / alb_ref_gdl)^cov_alb_cl *
+      cov_ada_peak_titer_quartile_1_cl^ADA_PEAK_TITER_QUARTILE_1 * cov_ada_peak_titer_quartile_2_cl^ADA_PEAK_TITER_QUARTILE_2 *
+      cov_ada_peak_titer_quartile_3_cl^ADA_PEAK_TITER_QUARTILE_3 * cov_ada_peak_titer_quartile_4_cl^ADA_PEAK_TITER_QUARTILE_4
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * cov_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * mult_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
