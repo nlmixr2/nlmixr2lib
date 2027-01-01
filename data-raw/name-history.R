@@ -13,9 +13,10 @@
 #
 # `--record` appends the renames of a map that data-raw/rename-names.R has just
 # applied and that are not committed yet. `<map.tsv>` has the columns `model`,
-# `from`, `to` and optionally `reason`. A row is recorded only when the working
-# tree shows it: the model file at HEAD holds `from`, and the file now holds
-# `to` and fewer of `from`. `kind` is read from the file at HEAD.
+# `from`, `to` and optionally `reason`; a `model` of `*` stands for every model
+# whose file differs from HEAD. A row is recorded only when the working tree
+# shows it: the model file at HEAD holds `from`, and the file now holds `to`
+# and fewer of `from`. `kind` is read from the file at HEAD.
 #
 # `--former-names` writes, into each register entry that a renamed parameter,
 # state or output now belongs to, a `former_names` list of the names that were
@@ -26,9 +27,9 @@
 # the entries. `--check` writes nothing and fails when an entry's list differs
 # from the ledger.
 
-historyDir <- "data-raw/name-history"
+source("data-raw/name-tools.R", local = TRUE)
 
-transformPrefixes <- c("logit", "probit", "l")
+historyDir <- "data-raw/name-history"
 
 # The register a kind of name is recorded in; other kinds have no entry to hold
 # a former name.
@@ -48,12 +49,7 @@ readTsv <- function(path) {
 }
 
 tokenCount <- function(text, name) {
-  hits <- gregexpr(
-    paste0("(?<![A-Za-z0-9_.])", gsub(".", "[.]", name, fixed = TRUE), "(?![A-Za-z0-9_])"),
-    text,
-    perl = TRUE
-  )[[1]]
-  sum(hits > 0L)
+  sum(gregexpr(tokenRegex(name), text, perl = TRUE)[[1]] > 0L)
 }
 
 # What `name` is in a model file: the block that binds it decides.
@@ -80,15 +76,13 @@ kindOf <- function(text, name) {
   "model variable"
 }
 
-modelPaths <- function(root = ".") {
-  files <- list.files(file.path(root, "inst/modeldb"), pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  stats::setNames(files, tools::file_path_sans_ext(basename(files)))
-}
-
-headText <- function(path) {
+# The text of a model file at HEAD, or NA when HEAD has no such file. `path`
+# is the file as modelFiles() names it under `root`.
+headText <- function(path, root = ".") {
+  inRoot <- substring(path, nchar(root) + 2L)
   out <- suppressWarnings(system2(
     "git",
-    c("show", paste0("HEAD:", sub("^[.]/", "", path))),
+    c("-C", shQuote(root), "show", shQuote(paste0("HEAD:./", inRoot))),
     stdout = TRUE,
     stderr = FALSE
   ))
@@ -98,7 +92,23 @@ headText <- function(path) {
   paste(out, collapse = "\n")
 }
 
+# The rows of a rename map with each `*` row repeated for every model in
+# `models` that has no row of its own for that name.
+expandEveryModel <- function(map, models) {
+  every <- map[map$model == "*", , drop = FALSE]
+  named <- map[map$model != "*", , drop = FALSE]
+  for (m in models) {
+    part <- every[!every$from %in% named$from[named$model == m], , drop = FALSE]
+    if (nrow(part)) {
+      part$model <- m
+      named <- rbind(named, part)
+    }
+  }
+  named
+}
+
 recordRenames <- function(step, mapPath, root = ".") {
+  root <- sub("/+$", "", root)
   steps <- readTsv(file.path(root, historyDir, "steps.tsv"))
   if (!step %in% steps$step) {
     stop("`", step, "` is not a step of ", historyDir, "/steps.tsv; add its row first.", call. = FALSE)
@@ -110,12 +120,19 @@ recordRenames <- function(step, mapPath, root = ".") {
   if (is.null(map$reason)) {
     map$reason <- ""
   }
-  paths <- modelPaths(root)
+  paths <- modelFiles(file.path(root, "inst", "modeldb"))
+  if (any(map$model == "*")) {
+    map <- expandEveryModel(map, intersect(changedModels(root), names(paths)))
+  }
   rows <- list()
   skipped <- character()
   for (model in unique(map$model)) {
+    if (!model %in% names(paths)) {
+      skipped <- c(skipped, paste0(model, ": no such model"))
+      next
+    }
     path <- paths[[model]]
-    before <- if (is.null(path)) NA_character_ else headText(path)
+    before <- headText(path, root)
     if (is.na(before)) {
       skipped <- c(skipped, paste0(model, ": no file at HEAD"))
       next
@@ -157,12 +174,18 @@ recordRenames <- function(step, mapPath, root = ".") {
   invisible(new)
 }
 
+# The entry files of a register; a file whose name starts with `_` is its
+# schema or its policies.
+entryFiles <- function(register, root = ".") {
+  files <- list.files(file.path(root, "data-raw/registers", register), pattern = "[.]yaml$", full.names = TRUE)
+  sort(files[!startsWith(basename(files), "_")], method = "radix")
+}
+
 # Entry files of a register, with the names each registers and whether those
 # names are stems (they also cover `<name>_<qualifier>` and the transformed
 # forms) or exact spellings.
 registerEntries <- function(register, root = ".") {
-  files <- list.files(file.path(root, "data-raw/registers", register), pattern = "[.]yaml$", full.names = TRUE)
-  files <- files[!startsWith(basename(files), "_")]
+  files <- entryFiles(register, root)
   stemTypes <- c("log-transformed-pk", "bare-pk", "paper-named-param")
   exact <- character()
   stems <- character()
@@ -177,20 +200,11 @@ registerEntries <- function(register, root = ".") {
   list(exact = exact, stems = stems)
 }
 
-bareName <- function(name) {
-  for (p in transformPrefixes) {
-    if (startsWith(name, p) && nchar(name) > nchar(p)) {
-      return(substring(name, nchar(p) + 1L))
-    }
-  }
-  name
-}
-
 # The entry file that registers `name`: the one that lists it, else the one
 # whose stem is its longest leading run of tokens. NA when the name is declared
 # by its model and has no entry.
 ownerOf <- function(name, entries) {
-  candidates <- unique(c(name, bareName(name)))
+  candidates <- unique(c(name, bareName(name)[["bare"]]))
   for (cand in candidates) {
     if (cand %in% names(entries$exact)) {
       return(entries$exact[[cand]])
@@ -208,13 +222,19 @@ ownerOf <- function(name, entries) {
   NA_character_
 }
 
+# A name as a YAML scalar that reads back as that string: `n`, `yes` and `1e3`
+# are a logical and a number unless quoted.
+yamlName <- function(name) {
+  if (identical(yaml::yaml.load(name), name)) name else paste0("\"", name, "\"")
+}
+
 formerNameLines <- function(rows) {
   out <- "former_names:"
   for (i in seq_len(nrow(rows))) {
     out <- c(
       out,
-      paste0("- name: ", rows$from[[i]]),
-      paste0("  now: ", rows$to[[i]]),
+      paste0("- name: ", yamlName(rows$from[[i]])),
+      paste0("  now: ", yamlName(rows$to[[i]])),
       paste0("  models: ", rows$models[[i]]),
       paste0("  step: ", rows$step[[i]])
     )
@@ -307,10 +327,7 @@ formerNames <- function(write = TRUE, root = ".") {
       blocks[[owner]] <- formerNameLines(counts[counts$owner == owner, , drop = FALSE])
     }
   }
-  allFiles <- unlist(lapply(unique(registerOfKind), function(r) {
-    files <- list.files(file.path(root, "data-raw/registers", r), pattern = "[.]yaml$", full.names = TRUE)
-    files[!startsWith(basename(files), "_")]
-  }))
+  allFiles <- unlist(lapply(unique(registerOfKind), entryFiles, root = root))
   changed <- character()
   for (f in allFiles) {
     old <- readLines(f, warn = FALSE)

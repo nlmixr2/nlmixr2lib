@@ -11,35 +11,25 @@
 # A name that one paper uses belongs in that model's
 # `paper_specific_parameters`, so this adds each unregistered parameter there.
 # A name that reads as a registered concept spelled differently cannot be
-# declared away; those are reported and stop the run, because the name itself
-# has to change.
+# declared away, because the name itself has to change: those are reported, the
+# other names are still declared, and the run ends with status 1.
+#
+# The functions read the package's own rules from its namespace; run as a
+# script, this loads the package from the working tree first.
 #
 # `--compartments` takes a tab-separated file with columns `model` and `name`
 # and adds each name to that model's `paper_specific_compartments`: the states
 # and outputs one paper alone uses, which have no register entry.
 
-modelFile <- function(model, root = ".") {
-  hit <- list.files(
-    file.path(root, "inst", "modeldb"),
-    pattern = paste0("^", model, "[.]R$"),
-    recursive = TRUE,
-    full.names = TRUE
-  )
-  if (length(hit) != 1L) {
-    stop("expected one file for model ", model, ", found ", length(hit))
-  }
-  hit
-}
+source("data-raw/name-tools.R", local = TRUE)
 
 # Top-level statements of the model function's body.
-bodyStatements <- function(exprs) {
-  for (e in as.list(exprs)) {
-    fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
-    if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
-      return(as.list(fn[[3L]])[-1L])
-    }
+bodyStatements <- function(exprs, ns = asNamespace("nlmixr2lib")) {
+  statements <- ns$.modelFileStatements(exprs)
+  if (is.null(statements)) {
+    stop("no model function found")
   }
-  stop("no model function found")
+  statements
 }
 
 # `target` is the declaration a function reads or writes:
@@ -49,6 +39,10 @@ isDeclaration <- function(st, target = "paper_specific_parameters") {
     length(st) == 3L &&
     as.character(st[[1L]])[[1L]] %in% c("<-", "=") &&
     identical(st[[2L]], as.name(target))
+}
+
+otherStatements <- function(statements, target) {
+  Filter(function(st) !isDeclaration(st, target), statements)
 }
 
 declaredNames <- function(statements, target = "paper_specific_parameters") {
@@ -119,8 +113,7 @@ addDeclarations <- function(file, add, drop = character(), target = "paper_speci
   # Nothing but the declaration may differ.
   after <- bodyStatements(parse(text = out, keep.source = FALSE))
   before <- bodyStatements(parse(text = lines, keep.source = FALSE))
-  others <- function(st) !isDeclaration(st, target)
-  if (!identical(Filter(others, after), Filter(others, before))) {
+  if (!identical(otherStatements(after, target), otherStatements(before, target))) {
     stop(file, ": adding the declaration changed another statement")
   }
   if (!setequal(declaredNames(after, target), all)) {
@@ -160,15 +153,14 @@ classifyModel <- function(file, ns, conv, stems) {
 }
 
 # `prune` also takes out of a declaration the names the register holds.
-declareNames <- function(models, write = TRUE, root = ".", prune = FALSE) {
-  suppressMessages(pkgload::load_all(root, quiet = TRUE, export_all = TRUE, helpers = FALSE))
-  ns <- asNamespace("nlmixr2lib")
+declareNames <- function(models, write = TRUE, root = ".", prune = FALSE, ns = asNamespace("nlmixr2lib")) {
   conv <- ns$.nlmixr2libConventions()
   stems <- ns$.registeredParameterStems(force = TRUE)
+  files <- modelFiles(file.path(root, "inst", "modeldb"))
   collisions <- list()
   declaredIn <- character()
   for (m in models) {
-    file <- modelFile(m, root)
+    file <- modelFile(m, files)
     res <- classifyModel(file, ns, conv, stems)
     if (length(res$collide)) {
       collisions[[m]] <- res$collide
@@ -201,8 +193,9 @@ declareCompartments <- function(pairs, write = TRUE, root = ".") {
   if (!all(c("model", "name") %in% names(pairs))) {
     stop("the pairs need the columns `model` and `name`")
   }
+  files <- modelFiles(file.path(root, "inst", "modeldb"))
   for (m in unique(pairs$model)) {
-    file <- modelFile(m, root)
+    file <- modelFile(m, files)
     out <- addDeclarations(file, pairs$name[pairs$model == m], target = "paper_specific_compartments")
     if (write) {
       writeLines(out, file, useBytes = TRUE)
@@ -215,6 +208,7 @@ declareCompartments <- function(pairs, write = TRUE, root = ".") {
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
   write <- !"--check" %in% args
+  suppressMessages(pkgload::load_all(".", quiet = TRUE, export_all = TRUE, helpers = FALSE))
   if ("--compartments" %in% args) {
     pairsFile <- args[[match("--compartments", args) + 1L]]
     declareCompartments(utils::read.delim(pairsFile, stringsAsFactors = FALSE), write = write)
@@ -222,8 +216,7 @@ if (sys.nframe() == 0L) {
   }
   models <- setdiff(args, c("--check", "--changed", "--prune"))
   if ("--changed" %in% args) {
-    changed <- system2("git", c("diff", "--name-only", "HEAD", "--", "inst/modeldb"), stdout = TRUE)
-    models <- c(models, sub("[.]R$", "", basename(changed[endsWith(changed, ".R")])))
+    models <- c(models, changedModels("."))
   }
   if (!length(models)) {
     stop("usage: Rscript data-raw/declare-names.R [--check] [--prune] --changed | <model> ...")

@@ -27,7 +27,7 @@
 # carries meaning (`linCmt()` reads `cl`, `vc`, `ka` by name), so a model that
 # calls `linCmt()` is reported and must be solved before and after.
 
-transformPrefixes <- c("logit", "probit", "l")
+source("data-raw/name-tools.R", local = TRUE)
 
 randomEffectPrefixes <- c("etaiov_", "etaiov", "eta_", "eta", "iov_", "iov", "kappa_", "bsv_", "bov_")
 
@@ -37,16 +37,6 @@ residualStems <- c("propSd", "addSd", "expSd", "lnormSd", "powSd", "pow", "logit
 # of a parameter that happens to share its spelling, changes the model.
 reservedNames <- c("t", "time", "tad", "tafd", "tlast", "tfirst", "dosenum", "podo", "newind", "NEWIND", "pi", "linCmt")
 
-# A whole token, and never the `d` of `d/dt(state)`: a model may bind a
-# variable `d` and still write its derivatives with it.
-tokenRegex <- function(name) {
-  paste0(
-    "(?<![A-Za-z0-9_.])",
-    gsub(".", "[.]", name, fixed = TRUE),
-    "(?![A-Za-z0-9_])(?![ \t]*/[ \t]*dt[ \t]*\\()"
-  )
-}
-
 isDerivative <- function(x) {
   is.call(x) &&
     length(x) == 3L &&
@@ -54,16 +44,6 @@ isDerivative <- function(x) {
     identical(x[[2L]], as.name("d")) &&
     is.call(x[[3L]]) &&
     identical(x[[3L]][[1L]], as.name("dt"))
-}
-
-# `vd` of `lvd`, or the name itself when it carries no transform prefix.
-bareName <- function(name) {
-  for (p in transformPrefixes) {
-    if (startsWith(name, p) && nchar(name) > nchar(p)) {
-      return(c(prefix = p, bare = substring(name, nchar(p) + 1L)))
-    }
-  }
-  c(prefix = "", bare = name)
 }
 
 readRenameMap <- function(file) {
@@ -88,11 +68,6 @@ readRenameMap <- function(file) {
     stop(file, ": two targets for one name: ", paste(unique(paste(map$model, map$from)[twice]), collapse = ", "))
   }
   map
-}
-
-modelFiles <- function(root = "inst/modeldb") {
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  stats::setNames(files, sub("[.]R$", "", basename(files)))
 }
 
 # Every symbol of a parsed file, calls included.
@@ -128,6 +103,31 @@ callsLinCmt <- function(exprs) {
   "linCmt" %in% allSymbols(exprs)
 }
 
+# Whether a model with `symbols` has a name of its own that is `stem` with some
+# of `more` joined to it, on any scale. `more` holds the `_`-separated tokens
+# that stand next to the stem in a longer symbol, nearest first, and `side` says
+# on which side. `propSd_Cc_unbound` is then the error of the output
+# `Cc_unbound`, not of `Cc` in a stratum `unbound`, and `cov_wt_v_central` is an
+# effect on `v_central`, not on `central`.
+ownsLongerName <- function(stem, more, side, symbols) {
+  for (k in seq_along(more)) {
+    joined <- if (side == "after") {
+      paste(c(stem, more[seq_len(k)]), collapse = "_")
+    } else {
+      paste(c(rev(more[seq_len(k)]), stem), collapse = "_")
+    }
+    forms <- unique(c(joined, bareName(joined)[["bare"]]))
+    if (any(c(forms, outer(transformPrefixes, forms, paste0)) %in% symbols)) {
+      return(TRUE)
+    }
+  }
+  FALSE
+}
+
+underscoreTokens <- function(x) {
+  strsplit(x, "_", fixed = TRUE)[[1L]]
+}
+
 # The token pairs one map row implies in a model whose symbols are `symbols`.
 derivedPairs <- function(from, to, symbols) {
   old <- bareName(from)
@@ -141,23 +141,37 @@ derivedPairs <- function(from, to, symbols) {
     if (st[[1L]] %in% symbols) {
       pairs <- c(pairs, list(st))
     }
+    # A random effect, and one per occasion: `etaiov_cl_1`, `etaiov_cl_2`.
     for (p in randomEffectPrefixes) {
-      if (paste0(p, st[[1L]]) %in% symbols) {
-        pairs <- c(pairs, list(paste0(p, st)))
+      lead <- paste0(p, st[[1L]])
+      hit <- symbols[symbols == lead | (startsWith(symbols, paste0(lead, "_")) & grepl("_[0-9]+$", symbols))]
+      for (h in hit) {
+        rest <- substring(h, nchar(lead) + 1L)
+        numbered <- grepl("^_[0-9]+$", rest)
+        if (!nzchar(rest) || (numbered && !ownsLongerName(st[[1L]], substring(rest, 2L), "after", symbols))) {
+          pairs <- c(pairs, list(c(h, paste0(p, st[[2L]], rest))))
+        }
       }
     }
     for (r in residualStems) {
-      hit <- symbols[startsWith(symbols, paste0(r, "_", st[[1L]], "_")) | symbols == paste0(r, "_", st[[1L]])]
-      for (h in hit) {
-        pairs <- c(pairs, list(c(h, paste0(r, "_", st[[2L]], substring(h, nchar(r) + nchar(st[[1L]]) + 2L)))))
+      lead <- paste0(r, "_", st[[1L]])
+      for (h in symbols[symbols == lead | startsWith(symbols, paste0(lead, "_"))]) {
+        rest <- substring(h, nchar(lead) + 1L)
+        if (!nzchar(rest) || !ownsLongerName(st[[1L]], underscoreTokens(substring(rest, 2L)), "after", symbols)) {
+          pairs <- c(pairs, list(c(h, paste0(r, "_", st[[2L]], rest))))
+        }
       }
     }
   }
   # A covariate effect is written on the back-transformed name (`cov_wt_vd`) or,
   # for an additive shift of the log, on the `ini()` spelling (`cov_form_sol_lvd`).
   for (st in stems) {
-    for (e in grep(paste0("^(eta)?l?cov_.+_", st[[1L]], "$"), symbols, value = TRUE)) {
-      pairs <- c(pairs, list(c(e, paste0(substring(e, 1L, nchar(e) - nchar(st[[1L]])), st[[2L]]))))
+    for (e in grep(paste0("^(eta)?l?cov_.+_", gsub(".", "[.]", st[[1L]], fixed = TRUE), "$"), symbols, value = TRUE)) {
+      lead <- substring(e, 1L, nchar(e) - nchar(st[[1L]]))
+      before <- underscoreTokens(sub("^(eta)?l?cov_", "", sub("_$", "", lead)))
+      if (!ownsLongerName(st[[1L]], rev(before), "before", symbols)) {
+        pairs <- c(pairs, list(c(e, paste0(lead, st[[2L]]))))
+      }
     }
   }
   out <- unique(do.call(rbind, pairs))
@@ -205,6 +219,10 @@ renameWhole <- function(x, pairs) {
 # in a label or a table comment is provenance and stays as the paper wrote it.
 renameRCode <- function(lines, pairs) {
   pd <- utils::getParseData(parse(text = lines, keep.source = TRUE))
+  # Nothing but blank lines: no token to rename.
+  if (is.null(pd) || nrow(pd) == 0L) {
+    return(lines)
+  }
   pd <- pd[pd$terminal, ]
   pd <- pd[order(pd$line1, pd$col1), ]
   isName <- pd$token %in% c("SYMBOL", "SYMBOL_SUB", "SYMBOL_FORMALS")
@@ -266,6 +284,27 @@ renameInline <- function(line, pairs) {
   line
 }
 
+# A prose line with each inline code span that holds nothing but an old name
+# renamed. `pattern` (spanPattern()) finds them all in one pass, so a map that
+# swaps two names swaps them here too.
+renameSpans <- function(line, pairs, pattern) {
+  at <- gregexpr(pattern, line)
+  spans <- regmatches(line, at)[[1L]]
+  if (!length(spans)) {
+    return(line)
+  }
+  regmatches(line, at) <- list(paste0("`", renameWhole(substring(spans, 2L, nchar(spans) - 1L), pairs), "`"))
+  line
+}
+
+# NULL when there is nothing to look for.
+spanPattern <- function(pairs) {
+  if (!nrow(pairs)) {
+    return(NULL)
+  }
+  paste0("`(", paste(gsub(".", "[.]", pairs$old, fixed = TRUE), collapse = "|"), ")`")
+}
+
 # An article with the pairs applied to its R chunks, token by token as for a
 # model file, and to inline code spans that hold nothing but a name. Running
 # prose and fenced blocks that are not R chunks are left alone. `unparsed`
@@ -277,6 +316,7 @@ renameRmd <- function(text, pairs) {
   unparsed <- 0L
   inside <- "prose"
   start <- 0L
+  pattern <- spanPattern(pairs)
   for (i in seq_along(lines)) {
     if (inside == "prose") {
       if (opensR[[i]]) {
@@ -284,16 +324,8 @@ renameRmd <- function(text, pairs) {
         start <- i + 1L
       } else if (fence[[i]]) {
         inside <- "other"
-      } else {
-        for (k in seq_len(nrow(pairs))) {
-          lines[[i]] <- gsub(
-            paste0("`", pairs$old[[k]], "`"),
-            paste0("`", pairs$new[[k]], "`"),
-            lines[[i]],
-            fixed = TRUE
-          )
-        }
-        lines[[i]] <- renameInline(lines[[i]], pairs)
+      } else if (!is.null(pattern)) {
+        lines[[i]] <- renameInline(renameSpans(lines[[i]], pairs, pattern), pairs)
       }
     } else if (fence[[i]]) {
       if (inside == "r" && i > start) {
@@ -354,12 +386,6 @@ substituteNames <- function(x, pairs) {
     return(out)
   }
   x
-}
-
-readText <- function(file) {
-  text <- readChar(file, file.size(file), useBytes = TRUE)
-  Encoding(text) <- "UTF-8"
-  text
 }
 
 writeText <- function(text, file) {
@@ -438,7 +464,8 @@ planModel <- function(file, rows) {
 # computes (`tmax`, `cmax`, `half.life`). A model parameter that back-transforms
 # to one of these spellings is renamed in the model, but the same token in the
 # article is the analysis name far more often than the parameter, so it is left
-# alone there and the article is reported for a look.
+# alone there, and in the model's test file, and the file is reported for a
+# look.
 articleProtectedNames <- function() {
   pknca <- if (requireNamespace("PKNCA", quietly = TRUE)) names(PKNCA::get.interval.cols()) else character()
   unique(c(
@@ -487,6 +514,40 @@ ownArticle <- function(model, articleOf) {
   if (model %in% names(articleOf)) articleOf[[model]] else model
 }
 
+# Apply `pairs` to an article or a test file. "changed", "same", or "unparsed"
+# for an article with an R chunk that does not parse: rewriting its other
+# chunks alone would leave it inconsistent.
+rewriteCompanion <- function(file, pairs, write) {
+  old <- readText(file)
+  if (endsWith(file, ".Rmd")) {
+    res <- renameRmd(old, pairs)
+    if (res$unparsed > 0L) {
+      return("unparsed")
+    }
+    new <- res$text
+  } else {
+    new <- renameRText(old, pairs)
+  }
+  if (identical(old, new)) {
+    return("same")
+  }
+  if (write) {
+    writeText(new, file)
+  }
+  "changed"
+}
+
+# `pairs` without the names that mean something of their own in analysis code
+# (`protected`), and whether `text` uses one of those as a token, which is then
+# left for a person to look at.
+analysisSafePairs <- function(pairs, protected, text) {
+  ambiguous <- pairs$old %in% protected
+  list(
+    pairs = pairs[!ambiguous, , drop = FALSE],
+    held = any(vapply(pairs$old[ambiguous], function(o) grepl(tokenRegex(o), text, perl = TRUE), NA))
+  )
+}
+
 # Rewrite the files that belong to the planned models and to nothing else.
 #
 # An article is rewritten only when it is the planned model's own, and, where
@@ -506,27 +567,6 @@ renameCompanions <- function(plans, root, write) {
   skipped <- character()
   held <- character()
   protected <- articleProtectedNames()
-  # "changed", "same", or "unparsed" for an article with an R chunk that does
-  # not parse: rewriting its other chunks alone would leave it inconsistent.
-  apply <- function(file, pairs) {
-    old <- readText(file)
-    if (endsWith(file, ".Rmd")) {
-      res <- renameRmd(old, pairs)
-      if (res$unparsed > 0L) {
-        return("unparsed")
-      }
-      new <- res$text
-    } else {
-      new <- renameRText(old, pairs)
-    }
-    if (identical(old, new)) {
-      return("same")
-    }
-    if (write) {
-      writeText(new, file)
-    }
-    "changed"
-  }
   planned <- vapply(names(plans), ownArticle, "", articleOf = articleOf)
   for (a in intersect(unique(planned), names(articles))) {
     owners <- union(names(planned)[planned == a], names(articleOf)[articleOf == a])
@@ -545,11 +585,11 @@ renameCompanions <- function(plans, root, write) {
     if (anyDuplicated(pairs$old) || any(shared)) {
       skipped <- c(skipped, articles[[a]])
     } else {
-      ambiguous <- pairs$old %in% protected
-      if (any(vapply(pairs$old[ambiguous], function(o) grepl(tokenRegex(o), text, perl = TRUE), NA))) {
+      safe <- analysisSafePairs(pairs, protected, text)
+      if (safe$held) {
         held <- c(held, articles[[a]])
       }
-      status <- apply(articles[[a]], pairs[!ambiguous, , drop = FALSE])
+      status <- rewriteCompanion(articles[[a]], safe$pairs, write)
       if (status == "changed") {
         changed <- c(changed, articles[[a]])
       } else if (status == "unparsed") {
@@ -558,7 +598,11 @@ renameCompanions <- function(plans, root, write) {
     }
   }
   for (m in names(plans)[file.exists(tests)]) {
-    if (apply(tests[[m]], plans[[m]]$pairs) == "changed") {
+    safe <- analysisSafePairs(plans[[m]]$pairs, protected, readText(tests[[m]]))
+    if (safe$held) {
+      held <- c(held, tests[[m]])
+    }
+    if (rewriteCompanion(tests[[m]], safe$pairs, write) == "changed") {
       changed <- c(changed, tests[[m]])
     }
   }
@@ -619,7 +663,7 @@ renameNames <- function(map, write = TRUE, root = ".") {
     message("not rewritten (shared with a model that keeps the name, or a chunk does not parse): ", f)
   }
   for (f in companions$held) {
-    message("an analysis-column name was left alone in the article; check whether it meant the parameter: ", f)
+    message("an analysis-column name was left alone in the article or test; check whether it meant the parameter: ", f)
   }
   for (f in companions$mentions) {
     message("mentions a renamed model and an old name, left alone: ", f)
