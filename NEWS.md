@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van den Brink 2018 quinpirole ([doi:10.1111/bph.14452](https://doi.org/10.1111/bph.14452)) — neuroendocrine (ACTH, GH, prolactin, TSH) multi-biomarker PK/PD in male Wistar rats.
+- Add Leedale 2018 lisuride ([doi:10.1016/j.isci.2018.05.012](https://doi.org/10.1016/j.isci.2018.05.012)) — in vitro histamine H1-receptor activation (CHO-K1 cells; murine tissue receptor abundances).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -8940,6 +8940,8 @@ navbar:
         href: articles/Wyska_2016_lisofylline_pbpk.html
       - text: "Lisofylline mouse pbpk (Wyska 2016)"
         href: articles/Wyska_2016_lisofylline_pbpk.html
+      - text: "Lisuride (Leedale 2018)"
+        href: articles/Leedale_2018_lisuride.html
       - text: "Lithium (Jin 2022)"
         href: articles/Jin_2022_lithium.html
       - text: "Lithium (Kavanagh 2026)"
@@ -20297,6 +20299,7 @@ articles:
   - articles/Lee_2026_oxacillin
   - articles/Lee_2026_triapine
   - articles/Leebeek_2024_vonicogAlfa
+  - articles/Leedale_2018_lisuride
   - articles/Leeds_2013_tecovirimat
   - articles/Leegwater_2022_remdesivir
   - articles/Leegwater_2025_cotrimoxazole
