@@ -6590,6 +6590,8 @@ navbar:
         href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Gadoquatrane pediatric (Sutter 2026)"
         href: articles/Sutter_2026_gadoquatrane.html
+      - text: "Gadoterate (deBoer 2025)"
+        href: articles/deBoer_2025_gadoterate.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -22899,6 +22901,7 @@ articles:
   - articles/Zyryanov_2023_meropenem
   - articles/daCosta_2020_magnesiumSulfate
   - articles/deAlwis_1998_ondansetron
+  - articles/deBoer_2025_gadoterate
   - articles/deBruijn_2022_bile_acid_cholestasis
   - articles/deBruijn_2024_cholestasis_prioritization
   - articles/deCastroSuarez_2020_nimotuzumab
