@@ -619,9 +619,9 @@ stopifnot(
   `delta2 = delta * exp(b_delta)`). Because `log10(beta)` is negative, Monolix
   assigns a Normal distribution to `bet`, so the estimated SD `0.3` is on the
   base-10 log scale. Following the authors' published model code, the
-  maintainers encoded `etalbeta ~ (0.3 * log(10))^2` (natural-log variance
+  maintainers encoded `etalkinfect ~ (0.3 * log(10))^2` (natural-log variance
   `0.4772`, natural-log SD `0.6908`). Under the alternative literal-Eq. (7)
-  natural-log reading (`etalbeta ~ 0.3^2 = 0.09`), median trajectories are
+  natural-log reading (`etalkinfect ~ 0.3^2 = 0.09`), median trajectories are
   unchanged while between-animal spread in `beta` is narrower.
 * **Concentration vs. total-count ODE formulation.** Main text Equations (1)-(5)
   and Table 1 express all states and parameters in concentration units

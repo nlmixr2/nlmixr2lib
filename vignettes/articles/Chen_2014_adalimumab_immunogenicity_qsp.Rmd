@@ -289,16 +289,16 @@ Deviations and their consequences:
   exceeds antigen late in the year.
 - **Antigen-presentation binding uses the endosomal concentration
   (`mhcE / Vendo`) and homeostatic MHC-II supply
-  (`betaMHC x (ME0 - mhcE)`).** These are the forms in the published
+  (`kdeg_mhc x (ME0 - mhcE)`).** These are the forms in the published
   MATLAB `f.m` / `Parameters.m`, and they are what lets this adalimumab
   model fire the T-/B-cell cascade and develop ADA. (The Part 1
   packaged model used an amount-based binding term and a small constant
   MHC synthesis, which is why its cascade stayed near zero; see that
   vignette's Errata.)
-- **Immune-complex clearance `betaCmp = 10 x kel`.** The adalimumab
+- **Immune-complex clearance `kel_cmp = 10 x kel`.** The adalimumab
   `Parameters.m` sets `BetaC = 10*kel = 1.137 /day` (Ag-Ab complexes
   cleared ten-fold faster than free drug). The Part 1 packaged model,
-  lacking this value, used the neutral default `betaCmp = betaAb`; the
+  lacking this value, used the neutral default `kel_cmp = kel_ab`; the
   Part 2 code pins it.
 - **Extra-central antigen compartment.** The adalimumab PK is the
   paper's "modified two-compartment" model: an injection-site depot, a
