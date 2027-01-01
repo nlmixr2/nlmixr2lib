@@ -128,15 +128,18 @@ Zylbersztajn_2021_meropenem <- function() {
     etalk12 ~ 0.423355 # Table 5 Kcp, CV 72.6%
     etalk21 ~ 0.484954 # Table 5 Kpc, CV 79.0%
 
-    # Residual error. Table 3 '#Error model': G = 1 with assay polynomial
-    # coefficients 0.2, 0.1, 0, 0, i.e. SD = G * (C0 + C1 * Y). Pmetrics adds
-    # the two terms linearly, which is nlmixr2's combined1() form.
-    #   addSd  = 1 * 0.2 = 0.2 mg/L
-    #   propSd = 1 * 0.1 = 0.1
+    # Residual error. Table 3 '#Error model' is 'G=1' over the assay
+    # polynomial '0.2,0.1,0,0'. Pmetrics weights each observation by
+    # SD * gamma, with SD = C0 + C1 * Y and the two terms added linearly
+    # (nlmixr2's combined1()). Table 3 is the Pmetrics model file, where
+    # 'G=1' without a trailing '!' is the STARTING value of an estimated
+    # gamma (Pmetrics user manual, #Err block). The converged gamma is not
+    # reported, so the published polynomial is carried unscaled (gamma = 1),
+    # as in the sibling Zylbersztajn_2021_vancomycin.R.
     addSd <- 0.2
-    label("Additive residual SD, gamma * C0 (mg/L)") # Table 3 error model: G = 1, C0 = 0.2
+    label("Additive residual SD, assay polynomial C0 at gamma = 1 (mg/L)") # Table 3 #Error model C0 = 0.2; final gamma unreported (G=1 is the starting value)
     propSd <- 0.1
-    label("Proportional residual SD, gamma * C1 (fraction)") # Table 3 error model: G = 1, C1 = 0.1
+    label("Proportional residual SD, assay polynomial C1 at gamma = 1 (fraction)") # Table 3 #Error model C1 = 0.1; final gamma unreported (G=1 is the starting value)
   })
   model({
     # Table 3: Vw = V*(WGT/20.4); Ke = CL/Vw.

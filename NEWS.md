@@ -2,15 +2,14 @@
 
 # development version
 
-- The LeiCNS-PK3.0 vignettes (`Saleh_2021`, `Saleh_2023`, `Hirasawa_2022`,
-  `Sun_2025_acyclovir`, `Gulave_2025`, `vanValkengoed_2025`) now carry a loud
-  Errata recording that the brain-cell-membrane binding (`CL_wo` / `CL_ow`) and
-  lysosome (`Q_LYSO`) clearances are an unverified reconstruction: their
-  computational form (`P0 * SA`) is printed in no available source, is held
-  pending the authors' model code (`AUTHOR_CODE_NEEDED`), and is shown to
-  mispredict lipophilic drugs' brain-ICF and lysosome concentrations while
-  reproducing the hydrophilic brain-ECF endpoint on which the models were
-  validated. The model structure is unchanged.
+- `Zylbersztajn_2021_vancomycin` residual error corrected from additive 6 mg/L
+  plus 300% proportional to additive 2 mg/L plus 100% proportional. The `G=3`
+  in the paper's Pmetrics model file (Table 4) is the starting value of the
+  estimated gamma multiplier, not its final value, and the final value is not
+  published. The model now uses the published assay-error polynomial unscaled
+  (gamma = 1). `Zylbersztajn_2021_meropenem` keeps its values, which already
+  equal that encoding (its `G=1` is likewise a starting value); only its
+  comments and the vignette changed.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
