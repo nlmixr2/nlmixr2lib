@@ -123,7 +123,7 @@ sims_single |>
 ## Target and complex trajectories (1-cmt models)
 
 The full model carries `target` (free) and `complex` as explicit ODE states.
-The QSS model carries `total_target = free + complex` as a single state and
+The QSS model carries `target_total = free + complex` as a single state and
 derives the split algebraically. The MM model collapses target into a
 saturable elimination pathway and does not expose target state variables.
 
