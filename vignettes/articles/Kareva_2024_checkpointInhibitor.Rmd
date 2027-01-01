@@ -1,0 +1,263 @@
+---
+title: "T-cell exhaustion and checkpoint-inhibitor resistance (Kareva 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{T-cell exhaustion and checkpoint-inhibitor resistance (Kareva 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kareva and Gevertz (2024) propose a conceptual quantitative-systems-pharmacology
+(QSP) model of non-genetic resistance to an immune checkpoint inhibitor (ICI, an
+anti-PD-1 antibody). T cells exist in three states -- fully functional cytotoxic
+(`y1`), reversibly exhausted (`y2`), and terminally exhausted (`y3`) -- and an
+inflammatory signal `F` drives transitions between them. The drug acts **only**
+on reversibly exhausted cells, pushing them back toward the cytotoxic state. The
+paper's central finding is that the dose *schedule*, not any standard PK metric,
+determines whether the tumour is eradicated: metronomic-like schedules that keep
+inflammation below the terminal-exhaustion threshold succeed across the
+population, whereas high-dose/low-frequency schedules fail a large fraction of
+simulated patients.
+
+Two model variants are packaged, one per paper mechanism:
+
+* `Kareva_2024_checkpointInhibitor_qsp` -- the base model (Methods System 1), where
+  the transition signal `F` is **inflammation** that rises in proportion to
+  immune-mediated tumour kill.
+* `Kareva_2024_checkpointInhibitor_antigen_qsp` -- the antigen-driven variant
+  (Methods System 3), where `F` instead represents **tumour antigen** and rises in
+  proportion to tumour volume.
+
+```{r}
+base <- readModelDb("Kareva_2024_checkpointInhibitor_qsp")
+antigen <- readModelDb("Kareva_2024_checkpointInhibitor_antigen_qsp")
+```
+
+* Citation: `r rxode2::rxode(base)$reference`
+* Article: <https://doi.org/10.1038/s41540-024-00336-6> (NPJ Syst Biol Appl. 2024;10:14)
+* Authors' MATLAB code: <https://github.com/jgevertz/T_Cell_Exhaustion>
+
+# Population
+
+No data were fitted. The model is a deterministic, uncalibrated conceptual model
+intended to mimic the kind of output that would be obtained in a mouse experiment
+(tumour volume and corresponding PK). The drug PK values were chosen to reflect a
+typical mouse anti-PD-1 antibody; all other parameters were chosen for a
+qualitative study and are not calibrated to experimental data (Methods; Table 1).
+
+The population analysis of Figure 6 treats the terminal-exhaustion threshold
+`F2` (`thresh_terminal`) as patient-specific, taking each integer value in
+`[15, 35]` with equal probability. The programmatic metadata is in each model's
+`population` element, e.g. `readModelDb("Kareva_2024_checkpointInhibitor_qsp")()$population`.
+
+# Source trace
+
+All structural parameter values are from Table 1; equations are Systems (1)-(3)
+of the Methods. Every value carries an in-file comment next to its `ini()` entry.
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `lkgrow` (lambda) | 0.025 | Table 1 tumour growth rate |
+| `tsmax` (K) | 3000 | Table 1 carrying capacity |
+| `kill_cytotoxic` (b) | 0.09 | Table 1 kill by y1 |
+| `kill_terminal` (c) | 0.01 | Table 1 kill by y3 |
+| `xi_cytotoxic` (xi1), `xi_terminal` (xi3) | 1, 1 | Table 1 ratio-dependent scalings |
+| `kexp_cytotoxic` (b1) | 0.1 | Table 1 y1 expansion from y1 kill |
+| `kexp_terminal` (c1) | 0.001 | Table 1 y1 expansion from y3 kill |
+| `kdeath_cytotoxic` (d1) | 0.045 | authors' code (`p.d1`); Table 1 prints 0.044 |
+| `ktr_cytotoxic_reversible` (g1) | 0.045 | Table 1 y1->y2 rate |
+| `ktr_reversible_cytotoxic` (g2) | 0.01 | Table 1 y2->y1 reversion |
+| `ktr_reversible_terminal` (g3) | 0.05 | Table 1 y2->y3 rate |
+| `kdeath_terminal` (d3) | 0.01 | Table 1 y3 death |
+| `kdrug_reversion` (kd) | 0.001 | Table 1 drug-mediated y2->y1 |
+| `thresh_reversible` (F1) | 10 | Table 1 inflammation threshold y1->y2 |
+| `thresh_terminal` (F2) | 25 | Table 1 inflammation threshold y2->y3 |
+| `kprod_inflammation` (b2) | 0.02 | Table 1 (base); `2.7027e-4` (b2bar) in the antigen variant, Methods |
+| `kel_inflammation` (d4) | 0.01 | Table 1 inflammation clearance |
+| `tumor0` (x(0)) | 50 | Table 1 initial tumour |
+| `tcell_cytotoxic0` (y1(0)) | 0.1 | Table 1 initial cytotoxic cells |
+| `lka` (k01) | 0.11 | Table 1 SC absorption |
+| `lcl` (Cl1), `lvc` (V1) | 0.020, 0.070 | Table 1 (mL/kg -> L/kg) |
+| `lq` (Cl2), `lvp` (V2) | 0.022, 0.033 | Table 1 (mL/kg -> L/kg) |
+
+# No-treatment dynamics (Figure 2a)
+
+Without drug, the tumour overshoots and settles at a steady state roughly half of
+its carrying capacity, held down by the immune system.
+
+```{r notreatment}
+tgrid <- seq(0, 6000, by = 10)
+s0 <- rxode2::rxSolve(base, rxode2::et(tgrid), returnType = "data.frame")
+stopifnot(!anyNA(s0$tumor))
+
+ggplot(s0, aes(time, tumor)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (hours)", y = "Tumour volume", title = "No treatment (replicates Fig. 2a)") +
+  theme_bw()
+
+# Known-answer gate: overshoot peak ~2060 and plateau well below carrying capacity K = 3000.
+stopifnot(
+  max(s0$tumor) > 1900 && max(s0$tumor) < 2300,
+  tail(s0$tumor, 1) > 1000 && tail(s0$tumor, 1) < 1400
+)
+```
+
+# Dose schedule determines outcome (Figure 4)
+
+The paper's key result: giving the **same** total drug (a dose of 3 units, 8
+times) at different spacings gives opposite outcomes. Q2D succeeds; Q1D and Q4D
+fail. The discriminating quantity is whether inflammation `F` is kept below the
+terminal-exhaustion threshold `F2 = 25`: only when it is does the pool of
+reversibly exhausted cells (the drug's only substrate) survive.
+
+```{r fig4}
+dose_schedule <- function(mod, dose, n, spacing_days, tend = 6000) {
+  ev <- rxode2::et(amt = dose, cmt = "depot", time = 100, ii = 24 * spacing_days, addl = n - 1)
+  ev <- rxode2::et(ev, seq(0, tend, by = 10))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$tumor))
+  s$schedule <- paste0("Q", spacing_days, "D")
+  s
+}
+
+fig4 <- bind_rows(
+  dose_schedule(base, 3, 8, 4),
+  dose_schedule(base, 3, 8, 2),
+  dose_schedule(base, 3, 8, 1)
+)
+fig4$schedule <- factor(fig4$schedule, levels = c("Q4D", "Q2D", "Q1D"))
+
+ggplot(fig4, aes(time, tumor)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~schedule) +
+  labs(x = "Time (hours)", y = "Tumour volume", title = "Dose of 3, 8 doses (replicates Fig. 4, left column)") +
+  theme_bw()
+
+ggplot(fig4, aes(time, inflammatory_signal)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 25, linetype = "dashed", colour = "red") +
+  facet_wrap(~schedule) +
+  labs(
+    x = "Time (hours)", y = "Inflammation F",
+    title = "Inflammation vs terminal-exhaustion threshold F2 = 25 (Fig. 4, right column)"
+  ) +
+  theme_bw()
+
+# Known-answer gates: Q2D eradicates (final tumour < 1) and keeps F below F2;
+# Q1D and Q4D fail and overshoot F2.
+outcome <- fig4 %>%
+  group_by(schedule) %>%
+  summarise(final = tail(tumor, 1), maxF = max(inflammatory_signal), .groups = "drop")
+stopifnot(
+  outcome$final[outcome$schedule == "Q2D"] < 1,
+  outcome$maxF[outcome$schedule == "Q2D"] < 25,
+  outcome$final[outcome$schedule == "Q4D"] > 1000,
+  outcome$maxF[outcome$schedule == "Q4D"] > 25,
+  outcome$final[outcome$schedule == "Q1D"] > 1000,
+  outcome$maxF[outcome$schedule == "Q1D"] > 25
+)
+knitr::kable(outcome, caption = "Final tumour volume and peak inflammation by schedule")
+```
+
+# Immune-cell composition in the successful schedule
+
+In the Q2D success case, inflammation stays below `F2`, so reversibly exhausted
+cells (`y2`) are preserved and almost no terminal exhaustion (`y3`) accumulates
+(Fig. 4, middle row).
+
+```{r composition}
+q2d <- dose_schedule(base, 3, 8, 2, tend = 2000)
+comp <- q2d %>%
+  transmute(
+    time,
+    total = tcell_cytotoxic + tcell_exhausted_reversible + tcell_exhausted_terminal,
+    `% active y1` = 100 * tcell_cytotoxic / total,
+    `% reversible y2` = 100 * tcell_exhausted_reversible / total,
+    `% terminal y3` = 100 * tcell_exhausted_terminal / total
+  ) %>%
+  select(-total) %>%
+  pivot_longer(-time, names_to = "state", values_to = "percent")
+
+ggplot(comp, aes(time, percent, colour = state)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Time (hours)", y = "Immune cells (%)", colour = NULL,
+       title = "Q2D success: immune composition (replicates Fig. 4, middle)") +
+  theme_bw()
+
+# Terminal exhaustion stays negligible in the success case.
+stopifnot(max(comp$percent[comp$state == "% terminal y3"]) < 5)
+```
+
+# Antigen-driven variant (Supplementary Fig. 4)
+
+The companion model replaces inflammation-driven transitions with
+antigen-driven ones (`dF/dt = b2bar * x - d4 * F`). The authors recalibrated
+`b2bar = 2.7027e-4` so the drug-free case matches the base model, and showed the
+metronomic-like strategy remains the most broadly effective while high-dose,
+low-frequency protocols lose efficacy.
+
+```{r antigen}
+as0 <- rxode2::rxSolve(antigen, rxode2::et(tgrid), returnType = "data.frame")
+stopifnot(!anyNA(as0$tumor))
+
+# Control case consistent with the base model's plateau.
+stopifnot(abs(tail(as0$tumor, 1) - tail(s0$tumor, 1)) < 1)
+
+metronomic <- dose_schedule(antigen, 5, 10, 1)  # cumulative 50 over 10 doses, Q1D
+mtd <- dose_schedule(antigen, 25, 2, 10)         # cumulative 50 over 2 doses, Q10D
+stopifnot(
+  tail(metronomic$tumor, 1) < 1,   # metronomic eradicates
+  tail(mtd$tumor, 1) > 1000         # high-dose/low-frequency fails
+)
+cat(sprintf(
+  "Antigen variant: metronomic (10xQ1D) final tumour %.2g; MTD-like (2xQ10D) final tumour %.0f\n",
+  tail(metronomic$tumor, 1), tail(mtd$tumor, 1)
+))
+```
+
+# Assumptions and deviations
+
+* **Time units.** The authors' published code integrates every Table-1 rate
+  constant (labelled d^-1 in the table) against a time axis that every figure
+  labels "Time (hours)", with dosing intervals entered as `24 x spacing-in-days`.
+  The packaged models reproduce the code **as run**: time is in hours and the
+  rate constants are applied per hour, which is what regenerates the published
+  figures. A consequence is that the model's effective drug half-life on this
+  hours axis is a few hours, not the ~ 2.6-day value the Methods narrative
+  ascribes to a typical mouse anti-PD-1 antibody (which corresponds to the same
+  rate constants read per day). Because the figures, and hence every validation
+  here, are the hours-axis results, PK-based NCA (which would report the short
+  as-run half-life) is not used as a validation target; the mechanistic
+  tumour/immune known-answer checks above are.
+* **`d1` (natural death rate of cytotoxic cells).** Table 1 prints `0.044`, but
+  the authors' code sets `p.d1 = 0.045` (the `0.044` line is commented out). The
+  packaged models use the code value `0.045`, which the figures were generated
+  with. With `0.044` the no-treatment plateau is ~ 1030 and the overshoot peak
+  ~ 2061; with `0.045` they are ~ 1151 and ~ 2137.
+* **Unit step functions.** The `(F - F1)+ / (F - F1)` terms in System (1) are
+  encoded as unit step functions (`1` when the argument is positive, `0`
+  otherwise), matching MATLAB's `subplus(z)/z`.
+* **Doses.** Doses are in the paper's arbitrary units, delivered SC at `time =
+  100 h` (the code's `tStart1`). The depot holds the dose as an amount and the
+  plasma concentration is `Cc = central / vc`, reproducing the code's
+  `dose x 1000 / V1` concentration scaling.
+* **No variability.** The model is deterministic: no between-subject variability
+  and no residual error are defined, consistent with the uncalibrated conceptual
+  nature of the model. Figure 6's "virtual patients" differ only in
+  `thresh_terminal` (F2), which can be swept as a parameter.
+* **Numerical floor.** The tumour state can dip slightly below zero
+  (e.g. ~1e-95) once eradicated, an artefact of the unbounded ODE; eradication is
+  defined, as in the paper, by a final tumour volume below 1.
+```
+

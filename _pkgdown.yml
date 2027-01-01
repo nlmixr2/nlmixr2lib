@@ -3238,6 +3238,10 @@ navbar:
         href: articles/Grisic_2020_cetuximab.html
       - text: "Cetuximab tvarcl (Grisic 2020)"
         href: articles/Grisic_2020_cetuximab.html
+      - text: "CheckpointInhibitor antigen qsp (Kareva 2024)"
+        href: articles/Kareva_2024_checkpointInhibitor.html
+      - text: "CheckpointInhibitor qsp (Kareva 2024)"
+        href: articles/Kareva_2024_checkpointInhibitor.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
       - text: "ChikusetsusaponinIVa rat (Shuai 2026)"
@@ -19459,8 +19463,7 @@ articles:
   - articles/Karakitsios_2024_gevokizumab
   - articles/Karakitsios_2025_bedaquiline_lung_pbpk
   - articles/Karanam_2025_lamotrigine
-  - articles/Karatza_2022_bevacizumab
-  - articles/Karelina_2016_asthma_eosinophil_qsp
+  - articles/Kareva_2024_checkpointInhibitor
   - articles/Karlsson_2009_voriconazole
   - articles/Karlsson_2010_acute_stroke
   - articles/Karlsson_2023_gadoxetate
