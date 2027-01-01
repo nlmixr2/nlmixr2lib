@@ -173,6 +173,40 @@ test_that("the rewritten model is the old one with the names substituted", {
   expect_false(res$plans$Fixture_2020_drug$linCmt)
 })
 
+test_that("a name spelled log10_ is not read as a log-prefixed name", {
+  tool <- .renameTool()
+  expect_identical(tool$bareName("log10_kp_octanol_water"), c(prefix = "", bare = "log10_kp_octanol_water"))
+  expect_identical(tool$bareName("lvd"), c(prefix = "l", bare = "vd"))
+  # `kow` is not the bare name of a rename that ends on a `log10_` spelling, so
+  # it is left for its own row of the map.
+  pairs <- tool$derivedPairs("lkow", "log10_kp_octanol_water", c("lkow", "kow"))
+  expect_identical(pairs, data.frame(old = "lkow", new = "log10_kp_octanol_water", stringsAsFactors = FALSE))
+})
+
+test_that("a model the registry does not list yet takes its article from its own file", {
+  tool <- .renameTool()
+  root <- tempfile("rename-articles-")
+  db <- file.path(root, "inst", "modeldb", "specificDrugs")
+  dir.create(db, recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  writeLines(
+    c("New_2021_drug_adult <- function() {", "  vignette <- \"New_2021_drug\"", "  ini({})", "}"),
+    file.path(db, "New_2021_drug_adult.R")
+  )
+  writeLines(c("Bare_2022_drug <- function() {", "  ini({})", "}"), file.path(db, "Bare_2022_drug.R"))
+  # No registry at all: the file is the only source, and a model naming no
+  # article has none.
+  expect_identical(tool$modelArticles(root), c(New_2021_drug_adult = "New_2021_drug"))
+  # A registry that lists another model keeps its entry and gains the new one.
+  dir.create(file.path(root, "data"))
+  modeldb <- data.frame(name = "Old_2019_drug", vignette = "Old_2019_drug", stringsAsFactors = FALSE)
+  save(modeldb, file = file.path(root, "data", "modeldb.rda"))
+  expect_identical(
+    tool$modelArticles(root),
+    c(Old_2019_drug = "Old_2019_drug", New_2021_drug_adult = "New_2021_drug")
+  )
+})
+
 test_that("an article shared with a model that keeps the name is not rewritten", {
   tool <- .renameTool()
   root <- .renameFixture()

@@ -56,8 +56,13 @@ isDerivative <- function(x) {
     identical(x[[3L]][[1L]], as.name("dt"))
 }
 
-# `vd` of `lvd`, or the name itself when it carries no transform prefix.
+# `vd` of `lvd`, or the name itself when it carries no transform prefix. A
+# name spelled `log10_x`, `log2_x` or `log_x` says its scale in words: the `l`
+# is not a prefix there, and `og10_x` is not its bare name.
 bareName <- function(name) {
+  if (grepl("^log(10|2)?_", name)) {
+    return(c(prefix = "", bare = name))
+  }
   for (p in transformPrefixes) {
     if (startsWith(name, p) && nchar(name) > nchar(p)) {
       return(c(prefix = p, bare = substring(name, nchar(p) + 1L)))
@@ -472,15 +477,31 @@ articleProtectedNames <- function() {
 # The article each model is documented in, from the model registry, which is
 # the only record of an article shared by several models. A model the registry
 # does not know (or a tree without one) has the article that carries its name.
+# The `vignette` a model file names, NA when it names none.
+modelFileArticle <- function(file) {
+  text <- readText(file)
+  hit <- regmatches(text, regexpr("(?m)^\\s*vignette\\s*<-\\s*[\"'][^\"']+[\"']", text, perl = TRUE))
+  if (!length(hit)) {
+    return(NA_character_)
+  }
+  sub("^.*[\"']([^\"']+)[\"']$", "\\1", hit)
+}
+
+# The article of each model: from the registry, and from the model file for a
+# model the registry does not list yet (one merged or added since it was built).
 modelArticles <- function(root) {
   rda <- file.path(root, "data", "modeldb.rda")
-  if (!file.exists(rda)) {
-    return(character())
+  known <- character()
+  if (file.exists(rda)) {
+    env <- new.env()
+    load(rda, envir = env)
+    db <- env$modeldb
+    known <- stats::setNames(db$vignette, db$name)[!is.na(db$vignette)]
   }
-  env <- new.env()
-  load(rda, envir = env)
-  db <- env$modeldb
-  stats::setNames(db$vignette, db$name)[!is.na(db$vignette)]
+  files <- modelFiles(file.path(root, "inst", "modeldb"))
+  unlisted <- files[setdiff(names(files), names(known))]
+  fromFiles <- vapply(unlisted, modelFileArticle, character(1))
+  c(known, fromFiles[!is.na(fromFiles)])
 }
 
 ownArticle <- function(model, articleOf) {
