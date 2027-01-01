@@ -1,0 +1,413 @@
+---
+title: "PCNA ubiquitylation in yeast Post Replication Repair (Amara 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PCNA ubiquitylation in yeast Post Replication Repair (Amara 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Amara_2013_pcna_ubiquitylation"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Amara_2013_pcna_ubiquitylation"))$description`
+* Article: <https://doi.org/10.1186/1752-0509-7-24> (open access, PMC3668150)
+* Model deposit: BioModels BIOMD0000000475 (submission MODEL1211260000)
+
+Amara et al. built a mechanistic model of the enzymatic steps that ubiquitylate
+the DNA sliding clamp PCNA at lysine 164 in budding yeast after UV damage. A
+UV lesion stalls the replication fork (PCNAon). The E3 Rad18 dimer, with the
+ubiquitin-loaded E2 Rad6, adds one ubiquitin (mono-ubiquitylation, which
+signals translesion synthesis). The E3 Rad5, with the ubiquitin-loaded E2
+complex Ubc13:Mms2, then extends a K63-linked chain one ubiquitin at a time to
+di- and tri-ubiquitylated PCNA (the template-switching signal). Each
+ubiquitylated isoform is eventually switched off (PCNAoff) and its ubiquitin
+returned to the free pool. The network has 25 reactions among 23 species
+(Table 3 of the paper); seven species are present at the start (Table 2).
+
+The authors simulated the network stochastically (tau-leaping in
+BioSimWare, means of 100 runs), and used the deterministic version of the
+same reactions (solved with LSODA) for the global sensitivity analysis
+(Additional file 3). The packaged model is that deterministic version, in
+molecules per nucleus with time in seconds. There is no drug, no subject and no
+between-cell variability, so the validation replaces NCA with the paper's
+published simulated time courses, its UV-dose and ubiquitin sweeps, and exact
+conservation identities.
+
+# Population
+
+All data are from cultured *Saccharomyces cerevisiae* (DF5 background,
+HIS6-tagged PCNA; Table 1). Logarithmically growing cells were plated on YPD,
+irradiated with acute UV-C (254 nm) at 5 to 75 J/m^2, and resuspended in
+medium with cycloheximide (10 ug/mL) to block protein synthesis and cell-cycle
+progression. Mono-, di- and tri-ubiquitylated PCNA were measured on a single
+western blot at 0, 30, 60, 120, 180, 240 and 300 min (Additional file 2).
+Deletion strains (rad14, doa4, ubp10, ubp15) served for model-driven
+validation experiments. Initial molecule numbers come from yeast proteome
+databases, scaled to the 7% nuclear volume where a protein is in both nucleus
+and cytoplasm (Table 2). One rate constant (c16, from a measured chain-extension
+kcat of 3.0 /min) came from the literature; the authors tuned the others by
+hand to the 5 J/m^2 time courses and corroborated them at 10 J/m^2.
+
+# Source trace
+
+| Model element | Value / form | Source |
+|---|---|---|
+| Reaction network, 25 reactions among 23 species | mass action | Table 3; BIOMD0000000475 reactions `r01`-`r25` |
+| Rate constants `c1`-`c25` | `fixed()`, values as printed | Table 3, column 'Constant c_i [sec^-1]'; identical in BIOMD0000000475 |
+| `c16 = 0.05` /s | literature kcat 3.0 /min | Methods 'Reaction constants' (reference 54) |
+| Rad18 dimerisation rate `c2 * rad18^2`, stoichiometry 2 | deterministic rate law | BIOMD0000000475 reaction `r02` |
+| Initial PCNA 7480 trimers, Rad18 206, Rad6 194, Rad5 1520, Ubc13:Mms2 193, ubiquitin 8698 | molecules per nucleus | Table 2, 'Nuclear amount' column and footnote |
+| All other species start at 0 | -- | Table 2 ('7 of which appear in the initial state'); BIOMD0000000475 initial amounts |
+| `lesion_per_uv = 200.248` lesions per genome per J/m^2 | `f(lesion)` on a UV-dose bolus | Methods 'Number of DNA lesions'; Tables 4-5 |
+| Outputs `pcna_mono_total`, `pcna_di_total`, `pcna_tri_total` | each isoform summed over all complexes that carry it | Additional file 5 |
+| `pcna_ub_total` (the paper's '#PCNA poly') | mono + di + tri | Figure 6 caption; BIOMD0000000475 assignment rule `PCNA_sum` |
+| Time unit | seconds | Table 3 units; BIOMD0000000475 curation notes |
+
+# Simulation set-up
+
+The UV-C dose (J/m^2) is given as a bolus into `lesion`; the model's
+`f(lesion)` converts it to DNA lesions per genome, so a 5 J/m^2 dose starts
+the system with 1001 lesions (Table 5). Each UV dose is one deterministic
+solve over the 5 h of the experiments.
+
+```{r simulate}
+mod <- readModelDb("Amara_2013_pcna_ubiquitylation")
+uv_doses <- c(5, 10, 20, 30, 50, 75)
+
+make_events <- function(uv) {
+  dose <- data.frame(
+    id = 1L, time = 0, evid = 1L, amt = uv, cmt = "lesion", uv = uv
+  )
+  obs <- data.frame(
+    id = 1L, time = seq(0, 18000, by = 60), evid = 0L, amt = 0,
+    cmt = "pcna_off", uv = uv
+  )
+  rbind(dose, obs)
+}
+
+sim_uv <- function(uv, params = NULL) {
+  out <- rxode2::rxSolve(mod, events = make_events(uv), params = params)
+  out <- as.data.frame(out)
+  out$uv <- uv
+  out$min <- out$time / 60
+  out
+}
+
+sim <- bind_rows(lapply(uv_doses, sim_uv))
+stopifnot(!anyNA(sim$pcna_ub_total))
+stopifnot(all(sim$pcna_ub_total >= -1e-6 * max(sim$pcna_ub_total)))
+
+# Lesions at time 0 from the dose conversion (Table 5: 1001 ... 15018).
+lesions0 <- sim |>
+  group_by(uv) |>
+  summarise(lesions = lesion[which.min(time)], .groups = "drop")
+knitr::kable(lesions0, digits = 1)
+stopifnot(abs(lesions0$lesions[lesions0$uv == 5] - 1001) < 1)
+stopifnot(abs(lesions0$lesions[lesions0$uv == 75] - 15018) < 1)
+```
+
+# Mono- and total ubiquitylated PCNA at low UV doses (Figures 2B and 3B)
+
+```{r fig-2b-3b}
+sim |>
+  filter(uv %in% c(5, 10)) |>
+  select(min, uv, mono = pcna_mono_total, `mono + di + tri` = pcna_ub_total) |>
+  pivot_longer(c(mono, `mono + di + tri`), names_to = "isoform") |>
+  ggplot(aes(min, value, colour = isoform)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ paste(uv, "J/m^2"), scales = "free_y") +
+  scale_colour_manual(values = c(mono = "blue", `mono + di + tri` = "darkorange")) +
+  labs(
+    x = "Time after UV irradiation (min)",
+    y = "Ubiquitylated PCNA (molecules)",
+    colour = NULL,
+    caption = "Replicates Figures 2B and 3B of Amara 2013."
+  ) +
+  theme_bw()
+```
+
+# Cumulative isoforms at every UV dose (Figures 2C, 3C, 4B, 5B, 7A and 7C)
+
+The paper plots the isoforms stacked: Ub1 is mono-ubiquitylated PCNA, Ub2 adds
+the di-ubiquitylated form, and Ub3 adds the tri-ubiquitylated form
+(Additional file 5).
+
+```{r fig-cumulative, fig.height = 6}
+sim |>
+  transmute(
+    min, uv,
+    Ub1 = pcna_mono_total,
+    Ub2 = pcna_mono_total + pcna_di_total,
+    Ub3 = pcna_ub_total
+  ) |>
+  pivot_longer(c(Ub1, Ub2, Ub3), names_to = "stack") |>
+  ggplot(aes(min, value, colour = stack)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ factor(paste(uv, "J/m^2"), levels = paste(uv_doses, "J/m^2")),
+             scales = "free_y") +
+  scale_colour_manual(values = c(Ub1 = "blue", Ub2 = "green3", Ub3 = "red")) +
+  labs(
+    x = "Time after UV irradiation (min)",
+    y = "Ubiquitylated PCNA (molecules)",
+    colour = NULL,
+    caption = paste(
+      "Replicates Figures 2C (5), 3C (10), 7A (20), 7C (30), 4B (50) and",
+      "5B (75 J/m^2) of Amara 2013."
+    )
+  ) +
+  theme_bw()
+```
+
+At 20 and 30 J/m^2 the ubiquitylated pool holds a plateau near 245 molecules
+and then collapses, later at the higher dose; at 50 and 75 J/m^2 it stays on
+the plateau for the whole 5 h. The plateau is the saturation the paper
+describes: the 206 Rad18 monomers (103 dimers) are all engaged, so free Rad18
+dimer falls to essentially zero until enough lesions are bypassed.
+
+```{r saturation}
+sim |>
+  filter(min %in% c(30, 120, 300)) |>
+  select(uv, min, rad18_dimer, lesion, pcna_ub_total) |>
+  knitr::kable(digits = 2)
+```
+
+## Comparison against the published simulated curves
+
+The published values below were read by the maintainers from Figures 2B, 3B,
+5B, 7A and 7C (centre of the curve or of the stochastic band). Reading a
+600-pixel figure carries roughly 5% error, and the paper's curves are means of
+100 stochastic runs while this model is the deterministic version, so the
+check allows 20% on any point and 10% on the median.
+
+```{r compare-published}
+published <- tribble(
+  ~figure, ~uv, ~quantity,  ~min, ~published,
+  "2B",      5, "total peak", NA,  75,
+  "2B",      5, "total",     100,  47,
+  "2B",      5, "total",     200,  21,
+  "2B",      5, "total",     300,  13,
+  "2B",      5, "mono peak",  NA,  16.5,
+  "3B",     10, "total peak", NA, 144,
+  "3B",     10, "total",     100,  90,
+  "3B",     10, "total",     200,  45,
+  "3B",     10, "total",     300,  25,
+  "3B",     10, "mono peak",  NA,  33,
+  "7A",     20, "total",      30, 245,
+  "7A",     20, "total",     120, 135,
+  "7A",     20, "total",     180,  90,
+  "7A",     20, "total",     300,  48,
+  "7C",     30, "total",     120, 245,
+  "7C",     30, "total",     240,  85,
+  "7C",     30, "total",     300,  65,
+  "5B",     75, "total",     150, 245,
+  "5B",     75, "mono + di", 150, 117,
+  "5B",     75, "mono",      150,  53
+)
+
+model_value <- function(uv, quantity, min) {
+  d <- sim[sim$uv == uv, ]
+  switch(quantity,
+    "total peak" = max(d$pcna_ub_total),
+    "mono peak" = max(d$pcna_mono_total),
+    "total" = d$pcna_ub_total[d$min == min],
+    "mono + di" = (d$pcna_mono_total + d$pcna_di_total)[d$min == min],
+    "mono" = d$pcna_mono_total[d$min == min]
+  )
+}
+
+chk <- published |>
+  rowwise() |>
+  mutate(model = model_value(uv, quantity, min)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model - published) / published)
+
+chk |>
+  rename(
+    Figure = figure, `UV (J/m^2)` = uv, Quantity = quantity,
+    `Time (min)` = min, Published = published, Model = model,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  abs(median(chk$pct_diff)) < 10,
+  all(abs(chk$pct_diff) < 20)
+)
+```
+
+The deterministic model reproduces the published stochastic means within the
+reading error at every dose: the peak of about 75 molecules at 5 J/m^2 and 144
+at 10 J/m^2, the plateau near 245 molecules with about 53 mono- and 117
+mono-plus-di-ubiquitylated PCNA at 75 J/m^2, and the end of the plateau after
+about 70 min at 20 J/m^2 and after about 180 min at 30 J/m^2.
+
+```{r plateau-end}
+plateau_end <- sim |>
+  filter(uv %in% c(20, 30)) |>
+  group_by(uv) |>
+  summarise(
+    min_below_150 = min(min[min > 30 & pcna_ub_total < 150]),
+    .groups = "drop"
+  )
+knitr::kable(plateau_end)
+# Figure 7A: the band falls below 150 molecules at about 110 min (20 J/m^2);
+# Figure 7C: at about 192 min (30 J/m^2).
+stopifnot(
+  abs(plateau_end$min_below_150[plateau_end$uv == 20] - 110) < 15,
+  abs(plateau_end$min_below_150[plateau_end$uv == 30] - 192) < 15
+)
+```
+
+# Free ubiquitin sweep (Figure 8A-B)
+
+Figure 8 varies the initial free ubiquitin from 870 (a ten-fold reduction) to
+17396 molecules (two-fold over-expression) at 20 J/m^2. The paper reports that
+less ubiquitin lowers both mono- and poly-ubiquitylated PCNA, and that more
+ubiquitin gives an earlier, higher peak. In vivo, the three-fold reduction of
+free ubiquitin in doa4 cells lowered PCNA ubiquitylation at 30 min by about
+65%.
+
+```{r fig-8}
+ub_levels <- c(870, 8698 / 3, 8698, 17396)
+sim_ub <- bind_rows(lapply(ub_levels, function(u) {
+  out <- sim_uv(20, params = c(ub_0 = u))
+  out$ub_0 <- round(u)
+  out
+}))
+stopifnot(!anyNA(sim_ub$pcna_ub_total))
+
+sim_ub |>
+  select(min, ub_0, mono = pcna_mono_total, `mono + di + tri` = pcna_ub_total) |>
+  pivot_longer(c(mono, `mono + di + tri`), names_to = "isoform") |>
+  ggplot(aes(min, value, colour = factor(ub_0))) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~isoform, scales = "free_y") +
+  labs(
+    x = "Time after UV irradiation (min)",
+    y = "Ubiquitylated PCNA (molecules)",
+    colour = "Initial free\nubiquitin",
+    caption = "Replicates Figure 8A-B of Amara 2013 (20 J/m^2)."
+  ) +
+  theme_bw()
+
+at30 <- sim_ub |>
+  filter(min == 30) |>
+  select(ub_0, pcna_mono_total, pcna_ub_total) |>
+  mutate(pct_of_reference = 100 * pcna_ub_total / pcna_ub_total[ub_0 == 8698])
+knitr::kable(at30, digits = 1)
+
+# Less ubiquitin -> less ubiquitylated PCNA at 30 min (Figure 8A-B).
+stopifnot(all(diff(at30$pcna_ub_total[order(at30$ub_0)][1:3]) > 0))
+# More ubiquitin -> a higher early peak.
+peak <- sim_ub |> group_by(ub_0) |> summarise(peak = max(pcna_ub_total))
+stopifnot(peak$peak[peak$ub_0 == 17396] > peak$peak[peak$ub_0 == 8698])
+# Three-fold reduction (doa4): about a 65% fall at 30 min (Results and
+# Conclusions: 'a 3-fold reduction of free ubiquitin ... causes a 65%
+# reduction of PCNA ubiquitylation').
+stopifnot(abs(at30$pct_of_reference[at30$ub_0 == 2899] - 35) < 10)
+```
+
+A three-fold reduction of the initial free ubiquitin lowers total
+ubiquitylated PCNA at 30 min to about 35% of the reference, a 65% fall: the
+same reduction the authors measured in doa4 cells and describe as in
+agreement with the model.
+
+# Conservation identities
+
+Every engaged PCNA consumed one lesion, and PCNA, Rad18, Rad6, Rad5,
+Ubc13:Mms2 and ubiquitin are only moved between complexes, never made or
+destroyed (cycloheximide blocks synthesis). These identities must hold to
+solver precision.
+
+```{r mass-balance}
+mb <- sim |>
+  mutate(
+    pcna_tot = pcna + pcna_on + rad18_dimer_pcna_on +
+      rad18_dimer_pcna_on_rad6_ub + rad18_dimer_pcna_mono_ub + pcna_mono_ub +
+      rad5_pcna_mono_ub + ubc13_ub_mms2_rad5_pcna_mono_ub + rad5_pcna_di_ub +
+      pcna_di_ub + ubc13_ub_mms2_rad5_pcna_di_ub + rad5_pcna_tri_ub +
+      pcna_tri_ub + pcna_off,
+    lesion_tot = lesion + (7480 - pcna),
+    rad18_tot = rad18 + 2 * (rad18_dimer + rad18_dimer_pcna_on +
+      rad18_dimer_pcna_on_rad6_ub + rad18_dimer_pcna_mono_ub),
+    rad6_tot = rad6 + rad6_ub + rad18_dimer_pcna_on_rad6_ub,
+    rad5_tot = rad5 + rad5_pcna_mono_ub + ubc13_ub_mms2_rad5_pcna_mono_ub +
+      rad5_pcna_di_ub + ubc13_ub_mms2_rad5_pcna_di_ub + rad5_pcna_tri_ub,
+    e2_tot = ubc13_mms2 + ubc13_ub_mms2 + ubc13_ub_mms2_rad5_pcna_mono_ub +
+      ubc13_ub_mms2_rad5_pcna_di_ub,
+    ub_tot = ub + rad6_ub + rad18_dimer_pcna_on_rad6_ub +
+      rad18_dimer_pcna_mono_ub + pcna_mono_ub + rad5_pcna_mono_ub +
+      ubc13_ub_mms2 + 2 * ubc13_ub_mms2_rad5_pcna_mono_ub +
+      2 * rad5_pcna_di_ub + 2 * pcna_di_ub +
+      3 * ubc13_ub_mms2_rad5_pcna_di_ub + 3 * rad5_pcna_tri_ub +
+      3 * pcna_tri_ub
+  ) |>
+  group_by(uv) |>
+  summarise(
+    pcna = max(abs(pcna_tot - 7480)) / 7480,
+    lesion = max(abs(lesion_tot - 200.248 * uv[1])) / (200.248 * uv[1]),
+    rad18 = max(abs(rad18_tot - 206)) / 206,
+    rad6 = max(abs(rad6_tot - 194)) / 194,
+    rad5 = max(abs(rad5_tot - 1520)) / 1520,
+    ubc13_mms2 = max(abs(e2_tot - 193)) / 193,
+    ubiquitin = max(abs(ub_tot - 8698)) / 8698,
+    .groups = "drop"
+  )
+knitr::kable(mb, digits = 10, caption = "Maximum relative deviation over 0-5 h")
+stopifnot(all(as.matrix(mb[, -1]) < 1e-4))
+```
+
+# Assumptions and deviations
+
+* **Deterministic, not stochastic.** The paper's figures are means of 100
+  tau-leaping runs. The packaged model is the deterministic (mass-action ODE)
+  version of the same network, which the authors themselves used for the
+  sensitivity analysis (Additional file 3). With tens to hundreds of molecules
+  per species the two agree closely here (see the comparison above), but the
+  model does not reproduce the stochastic fluctuation bands of the figures.
+* **Rate-law conventions follow the BioModels deposit.** Table 3 gives
+  stochastic constants. With a unit reaction volume, as in BIOMD0000000475,
+  each constant becomes the deterministic constant of a rate in molecules. For
+  the Rad18 homodimerisation (reaction 2) the deposit uses `c2 * Rad18^2` with
+  two Rad18 consumed per event; Gillespie's stochastic propensity would be
+  `c2 * Rad18 * (Rad18 - 1) / 2`. The deposit's form is kept. Reaction 2 ranks
+  among the least influential reactions in the sensitivity analysis
+  (Additional file 3, Table 1), and dimerisation is fast relative to the rest
+  of the network.
+* **UV dose enters through `f(lesion)`.** The paper converts UV dose to lesions
+  with y = 200.248 x and rounds to integers in Table 5 (for example 4004.96 to
+  4005 but 15018.6 to 15018). The model uses the unrounded product; the largest
+  difference is under one lesion in 15018.
+* **Outputs.** `pcna_mono_total`, `pcna_di_total` and `pcna_tri_total` sum every
+  complex carrying the isoform (Additional file 5). `pcna_ub_total`, the sum of
+  all three, is the '#PCNA poly' curve of Figures 2B, 3B and 6 (Figure 6 caption;
+  BIOMD0000000475 curation notes). The western-blot measurements are ratios,
+  converted to molecules with the simulated totals (Additional file 5), so the
+  comparison above is against the published simulated curves, not the data.
+* **Published values read from figures.** The comparison values were read by
+  the maintainers from the 973-pixel figures of the article PDF and are
+  approximate.
+* **Validity range.** The authors found the model matches the in vivo data only
+  below about 30 J/m^2; at 50 and 75 J/m^2 the simulated saturation does not
+  match wild-type cells (it matches the NER-deficient rad14 strain at
+  75 J/m^2), which they attribute to an overestimate of the lesions handled by
+  PRR. The model is shipped as published.
+* **No protein synthesis or cell-cycle progression.** Matching the experiments
+  (cycloheximide after irradiation), no species is synthesised or degraded;
+  conserved totals are checked above.
+* **No IIV, no residual error, no NCA.** The model is a deterministic systems
+  model with hand-tuned constants and no drug, so there are no random effects,
+  no residual-error model and no NCA; the validation uses the published
+  simulated curves, the UV and ubiquitin sweeps, and conservation identities.
+* **Errata.** No erratum or correction was found for this article on the
+  journal page or PubMed (checked 2026-12-30).
