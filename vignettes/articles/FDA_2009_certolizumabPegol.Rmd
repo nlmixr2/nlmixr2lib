@@ -1,0 +1,379 @@
+---
+title: "Certolizumab pegol (FDA 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Certolizumab pegol (FDA 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2009_certolizumabPegol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2009_certolizumabPegol"))$description`
+* Regulatory review: [FDA Clinical Pharmacology and Biopharmaceutics Review, Cimzia BLA 125160 S-080](https://www.accessdata.fda.gov/drugsatfda_docs/bla/2009/125160Orig1s080.pdf)
+
+The population PK model was **fitted by the sponsor (UCB, report
+CDP870-068)** with NONMEM to certolizumab pegol concentrations from six
+rheumatoid arthritis studies. The **FDA pharmacometrics reviewer did not
+refit it**. The reviewer reprinted the sponsor's synopsis in the
+Pharmacometrics Review appendix (review pp. 71-73) and the final estimates in
+the Question-Based Review (QBR) table of Section 2.2 (review p. 22). The
+reviewer then used the model's individual predictions for the exposure-response
+analyses.
+
+The final model is a one-compartment model. Each subcutaneous dose enters the
+depot as a zero-order input of duration D1 and is then absorbed first-order.
+The synopsis prints the final model on the overall data set as:
+
+* F~FORM=4~ = 0.811
+* k~a~ (day^-1^) = 0.419
+* D1 (day) = 0.507
+* V/F (L) = 8.01
+* CL/F (L/day) = 0.505 x 2.91^ABFL^ x (WT/71.5)^0.6^
+
+ABFL is 1 for an antibody-positive patient, and FORM = 4 is the pH 4.7
+acetate-buffered liquid used only in Study 050.
+
+The review also reports the sponsor's ACR20 Markov exposure-response model
+(report CDP870-079, review pp. 74-78). It prints only that model's C50 (16.8
+ug/mL) and its covariate screen, not the transition-probability intercepts, time
+effects, Emax values or dropout slopes. That model therefore cannot be run from
+the review and is not packaged here.
+
+# Population
+
+The sponsor's analysis (synopsis, review p. 71) pooled 1768 adults with active
+rheumatoid arthritis. The development data set held 493 patients (Studies 001,
+004, 011 and 014) and the validation data set 1275 (Studies 027 and 050). There
+were 335 men and 1433 women (81% female). Median (range) values were: age 53
+(19-83) years, body weight 72 (41-164) kg, BMI 26 (15-55) kg/m^2^, BSA 1.8
+(1.3-2.7) m^2^ and creatinine clearance 98 (30-218) mL/min.
+
+Dosing covered:
+
+* a single SC dose (Study 001);
+* 50-800 mg every 4 weeks (Study 004);
+* 400 mg every 4 weeks (Studies 011 and 014);
+* 200 or 400 mg every 2 weeks after a 400 mg load at weeks 0, 2 and 4 (Studies
+  027 and 050).
+
+Patients were flagged antibody positive when anti-certolizumab pegol exceeded
+2.4 U/mL; the overall incidence was 12.0%.
+
+```{r population}
+str(rxode2::rxode(readModelDb("FDA_2009_certolizumabPegol"))$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| One-compartment model, zero-order input (D1) into the depot, first-order absorption | structure | Synopsis, review p. 71; QBR Section 2.2 a), p. 20 |
+| `lka` | log(0.419) 1/day | Synopsis Results, p. 72; QBR table p. 22 |
+| `ld1` | log(0.507) day | Synopsis Results, p. 72 |
+| `lcl` | log(0.505) L/day | Synopsis Results, p. 72; QBR table p. 22 |
+| `lvc` | log(8.01) L | Synopsis Results, p. 72; QBR table p. 22 |
+| `cov_ada_cl` | 2.91 (fold) | Synopsis Results, p. 72 ('(2.91)^ABFL'); QBR table p. 22 (second 'Clearance in antibody negative patients' row) |
+| `cov_wt_cl` | 0.600, reference 71.5 kg | Synopsis Results, p. 72; QBR table p. 22 ('Clearance/BW') |
+| `cov_form_acetate_f` | 0.811 | Synopsis Results, p. 72 ('F~FORM=4~'); QBR table p. 22 (labelled 'Absorption rate constant with solution formulation') |
+| `etalka` | 0.391^2^ | QBR table p. 22 (39.1 %CV) |
+| `etald1` | 0.559^2^ | QBR table p. 22 (55.9 %CV) |
+| `etalcl` | 0.308^2^ | QBR table p. 22 (30.8 %CV) |
+| `etalvc` | 0.309^2^ | QBR table p. 22 (30.9 %CV) |
+| CL-V covariance | 0.221^2^ | QBR table p. 22 ('Covariance between CL and V' 22.1) |
+| `etaiov_lcl` | 0.220^2^ | QBR table p. 22 (22.0 %CV) |
+| `propSd` | 0.297 | QBR table p. 22 (29.7); proportional error, synopsis p. 71 |
+| %CV = 100 x sqrt(variance) | convention | Synopsis, p. 71 |
+
+The Cimzia label in the same review (Section 12.3) quotes the same values: an
+apparent clearance of 21.0 mL/h (0.505 L/day), 30.8% inter-subject variability
+and 22.0% inter-occasion variability "in the RA population PK analysis".
+
+# Typical-value check against the review's simulations
+
+The synopsis (review p. 72) reports medians of Monte Carlo simulations of 200
+mg every other week at steady state. The reference subject is 70 kg, antibody
+negative and not on methotrexate, and the other rows vary one covariate at a
+time. The methotrexate row is not reproduced because that effect was removed
+from the final model. The typical-value solve below uses the reference
+(lyophilized) formulation.
+
+```{r typical}
+mod <- readModelDb("FDA_2009_certolizumabPegol")
+
+n_dose <- 30
+tau <- 14
+ss_start <- (n_dose - 1) * tau
+
+scenarios <- tibble::tribble(
+  ~treatment, ~WT, ~ADA_POS,
+  "Ab-, 70 kg", 70, 0,
+  "Ab+, 70 kg", 70, 1,
+  "Ab-, 40 kg", 40, 0,
+  "Ab-, 120 kg", 120, 0
+)
+
+# Dose rows use rate = -2 so dur(depot) <- d1 applies. OCC is the dosing
+# interval (the review does not define the sponsor's occasions).
+make_ss_events <- function(scen, n_per, id_offset) {
+  doses <- tidyr::expand_grid(id = seq_len(n_per), dose_no = seq_len(n_dose)) |>
+    dplyr::mutate(time = (dose_no - 1) * tau, amt = 200, rate = -2, evid = 1L,
+                  cmt = "depot", OCC = dose_no)
+  obs <- tidyr::expand_grid(id = seq_len(n_per),
+                            time = ss_start + seq(0, tau, by = 0.25)) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central",
+                  OCC = pmin(floor(time / tau) + 1, n_dose))
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(-dplyr::any_of("dose_no")) |>
+    dplyr::mutate(id = id + id_offset, WT = scen$WT, ADA_POS = scen$ADA_POS,
+                  FORM_CERTOLIZUMAB_ACETATE = 0, treatment = scen$treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i)
+  make_ss_events(scenarios[i, ], 1, i - 1)))
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ,
+                           keep = "treatment", addlKeepsCov = FALSE) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_typ$Cc))
+
+typ <- sim_typ |>
+  dplyr::filter(time >= ss_start) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    AUC = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    Cmax = max(Cc), Cmin = min(Cc), .groups = "drop"
+  )
+
+review <- tibble::tribble(
+  ~treatment, ~AUC_review, ~Cmax_review, ~Cmin_review,
+  "Ab-, 70 kg", 457, 41, 22,
+  "Ab+, 70 kg", 181, 22, 4,
+  "Ab-, 40 kg", 616, 53, 34,
+  "Ab-, 120 kg", 334, 33, 14
+)
+
+typ_cmp <- dplyr::left_join(review, typ, by = "treatment") |>
+  dplyr::mutate(dplyr::across(c(AUC, Cmax, Cmin), ~ round(.x, 1)))
+typ_cmp |>
+  dplyr::rename(
+    "Scenario" = treatment,
+    "AUCtau review (ug*day/mL)" = AUC_review, "AUCtau model" = AUC,
+    "Cmax review (ug/mL)" = Cmax_review, "Cmax model" = Cmax,
+    "Cmin review (ug/mL)" = Cmin_review, "Cmin model" = Cmin
+  ) |>
+  knitr::kable(caption = "Steady-state 200 mg every 2 weeks: typical-value model against the review's simulated medians (synopsis Results table, review p. 72).")
+
+# Cmin depends only on CL/F, V/F and the covariate factors, and it reproduces
+# the review's rounded medians to within 10% in every scenario.
+stopifnot(all(abs(typ_cmp$Cmin / typ_cmp$Cmin_review - 1) < 0.10))
+```
+
+The model's steady-state trough reproduces the review's medians in all four
+scenarios (22 / 4 / 34 / 14 ug/mL). The trough is the value most sensitive to
+CL/F, the antibody factor and the weight exponent. The model's AUCtau and Cmax
+are lower than the review's. AUCtau at steady state is the dose divided by
+CL/F, so the review's value of 457 ug*day/mL implies a CL/F of 0.44 L/day,
+below the printed 0.505. The synopsis ran these simulations during covariate
+selection, when the model still carried a methotrexate effect on V/F, so they
+were probably made with the development-model estimates rather than the final
+ones. See Assumptions and deviations.
+
+# Stochastic steady-state simulation and NCA
+
+This section re-runs the four scenarios above with inter-individual and
+inter-occasion variability, 200 virtual patients each. PKNCA computes the
+steady-state interval metrics, and their medians are compared with the
+review's medians.
+
+```{r stochastic}
+rxode2::rxSetSeed(20090513)
+n_per <- 200
+
+ev_sto <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i)
+  make_ss_events(scenarios[i, ], n_per, (i - 1) * n_per)))
+
+sim_sto <- rxode2::rxSolve(mod, events = ev_sto, keep = "treatment",
+                           addlKeepsCov = FALSE) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_sto$Cc))
+stopifnot(all(sim_sto$Cc >= -1e-6 * max(sim_sto$Cc)))
+nlmixr2lib:::assertDrawsPerLevel(sim_sto, eta = "etaiov_lcl", by = "OCC")
+```
+
+```{r nca}
+conc_sto <- sim_sto |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_sto <- ev_sto |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_sto <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sto, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "day"),
+  PKNCA::PKNCAdose(dose_sto, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = ss_start, end = ss_start + tau,
+                         auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+
+sim_med <- as.data.frame(nca_sto$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = median(PPORRES), .groups = "drop")
+
+ref_med <- review |>
+  dplyr::rename(auclast = AUC_review, cmax = Cmax_review, cmin = Cmin_review)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_med,
+  reference = ref_med,
+  by = "treatment",
+  params = c("auclast", "cmax", "cmin"),
+  units = c(auclast = "ug*day/mL", cmax = "ug/mL", cmin = "ug/mL")
+)
+knitr::kable(cmp, caption = "Medians over 200 virtual patients per scenario, steady-state interval of 200 mg every 2 weeks, against the review's simulated medians (review p. 72). AUCtau is the interval auclast.")
+
+sim_cmin <- sim_med |> dplyr::filter(PPTESTCD == "cmin") |>
+  dplyr::left_join(review, by = "treatment")
+# Centre check on the trough. The stochastic medians of this cohort sit about
+# 14% below the review's values (see the text below), and the median of a
+# random cohort moves between rxode2 builds. A mis-transcribed CL/F, antibody
+# factor or weight exponent moves the trough by far more than 25%.
+stopifnot(abs(median(sim_cmin$PPORRES / sim_cmin$Cmin_review - 1)) < 0.25)
+```
+
+With variability switched on, the median troughs fall 12-17% below the
+review's values, although the typical-value troughs match them. With
+inter-individual variability on CL/F and V/F near 30%, the median of 200
+simulated troughs has a 95% sampling range of roughly +/-10%. The review's
+values are also rounded to integers, and a 4 ug/mL value carries about 12%
+rounding on its own. The median
+AUCtau and Cmax sit 13-27% below the review's values, about the same offset as
+in the typical-value solve. The antibody and body-weight effects have the sizes the
+review describes. Antibody positivity lowers Cmax, Ctrough and AUCtau by about
+half, four-fifths and two-thirds; the review's text gives 46%, 82% and 60%
+(review p. 24). Going from 40 kg to 120 kg moves the trough from about 1.5 to
+0.64 times the 70 kg value.
+
+# Labelled regimen: 400 mg at weeks 0, 2 and 4, then 200 mg every 2 weeks
+
+```{r vpc}
+rxode2::rxSetSeed(125160)
+n_vpc <- 200
+dose_times <- c(0, 14, 28, seq(42, 154, by = 14))
+dose_amts <- c(400, 400, 400, rep(200, length(seq(42, 154, by = 14))))
+
+# Body weight: log-normal around the 72 kg median, truncated to the 41-164 kg range.
+wt <- pmin(pmax(exp(rnorm(n_vpc, log(72), 0.2)), 41), 164)
+
+vpc_doses <- tidyr::expand_grid(id = seq_len(n_vpc), k = seq_along(dose_times)) |>
+  dplyr::mutate(time = dose_times[k], amt = dose_amts[k], rate = -2, evid = 1L,
+                cmt = "depot", OCC = k)
+vpc_obs <- tidyr::expand_grid(id = seq_len(n_vpc), time = seq(0, 168, by = 1)) |>
+  dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central",
+                OCC = findInterval(time, dose_times))
+ev_vpc <- dplyr::bind_rows(vpc_doses, vpc_obs) |>
+  dplyr::select(-dplyr::any_of("k")) |>
+  dplyr::mutate(WT = wt[id], ADA_POS = 0, FORM_CERTOLIZUMAB_ACETATE = 0) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, addlKeepsCov = FALSE) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_vpc$Cc))
+nlmixr2lib:::assertDrawsPerLevel(sim_vpc, eta = "etaiov_lcl", by = "OCC")
+
+vpc_sum <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time / 7, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "steelblue4") +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  labs(x = "Time (weeks)", y = "Certolizumab pegol (ug/mL)",
+       title = "Antibody-negative RA patients, 400 mg weeks 0/2/4 then 200 mg q2w",
+       subtitle = "Median and 5th-95th percentiles, 200 virtual patients; dashed line = 10 ug/mL") +
+  theme_bw()
+
+trough24 <- sim_vpc |> dplyr::filter(time == 168) |> dplyr::pull(Cc)
+summary(trough24)
+# The mean trough on this regimen exceeds 10 ug/mL (Cross-Discipline Team
+# Leader Memo, Section 5.1) and observed steady-state troughs on 200 mg q2w
+# span 0.5-115 ug/mL (Pharmacometrics Review, Section 4.2).
+stopifnot(median(trough24) > 10, median(trough24) < 40)
+```
+
+This follows the approved Cimzia regimen for rheumatoid arthritis. The median
+week-24 trough in antibody-negative patients is above the 10 ug/mL threshold
+the review links to optimal ACR20 response (Cross-Discipline Team Leader
+Memo, Section 5.1).
+
+# Assumptions and deviations
+
+* **Which estimates are final.** The synopsis prints two sets of variability.
+  The development model (Studies 001, 004, 011 and 014) has V/F 30.6%, CL/F
+  30.9%, IOV 23.8%, ka 66.3% and D1 61.7%. The model re-estimated on the overall
+  data set (QBR table, review p. 22) has ka 39.1%, D1 55.9%, CL/F 30.8%, IOV
+  22.0%, V/F 30.9%, CL-V covariance 22.1 and residual 29.7%. The packaged model
+  uses the QBR table, which matches the final structural equation and the
+  label's 30.8% / 22.0%.
+* **Mislabelled QBR rows.** The QBR table labels 0.811 'Absorption rate
+  constant with solution formulation'. The synopsis equation shows it is the
+  relative bioavailability F~FORM=4~. The table also labels both clearance rows
+  'Clearance in antibody negative patients'. The second row (2.91) is the fold
+  change for antibody-positive patients: the synopsis writes it as
+  (2.91)^ABFL^, and the text reports a '2.91-fold increase in clearance'.
+* **CL-V covariance.** The QBR table gives the covariance as 22.1 in its
+  'Estimate (%CV)' column. The synopsis defines %CV as 100 x sqrt(variance), so
+  the covariance is taken as 0.221^2^ = 0.0488, a correlation of 0.51. A
+  reading of 22.1 as a correlation coefficient (covariance 0.021) is also
+  possible; the review does not settle it. Either reading leaves typical-value
+  predictions unchanged.
+* **Reference weight.** The CL/F equation normalizes weight to 71.5 kg, while
+  the synopsis text calls the simulated reference subject '70 kg'. The packaged
+  model uses 71.5 kg, as in the equation.
+* **Assay baseline term.** The synopsis says a baseline concentration term was
+  included in the residual error model to account for potential immunoassay
+  bias. It does not print the estimate or say whether it survived into the
+  final model. The packaged model omits it, so `Cc` is the drug concentration
+  without an assay offset. The typical-value trough check above agrees with the
+  review's simulations without any offset.
+* **Simulated AUCtau and Cmax.** The review's simulated AUCtau (457
+  ug*day/mL for the reference subject) is 14% above dose / CL/F with the
+  printed CL/F, and its Cmax is about 20% above the model's. The troughs agree.
+  The parameters were not tuned. The offsets are consistent with simulations
+  made with the development model during covariate selection, as the synopsis
+  describes.
+* **Occasions.** The review does not define the sponsor's occasions for the
+  inter-occasion variability on CL/F. The simulations here use one occasion
+  per dosing interval.
+* **Antibody status.** ABFL enters as `ADA_POS`. The review does not say
+  whether it was time-varying (from the first positive sample) or a per-patient
+  flag. The simulations hold it constant within a patient.
+* **Formulation.** `FORM_CERTOLIZUMAB_ACETATE` = 1 selects the Study 050
+  acetate-buffered liquid (F = 0.811). The lyophilized formulation and the
+  Study 001/004 liquid share F = 1. The simulations use F = 1.
+* **Covariates screened but not retained.** Methotrexate had a statistically
+  significant effect on V/F in the development model. It was removed because
+  its simulated effect was negligible (AUC ratio 0.97), and no estimate is
+  printed. Age, sex, other concomitant medications and assay laboratory were
+  not retained.

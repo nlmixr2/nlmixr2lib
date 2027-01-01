@@ -1,0 +1,18 @@
+names:
+- FORM_CERTOLIZUMAB_ACETATE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = certolizumab pegol dose given as the 10 mM pH 4.7 acetate-buffered
+  200 mg/mL liquid (sponsor coding FORM = 4, used only in rheumatoid arthritis Study
+  050), 0 = the pH 5.2 lactate-buffered lyophilized formulation (FORM = 0) or the
+  200 mg/mL liquid of Studies 001 and 004 (FORM = 1). Per-dose-record indicator.
+reference_category: 0 (lyophilized formulation or the Study 001/004 liquid).
+example_models:
+- FDA_2009_certolizumabPegol.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. In the sponsor's
+  model it carries a relative bioavailability of 0.811, introduced as a study-specific
+  factor on F for Study 050; because Study 050 is the only study that used this formulation,
+  the study and the formulation are the same indicator.
+gloss: canonical for the certolizumab pegol acetate-buffered liquid formulation indicator
+section: Molecule-level physicochemical / developability attributes
