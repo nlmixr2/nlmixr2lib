@@ -10338,6 +10338,8 @@ navbar:
         href: articles/Hofmann_2022_moxidectin.html
       - text: "Moxidectin wombat (Stott 2026)"
         href: articles/Stott_2026_moxidectin_wombat.html
+      - text: "Moxifloxacin (Blanc 2018)"
+        href: articles/Blanc_2018_moxifloxacin.html
       - text: "Moxifloxacin (Carral 2023)"
         href: articles/Carral_2023_cap_nonadherence.html
       - text: "Moxifloxacin (Colin 2014)"
@@ -17896,6 +17898,7 @@ articles:
   - articles/Bjornsson_2023_buprenorphine
   - articles/Blackman_2026_methotrexate
   - articles/Blair_2004_raltitrexed
+  - articles/Blanc_2018_moxifloxacin
   - articles/Blassmann_2016_meropenem
   - articles/Blesch_2003_capecitabine
   - articles/Bloomingdale_2021_mab_brain_mpbpk
