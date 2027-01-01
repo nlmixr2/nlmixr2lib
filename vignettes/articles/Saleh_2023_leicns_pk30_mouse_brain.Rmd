@@ -487,18 +487,47 @@ oddities carried through faithfully.
   `Daq` = 5.37e-6 cm^2/s -> 3.22e-4 cm^2/min against a published 3.2e-4 (Yamamoto
   2017 Table 4). Recomputing Yamamoto Table 5 then gives `Qt_BBB` 7.61 vs 7.6,
   `Qp_BBB` 0.101 vs 0.10, `Q_BCM` 139 vs 140 and `Q_LYSO` 33.4 vs 33.
-* **`CL_wo` / `CL_ow` are derived, not printed.** LeiCNS-PK3.0 replaced the
-  instantaneous binding factor of LeiCNS-PK1.0 with a mechanistic phospholipid
-  compartment, but no source prints the two clearance magnitudes. Three
-  constraints jointly determine them: the ECF ODE printed in van Valkengoed 2025
-  Eq 4 shows `CL_BC,in` acting on `PHF_ECF x C_ECF` and `CL_BC,out` on `C_BCM`; the
-  Saleh 2022 supplement pins the ratio `CL_wo / CL_ow = 10^logP`; and the LeiCNS
-  convention that a membrane clearance is permeability x surface area is printed as
-  Yamamoto 2017 Eq 8. Applying the same pair to both faces of the membrane is the
-  only assignment that satisfies all three printed steady-state identities
-  simultaneously -- which is exactly what Gate 3 tests. It is also numerically
-  immaterial: scaling both by 0.1x and 10x leaves the profiles unchanged, because
-  membrane equilibration is far faster than any observed profile.
+* **Brain-cell-membrane binding (`CL_wo` / `CL_ow`) and lysosome (`Q_LYSO`)
+  kinetics are an unverified reconstruction -- a source limitation, not an
+  extraction gap.** LeiCNS-PK3.0 replaced the instantaneous non-specific-binding
+  factor of LeiCNS-PK1.0 with a mechanistic phospholipid compartment, but the
+  *computational form* of the resulting clearances is printed in no available
+  source: not in Saleh 2023 or its supplement, not in the LeiCNS-PK3.0 definition
+  paper (Saleh 2021) or its supplement, not in Saleh 2022 or its supplement, and
+  not in the LeiCNS-PK1.0 paper (Yamamoto 2017) whose binding model PK3.0 replaced.
+  Only two things are printed: the steady-state membrane/ECF ratio
+  `CL_wo / CL_ow = 10^logP` (Saleh 2021 prose; Saleh 2022 supplement), and the
+  LeiCNS convention that a membrane clearance is permeability x surface area
+  (Yamamoto 2017 Eq 8). Which concentration each clearance acts on is printed only
+  in the later van Valkengoed 2025 Eq 4 (the ECF ODE structure, not the magnitudes).
+  From these the package reconstructs the magnitudes as `CL_wo = P0 x SA_BCM`,
+  `CL_ow = CL_wo / 10^logP` and `Q_LYSO = P0 x SA_LYSO`, with `P0` the computed
+  passive permeability. This is the simplest assignment satisfying the printed
+  constraints; it is **not** a transcribed equation. The authors' model code -- the
+  only source that carries the actual form -- has been requested from the
+  corresponding author, and the extraction of the dependent Saleh 2022 Alzheimer's
+  model is held pending it (`AUTHOR_CODE_NEEDED`). The reconstructed form here must
+  be read as provisional.
+* **The reconstruction is validated only on the hydrophilic brain-ECF endpoint and
+  is known to fail for lipophilic drugs.** An earlier revision of this vignette
+  called the two binding clearances "numerically immaterial" because scaling them
+  0.1x-10x leaves these models' brain-ECF profiles unchanged. That invariance holds
+  only where `P0` is small -- hydrophilic drugs (here cefadroxil logP 0.51,
+  cyclophosphamide 0.76, methotrexate -0.91) on the brain-ECF endpoint, which
+  barely exercises this path -- and does **not** generalise. Built on Saleh 2022's
+  donepezil (logP 4.14) with that paper's own physiology and parameters, the same
+  `P0 x SA` form gives brain-ECF and brain-ICF troughs 15-50x below the paper's
+  Figures 2-3 and inverts its central brain-vs-IC50 conclusion (the trough falls
+  below the IC50 where the paper stays above it); a sweep scaling the binding
+  clearances over 1e-2..1e-6 could not recover the published shape, so for
+  lipophilic drugs the discrepancy is structural, not a tunable magnitude --
+  `P0 x SA` gives near-instantaneous binding where a slow membrane reservoir is
+  needed. The lipophilic members of this mouse family (erlotinib logP 3.13,
+  quinidine 2.82, ribociclib 2.5, and to a lesser degree topotecan 1.84 /
+  prexasertib 1.77 / colchicine 1.59 / phenobarbital 1.4) may therefore mispredict
+  brain-ICF and lysosome concentrations; their brain-ECF endpoint, where validated
+  above, is unaffected. A figure re-check of these members against their own paper
+  is queued against the author-code acquisition.
 * **`Kp,uu` at the two BCSFB barriers is set equal to `Kp,uu,BBB`.** Saleh 2023 does
   not report `Kp,uu,LV` or `Kp,uu,CM` for mouse. They are defaulted to `Kp,uu,BBB`
   following the authors' own `drug_pk.csv` convention. This cannot affect the
