@@ -183,6 +183,14 @@ example_models:
 - Cohn_2017_ramucirumab_pfs.R
 - Cohn_2017_ramucirumab_os_quartile.R
 - Cohn_2017_ramucirumab_pfs_quartile.R
+- FDA_2019_ustekinumab_w8_clinrem_us.R
+- FDA_2019_ustekinumab_w8_clinresp.R
+- FDA_2019_ustekinumab_w8_endoimp.R
+- FDA_2019_ustekinumab_w44_clinrem_us.R
+- FDA_2019_ustekinumab_w44_clinrem_global.R
+- FDA_2019_ustekinumab_w44_clinrem_fda.R
+- FDA_2019_ustekinumab_w44_clinresp.R
+- FDA_2019_ustekinumab_w44_endoimp.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and

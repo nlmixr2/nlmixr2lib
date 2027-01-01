@@ -1,0 +1,533 @@
+---
+title: "Ustekinumab in ulcerative colitis: population PK and exposure-response (FDA 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab in ulcerative colitis: population PK and exposure-response (FDA 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA NDA/BLA Multidisciplinary Review and Evaluation for BLA 761044
+Supplement 3 (STELARA, ustekinumab, moderately to severely active ulcerative
+colitis; Reference ID 4507725; decision date October 18, 2019) reports the
+models behind the approval of ustekinumab in ulcerative colitis (UC), all built
+on the phase 3 UNIFI trial (CNTO1275UCO3001):
+
+* the **population PK model** (Table 31), **fitted by the Applicant** (Janssen
+  Biotech, Inc.) and accepted by the FDA reviewer for labelling and for
+  exposure-response;
+* seven landmark **logistic Emax exposure-response models** for clinical
+  remission, clinical response and endoscopic healing at induction Week 8
+  (Tables 35-37) and maintenance Week 44 (Tables 38-40), **fitted by the
+  Applicant**;
+* a re-estimate of the Applicant's Week-44 clinical remission model on the
+  FDA definition of remission (Table 45, "FDA Updated Clinical Remission
+  Data"), **fitted by the FDA reviewer**.
+
+The Applicant published the same analysis as Xu et al. 2020 (J Clin Pharmacol
+60(7):889-902, doi:10.1002/jcph.1582). The values here are transcribed from the
+FDA review only.
+
+```{r model-header, echo = FALSE, results = "asis"}
+er_names <- c(
+  w8_clinrem_us = "FDA_2019_ustekinumab_w8_clinrem_us",
+  w8_clinresp = "FDA_2019_ustekinumab_w8_clinresp",
+  w8_endoimp = "FDA_2019_ustekinumab_w8_endoimp",
+  w44_clinrem_us = "FDA_2019_ustekinumab_w44_clinrem_us",
+  w44_clinrem_global = "FDA_2019_ustekinumab_w44_clinrem_global",
+  w44_clinrem_fda = "FDA_2019_ustekinumab_w44_clinrem_fda",
+  w44_clinresp = "FDA_2019_ustekinumab_w44_clinresp",
+  w44_endoimp = "FDA_2019_ustekinumab_w44_endoimp"
+)
+mod_pk <- rxode2::rxode(readModelDb("FDA_2019_ustekinumab"))
+mod_er <- lapply(er_names, function(nm) rxode2::rxode(readModelDb(nm)))
+cat("* **Citation:** ", mod_pk$reference, "\n", sep = "")
+cat("* **Population PK model:** `FDA_2019_ustekinumab` -- ", mod_pk$description, "\n", sep = "")
+for (nm in names(er_names)) {
+  cat("* **`", er_names[[nm]], "`:** ", mod_er[[nm]]$description, "\n", sep = "")
+}
+```
+
+The library holds other ustekinumab models: the FDA reviews for psoriasis
+(`FDA_2013_ustekinumab`, `FDA_2017_ustekinumab_fbw`, `FDA_2017_ustekinumab_ebw`),
+Crohn's disease models (`Wang_2022_ustekinumab`, `Aguiar_2021_ustekinumab`,
+`Straatmijer_2023_ustekinumab`) and real-world UC models
+(`Tratensek_2025_ustekinumab`, `Yarur_2025_ustekinumab`). None of them uses the
+UNIFI data, so the models here are new.
+
+# Population
+
+The population PK analysis used 823 UNIFI patients who received at least one
+dose of ustekinumab and had at least one measurable serum concentration through
+maintenance Week 44 (review Table 28). Median age was 41 years (range 18-84),
+median body weight 71.2 kg (range 36.5-177.2), median baseline albumin 4.1 g/dL
+(range 2.3-5.5); 39.4% were women, 75.3% Caucasian, 15.4% Asian and 1.0% Black,
+and 5.5% developed antibodies to ustekinumab (Tables 29 and 30).
+
+Patients received a single IV induction dose at Week 0 of placebo, 130 mg, or a
+weight-tiered dose of about 6 mg/kg (260 mg at <= 55 kg, 390 mg at > 55 to
+<= 85 kg, 520 mg at > 85 kg). Week-8 responders were randomized to placebo or to
+90 mg SC every 12 weeks (q12w) or every 8 weeks (q8w) for 44 weeks. The
+exposure-response analyses used 958 induction patients for Week 8 (placebo 319,
+130 mg 320, ~6 mg/kg 319; Table 32) and 521 randomized maintenance patients for
+Week 44 (placebo 175, q12w 171, q8w 175; Table 33). About half the patients had
+failed a prior biologic (TNF antagonist or vedolizumab), and the median baseline
+Mayo score was 9.
+
+# Source trace
+
+| Element | Source location | Value |
+|---|---|---|
+| PK structure: two compartments, first-order absorption and elimination | Review Section 15.3.1.1.1, p. 139 | -- |
+| CL, Q, V2, V3, Ka, F1 | Table 31 (p. 140) | 0.186 L/day, 0.157 L/day, 3.01 L, 1.43 L, 0.142 1/day, 0.872 |
+| Covariate equations, reference 71.2 kg and 4.1 g/dL | Table 31 footnotes c-f | CL = 0.186 (BWT/71.2)^0.641 (BALB/4.1)^-1.64 1.08^SEX 1.14^IRPD |
+| BWT on CL, Q, V2, V3 | Table 31 | 0.641, 0.631, 0.592, 0.667 |
+| BALB, SEX (1 = male), IRPD (ADA) on CL | Table 31 | -1.64, 1.08, 1.14 |
+| IIV CL, V2, V3, Ka, F1 (CV = sqrt(variance) x 100) | Table 31 and footnote a | 27.5%, 5.45%, 41.2%, 52.2%, 130% |
+| Covariances (V2,CL), (V3,V2), (V3,CL), (F1,Ka) | Table 31 | 0.0112, 0.0114, -0.0186, -0.419 |
+| Proportional and additive residual error | Table 31 | 19.2%, 0.0925 ug/mL |
+| Week 8 clinical remission (U.S.) | Table 35 (p. 148), U.S. row | -3.44, IBMAY -3.21, FBIO 0.728, Emax 2.27, EC50 3 |
+| Week 8 clinical response | Table 36 (p. 148) | -0.838, Emax 2.63, EC50 5.02 |
+| Week 8 endoscopic healing | Table 37 (p. 150) | -2.53, IBMAY -3.11, FBIO 0.756, Emax 1.75, EC50 3.19 |
+| Week 44 clinical remission (U.S., global) | Table 38 (p. 151) | U.S.: -1.63, RMRAN 1.21, Emax 1.37, EC50 0.589; global: -1.67, 1.19, 1.68, 0.951 |
+| Week 44 clinical response | Table 39 (p. 151) | 0.248, FBIO -0.706, Emax 1.6, EC50 0.374 |
+| Week 44 endoscopic healing | Table 40 (p. 153) | -0.998, FBIO -0.645, RMRAN -0.88 as printed (+0.88 used), Emax 1.61, EC50 0.875 |
+| Week 44 clinical remission (FDA definition), FDA reviewer | Table 45 (p. 157) | -1.21, RMRAN 0.737, Emax 0.363, EC50 0.449 |
+| Reference group for FBIO in each model | Footnotes to Tables 35, 37, 39 and 40 | see Assumptions |
+| Logistic Emax form, logit(P) = intercept + covariates + Emax C / (EC50 + C) | Review Section 6.3.2 (logistic regression) and Figures 1, 2, 16-19 | -- |
+
+# Population PK
+
+## Virtual cohort
+
+The cohort has 200 patients per induction-maintenance regimen: 130 mg IV then
+90 mg SC q12w, and ~6 mg/kg IV then 90 mg SC q8w. Body weight is log-normal
+around the median 71.2 kg with the interquartile range of Table 29 (60.4-83.6
+kg), truncated to the observed range. Albumin is normal with mean 4.1 g/dL and
+SD 0.4 g/dL (Table 29), truncated to 2.3-5.5 g/dL and carried in g/L. 39.4% are
+women and 5.5% are antibody-positive throughout (Table 30).
+
+```{r cohort}
+set.seed(20191018)
+rxode2::rxSetSeed(20191018)
+n_per_arm <- 200
+arms <- c("130 mg IV / 90 mg q12w", "~6 mg/kg IV / 90 mg q8w")
+
+cohort <- tibble(
+  id = seq_len(n_per_arm * length(arms)),
+  arm = rep(arms, each = n_per_arm),
+  WT = pmin(pmax(rlnorm(n_per_arm * 2, log(71.2), log(83.6 / 60.4) / 1.349), 36.5), 177.2),
+  ALB = 10 * pmin(pmax(rnorm(n_per_arm * 2, 4.1, 0.4), 2.3), 5.5),
+  SEXF = rbinom(n_per_arm * 2, 1, 0.394),
+  ADA_POS = rbinom(n_per_arm * 2, 1, 0.055)
+) |>
+  mutate(
+    iv_dose = ifelse(arm == arms[1], 130, ifelse(WT <= 55, 260, ifelse(WT <= 85, 390, 520))),
+    tau = ifelse(arm == arms[1], 84, 56)
+  )
+```
+
+Each patient receives the IV dose as a 1-hour infusion at day 0 and 90 mg SC
+from day 56 (maintenance Week 0) through maintenance Week 44 (day 364).
+
+```{r events}
+make_events <- function(p) {
+  sc_times <- seq(56, 364, by = p$tau)
+  sc_times <- sc_times[sc_times < 364]
+  obs_times <- sort(unique(c(seq(0, 364, by = 1), 1 / 24, 56, 56 + 252, 56 + 280)))
+  bind_rows(
+    tibble(time = 0, amt = p$iv_dose, evid = 1L, cmt = "central", dur = 1 / 24),
+    tibble(time = sc_times, amt = 90, evid = 1L, cmt = "depot", dur = 0),
+    tibble(time = obs_times, amt = 0, evid = 0L, cmt = "central", dur = 0)
+  ) |>
+    mutate(id = p$id, WT = p$WT, ALB = p$ALB, SEXF = p$SEXF, ADA_POS = p$ADA_POS)
+}
+events <- cohort |>
+  split(cohort$id) |>
+  lapply(make_events) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod_pk, events, returnType = "data.frame") |>
+  left_join(cohort |> dplyr::select(id, arm), by = "id")
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+## Concentration-time profiles
+
+```{r fig13, fig.cap = "Median and 5th-95th percentile ustekinumab concentrations by regimen. Replicates the upper panel of Figure 13 of the review (Applicant's Population PK Report, Figure 5)."}
+sim |>
+  group_by(arm, time) |>
+  summarise(
+    median = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  filter(time >= 1 / 24) |>
+  ggplot(aes(time / 7, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~arm) +
+  scale_y_log10() +
+  labs(x = "Time (week)", y = "Ustekinumab concentration (ug/mL)")
+```
+
+## PKNCA
+
+Non-compartmental analysis over the induction interval (day 0 to day 56) gives
+Cmax after the IV dose and the Week-8 trough (Ctrough, the concentration at day 56
+before the first SC dose is absorbed).
+
+```{r pknca}
+conc_ind <- sim |>
+  filter(time <= 56) |>
+  dplyr::select(id, time, Cc, arm)
+dose_ind <- cohort |>
+  transmute(id, time = 0, amt = iv_dose, arm)
+nca_ind <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ind, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(dose_ind, amt ~ time | arm + id),
+  intervals = data.frame(start = 0, end = 56, cmax = TRUE, ctrough = TRUE)
+))
+```
+
+The review prints the median Week-8 trough per induction dose group (Table 32)
+and the mean Cmax after the recommended ~6 mg/kg induction dose (129.1 ug/mL,
+Section 6.2.1):
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm, ~cmax, ~ctrough,
+  "130 mg IV / 90 mg q12w", NA, 2.44,
+  "~6 mg/kg IV / 90 mg q8w", 129.1, 7.52
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ind,
+  reference = published,
+  by = "arm",
+  units = c(cmax = "ug/mL", ctrough = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median) vs published induction exposure. * differs from the reference by more than 20%.")
+```
+
+```{r nca-assert}
+nca_tab <- as.data.frame(nca_ind)
+med_ctrough <- nca_tab |>
+  filter(PPTESTCD == "ctrough") |>
+  group_by(arm) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+# Structural check: a mis-transcribed clearance, volume or dose moves these
+# medians by tens of percent.
+stopifnot(
+  abs(med_ctrough$med[med_ctrough$arm == arms[1]] / 2.44 - 1) < 0.15,
+  abs(med_ctrough$med[med_ctrough$arm == arms[2]] / 7.52 - 1) < 0.15
+)
+```
+
+## Maintenance steady-state trough
+
+The steady-state trough before maintenance Week 44 is read just before the last
+maintenance dose: maintenance Week 36 for q12w (day 308) and Week 40 for q8w
+(day 336). The review prints medians of 0.906 ug/mL (q12w) and 2.82 ug/mL (q8w)
+(Table 33) and says the q12w median trough is about 67% lower than the q8w one.
+
+```{r css}
+css <- sim |>
+  filter((arm == arms[1] & time == 56 + 252) | (arm == arms[2] & time == 56 + 280)) |>
+  group_by(arm) |>
+  summarise(median_ctrough = median(Cc), .groups = "drop") |>
+  mutate(published = c(0.906, 2.82))
+css |>
+  dplyr::rename(Regimen = arm, `Simulated median` = median_ctrough, `Table 33 median` = published) |>
+  knitr::kable(digits = 3, caption = "Simulated vs published median steady-state trough (ug/mL).")
+ratio <- css$median_ctrough[1] / css$median_ctrough[2]
+round(1 - ratio, 2)
+stopifnot(abs((1 - ratio) - 0.67) < 0.08)
+```
+
+The simulated medians are about 25% below Table 33 and about 15% below the
+median profiles of the review's Figure 13 (troughs near 0.8 ug/mL for q12w and
+2.5 ug/mL for q8w). Table 33 summarises the post hoc troughs of randomized
+induction *responders*, a selected subset, while the virtual cohort draws its
+covariates from the whole induction population with assumed distributions. The
+induction exposures above, which do not depend on the SC parameters, agree
+within 10%, and the q12w/q8w contrast matches the review's 67%.
+
+The typical-value profile (random effects at zero) for a 71.2 kg woman with
+albumin 4.1 g/dL, antibody-negative, reproduces the Figure 13 troughs:
+
+```{r typical-css}
+typ_trough <- function(tau, t_trough) {
+  ev <- bind_rows(
+    tibble(time = 0, amt = 390, evid = 1L, cmt = "central", dur = 1 / 24),
+    tibble(time = seq(56, 363, by = tau), amt = 90, evid = 1L, cmt = "depot", dur = 0),
+    tibble(time = t_trough, amt = 0, evid = 0L, cmt = "central", dur = 0)
+  ) |>
+    mutate(id = 1L, WT = 71.2, ALB = 41, SEXF = 1, ADA_POS = 0) |>
+    arrange(time, desc(evid))
+  out <- suppressMessages(rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev, returnType = "data.frame"))
+  out$Cc[out$time == t_trough]
+}
+typ <- c(q12w = typ_trough(84, 308), q8w = typ_trough(56, 336))
+round(typ, 2)
+# Figure 13 troughs read by the maintainers: about 0.8 (q12w) and 2.5 (q8w) ug/mL.
+stopifnot(abs(typ[["q12w"]] / 0.8 - 1) < 0.15, abs(typ[["q8w"]] / 2.5 - 1) < 0.15)
+```
+
+# Exposure-response models
+
+All eight models share the form
+
+logit(P) = intercept + covariate shifts + Emax x CTROUGH / (EC50 + CTROUGH),
+
+with the exposure supplied as the `CTROUGH` column (ug/mL; 0 for placebo). The
+helper below solves any of them through `rxSolve()` on a grid of covariates.
+
+```{r er-helper}
+predict_er <- function(model, grid) {
+  x <- grid |>
+    mutate(id = seq_len(n()), time = 0, evid = 0L)
+  out <- suppressMessages(rxode2::rxSolve(rxode2::zeroRe(model), x, returnType = "data.frame"))
+  stopifnot(nrow(out) == nrow(grid))
+  p <- out[[grep("^prob_", names(out), value = TRUE)]]
+  stopifnot(!anyNA(p))
+  p
+}
+```
+
+## Induction Week 8
+
+```{r w8-curves, fig.cap = "Week-8 model curves by prior biologic failure and baseline Mayo score (8 and 10 stand in for the <= 9 and > 9 groups). Replicates the model curves of Figures 1, 16 and 17 of the review."}
+grid8 <- expand_grid(
+  CTROUGH = seq(0, 20, by = 0.25),
+  BIOLOGIC_IR = c(0, 1),
+  SCORE_MAYO = c(8, 10)
+)
+curves8 <- bind_rows(
+  grid8 |> mutate(endpoint = "Clinical remission (U.S.), Fig. 1", p = predict_er(mod_er$w8_clinrem_us, grid8)),
+  grid8 |> mutate(endpoint = "Clinical response, Fig. 16", p = predict_er(mod_er$w8_clinresp, grid8)),
+  grid8 |> mutate(endpoint = "Endoscopic healing, Fig. 17", p = predict_er(mod_er$w8_endoimp, grid8))
+) |>
+  mutate(
+    group = paste(ifelse(BIOLOGIC_IR == 1, "biologic failure", "biologic non-failure"),
+                  ifelse(SCORE_MAYO == 8, "Mayo <= 9", "Mayo > 9"), sep = ", ")
+  )
+ggplot(curves8, aes(CTROUGH, p, colour = group)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  labs(x = "Ustekinumab concentration at Week 8 (ug/mL)", y = "Probability", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+## Maintenance Week 44
+
+```{r w44-curves, fig.cap = "Week-44 model curves by prior biologic failure and remission at maintenance randomization. Replicates the model curves of Figures 2, 18 and 19 of the review; the global- and FDA-definition remission models are added for comparison."}
+grid44 <- expand_grid(
+  CTROUGH = seq(0, 8, by = 0.1),
+  BIOLOGIC_IR = c(0, 1),
+  CLINICAL_REMISSION_BL = c(0, 1)
+)
+w44 <- c(
+  w44_clinrem_us = "Clinical remission (U.S.), Fig. 2",
+  w44_clinrem_global = "Clinical remission (global)",
+  w44_clinrem_fda = "Clinical remission (FDA), reviewer",
+  w44_clinresp = "Clinical response, Fig. 18",
+  w44_endoimp = "Endoscopic healing, Fig. 19"
+)
+curves44 <- bind_rows(lapply(names(w44), function(nm) {
+  grid44 |> mutate(endpoint = w44[[nm]], p = predict_er(mod_er[[nm]], grid44))
+})) |>
+  mutate(
+    group = paste(ifelse(BIOLOGIC_IR == 1, "biologic failure", "biologic non-failure"),
+                  ifelse(CLINICAL_REMISSION_BL == 1, "remission", "no remission"),
+                  sep = ", ")
+  )
+ggplot(curves44, aes(CTROUGH, p, colour = group)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  labs(x = "Steady-state trough concentration (ug/mL)", y = "Probability", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+## Check against the published model curves
+
+The maintainers read the model-predicted curves of the review's figures at zero
+concentration and at the right-hand end of each axis (20 ug/mL for Week 8,
+8 ug/mL for Week 44). The packaged models reproduce each reading to within 0.03.
+Because both sides are deterministic, a mis-transcribed coefficient, a wrong
+reference group or a wrong sign moves a probability by well over that.
+
+```{r curve-check}
+digitised <- tibble::tribble(
+  ~model, ~figure, ~CTROUGH, ~BIOLOGIC_IR, ~SCORE_MAYO, ~CLINICAL_REMISSION_BL, ~read,
+  "w8_clinrem_us", "Fig. 1", 0, 0, 8, 0, 0.09,
+  "w8_clinrem_us", "Fig. 1", 20, 0, 8, 0, 0.41,
+  "w8_clinrem_us", "Fig. 1", 20, 0, 10, 0, 0.255,
+  "w8_clinrem_us", "Fig. 1", 20, 1, 8, 0, 0.25,
+  "w8_clinrem_us", "Fig. 1", 20, 1, 10, 0, 0.14,
+  "w8_clinresp", "Fig. 16", 0, 0, 9, 0, 0.30,
+  "w8_clinresp", "Fig. 16", 20, 0, 9, 0, 0.78,
+  "w8_endoimp", "Fig. 17", 0, 0, 8, 0, 0.20,
+  "w8_endoimp", "Fig. 17", 20, 0, 8, 0, 0.525,
+  "w8_endoimp", "Fig. 17", 20, 1, 8, 0, 0.345,
+  "w8_endoimp", "Fig. 17", 20, 1, 10, 0, 0.21,
+  "w8_endoimp", "Fig. 17", 20, 0, 10, 0, 0.36,
+  "w44_clinrem_us", "Fig. 2", 0, 0, 9, 0, 0.16,
+  "w44_clinrem_us", "Fig. 2", 0, 0, 9, 1, 0.40,
+  "w44_clinrem_us", "Fig. 2", 8, 0, 9, 0, 0.41,
+  "w44_clinrem_us", "Fig. 2", 8, 0, 9, 1, 0.70,
+  "w44_clinresp", "Fig. 18", 0, 0, 9, 0, 0.56,
+  "w44_clinresp", "Fig. 18", 0, 1, 9, 0, 0.39,
+  "w44_clinresp", "Fig. 18", 8, 0, 9, 0, 0.855,
+  "w44_clinresp", "Fig. 18", 8, 1, 9, 0, 0.745,
+  "w44_endoimp", "Fig. 19", 0, 1, 9, 0, 0.16,
+  "w44_endoimp", "Fig. 19", 0, 1, 9, 1, 0.33,
+  "w44_endoimp", "Fig. 19", 0, 0, 9, 0, 0.27,
+  "w44_endoimp", "Fig. 19", 0, 0, 9, 1, 0.47,
+  "w44_endoimp", "Fig. 19", 8, 0, 9, 1, 0.79,
+  "w44_endoimp", "Fig. 19", 8, 0, 9, 0, 0.61,
+  "w44_endoimp", "Fig. 19", 8, 1, 9, 1, 0.67,
+  "w44_endoimp", "Fig. 19", 8, 1, 9, 0, 0.45
+)
+digitised$model_p <- vapply(seq_len(nrow(digitised)), function(i) {
+  predict_er(mod_er[[digitised$model[i]]], digitised[i, c("CTROUGH", "BIOLOGIC_IR", "SCORE_MAYO", "CLINICAL_REMISSION_BL")])
+}, numeric(1))
+digitised |>
+  dplyr::select(figure, CTROUGH, BIOLOGIC_IR, SCORE_MAYO, CLINICAL_REMISSION_BL, read, model_p) |>
+  dplyr::rename(
+    Figure = figure, `C (ug/mL)` = CTROUGH, `Biologic failure` = BIOLOGIC_IR,
+    `Mayo score` = SCORE_MAYO, `Remission at randomization` = CLINICAL_REMISSION_BL,
+    `Read from figure` = read, `Packaged model` = model_p
+  ) |>
+  knitr::kable(digits = 3, caption = "Model-predicted probabilities read from the review's figures vs the packaged models.")
+stopifnot(all(abs(digitised$model_p - digitised$read) < 0.03))
+```
+
+## Linking the PK model to the exposure-response models
+
+The Week-8 troughs of the virtual cohort above feed the Week-8 models directly.
+The cohort below has a baseline Mayo score of 9 and half its patients with prior
+biologic failure (Table 42); placebo patients enter with zero concentration.
+
+```{r linked}
+c8 <- sim |>
+  filter(time == 56) |>
+  dplyr::select(id, arm, CTROUGH = Cc)
+linked <- bind_rows(
+  tibble(id = 0L, arm = "Placebo", CTROUGH = 0),
+  c8
+) |>
+  expand_grid(BIOLOGIC_IR = c(0, 1)) |>
+  mutate(SCORE_MAYO = 9)
+linked$clinrem <- predict_er(mod_er$w8_clinrem_us, linked)
+linked$clinresp <- predict_er(mod_er$w8_clinresp, linked)
+linked$endoimp <- predict_er(mod_er$w8_endoimp, linked)
+linked_rates <- linked |>
+  mutate(arm = sub(" /.*", "", arm)) |>
+  group_by(arm) |>
+  summarise(
+    `Clinical remission (U.S.)` = mean(clinrem),
+    `Clinical response` = mean(clinresp),
+    `Endoscopic healing` = mean(endoimp),
+    .groups = "drop"
+  )
+knitr::kable(linked_rates, digits = 3, caption = "Predicted Week-8 response rates by induction arm.")
+stopifnot(
+  all(diff(linked_rates$`Clinical response`[match(c("Placebo", "130 mg IV", "~6 mg/kg IV"), linked_rates$arm)]) > 0)
+)
+```
+
+The ~6 mg/kg induction places most patients on the plateau of the Week-8
+curves, the review's argument for weight-tiered induction.
+
+# Assumptions and deviations
+
+* **SC bioavailability is logit-normal.** Table 31 prints F1 = 0.872 with IIV of
+  130%, reported as sqrt(variance) x 100. A log-normal F with that variance would
+  exceed 1 in almost half the patients, so the packaged model puts the random
+  effect on the logit of F (variance 1.30^2 = 1.69) and keeps the printed
+  covariance with Ka (-0.419). The review does not print the transform. The
+  typical-value maintenance troughs match Figure 13, but the median trough of
+  the stochastic cohort is about 15% lower than the Figure 13 medians; the
+  assumed covariate distributions and this transform are the likely sources.
+* **Variances are read from the printed CVs.** Footnote a of Table 31 defines IIV
+  as sqrt(variance) x 100, so each variance is (CV/100)^2 rather than
+  log(CV^2 + 1); the covariances are printed and used as they are.
+* **Albumin units.** The source equation uses g/dL; the model carries albumin in
+  g/L (the library's canonical unit) and divides by 10 internally.
+* **Sex coding.** The source codes SEX = 1 for men and multiplies CL by
+  1.08^SEX; the model applies 1.08^(1 - SEXF).
+* **Baseline Mayo score form.** Tables 35 and 37 print the IBMAY coefficient on
+  the intercept (-3.21 and -3.11) but neither the functional form nor a centring
+  value. The maintainers use cov x log(SCORE_MAYO / 9): 9 is the trial's
+  median baseline Mayo score, and this form reproduces the curves of Figures 1
+  and 17 at Mayo scores of 8 and 10 (check above). The proportional form
+  cov x (SCORE_MAYO / 9 - 1) gives nearly the same curves at 8 and 10 and the
+  figures cannot tell the two apart. At the ends of the 6-12 entry range the two
+  forms differ by up to about 0.25 on the logit scale (table below).
+
+```{r mayo-form}
+tibble(SCORE_MAYO = c(6, 8, 10, 12)) |>
+  mutate(
+    `log form shift` = -3.21 * log(SCORE_MAYO / 9),
+    `proportional form shift` = -3.21 * (SCORE_MAYO / 9 - 1)
+  ) |>
+  knitr::kable(digits = 2, caption = "Logit shift from the baseline Mayo score under two candidate forms (Week-8 U.S. remission coefficient).")
+```
+
+* **Reference group for prior biologic failure changes between tables.** In
+  Tables 35 and 37 (Week 8) the biologic-failure subgroup is the reference and
+  the positive FBIO coefficient applies to non-failure patients; the models
+  apply it to (1 - BIOLOGIC_IR). In Tables 39 and 40 (Week 44) the non-failure
+  subgroup is the reference and the negative coefficient applies to
+  BIOLOGIC_IR = 1. Both readings give the clinically expected direction and
+  match the figures.
+* **Sign of remission at randomization in Table 40.** Table 40 prints
+  RMRAN on the intercept as -0.88, with the not-in-remission subgroup as the
+  reference. Figure 19 of the review, the Applicant's model-predicted curves for
+  the same model, shows patients in remission at randomization with the higher
+  probability of endoscopic healing (about 0.47 versus 0.27 at zero
+  concentration for non-failure patients), which needs +0.88. The printed -0.88
+  would give 0.13. The packaged model uses +0.88; the curve check above holds
+  with that sign at all eight points.
+* **Remission at randomization.** The protocol stratified maintenance
+  randomization on the global definition of clinical remission; the column is
+  `CLINICAL_REMISSION_BL`.
+* **Endoscopic healing.** The Applicant's "endoscopic healing" is a Mayo
+  endoscopy subscore of 0 or 1, the trial's endoscopic-improvement endpoint; the
+  output is `prob_endoimp`.
+* **Exposure is an input.** `CTROUGH` is the individual post hoc trough from the
+  popPK model in the source; the models do not compute it.
+* **No residual error.** The exposure-response models were fitted to binary
+  outcomes. Each carries a fixed placeholder additive error of 0.001 on the
+  probability so that nlmixr2 accepts it for simulation.
+* **Models the review reports but that are not packaged.**
+  * The Week-8 clinical remission model on the *global* definition (Table 35,
+    global row) prints "FBIO* on Emax" = -0.692 without saying whether it adds
+    to Emax or scales it. Adding it gives remission rates well above those of
+    the U.S. definition in the same patients, which is implausible, and
+    scaling it cannot be checked because the review shows no figure for this
+    model. The model is held until the form is confirmed.
+  * Table 34 lists AUC-based models and Week-16 models whose estimates the
+    review does not print.
+  * The FDA reviewer's Week-8 reanalysis on the FDA remission definition found
+    a linear relationship but prints only a figure (Figure 20), no estimates.
+  * The reviewer's sensitivity run without remission at randomization
+    (Table 45, last row) is a sensitivity analysis, not a final model.
