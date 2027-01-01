@@ -3344,6 +3344,10 @@ navbar:
         href: articles/Zhao_2019_chlorpyrifos.html
       - text: "Chlortetracycline cattle qsp (Cazer 2017)"
         href: articles/Cazer_2017_chlortetracycline_cattle_qsp.html
+      - text: "Chlortetracycline chicken iv (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
+      - text: "Chlortetracycline chicken oral (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
       - text: "CholAptamerNS5B (Lee 2015)"
         href: articles/Lee_2015_cholAptamerNS5B.html
       - text: "Cholecalciferol (Lang 2023)"
@@ -10112,6 +10116,10 @@ navbar:
         href: articles/Verrest_2023_miltefosine_paromomycin.html
       - text: "Minocycline (Athanassa 2025)"
         href: articles/Athanassa_2025_minocycline.html
+      - text: "Minocycline chicken iv (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
+      - text: "Minocycline chicken oral (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
       - text: "Minocycline mouse (Sharma 2016)"
         href: articles/Sharma_2016_tetracyclines_wolbachia.html
       - text: "Miridesap (Sahota 2015)"
@@ -15350,6 +15358,10 @@ navbar:
         href: articles/Pastuszak_2021_testosteroneUndecanoate.html
       - text: "Tetracosactide (Wang 2021)"
         href: articles/Wang_2021_tetracosactide.html
+      - text: "Tetracycline chicken iv (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
+      - text: "Tetracycline chicken oral (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
       - text: "Tetrahydrocannabinol (Hansen 2024)"
         href: articles/Hansen_2024_cannabinoids.html
       - text: "Tetrahydrocannabinol (Henthorn 2024)"
@@ -15450,6 +15462,10 @@ navbar:
         href: articles/Su_2024_tigecycline.html
       - text: "Tigecycline (Yang 2021)"
         href: articles/Yang_2021_tigecycline.html
+      - text: "Tigecycline chicken iv (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
+      - text: "Tigecycline chicken oral (Ziolkowski 2020)"
+        href: articles/Ziolkowski_2020_tetracyclines_chicken.html
       - text: "Tigecycline invitro (Park 2026)"
         href: articles/Park_2026_tigecycline.html
       - text: "Tigecycline invitro media (Park 2026)"
@@ -23259,6 +23275,7 @@ articles:
   - articles/Zierhut_2008_osteoprotegerin
   - articles/Zierhut_2016_hcc_antiangiogenic_os_mbma
   - articles/Zingmark_2003_clomethiazole
+  - articles/Ziolkowski_2020_tetracyclines_chicken
   - articles/Zitzmann_2026_bemnifosbuvir
   - articles/Zitzmann_2026_bemnifosbuvir_ruzasvir
   - articles/Zoller_2014_linezolid

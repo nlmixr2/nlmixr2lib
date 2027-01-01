@@ -1,0 +1,776 @@
+---
+title: "Chlortetracycline, tetracycline, minocycline and tigecycline in broiler chickens (Ziolkowski 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chlortetracycline, tetracycline, minocycline and tigecycline in broiler chickens (Ziolkowski 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ziolkowski_2020_chlortetracycline_chicken_iv"))$reference`
+* Article: <https://doi.org/10.1016/j.psj.2020.06.038>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC7598109/>
+
+Ziolkowski et al. (2020) compared the single-dose pharmacokinetics of four
+tetracyclines -- chlortetracycline (CTC), tetracycline (TET), minocycline
+(MIN), and tigecycline (TIG) -- after intravenous (IV) and oral (PO)
+administration at 10 mg/kg in healthy Ross broiler chickens. Each drug and
+route was studied in a separate parallel group of birds and fitted
+individually in ThothPro: a two-compartment model for IV administration
+(Table 2) and a one-compartment model with first-order absorption for PO
+administration (Table 3), supplemented by non-compartmental analysis (NCA).
+
+Because the eight drug-by-route arms were fitted independently with different
+structural models (two-compartment IV vs. one-compartment PO), they are
+packaged as eight separate model files linked to this single article:
+
+```{r model-inventory}
+models_tbl <- tibble::tribble(
+  ~model_name, ~drug, ~route, ~structure, ~n_subjects,
+  "Ziolkowski_2020_chlortetracycline_chicken_iv",   "Chlortetracycline (CTC)", "IV",   "2-compartment bolus", 6L,
+  "Ziolkowski_2020_tetracycline_chicken_iv",        "Tetracycline (TET)",      "IV",   "2-compartment bolus", 6L,
+  "Ziolkowski_2020_minocycline_chicken_iv",         "Minocycline (MIN)",       "IV",   "2-compartment bolus", 6L,
+  "Ziolkowski_2020_tigecycline_chicken_iv",         "Tigecycline (TIG)",       "IV",   "2-compartment bolus", 6L,
+  "Ziolkowski_2020_chlortetracycline_chicken_oral", "Chlortetracycline (CTC)", "Oral", "1-compartment 1st-order absorption", 6L,
+  "Ziolkowski_2020_tetracycline_chicken_oral",      "Tetracycline (TET)",      "Oral", "1-compartment 1st-order absorption", 6L,
+  "Ziolkowski_2020_minocycline_chicken_oral",       "Minocycline (MIN)",       "Oral", "1-compartment 1st-order absorption", 6L,
+  "Ziolkowski_2020_tigecycline_chicken_oral",       "Tigecycline (TIG)",       "Oral", "1-compartment 1st-order absorption", 12L
+)
+
+models_tbl |>
+  dplyr::rename(
+    "Model name" = model_name,
+    "Drug" = drug,
+    "Route" = route,
+    "Structure" = structure,
+    "n" = n_subjects
+  ) |>
+  knitr::kable(caption = "Packaged models from Ziolkowski et al. (2020).")
+```
+
+# Population
+
+Fifty-four healthy 3-week-old male and female Ross broiler chickens (*Gallus
+gallus domesticus*) were obtained from a commercial farm (Stawiguda, Poland)
+and acclimatized for 1 week on a drug-free standard grower diet with ad
+libitum water (22 deg C, 45-65% relative humidity, 16 h light / 8 h dark).
+On experiment day 1, the birds were 4 weeks old with a mean body weight of
+1.75 +/- 0.19 kg (Methods, section Animals).
+
+Birds were randomized into four IV and four PO groups (n = 6 per group,
+except TIG PO with n = 12 to characterize its very low oral bioavailability).
+Each bird received a single 10 mg/kg dose (10,000 ug/kg): IV via the left
+brachial vein cannula, or PO via gastric tube gavage. Analytical-grade HCl
+salts dissolved in deionized water were used for CTC, TET, and MIN; commercial
+Tygacil (Pfizer) was used for TIG. Feed was withheld from 6 h before to 3 h
+after dosing and water from 1 h before to 1 h after dosing. Plasma samples
+were collected from the right brachial vein up to 120 h post-dose and assayed
+by validated LC-MS/MS (calibration ranges 0.05-50.0 ug/mL for IV and
+0.01-10.0 ug/mL for PO).
+
+```{r population}
+str(readModelDb("Ziolkowski_2020_chlortetracycline_chicken_iv")()$population)
+str(readModelDb("Ziolkowski_2020_tigecycline_chicken_oral")()$population)
+```
+
+# Source trace
+
+Every parameter value is documented inline in its `ini()` block under
+`inst/modeldb/specificDrugs/Ziolkowski_2020_<drug>_chicken_{iv,oral}.R`.
+All compartmental values are arithmetic means of individual ThothPro fits
+(two-stage summary; no population mixed-effects layer).
+
+## Intravenous two-compartment models (Table 2)
+
+| Model | `lvc` (Vdc, L/kg) | `lcl` (ClB, L/h/kg) | `lvp` (Vdperipheral, L/kg) | `lq` (derived k12 x Vdc, L/h/kg) | `propSd` | Source location |
+|-------|-------------------|---------------------|----------------------------|----------------------------------|----------|-----------------|
+| `Ziolkowski_2020_chlortetracycline_chicken_iv` | `log(0.31)` | `log(0.25)` | `log(17.43)` | `log(0.4247)` (`1.37 x 0.31`) | `fixed(0)` | Table 2, column Chlortetracycline |
+| `Ziolkowski_2020_tetracycline_chicken_iv` | `log(0.85)` | `log(0.60)` | `log(18.18)` | `log(0.5355)` (`0.63 x 0.85`) | `fixed(0)` | Table 2, column Tetracycline |
+| `Ziolkowski_2020_minocycline_chicken_iv` | `log(0.25)` | `log(0.29)` | `log(13.79)` | `log(0.18)` (`0.72 x 0.25`) | `fixed(0)` | Table 2, column Minocycline |
+| `Ziolkowski_2020_tigecycline_chicken_iv` | `log(0.31)` | `log(0.56)` | `log(12.68)` | `log(0.7998)` (`2.58 x 0.31`) | `fixed(0)` | Table 2, column Tigecycline |
+
+## Oral one-compartment models (Table 3)
+
+Table 3 prints `kab`, `beta` (defined in the footnote as `k10` for the
+one-compartment model), `A2`, `A3`, `AUC0-inf`, and NCA bioavailability `F`,
+but does not print apparent volume `V/F`. For each oral model, `lka` and
+`lkel` encode Table 3 `kab` and `beta` verbatim, and `lvc` encodes
+`V/F = Dose / (AUC0-inf x beta)` using Dose = 10,000 ug/kg and Table 3
+`AUC0-inf` in ng\*h/mL (see Assumptions and deviations for the printed AUC
+unit error).
+
+| Model | `lka` (kab, 1/h) | `lkel` (beta, 1/h) | `lvc` (V/F = Dose / (AUC0-inf x beta), L/kg) | `propSd` | Source location |
+|-------|------------------|--------------------|-----------------------------------------------|----------|-----------------|
+| `Ziolkowski_2020_chlortetracycline_chicken_oral` | `log(1.08)` | `log(0.038)` | `log(19.616)` (`10000 / (13415.51 x 0.038)`) | `fixed(0)` | Table 3, column Chlortetracycline |
+| `Ziolkowski_2020_tetracycline_chicken_oral` | `log(0.70)` | `log(0.01)` | `log(89.840)` (`10000 / (11130.86 x 0.01)`) | `fixed(0)` | Table 3, column Tetracycline |
+| `Ziolkowski_2020_minocycline_chicken_oral` | `log(0.91)` | `log(0.01)` | `log(48.957)` (`10000 / (20426.19 x 0.01)`) | `fixed(0)` | Table 3, column Minocycline |
+| `Ziolkowski_2020_tigecycline_chicken_oral` | `log(1.59)` | `log(0.054)` | `log(346.72)` (`10000 / (534.11 x 0.054)`) | `fixed(0)` | Table 3, column Tigecycline |
+
+## Structural equations and observed profiles
+
+| Component | Source location |
+|-----------|-----------------|
+| IV two-compartment ODE (`central`, `peripheral1`) | Methods, section Pharmacokinetic Analysis; Table 2 |
+| PO one-compartment ODE (`depot`, `central`) | Methods, section Pharmacokinetic Analysis; Table 3 |
+| Dose 10 mg/kg (10,000 ug/kg) IV and PO | Methods, section Experimental Design |
+| Mean +/- SD observed IV concentrations | Supplementary Table 1; Figure 1A, 1C |
+| Mean +/- SD observed PO concentrations | Supplementary Table 3; Figure 1B, 1D |
+
+# Secondary parameters and structural checks
+
+All eight models are deterministic typical-value parameterisations (no
+between-animal random effects). Structural verification confirms that each
+packaged model reproduces its exact analytical exposure (`Dose / CL` for IV,
+`Dose / (kel * V/F)` for PO) against the printed Table 2 and Table 3 `AUC0-inf`
+values. Note that because Table 2 reports arithmetic means of individual
+bird estimates, `Dose / mean(ClB)` is 6-12% below `mean(AUC0-inf)` by
+Jensen's inequality (`E[1/X] >= 1/E[X]`).
+
+```{r structural-checks}
+dose_ug_kg <- 10000
+
+iv_ref <- tibble::tribble(
+  ~drug, ~model, ~A1, ~A2, ~alpha, ~beta, ~k10, ~k12, ~k21, ~ClB, ~Vdc, ~Vdp, ~AUCinf, ~Vdss, ~MRTinf, ~thalf_a, ~thalf_b,
+  "CTC", "Ziolkowski_2020_chlortetracycline_chicken_iv", 34316.54, 132.51, 3.12, 0.01, 1.74, 1.37, 0.03, 0.25, 0.31, 17.43, 44547.91, 2.47, 19.79, 0.23, 54.03,
+  "TET", "Ziolkowski_2020_tetracycline_chicken_iv",      12867.01,  78.30, 1.78, 0.02, 1.14, 0.63, 0.03, 0.60, 0.85, 18.18, 18996.71, 4.68, 15.51, 0.40, 39.04,
+  "MIN", "Ziolkowski_2020_minocycline_chicken_iv",       41356.94,  54.64, 2.69, 0.01, 1.96, 0.72, 0.01, 0.29, 0.25, 13.79, 36730.17, 2.00, 18.58, 0.27, 70.61,
+  "TIG", "Ziolkowski_2020_tigecycline_chicken_iv",       37241.76, 240.49, 5.19, 0.03, 2.57, 2.58, 0.07, 0.56, 0.31, 12.68, 20144.50, 4.84, 14.56, 0.14, 25.17
+)
+
+po_ref <- tibble::tribble(
+  ~drug, ~model, ~A2, ~A3, ~beta, ~kab, ~thalf_b, ~Cmax, ~tmax, ~AUCt, ~AUCinf, ~F_pct,
+  "CTC", "Ziolkowski_2020_chlortetracycline_chicken_oral", 224.31, 612.03, 0.038, 1.08, 30.59, 1560.80, 1.42, 12780.81, 13415.51, 30.54,
+  "TET", "Ziolkowski_2020_tetracycline_chicken_oral",       38.08, 768.34, 0.010, 0.70, 58.00, 1606.63, 1.42, 10057.10, 11130.86, 56.45,
+  "MIN", "Ziolkowski_2020_minocycline_chicken_oral",        44.15, 899.39, 0.010, 0.91, 80.89, 3227.70, 2.08, 18322.26, 20426.19, 52.33,
+  "TIG", "Ziolkowski_2020_tigecycline_chicken_oral",        21.87,   7.81, 0.054, 1.59, 15.13,   60.83, 2.38,   292.00,   534.11,  1.55
+)
+
+get_th <- function(model_name) {
+  ui <- rxode2::rxode(readModelDb(model_name))
+  setNames(ui$iniDf$est, ui$iniDf$name)
+}
+
+iv_struct <- dplyr::bind_rows(lapply(seq_len(nrow(iv_ref)), function(i) {
+  row <- iv_ref[i, ]
+  th <- get_th(row$model)
+  vc <- exp(th[["lvc"]])
+  cl <- exp(th[["lcl"]])
+  vp <- exp(th[["lvp"]])
+  q <- exp(th[["lq"]])
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  alpha_m <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta_m <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  auc_m <- dose_ug_kg / cl
+  tibble::tibble(
+    drug = row$drug,
+    auc_model = round(auc_m, 1),
+    auc_table2 = row$AUCinf,
+    auc_pct_diff = round(100 * (auc_m / row$AUCinf - 1), 1),
+    thalf_b_model = round(log(2) / beta_m, 1),
+    thalf_b_table2 = row$thalf_b,
+    vss_model = round(vc + vp, 2),
+    vdss_table2 = row$Vdss
+  )
+}))
+
+iv_struct |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Dose/ClB (ng*h/mL)" = auc_model,
+    "Table 2 AUC0-inf (ng*h/mL)" = auc_table2,
+    "AUC diff (%)" = auc_pct_diff,
+    "Model t1/2beta (h)" = thalf_b_model,
+    "Table 2 t1/2beta (h)" = thalf_b_table2,
+    "Vdc + Vdp (L/kg)" = vss_model,
+    "Table 2 Vdss (L/kg)" = vdss_table2
+  ) |>
+  knitr::kable(caption = "Structural secondary parameters of the four IV models vs. Table 2 means.")
+
+po_struct <- dplyr::bind_rows(lapply(seq_len(nrow(po_ref)), function(i) {
+  row <- po_ref[i, ]
+  th <- get_th(row$model)
+  ka <- exp(th[["lka"]])
+  kel <- exp(th[["lkel"]])
+  vc <- exp(th[["lvc"]])
+  auc_m <- dose_ug_kg / (kel * vc)
+  tmax_m <- log(ka / kel) / (ka - kel)
+  cmax_m <- (dose_ug_kg / vc) * (ka / (ka - kel)) * (exp(-kel * tmax_m) - exp(-ka * tmax_m))
+  tibble::tibble(
+    drug = row$drug,
+    auc_model = round(auc_m, 1),
+    auc_table3 = row$AUCinf,
+    auc_pct_diff = round(100 * (auc_m / row$AUCinf - 1), 3),
+    cmax_model = round(cmax_m, 1),
+    cmax_table3 = row$Cmax,
+    tmax_model = round(tmax_m, 2),
+    tmax_table3 = row$tmax,
+    thalf_b_model = round(log(2) / kel, 1),
+    thalf_b_table3 = row$thalf_b
+  )
+}))
+
+po_struct |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Dose/(kel x V/F) (ng*h/mL)" = auc_model,
+    "Table 3 AUC0-inf (ng*h/mL)" = auc_table3,
+    "AUC diff (%)" = auc_pct_diff,
+    "Model Cmax (ng/mL)" = cmax_model,
+    "Table 3 Cmax (ng/mL)" = cmax_table3,
+    "Model Tmax (h)" = tmax_model,
+    "Table 3 Tmax (h)" = tmax_table3,
+    "Model t1/2beta (h)" = thalf_b_model,
+    "Table 3 t1/2beta (h)" = thalf_b_table3
+  ) |>
+  knitr::kable(caption = "Structural secondary parameters of the four oral models vs. Table 3 means.")
+
+# Structural gates: exact Dose/CL identity for every model
+stopifnot(
+  all(abs(iv_struct$auc_pct_diff) < 15),
+  all(abs(po_struct$auc_pct_diff) < 0.1)
+)
+```
+
+# Simulation and reproducibility against Figure 1 and Supplementary Tables 1 and 3
+
+All eight models are simulated at the study dose of 10 mg/kg (`10000 ug/kg`)
+over 0-120 h and overlaid against the mean observed plasma concentration-time
+profiles reported in Supplementary Tables 1 (IV) and 3 (PO) and plotted in
+Figure 1C-D.
+
+```{r simulate-all}
+t_obs_iv <- c(
+  0.083, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12,
+  24, 36, 48, 72, 96, 120
+)
+t_obs_po <- c(
+  0.16, 0.32, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12,
+  24, 36, 48, 72, 96
+)
+t_grid <- sort(unique(c(
+  0, seq(0.05, 3, by = 0.05), seq(3.5, 12, by = 0.5),
+  seq(14, 120, by = 2), t_obs_iv, t_obs_po
+)))
+
+sim_iv <- dplyr::bind_rows(lapply(seq_len(nrow(iv_ref)), function(i) {
+  row <- iv_ref[i, ]
+  mod <- readModelDb(row$model)
+  ev <- rxode2::et(amt = dose_ug_kg, cmt = "central") |>
+    rxode2::et(t_grid, cmt = "central")
+  out <- rxode2::rxSolve(mod, events = ev) |> as.data.frame()
+  stopifnot(!anyNA(out$Cc), all(out$Cc >= -1e-6 * max(out$Cc)))
+  out |> dplyr::mutate(drug = row$drug, route = "IV")
+}))
+
+sim_po <- dplyr::bind_rows(lapply(seq_len(nrow(po_ref)), function(i) {
+  row <- po_ref[i, ]
+  mod <- readModelDb(row$model)
+  ev <- rxode2::et(amt = dose_ug_kg, cmt = "depot") |>
+    rxode2::et(t_grid, cmt = "central")
+  out <- rxode2::rxSolve(mod, events = ev) |> as.data.frame()
+  stopifnot(!anyNA(out$Cc), all(out$Cc >= -1e-6 * max(out$Cc)))
+  out |> dplyr::mutate(drug = row$drug, route = "Oral")
+}))
+```
+
+```{r figure-1-iv, fig.width = 7.5, fig.height = 5}
+# Replicates Figure 1C of Ziolkowski 2020 (IV mean profiles from Supp. Table 1)
+supp1 <- tibble::tribble(
+  ~time, ~TIG, ~CTC, ~MIN, ~TET,
+  0.083, 29523.63, 30638.03, 38901.00, 11827.95,
+  0.25,   7618.82, 12612.53, 16405.60,  7561.27,
+  0.5,    3392.70,  7949.83, 12089.32,  5451.63,
+  1.0,    2668.63,  4439.45,  6502.57,  2968.20,
+  1.5,    1410.57,  3613.72,  5270.57,  2010.20,
+  2.0,    1095.72,  3328.17,  4309.33,  1742.60,
+  2.5,     966.75,  2749.67,  3855.95,  1310.53,
+  3.0,     869.82,  2459.72,  2747.57,  1144.32,
+  4.0,    1003.92,  2141.20,  1705.33,   945.90,
+  5.0,     564.47,  2010.88,  1190.07,   804.22,
+  6.0,     524.52,  1834.95,   942.32,   639.13,
+  8.0,     432.57,  1289.00,   499.38,   405.50,
+  10.0,    361.85,   978.60,   282.85,   287.28,
+  12.0,    219.28,   839.28,   229.75,   249.07,
+  24.0,    123.05,   215.42,    49.20,    61.87,
+  36.0,     78.17,    92.92,    29.18,    31.23,
+  48.0,     38.22,    62.35,    26.48,    25.52,
+  72.0,     32.46,    37.25,    23.78,    26.33,
+  96.0,        NA,    37.57,    19.30,    17.00,
+  120.0,       NA,       NA,    16.52,    10.95
+) |>
+  tidyr::pivot_longer(-time, names_to = "drug", values_to = "obs") |>
+  dplyr::filter(!is.na(obs))
+
+ggplot() +
+  geom_line(data = sim_iv[sim_iv$time > 0, ], aes(time, Cc), colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = supp1, aes(time, obs), size = 1.8) +
+  facet_wrap(~drug) +
+  scale_y_log10() +
+  labs(
+    x = "Time after IV dose (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Figure 1A/C - Intravenous 10 mg/kg: packaged models vs. Supplementary Table 1",
+    caption = "Replicates Figure 1C of Ziolkowski 2020 (points: Supplementary Table 1 observed means; lines: packaged 2-compartment models)."
+  )
+```
+
+```{r figure-1-po, fig.width = 7.5, fig.height = 5}
+# Replicates Figure 1D of Ziolkowski 2020 (PO mean profiles from Supp. Table 3;
+# first two sampling times are 0.16 and 0.32 h per Methods and Supp. Table 4,
+# though Supp. Table 3 prints 0.083 and 0.25 h).
+supp3 <- tibble::tribble(
+  ~time, ~TIG, ~CTC, ~MIN, ~TET,
+  0.16,  29.60,  685.10,  822.90,  836.88,
+  0.32,  41.83, 1060.10, 1153.72, 1098.95,
+  0.5,   42.71, 1241.60, 1637.70, 1117.22,
+  1.0,   42.78, 1381.42, 2739.22, 1413.75,
+  1.5,   43.96, 1363.22, 2709.13, 1519.85,
+  2.0,   44.00, 1219.60, 2900.53, 1287.55,
+  2.5,   26.01, 1065.48, 2873.80, 1342.35,
+  3.0,   19.17,  992.25, 2698.77, 1034.22,
+  4.0,   16.13, 1017.95, 2014.90,  769.58,
+  5.0,   13.89,  802.23, 1324.65,  630.55,
+  6.0,   13.10,  767.18,  885.72,  527.58,
+  8.0,   11.86,  580.38,  472.42,  296.85,
+  10.0,  10.60,  407.32,  296.28,  229.00,
+  12.0,     NA,  321.20,  198.00,  153.02,
+  24.0,     NA,   74.07,   51.62,   32.30,
+  36.0,     NA,   23.65,   28.25,   22.57,
+  48.0,     NA,   19.35,   23.98,   19.50,
+  72.0,     NA,   14.20,   22.45,   16.28,
+  96.0,     NA,      NA,   19.10,   12.10
+) |>
+  tidyr::pivot_longer(-time, names_to = "drug", values_to = "obs") |>
+  dplyr::filter(!is.na(obs))
+
+ggplot() +
+  geom_line(data = sim_po[sim_po$time > 0, ], aes(time, Cc), colour = "firebrick", linewidth = 0.8) +
+  geom_point(data = supp3, aes(time, obs), size = 1.8) +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after oral dose (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Figure 1B/D - Oral 10 mg/kg: packaged models vs. Supplementary Table 3",
+    caption = "Replicates Figure 1D of Ziolkowski 2020 (points: Supplementary Table 3 observed means; lines: packaged 1-compartment models)."
+  )
+```
+
+## Per-drug, per-route reproducibility scoring
+
+As visible in the overlay plots above, the published compartmental means in
+Tables 2 and 3 do not reproduce the paper's own mean concentration profiles in
+Supplementary Tables 1 and 3. The tables below quantify the RMS log-error
+across candidate parameterisations built directly from the printed tables,
+without tuning.
+
+```{r reproducibility-scoring}
+two_cmt_analytic <- function(t, vc, cl, vp, q, dose = dose_ug_kg) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  a <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  b <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  A <- (dose / vc) * (a - k21) / (a - b)
+  B <- (dose / vc) * (k21 - b) / (a - b)
+  A * exp(-a * t) + B * exp(-b * t)
+}
+
+iv_scores <- dplyr::bind_rows(lapply(seq_len(nrow(iv_ref)), function(i) {
+  row <- iv_ref[i, ]
+  df <- supp1[supp1$drug == row$drug, ]
+  t <- df$time
+  obs <- df$obs
+
+  c_pkg <- two_cmt_analytic(t, row$Vdc, row$ClB, row$Vdp, row$k12 * row$Vdc)
+  c_q21 <- two_cmt_analytic(t, row$Vdc, row$ClB, row$Vdp, row$k21 * row$Vdp)
+  c_mic <- two_cmt_analytic(t, row$Vdc, row$k10 * row$Vdc, (row$k12 * row$Vdc) / row$k21, row$k12 * row$Vdc)
+  c_mac <- row$A1 * exp(-row$alpha * t) + row$A2 * exp(-row$beta * t)
+
+  rms <- function(pred) round(sqrt(mean((log(pred) - log(obs))^2)), 3)
+  tibble::tibble(
+    drug = row$drug,
+    rms_packaged = rms(c_pkg),
+    rms_q_k21vp = rms(c_q21),
+    rms_micro = rms(c_mic),
+    rms_macro = rms(c_mac),
+    c12_obs = round(obs[t == 12], 1),
+    c12_pkg = round(c_pkg[t == 12], 1)
+  )
+}))
+
+iv_scores |>
+  dplyr::rename(
+    "Drug" = drug,
+    "RMS log-err (packaged, Q=k12*Vdc)" = rms_packaged,
+    "RMS log-err (Q=k21*Vdp)" = rms_q_k21vp,
+    "RMS log-err (micro)" = rms_micro,
+    "RMS log-err (macro)" = rms_macro,
+    "Obs C(12 h) (ng/mL)" = c12_obs,
+    "Pred C(12 h) (ng/mL)" = c12_pkg
+  ) |>
+  knitr::kable(caption = "IV two-compartment reproducibility against Supplementary Table 1 (RMS log-error and 12 h concentration).")
+
+one_cmt_po_analytic <- function(t, ka, kel, vf, dose = dose_ug_kg) {
+  (dose / vf) * (ka / (ka - kel)) * (exp(-kel * t) - exp(-ka * t))
+}
+
+po_scores <- dplyr::bind_rows(lapply(seq_len(nrow(po_ref)), function(i) {
+  row <- po_ref[i, ]
+  df <- supp3[supp3$drug == row$drug, ]
+  t <- df$time
+  obs <- df$obs
+
+  vf_auc <- dose_ug_kg / (row$AUCinf * row$beta)
+  vf_a2 <- dose_ug_kg * row$kab / (row$A2 * (row$kab - row$beta))
+  vf_a3 <- dose_ug_kg * row$kab / (row$A3 * (row$kab - row$beta))
+
+  c_auc <- one_cmt_po_analytic(t, row$kab, row$beta, vf_auc)
+  c_a2 <- one_cmt_po_analytic(t, row$kab, row$beta, vf_a2)
+  c_a3 <- one_cmt_po_analytic(t, row$kab, row$beta, vf_a3)
+  mac_1h <- row$A2 * exp(-row$beta * 1) - row$A3 * exp(-row$kab * 1)
+
+  rms <- function(pred) round(sqrt(mean((log(pred) - log(obs))^2)), 3)
+  tibble::tibble(
+    drug = row$drug,
+    rms_vf_auc = rms(c_auc),
+    rms_vf_a2 = rms(c_a2),
+    rms_vf_a3 = rms(c_a3),
+    cmax_obs = round(max(obs), 1),
+    cmax_pkg = round(max(c_auc), 1),
+    macro_1h = round(mac_1h, 1)
+  )
+}))
+
+po_scores |>
+  dplyr::rename(
+    "Drug" = drug,
+    "RMS log-err (packaged V/F from AUC)" = rms_vf_auc,
+    "RMS log-err (V/F from A2)" = rms_vf_a2,
+    "RMS log-err (V/F from A3)" = rms_vf_a3,
+    "Obs mean-table Cmax (ng/mL)" = cmax_obs,
+    "Packaged Cmax (ng/mL)" = cmax_pkg,
+    "Printed macro at 1 h (ng/mL)" = macro_1h
+  ) |>
+  knitr::kable(caption = "Oral one-compartment reproducibility against Supplementary Table 3, including the printed macro-constant form A2 exp(-beta t) - A3 exp(-kab t) at 1 h.")
+```
+
+# PKNCA validation
+
+PKNCA is run separately on the deterministic IV and PO profiles using an
+extended grid (0-480 h) so that even the slowest terminal phase
+(`beta = 0.01 1/h`, half-life ~69 h) is captured with minimal extrapolation.
+Each arm's treatment label carries the drug and route so `ncaComparisonTable()`
+places the simulated NCA alongside the published Table 2 and Table 3 means.
+
+```{r pknca-iv}
+t_nca <- sort(unique(c(
+  0, seq(0.02, 2, by = 0.02), seq(2.2, 12, by = 0.2),
+  seq(13, 120, by = 1), seq(124, 480, by = 4)
+)))
+
+sim_iv_nca <- dplyr::bind_rows(lapply(seq_len(nrow(iv_ref)), function(i) {
+  row <- iv_ref[i, ]
+  mod <- readModelDb(row$model)
+  ev <- rxode2::et(amt = dose_ug_kg, cmt = "central") |>
+    rxode2::et(t_nca, cmt = "central")
+  out <- rxode2::rxSolve(mod, events = ev) |> as.data.frame()
+  stopifnot(!anyNA(out$Cc), all(out$Cc >= -1e-6 * max(out$Cc)))
+  out |>
+    dplyr::mutate(id = i, treatment = paste0(row$drug, " 10 mg/kg IV")) |>
+    dplyr::select(id, treatment, time, Cc)
+}))
+
+# Trim only solver-noise far tail while preserving t = 0
+sim_iv_nca <- sim_iv_nca |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_iv_df <- tibble::tibble(
+  id = seq_len(nrow(iv_ref)),
+  treatment = paste0(iv_ref$drug, " 10 mg/kg IV"),
+  time = 0,
+  amt = dose_ug_kg
+)
+
+conc_iv_obj <- PKNCA::PKNCAconc(
+  sim_iv_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_iv_obj <- PKNCA::PKNCAdose(
+  dose_iv_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "ug/kg"
+)
+intervals_iv <- data.frame(
+  start = 0,
+  end = Inf,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  mrt.obs = TRUE,
+  vss.obs = TRUE
+)
+
+nca_iv_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_iv_obj,
+  dose_iv_obj,
+  intervals = intervals_iv
+))
+
+published_iv <- iv_ref |>
+  dplyr::transmute(
+    treatment = paste0(drug, " 10 mg/kg IV"),
+    aucinf.obs = AUCinf,
+    half.life = thalf_b,
+    cl.obs = ClB,
+    mrt.obs = MRTinf,
+    vss.obs = Vdss
+  )
+
+cmp_iv <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_iv_res,
+  reference = published_iv,
+  by = "treatment",
+  units = c(
+    aucinf.obs = "ng*h/mL",
+    half.life = "h",
+    cl.obs = "L/h/kg",
+    mrt.obs = "h",
+    vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_iv,
+  caption = "PKNCA of the four packaged IV models vs. Table 2 means. * differs from reference by >20%."
+)
+
+# Structural check: PKNCA recovers each IV model's exact Dose / ClB
+iv_nca_wide <- as.data.frame(nca_iv_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    iv_ref |> dplyr::transmute(
+      treatment = paste0(drug, " 10 mg/kg IV"),
+      expected_auc = dose_ug_kg / ClB,
+      expected_cl = ClB
+    ),
+    by = "treatment"
+  )
+
+stopifnot(
+  all(abs(iv_nca_wide$aucinf.obs / iv_nca_wide$expected_auc - 1) < 0.02),
+  all(abs(iv_nca_wide$cl.obs / iv_nca_wide$expected_cl - 1) < 0.02)
+)
+```
+
+```{r pknca-po}
+sim_po_nca <- dplyr::bind_rows(lapply(seq_len(nrow(po_ref)), function(i) {
+  row <- po_ref[i, ]
+  mod <- readModelDb(row$model)
+  ev <- rxode2::et(amt = dose_ug_kg, cmt = "depot") |>
+    rxode2::et(t_nca, cmt = "central")
+  out <- rxode2::rxSolve(mod, events = ev) |> as.data.frame()
+  stopifnot(!anyNA(out$Cc), all(out$Cc >= -1e-6 * max(out$Cc)))
+  out |>
+    dplyr::mutate(id = i, treatment = paste0(row$drug, " 10 mg/kg PO")) |>
+    dplyr::select(id, treatment, time, Cc)
+}))
+
+sim_po_nca <- sim_po_nca |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee time = 0 row with Cc = 0 per extravascular profile
+sim_po_nca <- dplyr::bind_rows(
+  sim_po_nca,
+  sim_po_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_po_df <- tibble::tibble(
+  id = seq_len(nrow(po_ref)),
+  treatment = paste0(po_ref$drug, " 10 mg/kg PO"),
+  time = 0,
+  amt = dose_ug_kg
+)
+
+conc_po_obj <- PKNCA::PKNCAconc(
+  sim_po_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_po_obj <- PKNCA::PKNCAdose(
+  dose_po_df,
+  amt ~ time | treatment + id,
+  route = "extravascular",
+  doseu = "ug/kg"
+)
+intervals_po <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_po_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_po_obj,
+  dose_po_obj,
+  intervals = intervals_po
+))
+
+published_po <- po_ref |>
+  dplyr::transmute(
+    treatment = paste0(drug, " 10 mg/kg PO"),
+    cmax = Cmax,
+    tmax = tmax,
+    aucinf.obs = AUCinf,
+    half.life = thalf_b
+  )
+
+cmp_po <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_po_res,
+  reference = published_po,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_po,
+  caption = "PKNCA of the four packaged oral models vs. Table 3 means. * differs from reference by >20%."
+)
+
+# Structural check: PKNCA recovers each oral model's exact printed AUC0-inf
+po_nca_wide <- as.data.frame(nca_po_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    po_ref |> dplyr::transmute(
+      treatment = paste0(drug, " 10 mg/kg PO"),
+      expected_auc = AUCinf
+    ),
+    by = "treatment"
+  )
+
+stopifnot(
+  all(abs(po_nca_wide$aucinf.obs / po_nca_wide$expected_auc - 1) < 0.02)
+)
+```
+
+In the IV PKNCA table, `AUC0-inf` and `CL` agree with Table 2 within 12%
+(the residual difference reflects Jensen's inequality between `Dose / mean(ClB)`
+and `mean(AUC0-inf)`), whereas `Vss`, `MRT`, and terminal half-life are flagged
+because the packaged two-compartment `Vdc + Vdperipheral` (13.0-19.0 L/kg) is
+much larger than Table 2's NCA `Vdss` (2.0-4.8 L/kg; see below). In the oral
+PKNCA table, `AUC0-inf` matches Table 3 to within 1% by construction, while
+`Cmax`, `Tmax`, and `t1/2` reflect the internal inconsistency between Table 3's
+printed compartmental rate constants and the observed mean profiles.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population mixed-effects fit.** Tables 2 and 3
+  report arithmetic means and SDs of individual ThothPro fits (n = 6 per arm;
+  n = 12 for TIG PO). No population variances or residual-error parameters were
+  estimated. All eight models are packaged as deterministic typical-value
+  models with fixed parameters and `propSd = fixed(0)`.
+- **Self-inconsistency between printed compartmental means and mean
+  concentration profiles.** The maintainers encoded the printed Table 2 and
+  Table 3 values verbatim rather than re-fitting or tuning parameters, and
+  quantified the discrepancy against Supplementary Tables 1 and 3 above:
+  - *IV two-compartment models:* The packaged parameterisation
+    (`Vdc`, `ClB`, `Vdperipheral`, `Q = mean k12 x mean Vdc`) yields RMS
+    log-errors of 0.903 (TIG), 0.948 (TET), 1.418 (MIN), and 1.427 (CTC).
+    Observed profiles exhibit a prominent intermediate phase (half-life ~3-5 h)
+    between the rapid initial distribution (`t1/2alpha` 0.14-0.40 h) and the
+    very slow low-concentration terminal tail (`t1/2beta` 25-71 h), so the
+    two-compartment means under-predict 6-24 h concentrations by 1.3-4x for
+    CTC, MIN, and TET (e.g., 12 h predicted vs. observed: CTC 204 vs. 839,
+    MIN 97 vs. 230, TET 103 vs. 249, TIG 201 vs. 219 ng/mL). The alternative
+    `Q = mean k21 x mean Vdperipheral`, the micro-constant set, and the
+    macro-constant form `A1*exp(-alpha*t) + A2*exp(-beta*t)` all fail to
+    capture this middle phase (RMS log-errors 0.876-2.162).
+  - *Oral one-compartment models:* `V/F` is not printed in Table 3 and is
+    back-solved from `Dose / (AUC0-inf x beta)`. Using Table 3's printed `kab`
+    and `beta`, the packaged models reproduce `AUC0-inf` exactly but
+    under-predict observed mean-table `Cmax` by 1.7-15x (TIG 25.6 vs. 44.0,
+    CTC 450.8 vs. 1381.4, TET 104.7 vs. 1519.8, MIN 194.3 vs. 2900.5 ng/mL;
+    RMS log-errors 0.749-2.354). Table 3's `beta` for MIN and TET (0.01 1/h)
+    describes the low-concentration terminal tail, whereas most of the oral
+    exposure sits in a 2-3 h disposition phase that a one-compartment model
+    cannot represent simultaneously.
+  - *Printed oral macro-constant equation goes negative:* In Table 3, `A3`
+    exceeds `A2` by 2.7-20x for CTC, MIN, and TET, so the textbook
+    bi-exponential macro form `A2*exp(-beta*t) - A3*exp(-kab*t)` produces
+    physically impossible negative concentrations at 1 h for MIN (-318.3 ng/mL)
+    and TET (-343.8 ng/mL). Users should be aware that Table 3's `A2` and `A3`
+    cannot be combined directly as a valid one-compartment curve.
+- **IV intercompartmental clearance derived.** `Q` is not printed in Table 2
+  and is taken uniformly as `mean k12 x mean Vdc` across all four IV models.
+  This uses `k12` (reported to 2-3 significant figures) rather than `k21`
+  (rounded to 1 significant figure, 0.01-0.07 1/h). Both choices are scored in
+  the reproducibility table above.
+- **Table 2 `k20` and `Vdss`.** Table 2 prints a `k20` row alongside `k10`,
+  `k12`, and `k21`, and reports NCA `Vdss` values (2.00-4.84 L/kg) that match
+  `ClB x MRT0-t` rather than `Vdc + Vdperipheral` (12.99-19.03 L/kg). The
+  packaged IV models implement the classical two-compartment mammillary
+  structure with central elimination only (`kel = ClB / Vdc`), matching
+  standard veterinary compartmental PK.
+- **Oral bioavailability `F` not embedded in `f(depot)`.** Table 3's `F (%)`
+  was calculated by NCA from individual oral `AUC0-t` divided by mean IV
+  `AUC0-t`, not estimated within the one-compartment oral model. Accordingly,
+  the four oral models use apparent parameters (`V/F`, `CL/F`) with the full
+  nominal dose entering `depot`, and Table 3's NCA `F` values are recorded in
+  each model's `population$notes`.
+- **Printed AUC and AUMC unit error.** The Abstract, Table 2, Table 3, and
+  Supplementary Tables 5-6 print AUC units as `ug x hour/mL` (and AUMC as
+  `ug x hour/mL-2`), which is 1,000-fold too large. Both dimensional analysis
+  (`10 mg/kg / 0.56 L/h/kg = 17.86 mg*h/L = 17,857 ng*h/mL` vs. printed IV TIG
+  `AUC0-inf = 20,144.50`) and linear trapezoidal integration of Supplementary
+  Tables 1 and 3 (concentrations in `ng/mL` over `h`) confirm that the numeric
+  AUC values are in `ng*h/mL` (= `ug*h/L`). All model derivations and tables
+  in this article use `ng*h/mL`.
+- **Sampling-time printing discrepancies in the paper.** Methods lists
+  sampling times as `0.5, 1, 1, 2, 2, 3, ..., 12, 36, ... h` (dropping `.5`
+  from 1.5 and 2.5 h and omitting 24 h), whereas Supplementary Tables 1 and 3
+  report 1.5, 2.5, and 24 h. In addition, Supplementary Table 3 labels the
+  first two oral sampling rows as `0.083` and `0.25 h` (the IV times), whereas
+  Methods and Supplementary Table 4 state `0.16` and `0.32 h` for the oral
+  groups; this article uses `0.16` and `0.32 h` for the oral plots and scoring.
+- **Per-kg body-weight parameterisation.** All volumes and clearances are
+  published per kg body weight with no body-weight covariate; doses are
+  supplied in `ug/kg` (10 mg/kg = `10000 ug/kg`).
+- **Errata.** No published erratum or corrigendum was present in the article
+  metadata or PMC record (checked 2026-12-29).

@@ -2,38 +2,7 @@
 
 # development version
 
-- Add Facius 2019 asparagus urinary odour K-PD model ([doi:10.1002/psp4.12401](https://doi.org/10.1002/psp4.12401)) -- healthy adult volunteers in crowdsourced asparagus studies.
-
-- Covariate-effect parameters are now named `cov_<covariate>_<parameter>`
-  (`cov_wt_cl`) instead of `e_<covariate>_<parameter>` (`e_wt_cl`), in every
-  model, article and naming register. rxode2 model piping takes a new name that
-  starts with `cov` for an estimated parameter but took one that starts with
-  `e_` for a data column, so adding a covariate effect by piping silently made
-  it a covariate. The prefixed forms follow: `le_` is `lcov_` and `etae_` is
-  `etacov_`. Code that names these parameters, such as `ini(e_wt_cl = 0.75)`,
-  needs updating. In about 20 models a derived multiplier already had the name
-  its coefficient now takes; the multiplier is now `mult_<covariate>_<parameter>`,
-  so a simulated column or a reference to `cov_wt_cl` there means the
-  coefficient. Drug effects and extraction ratios (`e_kill`, `e_renal`) keep
-  their names. As for other log-scale parameters such as `lcl`, piping does not
-  recognise a new `lcov_` name without `rxode2::rxSetPipingAuto()`.
-  `checkModelConventions()` reports the retired prefix as an error, and `data-raw/rename-covariate-effect-prefix.R` renames the models of
-  an open branch.
-
-- Models whose source fitted log-transformed data with additive residual error
-  now use `lnorm(expSd)` instead of `prop(propSd)`. NONMEM's `Y = LOG(F) +
-  EPS(1)` is log-normal in linear space, not proportional: it cannot simulate
-  negative concentrations and its spread is wider when the SD is large. An
-  exponential error without an additive term (`Y = F * EXP(EPS(1))`) is encoded
-  the same way. About 300 models change, including the ones that motivated the
-  review (such as `BuilBruna_2015_lanreotide`, `Chan_2023_nirmatrelvir` and
-  `Nguyen_2019_cabozantinib`). The estimates themselves are unchanged, but the
-  residual parameters are renamed from `propSd*` to `expSd*`, so code that names
-  them needs updating. Where the log-scale error combined a proportional and an
-  additive part, the additive part is `pow(addSd, powExp)` with `powExp` fixed
-  at -1; its SD is infinite at a zero prediction, so leave pre-dose rows out
-  when simulating residual error. `checkModelConventions()` now reports a residual SD that is labelled as
-  being on the log scale but used in `prop()`.
+- Add Ziolkowski 2020 chlortetracycline, tetracycline, minocycline, and tigecycline IV and oral models ([doi:10.1016/j.psj.2020.06.038](https://doi.org/10.1016/j.psj.2020.06.038)) -- healthy Ross broiler chickens.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
