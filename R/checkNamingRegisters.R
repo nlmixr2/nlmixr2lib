@@ -222,13 +222,25 @@
 }
 
 # Names that YAML did not read as text: unquoted, `n` and `yes` are logicals and
-# `1e3` is a number, and the build would register what they print as.
+# `12` is a number, and the build would register what they print as. A
+# `former_names` that is not a list of `name` / `now` items is reported as such.
 .registerNameTextIssues <- function(entry, name) {
   fields <- list(names = as.list(entry[["names"]]))
-  for (key in c("name", "now")) {
-    fields[[paste0("former_names: ", key)]] <- lapply(entry[["former_names"]], `[[`, key)
-  }
+  former <- entry[["former_names"]]
   out <- list()
+  wellFormed <- is.list(former) &&
+    all(vapply(former, function(item) is.list(item) && all(c("name", "now") %in% names(item)), logical(1)))
+  if (!is.null(former) && !wellFormed) {
+    out <- list(.registerIssue(
+      "former-names-malformed",
+      name,
+      "`former_names` is not a list of items that each have `name` and `now`"
+    ))
+  } else {
+    for (key in c("name", "now")) {
+      fields[[paste0("former_names: ", key)]] <- lapply(former, `[[`, key)
+    }
+  }
   for (field in names(fields)) {
     isText <- vapply(fields[[field]], function(v) is.character(v) && length(v) == 1L, logical(1))
     if (!all(isText)) {

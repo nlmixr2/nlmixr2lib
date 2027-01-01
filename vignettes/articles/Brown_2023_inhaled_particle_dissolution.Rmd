@@ -62,10 +62,10 @@ below collects the structural values in one place.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lam_pu_clr` (PU to TB) | 0.002 /day (t1/2 350 d) | Eq. 13 text |
-| `lam_int` (PU to interstitial) | 0.001 /day (t1/2 700 d) | Eq. 13 text |
-| `lam_tb_clr` (TB to ET) | 2.77 /day (t1/2 6 h) | Eq. 17 text |
-| `lam_et_clr` (ET to stomach) | 100 /day (t1/2 10 min) | Eq. 18 text |
+| `k_pulmonary_tracheobronchial` (PU to TB) | 0.002 /day (t1/2 350 d) | Eq. 13 text |
+| `k_pulmonary_interstitial` (PU to interstitial) | 0.001 /day (t1/2 700 d) | Eq. 13 text |
+| `k_tracheobronchial_extrathoracic` (TB to ET) | 2.77 /day (t1/2 6 h) | Eq. 17 text |
+| `k_extrathoracic_gi_input` (ET to stomach) | 100 /day (t1/2 10 min) | Eq. 18 text |
 | dissolution rate constant `lam_r` | derived | Eqs. 7-8 at 23% mass remaining |
 | `mfrac_opt` (optimum mass remaining) | 0.23 | Results ("maximized ... at 23%") |
 | `k_dissol` (material dissolution rate) | 1e-6 g/cm^2/day (default, moderately soluble) | Results solubility classes; Figs 5, 7 |
@@ -180,8 +180,8 @@ stopifnot(
 
 With the default 1 ug/day alveolar deposition of a moderately soluble 1 um
 particle, the pulmonary burden approaches a closed-form steady state
-`B_PU,ss = dep_pu / (lam_pu_clr + lam_int + lam_pu)`, and the interstitial
-pool approaches `(lam_int / lam_pu) * B_PU,ss`. At steady state the daily
+`B_PU,ss = dep_pu / (k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu)`, and the interstitial
+pool approaches `(k_pulmonary_interstitial / lam_pu) * B_PU,ss`. At steady state the daily
 dissolution from the PU and interstitial pools is `lam_pu * (B_PU + B_int)`.
 We integrate for 100 years so the moderately soluble system is fully at
 steady state, and confirm the numerical solution matches the closed form.
@@ -192,10 +192,10 @@ s <- rxSolve(mod, ev)
 ss <- tail(s, 1)
 
 lam_pu <- deriv_lambda(1e-6, 1)
-lam_pu_clr <- 0.002
-lam_int <- 0.001
-pu_ss <- 1 / (lam_pu_clr + lam_int + lam_pu)
-int_ss <- (lam_int / lam_pu) * pu_ss
+k_pulmonary_tracheobronchial <- 0.002
+k_pulmonary_interstitial <- 0.001
+pu_ss <- 1 / (k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu)
+int_ss <- (k_pulmonary_interstitial / lam_pu) * pu_ss
 dissol_ss <- lam_pu * (pu_ss + int_ss)
 
 c(
@@ -226,7 +226,7 @@ stopifnot(all(abs(mb - 1) < 1e-6))
 
 # Total removal rate at steady state equals deposition (1 ug/day).
 dissol_total_ss <- ss$dissol_total
-gi_clearance_ss <- 100 * ss$burden_et # lam_et_clr * extrathoracic
+gi_clearance_ss <- 100 * ss$burden_et # k_extrathoracic_gi_input * extrathoracic
 c(dissol_total = dissol_total_ss, gi_clearance = gi_clearance_ss,
   sum = dissol_total_ss + gi_clearance_ss)
 stopifnot(abs((dissol_total_ss + gi_clearance_ss) - 1) < 1e-3)
@@ -241,7 +241,7 @@ poorly soluble ones over decades. The long approach is set by the deep-lung
 interstitial/lymphatic pool, which can only lose mass by dissolution (rate
 `lam_pu`): when dissolution is fast the pool empties quickly, when it is slow
 the pool keeps filling for decades. (The pulmonary pool alone relaxes faster,
-at `lam_pu_clr + lam_int + lam_pu`, because macrophage clearance and transfer
+at `k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu`, because macrophage clearance and transfer
 to the interstitium operate regardless of solubility.) We solve each case
 (1 um, 1 ug/day PU deposition) and show the approach of the total alveolar +
 interstitial burden.

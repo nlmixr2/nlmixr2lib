@@ -39,7 +39,7 @@ AlHuniti_2017_naloxegol <- function() {
     notes = "Modified intention-to-treat population of the randomized, double-blind, placebo-controlled, dose-escalation phase II study 07-IN-NX003 (Table 1: 95 placebo, 31 at 5 mg, 29 at 25 mg, 30 at 50 mg). The planned 100 mg cohort was not run after the 50 mg cohort's safety review. Demographics from the Results text."
   )
 
-  paper_specific_parameters <- c("ltmed_drop", "lalfa_drop")
+  paper_specific_parameters <- c("ltmed_drop")
 
   ini({
     # Table 2 'Final model parameter estimates' (joint NONMEM 7.2 Laplace fit).
@@ -51,7 +51,7 @@ AlHuniti_2017_naloxegol <- function() {
     label("Log of the median time to study discontinuation on placebo, B (day)") # Table 2: B = 110 days (RSE 28%)
     cov_dose_tmed_drop <- -1.2
     label("Change in the median time to study discontinuation per mg of daily naloxegol dose, beta (day/mg)") # Table 2: beta = -1.2 (RSE 57%); Results: median falls about 12 days per 10 mg
-    lalfa_drop <- log(1.4)
+    lhaz_shape_drop <- log(1.4)
     label("Log of the Weibull shape factor of the time to study discontinuation, gamma (unitless)") # Table 2: gamma = 1.4 (RSE 12%)
 
     etalogite0 ~ 2.6 # Table 2: interindividual variance of E0 = 2.6, additive on the logit
@@ -75,9 +75,9 @@ AlHuniti_2017_naloxegol <- function() {
     # hazard is written in closed form (exact for a dose held constant from
     # t = 0) instead of integrating the hazard from t = 0.
     tmed_drop <- exp(ltmed_drop) + cov_dose_tmed_drop * DOSE
-    alfa_drop <- exp(lalfa_drop)
-    hazard_drop <- log(2) * alfa_drop / tmed_drop * (t / tmed_drop)^(alfa_drop - 1)
-    cumhaz_drop <- log(2) * (t / tmed_drop)^alfa_drop
+    haz_shape_drop <- exp(lhaz_shape_drop)
+    hazard_drop <- log(2) * haz_shape_drop / tmed_drop * (t / tmed_drop)^(haz_shape_drop - 1)
+    cumhaz_drop <- log(2) * (t / tmed_drop)^haz_shape_drop
     sur <- exp(-cumhaz_drop)
 
     prob_sbm_response ~ add(addSd_prob_sbm_response)

@@ -210,5 +210,13 @@ former_names:
   now: lhaz_rate
   models: 1
   step: incoming-models
+- name: llam_cens
+  now: lhaz_rate_cens
+  models: 1
+  step: greek-abbreviations
+- name: llam_compev2
+  now: lhaz_rate_compev2
+  models: 1
+  step: greek-abbreviations
 gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
 section: Paper-named mechanistic parameters

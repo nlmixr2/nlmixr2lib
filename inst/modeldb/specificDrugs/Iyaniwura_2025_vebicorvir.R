@@ -118,7 +118,7 @@ Iyaniwura_2025_vebicorvir <- function() {
     etalrbase_alt ~ 0.47717 # Table 2: omega A0 0.30 (log10 scale), (0.30 * log(10))^2
     etalalt_ue ~ 0.38651 # Table 2: omega Aue 0.27 (log10 scale), (0.27 * log(10))^2
     etalk_wash ~ 0.0576 # Table 2: omega k 0.24 (log-normal), 0.24^2
-    etalogiteps ~ 1.8496 # Table 2: omega epsilon_c 1.36 (logit scale), 1.36^2
+    etalogitefficacy ~ 1.8496 # Table 2: omega epsilon_c 1.36 (logit scale), 1.36^2
 
     # Residual error: Methods 'Error model' gives constant error on log10 HBV DNA
     # and log10 HBV RNA and proportional error on log10 ALT, but the estimates
@@ -148,7 +148,7 @@ Iyaniwura_2025_vebicorvir <- function() {
     logit_eps <- logitefficacy_100mg * (DOSE_VEBICORVIR_MG == 100) +
       logitefficacy_200mg * (DOSE_VEBICORVIR_MG == 200) +
       logitefficacy_300mg * (DOSE_VEBICORVIR_MG == 300) +
-      etalogiteps
+      etalogitefficacy
     eps_c <- (DOSE_VEBICORVIR_MG > 0) / (1 + exp(-logit_eps))
     if (t < ttreat) {
       eps <- eps_c

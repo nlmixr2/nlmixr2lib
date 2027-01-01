@@ -340,6 +340,32 @@
   # not a deviant SD name.
   residualError = c("propSd", "addSd", "expSd", "powExp"),
   transformPrefixes = c("l", "logit", "probit"),
+  # A Greek letter, or the abbreviation papers and control streams write for
+  # it, is a paper's symbol and not a name: see .greekLedName().
+  greekLetterTokens = c(
+    "alpha",
+    "alfa",
+    "beta",
+    "gamma",
+    "gam",
+    "delta",
+    "epsilon",
+    "eps",
+    "zeta",
+    "theta",
+    "kappa",
+    "lambda",
+    "lam",
+    "mu",
+    "rho",
+    "sigma",
+    "tau",
+    "phi",
+    "psi",
+    "omega"
+  ),
+  # Analytes whose own name begins with a Greek letter.
+  greekLedAnalytes = c("alpha_secretase", "beta_secretase"),
   # Covariate-effect names match cov_<cov>(_<continuation>)+_<param>.
   # The pattern accepts up to 6 underscore-separated tokens after the
   # leading "cov_" to accommodate compound covariates (RACE_BLACK,

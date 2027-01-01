@@ -4,8 +4,6 @@ names:
 - ecc_phos_init
 - emaxl
 - frackb
-- gam_ob
-- gam_ocls
 - gut_ca_abs_init
 - gutcainit
 - hapinit
@@ -25,8 +23,6 @@ name_notes:
   ecc_phos_init: baseline extracellular phosphate amount.
   emaxl: osteoclast survival factor at maximal RANK-ligand occupancy.
   frackb: fraction of osteoblast apoptosis rate in slow-turnover pool.
-  gam_ob: exponent of relative osteoblasts or BSAP on BMD formation.
-  gam_ocls: exponent of relative osteoclasts or CTx on BMD elimination.
   gut_ca_abs_init: baseline calcitriol-dependent gut calcium absorption capacity.
   gutcainit: baseline gut calcium amount.
   hapinit: baseline hydroxyapatite deposition capacity.

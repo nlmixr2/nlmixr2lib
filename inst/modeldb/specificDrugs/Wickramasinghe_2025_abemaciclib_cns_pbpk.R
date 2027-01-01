@@ -119,14 +119,14 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     "clupt1",
     "clupt2",
     "clupt3",
-    "llambb",
-    "llambm1",
-    "llambm2",
-    "llam_t1",
-    "llam_t2",
-    "llam_t3",
-    "llamvcsf",
-    "llamccsf",
+    "lf_unionized_brain_blood",
+    "lf_unionized_brain_adjacent",
+    "lf_unionized_brain_deep",
+    "lf_unionized_tumor_rim",
+    "lf_unionized_tumor_bulk",
+    "lf_unionized_tumor_core",
+    "lf_unionized_ventricle",
+    "lf_unionized_cranial_subarachnoid_space",
     "lqglyccsf",
     "lqglyscsf"
   )
@@ -221,14 +221,14 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     lfu_tumor_core <- fixed(log(0.016)); label("Unbound fraction in the tumor core (fraction)")  # Table 2 + Table S2 'Sim1'
     lfu_ventricle <- fixed(log(0.289)); label("Unbound fraction in ventricular CSF (fraction)")  # Table 2 + Table S2 'Sim1'
     lfu_cranial_subarachnoid_space <- fixed(log(0.289)); label("Unbound fraction in cranial subarachnoid CSF (fraction)")  # Table 2 + Table S2 'Sim1'
-    llambb <- fixed(log(0.2238)); label("Unionization fraction in brain blood (pH 7.4) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llambm1 <- fixed(log(0.154)); label("Unionization fraction in the adjacent brain parenchyma (pH 7.2) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llambm2 <- fixed(log(0.154)); label("Unionization fraction in the deep brain parenchyma (pH 7.2) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llam_t1 <- fixed(log(0.0676)); label("Unionization fraction in the tumor rim (pH 6.8) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llam_t2 <- fixed(log(0.035)); label("Unionization fraction in the bulk tumor (pH 6.5) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llam_t3 <- fixed(log(0.0114)); label("Unionization fraction in the tumor core (pH 6.2) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llamvcsf <- fixed(log(0.1864)); label("Unionization fraction in ventricular CSF (pH 7.3) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llamccsf <- fixed(log(0.1864)); label("Unionization fraction in cranial subarachnoid CSF (pH 7.3) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_brain_blood <- fixed(log(0.2238)); label("Unionization fraction in brain blood (pH 7.4) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_brain_adjacent <- fixed(log(0.154)); label("Unionization fraction in the adjacent brain parenchyma (pH 7.2) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_brain_deep <- fixed(log(0.154)); label("Unionization fraction in the deep brain parenchyma (pH 7.2) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_tumor_rim <- fixed(log(0.0676)); label("Unionization fraction in the tumor rim (pH 6.8) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_tumor_bulk <- fixed(log(0.035)); label("Unionization fraction in the bulk tumor (pH 6.5) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_tumor_core <- fixed(log(0.0114)); label("Unionization fraction in the tumor core (pH 6.2) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_ventricle <- fixed(log(0.1864)); label("Unionization fraction in ventricular CSF (pH 7.3) (fraction)")  # Table 2 + Table S2 'Sim1'
+    lf_unionized_cranial_subarachnoid_space <- fixed(log(0.1864)); label("Unionization fraction in cranial subarachnoid CSF (pH 7.3) (fraction)")  # Table 2 + Table S2 'Sim1'
     lqglyccsf <- fixed(log(0.0065)); label("Absorption rate of cranial CSF via olfactory mucosa and cranial nerve sheaths (L/h)")  # Table 1 + Table S2 'Sim1'
     lqglyscsf <- fixed(log(0.004)); label("Absorption rate of spinal CSF via spinal nerve sheaths (L/h)")  # Table 1 + Table S2 'Sim1'
 
@@ -312,14 +312,14 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     etalfu_tumor_core ~ 0.03922071
     etalfu_ventricle ~ 0.03922071
     etalfu_cranial_subarachnoid_space ~ 0.03922071
-    etallambb ~ 0.03922071
-    etallambm1 ~ 0.03922071
-    etallambm2 ~ 0.03922071
-    etallam_t1 ~ 0.03922071
-    etallam_t2 ~ 0.03922071
-    etallam_t3 ~ 0.03922071
-    etallamvcsf ~ 0.03922071
-    etallamccsf ~ 0.03922071
+    etalf_unionized_brain_blood ~ 0.03922071
+    etalf_unionized_brain_adjacent ~ 0.03922071
+    etalf_unionized_brain_deep ~ 0.03922071
+    etalf_unionized_tumor_rim ~ 0.03922071
+    etalf_unionized_tumor_bulk ~ 0.03922071
+    etalf_unionized_tumor_core ~ 0.03922071
+    etalf_unionized_ventricle ~ 0.03922071
+    etalf_unionized_cranial_subarachnoid_space ~ 0.03922071
     etalqglyccsf ~ 0.03922071
     etalqglyscsf ~ 0.03922071
 
@@ -392,14 +392,14 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     fu_tumor_core <- exp(lfu_tumor_core + etalfu_tumor_core)
     fu_ventricle <- exp(lfu_ventricle + etalfu_ventricle)
     fu_cranial_subarachnoid_space <- exp(lfu_cranial_subarachnoid_space + etalfu_cranial_subarachnoid_space)
-    lambb <- exp(llambb + etallambb)
-    lambm1 <- exp(llambm1 + etallambm1)
-    lambm2 <- exp(llambm2 + etallambm2)
-    lamT1 <- exp(llam_t1 + etallam_t1)
-    lamT2 <- exp(llam_t2 + etallam_t2)
-    lamT3 <- exp(llam_t3 + etallam_t3)
-    lamvcsf <- exp(llamvcsf + etallamvcsf)
-    lamccsf <- exp(llamccsf + etallamccsf)
+    f_unionized_brain_blood <- exp(lf_unionized_brain_blood + etalf_unionized_brain_blood)
+    f_unionized_brain_adjacent <- exp(lf_unionized_brain_adjacent + etalf_unionized_brain_adjacent)
+    f_unionized_brain_deep <- exp(lf_unionized_brain_deep + etalf_unionized_brain_deep)
+    lamT1 <- exp(lf_unionized_tumor_rim + etalf_unionized_tumor_rim)
+    lamT2 <- exp(lf_unionized_tumor_bulk + etalf_unionized_tumor_bulk)
+    lamT3 <- exp(lf_unionized_tumor_core + etalf_unionized_tumor_core)
+    f_unionized_ventricle <- exp(lf_unionized_ventricle + etalf_unionized_ventricle)
+    f_unionized_cranial_subarachnoid_space <- exp(lf_unionized_cranial_subarachnoid_space + etalf_unionized_cranial_subarachnoid_space)
     Qglyccsf <- exp(lqglyccsf + etalqglyccsf)
     Qglyscsf <- exp(lqglyscsf + etalqglyscsf)
 
@@ -437,42 +437,42 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # Brain blood
     d/dt(brain_vascular) <- (
       Qbrain * (Cart - Cbb) +
-      PSB1 * (lambm1 * fu_brain_adjacent * Cbm1 - lambb * fu_brain_blood * Cbb) +
+      PSB1 * (f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1 - f_unionized_brain_blood * fu_brain_blood * Cbb) +
         CLeffbbb1 * fu_brain_adjacent * Cbm1 - clupbbb1 * fu_brain_blood * Cbb +
-      PSB2 * (lambm2 * fu_brain_deep * Cbm2 - lambb * fu_brain_blood * Cbb) +
+      PSB2 * (f_unionized_brain_deep * fu_brain_deep * Cbm2 - f_unionized_brain_blood * fu_brain_blood * Cbb) +
         CLeffbbb2 * fu_brain_deep * Cbm2 - clupbbb2 * fu_brain_blood * Cbb +
-      PST1 * (lamT1 * fu_tumor_rim * CT1 - lambb * fu_brain_blood * Cbb) +
+      PST1 * (lamT1 * fu_tumor_rim * CT1 - f_unionized_brain_blood * fu_brain_blood * Cbb) +
         CLeffT1 * fu_tumor_rim * CT1 - clupt1 * fu_brain_blood * Cbb +
-      PST2 * (lamT2 * fu_tumor_bulk * CT2 - lambb * fu_brain_blood * Cbb) +
+      PST2 * (lamT2 * fu_tumor_bulk * CT2 - f_unionized_brain_blood * fu_brain_blood * Cbb) +
         CLeffT2 * fu_tumor_bulk * CT2 - clupt2 * fu_brain_blood * Cbb +
-      PST3 * (lamT3 * fu_tumor_core * CT3 - lambb * fu_brain_blood * Cbb) +
+      PST3 * (lamT3 * fu_tumor_core * CT3 - f_unionized_brain_blood * fu_brain_blood * Cbb) +
         cl_tumor_core_efflux * fu_tumor_core * CT3 - clupt3 * fu_brain_blood * Cbb +
-      PSV * (lamvcsf * fu_ventricle * Cvcsf - lambb * fu_brain_blood * Cbb) +
+      PSV * (f_unionized_ventricle * fu_ventricle * Cvcsf - f_unionized_brain_blood * fu_brain_blood * Cbb) +
         cl_ventricle_efflux * fu_ventricle * Cvcsf - cl_ventricle_uptake * fu_brain_blood * Cbb +
-      PSC * (lamccsf * fu_cranial_subarachnoid_space * Cccsf - lambb * fu_brain_blood * Cbb) +
+      PSC * (f_unionized_cranial_subarachnoid_space * fu_cranial_subarachnoid_space * Cccsf - f_unionized_brain_blood * fu_brain_blood * Cbb) +
         cl_cranial_subarachnoid_space_efflux * fu_cranial_subarachnoid_space * Cccsf - cl_cranial_subarachnoid_space_uptake * fu_brain_blood * Cbb +
       QCsink * Cccsf + QSsink * Cscsf
     ) / Vbb
 
     # Brain parenchyma 1 (brain tissue adjacent to the CSF tract)
     d/dt(brain_csf_adjacent) <- (
-      PSB1 * (lambb * fu_brain_blood * Cbb - lambm1 * fu_brain_adjacent * Cbm1) -
+      PSB1 * (f_unionized_brain_blood * fu_brain_blood * Cbb - f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1) -
         CLeffbbb1 * fu_brain_adjacent * Cbm1 + clupbbb1 * fu_brain_blood * Cbb +
-      PSE1 * (lamccsf * fu_cranial_subarachnoid_space * Cccsf - lambm1 * fu_brain_adjacent * Cbm1) +
+      PSE1 * (f_unionized_cranial_subarachnoid_space * fu_cranial_subarachnoid_space * Cccsf - f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1) +
         QbulkCB1 * Cccsf - QbulkB1C * fu_brain_adjacent * Cbm1 +
-      PSE2 * (lamvcsf * fu_ventricle * Cvcsf - lambm1 * fu_brain_adjacent * Cbm1) +
+      PSE2 * (f_unionized_ventricle * fu_ventricle * Cvcsf - f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1) +
         QbulkVB1 * Cvcsf - QbulkB1V * fu_brain_adjacent * Cbm1 +
-      PSB1B2 * (lambm2 * fu_brain_deep * Cbm2 - lambm1 * fu_brain_adjacent * Cbm1) +
+      PSB1B2 * (f_unionized_brain_deep * fu_brain_deep * Cbm2 - f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1) +
         QbulkB2B1 * fu_brain_deep * Cbm2 - QbulkB1B2 * fu_brain_adjacent * Cbm1 -
       cl_brain_adjacent_metabolism * fu_brain_adjacent * Cbm1
     ) / Vbm1
 
     # Brain parenchyma 2 (deep brain parenchyma)
     d/dt(brain_deep) <- (
-      PSB2 * (lambb * fu_brain_blood * Cbb - lambm2 * fu_brain_deep * Cbm2) -
+      PSB2 * (f_unionized_brain_blood * fu_brain_blood * Cbb - f_unionized_brain_deep * fu_brain_deep * Cbm2) -
         CLeffbbb2 * fu_brain_deep * Cbm2 + clupbbb2 * fu_brain_blood * Cbb +
-      PSB1B2 * (lambm1 * fu_brain_adjacent * Cbm1 - lambm2 * fu_brain_deep * Cbm2) +
-      PSB2T1 * (lamT1 * fu_tumor_rim * CT1 - lambm2 * fu_brain_deep * Cbm2) -
+      PSB1B2 * (f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1 - f_unionized_brain_deep * fu_brain_deep * Cbm2) +
+      PSB2T1 * (lamT1 * fu_tumor_rim * CT1 - f_unionized_brain_deep * fu_brain_deep * Cbm2) -
         QbulkB2B1 * fu_brain_deep * Cbm2 + QbulkB1B2 * fu_brain_adjacent * Cbm1 -
         QbulkB2T1 * fu_brain_deep * Cbm2 + QbulkT1B2 * fu_tumor_rim * CT1 +
         QbulkCB2 * Cccsf - QbulkB2C * fu_brain_deep * Cbm2 -
@@ -481,9 +481,9 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
 
     # Tumor mass 1 (infiltrative tumor rim)
     d/dt(tumor_rim) <- (
-      PST1 * (lambb * fu_brain_blood * Cbb - lamT1 * fu_tumor_rim * CT1) -
+      PST1 * (f_unionized_brain_blood * fu_brain_blood * Cbb - lamT1 * fu_tumor_rim * CT1) -
         CLeffT1 * fu_tumor_rim * CT1 + clupt1 * fu_brain_blood * Cbb +
-      PSB2T1 * (lambm2 * fu_brain_deep * Cbm2 - lamT1 * fu_tumor_rim * CT1) +
+      PSB2T1 * (f_unionized_brain_deep * fu_brain_deep * Cbm2 - lamT1 * fu_tumor_rim * CT1) +
       PST1T2 * (lamT2 * fu_tumor_bulk * CT2 - lamT1 * fu_tumor_rim * CT1) +
         QbulkB2T1 * fu_brain_deep * Cbm2 - QbulkT1B2 * fu_tumor_rim * CT1 +
         QbulkT2T1 * fu_tumor_bulk * CT2 - QbulkT1T2 * fu_tumor_rim * CT1 +
@@ -492,7 +492,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
 
     # Tumor mass 2 (bulk tumor)
     d/dt(tumor_bulk) <- (
-      PST2 * (lambb * fu_brain_blood * Cbb - lamT2 * fu_tumor_bulk * CT2) -
+      PST2 * (f_unionized_brain_blood * fu_brain_blood * Cbb - lamT2 * fu_tumor_bulk * CT2) -
         CLeffT2 * fu_tumor_bulk * CT2 + clupt2 * fu_brain_blood * Cbb +
       PST1T2 * (lamT1 * fu_tumor_rim * CT1 - lamT2 * fu_tumor_bulk * CT2) +
       PST2T3 * (lamT3 * fu_tumor_core * CT3 - lamT2 * fu_tumor_bulk * CT2) +
@@ -503,7 +503,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
 
     # Tumor mass 3 (tumor core)
     d/dt(tumor_core) <- (
-      PST3 * (lambb * fu_brain_blood * Cbb - lamT3 * fu_tumor_core * CT3) -
+      PST3 * (f_unionized_brain_blood * fu_brain_blood * Cbb - lamT3 * fu_tumor_core * CT3) -
         cl_tumor_core_efflux * fu_tumor_core * CT3 + clupt3 * fu_brain_blood * Cbb +
       PST2T3 * (lamT2 * fu_tumor_bulk * CT2 - lamT3 * fu_tumor_core * CT3) +
         QbulkT2T3 * fu_tumor_bulk * CT2 - QbulkT3T2 * fu_tumor_core * CT3 +
@@ -512,9 +512,9 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
 
     # Ventricular CSF
     d/dt(brain_csf_ventricular) <- (
-      PSV * (lambb * fu_brain_blood * Cbb - lamvcsf * fu_ventricle * Cvcsf) +
+      PSV * (f_unionized_brain_blood * fu_brain_blood * Cbb - f_unionized_ventricle * fu_ventricle * Cvcsf) +
         cl_ventricle_uptake * fu_brain_blood * Cbb - cl_ventricle_efflux * fu_ventricle * Cvcsf +
-      PSE2 * (lambm1 * fu_brain_adjacent * Cbm1 - lamvcsf * fu_ventricle * Cvcsf) +
+      PSE2 * (f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1 - f_unionized_ventricle * fu_ventricle * Cvcsf) +
         QbulkB1V * fu_brain_adjacent * Cbm1 - QbulkVB1 * Cvcsf +
         QSin1r * Cccsf - QSin1 * Cvcsf +
         QSin2r * Cscsf - QSin2 * Cvcsf
@@ -522,8 +522,8 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
 
     # Cranial subarachnoid CSF
     d/dt(brain_csf_sas_cranial) <- (
-      PSE1 * (lambm1 * fu_brain_adjacent * Cbm1 - lamccsf * fu_cranial_subarachnoid_space * Cccsf) -
-      PSC * (lamccsf * fu_cranial_subarachnoid_space * Cccsf - lambb * fu_brain_blood * Cbb) -
+      PSE1 * (f_unionized_brain_adjacent * fu_brain_adjacent * Cbm1 - f_unionized_cranial_subarachnoid_space * fu_cranial_subarachnoid_space * Cccsf) -
+      PSC * (f_unionized_cranial_subarachnoid_space * fu_cranial_subarachnoid_space * Cccsf - f_unionized_brain_blood * fu_brain_blood * Cbb) -
         cl_cranial_subarachnoid_space_efflux * fu_cranial_subarachnoid_space * Cccsf + cl_cranial_subarachnoid_space_uptake * fu_brain_blood * Cbb +
         QbulkB1C * fu_brain_adjacent * Cbm1 - QbulkCB1 * Cccsf +
         QbulkB2C * fu_brain_deep * Cbm2 - QbulkCB2 * Cccsf -

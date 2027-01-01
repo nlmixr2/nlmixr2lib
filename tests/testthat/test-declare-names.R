@@ -195,3 +195,26 @@ test_that("model files are found at any depth, and one name with two files is an
   empty <- withr::local_tempdir()
   expect_identical(unname(tool$modelFiles(empty)), character())
 })
+
+test_that("the statements of a model function are read, and a file without one is an error", {
+  tool <- .declareTool()
+  exprs <- parse(text = "f <- function() {\n  a <- 1\n  paper_specific_parameters <- c(\"x\")\n  ini({})\n}")
+  statements <- tool$bodyStatements(exprs)
+  expect_identical(
+    vapply(statements, function(st) deparse(st)[[1L]], ""),
+    c(
+      "a <- 1",
+      "paper_specific_parameters <- c(\"x\")",
+      "ini({"
+    )
+  )
+  expect_identical(
+    vapply(tool$otherStatements(statements, "paper_specific_parameters"), function(st) deparse(st)[[1L]], ""),
+    c("a <- 1", "ini({")
+  )
+  expect_identical(tool$otherStatements(list(), "paper_specific_parameters"), list())
+  expect_error(tool$bodyStatements(parse(text = "x <- 1")), "no model function found", fixed = TRUE)
+  expect_error(tool$bodyStatements(expression()), "no model function found", fixed = TRUE)
+  expect_null(nlmixr2lib:::.modelFileStatements(expression()))
+  expect_identical(nlmixr2lib:::.modelFileStatements(parse(text = "f <- function() {}")), list())
+})

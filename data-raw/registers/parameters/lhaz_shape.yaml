@@ -138,5 +138,13 @@ former_names:
   now: lhaz_shape
   models: 1
   step: incoming-models
+- name: lalfa_cens
+  now: lhaz_shape_cens
+  models: 1
+  step: greek-abbreviations
+- name: lalfa_drop
+  now: lhaz_shape_drop
+  models: 1
+  step: greek-abbreviations
 gloss: canonical shape of a log-logistic hazard
 section: Paper-named mechanistic parameters

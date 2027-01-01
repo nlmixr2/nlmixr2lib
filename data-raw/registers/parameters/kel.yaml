@@ -279,5 +279,33 @@ former_names:
   now: kel_ribavirin_phosphate
   models: 1
   step: incoming-models
+- name: del_5fu
+  now: kel_5fu
+  models: 1
+  step: greek-abbreviations
+- name: del_5fuD
+  now: kel_5fu_dendritic
+  models: 1
+  step: greek-abbreviations
+- name: del_Ir
+  now: kel_irinotecan
+  models: 1
+  step: greek-abbreviations
+- name: del_LV
+  now: kel_leucovorin
+  models: 1
+  step: greek-abbreviations
+- name: del_cddp
+  now: kel_cddp
+  models: 3
+  step: greek-abbreviations
+- name: del_dox
+  now: kel_dox
+  models: 3
+  step: greek-abbreviations
+- name: del_mtx
+  now: kel_mtx
+  models: 3
+  step: greek-abbreviations
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

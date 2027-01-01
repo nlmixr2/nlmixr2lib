@@ -34,13 +34,11 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "b_EPO",
     "p50_oxygen_hemoglobin",
     "PA_nor_O2",
-    "del_SO2",
-    "gam_ery",
+    "diff_so2_arteriovenous",
     "HB_nor",
     "kFDelay",
     "k_sc_lymph_EPO",
     "kLDelay",
-    "pdelta",
     "S_a_min",
     "S_a_nor",
     "S_a_int",
@@ -52,7 +50,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "BE_a_max",
     "sf_proliferation_feedback_erythroid",
     "sf_proliferation_feedback_stem_cell",
-    "thet_E",
+    "sf_self_renewal_feedback_erythroid",
     "BE_A_min",
     "BE_A_nor",
     "BE_A_max",
@@ -595,8 +593,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     b_EPO <- fixed(5.298317); label("Table S2 'bEPO' = ln(200); EPO production sensitivity (set) (unitless)")
     p50_oxygen_hemoglobin <- fixed(26.5); label("Table S2/S3 'P50' (mmHg); pO2 at 50% saturation (mmHg)")
     PA_nor_O2 <- fixed(97); label("Table S2/S3 'P A O2' (mmHg); arterial pO2 (mmHg)")
-    del_SO2 <- fixed(20); label("Table S2/S3 'DSO2' (%); arteriovenous desaturation (%)")
-    gam_ery <- fixed(2.65); label("Table S2/S3 'gamma'; oxygen Hill coefficient (unitless)")
+    diff_so2_arteriovenous <- fixed(20); label("Table S2/S3 'DSO2' (%); arteriovenous desaturation (%)")
+    hill_oxygen_hemoglobin <- fixed(2.65); label("Table S2/S3 'gamma'; oxygen Hill coefficient (unitless)")
     HB_nor <- fixed(13.5); label("Table S3 'HBnor' (g/dL); steady-state haemoglobin (g/dL)")
 
     # ===================================================================
@@ -614,7 +612,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # Cell-kinetic parameters (Supp. Table S5)
     # ===================================================================
     cycle_duration_stem_cell <- fixed(8); label("Table S5 'tauS' (h); stem-cell cycle duration (h)")
-    pdelta <- fixed(0.1); label("Table S5 'pd'; stem-cell self-renewal amplitude (unitless)")
+    amp_self_renewal <- fixed(0.1); label("Table S5 'pd'; stem-cell self-renewal amplitude (unitless)")
     S_a_min <- fixed(0.01); label("Table S5 'amin S' (fraction)")
     S_a_nor <- fixed(0.15); label("Table S5 'anor S' (fraction)")
     S_a_int <- fixed(0.45); label("Table S5 'aint S' (fraction)")
@@ -626,7 +624,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     BE_a_max <- fixed(1.0); label("Table S5 'amax BE' (fraction)")
     sf_proliferation_feedback_erythroid <- fixed(0.3); label("Table S5 'wE'; erythroid weight in proliferation regulation (unitless)")
     sf_proliferation_feedback_stem_cell <- fixed(1.0); label("Table S5 'wS'; stem weight in proliferation regulation (unitless)")
-    thet_E <- fixed(-2); label("Table S5 'thetaE'; erythroid weight in self-renewal (unitless)")
+    sf_self_renewal_feedback_erythroid <- fixed(-2); label("Table S5 'thetaE'; erythroid weight in self-renewal (unitless)")
 
     # Amplifications (A) and transit times (T) regulated by internalised EPO
     # (Supp. Table S4). Each is a sigmoidal Z-function of CEPO_int_rel.
@@ -779,8 +777,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     CEPO_rb_0 <- (kon / (koff + kint)) * rbase * EPO_serum
     k_syn <- kdeg * rbase + kint * CEPO_rb_0
     CEPO_peri_0 <- (kepo12 / kepo21) * EPO_serum * EPO_Vc
-    S_t_nor_O2 <- 100 / ((p50_oxygen_hemoglobin / PA_nor_O2)^gam_ery + 1) - del_SO2
-    P_t_nor_O2 <- p50_oxygen_hemoglobin * (S_t_nor_O2 / (100 - S_t_nor_O2))^(1 / gam_ery)
+    S_t_nor_O2 <- 100 / ((p50_oxygen_hemoglobin / PA_nor_O2)^hill_oxygen_hemoglobin + 1) - diff_so2_arteriovenous
+    P_t_nor_O2 <- p50_oxygen_hemoglobin * (S_t_nor_O2 / (100 - S_t_nor_O2))^(1 / hill_oxygen_hemoglobin)
 
     # --- iron-metabolism steady-state-derived rate constants ---
     F_entero_nor <- FeDiet_nor
@@ -812,8 +810,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     HB <- HB_nor * CFeERYtot / CFeERY_nor
 
     # --- endogenous EPO production (paper Eq. S endogenous EPO) ---
-    S_t_O2 <- 100 / ((p50_oxygen_hemoglobin / PA_nor_O2)^gam_ery + 1) - del_SO2 * (HB_nor / HB)
-    P_t_O2 <- p50_oxygen_hemoglobin * (S_t_O2 / (100 - S_t_O2))^(1 / gam_ery)
+    S_t_O2 <- 100 / ((p50_oxygen_hemoglobin / PA_nor_O2)^hill_oxygen_hemoglobin + 1) - diff_so2_arteriovenous * (HB_nor / HB)
+    P_t_O2 <- p50_oxygen_hemoglobin * (S_t_O2 / (100 - S_t_O2))^(1 / hill_oxygen_hemoglobin)
     EPO_prod <- P_endo_max * exp(-b_EPO * P_t_O2 / P_t_nor_O2)
     P_endo_EPO <- (EPO_serum * kel - CEPO_rb_0 * koff + kon * rbase * EPO_serum) * EPO_prod
 
@@ -836,7 +834,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # ===================================================================
     # self-renewal probability p (tanh feedback)
     thet_S <- (Cs_rel <= 1) * (2 / Cs_rel^0.6) + (Cs_rel > 1) * 2
-    p <- pdelta * tanh(-thet_S * (Cs_rel - 1) - thet_E * (CE_rel - 1)) + 0.5
+    p <- amp_self_renewal * tanh(-thet_S * (Cs_rel - 1) - sf_self_renewal_feedback_erythroid * (CE_rel - 1)) + 0.5
 
     # proliferative fraction S_a (sigmoidal in log pool ratios)
     xS <- sf_proliferation_feedback_erythroid * log(CE_rel) + sf_proliferation_feedback_stem_cell * ((Cs_rel <= 1) * log(Cs_rel) + (Cs_rel > 1) * (Cs_rel - 1))

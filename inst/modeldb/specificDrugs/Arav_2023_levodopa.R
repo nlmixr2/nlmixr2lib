@@ -71,7 +71,6 @@ Arav_2023_levodopa <- function() {
     "duodenum_length",
     "jejunum_length",
     "length_small_intestine",
-    "phimax",
     "radius_small_intestine",
     "rvilli",
     "tcecum_hv",
@@ -326,7 +325,7 @@ Arav_2023_levodopa <- function() {
     dispersion_small_intestine <- fixed(1800); label("Effective longitudinal dispersion (spread) coefficient (cm^2/h)") # Table 1 'Spread coefficient (SP_si) 1800 cm2 h-1' (ref 53)
     tcecum_hv <- fixed(5.5); label("Time after ingestion at which the terminal SI empties into the colon, healthy (h)") # Table 1 'SI emptying time 5.5 h', healthy, terminal residence 1.5 h (ref 29)
     tcecum_patient <- fixed(6); label("Time after ingestion at which the terminal SI empties into the colon, Parkinson's disease (h)") # Table 1 'SI emptying time 6 h', Parkinsonian, terminal residence 1.5 h (ref 29)
-    phimax <- fixed(5.868); label("Maximal LNAA transporter flux per unit amplified mucosal area (mg/h/cm^2)") # Table 1 'LNAA transport rate (phi_max) 5.868 mg h-1 cm-2' (ref 54)
+    vmax_lnaa <- fixed(5.868); label("Maximal LNAA transporter flux per unit amplified mucosal area (mg/h/cm^2)") # Table 1 'LNAA transport rate (phi_max) 5.868 mg h-1 cm-2' (ref 54)
     km_lnaa <- fixed(1.47); label("LNAA transporter Michaelis constant for levodopa (mg/cm^3)") # Table 1 'LNAA Km 1.47 mg cm-3', 7.5 mM (ref 26)
 
     # Surface amplification SA_SI(x) (Table 1 cites ref 16; supplementary
@@ -550,30 +549,30 @@ Arav_2023_levodopa <- function() {
 
     # Saturable LNAA uptake per segment, Eqs. 10-11 integrated over the
     # segment: (2 * SA / R) * phimax * C / (Km + C) * (pi * R^2 * dx)
-    upt1 <- 2 * pi * radius_small_intestine * dx * sa1 * phimax * c1 / (km_lnaa + c1)
-    upt2 <- 2 * pi * radius_small_intestine * dx * sa2 * phimax * c2 / (km_lnaa + c2)
-    upt3 <- 2 * pi * radius_small_intestine * dx * sa3 * phimax * c3 / (km_lnaa + c3)
-    upt4 <- 2 * pi * radius_small_intestine * dx * sa4 * phimax * c4 / (km_lnaa + c4)
-    upt5 <- 2 * pi * radius_small_intestine * dx * sa5 * phimax * c5 / (km_lnaa + c5)
-    upt6 <- 2 * pi * radius_small_intestine * dx * sa6 * phimax * c6 / (km_lnaa + c6)
-    upt7 <- 2 * pi * radius_small_intestine * dx * sa7 * phimax * c7 / (km_lnaa + c7)
-    upt8 <- 2 * pi * radius_small_intestine * dx * sa8 * phimax * c8 / (km_lnaa + c8)
-    upt9 <- 2 * pi * radius_small_intestine * dx * sa9 * phimax * c9 / (km_lnaa + c9)
-    upt10 <- 2 * pi * radius_small_intestine * dx * sa10 * phimax * c10 / (km_lnaa + c10)
-    upt11 <- 2 * pi * radius_small_intestine * dx * sa11 * phimax * c11 / (km_lnaa + c11)
-    upt12 <- 2 * pi * radius_small_intestine * dx * sa12 * phimax * c12 / (km_lnaa + c12)
-    upt13 <- 2 * pi * radius_small_intestine * dx * sa13 * phimax * c13 / (km_lnaa + c13)
-    upt14 <- 2 * pi * radius_small_intestine * dx * sa14 * phimax * c14 / (km_lnaa + c14)
-    upt15 <- 2 * pi * radius_small_intestine * dx * sa15 * phimax * c15 / (km_lnaa + c15)
-    upt16 <- 2 * pi * radius_small_intestine * dx * sa16 * phimax * c16 / (km_lnaa + c16)
-    upt17 <- 2 * pi * radius_small_intestine * dx * sa17 * phimax * c17 / (km_lnaa + c17)
-    upt18 <- 2 * pi * radius_small_intestine * dx * sa18 * phimax * c18 / (km_lnaa + c18)
-    upt19 <- 2 * pi * radius_small_intestine * dx * sa19 * phimax * c19 / (km_lnaa + c19)
-    upt20 <- 2 * pi * radius_small_intestine * dx * sa20 * phimax * c20 / (km_lnaa + c20)
-    upt21 <- 2 * pi * radius_small_intestine * dx * sa21 * phimax * c21 / (km_lnaa + c21)
-    upt22 <- 2 * pi * radius_small_intestine * dx * sa22 * phimax * c22 / (km_lnaa + c22)
-    upt23 <- 2 * pi * radius_small_intestine * dx * sa23 * phimax * c23 / (km_lnaa + c23)
-    upt24 <- 2 * pi * radius_small_intestine * dx * sa24 * phimax * c24 / (km_lnaa + c24)
+    upt1 <- 2 * pi * radius_small_intestine * dx * sa1 * vmax_lnaa * c1 / (km_lnaa + c1)
+    upt2 <- 2 * pi * radius_small_intestine * dx * sa2 * vmax_lnaa * c2 / (km_lnaa + c2)
+    upt3 <- 2 * pi * radius_small_intestine * dx * sa3 * vmax_lnaa * c3 / (km_lnaa + c3)
+    upt4 <- 2 * pi * radius_small_intestine * dx * sa4 * vmax_lnaa * c4 / (km_lnaa + c4)
+    upt5 <- 2 * pi * radius_small_intestine * dx * sa5 * vmax_lnaa * c5 / (km_lnaa + c5)
+    upt6 <- 2 * pi * radius_small_intestine * dx * sa6 * vmax_lnaa * c6 / (km_lnaa + c6)
+    upt7 <- 2 * pi * radius_small_intestine * dx * sa7 * vmax_lnaa * c7 / (km_lnaa + c7)
+    upt8 <- 2 * pi * radius_small_intestine * dx * sa8 * vmax_lnaa * c8 / (km_lnaa + c8)
+    upt9 <- 2 * pi * radius_small_intestine * dx * sa9 * vmax_lnaa * c9 / (km_lnaa + c9)
+    upt10 <- 2 * pi * radius_small_intestine * dx * sa10 * vmax_lnaa * c10 / (km_lnaa + c10)
+    upt11 <- 2 * pi * radius_small_intestine * dx * sa11 * vmax_lnaa * c11 / (km_lnaa + c11)
+    upt12 <- 2 * pi * radius_small_intestine * dx * sa12 * vmax_lnaa * c12 / (km_lnaa + c12)
+    upt13 <- 2 * pi * radius_small_intestine * dx * sa13 * vmax_lnaa * c13 / (km_lnaa + c13)
+    upt14 <- 2 * pi * radius_small_intestine * dx * sa14 * vmax_lnaa * c14 / (km_lnaa + c14)
+    upt15 <- 2 * pi * radius_small_intestine * dx * sa15 * vmax_lnaa * c15 / (km_lnaa + c15)
+    upt16 <- 2 * pi * radius_small_intestine * dx * sa16 * vmax_lnaa * c16 / (km_lnaa + c16)
+    upt17 <- 2 * pi * radius_small_intestine * dx * sa17 * vmax_lnaa * c17 / (km_lnaa + c17)
+    upt18 <- 2 * pi * radius_small_intestine * dx * sa18 * vmax_lnaa * c18 / (km_lnaa + c18)
+    upt19 <- 2 * pi * radius_small_intestine * dx * sa19 * vmax_lnaa * c19 / (km_lnaa + c19)
+    upt20 <- 2 * pi * radius_small_intestine * dx * sa20 * vmax_lnaa * c20 / (km_lnaa + c20)
+    upt21 <- 2 * pi * radius_small_intestine * dx * sa21 * vmax_lnaa * c21 / (km_lnaa + c21)
+    upt22 <- 2 * pi * radius_small_intestine * dx * sa22 * vmax_lnaa * c22 / (km_lnaa + c22)
+    upt23 <- 2 * pi * radius_small_intestine * dx * sa23 * vmax_lnaa * c23 / (km_lnaa + c23)
+    upt24 <- 2 * pi * radius_small_intestine * dx * sa24 * vmax_lnaa * c24 / (km_lnaa + c24)
 
     # Convective plus dispersive mass flux across each interior face, Eq. 6
     fx1 <- xsec * (velocity_small_intestine * (c1 + c2) / 2 - dispersion_small_intestine * (c2 - c1) / dx)

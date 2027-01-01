@@ -10,15 +10,7 @@ Khan_2015_ciprofloxacin <- function() {
   )
   vignette <- "Khan_2015_ciprofloxacin"
   paper_specific_compartments <- c("bact_s", "bact_r", "bact_spe", "bact_np", "bact_rpe", "bact_nppe")
-  paper_specific_parameters <- c(
-    "lec502",
-    "lmut_raw",
-    "lksnc_max",
-    "lknc_factor",
-    "lgam_nc",
-    "lratio50_ec50",
-    "ltmtime"
-  )
+  paper_specific_parameters <- c("lec502", "lmut_raw", "lksnc_max", "lknc_factor", "lratio50_ec50", "ltmtime")
 
   units <- list(time = "h", dosing = "mg/L", concentration = "log CFU/mL")
   ddmore_id <- "DDMODEL00000225"
@@ -149,7 +141,7 @@ Khan_2015_ciprofloxacin <- function() {
     # the active pool when drug pressure relaxes.
     lksnc_max  <- log(5.83)              ; label("Maximum rate of active -> non-colony-forming transition kSNc,max (1/h)")                      # .mod $THETA(15) = (0, 5.83); init 5.83
     lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS; multiplies EC50/CONMED_CAB_CC to give 1/h (unitless)")        # .mod $THETA(16) = (0, 0.17); init 0.17
-    lgam_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
+    lhill_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
     lratio50_ec50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
 
     # Model-time gate: active -> NC transition switches off after tmtime
@@ -178,7 +170,7 @@ Khan_2015_ciprofloxacin <- function() {
     mut        <- exp(lmut_raw)
     ksnc_max   <- exp(lksnc_max)
     knc_factor <- exp(lknc_factor)
-    gam_nc     <- exp(lgam_nc)
+    hill_nc     <- exp(lhill_nc)
     ratio50_ec50       <- exp(lratio50_ec50)
     tmtime     <- exp(ltmtime)
 
@@ -205,10 +197,10 @@ Khan_2015_ciprofloxacin <- function() {
     # Active -> non-colony-forming (NC) transition rates, drug-driven
     # via a Hill curve in fold-EC50 with exponent gam_nc and half-max
     # at fold-ratio tr50.
-    ksnc_1 <- ksnc_max * (CONMED_CAB_CC / ec50 )^gam_nc /
-              ((CONMED_CAB_CC / ec50 )^gam_nc + ratio50_ec50^gam_nc + 1e-30)
-    ksnc_2 <- ksnc_max * (CONMED_CAB_CC / ec502)^gam_nc /
-              ((CONMED_CAB_CC / ec502)^gam_nc + ratio50_ec50^gam_nc + 1e-30)
+    ksnc_1 <- ksnc_max * (CONMED_CAB_CC / ec50 )^hill_nc /
+              ((CONMED_CAB_CC / ec50 )^hill_nc + ratio50_ec50^hill_nc + 1e-30)
+    ksnc_2 <- ksnc_max * (CONMED_CAB_CC / ec502)^hill_nc /
+              ((CONMED_CAB_CC / ec502)^hill_nc + ratio50_ec50^hill_nc + 1e-30)
 
     # NC -> active transition rates: fast when drug is gone, asymptote
     # to 0 when CONMED_CAB_CC >> EC50. The .mod adds 1e-10 to the denominator to

@@ -65,8 +65,6 @@ NA_NA_tte_gompertz <- function() {
     notes = "200 simulated patients with four timed event types (Event 1, Event 2, Competing Event 1, Competing Event 2) and six baseline covariates (AGE, NEUT, PRE_TRE, MAX_LEG, AUC, CMAX). This file extracts only the Event 1 final hazard model (runEV1_201). For the other three events see NA_NA_tte_gompertz_ev2.R, NA_NA_tte_lognormal.R, and NA_NA_tte_loglogistic.R. Source: BAST Inc Limited, 'BAST approach to parametric time-to-event (PTTE) modelling', 12 July 2017 (BAST_PTTE_modelling.pdf in the DDMORE bundle); guiding document Section  2.2.1, Table 2-1; covariate selection result Table 2-2; final-fit listing Output_simulated_runEV1_201.res."
   )
 
-  paper_specific_parameters <- c("llam_ev1")
-
   ini({
     # Final estimates from Output_simulated_runEV1_201.res FINAL PARAMETER
     # ESTIMATE block (LAPLACIAN CONDITIONAL ESTIMATION, MIN SUCCESSFUL,
@@ -74,7 +72,7 @@ NA_NA_tte_gompertz <- function() {
     # rescalings (lam/1000, coef_neut/10000, coef_age/100); the rescalings
     # are kept inside model() so that ini() values match the .lst FINAL
     # THETA values one-to-one.
-    llam_ev1   <- log(2.80); label("Event 1 baseline-rate scale parameter, lambda; .mod TH1; rescaled to lam/1000 inside model() to give a 1/day hazard (1e-3/day)")  # Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00
+    lhaz_base_ev1   <- log(2.80); label("Event 1 baseline-rate scale parameter, lambda; .mod TH1; rescaled to lam/1000 inside model() to give a 1/day hazard (1e-3/day)")  # Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00
     cov_neut_ev1 <- -1.56;     label("Event 1 hazard log-linear coefficient on (NEUT - 4133)/mm^3; .mod TH2; rescaled to coef/10000 inside model() (1e-4*mm^3)")        # Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00
     cov_age_ev1  <- 3.20;      label("Event 1 hazard log-linear coefficient on (AGE - 55) years; .mod TH3; rescaled to coef/100 inside model() (1e-2/year)")           # Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00
 
@@ -95,7 +93,7 @@ NA_NA_tte_gompertz <- function() {
     # $PK / $DES blocks (`LamC = Lam/1000`, `EXP((TH2/10000)*(NEUT-4133))`,
     # `EXP((TH3/100)*(AGE-55))`). Preserved here so ini() values match the
     # .lst FINAL THETA values directly.
-    lam   <- exp(llam_ev1)
+    lam   <- exp(lhaz_base_ev1)
     lam_c <- lam / 1000
 
     # Covariate effect on the hazard (centred-deviation form, multiplicative).

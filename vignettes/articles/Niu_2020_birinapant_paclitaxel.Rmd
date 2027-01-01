@@ -116,15 +116,15 @@ and apoptosis fractions are digitised from Fig. 4a-e.
 | `lkdeg_elys` | `log(2.80e-2)` | `2.80e-2` (9.39%) | `1/h` | Table 1 (`kdeg_i`, ELYS) |
 | `lkdeg_aspp2` | `log(0.861)` | `0.861` (39.3%) | `1/h` | Table 1 (`kdeg_i`, ASPP2) |
 | `lkdeg_bax` | `log(2.91e-2)` | `2.91e-2` (7.41%) | `1/h` | Table 1 (`kdeg_i`, BAX) |
-| `gam_pp65_ciap1` | `-0.298` | `-0.298` (9.31%) | `unitless` | Table 1 (`gamma_i-j`, pNF-kB inhibited by cIAP1) |
-| `gam_bax_pp65` | `1.85` | `1.85` (11.0%) | `unitless` | Table 1 (`gamma_i-j`, BAX activated by pNF-kB) |
-| `gam_bcl2_pp65` | `0.768` | `0.768` (8.36%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 activated by pNF-kB) |
-| `gam_linear_prot` | `fixed(1.0)` | `1.0` (fixed) | `unitless` | Table 1 (`gamma_i-j`, IRAK4->pSTAT3, pJNK->VDAC1, ELYS->ASPP2) |
-| `gam_bcl2_pstat3` | `1.33` | `1.33` (20.9%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 activated by pSTAT3) |
-| `gam_bcl2_vdac1` | `-4.16` | `-4.16` (8.38%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 inhibited by VDAC1) |
-| `gam_pstat3_pjnk` | `-2.30` | `-2.30` (30.3%) | `unitless` | Table 1 (`gamma_i-j`, pSTAT3 inhibited by pJNK) |
-| `gam_bax_bax` | `-9.55` | `-9.55` (16.2%) | `unitless` | Table 1 (`gamma_i-j`, BAX self-inhibition) |
-| `gam_elys_elys` | `-6.10` | `-6.10` (12.6%) | `unitless` | Table 1 (`gamma_i-j`, ELYS self-inhibition) |
+| `pow_ciap1_pp65` | `-0.298` | `-0.298` (9.31%) | `unitless` | Table 1 (`gamma_i-j`, pNF-kB inhibited by cIAP1) |
+| `pow_pp65_bax` | `1.85` | `1.85` (11.0%) | `unitless` | Table 1 (`gamma_i-j`, BAX activated by pNF-kB) |
+| `pow_pp65_bcl2` | `0.768` | `0.768` (8.36%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 activated by pNF-kB) |
+| `pow_protein_linear` | `fixed(1.0)` | `1.0` (fixed) | `unitless` | Table 1 (`gamma_i-j`, IRAK4->pSTAT3, pJNK->VDAC1, ELYS->ASPP2) |
+| `pow_pstat3_bcl2` | `1.33` | `1.33` (20.9%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 activated by pSTAT3) |
+| `pow_vdac1_bcl2` | `-4.16` | `-4.16` (8.38%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 inhibited by VDAC1) |
+| `pow_pjnk_pstat3` | `-2.30` | `-2.30` (30.3%) | `unitless` | Table 1 (`gamma_i-j`, pSTAT3 inhibited by pJNK) |
+| `pow_bax_bax` | `-9.55` | `-9.55` (16.2%) | `unitless` | Table 1 (`gamma_i-j`, BAX self-inhibition) |
+| `pow_elys_elys` | `-6.10` | `-6.10` (12.6%) | `unitless` | Table 1 (`gamma_i-j`, ELYS self-inhibition) |
 | `lk_g0g1_s_phase` | `log(4.48e-2)` | `4.48e-2` (8.60%) | `1/h` | Table 1 (`k_g0g1_s_phase`, G0/G1 to S) |
 | `lk_s_phase_g2m` | `log(0.129)` | `0.129` (7.25%) | `1/h` | Table 1 (`k_s_phase_g2m`, S to G2/M) |
 | `lk_g2m_g0g1` | `log(8.07e-2)` | `8.07e-2` (5.78%) | `1/h` | Table 1 (`k_g2m_g0g1`, G2/M to G0/G1) |
@@ -134,10 +134,10 @@ and apoptosis fractions are digitised from Fig. 4a-e.
 | `rbase_cells_total` | `fixed(2.0e5)` | `2.0e5` (fixed) | `cells` | Table 1 (`rbase_cells_total`, 6-well seeding density) |
 | `lk_g2m_ma_basal` | `log(2.39e-2)` | `2.39e-2` (2.01%); `1.67e-2` (96-well) | `1/h` | Table 1 (`k_g2m_ma_basal`, 6-well); Supplementary Table S6 (96-well) |
 | `lkapm0` | `log(0.111)` | `0.111` (8.22%) | `1/h` | Table 1 (`kapm0`, MA to apoptosis) |
-| `gam_ciap1_ap` | `-0.532` | `-0.532` (0.81%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kdeath_spontaneous`) |
-| `gam_ciap1_apm` | `-7.72e-2` | `-7.72e-2` (13.7%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kapm0`) |
-| `gam_bax_apm` | `0.208` | `0.208` (45.8%) | `unitless` | Table 1 (`gamma_i`, BAX stimulates `kapm0`) |
-| `gam_elys_ma` | `fixed(3)` | `3` (fixed) | `unitless` | Table 1 (`gamma_i`, ELYS stimulates `kma`, printed as `kar`) |
+| `pow_ciap1_death_spontaneous` | `-0.532` | `-0.532` (0.81%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kdeath_spontaneous`) |
+| `pow_ciap1_ma_apo` | `-7.72e-2` | `-7.72e-2` (13.7%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kapm0`) |
+| `pow_bax_ma_apo` | `0.208` | `0.208` (45.8%) | `unitless` | Table 1 (`gamma_i`, BAX stimulates `kapm0`) |
+| `pow_elys_g2m_ma` | `fixed(3)` | `3` (fixed) | `unitless` | Table 1 (`gamma_i`, ELYS stimulates `kma`, printed as `kar`) |
 | `f_g0g1_0` | `fixed(0.292)` | ~29.2% at T0 | `fraction` | Digitised by maintainers from Fig. 4a at t = 0 h |
 | `f_s_0` | `fixed(0.164)` | ~16.4% at T0 | `fraction` | Digitised by maintainers from Fig. 4b at t = 0 h (G2/M = 54.4%, Fig. 4c) |
 | `f_apo_0` | `fixed(0.090)` | ~9.0% at T0 | `fraction` | Digitised by maintainers from Fig. 4e at t = 0 h |

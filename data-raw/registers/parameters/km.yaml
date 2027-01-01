@@ -23,6 +23,10 @@ former_names:
   now: km_kill_immune
   models: 1
   step: one-meaning
+- name: k_lag
+  now: km_lag_brain_t3
+  models: 1
+  step: one-meaning
 - name: k_v
   now: km_activation_apc
   models: 1

@@ -171,7 +171,7 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     etalkrel ~ 0.219 # Table 6 'IIV Krel' 49.5% CV; ESM output OMEGA(5,5) 2.19E-01
     etalktr ~ 0.835 # Table 6 'IIV KTR' 114% CV; ESM output OMEGA(6,6) 8.35E-01
     etalogitfrdur ~ 0.498 # Table 6 'IIV Frdur1' 0.498 (logit scale); ESM output OMEGA(7,7) 4.98E-01
-    etalogitffo ~ 0.238 # Table 6 'IIV Fr1' 0.238 (logit scale); ESM output OMEGA(8,8) 2.38E-01
+    etalogitf_first_order ~ 0.238 # Table 6 'IIV Fr1' 0.238 (logit scale); ESM output OMEGA(8,8) 2.38E-01
     etalfcentral ~ 0.906 # Table 6 'IIV pre-washout nicotine dose' 121% CV; ESM output OMEGA(9,9) 9.06E-01
 
     # IOV over study periods 1-6; occasions 2-6 share the occasion-1
@@ -221,7 +221,7 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     frdur <- expit(logit_frdur)
     dur_ffo <- frdur * 16
     logit_ffo <- (1 - FORM_NICOTINE_INVISIPATCH) * logitf_first_order_nicorette +
-      FORM_NICOTINE_INVISIPATCH * logitf_first_order_invisipatch + etalogitffo
+      FORM_NICOTINE_INVISIPATCH * logitf_first_order_invisipatch + etalogitf_first_order
     ffo <- expit(logit_ffo)
 
     # 4. Time since application. rxode2's tad()/tafd() count from the

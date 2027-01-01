@@ -72,82 +72,33 @@ Budithi_2021_folfiri_colon_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lam_ThD",
-    "lam_ThM",
-    "lam_Thmu1",
-    "lam_TcTh",
-    "lam_TcD",
-    "lam_TrTh",
-    "lam_Trmu2",
-    "lam_TrGb",
-    "lam_DH",
-    "lam_DC",
-    "lam_Mmu2",
-    "lam_MIg",
-    "lam_MTh",
-    "lam_Cmu1",
-    "alp_NC",
-    "lam_mu1Th",
-    "lam_mu1M",
-    "lam_mu1D",
-    "lam_mu2M",
-    "lam_mu2D",
-    "lam_mu2Tr",
-    "lam_HN",
-    "lam_HM",
-    "lam_HTh",
-    "lam_HTc",
-    "lam_HTr",
-    "lam_IgTh",
-    "lam_IgTc",
-    "lam_IgM",
-    "lam_GbM",
-    "lam_GbTr",
-    "del_Tn",
-    "del_Thmu2",
-    "del_ThTr",
-    "del_Th",
-    "del_Tcmu2",
-    "del_TcTr",
-    "del_Tc",
-    "del_Trmu1",
-    "del_Tr",
-    "del_DH",
-    "del_DC",
-    "del_D",
-    "del_M",
-    "del_CGb",
-    "del_CIg",
-    "del_CTc",
-    "del_C",
-    "del_N",
-    "del_mu1",
-    "del_mu2",
-    "del_H",
-    "del_Ig",
-    "del_Gb",
+    "scale_necrotic_cancer",
+    "ksec_cytokine_il6_il17_tcell_helper",
+    "ksec_cytokine_il6_il17_macrophage",
+    "ksec_cytokine_il6_il17_dendritic",
+    "ksec_cytokine_suppressive_macrophage",
+    "ksec_cytokine_suppressive_dendritic",
+    "ksec_cytokine_suppressive_treg",
+    "ksec_hmgb1_necrotic",
+    "ksec_hmgb1_macrophage",
+    "ksec_hmgb1_tcell_helper",
+    "ksec_hmgb1_tcell_cytotoxic",
+    "ksec_hmgb1_treg",
+    "ksec_ifng_tcell_helper",
+    "ksec_ifng_tcell_cytotoxic",
+    "ksec_ifng_macrophage",
+    "ksec_tgfb_macrophage",
+    "ksec_tgfb_treg",
     "carrying_capacity_macrophage",
     "carrying_capacity_cancer",
-    "alp_TnTh",
-    "alp_TnTc",
-    "alp_TnTr",
-    "alp_DnD",
-    "lam_ThD5fu",
-    "lam_TcD5fu",
-    "del_C5fuIg",
-    "del_5fuM",
-    "alp_5fu",
-    "del_5fuD",
-    "del_5fu",
-    "del_C5fu",
-    "del_C5fuLV",
-    "alp_IrC",
-    "alp_IrTr",
-    "del_CIr",
-    "del_TrIr",
-    "del_Ir",
-    "del_LV",
-    "alp_LV"
+    "ratio_th_tn",
+    "ratio_tc_tn",
+    "ratio_tr_tn",
+    "ratio_d_dn",
+    "scale_consumption_5fu_cancer",
+    "scale_consumption_irinotecan_cancer",
+    "scale_consumption_irinotecan_treg",
+    "scale_consumption_leucovorin_cancer"
   )
 
   units <- list(
@@ -332,115 +283,115 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     # =====================================================================
 
     # --- Immune/cancer backbone (Kirshtein 2020; non-dimensional). ---
-    lam_ThD <- fixed(2.139920192)
+    kact_tcell_helper_dendritic <- fixed(2.139920192)
     label("helper T-cell activation by dendritic cells (1/day)")
-    lam_ThM <- fixed(0.03917145411)
+    kact_tcell_helper_macrophage <- fixed(0.03917145411)
     label("helper T-cell activation by macrophages (1/day)")
-    lam_Thmu1 <- fixed(0.01187095404)
+    kact_tcell_helper_cytokine_il6_il17 <- fixed(0.01187095404)
     label("helper T-cell activation by mu1 cytokines (1/day)")
-    lam_TcTh <- fixed(3.250252642)
+    kact_tcell_cytotoxic_tcell_helper <- fixed(3.250252642)
     label("cytotoxic-cell activation by helper T-cells (1/day)")
-    lam_TcD <- fixed(0.6005301101)
+    kact_tcell_cytotoxic_dendritic <- fixed(0.6005301101)
     label("cytotoxic-cell activation by dendritic cells (1/day)")
-    lam_TrTh <- fixed(0.8289795471)
+    kact_treg_tcell_helper <- fixed(0.8289795471)
     label("regulatory T-cell activation by helper T-cells (1/day)")
-    lam_Trmu2 <- fixed(0.05112031367)
+    kact_treg_cytokine_suppressive <- fixed(0.05112031367)
     label("regulatory T-cell activation by mu2 agents (1/day)")
-    lam_TrGb <- fixed(0.06412036917)
+    kact_treg_tgfb <- fixed(0.06412036917)
     label("regulatory T-cell activation by TGF-beta (1/day)")
-    lam_DH <- fixed(0.2613429523)
+    kact_dendritic_hmgb1 <- fixed(0.2613429523)
     label("dendritic-cell activation by HMGB1 (1/day)")
-    lam_DC <- fixed(0.1012876201)
+    kact_dendritic_cancer <- fixed(0.1012876201)
     label("dendritic-cell activation by cancer cells (1/day)")
-    lam_Mmu2 <- fixed(0.00060388579)
+    kact_macrophage_cytokine_suppressive <- fixed(0.00060388579)
     label("macrophage activation by mu2 agents (1/day)")
-    lam_MIg <- fixed(0.0005453601471)
+    kact_macrophage_ifng <- fixed(0.0005453601471)
     label("macrophage activation by IFN-gamma (1/day)")
-    lam_MTh <- fixed(0.02448190028)
+    kact_macrophage_tcell_helper <- fixed(0.02448190028)
     label("macrophage activation by helper T-cells (1/day)")
     kgrow_cancer <- fixed(0.005332312393)
     label("cancer-cell baseline proliferation rate (1/day)")
-    lam_Cmu1 <- fixed(0.003645252564)
+    kgrow_cancer_cytokine_il6_il17 <- fixed(0.003645252564)
     label("cancer-cell proliferation by mu1 cytokines (1/day)")
-    alp_NC <- fixed(1.5)
+    scale_necrotic_cancer <- fixed(1.5)
     label("necrotic-cell production fraction from dying cancer (unitless)")
-    lam_mu1Th <- fixed(0.09515448363)
+    ksec_cytokine_il6_il17_tcell_helper <- fixed(0.09515448363)
     label("mu1 production by helper T-cells (1/day)")
-    lam_mu1M <- fixed(0.9686657121)
+    ksec_cytokine_il6_il17_macrophage <- fixed(0.9686657121)
     label("mu1 production by macrophages (1/day)")
-    lam_mu1D <- fixed(0.0061798043)
+    ksec_cytokine_il6_il17_dendritic <- fixed(0.0061798043)
     label("mu1 production by dendritic cells (1/day)")
-    lam_mu2M <- fixed(3.685556427)
+    ksec_cytokine_suppressive_macrophage <- fixed(3.685556427)
     label("mu2 production by macrophages (1/day)")
-    lam_mu2D <- fixed(0.1881021877)
+    ksec_cytokine_suppressive_dendritic <- fixed(0.1881021877)
     label("mu2 production by dendritic cells (1/day)")
-    lam_mu2Tr <- fixed(0.7463413855)
+    ksec_cytokine_suppressive_treg <- fixed(0.7463413855)
     label("mu2 production by regulatory T-cells (1/day)")
-    lam_HN <- fixed(56.64504095)
+    ksec_hmgb1_necrotic <- fixed(56.64504095)
     label("HMGB1 release by necrotic cells (1/day)")
-    lam_HM <- fixed(1.460266769)
+    ksec_hmgb1_macrophage <- fixed(1.460266769)
     label("HMGB1 secretion by macrophages (1/day)")
-    lam_HTh <- fixed(0.2868913984)
+    ksec_hmgb1_tcell_helper <- fixed(0.2868913984)
     label("HMGB1 secretion by helper T-cells (1/day)")
-    lam_HTc <- fixed(0.1599456608)
+    ksec_hmgb1_tcell_cytotoxic <- fixed(0.1599456608)
     label("HMGB1 secretion by cytotoxic cells (1/day)")
-    lam_HTr <- fixed(0.1478552215)
+    ksec_hmgb1_treg <- fixed(0.1478552215)
     label("HMGB1 secretion by regulatory T-cells (1/day)")
-    lam_IgTh <- fixed(8.897986792)
+    ksec_ifng_tcell_helper <- fixed(8.897986792)
     label("IFN-gamma secretion by helper T-cells (1/day)")
-    lam_IgTc <- fixed(19.84297034)
+    ksec_ifng_tcell_cytotoxic <- fixed(19.84297034)
     label("IFN-gamma secretion by cytotoxic cells (1/day)")
-    lam_IgM <- fixed(4.52904287)
+    ksec_ifng_macrophage <- fixed(4.52904287)
     label("IFN-gamma secretion by macrophages (1/day)")
-    lam_GbM <- fixed(414.9672973)
+    ksec_tgfb_macrophage <- fixed(414.9672973)
     label("TGF-beta production by macrophages (1/day)")
-    lam_GbTr <- fixed(84.03270273)
+    ksec_tgfb_treg <- fixed(84.03270273)
     label("TGF-beta production by regulatory T-cells (1/day)")
-    del_Tn <- fixed(0.00094951)
+    kdeath_tcell_naive <- fixed(0.00094951)
     label("naive T-cell degradation rate (1/day)")
-    del_Thmu2 <- fixed(0.4291090099)
+    kdeath_tcell_helper_cytokine_suppressive <- fixed(0.4291090099)
     label("helper T-cell inhibition by mu2 agents (1/day)")
-    del_ThTr <- fixed(1.530853591)
+    kdeath_tcell_helper_treg <- fixed(1.530853591)
     label("helper T-cell inhibition by regulatory T-cells (1/day)")
-    del_Th <- fixed(0.231)
+    kdeath_tcell_helper <- fixed(0.231)
     label("helper T-cell death rate (1/day)")
-    del_Tcmu2 <- fixed(0.7541915932)
+    kdeath_tcell_cytotoxic_cytokine_suppressive <- fixed(0.7541915932)
     label("cytotoxic-cell inhibition by mu2 agents (1/day)")
-    del_TcTr <- fixed(2.690591159)
+    kdeath_tcell_cytotoxic_treg <- fixed(2.690591159)
     label("cytotoxic-cell inhibition by regulatory T-cells (1/day)")
-    del_Tc <- fixed(0.406)
+    kdeath_tcell_cytotoxic <- fixed(0.406)
     label("cytotoxic-cell death rate (1/day)")
-    del_Trmu1 <- fixed(0.7132202299)
+    kdeath_treg_cytokine_il6_il17 <- fixed(0.7132202299)
     label("regulatory T-cell inhibition by mu1 cytokines (1/day)")
-    del_Tr <- fixed(0.231)
+    kdeath_treg <- fixed(0.231)
     label("regulatory T-cell death rate (1/day)")
-    del_DH <- fixed(0.03357714495)
+    kdeath_dendritic_hmgb1 <- fixed(0.03357714495)
     label("dendritic-cell maturation/loss rate by HMGB1 (1/day)")
-    del_DC <- fixed(0.05205342743)
+    kdeath_dendritic_cancer <- fixed(0.05205342743)
     label("dendritic-cell apoptosis by cancer cells (1/day)")
-    del_D <- fixed(0.277)
+    kdeath_dendritic <- fixed(0.277)
     label("dendritic-cell death rate (1/day)")
-    del_M <- fixed(0.02)
+    kdeath_macrophage <- fixed(0.02)
     label("macrophage death rate (1/day)")
-    del_CGb <- fixed(0.0009159953623)
+    kkill_cancer_tgfb <- fixed(0.0009159953623)
     label("cancer-cell suppression by TGF-beta (1/day)")
-    del_CIg <- fixed(0.0006595069226)
+    kkill_cancer_ifng <- fixed(0.0006595069226)
     label("cancer-cell suppression by IFN-gamma (1/day)")
-    del_CTc <- fixed(0.002127022129)
+    kkill_cancer_tcell_cytotoxic <- fixed(0.002127022129)
     label("cancer-cell killing by cytotoxic cells (1/day)")
-    del_C <- fixed(0.0007862580643)
+    kdeath_cancer <- fixed(0.0007862580643)
     label("cancer-cell baseline apoptosis rate (1/day)")
-    del_N <- fixed(0.006733173718)
+    kdeg_necrotic <- fixed(0.006733173718)
     label("necrotic-cell clearance rate (1/day)")
-    del_mu1 <- fixed(1.07)
+    kdeg_cytokine_il6_il17 <- fixed(1.07)
     label("mu1 cytokine degradation rate (1/day)")
-    del_mu2 <- fixed(4.62)
+    kdeg_cytokine_suppressive <- fixed(4.62)
     label("mu2 agent degradation rate (1/day)")
-    del_H <- fixed(58.7)
+    kdeg_hmgb1 <- fixed(58.7)
     label("HMGB1 degradation rate (1/day)")
-    del_Ig <- fixed(33.27)
+    kdeg_ifng <- fixed(33.27)
     label("IFN-gamma degradation rate (1/day)")
-    del_Gb <- fixed(499)
+    kdeg_tgfb <- fixed(499)
     label("TGF-beta degradation rate (1/day)")
     kprod_tcell_naive <- fixed(1.500587989)
     label("naive T-cell source rate (1/day)")
@@ -450,47 +401,47 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     label("total macrophage capacity (unitless)")
     carrying_capacity_cancer <- fixed(2)
     label("cancer-cell carrying capacity (unitless)")
-    alp_TnTh <- fixed(0.3108415595)
+    ratio_th_tn <- fixed(0.3108415595)
     label("naive T-cell consumption per helper-cell activation (unitless)")
-    alp_TnTc <- fixed(0.173298185)
+    ratio_tc_tn <- fixed(0.173298185)
     label("naive T-cell consumption per cytotoxic-cell activation (unitless)")
-    alp_TnTr <- fixed(0.1601984161)
+    ratio_tr_tn <- fixed(0.1601984161)
     label("naive T-cell consumption per regulatory-cell activation (unitless)")
-    alp_DnD <- fixed(1.973939205)
+    ratio_d_dn <- fixed(1.973939205)
     label("naive dendritic-cell consumption per activation (unitless)")
 
     # --- FOLFIRI drug interactions (Budithi 2021 Appendix A; non-dimensional). ---
-    lam_ThD5fu <- fixed(0.01932269027)
+    kact_tcell_helper_dendritic_5fu <- fixed(0.01932269027)
     label("helper T-cell activation by 5-FU-transfected dendritic cells (1/day)")
-    lam_TcD5fu <- fixed(0.005422565457)
+    kact_tcell_cytotoxic_dendritic_5fu <- fixed(0.005422565457)
     label("cytotoxic-cell activation by 5-FU-transfected dendritic cells (1/day)")
-    del_C5fuIg <- fixed(0.0001786531298)
+    kkill_cancer_5fu_ifng <- fixed(0.0001786531298)
     label("cancer death by 5-FU enhanced by IFN-gamma (1/day)")
-    del_5fuM <- fixed(3.616603317e-06)
+    kkill_attenuation_cancer_5fu_macrophage <- fixed(3.616603317e-06)
     label("reduction of 5-FU cancer-killing by macrophages (1/day)")
-    alp_5fu <- fixed(8470.663786)
+    scale_consumption_5fu_cancer <- fixed(8470.663786)
     label("5-FU consumed per unit cancer killed (unitless)")
-    del_5fuD <- fixed(9.878676501e-07)
+    kel_5fu_dendritic <- fixed(9.878676501e-07)
     label("5-FU consumed in dendritic-cell T-cell activation (1/day)")
-    del_5fu <- fixed(71.3)
+    kel_5fu <- fixed(71.3)
     label("5-FU elimination rate (1/day)")
-    del_C5fu <- fixed(0.00141992408)
+    kkill_cancer_5fu <- fixed(0.00141992408)
     label("direct cancer-cell cytotoxicity of 5-FU (1/day)")
-    del_C5fuLV <- fixed(0.0005361692488)
+    kkill_cancer_5fu_leucovorin <- fixed(0.0005361692488)
     label("cancer death by combined 5-FU and leucovorin (1/day)")
-    alp_IrC <- fixed(12.36009227)
+    scale_consumption_irinotecan_cancer <- fixed(12.36009227)
     label("irinotecan consumed per unit cancer killed (unitless)")
-    alp_IrTr <- fixed(12.36009227)
+    scale_consumption_irinotecan_treg <- fixed(12.36009227)
     label("irinotecan consumed per unit Treg depleted (unitless)")
-    del_CIr <- fixed(0.0391043467)
+    kkill_cancer_irinotecan <- fixed(0.0391043467)
     label("direct cancer-cell cytotoxicity of irinotecan (1/day)")
-    del_TrIr <- fixed(0.0391043467)
+    kkill_treg_irinotecan <- fixed(0.0391043467)
     label("regulatory T-cell depletion by irinotecan (1/day)")
-    del_Ir <- fixed(1.45)
+    kel_irinotecan <- fixed(1.45)
     label("irinotecan elimination rate (1/day)")
-    del_LV <- fixed(2.56)
+    kel_leucovorin <- fixed(2.56)
     label("leucovorin elimination rate (1/day)")
-    alp_LV <- fixed(314.1191946)
+    scale_consumption_leucovorin_cancer <- fixed(314.1191946)
     label("leucovorin effectiveness in killing cancer (unitless)")
   })
 
@@ -507,53 +458,53 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     # activation, each scaled by alp_Tn*; 5-FU-loaded dendritic cells add
     # lam_ThD5fu / lam_TcD5fu activation terms; irinotecan depletes Tr.
     # =====================================================================
-    d/dt(Tn) <- kprod_tcell_naive - del_Tn * Tn -
-      alp_TnTr * Tn * (lam_TrTh * Th + lam_Trmu2 * mu2 + lam_TrGb * Gb) -
-      alp_TnTh * Tn * (lam_ThD * D + lam_ThM * M + lam_Thmu1 * mu1 + lam_ThD5fu * D * FU) -
-      alp_TnTc * Tn * (lam_TcTh * Th + lam_TcD * D + lam_TcD5fu * D * FU)
-    d/dt(Th) <- -Th * (del_Th + del_ThTr * Tr + del_Thmu2 * mu2) +
-      Tn * (lam_ThD * D + lam_ThM * M + lam_Thmu1 * mu1 + lam_ThD5fu * D * FU)
-    d/dt(Tc) <- -Tc * (del_Tc + del_TcTr * Tr + del_Tcmu2 * mu2) +
-      Tn * (lam_TcTh * Th + lam_TcD * D + lam_TcD5fu * D * FU)
-    d/dt(Tr) <- Tn * (lam_TrTh * Th + lam_Trmu2 * mu2 + lam_TrGb * Gb) -
-      Tr * (del_Tr + del_Trmu1 * mu1 + del_TrIr * IR)
+    d/dt(Tn) <- kprod_tcell_naive - kdeath_tcell_naive * Tn -
+      ratio_tr_tn * Tn * (kact_treg_tcell_helper * Th + kact_treg_cytokine_suppressive * mu2 + kact_treg_tgfb * Gb) -
+      ratio_th_tn * Tn * (kact_tcell_helper_dendritic * D + kact_tcell_helper_macrophage * M + kact_tcell_helper_cytokine_il6_il17 * mu1 + kact_tcell_helper_dendritic_5fu * D * FU) -
+      ratio_tc_tn * Tn * (kact_tcell_cytotoxic_tcell_helper * Th + kact_tcell_cytotoxic_dendritic * D + kact_tcell_cytotoxic_dendritic_5fu * D * FU)
+    d/dt(Th) <- -Th * (kdeath_tcell_helper + kdeath_tcell_helper_treg * Tr + kdeath_tcell_helper_cytokine_suppressive * mu2) +
+      Tn * (kact_tcell_helper_dendritic * D + kact_tcell_helper_macrophage * M + kact_tcell_helper_cytokine_il6_il17 * mu1 + kact_tcell_helper_dendritic_5fu * D * FU)
+    d/dt(Tc) <- -Tc * (kdeath_tcell_cytotoxic + kdeath_tcell_cytotoxic_treg * Tr + kdeath_tcell_cytotoxic_cytokine_suppressive * mu2) +
+      Tn * (kact_tcell_cytotoxic_tcell_helper * Th + kact_tcell_cytotoxic_dendritic * D + kact_tcell_cytotoxic_dendritic_5fu * D * FU)
+    d/dt(Tr) <- Tn * (kact_treg_tcell_helper * Th + kact_treg_cytokine_suppressive * mu2 + kact_treg_tgfb * Gb) -
+      Tr * (kdeath_treg + kdeath_treg_cytokine_il6_il17 * mu1 + kkill_treg_irinotecan * IR)
 
     # Dendritic cells (Eqs A5-A6): activated by HMGB1 and cancer.
-    d/dt(Dn) <- kprod_dendritic_naive - alp_DnD * Dn * (lam_DC * C + lam_DH * H) - Dn * (del_D + del_DH * H)
-    d/dt(D) <- Dn * (lam_DC * C + lam_DH * H) - D * (del_D + del_DC * C + del_DH * H)
+    d/dt(Dn) <- kprod_dendritic_naive - ratio_d_dn * Dn * (kact_dendritic_cancer * C + kact_dendritic_hmgb1 * H) - Dn * (kdeath_dendritic + kdeath_dendritic_hmgb1 * H)
+    d/dt(D) <- Dn * (kact_dendritic_cancer * C + kact_dendritic_hmgb1 * H) - D * (kdeath_dendritic + kdeath_dendritic_cancer * C + kdeath_dendritic_hmgb1 * H)
 
     # Macrophages (Eq A7): logistic toward capacity M0.
-    d/dt(M) <- -del_M * M + (carrying_capacity_macrophage - M) * (lam_MTh * Th + lam_Mmu2 * mu2 + lam_MIg * Ig)
+    d/dt(M) <- -kdeath_macrophage * M + (carrying_capacity_macrophage - M) * (kact_macrophage_tcell_helper * Th + kact_macrophage_cytokine_suppressive * mu2 + kact_macrophage_ifng * Ig)
 
     # Cancer (Eq A8 / 15) and necrotic cells (Eq A9 / 16). The bracketed
     # cancer death rate is shared by both equations: baseline apoptosis,
     # cytotoxic/IFN-gamma/TGF-beta suppression, direct and IFN-gamma- and
     # leucovorin-enhanced 5-FU cytotoxicity (minus macrophage attenuation),
     # and irinotecan cytotoxicity.
-    d/dt(C) <- C * (1 - C / carrying_capacity_cancer) * (kgrow_cancer + lam_Cmu1 * mu1) -
-      C * (del_C + del_CTc * Tc + del_CIg * Ig + del_CGb * Gb +
-        del_C5fu * FU - del_5fuM * M * FU + del_C5fuIg * Ig * FU +
-        del_CIr * IR + del_C5fuLV * FU * LV)
-    d/dt(N) <- -del_N * N +
-      alp_NC * C * (del_C + del_CTc * Tc + del_CIg * Ig + del_CGb * Gb +
-        del_C5fu * FU - del_5fuM * M * FU + del_C5fuIg * Ig * FU +
-        del_CIr * IR + del_C5fuLV * FU * LV)
+    d/dt(C) <- C * (1 - C / carrying_capacity_cancer) * (kgrow_cancer + kgrow_cancer_cytokine_il6_il17 * mu1) -
+      C * (kdeath_cancer + kkill_cancer_tcell_cytotoxic * Tc + kkill_cancer_ifng * Ig + kkill_cancer_tgfb * Gb +
+        kkill_cancer_5fu * FU - kkill_attenuation_cancer_5fu_macrophage * M * FU + kkill_cancer_5fu_ifng * Ig * FU +
+        kkill_cancer_irinotecan * IR + kkill_cancer_5fu_leucovorin * FU * LV)
+    d/dt(N) <- -kdeg_necrotic * N +
+      scale_necrotic_cancer * C * (kdeath_cancer + kkill_cancer_tcell_cytotoxic * Tc + kkill_cancer_ifng * Ig + kkill_cancer_tgfb * Gb +
+        kkill_cancer_5fu * FU - kkill_attenuation_cancer_5fu_macrophage * M * FU + kkill_cancer_5fu_ifng * Ig * FU +
+        kkill_cancer_irinotecan * IR + kkill_cancer_5fu_leucovorin * FU * LV)
 
     # Cytokines (Eqs A10-A14).
-    d/dt(mu1) <- lam_mu1Th * Th + lam_mu1D * D + lam_mu1M * M - del_mu1 * mu1
-    d/dt(mu2) <- lam_mu2Tr * Tr + lam_mu2D * D + lam_mu2M * M - del_mu2 * mu2
-    d/dt(H) <- lam_HTh * Th + lam_HTc * Tc + lam_HTr * Tr + lam_HM * M + lam_HN * N - del_H * H
-    d/dt(Ig) <- lam_IgTh * Th + lam_IgTc * Tc + lam_IgM * M - del_Ig * Ig
-    d/dt(Gb) <- lam_GbTr * Tr + lam_GbM * M - del_Gb * Gb
+    d/dt(mu1) <- ksec_cytokine_il6_il17_tcell_helper * Th + ksec_cytokine_il6_il17_dendritic * D + ksec_cytokine_il6_il17_macrophage * M - kdeg_cytokine_il6_il17 * mu1
+    d/dt(mu2) <- ksec_cytokine_suppressive_treg * Tr + ksec_cytokine_suppressive_dendritic * D + ksec_cytokine_suppressive_macrophage * M - kdeg_cytokine_suppressive * mu2
+    d/dt(H) <- ksec_hmgb1_tcell_helper * Th + ksec_hmgb1_tcell_cytotoxic * Tc + ksec_hmgb1_treg * Tr + ksec_hmgb1_macrophage * M + ksec_hmgb1_necrotic * N - kdeg_hmgb1 * H
+    d/dt(Ig) <- ksec_ifng_tcell_helper * Th + ksec_ifng_tcell_cytotoxic * Tc + ksec_ifng_macrophage * M - kdeg_ifng * Ig
+    d/dt(Gb) <- ksec_tgfb_treg * Tr + ksec_tgfb_macrophage * M - kdeg_tgfb * Gb
 
     # Drugs (Eqs A15-A17). Infusion inputs enter as dosing events. 5-FU is
     # consumed in killing cancer (scaled by alp_5fu) and in dendritic-cell
     # T-cell activation; irinotecan is consumed killing cancer and depleting
     # Tr; leucovorin is consumed in the combined 5-FU/leucovorin cancer kill.
-    d/dt(FU) <- -del_5fu * FU - del_5fuD * D * FU -
-      alp_5fu * C * (del_C5fu * FU - del_5fuM * M * FU + del_C5fuIg * Ig * FU + del_C5fuLV * FU * LV)
-    d/dt(IR) <- -del_Ir * IR - alp_IrTr * del_TrIr * Tr * IR - alp_IrC * del_CIr * C * IR
-    d/dt(LV) <- -del_LV * LV - del_C5fuLV * alp_LV * C * FU * LV
+    d/dt(FU) <- -kel_5fu * FU - kel_5fu_dendritic * D * FU -
+      scale_consumption_5fu_cancer * C * (kkill_cancer_5fu * FU - kkill_attenuation_cancer_5fu_macrophage * M * FU + kkill_cancer_5fu_ifng * Ig * FU + kkill_cancer_5fu_leucovorin * FU * LV)
+    d/dt(IR) <- -kel_irinotecan * IR - scale_consumption_irinotecan_treg * kkill_treg_irinotecan * Tr * IR - scale_consumption_irinotecan_cancer * kkill_cancer_irinotecan * C * IR
+    d/dt(LV) <- -kel_leucovorin * LV - kkill_cancer_5fu_leucovorin * scale_consumption_leucovorin_cancer * C * FU * LV
 
     # Untreated steady state is 1 for every cell/cytokine state (the
     # non-dimensionalization scales each state by its own steady-state value);

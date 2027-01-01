@@ -247,5 +247,9 @@ former_names:
   now: vmax_translation_pyk2
   models: 1
   step: incoming-models
+- name: phimax
+  now: vmax_lnaa
+  models: 1
+  step: greek-abbreviations
 gloss: canonical bare Michaelis-Menten Vmax
 section: Bare structural PK parameters

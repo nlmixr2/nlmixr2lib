@@ -79,7 +79,7 @@ str(rxode2::rxode(readModelDb("Arav_2023_levodopa"))$population)
 | Transit velocity `velocity_small_intestine`, dispersion `dispersion_small_intestine` | 94 cm/h, 1800 cm^2/h | Eq. 6; Table 1 |
 | Pylorus inflow = gastric emptying | | Eq. 7 |
 | Ileocecal outflow `uout * C`, `uout` = 0 until `tcecum` | `tcecum` = 5.5 (healthy) / 6 (PD) h | Eq. 8; Table 1 'SI emptying time' |
-| Uptake `(2 SA / R) * phimax * C / (Km + C)` | `phimax` = 5.868 mg/h/cm^2, `km_lnaa` = 1.47 mg/cm^3 | Eqs. 10-11; Table 1 'LNAA' |
+| Uptake `(2 SA / R) * phimax * C / (Km + C)` | `vmax_lnaa` = 5.868 mg/h/cm^2, `km_lnaa` = 1.47 mg/cm^3 | Eqs. 10-11; Table 1 'LNAA' |
 | Fold factor: 1 before `ldu/2`, `fold_max` to `lje/2`, linear to 1 at L | `duodenum_length` = 20 cm, `jejunum_length` = 104 cm, `fold_max` = 3 | Methods 'The Small Intestine'; Supplementary 'Surface area of the SI'; authors' `LevodopaIntestine.C` |
 | Villus area per unit mucosa: density x (2 pi r^2 + 2 pi r h) | r = 50 um, h = 800 to 500 um, 25 /mm^2 | Supplementary 'Surface area of the SI'; `LevodopaIntestine.C` |
 | Microvillus factor `amp_microvilli` | 25 | Supplementary 'Surface area of the SI' |

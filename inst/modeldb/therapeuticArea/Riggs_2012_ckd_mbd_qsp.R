@@ -101,7 +101,9 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     "k_IntraPO_ECCPhos",
     "conc_threshold_phosphate_reabsorption",
     "k_turnover_pt_pool",
-    "kdiff_osteoclast"
+    "kdiff_osteoclast",
+    "pow_osteoblast_bmd_formation",
+    "pow_osteoclast_bmd_elimination"
   )
 
   # buildModelDb() infers the registry's dosing column only from states
@@ -459,8 +461,8 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     # exactly the values this paper prints; gamOB differs (see vignette
     # Errata) and the published 0.0739 governs.
     kout_bmdls <- 0.000145 ; label("First-order lumbar spine BMD elimination rate constant (1/h)")           # Results p 49S; obm:171
-    gam_ob     <- 0.0739   ; label("Exponent of the relative change in bone-specific alkaline phosphatase on BMD formation (unitless)")  # Results p 49S
-    gam_ocls   <- 0.0679   ; label("Exponent of the relative change in serum CTx on BMD elimination (unitless)")  # Results p 49S; obm:175
+    pow_osteoblast_bmd_formation     <- 0.0739   ; label("Exponent of the relative change in bone-specific alkaline phosphatase on BMD formation (unitless)")  # Results p 49S
+    pow_osteoclast_bmd_elimination   <- 0.0679   ; label("Exponent of the relative change in serum CTx on BMD elimination (unitless)")  # Results p 49S; obm:175
   })
 
   model({
@@ -709,7 +711,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     d/dt(ROB) <- ROBin - KPT * ROB                                             # obm:656
     d/dt(TGFB) <- kinTGF * (Osteoblast / OB0)^obtgf_gam - koutTGFeqn            # obm:659
     d/dt(TGFBact) <- koutTGFeqn - koutTGFact * TGFBact                         # obm:664
-    d/dt(BMDls) <- kinBMDls * (Osteoblast / OB0)^gam_ob - kout_bmdls * (OC / ocinit)^gam_ocls * BMDls  # eq (5); obm:679
+    d/dt(BMDls) <- kinBMDls * (Osteoblast / OB0)^pow_osteoblast_bmd_formation - kout_bmdls * (OC / ocinit)^pow_osteoclast_bmd_elimination * BMDls  # eq (5); obm:679
     d/dt(RANKL) <- kinL - koutl * RANKL - kon_opg_rankl * OPG * RANKL + koff_opg_rankl * OPG_RANKL - kon_rank_rankl * RANK * RANKL + koff_rank_rankl * RANK_RANKL  # obm:694
     d/dt(RANK) <- kinRNK * TGFBact^kin_rnkgam - kout_rnk * RANK - kon_rank_rankl * RANK * RANKL + koff_rank_rankl * RANK_RANKL  # obm:697
     d/dt(RANK_RANKL) <- kon_rank_rankl * RANK * RANKL - koff_rank_rankl * RANK_RANKL                    # obm:700

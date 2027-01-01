@@ -215,7 +215,7 @@ Neant_2021_covid19_mortality <- function() {
     etalkinfect ~ 0.4225 # Table 2 Model F: SD of beta random effect 0.65 (RSE 26.1%); 0.65^2
     etalprod_virus_rbase_target ~ 3.3124 # Table 2 Model F: SD of pT0 random effect 1.82 (RSE 7.7%); 1.82^2
     etalkdeath_infected ~ 0.8649 # Table 2 Model F: SD of delta random effect 0.93 (RSE 22.3%); 0.93^2
-    etalphi ~ 0.04 # Table 2 Model F: SD of phi random effect 0.20 (RSE 31.2%), shared by both age strata; 0.20^2
+    etalkkill_immune ~ 0.04 # Table 2 Model F: SD of phi random effect 0.20 (RSE 31.2%), shared by both age strata; 0.20^2
     etaltdelay_symptom_onset ~ 0.0144 # Table 2 Model F: SD of Tinf random effect 0.12 (RSE 14.7%); 0.12^2
 
     # Residual error (Table 2 Model F): additive on the log10 scale.
@@ -244,7 +244,7 @@ Neant_2021_covid19_mortality <- function() {
     kinfect <- exp(lkinfect + etalkinfect)
     prod_virus_rbase_target <- exp(lprod_virus_rbase_target + etalprod_virus_rbase_target)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
-    phi <- exp(lkkill_immune_agelt65 * (1 - AGE_GE65) + lkkill_immune_agege65 * AGE_GE65 + etalphi)
+    phi <- exp(lkkill_immune_agelt65 * (1 - AGE_GE65) + lkkill_immune_agege65 * AGE_GE65 + etalkkill_immune)
     ec50_kill_effector <- exp(lec50_kill_effector)
     tdelay_symptom_onset <- exp(ltdelay_symptom_onset + etaltdelay_symptom_onset)
     k_eclipse_infected <- exp(lk_eclipse_infected)

@@ -86,7 +86,7 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
   )
 
   paper_specific_compartments <- c("tem1", "cm1", "tem2", "cm2")
-  paper_specific_etas <- c("etalbeta_tem")
+  paper_specific_etas <- c("etalk_tem_cm")
 
   population <- list(
     species = "mouse (CB6F1, female)",
@@ -127,7 +127,7 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
     lc_rec <- log(1); label("TEM recruitment Gaussian width parameter (day)") # Table 1 Analysis 1i (c = 1 day, RSE 7%)
 
     # Inter-individual variability: lognormal SD held at 0.5 (variance = 0.5^2 = 0.25) on all 5 estimated parameters
-    etalbeta_tem ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
+    etalk_tem_cm ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etaltdelay_cm   ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etala_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etalb_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
@@ -152,7 +152,7 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
     if (DOSE_H56_UG > 10) {
       beta_tem_pop <- exp(lk_tem_cm_high)
     }
-    beta_tem <- beta_tem_pop * exp(etalbeta_tem)
+    beta_tem <- beta_tem_pop * exp(etalk_tem_cm)
     tdelay_cm   <- exp(ltdelay_cm + etaltdelay_cm)
     a_rec    <- exp(la_rec + etala_rec)
     b_rec    <- exp(lb_rec + etalb_rec)

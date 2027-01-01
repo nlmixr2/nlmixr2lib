@@ -49,7 +49,7 @@ Goncalves_2021_sarscov2_macaque <- function() {
     "virus_trachea",
     "virus_ni_trachea"
   )
-  paper_specific_etas <- c("etalbeta", "etalp")
+  paper_specific_etas <- c("etalkinfect", "etalprod_virus")
 
   paper_specific_parameters <- c(
     "lV0_nasopharynx",
@@ -210,8 +210,8 @@ Goncalves_2021_sarscov2_macaque <- function() {
     # so the Table 1 random-effect SD of 0.3 (RSE 33%) converts to natural-log
     # variance (0.3 * log(10))^2 = 0.4772; p and delta use exp() so their Table 1
     # SDs (1.0 and 0.2) are natural-log SDs squared directly.
-    etalbeta ~ (0.3 * log(10))^2 # Table 1 and S2 Text: shared SD of random effects on beta = 0.3 (RSE 33%) on log10 scale
-    etalp ~ 1.0^2 # Table 1 and S2 Text: shared SD of random effects on p = 1.0 (RSE 27%) on natural-log scale
+    etalkinfect ~ (0.3 * log(10))^2 # Table 1 and S2 Text: shared SD of random effects on beta = 0.3 (RSE 33%) on log10 scale
+    etalprod_virus ~ 1.0^2 # Table 1 and S2 Text: shared SD of random effects on p = 1.0 (RSE 27%) on natural-log scale
     etalkdeath_infected ~ 0.2^2 # Table 1 and S2 Text: SD of random effects on delta = 0.2 (RSE 37%) on natural-log scale
 
     # Additive residual error on log10 total viral load (Table 1, Eq. 6)
@@ -223,10 +223,10 @@ Goncalves_2021_sarscov2_macaque <- function() {
 
   model({
     # 1. Individual viral kinetic parameters (Eq. 7 and S2 Text)
-    kinfect_nasopharynx <- exp(lkinfect_nasopharynx + etalbeta)
-    kinfect_trachea <- exp(lkinfect_trachea + etalbeta)
-    prod_virus_nasopharynx <- exp(lprod_virus_nasopharynx + etalp)
-    prod_virus_trachea <- exp(lprod_virus_trachea + etalp)
+    kinfect_nasopharynx <- exp(lkinfect_nasopharynx + etalkinfect)
+    kinfect_trachea <- exp(lkinfect_trachea + etalkinfect)
+    prod_virus_nasopharynx <- exp(lprod_virus_nasopharynx + etalprod_virus)
+    prod_virus_trachea <- exp(lprod_virus_trachea + etalprod_virus)
     V0_nasopharynx <- exp(lV0_nasopharynx) * inoculum_scale
     V0_trachea <- exp(lV0_trachea) * inoculum_scale
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)

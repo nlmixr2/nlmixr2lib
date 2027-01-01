@@ -185,7 +185,7 @@ vanEijk_2022_paclitaxel <- function() {
 
     # ---- Between-subject variability -----------------------------------------
     # CV% converted with omega^2 = log(1 + CV^2) (exponential model, Eq. 7).
-    etalra ~ 0.116183 # Table 1 BSV 'ALPHA' 35.1 CV% (shared by both daily doses); shrinkage 7%
+    etalrate_weibull ~ 0.116183 # Table 1 BSV 'ALPHA' 35.1 CV% (shared by both daily doses); shrinkage 7%
     etalclint ~ 0.061096 # Table 1 BSV 'CL int0' 25.1 CV%; shrinkage 24%
     etalvc ~ 0.254211 # Table 1 BSV 'Vc' 53.8 CV%; shrinkage 13%
     etalfdepot ~ 0.136211 # Table 1 BSV 'rF gut' 38.2 CV%; shrinkage 32%
@@ -220,8 +220,8 @@ vanEijk_2022_paclitaxel <- function() {
     iov_cvabs_rtv <- oc1 * etaiov_lcvabs_rtv_1 + oc2 * etaiov_lcvabs_rtv_2
 
     # 2. Individual paclitaxel parameters
-    ra1 <- exp(lrate_weibull_dose1 + etalra)
-    ra2 <- exp(lrate_weibull_dose2 + etalra)
+    ra1 <- exp(lrate_weibull_dose1 + etalrate_weibull)
+    ra2 <- exp(lrate_weibull_dose2 + etalrate_weibull)
     asd <- FORM_TABLET + FORM_CAPSULE
     gam1 <- exp(lshape_weibull_sol) * (1 - asd) + exp(lshape_weibull_asd) * asd
     clint0 <- exp(lclint + etalclint)

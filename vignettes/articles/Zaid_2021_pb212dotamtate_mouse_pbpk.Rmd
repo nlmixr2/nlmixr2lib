@@ -152,13 +152,13 @@ every row.
 
 ```{r helpers}
 th <- setNames(mod$iniDf$est, mod$iniDf$name)
-lam_pb <- th[["lam_pb"]]
-lam_bib <- th[["lam_bib"]]
-lam_bia <- th[["lam_bia"]]
-lam_tl <- th[["lam_tl"]]
+kdecay_pb212 <- th[["kdecay_pb212"]]
+kdecay_bi212_beta <- th[["kdecay_bi212_beta"]]
+kdecay_bi212_alpha <- th[["kdecay_bi212_alpha"]]
+kdecay_tl208 <- th[["kdecay_tl208"]]
 
 # Labelled amount (nmol) carrying 185 kBq of 212Pb: A / lambda / N_A.
-lab_fit <- 185e3 / (lam_pb / 60) / 6.02214076e23 * 1e9
+lab_fit <- 185e3 / (kdecay_pb212 / 60) / 6.02214076e23 * 1e9
 total_fit <- 0.0013
 
 dose_rows <- function(id, total, labelled, cmt) {
@@ -275,7 +275,7 @@ obs_s3 <- tribble(
 cmp_s3 <- sim_s3 |>
   select(time, all_of(paste0("cpb_", s3_tissues))) |>
   pivot_longer(-time, names_to = "tissue", names_prefix = "cpb_", values_to = "cpb") |>
-  mutate(pid_dc = 100 * cpb / lab_fit * exp(lam_pb * time)) |>
+  mutate(pid_dc = 100 * cpb / lab_fit * exp(kdecay_pb212 * time)) |>
   inner_join(obs_s3, by = c("time", "tissue")) |>
   mutate(
     pct_diff = 100 * (pid_dc / table_s3 - 1),
@@ -388,14 +388,14 @@ stopifnot(nrow(auc_t2) == length(adc_tissues))
 energy_t2 <- auc_t2 |>
   transmute(
     tissue,
-    pb_beta = 0.57 * lam_pb * pb,
-    cbi_beta = 2.2 * lam_bib * bis,
-    cbi_alpha = 6.1 * lam_bia * bis,
-    cpo_alpha = 8.8 * lam_bib * bis,
-    fbi_beta = 2.2 * lam_bib * bi,
-    ftl_beta = 1.8 * lam_tl * tl,
-    fbi_alpha = 6.1 * lam_bia * bi,
-    fpo_alpha = 8.8 * lam_bib * bi
+    pb_beta = 0.57 * kdecay_pb212 * pb,
+    cbi_beta = 2.2 * kdecay_bi212_beta * bis,
+    cbi_alpha = 6.1 * kdecay_bi212_alpha * bis,
+    cpo_alpha = 8.8 * kdecay_bi212_beta * bis,
+    fbi_beta = 2.2 * kdecay_bi212_beta * bi,
+    ftl_beta = 1.8 * kdecay_tl208 * tl,
+    fbi_alpha = 6.1 * kdecay_bi212_alpha * bi,
+    fpo_alpha = 8.8 * kdecay_bi212_beta * bi
   )
 # ADC (Gy/MBq): energy (MeV) / A0 (Bq) / mass (kg). The nmol in the energy and
 # the activity cancel; A0 = lambda_Pb (1/s) x labelled amount.
@@ -403,7 +403,7 @@ mev_to_j <- 1.602176634e-13
 adc_t2 <- energy_t2 |>
   mutate(
     total = rowSums(across(pb_beta:fpo_alpha)),
-    adc = total / (lam_pb / 60 * lab_fit) * mev_to_j / (mass_g[tissue] / 1000) * 1e6,
+    adc = total / (kdecay_pb212 / 60 * lab_fit) * mev_to_j / (mass_g[tissue] / 1000) * 1e6,
     across(pb_beta:fpo_alpha, ~ 100 * .x / total)
   )
 
@@ -528,7 +528,7 @@ tracers <- c(pb_ven = "[212Pb]Pb-DOTAMTATE", bis_ven = "[212Bi]Bi-DOTAMTATE")
 dose_tissues <- c("tumor", "kidney", "pancreas", "lung", "adrenal", "gi", "spleen", "liver")
 # Energy deposition rate (MeV x nmol / min) from every radionuclide in a tissue.
 energy_rate <- function(pb, bis, bi, tl) {
-  0.57 * lam_pb * pb + (bis + bi) * ((2.2 + 8.8) * lam_bib + 6.1 * lam_bia) + 1.8 * lam_tl * tl
+  0.57 * kdecay_pb212 * pb + (bis + bi) * ((2.2 + 8.8) * kdecay_bi212_beta + 6.1 * kdecay_bi212_alpha) + 1.8 * kdecay_tl208 * tl
 }
 # Glomeruli: renal vascular, bound, endosomal and sorting compartments.
 # Proximal tubules: tubule lumen and the non-specific uptake compartment.

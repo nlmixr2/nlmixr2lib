@@ -77,7 +77,7 @@ Every parameter value in `inst/modeldb/specificDrugs/Nakada_2026_rituximab_qsp.R
 | `kp_bone_marrow_b_cell`, `kp_secondary_lymphoid_organ_b_cell`, `kp_bone_marrow_plasma_cell`, `kp_secondary_lymphoid_organ_plasma_cell` | `50.183`, `2387.7`, `564.69`, `909.19` | Fixed | unitless | Table S2 (50.2, 2388, 565, 909); Data S2 |
 | `bs_tb_s`, `bs_nb_s`, `bs_mb_s`, `bs_pb_s`, `bs_pc_s` | `21.6847`, `125.643`, `36.3801`, `3.46051`, `2.11563` | Fixed | 10^6 cells/L | Table S2 (21.7, 125.6, 36.4, 3.46, 2.12); Data S2 |
 | `rb_pp`, `rb_pi`, `rb_it`, `rb_nt` | `1.44928`, `3.24`, `0.194444`, `4.25397` | Fixed | unitless | Supp S2.1 (1.45, 3.24, 0.194); Data S2 (`Rb_NT` 4.25397, Carrion 2019) |
-| `ktr_afnb`, `ktr_gcb`, `gam_b`, `gam_pc` | `0.027778`, `0.002`, `0.2`, `1.0` | Fixed | 1/h, 1/h, unitless, unitless | Table S2 (0.0278, 0.00200, 0.2, 1); Data S2 |
+| `ktr_afnb`, `ktr_gcb`, `pow_feedback_b_cell`, `pow_feedback_plasma_cell` | `0.027778`, `0.002`, `0.2`, `1.0` | Fixed | 1/h, 1/h, unitless, unitless | Table S2 (0.0278, 0.00200, 0.2, 1); Data S2 |
 | `lc50_afnb`, `lemax_gcb` | `log(1.5314)`, `log(0.6931)` | Estimated (CV 1.0%, 0.5%) | unitless | Table S3 Step 5b (1.53, 0.693); Data S2 |
 | `bs_il6_s`, `bs_il6r_s`, `bs_tczss_s`, `kd_il6`, `kd_tcz`, `smax_il6_df`, `imax_il6_app`, `c50_il6_df`, `c50_il6_app` | `1.9198`, `968.93`, `1086770`, `3070.2`, `4938.1`, `1.0`, `1.0`, `1.6512`, `0.28204` | Fixed | pmol/L (except unitless/fraction) | Table S2, Supp S2.6-S2.7 Eqs. 70-82; Data S2 (Nakada & Mager 2022) |
 

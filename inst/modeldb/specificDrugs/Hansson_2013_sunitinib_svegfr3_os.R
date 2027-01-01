@@ -102,8 +102,6 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     notes = "n_subjects = 303 reported in Hansson 2013 Methods. Figure 4 caption reports median baseline tumor size = 195 mm and median steady-state decrease in sVEGFR-3_REL = -0.32 -- these are useful anchors for verifying typical-value simulations against the published Kaplan-Meier plot. Detailed baseline demographics (age, weight, sex, race) at the cohort level are not transcribed because the paper does not provide them at the per-study or pooled level."
   )
 
-  paper_specific_parameters <- c("llam_cens", "lalfa_cens")
-
   ini({
     # ----------------------------------------------------------------------
     # Overall-survival Weibull model parameter estimates from Hansson 2013
@@ -143,8 +141,8 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # reported in 1/week and converted to 1/h via /24/7. No covariate
     # effects on the censoring hazard.
     # ----------------------------------------------------------------------
-    llam_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens; paper Table 3 = 0.0017/week, RSE 46% (1/h)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
-    lalfa_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens; paper Table 3 = 1.27, RSE 6.6% (unitless)")   # Table 3 Survival "alpha_cens" = 1.27
+    lhaz_rate_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens; paper Table 3 = 0.0017/week, RSE 46% (1/h)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
+    lhaz_shape_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens; paper Table 3 = 1.27, RSE 6.6% (unitless)")   # Table 3 Survival "alpha_cens" = 1.27
 
     # No IIV reported in the source for any of the OS or censoring
     # parameters (Table 3 Survival column has no IIV cV(%) row entries).
@@ -182,8 +180,8 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # 4. Back-transformed Weibull parameters for OS and censoring.
     haz_rate   <- exp(lhaz_rate)
     haz_shape  <- exp(lhaz_shape)
-    lam_cens  <- exp(llam_cens)
-    alfa_cens <- exp(lalfa_cens)
+    haz_rate_cens  <- exp(lhaz_rate_cens)
+    haz_shape_cens <- exp(lhaz_shape_cens)
 
     # 5. OS Weibull hazard with log-linear covariate effects (paper Eq. 6):
     #      h(t) = haz_rate * haz_shape * (haz_rate * t)^(haz_shape - 1)
@@ -203,7 +201,7 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     #    parameterisation as the OS hazard; integrate to cumhaz_cens for
     #    prospective Kaplan-Meier simulations that apply censoring per the
     #    paper's published procedure.
-    hazard_cens <- lam_cens * alfa_cens * (lam_cens * (t + del))^(alfa_cens - 1)
+    hazard_cens <- haz_rate_cens * haz_shape_cens * (haz_rate_cens * (t + del))^(haz_shape_cens - 1)
     d/dt(cumhaz_cens) <- hazard_cens
     cumhaz_cens(0) <- 0
     sur_cens <- exp(-cumhaz_cens)

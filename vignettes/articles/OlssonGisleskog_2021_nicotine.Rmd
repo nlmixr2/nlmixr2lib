@@ -689,7 +689,7 @@ for (inv in 0:1) {
   s <- solve_typical(m, tibble(time = 0, cmt = c("depot_td", "transit1"), amt = 25, rate = c(NA_real_, -2)),
     list(WT = 70, OCC = 1, FORM_NICOTINE_INVISIPATCH = inv, T_PATCH_WEAR = 16))
   ftot <- exp(th(m, "lfdepot"))
-  ffo <- plogis(th(m, paste0("logitffo_", sfx)))
+  ffo <- plogis(th(m, paste0("logitf_first_order_", sfx)))
   dd <- 16 * plogis(th(m, paste0("logitfrdur_", sfx)))
   kr <- exp(th(m, "lkrel"))
   lag1 <- if (inv == 1) exp(th(m, "ltlag_invisipatch")) else 0

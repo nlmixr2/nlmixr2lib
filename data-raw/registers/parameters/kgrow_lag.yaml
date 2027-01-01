@@ -19,5 +19,10 @@ example_models:
 - Franck_2021_amoxicillin_mpla_mouse.R
 - Thorsted_2023_neutrophil_invitro.R
 - Wicha_2017_linezolid_meropenem_vancomycin.R
+former_names:
+- name: lklag
+  now: lkgrow_lag
+  models: 6
+  step: one-meaning
 gloss: growth-onset rate constant after a lag phase
 section: Paper-mechanistic parameters

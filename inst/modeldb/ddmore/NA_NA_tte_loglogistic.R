@@ -48,8 +48,6 @@ NA_NA_tte_loglogistic <- function() {
     notes = "200 simulated patients; 142 (71%) had Competing Event 2. Competing Event 2 is right-censored only (CENSORING = 1; exact event times are observed). For the other three events in the same bundle see NA_NA_tte_gompertz.R, NA_NA_tte_gompertz_ev2.R, and NA_NA_tte_lognormal.R. Source: BAST Inc Limited, 'BAST approach to parametric time-to-event (PTTE) modelling', 12 July 2017 (BAST_PTTE_modelling.pdf); base-distribution discussion Section  2.4.1 / Figure 2-4 (selected log-normal in text); covariate-test result Table 2-5 (no covariate retained); final-fit executable Executable_runCOMPEV2_005.mod (log-logistic) and listing Output_simulated_runCOMPEV2_005.res."
   )
 
-  paper_specific_parameters <- c("llam_compev2")
-
   ini({
     # Final estimates from Output_simulated_runCOMPEV2_005.res FINAL
     # PARAMETER ESTIMATE block (LAPLACIAN CONDITIONAL ESTIMATION,
@@ -57,7 +55,7 @@ NA_NA_tte_loglogistic <- function() {
     # /1000 rescaling on lambda only (`Lam1 = Lam/1000`); alpha is used
     # without rescaling (`alpha1 = alpha`). ini() values match the .lst
     # FINAL THETA values one-to-one.
-    llam_compev2   <- log(5.93); label("Competing Event 2 log-logistic lambda scale parameter; .mod TH1; rescaled to lam/1000 inside model() (not stated)")  # Output_simulated_runCOMPEV2_005.res FINAL TH1 = 5.93E+00
+    lhaz_rate_compev2   <- log(5.93); label("Competing Event 2 log-logistic lambda scale parameter; .mod TH1; rescaled to lam/1000 inside model() (not stated)")  # Output_simulated_runCOMPEV2_005.res FINAL TH1 = 5.93E+00
     lhaz_shape_compev2 <- log(1.60); label("Competing Event 2 log-logistic alpha shape parameter; .mod TH2; unscaled (unitless)")                              # Output_simulated_runCOMPEV2_005.res FINAL TH2 = 1.60E+00
 
     # No IIV. Source NONMEM run wires ETA(1) on lambda with `$OMEGA 0 FIX`
@@ -70,13 +68,13 @@ NA_NA_tte_loglogistic <- function() {
   })
   model({
     # Back-transformed shape and scale.
-    lam_compev2   <- exp(llam_compev2)
+    haz_rate_compev2   <- exp(lhaz_rate_compev2)
     haz_shape_compev2 <- exp(lhaz_shape_compev2)
 
     # Numerical rescaling carried verbatim from
     # Executable_runCOMPEV2_005.mod $PK (`Lam1 = Lam/1000`,
     # `alpha1 = alpha`).
-    lam_1   <- lam_compev2 / 1000
+    lam_1   <- haz_rate_compev2 / 1000
     alpha_1 <- haz_shape_compev2
 
     # Log-logistic hazard:

@@ -50,7 +50,6 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     "lkoutr_nefa",
     "lkn_nefa",
     "ln50_nefa",
-    "lgam_nefa",
     "sloss_nefa",
     "lcoef_diffusion_pump"
   )
@@ -194,7 +193,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     lkoutr_nefa <- log(0.965); label("Integral gain of the insulin-driven FFA regulator koutRF (L/nmol/h)") # Table 2: koutRF = 0.965 (RSE 29%)
     lkn_nefa <- log(0.00654); label("Turnover rate of the NiAc action compartment for FFA kNF (1/h)") # Table 2: kNF = 0.00654 (RSE 65%)
     ln50_nefa <- log(3.05); label("Potency of the NiAc action compartment for FFA N50F (umol/L)") # Table 2: N50F = 3.05 (RSE 160%)
-    lgam_nefa <- fixed(log(1)); label("Hill coefficient of the FFA efficacy loss phi (unitless)") # Table 2: phi = 1 (fixed)
+    lhill_loss_nefa <- fixed(log(1)); label("Hill coefficient of the FFA efficacy loss phi (unitless)") # Table 2: phi = 1 (fixed)
     sloss_nefa <- 0.807; label("Long-term NiAc efficacy loss on FFA SNF (fraction)") # Table 2: SNF = 0.807 (RSE 190%)
 
     # Between-subject variability: Table 2 footnote a gives CV% = 100*sqrt(omega^2),
@@ -243,7 +242,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     koutr_nefa <- exp(lkoutr_nefa)
     kn_nefa <- exp(lkn_nefa)
     n50_nefa <- exp(ln50_nefa)
-    gam_nefa <- exp(lgam_nefa)
+    hill_loss_nefa <- exp(lhill_loss_nefa)
 
     # Steady-state relations (Appendix 2, Eqs. 39 and 41; regulator set
     # points from Eqs. 13 and 24)
@@ -297,8 +296,8 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     regulator_insulin(0) <- 1
 
     # FFA (Eqs. 20-27) with dynamic NiAc efficacy
-    eff_nefa <- imax_nefa * (1 - sloss_nefa * niac_action_nefa^gam_nefa /
-      (n50_nefa^gam_nefa + niac_action_nefa^gam_nefa))
+    eff_nefa <- imax_nefa * (1 - sloss_nefa * niac_action_nefa^hill_loss_nefa /
+      (n50_nefa^hill_loss_nefa + niac_action_nefa^hill_loss_nefa))
     inh_nefa <- 1 - eff_nefa * Cc^hill_nefa /
       (ic50_nefa^hill_nefa + Cc^hill_nefa)
     d/dt(nefa) <- kin_nefa * regulator_nefa * inh_nefa *

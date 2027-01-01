@@ -82,7 +82,7 @@ re-estimating it.
 | `lmat_rtv`, `lcvabs_rtv` | 8.45 h, 1.23 | Yu 2020 Table 2, MAT and CV |
 | `lcl_rtv`, `lvc_rtv`, `lq_rtv`, `lvp_rtv` | 7.72 L/h, 23 L, 3.99 L/h, 17.9 L | Yu 2020 Table 2 |
 | `lfdepot2_rtv`, `lftab_rtv` | 2.25, 1.06 | Yu 2020 Table 2, F2nd/1st,rtv and Ftablet/capsule |
-| BSV `etalra`, `etalclint`, `etalvc`, `etalfdepot` | 35.1, 25.1, 53.8, 38.2 CV% | Table 1 |
+| BSV `etalrate_weibull`, `etalclint`, `etalvc`, `etalfdepot` | 35.1, 25.1, 53.8, 38.2 CV% | Table 1 |
 | BOV `etaiov_lfdepot_1/2` | 45.8 CV% | Table 1 |
 | BSV `etalrbase` | 28.2 CV% | Table 2 |
 | ritonavir BSV and within-subject etas | 12.8-93.5 CV% | Yu 2020 Table 2 |

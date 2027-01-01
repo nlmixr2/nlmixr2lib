@@ -726,8 +726,9 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # Re-run the naming checks for cached models from their facts. A model that now
 # has an error is reported and loses its cache entry, as a built model with an
 # error does. A clean one is stamped with what its names were checked against
-# (`namesSig`); its `conventionSig` takes the registers and keeps the checker
-# its other checks ran under.
+# (`namesSig`). Its `conventionSig` moves too when the checker is the one its
+# other checks ran under, and is left alone otherwise: those checks have not
+# run under this checker.
 # The checks take some tens of milliseconds a model, which is minutes for the
 # library in one process, so they are shared between `workers` processes as a
 # build's misses are.
@@ -758,9 +759,9 @@ addFileToModelDb <- function(dir, file, modeldb) {
 
 .modeldbStampNamesChecked <- function(entry, conventionSig) {
   entry$namesSig <- conventionSig
-  checkedAll <- conventionSig
-  checkedAll["checkerHash"] <- list(entry$conventionSig$checkerHash)
-  entry$conventionSig <- checkedAll
+  if (identical(entry$conventionSig$checkerHash, conventionSig$checkerHash)) {
+    entry$conventionSig <- conventionSig
+  }
   entry
 }
 

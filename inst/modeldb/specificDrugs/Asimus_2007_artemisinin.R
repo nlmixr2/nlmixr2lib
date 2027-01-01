@@ -110,7 +110,7 @@ Asimus_2007_artemisinin <- function() {
     # Asimus 2007 Table 2: t_half_ENZ = 94 h (RSE 27%); kdeg = ln(2)/94 =
     # 0.00737 1/h.
 
-    lkpout <- log(1 / 2.0)
+    lkout_precursor <- log(1 / 2.0)
     label("Precursor pool loss rate kpout = 1/MIT (1/h)")
     # Asimus 2007 Table 2: MIT (mean induction time) = 2.0 h (RSE 43%);
     # kpout = 1/MIT = 0.5 1/h. In the Gordi 2005 model, kpout is the
@@ -216,7 +216,7 @@ Asimus_2007_artemisinin <- function() {
     ka         <- exp(lka + etalka)
     vc         <- exp(lvc + etalvc)
     kdeg       <- exp(lkdeg)
-    kpout      <- exp(lkpout)
+    kout_precursor      <- exp(lkout_precursor)
     q_h        <- q_liver_per_kg * WT
     k_sh       <- q_h / vc
 
@@ -245,8 +245,8 @@ Asimus_2007_artemisinin <- function() {
     d/dt(depot)     <- -ka * depot
     d/dt(liver)     <-  ka * depot - q_h * c_h + k_sh * central
     d/dt(central)   <-  q_h * f_h * c_h - k_sh * central
-    d/dt(precursor1) <- kdeg * (1 + s_ind * c_h_ngml) - kpout * precursor1
-    d/dt(enzyme)    <-  kpout * precursor1 - kdeg * enzyme
+    d/dt(precursor1) <- kdeg * (1 + s_ind * c_h_ngml) - kout_precursor * precursor1
+    d/dt(enzyme)    <-  kout_precursor * precursor1 - kdeg * enzyme
 
     # ---------------------------------------------------------------------
     # Pre-induced steady-state initial conditions (Gordi 2005 'The amount
@@ -254,7 +254,7 @@ Asimus_2007_artemisinin <- function() {
     # precursor in the preinduced state was set to kENZ/kPRE'). With the
     # canonical naming used here, k_ENZ = kdeg and k_PRE = kpout.
     # ---------------------------------------------------------------------
-    precursor1(0) <- kdeg / kpout
+    precursor1(0) <- kdeg / kout_precursor
     enzyme(0)     <- 1
 
     # ---------------------------------------------------------------------

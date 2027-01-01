@@ -4023,6 +4023,60 @@ test_that("a new abbreviated name is an error that a declaration does not lift",
   expect_identical(nrow(abbreviated(.registrationFixture("v_blood"))), 0L)
 })
 
+.issuesOfCategory <- function(f, category) {
+  res <- suppressWarnings(checkModelConventions(f, verbose = FALSE))
+  res[res$category == category, , drop = FALSE]
+}
+
+test_that("a name that leads with a Greek letter is an error that a declaration does not lift", {
+  for (nm in c("lam_zqx", "lgam_zqx", "phimax", "alphapop", "lmu12ex", "logiteps_zqx", "rho_zqx")) {
+    hit <- .issuesOfCategory(.registrationFixture(nm), "greek_parameter")
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+  }
+  declared <- .registrationFixture("lam_zqx")
+  body(declared) <- as.call(append(
+    as.list(body(declared)),
+    quote(paper_specific_parameters <- "lam_zqx"),
+    after = 1L
+  ))
+  expect_identical(.issuesOfCategory(declared, "greek_parameter")$severity, "error")
+  # A registered name is the register's to decide, and a word that only begins
+  # like a letter is not one.
+  for (nm in c("lalpha", "lamp", "lmtt", "taus_zqx", "muscle_zqx")) {
+    expect_identical(nrow(.issuesOfCategory(.registrationFixture(nm), "greek_parameter")), 0L, info = nm)
+  }
+})
+
+test_that("the letter a name leads with is read with and without its transform prefix", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    vapply(
+      c("lam_x", "lambda", "lgam_nefa", "logiteps", "probittheta1", "phi1max", "rhomin", "zeta10pop", "ldelta_k"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    c("lam", "lambda", "gam", "eps", "theta", "phi", "rho", "zeta", "delta")
+  )
+  expect_identical(
+    vapply(
+      c("lamp", "lcl", "l", "", "epsx", "omegarpop", "alpha_secretase_total", "lbeta_secretase_total", "mux"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    rep(NA_character_, 9L)
+  )
+  # Every token is found as itself, so a token added to the list is checked.
+  expect_identical(
+    vapply(conv$greekLetterTokens, nlmixr2lib:::.greekLedName, character(1), conv = conv, USE.NAMES = FALSE),
+    conv$greekLetterTokens
+  )
+})
+
 test_that("the RECIST measurability levels are registered stratum levels", {
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   expect_identical(

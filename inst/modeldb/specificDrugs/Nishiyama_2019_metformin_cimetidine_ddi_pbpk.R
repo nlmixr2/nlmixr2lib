@@ -169,7 +169,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     "volt_vpt",
     "volt_vdt",
     "volt_vcd",
-    "lam_cim",
+    "ratio_pd_ion_union_cim",
     "rb_cim",
     "pd_cim",
     "r_oct2_cim",
@@ -417,7 +417,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     # ---------------------------------------------------------------
     pka_cim <- fixed(6.9)
     label("Acid dissociation constant (unitless)") # Table S4: pKa 6.9
-    lam_cim <- fixed(0.1)
+    ratio_pd_ion_union_cim <- fixed(0.1)
     label("Passive diffusion of the ionised relative to the unionised species (unitless)") # Supplemental Text: lambda set to 0.1 after Yoshikado 2017
     lka_cim <- fixed(log(0.70))
     label("Intestinal absorption rate constant (1/h)") # Table S4: ka 0.70 /h
@@ -559,35 +559,35 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     f_urine_union_cd_cim <- f_urine_ion_cd_cim * 10^(ph_urine_cd_cim - pka_cim)
 
 
-    gamma_h_cim <- (fr_union_cim + lam_cim * fr_ion_cim) / (fc_union_cim + enh * lam_cim * fc_ion_cim)
+    gamma_h_cim <- (fr_union_cim + ratio_pd_ion_union_cim * fr_ion_cim) / (fc_union_cim + enh * ratio_pd_ion_union_cim * fc_ion_cim)
     ps_h_difinf_cim <- ratio_ps_dif_active_cim * ps_act_cim
     ps_h_difeff_cim <- ps_h_difinf_cim / gamma_h_cim
 
-    pd_union_cim <- pd_cim / (fr_ion_cim * lam_cim + fr_union_cim)
-    pd_ion_cim <- pd_union_cim * lam_cim
+    pd_union_cim <- pd_cim / (fr_ion_cim * ratio_pd_ion_union_cim + fr_union_cim)
+    pd_ion_cim <- pd_union_cim * ratio_pd_ion_union_cim
     ps_r_pt_difinf_cim <- pd_union_cim * sa_r_pt * 1000 * fr_union_cim +
       pd_ion_cim * sa_r_pt * 1000 * nvpt / (envpt - 1) * fr_ion_cim
-    gamma_r_pt_cim <- (lam_cim * fr_ion_cim + fr_union_cim) / (envpt * lam_cim * fc_ion_cim + fc_union_cim)
+    gamma_r_pt_cim <- (ratio_pd_ion_union_cim * fr_ion_cim + fr_union_cim) / (envpt * ratio_pd_ion_union_cim * fc_ion_cim + fc_union_cim)
     ps_r_pt_difeff_cim <- ps_r_pt_difinf_cim / gamma_r_pt_cim
     ps_urine_pt_difinf_cim <- pd_union_cim * sa_urine_pt * 1000 * f_urine_union_pt_cim +
       pd_ion_cim * sa_urine_pt * 1000 * nu_urine_pt / (enu_urine_pt - 1) * f_urine_ion_pt_cim
-    gamma_urine_pt_cim <- (lam_cim * f_urine_ion_pt_cim + f_urine_union_pt_cim) / (enu_urine_pt * lam_cim * fc_ion_cim + fc_union_cim)
+    gamma_urine_pt_cim <- (ratio_pd_ion_union_cim * f_urine_ion_pt_cim + f_urine_union_pt_cim) / (enu_urine_pt * ratio_pd_ion_union_cim * fc_ion_cim + fc_union_cim)
     ps_urine_pt_difeff_cim <- ps_urine_pt_difinf_cim / gamma_urine_pt_cim
     ps_r_dt_difinf_cim <- pd_union_cim * sa_r_dt * 1000 * fr_union_cim +
       pd_ion_cim * sa_r_dt * 1000 * nvdt / (envdt - 1) * fr_ion_cim
-    gamma_r_dt_cim <- (lam_cim * fr_ion_cim + fr_union_cim) / (envdt * lam_cim * fc_ion_cim + fc_union_cim)
+    gamma_r_dt_cim <- (ratio_pd_ion_union_cim * fr_ion_cim + fr_union_cim) / (envdt * ratio_pd_ion_union_cim * fc_ion_cim + fc_union_cim)
     ps_r_dt_difeff_cim <- ps_r_dt_difinf_cim / gamma_r_dt_cim
     ps_urine_dt_difinf_cim <- pd_union_cim * sa_urine_dt * 1000 * f_urine_union_dt_cim +
       pd_ion_cim * sa_urine_dt * 1000 * nu_urine_dt / (enu_urine_dt - 1) * f_urine_ion_dt_cim
-    gamma_urine_dt_cim <- (lam_cim * f_urine_ion_dt_cim + f_urine_union_dt_cim) / (enu_urine_dt * lam_cim * fc_ion_cim + fc_union_cim)
+    gamma_urine_dt_cim <- (ratio_pd_ion_union_cim * f_urine_ion_dt_cim + f_urine_union_dt_cim) / (enu_urine_dt * ratio_pd_ion_union_cim * fc_ion_cim + fc_union_cim)
     ps_urine_dt_difeff_cim <- ps_urine_dt_difinf_cim / gamma_urine_dt_cim
     ps_r_cd_difinf_cim <- pd_union_cim * sa_r_cd * 1000 * fr_union_cim +
       pd_ion_cim * sa_r_cd * 1000 * nvcd / (envcd - 1) * fr_ion_cim
-    gamma_r_cd_cim <- (lam_cim * fr_ion_cim + fr_union_cim) / (envcd * lam_cim * fc_ion_cim + fc_union_cim)
+    gamma_r_cd_cim <- (ratio_pd_ion_union_cim * fr_ion_cim + fr_union_cim) / (envcd * ratio_pd_ion_union_cim * fc_ion_cim + fc_union_cim)
     ps_r_cd_difeff_cim <- ps_r_cd_difinf_cim / gamma_r_cd_cim
     ps_urine_cd_difinf_cim <- pd_union_cim * sa_urine_cd * 1000 * f_urine_union_cd_cim +
       pd_ion_cim * sa_urine_cd * 1000 * nu_urine_cd / (enu_urine_cd - 1) * f_urine_ion_cd_cim
-    gamma_urine_cd_cim <- (lam_cim * f_urine_ion_cd_cim + f_urine_union_cd_cim) / (enu_urine_cd * lam_cim * fc_ion_cim + fc_union_cim)
+    gamma_urine_cd_cim <- (ratio_pd_ion_union_cim * f_urine_ion_cd_cim + f_urine_union_cd_cim) / (enu_urine_cd * ratio_pd_ion_union_cim * fc_ion_cim + fc_union_cim)
     ps_urine_cd_difeff_cim <- ps_urine_cd_difinf_cim / gamma_urine_cd_cim
 
     km_oct2_cim <- km_oct2_um_cim * mw_cim

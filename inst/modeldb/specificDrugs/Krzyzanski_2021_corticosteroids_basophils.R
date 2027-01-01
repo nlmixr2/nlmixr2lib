@@ -154,7 +154,7 @@ Krzyzanski_2021_corticosteroids_basophils <- function() {
     # Table 7 and Figure 7 simulations confirm ng/mL.
     lrbase <- log(31.4)
     label("Baseline blood basophil count BASO0 (cells/uL)") # Table 2 'BASO0' = 31.4 (RSE 6.3%)
-    lkpout <- log(0.0463)
+    lkout_precursor <- log(0.0463)
     label("First-order basophil precursor release rate constant kp (1/h)") # Table 2 'kp' = 0.0463 (RSE 20.7%)
     lkout <- log(0.137)
     label("First-order blood basophil removal rate constant koutBASO (1/h)") # Table 2 'koutBASO' = 0.137 (RSE 7.2%)
@@ -196,7 +196,7 @@ Krzyzanski_2021_corticosteroids_basophils <- function() {
 
     # ---- 2. Basophil PD parameters (Eqs. 8-11) -----------------------------
     rbase <- exp(lrbase + etalrbase)
-    kpout <- exp(lkpout)
+    kout_precursor <- exp(lkout_precursor)
     kout <- exp(lkout)
     ic50_dex <- exp(lic50_dex + etalic50_dex)
     ic50_bet <- exp(lic50_bet + etalic50_bet)
@@ -218,10 +218,10 @@ Krzyzanski_2021_corticosteroids_basophils <- function() {
 
     # ---- 4. Basophil precursor-pool ODEs (Eqs. 8-10) -----------------------
     inh <- 1 - imax * Cc / (ic50 + Cc)
-    d/dt(precursor) <- kin_prec - kpout * inh * precursor
-    d/dt(blood_basophils) <- kpout * inh * precursor - kout * blood_basophils
+    d/dt(precursor) <- kin_prec - kout_precursor * inh * precursor
+    d/dt(blood_basophils) <- kout_precursor * inh * precursor - kout * blood_basophils
 
-    precursor(0) <- (kout / kpout) * rbase
+    precursor(0) <- (kout / kout_precursor) * rbase
     blood_basophils(0) <- rbase
 
     # ---- 5. Observation and residual error (Eq. 12) ------------------------

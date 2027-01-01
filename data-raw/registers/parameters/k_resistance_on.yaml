@@ -23,5 +23,9 @@ former_names:
   now: lk_resistance_on
   models: 1
   step: short-stems
+- name: lam_pop
+  now: k_resistance_on_pop
+  models: 3
+  step: greek-abbreviations
 gloss: canonical rate constant of the onset of adaptive resistance
 section: Paper-named mechanistic parameters

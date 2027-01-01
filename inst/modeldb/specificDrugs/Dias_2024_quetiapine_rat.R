@@ -348,7 +348,7 @@ Dias_2024_quetiapine_rat <- function() {
     # Results: "the parameters Kin and Kout are derived from the expressions
     # Krel x Pool0, and Krel x Pool0 / DA0", i.e. Krel = Kin / Pool0 and
     # Kout = Kin / DA0. NM-TRAN: KBASE = RFORM / BASEPOOL, KEL = RFORM / BASE.
-    kpout <- kprod_precursor / rbase_precursor1                    # KBASE = Krel (1/h)
+    kout_precursor <- kprod_precursor / rbase_precursor1                    # KBASE = Krel (1/h)
     kout <- kprod_precursor / rbase_dopamine                       # KEL = Kout (1/h)
 
     # ---- Initial conditions ----------------------------------------------
@@ -374,9 +374,9 @@ Dias_2024_quetiapine_rat <- function() {
 
     # ---- ODE system --------------------------------------------------------
     # Eq (1) / DADT(1)
-    d/dt(precursor1) <- kprod_precursor - kpout * deff * precursor1
+    d/dt(precursor1) <- kprod_precursor - kout_precursor * deff * precursor1
     # Eq (2) / DADT(2)
-    d/dt(dopamine) <- kpout * deff * precursor1 - kout * dopamine * modulator
+    d/dt(dopamine) <- kout_precursor * deff * precursor1 - kout * dopamine * modulator
     # DADT(3): running integral of dopamine. NM-TRAN forms the predicted
     # microdialysate concentration as IPRED = A(3) / TIN, the MEAN dopamine
     # concentration over each 20-min collection interval (Methods: "DA

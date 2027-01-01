@@ -231,5 +231,21 @@ former_names:
   now: emax_lifespan_extension
   models: 1
   step: incoming-models
+- name: alphapop
+  now: emax_reactivation_pop
+  models: 1
+  step: greek-abbreviations
+- name: del_c_tc_cddp
+  now: emax_cddp_kkill_cancer
+  models: 3
+  step: greek-abbreviations
+- name: phi1max
+  now: emax_adapt_growth
+  models: 1
+  step: greek-abbreviations
+- name: phi2max
+  now: emax_adapt_kill
+  models: 1
+  step: greek-abbreviations
 gloss: canonical bare maximal drug-effect increment
 section: Paper-named mechanistic parameters

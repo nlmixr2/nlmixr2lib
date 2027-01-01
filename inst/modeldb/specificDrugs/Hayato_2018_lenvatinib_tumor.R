@@ -101,7 +101,7 @@ Hayato_2018_lenvatinib_tumor <- function() {
     kgrow_pop <- 0.000932; label("First-order tumor growth rate constant KG (1/week)") # Hayato 2018 Table 1: KG = 0.000932 /week (%RSE 63.0)
     emax_pop <- 0.0834; label("Maximum lenvatinib effect on the tumor shrinkage rate Emax (1/week)") # Hayato 2018 Table 1: Emax = 0.0834 /week (%RSE 16.2)
     lec50 <- log(2030); label("Lenvatinib average daily AUC giving half of Emax at t = 0, EC50 (ng*h/mL)") # Hayato 2018 Table 1: EC50 = 2.03 ug*h/mL (%RSE 32.1), x 1000 to ng*h/mL
-    lam_pop <- 0.170; label("Resistance appearance rate constant lambda (1/week)") # Hayato 2018 Table 1: lambda = 0.170 /week (%RSE 8.47)
+    k_resistance_on_pop <- 0.170; label("Resistance appearance rate constant lambda (1/week)") # Hayato 2018 Table 1: lambda = 0.170 /week (%RSE 8.47)
 
     # Inter-individual variability. Additive-eta rows are SDs, so the
     # variances below are SD^2. The EC50 row is reported as 'CV %' for an
@@ -111,7 +111,7 @@ Hayato_2018_lenvatinib_tumor <- function() {
     etakgrow ~ 0.00858^2 # Hayato 2018 Table 1: KG IIV SD = 0.00858 /week -> 0.00858^2
     etaemax ~ 0.0508^2 # Hayato 2018 Table 1: Emax IIV SD = 0.0508 /week -> 0.0508^2
     etalec50 ~ 0.405^2 # Hayato 2018 Table 1: EC50 IIV = 40.5 CV% -> 0.405^2
-    etalam ~ 0.0791^2 # Hayato 2018 Table 1: lambda IIV SD = 0.0791 /week -> 0.0791^2
+    etak_resistance_on ~ 0.0791^2 # Hayato 2018 Table 1: lambda IIV SD = 0.0791 /week -> 0.0791^2
 
     # Residual error: 'combined additive and proportional'. Table 1 prints
     # the proportional part as 3.89 CV%, i.e. 0.0389 as a fraction.
@@ -123,11 +123,11 @@ Hayato_2018_lenvatinib_tumor <- function() {
     kgrow <- kgrow_pop + etakgrow
     emax <- emax_pop + etaemax
     ec50 <- exp(lec50 + etalec50)
-    lam <- lam_pop + etalam
+    k_resistance_on <- k_resistance_on_pop + etak_resistance_on
 
     # Resistance: the effective EC50 rises as exp(lambda * t) with t the
     # time on study in weeks (Hayato 2018 Methods, R(t)).
-    drv <- emax * AUC_LEN / (AUC_LEN + ec50 * exp(lam * t))
+    drv <- emax * AUC_LEN / (AUC_LEN + ec50 * exp(k_resistance_on * t))
 
     tumor(0) <- TUM_SLD
     d/dt(tumor) <- kgrow * tumor - drv * tumor

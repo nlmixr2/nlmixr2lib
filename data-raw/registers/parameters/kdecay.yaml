@@ -320,5 +320,21 @@ former_names:
   now: kdecay_antiproliferative
   models: 1
   step: incoming-models
+- name: lam_bia
+  now: kdecay_bi212_alpha
+  models: 1
+  step: greek-abbreviations
+- name: lam_bib
+  now: kdecay_bi212_beta
+  models: 1
+  step: greek-abbreviations
+- name: lam_pb
+  now: kdecay_pb212
+  models: 1
+  step: greek-abbreviations
+- name: lam_tl
+  now: kdecay_tl208
+  models: 1
+  step: greek-abbreviations
 gloss: canonical decay rate
 section: Paper-named mechanistic parameters

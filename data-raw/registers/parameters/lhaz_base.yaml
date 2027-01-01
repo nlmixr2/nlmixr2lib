@@ -123,5 +123,13 @@ former_names:
   now: logithaz_base
   models: 1
   step: short-stems
+- name: llam_ev1
+  now: lhaz_base_ev1
+  models: 1
+  step: greek-abbreviations
+- name: llam_ev2
+  now: lhaz_base_ev2
+  models: 1
+  step: greek-abbreviations
 gloss: canonical log-transformed baseline hazard of a time-to-event model
 section: Paper-named mechanistic parameters

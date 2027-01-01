@@ -52,7 +52,7 @@ Tapani_2014_nicotinicAcid_rat <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lsynt_obese", "lgam_obese", "lpow_moderator")
+  paper_specific_parameters <- c("lsynt_obese", "lpow_moderator")
 
   compartmentData <- list(
     depot = list(analyte = "nicotinic acid", units = "umol/kg", specimen = "administration site", verified = TRUE),
@@ -165,7 +165,7 @@ Tapani_2014_nicotinicAcid_rat <- function() {
     lkout <- log(0.290); label("Fractional NEFA turnover kout, normal rats (L/mmol/min)") # Table 4 joint SD: kout = 0.290 (RSE 10.1%)
     lkout_obese <- log(0.343); label("Fractional NEFA turnover kout, obese rats (L/mmol/min)") # Table 4 joint obese: kout = 0.343 (RSE 31.1%)
     lhill <- log(2.16); label("Sigmoidicity gamma of NiAc inhibition, normal rats (unitless)") # Table 4 joint SD: gamma = 2.16 (RSE 4.87%)
-    lgam_obese <- log(0.298); label("Sigmoidicity gamma of NiAc inhibition, obese rats (unitless)") # Table 4 joint obese: gamma = 0.298 (RSE 9.63%)
+    lhill_obese <- log(0.298); label("Sigmoidicity gamma of NiAc inhibition, obese rats (unitless)") # Table 4 joint obese: gamma = 0.298 (RSE 9.63%)
     lktol <- log(0.0245); label("Moderator turnover rate ktol, both strains (1/min)") # Table 4 joint: ktol = 0.0245 (RSE 2.00%)
     lkprod_nefa_capillary <- log(0.0245); label("NiAc-independent NEFA formation kcap, both strains (mmol/L/min)") # Table 4 joint: kcap = 0.0245 (RSE 10.2%)
     lpow_moderator <- log(1.20); label("Amplification factor p on moderator1, both strains (unitless)") # Table 4 joint: p = 1.20 (RSE 4.02%)
@@ -221,7 +221,7 @@ Tapani_2014_nicotinicAcid_rat <- function() {
     kout_n <- exp(lkout + etalkout)
     kout_d <- exp(lkout_obese + etalkout_obese)
     kout <- nrm * kout_n + DIS_OBESE * kout_d
-    hill <- nrm * exp(lhill) + DIS_OBESE * exp(lgam_obese)
+    hill <- nrm * exp(lhill) + DIS_OBESE * exp(lhill_obese)
     ktol <- exp(lktol)
     kprod_nefa_capillary <- exp(lkprod_nefa_capillary)
     pow_moderator <- exp(lpow_moderator)

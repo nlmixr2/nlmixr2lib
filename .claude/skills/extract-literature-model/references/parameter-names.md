@@ -637,8 +637,12 @@ what it is (drop the `l` for a natural-scale parameter):
 
 **No parameter name leads with a Greek letter.** A paper's symbol is not a
 name: `beta` is an infection rate in one paper, a hybrid rate constant in the
-next and a regression coefficient in a third. Name the quantity (drop the `l`
-for a natural-scale parameter):
+next and a regression coefficient in a third. The abbreviation of a letter is
+the same symbol (`gam_x`, `lam_x`, `alfa_x`, and `del_x` where it is delta),
+and so is a letter fused to `max`, `min` or `pop` (`phimax`, `alphapop`).
+`checkModelConventions()` reports an unregistered name of this kind as a
+`greek_parameter` error, which a `paper_specific_parameters` declaration does
+not lift. Name the quantity (drop the `l` for a natural-scale parameter):
 
 | The paper writes | and means | Name |
 |---|---|---|

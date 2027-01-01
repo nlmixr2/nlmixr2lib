@@ -101,8 +101,8 @@ below collect every equation, parameter, and dimensional unit in one place.
 | `lk_eclipse_infected` (`k_eclipse_infected`) | `fixed(log(3))` 1/day | Table 1 and Methods, "Fixed parameters" (8 h eclipse phase) |
 | `lT0_nasopharynx` (`T_N,0`) | `fixed(log(1.98e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
 | `lT0_trachea` (`T_T,0`) | `fixed(log(1.88e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
-| `etalbeta` (shared IIV on `beta_N`, `beta_T`) | `(0.3 * log(10))^2 = 0.4772` | Table 1 (SD 0.3, RSE 33%) + S2 Text (`beta = 10^(bet)`) |
-| `etalp` (shared IIV on `p_N`, `p_T`) | `1.0^2 = 1.0` | Table 1 (SD 1.0, RSE 27%); Eq. (7); S2 Text |
+| `etalkinfect` (shared IIV on `beta_N`, `beta_T`) | `(0.3 * log(10))^2 = 0.4772` | Table 1 (SD 0.3, RSE 33%) + S2 Text (`beta = 10^(bet)`) |
+| `etalprod_virus` (shared IIV on `p_N`, `p_T`) | `1.0^2 = 1.0` | Table 1 (SD 1.0, RSE 27%); Eq. (7); S2 Text |
 | `etalkdeath_infected` (IIV on `kdeath_infected`) | `0.2^2 = 0.04` | Table 1 (SD 0.2, RSE 37%); Eq. (7); S2 Text |
 | `addSd_log10_viral_load_nasopharynx` (`sigma_N`) | `1.19` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
 | `addSd_log10_viral_load_trachea` (`sigma_T`) | `1.06` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
@@ -608,7 +608,7 @@ stopifnot(
   `39`) and the prophylactic trajectories of Figure 6 (`99%` efficacy clears
   nasopharyngeal virus at `3.5` days with `mu = 1e-4`, vs. `14.0` days with
   `mu = 1e-3`). The model therefore encodes `mu = fixed(1e-4)`.
-* **IIV scale for viral infectivity `beta` (`etalbeta`).** Equation (7) of the
+* **IIV scale for viral infectivity `beta` (`etalkinfect`).** Equation (7) of the
   Methods states generically that individual parameters follow a log-normal
   distribution `theta_ik = gamma * exp(eta_i) * exp(alpha * I_{k=2})`, and
   Table 1 reports a shared random-effect SD of `0.3` (RSE 33%) for `beta_T` and

@@ -108,8 +108,10 @@ callsLinCmt <- function(exprs) {
 # that stand next to the stem in a longer symbol, nearest first, and `side` says
 # on which side. `propSd_Cc_unbound` is then the error of the output
 # `Cc_unbound`, not of `Cc` in a stratum `unbound`, and `cov_wt_v_central` is an
-# effect on `v_central`, not on `central`.
-ownsLongerName <- function(stem, more, side, symbols) {
+# effect on `v_central`, not on `central`. `isOwn` says whether a symbol is a
+# name in its own right (a parameter, a state, an output): the factor
+# `wt_cl <- (WT / 70)^cov_wt_cl` is not, and does not claim `cov_wt_cl`.
+ownsLongerName <- function(stem, more, side, symbols, isOwn) {
   for (k in seq_along(more)) {
     joined <- if (side == "after") {
       paste(c(stem, more[seq_len(k)]), collapse = "_")
@@ -117,7 +119,8 @@ ownsLongerName <- function(stem, more, side, symbols) {
       paste(c(rev(more[seq_len(k)]), stem), collapse = "_")
     }
     forms <- unique(c(joined, bareName(joined)[["bare"]]))
-    if (any(c(forms, outer(transformPrefixes, forms, paste0)) %in% symbols)) {
+    present <- intersect(c(forms, outer(transformPrefixes, forms, paste0)), symbols)
+    if (any(vapply(present, isOwn, NA))) {
       return(TRUE)
     }
   }
@@ -128,8 +131,13 @@ underscoreTokens <- function(x) {
   strsplit(x, "_", fixed = TRUE)[[1L]]
 }
 
+isAnySymbol <- function(name) {
+  TRUE
+}
+
 # The token pairs one map row implies in a model whose symbols are `symbols`.
-derivedPairs <- function(from, to, symbols) {
+# `isOwn` is ownsLongerName()'s; by default every symbol counts.
+derivedPairs <- function(from, to, symbols, isOwn = isAnySymbol) {
   old <- bareName(from)
   new <- bareName(to)
   stems <- list(c(from, to))
@@ -148,7 +156,7 @@ derivedPairs <- function(from, to, symbols) {
       for (h in hit) {
         rest <- substring(h, nchar(lead) + 1L)
         numbered <- grepl("^_[0-9]+$", rest)
-        if (!nzchar(rest) || (numbered && !ownsLongerName(st[[1L]], substring(rest, 2L), "after", symbols))) {
+        if (!nzchar(rest) || (numbered && !ownsLongerName(st[[1L]], substring(rest, 2L), "after", symbols, isOwn))) {
           pairs <- c(pairs, list(c(h, paste0(p, st[[2L]], rest))))
         }
       }
@@ -157,7 +165,9 @@ derivedPairs <- function(from, to, symbols) {
       lead <- paste0(r, "_", st[[1L]])
       for (h in symbols[symbols == lead | startsWith(symbols, paste0(lead, "_"))]) {
         rest <- substring(h, nchar(lead) + 1L)
-        if (!nzchar(rest) || !ownsLongerName(st[[1L]], underscoreTokens(substring(rest, 2L)), "after", symbols)) {
+        if (
+          !nzchar(rest) || !ownsLongerName(st[[1L]], underscoreTokens(substring(rest, 2L)), "after", symbols, isOwn)
+        ) {
           pairs <- c(pairs, list(c(h, paste0(r, "_", st[[2L]], rest))))
         }
       }
@@ -169,7 +179,7 @@ derivedPairs <- function(from, to, symbols) {
     for (e in grep(paste0("^(eta)?l?cov_.+_", gsub(".", "[.]", st[[1L]], fixed = TRUE), "$"), symbols, value = TRUE)) {
       lead <- substring(e, 1L, nchar(e) - nchar(st[[1L]]))
       before <- underscoreTokens(sub("^(eta)?l?cov_", "", sub("_$", "", lead)))
-      if (!ownsLongerName(st[[1L]], rev(before), "before", symbols)) {
+      if (!ownsLongerName(st[[1L]], rev(before), "before", symbols, isOwn)) {
         pairs <- c(pairs, list(c(e, paste0(lead, st[[2L]]))))
       }
     }
@@ -394,6 +404,12 @@ writeText <- function(text, file) {
   writeBin(charToRaw(enc2utf8(text)), con)
 }
 
+# Whether `name` is bound by the model file as a parameter, a random effect, a
+# state or an output, and not only as a variable its equations compute.
+isOwnName <- function(text, name) {
+  !kindOf(text, name) %in% c("model variable", "covariate")
+}
+
 # The rename of one model: the pairs, the rewritten text, and why it may not be
 # applied. `problems` empty means the rewritten file is the old one renamed.
 planModel <- function(file, rows) {
@@ -410,7 +426,7 @@ planModel <- function(file, rows) {
     rbind,
     Map(
       function(from, to) {
-        derived <- derivedPairs(from, to, union(variables, rows$from))
+        derived <- derivedPairs(from, to, union(variables, rows$from), function(name) isOwnName(text, name))
         cbind(derived, source = rep(from, nrow(derived)), stringsAsFactors = FALSE)
       },
       rows$from,

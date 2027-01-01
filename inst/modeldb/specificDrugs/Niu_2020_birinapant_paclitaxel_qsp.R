@@ -40,19 +40,19 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     "f_apo_0",
     "f_g0g1_0",
     "f_s_0",
-    "gam_bax_apm",
-    "gam_bax_bax",
-    "gam_bax_pp65",
-    "gam_bcl2_pp65",
-    "gam_bcl2_pstat3",
-    "gam_bcl2_vdac1",
-    "gam_ciap1_ap",
-    "gam_ciap1_apm",
-    "gam_elys_elys",
-    "gam_elys_ma",
-    "gam_linear_prot",
-    "gam_pp65_ciap1",
-    "gam_pstat3_pjnk",
+    "pow_bax_ma_apo",
+    "pow_bax_bax",
+    "pow_pp65_bax",
+    "pow_pp65_bcl2",
+    "pow_pstat3_bcl2",
+    "pow_vdac1_bcl2",
+    "pow_ciap1_death_spontaneous",
+    "pow_ciap1_ma_apo",
+    "pow_elys_elys",
+    "pow_elys_g2m_ma",
+    "pow_protein_linear",
+    "pow_ciap1_pp65",
+    "pow_pjnk_pstat3",
     "lkapm0",
     "lk_g2m_ma_basal",
     "lk_ma_pl",
@@ -279,23 +279,23 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     label("Turnover rate constant for BAX, kdeg_BAX (1/h)") # Table 1: kdeg = 2.91e-2 h-1 (CV 7.41%) for BAX
 
     # ---- Protein-protein interaction power coefficients (Table 1, gamma_i-j) ----
-    gam_pp65_ciap1 <- -0.298
+    pow_ciap1_pp65 <- -0.298
     label("Power coefficient for cIAP1 inhibition of pNF-kB p65 synthesis (unitless)") # Table 1: -0.298 (CV 9.31%), pNF-kB |- cIAP1
-    gam_bax_pp65 <- 1.85
+    pow_pp65_bax <- 1.85
     label("Power coefficient for pNF-kB p65 activation of BAX synthesis (unitless)") # Table 1: 1.85 (CV 11.0%), BAX <- pNF-kB
-    gam_bcl2_pp65 <- 0.768
+    pow_pp65_bcl2 <- 0.768
     label("Power coefficient for pNF-kB p65 activation of Bcl2 synthesis (unitless)") # Table 1: 0.768 (CV 8.36%), BCL2 <- pNF-kB
-    gam_linear_prot <- fixed(1.0)
+    pow_protein_linear <- fixed(1.0)
     label("Power coefficient for IRAK4->pSTAT3, pJNK->VDAC1, and ELYS->ASPP2 (unitless)") # Table 1: 1.0 (footnote a: fixed), pSTAT3 <- IRAK4, VDAC1 <- pJNK, ASPP2 <- ELYS
-    gam_bcl2_pstat3 <- 1.33
+    pow_pstat3_bcl2 <- 1.33
     label("Power coefficient for pSTAT3 activation of Bcl2 synthesis (unitless)") # Table 1: 1.33 (CV 20.9%), BCL2 <- pSTAT3
-    gam_bcl2_vdac1 <- -4.16
+    pow_vdac1_bcl2 <- -4.16
     label("Power coefficient for VDAC1 inhibition of Bcl2 synthesis (unitless)") # Table 1: -4.16 (CV 8.38%), BCL2 |- VDAC1
-    gam_pstat3_pjnk <- -2.30
+    pow_pjnk_pstat3 <- -2.30
     label("Power coefficient for pJNK inhibition of pSTAT3 synthesis (unitless)") # Table 1: -2.30 (CV 30.3%), pSTAT3 |- pJNK
-    gam_bax_bax <- -9.55
+    pow_bax_bax <- -9.55
     label("Power coefficient for BAX self-feedback inhibition of BAX synthesis (unitless)") # Table 1: -9.55 (CV 16.2%), BAX |- BAX
-    gam_elys_elys <- -6.10
+    pow_elys_elys <- -6.10
     label("Power coefficient for ELYS self-feedback inhibition of ELYS synthesis (unitless)") # Table 1: -6.10 (CV 12.6%), ELYS |- ELYS
 
     # ---- Cell cycle and apoptosis transition parameters (Table 1) ----
@@ -319,13 +319,13 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     label("Basal G2/M to mitotically arrested transition rate constant in 6-well plates, kma0 (1/h)") # Table 1: kma0 = 2.39e-2 h-1 (CV 2.01%); Table S6: 1.67e-2 h-1 for 96-well plates
     lkapm0 <- log(0.111)
     label("Basal mitotically arrested to apoptosis transition rate constant, kapm0 (1/h)") # Table 1: kapm0 = 0.111 h-1 (CV 8.22%)
-    gam_ciap1_ap <- -0.532
+    pow_ciap1_death_spontaneous <- -0.532
     label("Power coefficient for cIAP1 inhibition of kap (unitless)") # Table 1: -0.532 (CV 0.81%), cIAP1 inhibits kap
-    gam_ciap1_apm <- -7.72e-2
+    pow_ciap1_ma_apo <- -7.72e-2
     label("Power coefficient for cIAP1 inhibition of kapm0 (unitless)") # Table 1: -7.72e-2 (CV 13.7%), cIAP1 inhibits kapm0
-    gam_bax_apm <- 0.208
+    pow_bax_ma_apo <- 0.208
     label("Power coefficient for BAX stimulation of kapm0 (unitless)") # Table 1: 0.208 (CV 45.8%), BAX stimulates kapm0
-    gam_elys_ma <- fixed(3)
+    pow_elys_g2m_ma <- fixed(3)
     label("Power coefficient for ELYS stimulation of mitotic arrest kma0 (unitless)") # Table 1: 3 (footnote a: fixed), ELYS stimulates kma (printed as kar)
 
     # ---- Initial T0 cell-cycle and apoptosis fractions (digitised from Fig. 4a-e) ----
@@ -392,16 +392,16 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     # 4. Protein interaction network ODEs (Supplementary Table S3, Eqs 4-16)
     # All proteins normalized to vehicle control baseline = 1 (ksyn = kdeg)
     d/dt(ciap1) <- kdeg_ciap1 * (1 - inh_b) - kdeg_ciap1 * ciap1
-    d/dt(pp65) <- kdeg_pp65 * (ciap1^gam_pp65_ciap1) - kdeg_pp65 * pp65
-    d/dt(bax) <- kdeg_bax * (pp65^gam_bax_pp65) * (bax_fb^gam_bax_bax) - kdeg_bax * bax
-    bcl2_act <- max(pp65^gam_bcl2_pp65, pstat3^gam_bcl2_pstat3)
-    d/dt(bcl2) <- kdeg_bcl2 * bcl2_act * (vdac1^gam_bcl2_vdac1) - kdeg_bcl2 * bcl2
+    d/dt(pp65) <- kdeg_pp65 * (ciap1^pow_ciap1_pp65) - kdeg_pp65 * pp65
+    d/dt(bax) <- kdeg_bax * (pp65^pow_pp65_bax) * (bax_fb^pow_bax_bax) - kdeg_bax * bax
+    bcl2_act <- max(pp65^pow_pp65_bcl2, pstat3^pow_pstat3_bcl2)
+    d/dt(bcl2) <- kdeg_bcl2 * bcl2_act * (vdac1^pow_vdac1_bcl2) - kdeg_bcl2 * bcl2
     d/dt(irak4) <- kdeg_irak4 * (1 + sti_x) - kdeg_irak4 * irak4
-    d/dt(pstat3) <- kdeg_pstat3 * (pjnk^gam_pstat3_pjnk) * (irak4^gam_linear_prot) - kdeg_pstat3 * pstat3
+    d/dt(pstat3) <- kdeg_pstat3 * (pjnk^pow_pjnk_pstat3) * (irak4^pow_protein_linear) - kdeg_pstat3 * pstat3
     d/dt(pjnk) <- kdeg_pjnk - kdeg_pjnk * pjnk * (1 - inh_bp)
-    d/dt(vdac1) <- kdeg_vdac1 * (pjnk^gam_linear_prot) - kdeg_vdac1 * vdac1
-    d/dt(elys) <- kdeg_elys * (1 + sti_p) * (elys_fb^gam_elys_elys) - kdeg_elys * elys
-    d/dt(aspp2) <- kdeg_aspp2 * (elys^gam_linear_prot) - kdeg_aspp2 * aspp2
+    d/dt(vdac1) <- kdeg_vdac1 * (pjnk^pow_protein_linear) - kdeg_vdac1 * vdac1
+    d/dt(elys) <- kdeg_elys * (1 + sti_p) * (elys_fb^pow_elys_elys) - kdeg_elys * elys
+    d/dt(aspp2) <- kdeg_aspp2 * (elys^pow_protein_linear) - kdeg_aspp2 * aspp2
     d/dt(aspp2_2) <- kdeg_aspp2 * aspp2 - kdeg_aspp2 * aspp2_2
     d/dt(bax_fb) <- kdeg_bax * bax - kdeg_bax * bax_fb
     d/dt(elys_fb) <- kdeg_elys * elys - kdeg_elys * elys_fb
@@ -435,13 +435,13 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
 
     kma <- 0
     if (elys > 1) {
-      kma <- k_g2m_ma_basal * (elys^gam_elys_ma)
+      kma <- k_g2m_ma_basal * (elys^pow_elys_g2m_ma)
     }
     kapm <- 0
     if (ma > 0) {
-      kapm <- kapm0 * aspp2_2 * (ciap1^gam_ciap1_apm) * (bax^gam_bax_apm) / bcl2
+      kapm <- kapm0 * aspp2_2 * (ciap1^pow_ciap1_ma_apo) * (bax^pow_bax_ma_apo) / bcl2
     }
-    kap_eff <- kdeath_spontaneous * (ciap1^gam_ciap1_ap)
+    kap_eff <- kdeath_spontaneous * (ciap1^pow_ciap1_death_spontaneous)
 
     d/dt(g0g1) <- 2 * k_g2m_g0g1 * g2m - k_g0g1_s_phase * g0g1 * i0 - kap_eff * g0g1
     d/dt(s_phase) <- k_g0g1_s_phase * g0g1 * i0 - k_s_phase_g2m * s_phase - kap_eff * s_phase
