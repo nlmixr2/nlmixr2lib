@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhu 2026 thrombopoiesis QSP model ([doi:10.1016/j.isci.2026.118191](https://doi.org/10.1016/j.isci.2026.118191)) -- adult patients undergoing autologous hematopoietic stem cell transplantation (ASCT).
+- Add Masuda 2026 tolvaptan sodium phosphate (OPC-61815) ([doi:10.1002/psp4.70390](https://doi.org/10.1002/psp4.70390)) -- in vitro HEK293 OATP1B1/OATP1B3 uptake and human hepatocyte CYP2B6/CYP2C9/CYP3A4 mRNA induction.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
