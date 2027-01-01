@@ -214,8 +214,9 @@ and pull the observed median down.
 Clearance matures quickly with postnatal age (exponent 0.901 at CMH, 1.21 at
 VUMC), so elimination accelerates over the profile. At the CMH centring age
 of 1.25 days the typical half-life is ln(2) x 0.435 / (0.0000172 + 0.000647)
-= 454 h, while the terminal half-life PKNCA estimates from the last days of
-the three-week window, when the infants are weeks old, is far shorter:
+= 454 h, while the terminal half-life PKNCA estimates from each infant's last
+points above one millionth of the peak, days to weeks after the first dose, is
+far shorter:
 
 ```{r halflife}
 as.data.frame(nca_res) |>
