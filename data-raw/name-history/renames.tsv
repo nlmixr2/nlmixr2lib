@@ -22222,3 +22222,9 @@ greek-abbreviations		Majid_2024_lenvatinib_tumor	parameter	lam_pop	k_resistance_
 greek-abbreviations		Majid_2024_lenvatinib_tumor	model variable	lam	k_resistance_on	individual resistance appearance rate constant (typical value plus its random effect)
 greek-abbreviations		Majid_2024_lenvatinib_tumor_asdeposited	parameter	lam_pop	k_resistance_on_pop	Rate of resistance appearance: EC50 rises as exp(lambda*t), 1/week
 greek-abbreviations		Majid_2024_lenvatinib_tumor_asdeposited	model variable	lam	k_resistance_on	individual resistance appearance rate constant (typical value plus its random effect)
+partners		Dias_2024_quetiapine_rat	model variable	kpout	kout_precursor	first-order release of the precursor pool, computed from kprod_precursor and the baseline
+partners		indirect_prec_1cpt_inhi_r0	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name
+partners		indirect_prec_1cpt_stim_r0	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name
+partners		Asimus_2007_artemisinin	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name
+partners		Clements_2026_belantamab	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name
+partners		Krzyzanski_2021_corticosteroids_basophils	parameter	lkpout	lkout_precursor	first-order loss of the precursor pool; its partner kpin is kprod_precursor and two templates already had this name

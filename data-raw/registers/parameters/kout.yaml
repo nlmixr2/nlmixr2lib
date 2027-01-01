@@ -85,5 +85,9 @@ former_names:
   now: lkout_precursor
   models: 2
   step: short-stems
+- name: lkpout
+  now: lkout_precursor
+  models: 5
+  step: partners
 gloss: canonical indirect-response elimination rate
 section: Paper-named mechanistic parameters

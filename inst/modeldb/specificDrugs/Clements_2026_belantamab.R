@@ -235,7 +235,7 @@ Clements_2026_belantamab <- function() {
     lkd <- log(1.11); label("Belantamab mafodotin-sBCMA equilibrium dissociation constant, KD (nM)") # Table 2: KD = 1.11 'nM/L' (RSE 3.85%)
     lkkill <- log(0.00019); label("Second-order M-protein kill rate constant per unit free drug, KDEATH (1/(nM*day))") # Table 2: KDEATH = 0.00019 1/(nM*day) (RSE 10.3%)
     lkgrow <- log(0.00319); label("M-protein logistic growth rate constant, KGR (1/day)") # Table 2: KGR = 0.00319 1/day (RSE 17.2%)
-    lkpout <- log(4.45); label("Rate constant for sBCMA diffusion out of the reservoir, KDIFF (1/day)") # Table 2: KDIFF = 4.45 1/day (RSE 9.55%)
+    lkout_precursor <- log(4.45); label("Rate constant for sBCMA diffusion out of the reservoir, KDIFF (1/day)") # Table 2: KDIFF = 4.45 1/day (RSE 9.55%)
 
     # ------------------------------------------------------------------
     # Covariate effects -- Clements 2026 Table 2. Continuous covariates
@@ -268,7 +268,7 @@ Clements_2026_belantamab <- function() {
     etalq ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; QA
     etalkdeg ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KDEG
     etalkd ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KD
-    etalkpout ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KDIFF
+    etalkout_precursor ~ fixed(0.0225) # Supporting Information control stream $OMEGA: 0.0225 FIX ; KDIFF
 
     # ------------------------------------------------------------------
     # Residual error: additive on the natural-log scale for every analyte
@@ -297,7 +297,7 @@ Clements_2026_belantamab <- function() {
     kkill <- exp(lkkill + etalkkill) * (SBCMA / 72.85)^cov_sbcma_kkill *
       (1 + cov_dis_emd_kkill * DIS_EMD)
     kgrow <- exp(lkgrow + etalkgrow)
-    kpout <- exp(lkpout + etalkpout)
+    kout_precursor <- exp(lkout_precursor + etalkout_precursor)
 
     # 2. Micro-constants. KINT is forced equal to KEL (Results; Figure 2).
     kel <- cl / vc
@@ -323,12 +323,12 @@ Clements_2026_belantamab <- function() {
     d/dt(central) <- -(kel * Cc_unbound * vc + kint * target_total * Cc_unbound / (kd + Cc_unbound) * vc) * mw_adc / 1000 -
       k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target_total) <- kpout * precursor1 - (kint - kdeg) * target_total * Cc_unbound / (kd + Cc_unbound) -
+    d/dt(target_total) <- kout_precursor * precursor1 - (kint - kdeg) * target_total * Cc_unbound / (kd + Cc_unbound) -
       kdeg * target_total
     # Logistic M-protein growth with the 150 g/L carrying capacity hard-coded
     # in the control stream, and a kill term linear in free drug.
     d/dt(mprotein) <- kgrow * (1 - mp / 150) * mp - kkill * Cc_unbound * mp
-    d/dt(precursor1) <- ksyn * (mp / MCPROT) - kpout * precursor1
+    d/dt(precursor1) <- ksyn * (mp / MCPROT) - kout_precursor * precursor1
 
     # Initial conditions (control stream A_0). The reservoir starts at the
     # baseline sBCMA concentration (Methods, 'Model Finalization'), not at

@@ -139,8 +139,8 @@ all three packaged models.
 | Eq 9 | `d/dt(tdesens)` | `cells/uL/h` | `k_desensitization * tactdelay5 - k_apop * tdesens + il2_effect * tdesens` | Main text Eq 9 |
 | Eq 10-13 | `d/dt(cycling_cells)`, `d/dt(damaged_cells1..3)` | `cells/uL/h` | `(kg - fKkill) * cycling_cells` (`1/h * cells/uL`); transit at `kdelay_tumor` (`1/h`) | Main text Eqs 10-13 |
 | Eq 14-15 | `fKkill` | `1/h` | `emax_kill` (`1/(cells/uL)/h`) `*` Hill ratio (`unitless`) `* t_kill` (`cells/uL`) | Main text Eqs 14-15 |
-| Eq S2 | `d/dt(precursor1)` | `pg/mL/h` | `ksyn_il6_precursor` (`pg/mL/h`) `- kpout * fKCyt_pool * precursor1` (`1/h * 1 * pg/mL`) | Supp Eq S2 |
-| Eq S3 | `d/dt(il6)` (pool) | `pg/mL/h` | `kpout * fKCyt_pool * precursor1 - kdeg * il6` (`pg/mL/h`) | Supp Eq S3 |
+| Eq S2 | `d/dt(precursor1)` | `pg/mL/h` | `ksyn_il6_precursor` (`pg/mL/h`) `- k_il6_release * fKCyt_pool * precursor1` (`1/h * 1 * pg/mL`) | Supp Eq S2 |
+| Eq S3 | `d/dt(il6)` (pool) | `pg/mL/h` | `k_il6_release * fKCyt_pool * precursor1 - kdeg * il6` (`pg/mL/h`) | Supp Eq S3 |
 | Eq S4 | `fKCyt_pool` | `unitless` | `1 + emax * (Cc / (Cc + ec50))` | Supp Eq S4 |
 
 Three unit or label discrepancies in published Table 1 are resolved by
@@ -170,8 +170,8 @@ unperturbed tumor compartment grows exponentially as
 * Naive T-cells: `kin_naive - k_apop * tnaive(0) = 16 - 0.01 * 1600 = 0 cells/uL/h`.
 * Plasma IL-6 (QSP): `kin_cyt - kdeg_cyt * il6(0) = (10 * 0.41) - 0.41 * 10 = 0 pg/mL/h`.
 * Plasma TNF-alpha (QSP): `kin_cyt - kdeg_cyt * tnf(0) = (4.4 * 0.41) - 0.41 * 4.4 = 0 pg/mL/h`.
-* IL-6 precursor pool: `kpin - kpout * precursor1(0) = 3.92 - 0.02 * 196 = 0 pg/mL/h`.
-* Plasma IL-6 (Pool): `kpout * precursor1(0) - kdeg * il6(0) = 0.02 * 196 - 0.41 * (3.92 / 0.41) = 0 pg/mL/h`.
+* IL-6 precursor pool: `ksyn_il6_precursor - k_il6_release * precursor1(0) = 3.92 - 0.02 * 196 = 0 pg/mL/h`.
+* Plasma IL-6 (Pool): `k_il6_release * precursor1(0) - kdeg * il6(0) = 0.02 * 196 - 0.41 * (3.92 / 0.41) = 0 pg/mL/h`.
 
 ```{r steady-state-check}
 mod_il6 <- readModelDb("Lefevre_2024_tce_il6_mouse_qsp")
@@ -233,7 +233,7 @@ ss_table |>
 Displacing baseline `tnaive` (QSP) and `precursor1` / `il6` (Pool) to `0.5x`
 and `2.0x` their steady-state values with `amt = 0` confirms monotonic
 relaxation back to the unique untreated equilibrium (relaxation rates
-`k_apop = 0.01 /h` -> `t1/2 = 69.3 h` for naive T-cells; `kpout = 0.02 /h` ->
+`k_apop = 0.01 /h` -> `t1/2 = 69.3 h` for naive T-cells; `k_il6_release = 0.02 /h` ->
 `t1/2 = 34.7 h` for the cytokine precursor pool; `kdeg = 0.41 /h` ->
 `t1/2 = 1.69 h` for plasma IL-6).
 
