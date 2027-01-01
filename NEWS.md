@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2025 naturally acquired measles antibody waning model ([doi:10.3390/vaccines13060555](https://doi.org/10.3390/vaccines13060555)) -- unvaccinated Chinese adults aged 54-84 years.
+- Add Szafranska-Leczycka 2025 CAR-T cell therapy for glioblastoma ([doi:10.3389/fimmu.2025.1563829](https://doi.org/10.3389/fimmu.2025.1563829)) — mechanistic tumour - CAR-T models (acquired resistance; intravenous activation delay) for a sample glioblastoma patient.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

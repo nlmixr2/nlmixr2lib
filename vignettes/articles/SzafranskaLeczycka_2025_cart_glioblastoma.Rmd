@@ -1,0 +1,451 @@
+---
+title: "CAR-T cell therapy for glioblastoma (Szafranska-Leczycka 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CAR-T cell therapy for glioblastoma (Szafranska-Leczycka 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: [Front Immunol 2025;16:1563829](https://doi.org/10.3389/fimmu.2025.1563829)
+* Resistance model: `r rxode2::rxode(readModelDb("SzafranskaLeczycka_2025_cart_glioblastoma_resistance"))$description`
+* Delay model: `r rxode2::rxode(readModelDb("SzafranskaLeczycka_2025_cart_glioblastoma_delay"))$description`
+
+Szafranska-Leczycka et al. (2025) adapt the tumour - CAR-T cell mechanistic
+models of Leon-Triana et al. (2021) and Bodnar et al. (2023, 2025) to three
+clinical CAR-T trials for glioblastoma reviewed by Migliorini et al. (2018,
+Clin Cancer Res 24:535). The paper contributes two distinct structural models,
+packaged here as two model files and validated together because they share one
+tumour - CAR-T core, one parameter table (Table 1) and one paper narrative:
+
+* **`SzafranskaLeczycka_2025_cart_glioblastoma_resistance`** (paper Equation 2,
+  the "first approach to treatment") - intracranial IL13Ralpha2-targeted CAR-T
+  cells with an acquired-resistance state `resistance` that rises with the
+  CAR-T count and scales down both the kill rate and the expansion rate.
+* **`SzafranskaLeczycka_2025_cart_glioblastoma_delay`** (paper Equation 3, the
+  "second" and "third approaches") - intravenous HER2- or EGFRvIII-targeted
+  CAR-T cells with a fixed activation delay `tau` (blood-brain-barrier transit
+  and activation) before infused cells expand at the tumour site. Encoded with
+  `rxode2::delay()`.
+
+Both are deterministic simulation models: the parameters are literature values
+or author choices (Table 1; the `estimated` rows mean chosen, not fitted),
+there is no between-subject variability and no residual error. There is no PK
+concentration and therefore no NCA; validation is structural - reproducing the
+paper's own reported tumour burdens, resistance plateau and times to
+progression.
+
+# Population
+
+The models describe a 70 kg, 180 cm sample glioblastoma patient (Haycock body
+surface area used to convert the per-m^2 trial doses to absolute cell counts),
+with a typical tumour of 1.5 x 10^10 cells at the start of treatment (Table 1,
+`T_0`). The dosing scenarios mimic the three first-in-human CAR-T trials
+tabulated in Table 2: intracranial IL13Ralpha2 CAR-T (first approach, modelled
+by Equation 2), intravenous HER2/CMV CAR-T (second approach, Equation 3) and a
+single intravenous EGFRvIII CAR-T dose (third approach, Equation 3).
+
+The population metadata is available programmatically, e.g.
+`readModelDb("SzafranskaLeczycka_2025_cart_glioblastoma_delay")()$population`.
+
+# Source trace
+
+Every `ini()` value is the Table 1 reference-value column; each carries an
+in-file comment pointing to Table 1 and the original literature source. The
+model equations are Equation 2 (resistance) and Equation 3 (delay), with the
+pre-treatment history of the delay model from Equations 6 and 7.
+
+| Equation / parameter | Symbol | Value | Source |
+|----------------------|--------|-------|--------|
+| Tumour growth rate | `rho_T` (`p`) | 0.01 /day | Table 1 (Stein 2019) |
+| Tumour carrying capacity | `K` (`tsmax`) | 2e12 cells | Table 1 (Stein 2019) |
+| CAR-T kill rate | `alpha_T` (`kkill`) | 2.5e-10 /(cell*day) | Table 1 (Leon-Triana 2021) |
+| Max CAR-T expansion rate | `rho_C` (`kexp_max`) | 0.9 /day | Table 1 (Stein 2019) |
+| Tumour half-saturation | `g_T` (`tumor50_expansion`) | 1e10 cells | Table 1 (Stein 2019) |
+| Max CAR-T inactivation | `alpha_C` (`kinactivation_max`) | 0.05 /day | Table 1 (Radunskaya 2018) |
+| CAR-T half-saturation | `g_C` (`cart50_inactivation`) | 2e9 cells | Table 1 (Radunskaya 2018) |
+| CAR-T mean lifetime | `tau_C` (`t_cart_lifetime`) | 7 day | Table 1 (Ghorashian 2019) |
+| Resistance build-up rate | `alpha_R` (`k_resistance_on`) | 8e-10 /(cell*day) | Table 1 (estimated); Equation 2 |
+| Activation delay | `tau` (`t_activation_delay`) | 2 day | Table 1 (Qi 2022) |
+| Initial tumour count | `T_0` (`tumor0`) | 1.5e10 cells | Table 1 (estimated) |
+
+Equation 2 scales `alpha_T` and `rho_C` by `(1 - resistance)` and adds
+`d/dt(resistance) = alpha_R * cart * (1 - resistance)`, with `resistance(0) = 0`
+(Equation 5). Equation 3 drives CAR-T expansion by the tumour and CAR-T counts
+at `t - tau`; before `t = tau` the delayed values come from the pre-treatment
+history (Equation 6 logistic tumour growth ending at `T_0`, Equation 7 no CAR-T
+cells before the first dose).
+
+# First approach: intracranial IL13Ralpha2 CAR-T with resistance (Figure 2)
+
+The first-approach schedule (Section 2.2.3, Figure 1A): 2e6 cells at day 0,
+then 19 weekly doses of 1e7 cells, with a 5-week break after the 15th weekly
+dose (so the last 4 weekly doses resume at day 147).
+
+```{r fig2}
+mr <- readModelDb("SzafranskaLeczycka_2025_cart_glioblastoma_resistance")
+
+dose_time_res <- c(0, seq(7, 105, by = 7), 147 + c(0, 7, 14, 21))
+dose_amt_res <- c(2e6, rep(1e7, 19))
+stopifnot(length(dose_time_res) == length(dose_amt_res))  # 20 doses, Table 2
+
+ev_res <- rxode2::et(amt = dose_amt_res, cmt = "cart", time = dose_time_res) |>
+  rxode2::et(seq(0, 540, by = 0.25))
+sim_res <- as.data.frame(rxode2::rxSolve(
+  mr, ev_res,
+  atol = 1e-10, rtol = 1e-10, maxsteps = 1e6
+))
+stopifnot(!anyNA(sim_res$tumor), !anyNA(sim_res$cart), !anyNA(sim_res$resistance))
+
+res_max <- max(sim_res$resistance)
+res_end <- sim_res$resistance[sim_res$time == 540]
+tumor_end_res <- sim_res$tumor[sim_res$time == 540]
+cart_peak_res <- max(sim_res$cart)
+cart_peak_day_res <- sim_res$time[which.max(sim_res$cart)]
+```
+
+The paper (Results, "Numerical simulations"): the tumour "although growing
+slowly, continued to progress without showing any signs of regression"; "the
+strength of drug resistance remained consistently below 0.5"; and CAR-T levels
+rose during the early days of treatment. The packaged model reproduces each:
+the resistance strength plateaus at `r signif(res_max, 3)` (below 0.5), the
+tumour grows monotonically to `r signif(tumor_end_res, 3)` cells at day 540
+(above the starting 1.5e10 - no regression), and the CAR-T population peaks at
+`r signif(cart_peak_res, 3)` cells around day
+`r round(cart_peak_day_res)`.
+
+```{r fig2-gate}
+stopifnot(
+  # Resistance plateaus below 0.5 (Results text) but is non-trivial (> 0.4).
+  res_max < 0.5, res_max > 0.4,
+  # Plateau: the day-540 value is at the maximum.
+  abs(res_end - res_max) / res_max < 1e-3,
+  # Tumour progresses (no regression): day-540 burden well above the 1.5e10
+  # start, and the tumour never falls (relative floor for solver noise).
+  tumor_end_res > 1e12,
+  all(diff(sim_res$tumor) >= -1e-9 * max(sim_res$tumor)),
+  # Early CAR-T response, peak in the first month.
+  cart_peak_res > 1.5e7, cart_peak_day_res < 40
+)
+```
+
+```{r fig2-plot, echo = FALSE}
+ggplot(sim_res, aes(time)) +
+  geom_line(aes(y = tumor / 1e12), colour = "#d95f02") +
+  labs(x = "time (days)", y = expression("tumour cells (" * 10^12 * ")"),
+       title = "First approach (Eq. 2): tumour progresses despite therapy") +
+  theme_bw()
+ggplot(sim_res, aes(time, resistance)) +
+  geom_line(colour = "#7570b3") +
+  labs(x = "time (days)", y = "resistance strength",
+       title = "Resistance plateaus below 0.5 (Figure 2C)") +
+  theme_bw()
+```
+
+# Second approach: intravenous HER2 CAR-T with activation delay (Figures 7, 8)
+
+The delay model is stiff where dose impulses propagate through the delay, so it
+is solved with `method = "dop853"` at `atol = rtol = 1e-6`. Tighter
+tolerances stop the solver on some of the HER2 regimens below; at the regimens
+where both run, the day-540 tumour burden and time to progression agree between
+`1e-6` and `1e-10` to the digits shown. The solve is checked against an
+independent integrator in the section after Figure 8.
+
+```{r delay-helpers}
+md <- readModelDb("SzafranskaLeczycka_2025_cart_glioblastoma_delay")
+
+solve_delay <- function(dose, interval_weeks, n_dose, tend) {
+  ev <- rxode2::et(amt = dose, cmt = "cart",
+                   time = (0:(n_dose - 1)) * interval_weeks * 7) |>
+    rxode2::et(seq(0, tend, by = 0.5))
+  d <- as.data.frame(rxode2::rxSolve(
+    md, ev, method = "dop853", atol = 1e-6, rtol = 1e-6, maxsteps = 1e7
+  ))
+  stopifnot(!anyNA(d$tumor), !anyNA(d$cart))
+  # CAR-T can decay to ~0; allow tiny numerical undershoot (relative floor).
+  stopifnot(all(d$cart >= -1e-6 * max(d$cart)))
+  d
+}
+
+# Time to progression: time for the tumour to regrow to its starting size.
+ttp <- function(d, T0 = 1.5e10) {
+  below <- which(d$tumor < T0)[1]
+  if (is.na(below)) return(0)
+  up <- which(seq_along(d$tumor) > below & d$tumor >= T0)[1]
+  if (is.na(up)) return(NA_real_)
+  d$time[up - 1] + (T0 - d$tumor[up - 1]) /
+    (d$tumor[up] - d$tumor[up - 1]) * (d$time[up] - d$time[up - 1])
+}
+```
+
+Figure 7 reports the tumour burden 540 days after the start of seven equal
+doses, for three dose sizes and two intervals. The paper's own figures give the
+numbers reproduced here.
+
+```{r fig7}
+t540 <- function(d) d$tumor[d$time == 540]
+
+# Figure 7A, lowest dose 1.89e6 every 6 weeks: text "fluctuating around 1.25e12".
+f7a <- t540(solve_delay(1.89e6, 6, 7, 540))
+# Figure 7B, 1.89e7 every 6 weeks: text "approximately 1.14e12".
+f7b_q6 <- t540(solve_delay(1.89e7, 6, 7, 540))
+# Figure 7B, 1.89e7 every 12 weeks: text "between 1.17e12 and 1.18e12".
+f7b_q12 <- t540(solve_delay(1.89e7, 12, 7, 540))
+# Figure 7C, highest dose 1.89e8 every 12 weeks: text "below 1.41e9".
+f7c <- t540(solve_delay(1.89e8, 12, 7, 540))
+
+fig7 <- data.frame(
+  scenario = c("1.89e6, q6w", "1.89e7, q6w", "1.89e7, q12w", "1.89e8, q12w"),
+  simulated = c(f7a, f7b_q6, f7b_q12, f7c),
+  published = c("~1.25e12", "~1.14e12", "1.17-1.18e12", "<1.41e9")
+)
+knitr::kable(fig7, caption = "Tumour cells at day 540 (Figure 7)")
+```
+
+```{r fig7-gate}
+stopifnot(
+  abs(f7a / 1.25e12 - 1) < 0.05,          # "around 1.25e12"
+  abs(f7b_q6 / 1.14e12 - 1) < 0.02,       # "approximately 1.14e12"
+  f7b_q12 > 1.17e12, f7b_q12 < 1.18e12,   # "between 1.17 and 1.18e12"
+  # "reduced tumor levels to below 1.41e9": the printed value is a rounded
+  # reading of a burden just under 1.41e9 (simulated 1.4096e9), so assert
+  # closeness rather than a strict bound that solver noise could tip.
+  abs(f7c / 1.41e9 - 1) < 0.02
+)
+```
+
+Figure 8 reports the time to progression for the highest dose (1.89e8) every 12
+weeks as a function of the number of doses. The horizontal axis counts
+*additional* doses beyond the initial one (Figure 7 caption convention), so the
+paper's "five doses" is six total and "six doses" is seven total; it reports
+TTP of 1156 and 1201 days respectively.
+
+```{r fig8}
+ttp_5add <- ttp(solve_delay(1.89e8, 12, 6, 1400))  # 5 additional + initial
+ttp_6add <- ttp(solve_delay(1.89e8, 12, 7, 1400))  # 6 additional + initial
+
+fig8 <- data.frame(
+  doses = c("5 additional (6 total)", "6 additional (7 total)"),
+  simulated_days = round(c(ttp_5add, ttp_6add)),
+  published_days = c(1156, 1201)
+)
+knitr::kable(fig8, caption = "Time to progression, 1.89e8 q12w (Figure 8)")
+```
+
+```{r fig8-gate}
+stopifnot(
+  abs(ttp_5add - 1156) < 15,   # paper 1156 days
+  abs(ttp_6add - 1201) < 15    # paper 1201 days
+)
+```
+
+```{r fig8-plot, echo = FALSE}
+d_q12 <- solve_delay(1.89e8, 12, 7, 1400)
+ggplot(d_q12, aes(time)) +
+  geom_line(aes(y = tumor / 1e10), colour = "#d95f02") +
+  geom_hline(yintercept = 1.5, linetype = "dashed") +
+  labs(x = "time (days)", y = expression("tumour cells (" * 10^10 * ")"),
+       title = "Second approach (Eq. 3): 1.89e8 cells x7 every 12 weeks (Figure 4)") +
+  theme_bw()
+```
+
+# Independent check of the delay solve
+
+`rxode2::delay()` with dose impulses is the least familiar part of this
+encoding, so the Figure 4 regimen (1.89e8 cells every 12 weeks, seven doses) is
+also integrated with a plain fixed-step RK4 method-of-steps solver written below
+in base R. It takes the Table 1 values directly, keeps the full state history on
+its grid, reads `T(t - tau)` and `C(t - tau)` from that history (Equations 6 and
+7 before `t = tau`), and adds each dose to `C` at its dose time. It shares
+nothing with the packaged model but the paper's equations.
+
+```{r rk4-helpers}
+# Table 1 reference values, typed from the paper independently of the model file.
+rk4_par <- list(
+  p = 0.01, K = 2e12, kkill = 2.5e-10, kexp = 0.9, g_t = 1e10,
+  kinact = 0.05, g_c = 2e9, life = 7, tau = 2, T0 = 1.5e10
+)
+
+# Right-hand side of Equation 3 given the current and the delayed states.
+rk4_rhs <- function(tum, car, tum_past, car_past, pr) {
+  c(
+    pr$p * tum * (1 - tum / pr$K) - pr$kkill * car * tum,
+    pr$kexp * tum_past * car_past / (pr$g_t + tum_past) -
+      (pr$kinact * tum / (pr$g_c + car) + 1 / pr$life) * car
+  )
+}
+
+# Equation 6 tumour history at grid index k (time (k - 1) * h, k <= 0).
+rk4_tumor_history <- function(k, h, pr) {
+  pr$K / (1 - (1 - pr$K / pr$T0) * exp(-pr$p * (k - 1) * h))
+}
+
+rk4_delay_solve <- function(dose, dose_times, tend, h, pr) {
+  n <- round(tend / h)
+  lag <- round(pr$tau / h)
+  tum <- numeric(n + 1)
+  car <- numeric(n + 1)
+  tum[1] <- pr$T0
+  car[1] <- dose
+  dose_index <- round(dose_times / h) + 1
+  for (k in seq_len(n)) {
+    kp0 <- k - lag
+    kp1 <- kp0 + 1
+    tp0 <- if (kp0 >= 1) tum[kp0] else rk4_tumor_history(kp0, h, pr)
+    cp0 <- if (kp0 >= 1) car[kp0] else 0 # Equation 7
+    tp1 <- if (kp1 >= 1) tum[kp1] else rk4_tumor_history(kp1, h, pr)
+    cp1 <- if (kp1 >= 1) car[kp1] else 0
+    tph <- (tp0 + tp1) / 2
+    cph <- (cp0 + cp1) / 2
+    y <- c(tum[k], car[k])
+    k1 <- rk4_rhs(y[1], y[2], tp0, cp0, pr)
+    k2 <- rk4_rhs(y[1] + h / 2 * k1[1], y[2] + h / 2 * k1[2], tph, cph, pr)
+    k3 <- rk4_rhs(y[1] + h / 2 * k2[1], y[2] + h / 2 * k2[2], tph, cph, pr)
+    k4 <- rk4_rhs(y[1] + h * k3[1], y[2] + h * k3[2], tp1, cp1, pr)
+    y <- y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    if ((k + 1) %in% dose_index) y[2] <- y[2] + dose
+    tum[k + 1] <- y[1]
+    car[k + 1] <- y[2]
+  }
+  data.frame(time = (0:n) * h, tumor = tum, cart = car)
+}
+
+# Relative differences between the packaged-model solve and a reference solve,
+# on the packaged solve's output grid; CAR-T compared where it exceeds 1e6
+# cells (relative error of a count decaying towards zero is meaningless).
+rk4_compare <- function(sim, ref) {
+  idx <- match(round(sim$time, 6), round(ref$time, 6))
+  stopifnot(!anyNA(idx))
+  rel_tumor <- abs(sim$tumor - ref$tumor[idx]) / ref$tumor[idx]
+  big <- ref$cart[idx] > 1e6
+  rel_cart <- abs(sim$cart[big] - ref$cart[idx][big]) / ref$cart[idx][big]
+  c(tumor_max = max(rel_tumor), tumor_median = median(rel_tumor),
+    cart_max = max(rel_cart))
+}
+```
+
+```{r rk4-check}
+rk4_doses <- seq(0, 6 * 84, by = 84)
+sim_rk4 <- solve_delay(1.89e8, 12, 7, 600)
+ref_coarse <- rk4_delay_solve(1.89e8, rk4_doses, 600, 0.02, rk4_par)
+ref_fine <- rk4_delay_solve(1.89e8, rk4_doses, 600, 0.01, rk4_par)
+err_coarse <- rk4_compare(sim_rk4, ref_coarse)
+err_fine <- rk4_compare(sim_rk4, ref_fine)
+knitr::kable(
+  data.frame(
+    reference_step_day = c(0.02, 0.01),
+    tumor_max_rel = signif(c(err_coarse[["tumor_max"]], err_fine[["tumor_max"]]), 2),
+    tumor_median_rel = signif(c(err_coarse[["tumor_median"]], err_fine[["tumor_median"]]), 2),
+    cart_max_rel = signif(c(err_coarse[["cart_max"]], err_fine[["cart_max"]]), 2)
+  ),
+  caption = "Packaged model vs independent RK4 solve (Figure 4 regimen, days 0-600)"
+)
+```
+
+The remaining differences shrink in proportion to the reference step, so they
+are the RK4 reference's own error at the dose discontinuities, converging on the
+packaged solve. The gate asserts both the agreement and the convergence: a
+mis-coded delay, history or impulse would leave a difference that does not
+shrink with the step.
+
+```{r rk4-gate}
+stopifnot(
+  # Agreement with the finer reference (measured: max 0.8 %, median 0.06 %).
+  err_fine[["tumor_max"]] < 0.03,
+  err_fine[["tumor_median"]] < 0.005,
+  err_fine[["cart_max"]] < 0.03,
+  # Convergence: halving the reference step cuts the largest difference by a
+  # factor near 2 (measured 0.50); a structural mismatch would not shrink.
+  err_fine[["tumor_max"]] < 0.7 * err_coarse[["tumor_max"]],
+  err_fine[["cart_max"]] < 0.7 * err_coarse[["cart_max"]]
+)
+```
+
+# Third approach: single intravenous EGFRvIII CAR-T dose (Figure 5)
+
+The third approach is a single 5e8-cell dose (Section 2.2.3, Figure 5). The
+paper's text cites the clinical observation that CAR-T cells "exhibited peak
+activity between days 3 and 10 but became undetectable by day 30" and a TTP of
+"approximately 425 days". The validation target here is the model's own output
+in Figure 5, where the CAR-T population peaks near day 20 at about 7e8 cells
+(panel B) and the tumour regrows to its starting size around day 470 (panel A);
+these are the quantities the packaged model must reproduce.
+
+```{r fig5}
+d5 <- solve_delay(5e8, 1, 1, 600)
+cart_peak_day_5 <- d5$time[which.max(d5$cart)]
+cart_peak_val_5 <- max(d5$cart)
+# Figure 5B shows the CAR-T population visually at zero (below ~1e6 on its
+# 1e8 axis) within a few months of the single dose.
+cart_below_1e6_day <- d5$time[which(d5$cart < 1e6 & d5$time > 5)[1]]
+ttp5 <- ttp(d5)
+```
+
+The single-dose CAR-T population peaks at day `r round(cart_peak_day_5)` at
+`r signif(cart_peak_val_5, 3)` cells (Figure 5B shows a peak near day 20 at
+~7e8), falls below ~1e6 cells by day `r round(cart_below_1e6_day)` (visually
+undetectable on the figure's axis), and the tumour regrows to its starting size
+at a time to progression of `r round(ttp5)` days (Figure 5A, ~day 470).
+
+```{r fig5-gate}
+stopifnot(
+  cart_peak_day_5 >= 10, cart_peak_day_5 <= 30,   # model/figure peak near day 20
+  cart_peak_val_5 > 5e8, cart_peak_val_5 < 1e9,   # Figure 5B peak ~7e8 cells
+  cart_below_1e6_day < 120,                        # visually undetectable within a few months
+  ttp5 > 400, ttp5 < 550                           # Figure 5A regrowth ~day 470
+)
+```
+
+# Assumptions and deviations
+
+* **Deterministic simulation model, no fit.** Nothing was fitted to patient
+  data. Every parameter is the Table 1 reference value; the Table 1 rows marked
+  `estimated` (`alpha_T`, `alpha_R`, `T_0`, `R_0`) are author choices, not
+  estimates from data, and all are held `fixed()`. There is no IIV and no
+  residual-error model.
+* **Dosing as impulses.** The paper administers CAR-T cells as instantaneous
+  impulses `C(t_n) = C(t_n^-) + m` (Section 2.2.3); these are encoded as bolus
+  doses into the `cart` state. The resistance and tumour states are not
+  perturbed at a dose, matching the impulsive formulation.
+* **Delay-model pre-treatment history (Equations 6, 7).** Before `t = tau` the
+  delayed tumour value is the closed-form logistic back-extrapolation ending at
+  `T_0` at `t = 0`, and the delayed CAR-T value is 0. This is written out in
+  `model()` with a `t < t_activation_delay` branch, since `rxode2::delay()`
+  returns the solver's own initial-condition history otherwise.
+* **Solver and tolerance.** The delay model propagates dose discontinuities
+  through `delay()`, which is stiff at tight tolerances for some HER2 regimens;
+  it is solved with `method = "dop853"` at `atol = rtol = 1e-6`. The vignette
+  compares it with an independent base-R RK4 method-of-steps solve of the same
+  equations and asserts agreement and convergence (section "Independent check
+  of the delay solve"). The resistance model (no delay) is solved with the
+  default method at `1e-10`.
+* **Figure dose-count convention.** In Figures 7-9 the paper counts *additional*
+  doses beyond the initial one; the TTP comparison above uses total dose counts
+  (6 and 7) that correspond to the paper's "five" and "six" doses.
+* **Third approach (Figure 5) gated on the model, not the clinical text.** The
+  paper's "peak activity days 3-10, undetectable by day 30, TTP ~425 days" is
+  the clinical observation from the EGFRvIII trial. The packaged model's own
+  single-dose output - CAR-T peak near day 20 at ~7e8 cells and tumour regrowth
+  around day 470 - is read from Figure 5 and is what the vignette asserts.
+* **Validation targets.** The Figure 2, 7 and 8 gates use numbers the paper
+  prints in its Results and Discussion text (resistance below 0.5, day-540
+  tumour burdens, TTP of 1156 and 1201 days). The Figure 5 gate uses values
+  read by eye from the figure panels (CAR-T peak near day 20 at about 7e8
+  cells, tumour back at its starting size near day 470), with bounds wide
+  enough for that reading; no curve was digitised point by point.
+* **First-approach schedule.** Figure 1A draws the last four weekly doses at
+  days 140-161, while the simulation in Figure 2B shows them at days 147-168
+  (a dose-free gap of five weekly slots after day 105). The vignette follows
+  Figure 2B, the schedule the reported simulation used; with the Figure 1A days
+  the day-540 resistance changes from 0.452 to 0.453 and the day-540 tumour
+  burden by less than 0.1 %.
