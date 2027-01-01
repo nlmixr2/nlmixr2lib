@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Pourzanjani 2024 lutetium-177-PSMA-617, enzalutamide and cabazitaxel/docetaxel tumor growth inhibition models (`Pourzanjani_2024_lu177psma617_tgi`, `Pourzanjani_2024_enzalutamide_tgi`, `Pourzanjani_2024_cabazitaxel_docetaxel_tgi`; [doi:10.1002/psp4.13163](https://doi.org/10.1002/psp4.13163)) -- metastatic castration-resistant prostate cancer (VISION, PREVAIL and FIRSTANA summary data).
+- Add Lorenzo 2024 in vitro MuSyC drug-combination pharmacodynamic models of triple-negative breast cancer chemotherapy synergy ([doi:10.1007/s00366-023-01873-0](https://doi.org/10.1007/s00366-023-01873-0)) -- eight models over four human TNBC cell lines (HCC1143, SUM149, MDA-MB-231, MDA-MB-468) for doxorubicin + perfosfamide and paclitaxel + carboplatin; registers `CONC_PERFOSFAMIDE_NM` and `CONC_CARBOPLATIN_NM`. The paper's omitted 3-D organ-scale PDE sensitivity analysis is documented in the vignette Errata.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
