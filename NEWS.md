@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Masuda 2026 tolvaptan sodium phosphate (OPC-61815) ([doi:10.1002/psp4.70390](https://doi.org/10.1002/psp4.70390)) -- in vitro HEK293 OATP1B1/OATP1B3 uptake and human hepatocyte CYP2B6/CYP2C9/CYP3A4 mRNA induction.
+- Add Lode 2026 dinutuximab beta ([doi:10.1111/cts.70793](https://doi.org/10.1111/cts.70793)) -- pediatric and young adult patients with relapsed or refractory high-risk neuroblastoma (registers `CONMED_ALDESLEUKIN`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

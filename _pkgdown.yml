@@ -4554,6 +4554,8 @@ navbar:
         href: articles/Eckernas_2023_dimethyltryptamine_EEG.html
       - text: "Dimethyltryptamine betaPower (Eckernas 2023)"
         href: articles/Eckernas_2023_dimethyltryptamine_EEG.html
+      - text: "DinutuximabBeta (Lode 2026)"
+        href: articles/Lode_2026_dinutuximabBeta.html
       - text: "Dioxin mixture pbpk (Liu 2022)"
         href: articles/Liu_2022_dioxin_mixture_pbpk.html
       - text: "Dioxin pbpk (Ying 2024)"
@@ -20341,7 +20343,7 @@ articles:
   - articles/LlopisSalvia_2006_vancomycin
   - articles/LoPresti_2022_zoledronicAcid_ipp
   - articles/Lo_2021_revefenacin
-  - articles/Lochman_2025_rifampicin_pxr_qsp
+  - articles/Lode_2026_dinutuximabBeta
   - articles/Lodise_2018_iclaprim
   - articles/Lohmer_2026_buprenorphine
   - articles/LohyDas_2018_artemether_lumefantrine
