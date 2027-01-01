@@ -1,0 +1,338 @@
+---
+title: "HCV entry-inhibitor synergy viral dynamics (Padmanabhan 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HCV entry-inhibitor synergy viral dynamics (Padmanabhan 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+mod <- rxode2::rxode(readModelDb("Padmanabhan_2015_hcv_synergy_qsp"))
+meta <- mod$meta
+```
+
+# Model and source
+
+* Citation: `r meta$reference`
+* Article: <https://doi.org/10.1002/psp4.12005>
+
+Padmanabhan and Dixit (2015) asked why hepatitis C virus (HCV) entry inhibitors
+(EIs) act synergistically with direct-acting antivirals and host-targeting
+agents of other classes, even though no molecular interaction between the drugs
+is expected. Their conceptual model (their Eqs. 1-3) splits cultured target
+cells into two subpopulations that differ only in entry-receptor expression:
+a receptor-low pool (`target_rlo`, their T1) and a receptor-high pool
+(`target_rhi`, T2). The EI blocks infection of the receptor-low cells more
+effectively (lower IC50); the partner drug (a DAA or HTA of another class) acts
+independently of receptor level. Both pools become productively infected
+(`infected_rlo`, `infected_rhi`) and shed a shared free-virus pool (`virus`).
+
+Within every cell the two drugs act independently (their combination index is
+set to unity). The paper's central result is that independence inside each cell
+nonetheless produces **synergy at the cell-population level**: the EI mops up
+the receptor-low cells cheaply while the partner drug handles the receptor-high
+cells the EI cannot reach, so the combination needs less of each drug than
+additivity predicts. This vignette reproduces that result.
+
+This is a deterministic mechanism model. The system constants come from a
+published Huh-7.5 / JFH1 cell-culture fit (Dahari 2007, reproduced in the
+Figure 3 legend); there is no between-cell variability and no residual-error
+model. Drug exposures enter as IC50-normalized concentrations `cE` (entry
+inhibitor) and `cA` (partner drug); the population structure enters as `frac_hi`
+(the paper's phi, the fraction of receptor-high cells) and `r_ic50` (the
+paper's r, the receptor-low / receptor-high EI IC50 ratio).
+
+# Population / biological context
+
+The model is a conceptual, in-vitro construction rather than a fit to a clinical
+cohort. The kinetic constants describe infection of Huh-7.5 human hepatoma cells
+by cell-culture-derived JFH1 HCV (HCVcc). Infection is seeded by a free-virus
+inoculum; there is no drug pharmacokinetics (exposures are held fixed, as in the
+cell-culture experiments the model abstracts).
+
+```{r population}
+tibble::tibble(
+  Quantity = c("System", "Cells", "Virus", "Readout", "Drugs"),
+  Value = c(
+    "In vitro HCV cell culture (conceptual two-subpopulation model)",
+    "Huh-7.5 human hepatoma, split into receptor-low (T1) and receptor-high (T2) pools",
+    "JFH1 HCVcc, free-virus inoculum 1e5 ffu/mL",
+    "Total infected cells at day 3 post-infection (luciferase proxy)",
+    "Entry inhibitor + one partner drug of another class (DAA or HTA)"
+  )
+) |>
+  knitr::kable(caption = "Padmanabhan 2015 conceptual-model setting (Methods; Figure 3 legend).")
+```
+
+# Source trace
+
+## Equations (Padmanabhan 2015 Eqs. 1-3)
+
+```
+dT_i/dt = lambda*(1 - (T1+T2)/Tmax)*T_i - mu*T_i - beta*(1 - eps_i)*T_i*V   (i = 1,2)
+dI_i/dt = beta*(1 - eps_i)*T_i*V - delta*I_i                                (i = 1,2)
+dV/dt   = p*(I1 + I2) - c*V
+```
+
+Only uninfected target cells count toward the carrying capacity Tmax; infected
+cells do not proliferate (HCV-induced cell-cycle arrest). The combined efficacy
+in each subpopulation follows Loewe additivity with the combination index set to
+unity (Eqs. 4-6). Because all three Hill coefficients equal 1 (Figure 3 legend:
+`m_A = m_E1 = m_E2 = 1`), the implicit additivity equation collapses to the
+closed form used in the packaged model:
+
+```
+eps_i = D_i / (1 + D_i),   D_1 = cE + cA,   D_2 = cE*r + cA
+```
+
+where `cE` and `cA` are the IC50-normalized EI and partner concentrations and
+the ratio `r_ic50 = IC50_EI,low / IC50_EI,high` (the paper's r) scales the
+weaker EI potency in the receptor-high pool.
+
+## Parameter values
+
+```{r source-trace}
+tibble::tribble(
+  ~Parameter, ~Symbol, ~Value, ~Source,
+  "Target-cell proliferation", "lambda (1/day)", "0.44", "Fig 3 legend (Dahari 2007)",
+  "Uninfected target-cell death", "mu (1/day)", "1.7e-4", "Fig 3 legend",
+  "Infected-cell death", "delta (1/day)", "1.1e-2", "Fig 3 legend",
+  "Infection rate constant", "beta (mL/ffu/day)", "1.2e-4", "Fig 3 legend",
+  "Virion production", "p (ffu/mL/day)", "2.78", "Fig 3 legend",
+  "Virion clearance", "c (1/day)", "23.2", "Fig 3 legend",
+  "Carrying capacity", "Tmax (cells/mL)", "7e6", "Fig 3 legend",
+  "Initial target cells", "T(0) (cells/mL)", "1e5", "Fig 3 legend",
+  "Initial virus", "V(0) (ffu/mL)", "1e5", "Fig 3 legend",
+  "Hill coefficients", "m_A, m_E1, m_E2", "1, 1, 1", "Fig 3 legend",
+  "Receptor-high fraction (input)", "phi = frac_hi", "swept over [0,1]", "Methods; Fig 3f",
+  "EI IC50 ratio (input)", "r = r_ic50", "swept over (0,1]", "Fig 3f"
+) |>
+  knitr::kable(caption = "System constants (fixed) and swept inputs; Padmanabhan 2015 Figure 3 legend.")
+```
+
+## Units check
+
+Every ODE term carries units of state/day. Infection:
+`beta` [mL/ffu/day] x `T_i` [cells/mL] x `V` [ffu/mL] = cells/mL/day, matching
+`d/dt(I_i)`. Production: `p` [ffu/mL/day] x (dimensionless cell count ratio in
+the paper's scaling) sums to ffu/mL/day, matching `d/dt(V)`; clearance `c`
+[1/day] x `V` [ffu/mL] = ffu/mL/day. Time is days throughout. Drug exposures
+`cE`, `cA` and the ratio `r` are dimensionless (IC50-normalized), so the
+efficacies `eps_i` are in [0, 1).
+
+# Infection dynamics without drug
+
+With no drug (`cE = cA = 0`) the efficacies are zero and infection proceeds. The
+free virus is cleared quickly (c = 23.2 /day) while infected cells accumulate;
+the total-infected curve is the quantity the paper uses to measure inhibition at
+day 3.
+
+```{r no-drug}
+grid <- rxode2::et(seq(0, 3, length.out = 121))
+nd <- rxode2::rxSolve(mod, c(cE = 0, cA = 0, frac_hi = 0.5, r_ic50 = 0.1),
+                      grid, returnType = "data.frame")
+
+# No solver failures; all states finite and non-negative to a relative floor.
+stopifnot(!anyNA(nd$virus), !anyNA(nd$total_infected))
+stopifnot(all(nd$virus >= -1e-6 * max(nd$virus)))
+stopifnot(all(nd$total_infected >= -1e-6 * max(nd$total_infected)))
+# Infection grows over the 3-day window.
+stopifnot(nd$total_infected[nrow(nd)] > nd$total_infected[1])
+
+nd |>
+  dplyr::select(time, target_rlo, target_rhi, infected_rlo, infected_rhi, virus) |>
+  tidyr::pivot_longer(-time, names_to = "state", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = state)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Days post-infection", y = "Amount (cells/mL or ffu/mL, log scale)",
+       colour = "State", title = "No-drug infection dynamics (frac_hi = 0.5)") +
+  theme_bw()
+```
+
+# Replicate Figure 3a, 3c: single-drug dose-response
+
+With all Hill coefficients equal to 1, the single-drug efficacy is the
+Michaelis form `eps = c / (1 + c)` in IC50-normalized concentration. For the EI
+the receptor-low and receptor-high pools differ by the factor `r`
+(`eps_EI,low = cE/(1+cE)`, `eps_EI,high = cE*r/(1+cE*r)`); the partner drug is
+the same in both pools (`eps_A = cA/(1+cA)`). These are exactly the `eps_rlo` /
+`eps_rhi` expressions evaluated inside the packaged model.
+
+```{r fig3ac}
+conc <- 10^seq(-2, 3, length.out = 120)
+r_demo <- 0.1
+eff <- dplyr::bind_rows(
+  tibble::tibble(conc = conc, eff = conc / (1 + conc),
+                 drug = "EI, receptor-low (eps_E1)"),
+  tibble::tibble(conc = conc, eff = (conc * r_demo) / (1 + conc * r_demo),
+                 drug = "EI, receptor-high (eps_E2)"),
+  tibble::tibble(conc = conc, eff = conc / (1 + conc),
+                 drug = "Partner drug (eps_A)")
+)
+
+# Monotone, bounded in [0,1), starts at 0, and EI is weaker in receptor-high.
+stopifnot(abs(eff$eff[eff$conc == min(conc)][1]) < 0.02)
+stopifnot(all(eff$eff >= 0 & eff$eff < 1))
+stopifnot(all(
+  (conc * r_demo) / (1 + conc * r_demo) <= conc / (1 + conc) + 1e-12
+))
+
+ggplot(eff, aes(conc, eff, colour = drug)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(x = "IC50-normalized concentration", y = "Efficacy (fraction of infection blocked)",
+       colour = NULL, title = "Replicates Padmanabhan 2015 Figure 3a (EI) and 3c (partner)") +
+  theme_bw()
+```
+
+# Replicate Figure 3d, 3e: combined efficacy in each subpopulation
+
+The combined efficacy in each subpopulation is `eps_i = D_i/(1 + D_i)` with
+`D_1 = cE + cA` (receptor-low) and `D_2 = cE*r + cA` (receptor-high). Figure 3d
+fixes the partner drug and sweeps the EI; Figure 3e fixes the EI and sweeps the
+partner. The EI is more effective in the receptor-low pool, the partner drug
+lifts the receptor-high pool at much lower concentrations than the EI does.
+
+```{r fig3de}
+r_demo <- 0.1
+combo_eps <- function(cE, cA, r) {
+  d1 <- cE + cA
+  d2 <- cE * r + cA
+  tibble::tibble(cE = cE, cA = cA,
+                 `receptor-low (eps_1)` = d1 / (1 + d1),
+                 `receptor-high (eps_2)` = d2 / (1 + d2))
+}
+
+fig3d <- combo_eps(cE = conc, cA = 1, r = r_demo) |>
+  dplyr::mutate(sweep = cE) |>
+  tidyr::pivot_longer(c(`receptor-low (eps_1)`, `receptor-high (eps_2)`),
+                      names_to = "pool", values_to = "eff")
+fig3e <- combo_eps(cE = 10, cA = conc, r = r_demo) |>
+  dplyr::mutate(sweep = cA) |>
+  tidyr::pivot_longer(c(`receptor-low (eps_1)`, `receptor-high (eps_2)`),
+                      names_to = "pool", values_to = "eff")
+
+p_d <- ggplot(fig3d, aes(sweep, eff, colour = pool)) +
+  geom_line() + scale_x_log10() +
+  labs(x = "EI concentration (cE), partner fixed cA = 1", y = "Combined efficacy",
+       colour = NULL, title = "Figure 3d: sweep EI") + theme_bw()
+p_e <- ggplot(fig3e, aes(sweep, eff, colour = pool)) +
+  geom_line() + scale_x_log10() +
+  labs(x = "Partner concentration (cA), EI fixed cE = 10", y = "Combined efficacy",
+       colour = NULL, title = "Figure 3e: sweep partner") + theme_bw()
+p_d
+p_e
+
+# The partner drug reaches a given efficacy in the receptor-high pool at a lower
+# concentration than the EI does: compare cA and cE needed for eps_2 = 0.5.
+cA_half <- 1  # eps_A = cA/(1+cA) = 0.5 at cA = 1
+cE_half_high <- (1 / r_demo)  # eps_E,high = cE*r/(1+cE*r) = 0.5 at cE = 1/r
+stopifnot(cA_half < cE_half_high)
+```
+
+# Replicate Figure 3f: population-level synergy
+
+This is the paper's headline result. For a target inhibition level (90% of the
+no-drug infected-cell count at day 3) we find the EI-alone concentration
+`cEx` and the partner-alone concentration `cAx` that each reach it, then find
+the equal-ratio combination (`cE = s*cEx`, `cA = s*cAx`) that reaches it, and
+form the combination index `CI = s*cEx/cEx + s*cAx/cAx = 2s` (Eq. 7). `CI < 1`
+is synergy, `CI = 1` independence.
+
+```{r fig3f}
+ev3 <- rxode2::et(c(0, 3))
+Itot3 <- function(cE = 0, cA = 0, r = 0.1, phi = 0.5) {
+  s <- rxode2::rxSolve(mod, c(cE = cE, cA = cA, r_ic50 = r, frac_hi = phi),
+                       ev3, returnType = "data.frame")
+  s$total_infected[nrow(s)]
+}
+CI <- function(phi, r, x = 0.9) {
+  I0 <- Itot3(0, 0, r, phi)
+  tgt <- (1 - x) * I0
+  cEx <- tryCatch(uniroot(function(c) Itot3(cE = c, r = r, phi = phi) - tgt,
+                          c(1e-4, 1e7))$root, error = function(e) NA_real_)
+  cAx <- tryCatch(uniroot(function(c) Itot3(cA = c, r = r, phi = phi) - tgt,
+                          c(1e-4, 1e7))$root, error = function(e) NA_real_)
+  if (is.na(cEx) || is.na(cAx)) return(NA_real_)
+  s <- tryCatch(uniroot(function(s) Itot3(cE = s * cEx, cA = s * cAx, r = r, phi = phi) - tgt,
+                        c(1e-6, 1))$root, error = function(e) NA_real_)
+  2 * s
+}
+
+phis <- c(0, 0.1, 0.3, 0.5, 0.7, 0.9, 1)
+rs <- c(0.01, 0.1, 0.5, 1)
+grid_ci <- expand.grid(phi = phis, r = rs)
+grid_ci$CI <- mapply(CI, grid_ci$phi, grid_ci$r)
+stopifnot(!anyNA(grid_ci$CI))
+
+ggplot(grid_ci, aes(phi, CI, colour = factor(r))) +
+  geom_line() + geom_point() +
+  geom_hline(yintercept = 1, linetype = 2) +
+  labs(x = "Fraction of receptor-high cells (frac_hi, phi)",
+       y = "Combination index (CI)", colour = "r = IC50 ratio",
+       title = "Replicates Padmanabhan 2015 Figure 3f (90% inhibition, day 3)") +
+  theme_bw()
+```
+
+The packaged model reproduces every qualitative claim of Figure 3f:
+
+```{r fig3f-assertions}
+wide <- grid_ci |>
+  tidyr::pivot_wider(names_from = r, values_from = CI,
+                     names_prefix = "r")
+
+# 1. Homogeneous population (phi = 0 or 1) gives independence: CI = 1.
+stopifnot(all(abs(grid_ci$CI[grid_ci$phi %in% c(0, 1)] - 1) < 1e-3))
+# 2. A homogeneous EI (r = 1) gives independence at every phi.
+stopifnot(all(abs(grid_ci$CI[grid_ci$r == 1] - 1) < 1e-3))
+# 3. Heterogeneity produces synergy: at intermediate phi with r < 1, CI < 1.
+mid <- grid_ci$phi %in% c(0.3, 0.5, 0.7) & grid_ci$r < 1
+stopifnot(all(grid_ci$CI[mid] < 0.999))
+# 4. Synergy deepens as the subpopulations become more distinct (smaller r):
+#    at phi = 0.5, CI(r=0.01) < CI(r=0.1) < CI(r=0.5) < CI(r=1).
+ci05 <- grid_ci$CI[grid_ci$phi == 0.5]
+names(ci05) <- grid_ci$r[grid_ci$phi == 0.5]
+stopifnot(ci05["0.01"] < ci05["0.1"],
+          ci05["0.1"] < ci05["0.5"],
+          ci05["0.5"] < ci05["1"])
+
+knitr::kable(wide, digits = 3,
+             caption = "Combination index by receptor-high fraction (rows) and EI IC50 ratio (columns). CI < 1 is synergy.")
+```
+
+# Assumptions and deviations
+
+* **Conceptual two-subpopulation model packaged (Eqs. 1-3).** The paper also
+  develops a continuous-distribution in-vitro generalization (their Eqs. 8-10)
+  in which target cells span a log-normal distribution of receptor expression,
+  the susceptibility `S_i` follows a Hill function of receptor level, and the EI
+  efficacy is derived mechanistically from receptor-inhibitor binding (Eq. 11)
+  with the combined efficacy solved implicitly at each receptor level (Eq. 12).
+  That generalization requires an arbitrary number of subpopulations and a
+  per-cell implicit solve for the efficacy, which is not a fixed ODE system and
+  so is not expressed as a single rxode2 model; its qualitative conclusion is
+  identical to the conceptual model reproduced here (synergy grows with receptor
+  heterogeneity; Figure 4d mirrors Figure 3f).
+* **Hill coefficients fixed at 1.** The Figure 3 legend sets all three Hill
+  coefficients to 1, which is what collapses the Loewe-additivity combined
+  efficacy to the closed form `eps = D/(1+D)` used in `model()`. The implicit
+  general-Hill form (Eqs. 5-6) is not needed at these values.
+* **`frac_hi` (phi) and `r_ic50` (r) are inputs, not fitted estimates.** The
+  paper sweeps both to study synergy; the packaged defaults (`frac_hi = 0.5`,
+  `r_ic50 = 0.1`) are representative illustrative values. The system constants
+  (lambda, mu, delta, beta, p, c, Tmax) are the exact Figure 3 legend values.
+* **Drug exposures are IC50-normalized and held constant.** There is no drug
+  pharmacokinetics; `cE` and `cA` are the dimensionless concentrations the
+  cell-culture experiments control, as in the paper.
+* **Inhibition measured on infected cells.** The synergy calculation uses the
+  total infected-cell count at day 3 (the luciferase proxy). The paper notes
+  that using viral load instead does not change the conclusions
+  (Supplementary Figure 3).

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Noecker 2015 early SIV/HIV eclipse-phase viral-dynamics QSP model (`Noecker_2015_siv_eclipse_qsp`) and three binomial MLE intrarectal SIVmac251 dose-infection-probability models (`Noecker_2015_siv_infection_powerlaw`, `Noecker_2015_siv_infection_competition`, `Noecker_2015_siv_infection_gamma`) ([doi:10.3390/v7031189](https://doi.org/10.3390/v7031189)) -- rhesus macaques challenged intrarectally with SIVmac251 (documents the `prob_siv_infection` output).
+- Add Padmanabhan 2015 HCV entry-inhibitor synergy viral-dynamics QSP model ([doi:10.1002/psp4.12005](https://doi.org/10.1002/psp4.12005)) -- in vitro Huh-7.5 / JFH1 cell culture; two receptor-expression subpopulations showing population-level synergy between an entry inhibitor and a partner drug.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
