@@ -1,0 +1,60 @@
+names:
+- k_gcirc
+- k_gpanc
+- k_gprod
+- ksens
+- ksec
+- k_iappear
+- kclin
+type: paper-named-param
+role: The seven first-order rate constants (1/min) of the Ohashi 2015 four-state
+  glucose-insulin homeostasis feedback model (blood glucose G, blood insulin I, effective
+  glucose for secretion Y = `glucose_effective`, pancreatic secreted insulin X =
+  `insulin_pancreas`). `k_gcirc` returns effective glucose to blood glucose (flux
+  `k1*Y`); `k_gpanc` moves blood glucose to the pancreatic sensing pool (flux `k2*G`);
+  `k_gprod` is the maximum insulin-suppressible glucose production (flux `k3/(1+I)`);
+  `ksens` is insulin sensitivity, the glucose- and insulin-facilitated glucose uptake
+  (flux `k4*G*I`); `ksec` is insulin secretion driven by effective glucose (flux
+  `k5*Y`); `k_iappear` is the pancreatic-to-systemic insulin appearance (flux `k6*X`);
+  `kclin` is insulin clearance (flux `k7*I`). Used log-transformed (`lk_gcirc` ...
+  `lkclin`). The model is fitted to normalized concentrations, so the constants are
+  on the normalized scale.
+source_aliases:
+- alias: k1
+  note: '`k1`, `k2`, `k3`, `k4`, `k5`, `k6`, `k7` -- Ohashi 2015 Materials and Methods,
+    "Mathematical model" (map in that order to `k_gcirc`, `k_gpanc`, `k_gprod`, `ksens`,
+    `ksec`, `k_iappear`, `kclin`).'
+  from: bullet
+- alias: k2
+  note: '`k2` -- Ohashi 2015 (blood glucose to pancreatic sensing pool).'
+  from: bullet
+- alias: k3
+  note: '`k3` -- Ohashi 2015 (insulin-suppressible glucose production).'
+  from: bullet
+- alias: k4
+  note: '`k4` -- Ohashi 2015 (insulin sensitivity).'
+  from: bullet
+- alias: k5
+  note: '`k5` -- Ohashi 2015 (insulin secretion).'
+  from: bullet
+- alias: k6
+  note: '`k6` -- Ohashi 2015 (pancreatic-to-systemic insulin appearance).'
+  from: bullet
+- alias: k7
+  note: '`k7` -- Ohashi 2015 (insulin clearance).'
+  from: bullet
+example_models:
+- Ohashi_2015_glucoseInsulin_ngt.R
+- Ohashi_2015_glucoseInsulin_igt.R
+- Ohashi_2015_glucoseInsulin_t2dm.R
+notes: Maintainers' ruling 2026-12-29 (option B of the Ohashi 2015 extraction sidecar)
+  -- number a parameter only where the index is itself the quantity; here each `k`
+  has a distinct mechanistic role, so the semantic names carry the information the
+  bare index cannot. `ksens`, `ksec` and `kclin` are the paper's progression markers
+  (insulin sensitivity, secretion, clearance); `kclin` declines monotonically from
+  NGT to IGT to T2DM. Distinct from the Silber/Jauslin integrated glucose-insulin
+  framework parameters (`clg`, `vg`, `cli`, `vi`, `ke0_glucose`, ...), which parameterise
+  glucose/insulin disposition by clearances and volumes rather than by this feedback-flux
+  form.
+gloss: canonical bare rate constants of the Ohashi 2015 glucose-insulin feedback model
+section: Paper-named mechanistic parameters
