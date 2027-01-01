@@ -163,8 +163,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     # per $OMEGA BLOCK(1) SAME.
     etaiov_fcentral_1 ~ 0.0579 # Table 5 'IOV pre-washout nicotine dose' 24.4% CV; ESM output OMEGA(11,11) 5.79E-02
     etaiov_fcentral_2 ~ fixed(0.0579) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_1 ~ 0.483 # Table 5 'IOV Frsw' 0.483 (logit scale); ESM output OMEGA(13,13) 4.83E-01
-    etaiov_fsw_2 ~ fixed(0.483) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_1 ~ 0.483 # Table 5 'IOV Frsw' 0.483 (logit scale); ESM output OMEGA(13,13) 4.83E-01
+    etaiov_f_swallowed_2 ~ fixed(0.483) # $OMEGA BLOCK(1) SAME
     etaiov_ktr_1 ~ 0.246 # Table 5 'IOV Ktr' 52.8% CV; ESM output OMEGA(15,15) 2.46E-01
     etaiov_ktr_2 ~ fixed(0.246) # $OMEGA BLOCK(1) SAME
 
@@ -178,7 +178,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
     iov_fcentral <- oc1 * etaiov_fcentral_1 + oc2 * etaiov_fcentral_2
-    iov_f_swallowed <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2
+    iov_f_swallowed <- oc1 * etaiov_f_swallowed_1 + oc2 * etaiov_f_swallowed_2
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2
 
     # 2. Allometric scaling (ESM $PK).

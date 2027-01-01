@@ -22,9 +22,8 @@ PLACES_NOT_YET_REGISTERED <- c(
 )
 
 test_that("every place the spelling table spells out is a registered word", {
-  # checkModelConventions() tells an author to write `bone_marrow` for `bm`.
-  # Until 17 of those 37 words were registered, the advice named words that no
-  # register held.
+  # checkModelConventions() tells an author to write `bone_marrow` for `bm`, so
+  # each word it advises must be one a register holds.
   spelled <- c(
     unname(nlmixr2lib:::.abbreviatedPlaces),
     nlmixr2lib:::.fullPlaces,

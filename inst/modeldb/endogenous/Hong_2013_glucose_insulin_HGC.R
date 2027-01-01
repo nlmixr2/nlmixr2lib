@@ -141,10 +141,10 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # NONMEM writes as $OMEGA BLOCK(1) SAME. Eq. 11 gives the variance as
     # (CV / 100)^2, as for the IIV block above.
     # ---------------------------------------------------------------------
-    etaiov_clg_1 ~ 0.318^2           # CLG IOV 31.8% CV -> var = 0.101
-    etaiov_clg_2 ~ fixed(0.318^2)    # SAME-equivalent: equal to the occasion-1 variance
-    etaiov_vg_1  ~ 0.0922^2          # VG  IOV 9.22% CV -> var = 0.00850
-    etaiov_vg_2  ~ fixed(0.0922^2)   # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_cl_glucose_insulin_independent_1 ~ 0.318^2           # CLG IOV 31.8% CV -> var = 0.101
+    etaiov_cl_glucose_insulin_independent_2 ~ fixed(0.318^2)    # SAME-equivalent: equal to the occasion-1 variance
+    etaiov_vc_glucose_1  ~ 0.0922^2          # VG  IOV 9.22% CV -> var = 0.00850
+    etaiov_vc_glucose_2  ~ fixed(0.0922^2)   # SAME-equivalent: equal to the occasion-1 variance
 
     # ---------------------------------------------------------------------
     # Residual error (Table I "Residual proportional error" column).
@@ -161,8 +161,8 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # per record.
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
-    iov_cl_glucose_insulin_independent <- oc1 * etaiov_clg_1 + oc2 * etaiov_clg_2
-    iov_vc_glucose  <- oc1 * etaiov_vg_1  + oc2 * etaiov_vg_2
+    iov_cl_glucose_insulin_independent <- oc1 * etaiov_cl_glucose_insulin_independent_1 + oc2 * etaiov_cl_glucose_insulin_independent_2
+    iov_vc_glucose  <- oc1 * etaiov_vc_glucose_1  + oc2 * etaiov_vc_glucose_2
 
     # Individual structural parameters. IIV-bearing parameters use the
     # standard mu-reference form `exp(lX + etalX)`; CLG and VG additionally

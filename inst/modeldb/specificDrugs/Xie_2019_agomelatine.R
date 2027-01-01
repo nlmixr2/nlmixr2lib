@@ -156,17 +156,17 @@ Xie_2019_agomelatine <- function() {
     etaiov_clint_2 ~ fix(0.0779)
     etaiov_clint_3 ~ fix(0.0779)
     etaiov_clint_4 ~ fix(0.0779)
-    etaiov_fpop_1 ~ 2.32
-    etaiov_fpop_2 ~ fix(2.32)
-    etaiov_fpop_3 ~ fix(2.32)
-    etaiov_fpop_4 ~ fix(2.32)
+    etaiov_fdepot_1 ~ 2.32
+    etaiov_fdepot_2 ~ fix(2.32)
+    etaiov_fdepot_3 ~ fix(2.32)
+    etaiov_fdepot_4 ~ fix(2.32)
   })
   model({
     iov_k13   <- OOC1 * etaiov_k13_1   + OOC2 * etaiov_k13_2   + OOC3 * etaiov_k13_3   + OOC4 * etaiov_k13_4
     iov_alag2 <- OOC1 * etaiov_alag2_1 + OOC2 * etaiov_alag2_2 + OOC3 * etaiov_alag2_3 + OOC4 * etaiov_alag2_4
     iov_k23   <- OOC1 * etaiov_k23_1   + OOC2 * etaiov_k23_2   + OOC3 * etaiov_k23_3   + OOC4 * etaiov_k23_4
     iov_clint <- OOC1 * etaiov_clint_1 + OOC2 * etaiov_clint_2 + OOC3 * etaiov_clint_3 + OOC4 * etaiov_clint_4
-    iov_fdepot    <- OOC1 * etaiov_fpop_1    + OOC2 * etaiov_fpop_2    + OOC3 * etaiov_fpop_3    + OOC4 * etaiov_fpop_4
+    iov_fdepot    <- OOC1 * etaiov_fdepot_1    + OOC2 * etaiov_fdepot_2    + OOC3 * etaiov_fdepot_3    + OOC4 * etaiov_fdepot_4
 
     k13 <- exp(ltvk13 + etaltvk13) * exp(iov_k13)
     v4 <- exp(lvc + etalvc)

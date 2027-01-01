@@ -7,7 +7,8 @@
   script <- file.path(.sourceTreeRoot(), "data-raw", "rename-names.R")
   .skipIfNoSourceTree(script, "data-raw/rename-names.R")
   env <- new.env()
-  sys.source(script, envir = env)
+  # The tool reads data-raw/name-tools.R by its path from the package root.
+  withr::with_dir(.sourceTreeRoot(), sys.source(script, envir = env))
   env
 }
 
@@ -315,7 +316,7 @@ test_that("a call that shares a parameter's back-transformed name is never renam
   plan <- tool$planModel(file, data.frame(from = "logitf", to = "logitfdepot", stringsAsFactors = FALSE))
   expect_identical(plan$pairs$old, "logitf")
   expect_identical(plan$problems, character(0))
-  expect_true(any(grepl("f(depot) <- f_oral", strsplit(plan$text, "\n")[[1]], fixed = TRUE)))
+  expect_identical(strsplit(plan$text, "\n")[[1]][[8L]], "    f(depot) <- f_oral")
   # Where the same name is both a variable and a call, the text cannot be
   # rewritten for one and not the other, so the rename is refused.
   both <- sub("f_oral <- expit(logitf)", "f <- expit(logitf)", model, fixed = TRUE)
@@ -408,7 +409,7 @@ test_that("a name rxode2 reserves is never renamed", {
   root <- .renameFixture(model)
   file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
   plan <- tool$planModel(file, data.frame(from = "lt", to = "ltime_scale", stringsAsFactors = FALSE))
-  expect_true("a name rxode2 reserves: t" %in% plan$problems)
+  expect_identical(plan$problems, "a name rxode2 reserves: t")
 })
 
 test_that("the initial condition of a state follows a rename of the state", {
@@ -529,4 +530,112 @@ test_that("a malformed map is refused before any file is read", {
   )
   map <- tool$readRenameMap(write(c("model\tfrom\tto", "*\tlvd\tlvc", "*\tlvd\tlvc")))
   expect_identical(nrow(map), 1L)
+})
+
+test_that("a numbered per-occasion random effect follows its parameter", {
+  tool <- .renameTool()
+  symbols <- c("lclg", "clg", "etalclg", "etaiov_clg_1", "etaiov_clg_2", "iov_clg", "etaiov_clg_fed", "etaiov_clgx_1")
+  pairs <- tool$derivedPairs("lclg", "lcl_glucose", symbols)
+  expect_identical(
+    pairs[order(pairs$old), ],
+    data.frame(
+      old = c("clg", "etaiov_clg_1", "etaiov_clg_2", "etalclg", "iov_clg", "lclg"),
+      new = c(
+        "cl_glucose",
+        "etaiov_cl_glucose_1",
+        "etaiov_cl_glucose_2",
+        "etalcl_glucose",
+        "iov_cl_glucose",
+        "lcl_glucose"
+      ),
+      stringsAsFactors = FALSE
+    ),
+    ignore_attr = "row.names"
+  )
+  # `etalcl_1` beside a parameter `lcl_1` is that parameter's own effect.
+  own <- tool$derivedPairs("lcl", "lcl_total", c("lcl", "cl", "lcl_1", "etalcl", "etalcl_1"))
+  expect_identical(sort(own$old), c("cl", "etalcl", "lcl"))
+})
+
+test_that("a derived spelling that belongs to a longer name of the model is left alone", {
+  tool <- .renameTool()
+  # The error of the output `Cc_unbound`, and an effect on `v_central`.
+  residual <- tool$derivedPairs("Cc", "Cplasma", c("Cc", "Cc_unbound", "propSd_Cc", "propSd_Cc_unbound", "addSd_Cc_iv"))
+  expect_identical(sort(residual$old), c("Cc", "addSd_Cc_iv", "propSd_Cc"))
+  expect_identical(residual$new[residual$old == "addSd_Cc_iv"], "addSd_Cplasma_iv")
+  effect <- tool$derivedPairs(
+    "central",
+    "plasma",
+    c("central", "lv_central", "v_central", "cov_wt_v_central", "cov_wt_central")
+  )
+  expect_identical(sort(effect$old), c("central", "cov_wt_central"))
+  expect_identical(effect$new[effect$old == "cov_wt_central"], "cov_wt_plasma")
+  # No name to derive from is no pair, not an error.
+  expect_identical(nrow(tool$derivedPairs("lka", "lktr", character())), 0L)
+})
+
+test_that("a map that swaps two names swaps them in an article's prose as in its code", {
+  tool <- .renameTool()
+  pairs <- data.frame(old = c("lka", "lktr"), new = c("lktr", "lka"), stringsAsFactors = FALSE)
+  res <- tool$renameRmd(
+    paste(c("Here `lka` and `lktr`, but not `lkax` or lka.", "```{r}", "x <- lka + lktr", "```"), collapse = "\n"),
+    pairs
+  )
+  expect_identical(
+    strsplit(res$text, "\n", fixed = TRUE)[[1L]],
+    c("Here `lktr` and `lka`, but not `lkax` or lka.", "```{r}", "x <- lktr + lka", "```")
+  )
+  expect_identical(res$unparsed, 0L)
+})
+
+test_that("empty code, a blank chunk and an empty map are left as written", {
+  tool <- .renameTool()
+  pairs <- data.frame(old = "lka", new = "lktr", stringsAsFactors = FALSE)
+  none <- pairs[0L, ]
+  expect_identical(tool$renameRText("", pairs), "")
+  expect_identical(tool$renameRCode(c("", "  "), pairs), c("", "  "))
+  blank <- paste(c("`lka`", "```{r}", "", "```", "```{r}", "lka", "```"), collapse = "\n")
+  res <- tool$renameRmd(blank, pairs)
+  expect_identical(res$unparsed, 0L)
+  expect_identical(res$text, paste(c("`lktr`", "```{r}", "", "```", "```{r}", "lktr", "```"), collapse = "\n"))
+  expect_identical(tool$renameRmd(blank, none), list(text = blank, unparsed = 0L))
+  expect_identical(tool$renameRText("x <- lka", none), "x <- lka")
+})
+
+test_that("an analysis column in a model's test file is not taken for the parameter", {
+  tool <- .renameTool()
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  ini({",
+    "    ltmax <- 1",
+    "    lcl <- 1",
+    "  })",
+    "  model({",
+    "    tmax <- exp(ltmax)",
+    "    cl <- exp(lcl)",
+    "    d/dt(central) <- -cl * central / tmax",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  test <- file.path(root, "tests", "testthat", "test-Fixture_2020_drug.R")
+  writeLines(
+    c("nca <- PKNCA::PKNCAdata(conc, dose, intervals = data.frame(tmax = TRUE))", "ini(mod, ltmax = 2, lcl = 3)"),
+    test
+  )
+  map <- data.frame(
+    model = "Fixture_2020_drug",
+    from = c("ltmax", "lcl"),
+    to = c("ltime_peak", "lcl_total"),
+    stringsAsFactors = FALSE
+  )
+  res <- suppressMessages(tool$renameNames(map, root = root))
+  expect_identical(
+    readLines(test),
+    c(
+      "nca <- PKNCA::PKNCAdata(conc, dose, intervals = data.frame(tmax = TRUE))",
+      "ini(mod, ltime_peak = 2, lcl_total = 3)"
+    )
+  )
+  expect_identical(res$held, test)
 })

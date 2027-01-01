@@ -6,7 +6,8 @@
   script <- file.path(.sourceTreeRoot(), "data-raw", "declare-names.R")
   .skipIfNoSourceTree(script, "data-raw/declare-names.R")
   env <- new.env()
-  sys.source(script, envir = env)
+  # The tool reads data-raw/name-tools.R by its path from the package root.
+  withr::with_dir(.sourceTreeRoot(), sys.source(script, envir = env))
   env
 }
 
@@ -137,4 +138,60 @@ test_that("a declaration that is not a literal, or carries a comment, is left to
   expect_error(tool$addDeclarations(computed, "lk_depot_gut"), "not a literal character vector")
   commented <- .declareFixture("  paper_specific_parameters <- c(\"inter\") # Table 2")
   expect_error(tool$addDeclarations(commented, "lk_depot_gut"), "carries a comment")
+})
+
+# A package root holding one model that uses an unregistered parameter and
+# declares a registered one.
+.declareRoot <- function(env = parent.frame()) {
+  root <- withr::local_tempdir(.local_envir = env)
+  dir.create(file.path(root, "inst", "modeldb", "specificDrugs"), recursive = TRUE)
+  writeLines(
+    c(
+      "Fixture_2020_drug <- function() {",
+      "  paper_specific_parameters <- c(\"lcl\")",
+      "  ini({",
+      "    lcl <- 1",
+      "    lzzq_only_here <- 1",
+      "  })",
+      "  model({",
+      "    d/dt(central) <- -exp(lcl) * exp(lzzq_only_here) * central",
+      "  })",
+      "}"
+    ),
+    file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  )
+  root
+}
+
+test_that("declareNames declares what a model needs, prunes on request and writes only when asked", {
+  tool <- .declareTool()
+  root <- .declareRoot()
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  before <- readLines(file)
+  res <- suppressMessages(tool$declareNames("Fixture_2020_drug", write = FALSE, root = root, prune = TRUE))
+  expect_identical(res, list(declared = "Fixture_2020_drug", collisions = list()))
+  expect_identical(readLines(file), before)
+  suppressMessages(tool$declareNames("Fixture_2020_drug", root = root))
+  expect_identical(readLines(file)[[2L]], "  paper_specific_parameters <- c(\"lcl\", \"lzzq_only_here\")")
+  suppressMessages(tool$declareNames("Fixture_2020_drug", root = root, prune = TRUE))
+  expect_identical(readLines(file)[[2L]], "  paper_specific_parameters <- c(\"lzzq_only_here\")")
+  # Nothing left to declare: the file is not rewritten and no model is listed.
+  settled <- suppressMessages(tool$declareNames("Fixture_2020_drug", root = root, prune = TRUE))
+  expect_identical(settled, list(declared = character(), collisions = list()))
+  expect_identical(suppressMessages(tool$declareNames(character(), root = root))$declared, character())
+  expect_error(tool$declareNames("Ghost_1999_drug", root = root), "no such model: Ghost_1999_drug", fixed = TRUE)
+})
+
+test_that("model files are found at any depth, and one name with two files is an error", {
+  tool <- .declareTool()
+  root <- .declareRoot()
+  dir <- file.path(root, "inst", "modeldb")
+  files <- tool$modelFiles(dir)
+  expect_identical(files, c(Fixture_2020_drug = file.path(dir, "specificDrugs", "Fixture_2020_drug.R")))
+  expect_identical(tool$modelFile("Fixture_2020_drug", files), unname(files))
+  expect_error(tool$modelFile("Ghost_1999_drug", files), "no such model: Ghost_1999_drug", fixed = TRUE)
+  file.copy(files, file.path(dir, "Fixture_2020_drug.R"))
+  expect_error(tool$modelFiles(dir), "more than one file for model(s): Fixture_2020_drug", fixed = TRUE)
+  empty <- withr::local_tempdir()
+  expect_identical(unname(tool$modelFiles(empty)), character())
 })

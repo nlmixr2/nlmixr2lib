@@ -44,6 +44,8 @@ Checks performed:
     (`v_bm`, `vbc`, `ka2`), unless the entry says why in `short_name_kept`;
   \item covariate canonicals that are not ALL CAPS and whose entry does not
     set `case_exempt`, and exemptions that no longer exempt anything;
+  \item a name, or a former name, that YAML read as a logical or a number
+    because it is not quoted (`n`, `yes`);
   \item when `root` is given, an entry file that writes `names` or
     `pattern` as a scalar instead of a list, and an entry file whose name
     starts with `_`, which the build does not read.

@@ -443,13 +443,13 @@ Hopkins_2024_amisulpride <- function() {
     etaiov_ltlag2_6 ~ fixed(0.0103)  # BLOCK(7) SAME
     etaiov_ltlag2_7 ~ fixed(0.0103)  # BLOCK(7) SAME
 
-    etaiov_ltlag3_1 ~ 0.00964         # PK $OMEGA BLOCK(7) element (4,4) = 0.00964, ALAG3 IOV
-    etaiov_ltlag3_2 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_3 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_4 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_5 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_6 ~ fixed(0.00964)  # BLOCK(7) SAME
-    etaiov_ltlag3_7 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_1 ~ 0.00964         # PK $OMEGA BLOCK(7) element (4,4) = 0.00964, ALAG3 IOV
+    etaiov_ltlag_increment_late_2 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_3 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_4 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_5 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_6 ~ fixed(0.00964)  # BLOCK(7) SAME
+    etaiov_ltlag_increment_late_7 ~ fixed(0.00964)  # BLOCK(7) SAME
 
     etaiov_lf1_1 ~ 0.165         # PK $OMEGA BLOCK(7) element (5,5) = 0.165, F1 IOV
     etaiov_lf1_2 ~ fixed(0.165)  # BLOCK(7) SAME
@@ -539,8 +539,8 @@ Hopkins_2024_amisulpride <- function() {
       oc4 * etaiov_lq_4 + oc5 * etaiov_lq_5 + oc6 * etaiov_lq_6 + oc7 * etaiov_lq_7
     iov_ltlag2 <- oc1 * etaiov_ltlag2_1 + oc2 * etaiov_ltlag2_2 + oc3 * etaiov_ltlag2_3 +
       oc4 * etaiov_ltlag2_4 + oc5 * etaiov_ltlag2_5 + oc6 * etaiov_ltlag2_6 + oc7 * etaiov_ltlag2_7
-    iov_ltlag_increment_late <- oc1 * etaiov_ltlag3_1 + oc2 * etaiov_ltlag3_2 + oc3 * etaiov_ltlag3_3 +
-      oc4 * etaiov_ltlag3_4 + oc5 * etaiov_ltlag3_5 + oc6 * etaiov_ltlag3_6 + oc7 * etaiov_ltlag3_7
+    iov_ltlag_increment_late <- oc1 * etaiov_ltlag_increment_late_1 + oc2 * etaiov_ltlag_increment_late_2 + oc3 * etaiov_ltlag_increment_late_3 +
+      oc4 * etaiov_ltlag_increment_late_4 + oc5 * etaiov_ltlag_increment_late_5 + oc6 * etaiov_ltlag_increment_late_6 + oc7 * etaiov_ltlag_increment_late_7
     iov_lf1 <- oc1 * etaiov_lf1_1 + oc2 * etaiov_lf1_2 + oc3 * etaiov_lf1_3 +
       oc4 * etaiov_lf1_4 + oc5 * etaiov_lf1_5 + oc6 * etaiov_lf1_6 + oc7 * etaiov_lf1_7
     iov_lf2 <- oc1 * etaiov_lf2_1 + oc2 * etaiov_lf2_2 + oc3 * etaiov_lf2_3 +

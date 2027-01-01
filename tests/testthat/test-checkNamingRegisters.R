@@ -105,10 +105,47 @@ test_that("checkNamingRegisters detects each defect class it claims to", {
   expect_identical(issues$detail[issues$check == "duplicate-canonical"], "also in DUP.yaml")
 })
 
+test_that("a name YAML reads as a logical or a number is reported", {
+  tmp <- .registerFixture(
+    list(covariates = list("CLEAN.yaml" = list(names = "CLEAN", type = "binary", example_models = .real))),
+    model = "x <- CLEAN + POWN"
+  )
+  covariates <- file.path(tmp, "data-raw", "registers", "covariates")
+  writeLines(
+    c(
+      "names:",
+      "- POWN",
+      "- yes",
+      "type: binary",
+      "former_names:",
+      "- name: n",
+      "  now: POWN",
+      "  models: 2",
+      "  step: one-meaning",
+      "- name: \"y\"",
+      "  now: 12",
+      "  models: 1",
+      "  step: one-meaning",
+      paste("example_models:", "[", .real, "]")
+    ),
+    file.path(covariates, "POWN.yaml")
+  )
+  issues <- checkNamingRegisters(tmp)
+  issues <- issues[issues$check == "name-not-text", ]
+  expect_identical(issues$file, rep("POWN.yaml", 3L))
+  expect_identical(
+    issues$detail,
+    c(
+      "`names` holds a name YAML read as TRUE; quote it",
+      "`former_names: name` holds a name YAML read as FALSE; quote it",
+      "`former_names: now` holds a name YAML read as 12; quote it"
+    )
+  )
+})
+
 test_that("a register with no `type` field is not asked for one", {
   # The qualifier schema gives choices for `type_qualifier` and has no `type`.
-  # Reading the choices with `$type` partial-matched `type_qualifier`, so every
-  # entry was reported as having no type.
+  # `$type` would partial-match `type_qualifier`; the check reads `[["type"]]`.
   tmp <- .registerFixture(
     list(
       qualifiers = list(

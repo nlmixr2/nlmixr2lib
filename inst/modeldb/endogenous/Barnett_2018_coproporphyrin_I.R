@@ -100,9 +100,9 @@ Barnett_2018_coproporphyrin_I <- function() {
     etaiov_ksyn_1 ~ 0.00302         # Table 1, CPI IOV ksyn = 5.5%  CV (RSE 45.6%); log(1 + 0.055^2) = 0.00302
     etaiov_ksyn_2 ~ fix(0.00302)
     etaiov_ksyn_3 ~ fix(0.00302)
-    etaiov_clb_1  ~ 0.03294         # Table 1, CPI IOV CLb  = 18.3% CV (RSE 38%);   log(1 + 0.183^2) = 0.03294
-    etaiov_clb_2  ~ fix(0.03294)
-    etaiov_clb_3  ~ fix(0.03294)
+    etaiov_cl_biliary_1  ~ 0.03294         # Table 1, CPI IOV CLb  = 18.3% CV (RSE 38%);   log(1 + 0.183^2) = 0.03294
+    etaiov_cl_biliary_2  ~ fix(0.03294)
+    etaiov_cl_biliary_3  ~ fix(0.03294)
 
     # Residual error -- combined additive + proportional for both
     # plasma and urine, with the plasma additive component fixed and
@@ -121,7 +121,7 @@ Barnett_2018_coproporphyrin_I <- function() {
     oc3 <- (OCC == 3)
 
     iov_ksyn <- oc1 * etaiov_ksyn_1 + oc2 * etaiov_ksyn_2 + oc3 * etaiov_ksyn_3
-    iov_cl_biliary  <- oc1 * etaiov_clb_1  + oc2 * etaiov_clb_2  + oc3 * etaiov_clb_3
+    iov_cl_biliary  <- oc1 * etaiov_cl_biliary_1  + oc2 * etaiov_cl_biliary_2  + oc3 * etaiov_cl_biliary_3
 
     # Individual typical-value parameters with log-normal IIV / IOV.
     ksyn <- exp(lksyn + etalksyn + iov_ksyn)

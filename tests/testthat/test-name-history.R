@@ -7,7 +7,8 @@
   script <- file.path(.sourceTreeRoot(), "data-raw", "name-history.R")
   .skipIfNoSourceTree(script, "data-raw/name-history.R")
   env <- new.env()
-  sys.source(script, envir = env)
+  # The tool reads data-raw/name-tools.R by its path from the package root.
+  withr::with_dir(.sourceTreeRoot(), sys.source(script, envir = env))
   env
 }
 
@@ -139,4 +140,113 @@ test_that("every register entry carries the former names the ledger gives it", {
   .skipIfNoSourceTree(file.path(root, "data-raw/registers"), "data-raw/registers/")
   outOfDate <- suppressMessages(tool$formerNames(write = FALSE, root = root))
   expect_identical(basename(outOfDate), character())
+})
+
+test_that("a former name that YAML would read as a logical or a number is quoted", {
+  tool <- .historyTool()
+  rows <- data.frame(
+    from = c("n", "lbeta", "yes"),
+    to = c("pow_tumor_capacity", "y", "lkinfect"),
+    models = c(2L, 1L, 3L),
+    step = "one-meaning",
+    stringsAsFactors = FALSE
+  )
+  lines <- tool$formerNameLines(rows)
+  expect_identical(
+    lines,
+    c(
+      "former_names:",
+      "- name: \"n\"",
+      "  now: pow_tumor_capacity",
+      "  models: 2",
+      "  step: one-meaning",
+      "- name: lbeta",
+      "  now: \"y\"",
+      "  models: 1",
+      "  step: one-meaning",
+      "- name: \"yes\"",
+      "  now: lkinfect",
+      "  models: 3",
+      "  step: one-meaning"
+    )
+  )
+  read <- yaml::yaml.load(paste(lines, collapse = "\n"))$former_names
+  expect_identical(vapply(read, `[[`, "", "name"), rows$from)
+  expect_identical(vapply(read, `[[`, "", "now"), rows$to)
+  expect_identical(tool$formerNameLines(rows[0L, ]), "former_names:")
+})
+
+# A package root under git with one committed model, for what the ledger reads
+# from HEAD.
+.historyRepo <- function(env = parent.frame()) {
+  skip_if(!nzchar(Sys.which("git")), "git is not available")
+  root <- withr::local_tempdir(.local_envir = env)
+  dir.create(file.path(root, "inst", "modeldb", "specificDrugs"), recursive = TRUE)
+  dir.create(file.path(root, "data-raw", "name-history"), recursive = TRUE)
+  writeLines(.historyModel, file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R"))
+  writeLines(
+    c("step\tdate\ttitle\trule", "one-meaning\t2026-12-29\tOne meaning\tA rule."),
+    file.path(root, "data-raw", "name-history", "steps.tsv")
+  )
+  writeLines("step\tcommit\tmodel\tkind\tfrom\tto\treason", file.path(root, "data-raw", "name-history", "renames.tsv"))
+  git <- function(...) system2("git", c("-C", shQuote(root), ...), stdout = FALSE, stderr = FALSE)
+  git("init", "-q")
+  git("add", "-A")
+  status <- git("-c", "user.name=fixture", "-c", "user.email=fixture@example.org", "commit", "-q", "-m", "fixture")
+  skip_if(status != 0L, "git could not commit the fixture")
+  root
+}
+
+test_that("--record writes the renames the working tree shows, from any root", {
+  tool <- .historyTool()
+  root <- .historyRepo()
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  writeLines(gsub("\\bbeta\\b", "kinfect", gsub("lbeta", "lkinfect", .historyModel)), file)
+  untracked <- file.path(root, "inst", "modeldb", "specificDrugs", "New_2021_drug.R")
+  writeLines(sub("Fixture_2020_drug", "New_2021_drug", .historyModel), untracked)
+  map <- file.path(root, "map.tsv")
+  writeLines(
+    c(
+      "model\tfrom\tto\treason",
+      "*\tlbeta\tlkinfect\tinfection rate",
+      "Fixture_2020_drug\tinfected\tinfected_cells\tnot applied",
+      "Ghost_1999_drug\tlbeta\tlkinfect\tno such model"
+    ),
+    map
+  )
+  expect_identical(tool$changedModels(root), c("Fixture_2020_drug", "New_2021_drug"))
+  expect_message(
+    new <- tool$recordRenames("one-meaning", map, root = root),
+    "1 rename(s) recorded for step `one-meaning`; 3 not applied and not recorded",
+    fixed = TRUE
+  )
+  expect_identical(
+    unlist(new[1L, ], use.names = FALSE),
+    c("one-meaning", "", "Fixture_2020_drug", "parameter", "lbeta", "lkinfect", "infection rate")
+  )
+  ledger <- tool$readTsv(file.path(root, "data-raw", "name-history", "renames.tsv"))
+  expect_identical(ledger$from, "lbeta")
+  # A second run records nothing twice.
+  again <- suppressMessages(tool$recordRenames("one-meaning", map, root = root))
+  expect_identical(nrow(again), 0L)
+  expect_identical(nrow(tool$readTsv(file.path(root, "data-raw", "name-history", "renames.tsv"))), 1L)
+  expect_error(tool$recordRenames("no-such-step", map, root = root), "is not a step of", fixed = TRUE)
+  expect_true(is.na(tool$headText(untracked, root)))
+})
+
+test_that("a `*` row reaches every changed model that has no row of its own", {
+  tool <- .historyTool()
+  map <- data.frame(
+    model = c("*", "*", "A_2020_x"),
+    from = c("lbeta", "lgamma", "lbeta"),
+    to = c("lkinfect", "lhill", "lkgrow"),
+    reason = "",
+    stringsAsFactors = FALSE
+  )
+  out <- tool$expandEveryModel(map, c("A_2020_x", "B_2021_y"))
+  expect_identical(
+    paste(out$model, out$from, out$to),
+    c("A_2020_x lbeta lkgrow", "A_2020_x lgamma lhill", "B_2021_y lbeta lkinfect", "B_2021_y lgamma lhill")
+  )
+  expect_identical(nrow(tool$expandEveryModel(map, character())), 1L)
 })

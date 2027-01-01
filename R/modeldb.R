@@ -605,6 +605,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
   rows <- vector("list", length(filesToLoad))
   miss <- logical(length(filesToLoad))
   namesOnly <- logical(length(filesToLoad))
+  unchecked <- logical(length(filesToLoad))
   packageDir <- if (length(filesToLoad) > 0L) .packageDirOfModelFile(file.path(dir, filesToLoad[1L]))
   for (i in seq_along(filesToLoad)) {
     cached <- entries[[filesToLoad[i]]]
@@ -621,12 +622,24 @@ addFileToModelDb <- function(dir, file, modeldb) {
       next
     }
     namesOnly[i] <- action == "names"
+    unchecked[i] <- action == "unchecked"
     if (!namesOnly[i]) {
       message("modeldb cache hit: ", filesToLoad[i])
     }
     row <- cached$row
     row$filename <- file.path(dir, filesToLoad[i])
     rows[[i]] <- row
+  }
+  if (any(unchecked)) {
+    warning(
+      sprintf(
+        "modeldb: %d cached model(s) have no naming facts, so their names were not re-checked: %s. ",
+        sum(unchecked),
+        paste(utils::head(filesToLoad[unchecked], 5L), collapse = ", ")
+      ),
+      "NLMIXR2LIB_MODELDB_RECHECK_ALL=1 builds and checks them.",
+      call. = FALSE
+    )
   }
   if (any(namesOnly)) {
     if (reloadRegisters) {
@@ -678,13 +691,18 @@ addFileToModelDb <- function(dir, file, modeldb) {
 }
 
 # What a cached model whose file is unchanged needs before its row is used.
-#   "use"    its verdict is current, or is stale and no re-check was asked for
-#   "names"  re-run the naming checks from its cached facts; no model is built
-#   "build"  build the model again
+#   "use"        its verdict is current, or is stale and no re-check was asked for
+#   "names"      re-run the naming checks from its cached facts; no model is built
+#   "build"      build the model again
+#   "unchecked"  use the row: only the names were to be re-checked, and the entry
+#                has no facts to check them from
 # The naming checks depend on the registers and the other checks do not, so a
 # register edit alone never needs a model built. A checker edit does, unless
 # only the names are to be re-checked (.modeldbRecheckNames()), which keeps the
-# earlier verdict of the other checks.
+# earlier verdict of the other checks. `conventionSig` of an entry is what all
+# of its checks ran against and `namesSig` what its names did, so a names-only
+# re-check after a checker edit is not repeated, and does not hide the entry
+# from a later full re-check.
 .modeldbCachedAction <- function(
   cached,
   conventionSig,
@@ -694,17 +712,22 @@ addFileToModelDb <- function(dir, file, modeldb) {
   if (identical(cached$conventionSig, conventionSig) || !(recheckAll || recheckNames)) {
     return("use")
   }
+  if (!recheckAll && identical(cached$namesSig, conventionSig)) {
+    return("use")
+  }
   haveFacts <- identical(cached$facts$version, .namingFactsVersion)
   sameChecker <- identical(cached$conventionSig$checkerHash, conventionSig$checkerHash)
   if (haveFacts && (sameChecker || !recheckAll)) {
     return("names")
   }
-  if (recheckAll) "build" else "use"
+  if (recheckAll) "build" else "unchecked"
 }
 
 # Re-run the naming checks for cached models from their facts. A model that now
 # has an error is reported and loses its cache entry, as a built model with an
-# error does; a clean one is stamped with the signature it was checked against.
+# error does. A clean one is stamped with what its names were checked against
+# (`namesSig`); its `conventionSig` takes the registers and keeps the checker
+# its other checks ran under.
 # The checks take some tens of milliseconds a model, which is minutes for the
 # library in one process, so they are shared between `workers` processes as a
 # build's misses are.
@@ -722,7 +745,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
       acc$entries[[f]] <- NULL
       withError <- withError + 1L
     } else {
-      acc$entries[[f]]$conventionSig <- acc$conventionSig
+      acc$entries[[f]] <- .modeldbStampNamesChecked(acc$entries[[f]], acc$conventionSig)
     }
   }
   message(sprintf(
@@ -731,6 +754,14 @@ addFileToModelDb <- function(dir, file, modeldb) {
     withError
   ))
   invisible(NULL)
+}
+
+.modeldbStampNamesChecked <- function(entry, conventionSig) {
+  entry$namesSig <- conventionSig
+  checkedAll <- conventionSig
+  checkedAll["checkerHash"] <- list(entry$conventionSig$checkerHash)
+  entry$conventionSig <- checkedAll
+  entry
 }
 
 # The error-severity findings of the naming checks for each of `files`, from
@@ -785,8 +816,13 @@ addFileToModelDb <- function(dir, file, modeldb) {
     plan$workers,
     start = function(idx) {
       .modeldbStartWorker(
-        .modeldbNamesWorkerMain,
-        list(loader = loader, dir = dir, files = files[idx], facts = facts[idx], registers = registers),
+        .modeldbWorkerMain,
+        list(
+          loader = loader,
+          registers = registers,
+          task = ".modeldbNamingErrors",
+          args = list(dir = dir, files = files[idx], facts = facts[idx])
+        ),
         files = files[idx],
         hashes = rep(NA_character_, length(idx))
       )
@@ -941,7 +977,12 @@ addFileToModelDb <- function(dir, file, modeldb) {
     start = function(idx) {
       .modeldbStartWorker(
         .modeldbWorkerMain,
-        list(loader = loader, dir = dir, files = files[idx], hashes = hashes[idx], registers = registers),
+        list(
+          loader = loader,
+          registers = registers,
+          task = ".modeldbProcessFiles",
+          args = list(dir = dir, files = files[idx], hashes = hashes[idx])
+        ),
         files = files[idx],
         hashes = hashes[idx]
       )
@@ -1091,10 +1132,11 @@ addFileToModelDb <- function(dir, file, modeldb) {
 
 # Runs in a callr process, whose copy of this function has the global
 # environment as its enclosure, so it reaches the package only through `::`
-# and asNamespace(). Coverage tools do not trace that process; the parallel
+# and asNamespace(). `task` names the package function the worker runs on
+# `args`, after loading the package and the caller's registers. Coverage tools do not trace that process; the parallel
 # test in test-modeldb.R checks its results against a serial build.
 # nocov start
-.modeldbWorkerMain <- function(loader, dir, files, hashes, registers) {
+.modeldbWorkerMain <- function(loader, registers, task, args) {
   if (identical(loader$type, "source")) {
     pkgload::load_all(loader$path, quiet = TRUE, helpers = FALSE, attach_testthat = FALSE)
   } else {
@@ -1102,18 +1144,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
   }
   ns <- asNamespace("nlmixr2lib")
   get(".modeldbSeedRegisters", envir = ns)(registers)
-  get(".modeldbProcessFiles", envir = ns)(dir, files, hashes)
-}
-
-.modeldbNamesWorkerMain <- function(loader, dir, files, facts, registers) {
-  if (identical(loader$type, "source")) {
-    pkgload::load_all(loader$path, quiet = TRUE, helpers = FALSE, attach_testthat = FALSE)
-  } else {
-    loadNamespace("nlmixr2lib", lib.loc = dirname(loader$path))
-  }
-  ns <- asNamespace("nlmixr2lib")
-  get(".modeldbSeedRegisters", envir = ns)(registers)
-  get(".modeldbNamingErrors", envir = ns)(dir, files, facts)
+  do.call(get(task, envir = ns), args)
 }
 # nocov end
 
@@ -1165,7 +1196,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
 }
 
 # Build the global signature used to invalidate all entries at once. Changes to
-# the code that extracts a row or its naming facts (.modeldbRowFunctions) or to
+# the code that extracts a row or its naming facts (.modeldbCodeClosure()) or to
 # any upstream parser version force a full rebuild. The convention checker and the registers are NOT here; they are
 # recorded per entry by .modeldbConventionSig(), because they change the
 # verdict and not the row. Silent upstream breakage without a version bump is
@@ -1182,35 +1213,65 @@ addFileToModelDb <- function(dir, file, modeldb) {
   )
 }
 
-# The functions that decide what a cache entry holds: the row and the naming
-# facts. Anything else in this file (the cache, the workers, the navbar) can
-# change without a cached row or its facts going stale.
-.modeldbRowFunctions <- c(
-  ".modeldbFileRow",
-  ".modelDosingCmts",
-  ".depotFeedsCentral",
-  ".centralIsDosed",
-  ".isInflowTerm",
-  ".anyTermHasFactor",
-  ".getVarLhs",
-  ".parseModelLabel",
-  ".parseModelCategory",
-  ".modelFileAuthorYear",
-  ".modelNamingFacts",
-  ".nestedEtaRows",
-  ".nestingArticleCandidates",
-  ".modeldbArticleHashes"
-)
+# The function that decides what a cache entry holds, the row and the naming
+# facts, and the convention checker it calls. Every object of the package that
+# the first reaches without going through the second is hashed into the global
+# signature; the checker changes the verdict and not the row, and
+# .modeldbConventionSig() records it per entry. Anything else in this file (the
+# cache, the workers, the navbar) can change without a cached row or its facts
+# going stale.
+.modeldbRowRoot <- ".modeldbFileRow"
+.modeldbRowBoundary <- "checkModelConventions"
 
-# md5 of the code of .modeldbRowFunctions as loaded, which is the code a build
-# runs. The body is deparsed, so a comment or a reformat changes nothing.
-.modeldbRowCodeHash <- function(functions = .modeldbRowFunctions) {
-  ns <- asNamespace("nlmixr2lib")
-  code <- unlist(lapply(functions, function(f) {
-    fn <- get(f, envir = ns)
-    c(f, deparse(formals(fn)), deparse(body(fn)))
+# The names of the objects of `ns` that `roots` reach: the functions they call
+# and the constants they read, followed through every function but those in
+# `boundary`. A name is matched as a symbol anywhere in a function, so a local
+# variable spelled like a package object adds that object; the set can only be
+# too large.
+.modeldbCodeClosure <- function(
+  roots = .modeldbRowRoot,
+  boundary = .modeldbRowBoundary,
+  ns = asNamespace("nlmixr2lib")
+) {
+  known <- ls(ns, all.names = TRUE)
+  missing <- setdiff(c(roots, boundary), known)
+  if (length(missing) > 0L) {
+    stop("not an object of the package: ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  seen <- character()
+  todo <- roots
+  while (length(todo) > 0L) {
+    name <- todo[[1L]]
+    todo <- todo[-1L]
+    seen <- c(seen, name)
+    obj <- get(name, envir = ns)
+    if (is.function(obj)) {
+      used <- c(all.names(body(obj)), unlist(lapply(formals(obj), all.names), use.names = FALSE))
+      todo <- union(todo, setdiff(intersect(used, known), c(seen, boundary)))
+    }
+  }
+  .collateSort(seen)
+}
+
+# md5 of the code .modeldbCodeClosure() names, as loaded, which is the code a
+# build runs. A function is deparsed, so a comment or a reformat changes
+# nothing; an environment is a session's memo and has no code.
+.modeldbRowCodeHash <- function(
+  roots = .modeldbRowRoot,
+  boundary = .modeldbRowBoundary,
+  ns = asNamespace("nlmixr2lib")
+) {
+  code <- unlist(lapply(.modeldbCodeClosure(roots, boundary, ns), function(name) {
+    obj <- get(name, envir = ns)
+    if (is.function(obj)) {
+      c(name, deparse(formals(obj)), deparse(body(obj)))
+    } else if (is.environment(obj)) {
+      name
+    } else {
+      c(name, deparse(obj))
+    }
   }))
-  .modeldbTextHash(c(code, as.character(.namingFactsVersion), .namingMetaFields))
+  .modeldbTextHash(code)
 }
 
 .modeldbTextHash <- function(text) {
@@ -1290,8 +1351,8 @@ addFileToModelDb <- function(dir, file, modeldb) {
 }
 
 # The cache file of one global signature. Worktrees that differ in R, rxode2 or
-# the row-extraction code each keep their own file in the shared directory;
-# with a single file they took turns invalidating one another's cache.
+# the row-extraction code each keep their own file in the shared directory, so
+# that none of them invalidates another's cache.
 .modeldbCacheFile <- function(sig = NULL) {
   if (is.null(sig)) {
     return("modeldb-cache.rds")

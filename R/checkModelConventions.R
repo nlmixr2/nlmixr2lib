@@ -1315,18 +1315,24 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (is.null(ay)) model else paste(ay, collapse = "_")
 }
 
-# The right-hand side of `target <- ...` at the top level of the model function
-# assigned in `exprs` (one element of .parseModelFiles()), or NULL.
-.modelFileAssignment <- function(exprs, target) {
-  for (e in exprs) {
+# The top-level statements of the first model function assigned in `exprs` (one
+# element of .parseModelFiles()), or NULL when it assigns none.
+.modelFileStatements <- function(exprs) {
+  for (e in as.list(exprs)) {
     fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
     if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
-      for (st in as.list(fn[[3L]])) {
-        assigns <- is.call(st) && length(st) == 3L && is.name(st[[1L]]) && as.character(st[[1L]]) %in% c("<-", "=")
-        if (assigns && identical(st[[2L]], as.name(target))) {
-          return(st[[3L]])
-        }
-      }
+      return(as.list(fn[[3L]])[-1L])
+    }
+  }
+  NULL
+}
+
+# The right-hand side of `target <- ...` among .modelFileStatements(), or NULL.
+.modelFileAssignment <- function(exprs, target) {
+  for (st in .modelFileStatements(exprs)) {
+    assigns <- is.call(st) && length(st) == 3L && is.name(st[[1L]]) && as.character(st[[1L]]) %in% c("<-", "=")
+    if (assigns && identical(st[[2L]], as.name(target))) {
+      return(st[[3L]])
     }
   }
   NULL
@@ -1354,14 +1360,16 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # session: every covariate of every model checked afterwards is a lookup.
 # buildModelDb() refreshes it once at the start of a build and hands it to its
 # workers.
-.covariateUsage <- function(force = FALSE) {
+.covariateUsage <- function(force = FALSE, root = system.file("modeldb", package = "nlmixr2lib")) {
   if (force || is.null(.covariateRegisterCache$covariateUsage)) {
-    root <- system.file("modeldb", package = "nlmixr2lib")
-    .covariateRegisterCache$covariateUsage <- if (nzchar(root)) {
-      .covariateUsageFromSource(.parseModelFiles(root))
-    } else {
-      list()
+    if (!nzchar(root)) {
+      stop(
+        "the package has no model library (`system.file(\"modeldb\", package = \"nlmixr2lib\")` is empty), ",
+        "so which papers use a covariate column cannot be read",
+        call. = FALSE
+      )
     }
+    .covariateRegisterCache$covariateUsage <- .covariateUsageFromSource(.parseModelFiles(root))
   }
   .covariateRegisterCache$covariateUsage
 }
@@ -3069,17 +3077,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
   lapply(files, parse, keep.source = FALSE)
 }
 
-# The body of the `ini` or `model` block of `model`, a function assigned in
-# `exprs` (one element of .parseModelFiles()), or NULL when it has none.
+# The body of the `ini` or `model` block among .modelFileStatements(), or NULL
+# when the model has none.
 .modelFileBlock <- function(exprs, block) {
-  for (e in exprs) {
-    fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
-    if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
-      for (st in as.list(fn[[3L]])) {
-        if (is.call(st) && identical(st[[1L]], as.name(block)) && length(st) >= 2L) {
-          return(st[[2L]])
-        }
-      }
+  for (st in .modelFileStatements(exprs)) {
+    if (is.call(st) && identical(st[[1L]], as.name(block)) && length(st) >= 2L) {
+      return(st[[2L]])
     }
   }
   NULL

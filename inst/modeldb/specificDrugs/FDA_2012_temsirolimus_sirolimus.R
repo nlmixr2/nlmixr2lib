@@ -163,8 +163,8 @@ FDA_2012_temsirolimus_sirolimus <- function() {
     #   BOV Ka/F (eta6, eta7): 'same as above' = 71.1% CV -> 0.409142
     #   BOV V2/F (eta8, eta9): 8.1% CV (RSE 192.1%) -> log(0.081^2 + 1) = 0.0065395
     #   BOV CL/F (eta10, eta11): 7.7% CV (RSE 82.1%) -> log(0.077^2 + 1) = 0.0059115
-    etaiov_ka_1 ~ fixed(0.409142) # Table 11 (p. 27), eta6: BOV of Ka/F occasion 1, same variance as BSV Ka/F (71.1% CV)
-    etaiov_ka_2 ~ fixed(0.409142) # Table 11 (p. 27), eta7: BOV of Ka/F occasion 2, same variance as BSV Ka/F (71.1% CV)
+    etaiov_kmet_temsirolimus_sirolimus_1 ~ fixed(0.409142) # Table 11 (p. 27), eta6: BOV of Ka/F occasion 1, same variance as BSV Ka/F (71.1% CV)
+    etaiov_kmet_temsirolimus_sirolimus_2 ~ fixed(0.409142) # Table 11 (p. 27), eta7: BOV of Ka/F occasion 2, same variance as BSV Ka/F (71.1% CV)
     etaiov_vc_1 ~ 0.0065395 # Table 11 (p. 27), eta8: BOV of V2/F occasion 1 = 8.1% CV (RSE 192.1%)
     etaiov_vc_2 ~ fixed(0.0065395) # Table 11 (p. 27), eta9: BOV of V2/F occasion 2, shared variance with occasion 1
     etaiov_cl_1 ~ 0.0059115 # Table 11 (p. 27), eta10: BOV of CL/F occasion 1 = 7.7% CV (RSE 82.1%)
@@ -180,7 +180,7 @@ FDA_2012_temsirolimus_sirolimus <- function() {
     # Between-occasion variability indicators (OCC = 1 Cycle 1; OCC = 2 Cycle 2)
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
-    iov_kmet_temsirolimus_sirolimus <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
+    iov_kmet_temsirolimus_sirolimus <- oc1 * etaiov_kmet_temsirolimus_sirolimus_1 + oc2 * etaiov_kmet_temsirolimus_sirolimus_2
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
 

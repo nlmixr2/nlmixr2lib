@@ -191,12 +191,12 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     etaiov_ka_4 ~ fixed(0.653) # $OMEGA BLOCK(1) SAME
     etaiov_ka_5 ~ fixed(0.653) # $OMEGA BLOCK(1) SAME
     etaiov_ka_6 ~ fixed(0.653) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_1 ~ 0.294 # Table 5 'IOV Frsw' 0.294 (logit scale); ESM output OMEGA(21,21) 2.94E-01
-    etaiov_fsw_2 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_3 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_4 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_5 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_6 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_1 ~ 0.294 # Table 5 'IOV Frsw' 0.294 (logit scale); ESM output OMEGA(21,21) 2.94E-01
+    etaiov_f_swallowed_2 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_3 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_4 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_5 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_6 ~ fixed(0.294) # $OMEGA BLOCK(1) SAME
     etaiov_ktr_1 ~ 0.353 # Table 5 'IOV Ktr' 65.1% CV; ESM output OMEGA(27,27) 3.53E-01
     etaiov_ktr_2 ~ fixed(0.353) # $OMEGA BLOCK(1) SAME
     etaiov_ktr_3 ~ fixed(0.353) # $OMEGA BLOCK(1) SAME
@@ -222,8 +222,8 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
       oc5 * etaiov_fcentral_5 + oc6 * etaiov_fcentral_6
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2 + oc3 * etaiov_ka_3 +
       oc4 * etaiov_ka_4 + oc5 * etaiov_ka_5 + oc6 * etaiov_ka_6
-    iov_f_swallowed <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2 + oc3 * etaiov_fsw_3 +
-      oc4 * etaiov_fsw_4 + oc5 * etaiov_fsw_5 + oc6 * etaiov_fsw_6
+    iov_f_swallowed <- oc1 * etaiov_f_swallowed_1 + oc2 * etaiov_f_swallowed_2 + oc3 * etaiov_f_swallowed_3 +
+      oc4 * etaiov_f_swallowed_4 + oc5 * etaiov_f_swallowed_5 + oc6 * etaiov_f_swallowed_6
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2 + oc3 * etaiov_ktr_3 +
       oc4 * etaiov_ktr_4 + oc5 * etaiov_ktr_5 + oc6 * etaiov_ktr_6
 

@@ -4598,6 +4598,14 @@ test_that("the library's covariate usage is parsed once per session, not once pe
   nlmixr2lib:::.unregisteredCovariateIssues("assayBatch", entry, "Smith_2020_drug")
   nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", list(description = "x"), "Smith_2020_drug")
   expect_identical(parses$n, 0L)
+  # A package without its model library cannot say that no other paper uses a
+  # column, which an empty result would.
+  expect_error(
+    nlmixr2lib:::.covariateUsage(force = TRUE, root = ""),
+    "the package has no model library",
+    fixed = TRUE
+  )
+  expect_identical(parses$n, 0L)
   # buildModelDb() hands its workers what the parent read.
   nlmixr2lib:::.modeldbSeedRegisters(c(
     nlmixr2lib:::.modeldbRegisterSnapshot()[c("canonical", "parameters", "compartments")],
