@@ -1,0 +1,895 @@
+---
+title: "Atovaquone radiosensitization of malignant rhabdoid tumours (Xia 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atovaquone radiosensitization of malignant rhabdoid tumours (Xia 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r models}
+mouse <- rxode2::rxode(readModelDb("Xia_2025_atovaquone_radiation_mouse"))
+human <- rxode2::rxode(readModelDb("Xia_2025_atovaquone_radiation_human"))
+```
+
+* Citation: `r mouse$reference`
+* Article: <https://doi.org/10.1126/sciadv.adv2930>
+* Supplement (equations S1 to S5, Table S1): <https://doi.org/10.1126/sciadv.adv2930>
+
+Xia and colleagues repurposed atovaquone, an FDA-approved antimalarial and an
+inhibitor of mitochondrial complex III, as a radiosensitizer for paediatric
+malignant rhabdoid tumour. Atovaquone lowers the tumour's oxygen consumption,
+which relieves consumptive hypoxia and makes the tumour transiently much more
+radiosensitive. The paper pairs that biology with a mathematical model, fitted
+to individual mouse tumour growth curves and then projected to a virtual adult
+patient cohort, which is what this article reproduces.
+
+Two model files come from the paper, one per species, because the authors
+calibrated in the mouse and then carried the parameters forward to humans by
+allometric scaling rather than by fitting human data:
+
+* `Xia_2025_atovaquone_radiation_mouse` -- the calibrated A-204 xenograft model.
+* `Xia_2025_atovaquone_radiation_human` -- the same structure with every
+  parameter fixed at its allometric human projection.
+
+# Population
+
+The mouse model was fitted to 20 female athymic nude mice
+(Crl:NU(NCr)-Foxn1nu, 26 to 44 days old at inoculation) bearing subcutaneous
+A-204 human malignant rhabdoid tumour xenografts, randomised in four groups of
+five when the tumour reached about 50 mm^3 (Methods, "Animal models and
+treatments"). The groups were saline, atovaquone 50 mg/kg per day by oral
+gavage on days 1 to 7, a single 10 Gy focused x-ray fraction on day 8, and the
+combination. Tumour volume was measured with calipers as (W^2 x L) / 2 and mice
+were euthanised at 1000 mm^3. Time to 1000 mm^3 averaged 29 days with saline,
+30 days with atovaquone alone and 42 days with 10 Gy alone; every tumour in the
+combination group was abolished within 10 days of treatment and none recurred
+(Results, "AVO enhances the sensitivity of A-204 tumors to low-dose RT").
+
+The human model describes the paper's first-in-patient simulation: 500 virtual
+adults of 70 kg given atovaquone 10 mg/kg per day for four weeks with radiation
+2 Gy per fraction, five days a week, for four weeks. No human data were fitted.
+The Discussion notes explicitly that paediatric physiology is not captured by a
+70 kg adult, which matters because rhabdoid tumour is largely a disease of
+children under three.
+
+```{r population}
+str(mouse$population, max.level = 1)
+```
+
+# Model structure
+
+The model is five equations (Supplementary Materials, "Mathematical Model
+Development"). Tumour volume grows exponentially and is killed by a saturable
+function of the radiation dose acting on it at that moment:
+
+```
+dV/dt = gamma * V - delta_max * D / (D50_eff + D) * V          (S1)
+```
+
+Each radiation fraction enters as a bolus of its dose in Gy and decays
+first-order; the decay stands for repair of radiation-induced DNA damage, not
+for physical dissipation:
+
+```
+D(t) = sum_j Dose_rad * exp(-k * (t - t_j)) * H(t - t_j)       (S2)
+```
+
+Atovaquone is a one-compartment model whose absorption is treated as
+instantaneous on the timescale of tumour growth:
+
+```
+AVO(t) = sum_i Dose_AVO * F / Vd * exp(-Cl / Vd * (t - t_i)) * H(t - t_i)   (S4)
+```
+
+Its exposure raises tumour oxygen saturation along a logistic curve that runs
+from the hypoxic baseline at zero exposure to the physiological ceiling of 100%:
+
+```
+SpO2(t) = 100 * SpO2basal / (SpO2basal + (100 - SpO2basal) * exp(-alpha * AVO(t)))   (S3)
+```
+
+and the oxygen saturation divides the radiation dose needed for half-maximal
+kill, so a better-oxygenated tumour needs less radiation for the same effect:
+
+```
+D50_eff = D50_theoretical / (SpO2(t) / 100)^beta               (S5)
+```
+
+In the packaged models `central` holds atovaquone, `rad_depot` holds the
+radiation dose currently acting on the tumour, and `tumor_vol` holds the tumour
+volume; `spo2` and `d50eff` are returned as output columns.
+
+# Source trace
+
+Every `ini()` entry in both model files carries an in-file comment pointing at
+its source. The table collects them.
+
+| Equation / parameter | Mouse value | Human value | Source location |
+|---|---|---|---|
+| `d/dt(tumor_vol)` | n/a | n/a | Supplement Eq. S1 |
+| `d/dt(rad_depot)` | n/a | n/a | Supplement Eq. S2 |
+| `spo2` | n/a | n/a | Supplement Eq. S3 |
+| `d/dt(central)`, `f(central)` | n/a | n/a | Supplement Eq. S4 |
+| `d50eff` | n/a | n/a | Supplement Eq. S5 |
+| `lkgrow` (gamma) | 0.137 /day | 0.0178 /day | Table S1 row gamma, AVO + Rad column (fitted); human by Eq. 2 with theta = -0.25, printed range 0.0169 to 0.02 |
+| `lkkill` (delta_max) | 0.518 /day | 0.0673 /day | Table S1 row delta_max (fitted); human by Eq. 2 with theta = -0.25, printed range 0.057 to 0.07 |
+| `lslope` (alpha) | 0.0025 L/mg | 1.137 L/mg | Table S1 row alpha (fitted); human by Eq. 2 with theta = 0.75, printed range 0.0033 to 5 |
+| `lpow_spo2` (beta) | 1.56 | 1.56 | Table S1 row beta (fitted); dimensionless, printed human range 1.4 to 2.1 |
+| `bl_spo2` (SpO2basal) | 30 % | 30 % | Table S1 row SpO2basal; references 71 to 73, printed human range 10 to 40 |
+| `led50` (D50 theoretical) | 1 Gy | 1 Gy | Table S1 row D50 theoretical; reference 63 |
+| `lkdecay` (k) | 0.1 /day | 0.1 /day | Table S1 row k; reference 63 |
+| `lcl` (Cl) | 0.0033 | 1.5 | Table S1 row Cl; human 1.2 to 1.8 from reference 60, mouse scaled down |
+| `lvc` (Vd) | 0.0016 | 5.8 | Table S1 row Vd; human 5.8 from reference 60, mouse scaled down |
+| `lfcentral` (F) | 0.21 | 0.21 | Table S1 row F; references 60 and 74, printed human range 0.21 to 0.35 |
+| `lv0` (V0) | 50 mm^3 | 1000 mm^3 (nominal) | Methods: randomisation at about 50 mm^3; no human baseline is reported |
+| IIV on gamma, delta_max, alpha, beta | SD 0.009, 0.04, 0.003, 0.33 | not applicable | Table S1 (mean +/- SD of the per-mouse fits) |
+| `propSd` | fixed 0 | fixed 0 | not reported; the fits are non-linear least squares |
+
+The per-arm mouse columns of Table S1 that this file does not carry are
+gamma = 0.123 (control), 0.112 (atovaquone alone) and 0.145 (radiation alone),
+and beta = 0.88 (radiation alone). They are discussed under "Assumptions and
+deviations".
+
+# Atovaquone pharmacokinetics
+
+Equation S4 is a one-compartment model with instantaneous absorption, so its
+exposure metrics have closed forms: a peak of `Dose * F / Vd` at the dose time,
+an AUC to infinity of `Dose * F / Cl`, and a half-life of `log(2) * Vd / Cl`.
+Two single-dose levels are simulated so the exact dose-proportionality of the
+sub-model is exercised as well; the study itself used 50 mg/kg per day.
+
+```{r pk-events}
+pk_levels <- c("10 mg/kg" = 10, "50 mg/kg" = 50)
+
+make_pk <- function(dose, label, id_offset) {
+  tgrid <- sort(unique(c(seq(0, 1, by = 0.005), seq(1, 10, by = 0.02))))
+  dplyr::bind_rows(
+    data.frame(
+      id = id_offset + 1L, time = 0, amt = dose, evid = 1L,
+      cmt = "central", treatment = label
+    ),
+    data.frame(
+      id = id_offset + 1L, time = tgrid, amt = NA_real_, evid = 0L,
+      cmt = "central", treatment = label
+    )
+  )
+}
+
+pk_events <- dplyr::bind_rows(
+  make_pk(pk_levels[["10 mg/kg"]], "10 mg/kg", 0L),
+  make_pk(pk_levels[["50 mg/kg"]], "50 mg/kg", 100L)
+)
+# Checked on the compartment too: a dose and an observation share a time, and
+# in the human schedule below atovaquone and a radiation fraction share a day,
+# so (id, time, evid) alone is legitimately repeated.
+stopifnot(!anyDuplicated(pk_events[, c("id", "time", "evid", "cmt")]))
+```
+
+```{r pk-simulate}
+# Tight integrator tolerances: the checks below are closed-form identities.
+pk_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mouse), pk_events,
+  keep = "treatment", rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(pk_sim$Cc),
+  all(pk_sim$Cc >= -1e-6 * max(pk_sim$Cc))
+)
+```
+
+```{r pk-figure}
+ggplot(pk_sim, aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Atovaquone exposure Cc (mg/L)",
+    colour = "Single dose",
+    title = "Atovaquone disposition in the mouse model",
+    caption = "Equation S4 of Xia 2025: one compartment, instantaneous absorption."
+  )
+```
+
+## PKNCA validation
+
+```{r pknca}
+pk_nca_in <- pk_sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# The dose is a bolus into central, so the time-zero record already carries the
+# post-dose peak. It must not be replaced by a zero pre-dose record.
+stopifnot(all(tapply(pk_nca_in$time, pk_nca_in$id, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(pk_nca_in, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  pk_events |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+The paper reports no non-compartmental summary of atovaquone, so the reference
+column is the closed form of equation S4 evaluated at the Table S1 parameters.
+That is a stricter target than a published table: a mis-transcribed Vd, Cl or F
+moves the simulated value away from it immediately.
+
+```{r nca_compare}
+fbio <- 0.21
+cl_mouse <- 0.0033
+vd_mouse <- 0.0016
+
+published <- tibble::tibble(
+  treatment = names(pk_levels),
+  cmax = unname(pk_levels) * fbio / vd_mouse,
+  tmax = 0,
+  aucinf.obs = unname(pk_levels) * fbio / cl_mouse,
+  half.life = log(2) * vd_mouse / cl_mouse
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "mg/L", aucinf.obs = "mg/L*day",
+    tmax = "day", half.life = "day"
+  ),
+  tolerance_pct = 1
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated atovaquone NCA against the closed form of equation S4. * differs by more than 1%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assert}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published, by = "treatment", suffix = c("", "_ref"))
+
+rel <- function(x, y) abs(x / y - 1)
+# Deterministic identities on a fixed-parameter sub-model, so the bound is the
+# accuracy actually achieved by the LSODA path at rtol 1e-10 (measured below
+# 2e-4 for AUC and below 1e-6 for Cmax and half-life) with an order of
+# headroom, not a cohort-dependent tolerance.
+stopifnot(
+  max(rel(nca_wide$cmax, nca_wide$cmax_ref)) < 1e-5,
+  max(rel(nca_wide$aucinf.obs, nca_wide$aucinf.obs_ref)) < 2e-3,
+  max(rel(nca_wide$half.life, nca_wide$half.life_ref)) < 1e-4,
+  all(nca_wide$tmax == 0)
+)
+# Dose proportionality is exact in a linear one-compartment model.
+stopifnot(
+  rel(
+    nca_wide$aucinf.obs[nca_wide$treatment == "50 mg/kg"] /
+      nca_wide$aucinf.obs[nca_wide$treatment == "10 mg/kg"], 5
+  ) < 1e-6
+)
+```
+
+# Tumour oxygenation under the mouse schedule
+
+Equation S3 turns atovaquone exposure into tumour oxygen saturation. Under the
+study schedule -- 50 mg/kg daily on days 1 to 7, irradiation on day 8 -- the
+model predicts a rise from the hypoxic baseline of 30% to above 80% during
+dosing, which collapses back to baseline within a few days of the last dose.
+That is the model's counterpart of the transient, twofold rise in `DeltaSO2`
+that the paper measured by oxygen-enhanced optoacoustic tomography on day 3 and
+saw decline sharply by day 9 (Results, "In vivo OE-MSOT shows that AVO treatment
+improves tumor oxygenation transiently").
+
+```{r spo2}
+spo2_events <- dplyr::bind_rows(
+  data.frame(
+    id = 1L, time = 1:7, amt = 50, evid = 1L, cmt = "central"
+  ),
+  data.frame(
+    id = 1L, time = seq(0, 20, by = 0.05), amt = NA_real_, evid = 0L,
+    cmt = "tumor_vol"
+  )
+)
+spo2_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mouse), spo2_events, returnType = "data.frame"
+)
+stopifnot(!anyNA(spo2_sim$spo2))
+
+ggplot(spo2_sim, aes(time, spo2)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 30, linetype = "dashed") +
+  geom_vline(xintercept = 8, linetype = "dotted") +
+  labs(
+    x = "Time (day)", y = "Tumour oxygen saturation SpO2 (%)",
+    title = "Modelled tumour oxygenation during and after the atovaquone course",
+    caption = paste(
+      "Dashed: hypoxic baseline 30%. Dotted: the single 10 Gy fraction on day 8.",
+      "Compare Figure 3 (B, C) of Xia 2025."
+    )
+  )
+```
+
+```{r spo2-assert}
+at <- function(tt) spo2_sim$spo2[which.min(abs(spo2_sim$time - tt))]
+# Deterministic (every parameter entering spo2 is fixed or zeroed), so these
+# pin the shape the paper describes: hypoxic before dosing, well oxygenated
+# while atovaquone is on board, back near baseline a week after the last dose.
+stopifnot(
+  abs(at(0) - 30) < 1e-8,
+  at(3) > 80,
+  at(8) > 75,
+  at(14) < 32,
+  max(spo2_sim$spo2) < 100
+)
+```
+
+# Tumour growth under the four mouse treatment arms
+
+The four arms are simulated with the single calibration the model file carries
+(the atovaquone + radiation column of Table S1), so the only difference between
+arms is which treatments are given. On that basis atovaquone alone is exactly
+the untreated control -- the model gives atovaquone no direct antitumour effect,
+which is what the paper concluded from the near-identical growth rates of the
+control and atovaquone columns and from Figure 5C.
+
+```{r arms}
+mouse_arms <- tibble::tribble(
+  ~arm,                    ~avo,  ~rt,
+  "Control",               FALSE, FALSE,
+  "Atovaquone",            TRUE,  FALSE,
+  "10 Gy",                 FALSE, TRUE,
+  "Atovaquone + 10 Gy",    TRUE,  TRUE
+)
+
+make_arm <- function(arm, avo, rt, id_offset) {
+  rows <- list(data.frame(
+    id = id_offset + 1L, time = seq(0, 60, by = 0.25), amt = NA_real_,
+    evid = 0L, cmt = "tumor_vol", arm = arm
+  ))
+  if (avo) {
+    rows <- c(rows, list(data.frame(
+      id = id_offset + 1L, time = 1:7, amt = 50, evid = 1L,
+      cmt = "central", arm = arm
+    )))
+  }
+  if (rt) {
+    rows <- c(rows, list(data.frame(
+      id = id_offset + 1L, time = 8, amt = 10, evid = 1L,
+      cmt = "rad_depot", arm = arm
+    )))
+  }
+  dplyr::bind_rows(rows)
+}
+
+arm_events <- dplyr::bind_rows(
+  lapply(seq_len(nrow(mouse_arms)), function(i) {
+    make_arm(
+      mouse_arms$arm[i], mouse_arms$avo[i], mouse_arms$rt[i],
+      id_offset = (i - 1L) * 100L
+    )
+  })
+)
+stopifnot(!anyDuplicated(arm_events[, c("id", "time", "evid", "cmt")]))
+
+arm_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mouse), arm_events, keep = "arm", returnType = "data.frame"
+)
+stopifnot(!anyNA(arm_sim$tumor_vol))
+arm_sim$arm <- factor(arm_sim$arm, levels = mouse_arms$arm)
+```
+
+```{r figure-10a}
+ggplot(arm_sim, aes(time, tumor_vol, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1000, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Tumour volume (mm^3)", colour = "Arm",
+    title = "Typical-value tumour trajectories by treatment arm",
+    caption = paste(
+      "Dashed: the 1000 mm^3 euthanasia endpoint.",
+      "Compare Figure 10A and Figure 5C of Xia 2025."
+    )
+  )
+```
+
+```{r arms-assert}
+vol_at <- function(arm, tt) {
+  d <- arm_sim[arm_sim$arm == arm, ]
+  vapply(tt, function(x) d$tumor_vol[which.min(abs(d$time - x))], numeric(1))
+}
+t_1000 <- function(arm) {
+  d <- arm_sim[arm_sim$arm == arm, ]
+  w <- which(d$tumor_vol >= 1000)
+  if (length(w)) d$time[w[1]] else Inf
+}
+# All deterministic. The identity between the control and atovaquone-alone
+# arms is exact because atovaquone enters the model only through spo2, which
+# enters only through the radiation kill term.
+# Compared relatively: the two arms are the same system but the solver takes
+# different adaptive steps because spo2 varies in one of them, so the agreement
+# is at the integrator's relative tolerance rather than exact.
+stopifnot(
+  max(abs(vol_at("Atovaquone", seq(0, 60, by = 10)) /
+    vol_at("Control", seq(0, 60, by = 10)) - 1)) < 1e-5,
+  abs(vol_at("Control", 0) - 50) < 1e-8,
+  # Exponential growth at gamma in the untreated arm.
+  abs(log(vol_at("Control", 20) / 50) / 20 - 0.137) < 1e-4,
+  # Both irradiated arms regress, and adding atovaquone deepens the regression
+  # and delays the return to the euthanasia volume.
+  vol_at("10 Gy", 20) < vol_at("Control", 20),
+  vol_at("Atovaquone + 10 Gy", 20) < vol_at("10 Gy", 20),
+  t_1000("Atovaquone + 10 Gy") > t_1000("10 Gy"),
+  t_1000("Control") < 30
+)
+```
+
+# Tumour static exposure curve (Figure 10B)
+
+Setting `dV/dt = 0` in equation S1 and substituting the peak atovaquone
+exposure after a single dose gives equation 1 of the paper, a closed form for
+the radiation dose that exactly balances growth:
+
+```
+Dose_rad = gamma / (delta_max - gamma) * D50_theoretical *
+           ((SpO2basal + (100 - SpO2basal) * exp(-alpha * Dose_AVO * F / Vd)) / SpO2basal)^beta
+```
+
+The check below computes that closed form, then confirms that the packaged ODE
+model is genuinely stationary at each of those dose pairs: at the moment both
+doses are given, the kill term of equation S1 must cancel the growth term
+exactly.
+
+```{r tse}
+tse_pars <- list(
+  gamma = 0.137, delta_max = 0.518, d50 = 1, alpha = 0.0025,
+  beta = 1.56, bl = 30, F = 0.21, vd = 0.0016
+)
+
+tse_dose <- function(dose_avo, p = tse_pars) {
+  with(p, {
+    frac <- (bl + (100 - bl) * exp(-alpha * dose_avo * F / vd)) / bl
+    gamma / (delta_max - gamma) * d50 * frac^beta
+  })
+}
+
+avo_grid <- seq(0, 10, length.out = 41)
+tse <- tibble::tibble(dose_avo = avo_grid, dose_rad = tse_dose(avo_grid))
+
+ggplot(tse, aes(dose_avo, dose_rad)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Atovaquone dose (mg/kg)", y = "Radiation dose for tumour stasis (Gy)",
+    title = "Tumour static exposure curve",
+    caption = "Equation 1 of Xia 2025; replicates Figure 10B."
+  )
+```
+
+```{r tse-verify}
+# Dose both treatments at t = 0 and read the model's own terms back: at a
+# stationary pair, kill_frac * delta_max must equal gamma.
+tse_check <- avo_grid[avo_grid > 0]
+tse_events <- dplyr::bind_rows(lapply(seq_along(tse_check), function(i) {
+  dose_avo <- tse_check[i]
+  id <- i
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose_avo, evid = 1L, cmt = "central"),
+    data.frame(
+      id = id, time = 0, amt = tse_dose(dose_avo), evid = 1L, cmt = "rad_depot"
+    ),
+    data.frame(
+      id = id, time = 0, amt = NA_real_, evid = 0L, cmt = "tumor_vol"
+    )
+  )
+}))
+tse_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mouse), tse_events, rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(tse_sim$tumor_vol))
+
+net_rate <- with(
+  tse_sim,
+  kgrow - kkill * rad_depot / (d50eff + rad_depot)
+)
+# An algebraic identity between the closed form and the ODE right-hand side,
+# so the bound is machine-level rather than cohort-dependent.
+stopifnot(max(abs(net_rate)) < 1e-10)
+
+# The curve has the shape the paper describes: strictly decreasing, concave up,
+# and flattening at the top of the atovaquone dose range.
+d1 <- diff(tse$dose_rad)
+stopifnot(
+  all(d1 < 0),
+  all(diff(d1) > 0),
+  tse$dose_rad[1] > 2 * tse$dose_rad[nrow(tse)]
+)
+```
+
+# First-in-patient simulation (Figure 10C)
+
+The human model is the same structure with every parameter fixed at its
+allometric projection. The paper's regimen is atovaquone 10 mg/kg per day for
+four weeks with 2 Gy per fraction, five days a week, for four weeks, and the
+read-out is the RECIST 1.1 percentage change in tumour diameter 30 days after
+treatment ends: partial response at -30% or less, progressive disease at +20%
+or more, stable disease in between.
+
+```{r human-schedule}
+rt_days <- function(start = 0, weeks = 4) {
+  sort(as.numeric(outer(0:4, seq_len(weeks) * 7 - 7, "+"))) + start
+}
+t_end <- 28 # four weeks of treatment
+
+make_patient <- function(id, avo = TRUE, rt = TRUE, avo_dose = 10,
+                         rad_dose = 2, rt_start = 0, label = "") {
+  # The RECIST read-out is 30 days after the whole regimen finishes, which is
+  # the later of the atovaquone course and the last radiation fraction.
+  t_last <- max(t_end, if (rt) max(rt_days(rt_start)) + 1 else 0)
+  t_eval <- t_last + 30
+  rows <- list(data.frame(
+    id = id, time = seq(0, t_eval, by = 0.5), amt = NA_real_, evid = 0L,
+    cmt = "tumor_vol", regimen = label
+  ))
+  if (avo) {
+    rows <- c(rows, list(data.frame(
+      id = id, time = seq(0, t_end - 1), amt = avo_dose, evid = 1L,
+      cmt = "central", regimen = label
+    )))
+  }
+  if (rt) {
+    rows <- c(rows, list(data.frame(
+      id = id, time = rt_days(rt_start), amt = rad_dose, evid = 1L,
+      cmt = "rad_depot", regimen = label
+    )))
+  }
+  dplyr::bind_rows(rows)
+}
+
+recist_change <- function(d) {
+  100 * ((d$tumor_vol[nrow(d)] / d$tumor_vol[1])^(1 / 3) - 1)
+}
+recist_class <- function(x) {
+  dplyr::case_when(x <= -30 ~ "PR", x >= 20 ~ "PD", TRUE ~ "SD")
+}
+```
+
+```{r human-typical}
+human_events <- dplyr::bind_rows(
+  make_patient(1L, avo = FALSE, rt = FALSE, label = "Control"),
+  make_patient(2L, avo = FALSE, rt = TRUE, label = "Radiation only"),
+  make_patient(3L, avo = TRUE, rt = TRUE, label = "Atovaquone + radiation")
+)
+stopifnot(!anyDuplicated(human_events[, c("id", "time", "evid", "cmt")]))
+
+human_sim <- rxode2::rxSolve(
+  human, human_events, keep = "regimen", returnType = "data.frame"
+)
+stopifnot(!anyNA(human_sim$tumor_vol))
+human_sim$regimen <- factor(
+  human_sim$regimen,
+  levels = c("Control", "Radiation only", "Atovaquone + radiation")
+)
+```
+
+```{r figure-10c}
+ggplot(human_sim, aes(time, tumor_vol, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = t_end, linetype = "dotted") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Tumour volume (mm^3)", colour = "Regimen",
+    title = "Typical virtual patient under the first-in-patient regimen",
+    caption = paste(
+      "Dotted: end of the four-week treatment.",
+      "Compare Figure 10C of Xia 2025."
+    )
+  )
+```
+
+```{r human-typical-assert}
+typ <- human_sim |>
+  dplyr::group_by(regimen) |>
+  dplyr::group_modify(~ tibble::tibble(dd = recist_change(.x))) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(response = recist_class(dd))
+
+typ |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Change in diameter (%)" = dd,
+    "RECIST 1.1 category" = response
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical virtual patient 30 days after treatment.")
+
+# Deterministic: the human model has no random effects. The paper's narrative
+# is that the control grows, radiation alone slows progression, and the
+# combination produces a significant shrinkage; these are the three RECIST
+# categories it describes.
+stopifnot(
+  typ$response[typ$regimen == "Control"] == "PD",
+  typ$response[typ$regimen == "Radiation only"] == "SD",
+  typ$response[typ$regimen == "Atovaquone + radiation"] == "PR"
+)
+```
+
+The read-out is invariant to the baseline tumour volume, which the paper does
+not report for the virtual patients: equation S1 is linear in `V`, so the ratio
+`V(t) / V(0)` -- and therefore the percentage change in diameter -- does not
+depend on `V0`.
+
+```{r v0-invariance}
+human_big <- rxode2::ini(human, lv0 = log(5e5))
+big_sim <- rxode2::rxSolve(
+  human_big, make_patient(1L, label = "Atovaquone + radiation"),
+  returnType = "data.frame"
+)
+small <- human_sim[human_sim$regimen == "Atovaquone + radiation", ]
+stopifnot(abs(recist_change(big_sim) - recist_change(small)) < 1e-8)
+```
+
+# Virtual patient cohort (Figures 10C and 10F)
+
+The paper draws 500 virtual patients by Latin hypercube sampling over the human
+parameter ranges of Table S1. The cohort here is 200 per arm, which is the
+article cap and is ample for the response distribution; the sampling is the
+same.
+
+```{r cohort}
+set.seed(20250523)
+n_pat <- 200L
+
+lhs <- function(n, lo, hi) {
+  (sample(seq_len(n)) - 1 + stats::runif(n)) / n * (hi - lo) + lo
+}
+
+# Ranges are the human column of Table S1; beta and F are the printed human
+# ranges, gamma / delta_max / alpha the printed ranges around the allometric
+# projections.
+cohort_pars <- data.frame(
+  id = seq_len(n_pat),
+  lkgrow = log(lhs(n_pat, 0.0169, 0.02)),
+  lkkill = log(lhs(n_pat, 0.057, 0.07)),
+  lslope = log(lhs(n_pat, 0.0033, 5)),
+  lpow_spo2 = log(lhs(n_pat, 1.4, 2.1)),
+  bl_spo2 = lhs(n_pat, 10, 40),
+  lcl = log(lhs(n_pat, 1.2, 1.8)),
+  lfcentral = log(lhs(n_pat, 0.21, 0.35))
+)
+
+solve_cohort <- function(pars, ...) {
+  ev <- make_patient(1L, ...)
+  ev <- do.call(rbind, lapply(pars$id, function(i) {
+    e <- ev
+    e$id <- i
+    e
+  }))
+  s <- rxode2::rxSolve(human, ev, params = pars, returnType = "data.frame")
+  stopifnot(!anyNA(s$tumor_vol))
+  out <- do.call(rbind, lapply(split(s, s$id), function(d) {
+    data.frame(id = d$id[1], dd = recist_change(d))
+  }))
+  out$response <- recist_class(out$dd)
+  out
+}
+
+cohort <- dplyr::bind_rows(
+  solve_cohort(cohort_pars, avo = FALSE, rt = FALSE, label = "Control") |>
+    dplyr::mutate(regimen = "Control"),
+  solve_cohort(cohort_pars, avo = FALSE, rt = TRUE, label = "Radiation only") |>
+    dplyr::mutate(regimen = "Radiation only"),
+  solve_cohort(cohort_pars, avo = TRUE, rt = TRUE, label = "Atovaquone + radiation") |>
+    dplyr::mutate(regimen = "Atovaquone + radiation")
+)
+cohort$regimen <- factor(
+  cohort$regimen,
+  levels = c("Control", "Radiation only", "Atovaquone + radiation")
+)
+```
+
+```{r figure-10f}
+cohort |>
+  dplyr::count(regimen, response) |>
+  dplyr::group_by(regimen) |>
+  dplyr::mutate(pct = 100 * n / sum(n)) |>
+  dplyr::ungroup() |>
+  ggplot(aes(regimen, pct, fill = response)) +
+  geom_col(position = "stack") +
+  labs(
+    x = NULL, y = "Patients (%)", fill = "RECIST 1.1",
+    title = "Response distribution in the virtual patient cohort",
+    caption = "Compare the bar plots of Figure 10F of Xia 2025."
+  )
+```
+
+```{r cohort-assert}
+pr <- tapply(cohort$dd <= -30, cohort$regimen, mean)
+med <- tapply(cohort$dd, cohort$regimen, median)
+
+tibble::tibble(
+  regimen = names(pr),
+  pr_fraction = as.numeric(pr),
+  median_change = as.numeric(med)
+) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Partial response (fraction)" = pr_fraction,
+    "Median change in diameter (%)" = median_change
+  ) |>
+  knitr::kable(digits = c(0, 3, 1), caption = "Virtual cohort outcomes.")
+
+# The cohort is drawn from R's RNG (set.seed above fixes it on any machine,
+# because the parameters are passed in as data rather than sampled by rxode2),
+# but the bounds below are still written to hold for any draw from these
+# ranges: no untreated patient can shrink, and the combination cannot do worse
+# than radiation alone for any parameter vector, because atovaquone enters only
+# by lowering d50eff.
+paired <- cohort |>
+  dplyr::select(id, regimen, dd) |>
+  tidyr::pivot_wider(names_from = regimen, values_from = dd)
+stopifnot(
+  nrow(paired) == n_pat,
+  all(paired$Control > 0),
+  pr[["Control"]] == 0,
+  # Paired per subject rather than raced as two noisy statistics: atovaquone
+  # enters the model only by lowering d50eff, so no parameter vector can be
+  # made worse by adding it.
+  all(paired$`Atovaquone + radiation` <= paired$`Radiation only` + 1e-8),
+  all(paired$`Radiation only` < paired$Control),
+  pr[["Atovaquone + radiation"]] > pr[["Radiation only"]],
+  med[["Atovaquone + radiation"]] < med[["Radiation only"]],
+  med[["Radiation only"]] < med[["Control"]]
+)
+```
+
+# Timing of radiation relative to atovaquone (Figure 10D)
+
+Because the oxygenation benefit lasts only while atovaquone is on board, the
+model predicts that the partial-response rate is highest when radiation starts
+with the drug and falls steeply as the start is delayed, with little left once
+the four-week atovaquone course is over.
+
+```{r timing}
+start_days <- c(0, 7, 14, 21, 28, 35)
+timing <- dplyr::bind_rows(lapply(start_days, function(s) {
+  res <- solve_cohort(
+    cohort_pars, avo = TRUE, rt = TRUE, rt_start = s,
+    label = paste("RT start day", s)
+  )
+  tibble::tibble(rt_start = s, pr = mean(res$dd <= -30))
+}))
+
+ggplot(timing, aes(rt_start, 100 * pr)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+  annotate("rect", xmin = 0, xmax = 28, ymin = -Inf, ymax = Inf, alpha = 0.08) +
+  labs(
+    x = "Day radiation starts", y = "Partial response (%)",
+    title = "Partial-response rate against the start of radiation",
+    caption = paste(
+      "Shaded: the four-week atovaquone course.",
+      "Compare Figure 10D of Xia 2025."
+    )
+  )
+```
+
+```{r timing-assert}
+# Note that the RECIST read-out follows each schedule, so a later start also
+# shifts the read-out; the comparison is of equally-long follow-ups.
+stopifnot(
+  which.max(timing$pr) == 1L,
+  timing$pr[timing$rt_start == 35] < timing$pr[timing$rt_start == 0],
+  # Delaying past the end of the atovaquone course leaves no radiosensitization
+  # to lose, so the curve has levelled off by then.
+  abs(timing$pr[timing$rt_start == 35] - timing$pr[timing$rt_start == 28]) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+* **The mouse file carries the atovaquone + radiation calibration only.**
+  Table S1 reports a separate fit per treatment arm: gamma is 0.123 (control),
+  0.112 (atovaquone), 0.145 (radiation) and 0.137 (combination), and beta is
+  0.88 (radiation) and 1.56 (combination). The maintainers ship the combination
+  column because it is the calibration the authors themselves carry forward:
+  the virtual animal cohort of fig. S15 samples "intervals calibrated to the
+  AVO + RT case" for all four protocols, and every tumour-static-exposure,
+  optimisation and first-in-patient result rests on it. The other columns are
+  listed in the source trace above and can be set with
+  `rxode2::ini(mouse, lkgrow = log(0.123))` and so on. They should not be mixed
+  across arms when comparing treatments: with no atovaquone the oxygen
+  saturation is fixed at the baseline, so beta and `D50 theoretical` are
+  confounded and the arm-specific beta values encode different effective
+  potencies rather than a comparable mechanism.
+* **Atovaquone dose units.** Table S1 prints Cl in "L d-1" and Vd in "L kg-1",
+  which cannot both be right because `Cl / Vd` must be a rate. Equation S4
+  divides the administered dose by Vd, and the administered doses in the paper
+  are in mg/kg (50 mg/kg in mice, 10 mg/kg in the patient simulations). The
+  maintainers therefore implement `Cc = Dose(mg/kg) * F / Vd`, which makes `Cc`
+  a dose-normalised exposure index on the scale alpha was fitted against rather
+  than a measured plasma concentration. The paper's own prose settles it against
+  its units column. The supplement's "Parameter Calibration" states that "AVO
+  was administered daily at a dose (Dose_AVO) of 50 mg/kg", naming the mg/kg
+  number as the `Dose_AVO` that equation S4 divides by Vd; and the tumour static
+  exposure derivation writes the peak exposure out explicitly as
+  `AVO_peak = Dose_AVO * F / Vd`, which is the quantity the article's
+  closed-form check above uses. The published figures corroborate it: this is
+  the only reading that reproduces the shape of Figure 10B, where the stasis
+  radiation dose falls several-fold as the atovaquone dose rises from 0 to
+  10 mg/kg (treating the dose as a total in mg instead moves the curve by under
+  5% across that range and leaves it visually flat), and the only one under
+  which the atovaquone-dose axis of the Figure 10E contour plot spans the full
+  range from no effect to saturation. `Cl / Vd` is 2.06 per day in the mouse and
+  0.259 per day in the human model, that is half-lives of 8.1 hours and 2.7
+  days, the latter matching the reported atovaquone half-life.
+
+  The mouse `Vd` is why `Cc` is best read as an index there. Table S1 marks Cl
+  and Vd as scaled from humans to mice, and the mouse `Vd` of 0.0016 L/kg is the
+  human 5.8 L/kg multiplied by the weight ratio 0.02 / 70 -- a quantity already
+  expressed per kilogram scaled again by body weight. It is therefore not a
+  physiological volume (1.6 mL/kg would be smaller than blood volume), and the
+  packaged model reproduces the paper rather than correcting it, because alpha
+  was fitted on that scale and the two only make sense together.
+* **Human typical values are allometric projections, not printed point
+  estimates.** Table S1 gives the human column as ranges, because the 500
+  virtual patients were drawn across them. The maintainers set each typical
+  value by applying the paper's own equation 2,
+  `P_human = P_mouse * (70 / 0.02)^theta`, to the mouse combination estimate
+  with the exponents the paper states (-0.25 for gamma and delta_max, 0.75 for
+  alpha and Cl, 1 for Vd); every resulting value falls inside the printed human
+  range. beta is dimensionless and no exponent is given for it, so the mouse
+  value 1.56 is carried and lies inside the printed 1.4 to 2.1. `SpO2basal` and
+  F are carried from the mouse at 30% and 0.21, both inside the printed human
+  ranges, and Cl and Vd are the human literature values the paper cites.
+* **No human baseline tumour volume is reported.** `lv0` in the human file is a
+  nominal 1000 mm^3. The read-out is unaffected, as the invariance check above
+  demonstrates numerically.
+* **Between-animal variability.** The paper fitted each mouse separately and
+  reports the mean and SD of the per-mouse estimates, then sampled those
+  distributions by Latin hypercube for the virtual animal cohort. The
+  maintainers encode them as log-normal random effects with
+  variance `log(1 + (SD / mean)^2)`. The SD of alpha (0.003) exceeds its mean
+  (0.0025), so that random effect is very wide; a log-normal keeps it positive,
+  which a normal would not. The human file has no random effects, because the
+  paper gives only ranges there; the cohort section above reproduces the
+  authors' Latin hypercube sampling over those ranges instead.
+* **No residual error model is reported.** The fits are non-linear least
+  squares with no error model stated, so `propSd` is fixed at zero in both
+  files.
+* **Summary statistics the model does not reproduce.** The paper's reported
+  average times to 1000 mm^3 (29, 30 and 42 days for control, atovaquone and
+  10 Gy) are group averages over mice with individual growth rates and
+  individual baseline volumes, not model outputs. With the single typical-value
+  calibration and a 50 mm^3 baseline the model reaches 1000 mm^3 at about day
+  22 untreated, and the irradiated arms stay below it for the whole 60-day
+  window. Those averages are therefore not used as validation targets here. The
+  model also cannot reach complete response, which the paper states explicitly
+  as a limitation of a continuous differential-equation formulation: tumour
+  volume approaches zero asymptotically and regrows once the radiation effect
+  has decayed.
+* **Figures could not be overlaid.** The article's figures are not available
+  under an open-access licence that permits retrieval, so the comparisons above
+  are against the figure captions and the quantitative claims in the text
+  rather than against digitised curves.
+* **No correction notice.** No erratum or corrigendum for this article was
+  found as of 2026-12-30.

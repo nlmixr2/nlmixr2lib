@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krupinsky 2025 *Mycobacterium tuberculosis* lymph node granuloma multi-scale QSP model ([doi:10.1371/journal.pcbi.1013033](https://doi.org/10.1371/journal.pcbi.1013033)) — nonhuman primate (Cynomolgus macaque).
+- Add Xia 2025 atovaquone radiosensitization of malignant rhabdoid tumour ([doi:10.1126/sciadv.adv2930](https://doi.org/10.1126/sciadv.adv2930)) -- A-204 xenograft mice and a virtual adult human cohort.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1256,6 +1256,10 @@ navbar:
         href: articles/Karvaly_2021_atorvastatin.html
       - text: "Atorvastatin qsp (Bucher 2011)"
         href: articles/Bucher_2011_atorvastatin_qsp.html
+      - text: "Atovaquone radiation human (Xia 2025)"
+        href: articles/Xia_2025_atovaquone_radiation_rhabdoid.html
+      - text: "Atovaquone radiation mouse (Xia 2025)"
+        href: articles/Xia_2025_atovaquone_radiation_rhabdoid.html
       - text: "AtractylodesLancea group1day1 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day14 (Saeheng 2024)"
@@ -22401,6 +22405,7 @@ articles:
   - articles/Wurthwein_2025_pegasparaginase
   - articles/Wyska_2016_lisofylline_pbpk
   - articles/Xia_2024_warfarin
+  - articles/Xia_2025_atovaquone_radiation_rhabdoid
   - articles/Xia_2025_pfuroylamphenmulin
   - articles/Xia_2025_sertraline
   - articles/Xiang_2018_baicalein
