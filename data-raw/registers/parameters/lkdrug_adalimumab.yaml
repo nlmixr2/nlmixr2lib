@@ -35,5 +35,10 @@ example_models:
 - He_2021_psoriasis_pasi75_mbma.R
 - Javidi_2026_psoriaticDisease_bridging_mbma.R
 - Yu_2024_ulcerativeColitis_clinrem_mbma.R
+former_names:
+- name: lkdrug
+  now: lkdrug_apremilast
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed onset rate constant of the drug effect, by drug
 section: Paper-named mechanistic parameters

@@ -38,8 +38,6 @@ Henin_2012_diclofenac <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("sig")
-
   compartmentData <- list(
     depot = list(analyte = "diclofenac", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "diclofenac", units = "mg", specimen = "plasma", verified = FALSE),
@@ -93,6 +91,8 @@ Henin_2012_diclofenac <- function() {
     notes = "Bioequivalence sub-study with three formulations (enteric-coated tablet, soluble tablet, suspension); the GITT model was applied to the enteric-coated arm only. Disposition parameters were fixed from a separate IV pediatric study (Korpela 1990; 10 children age 4-6 y receiving 0.5 mg/kg IV over 5-15 min) with allometric extrapolation to 70 kg adult weight. Absorption parameters (KA_PSI, KA_DSI, KA_Col, FA) were estimated from the adult bioequivalence data using the GITT step-function tablet-transit model. LOQ = 10 ng/mL (33.767 nmol/L); 58% of enteric-coated observations were below LOQ and were handled via the M3 likelihood-based method (paper Methods)."
   )
 
+  paper_specific_parameters <- c("logitf_gut_availability")
+
   ini({
     # ------------------------------------------------------------------
     # Region-specific first-order absorption rates from the intact
@@ -105,7 +105,7 @@ Henin_2012_diclofenac <- function() {
     lka_col     <- fixed(log(1))  ; label("Log absorption rate from tablet in colon KA_Col (1/h)")          # Table III: KA_Col = 1 1/h FIXED
 
     # Gut-wall bioavailability, logit-parameterized.
-    logitfa     <- log(0.61 / (1 - 0.61))  ; label("Logit gut-wall bioavailability FA (unitless)")                 # Table III: FA = 0.61 (RSE 15%); logit(0.61) = 0.4479
+    logitf_gut_availability     <- log(0.61 / (1 - 0.61))  ; label("Logit gut-wall bioavailability FA (unitless)")                 # Table III: FA = 0.61 (RSE 15%); logit(0.61) = 0.4479
 
     # ------------------------------------------------------------------
     # Disposition (Table III). Reference weight 70 kg per Table III
@@ -119,15 +119,15 @@ Henin_2012_diclofenac <- function() {
     lq2         <- log(7.21)  ; label("Log second inter-compartmental clearance Q3 at 70 kg reference (L/h)")       # Table III: Q3 = 7.21 L/h/70kg^0.75 (RSE 3%)
     lvp2        <- log(3.79)  ; label("Log second peripheral volume V3 at 70 kg reference (L)")                     # Table III: V3 = 3.79 L/70kg (RSE 7%)
 
-    e_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances (unitless)")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
-    e_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes (unitless)")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
+    cov_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances (unitless)")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
+    cov_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes (unitless)")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
 
     # ------------------------------------------------------------------
     # STEP function sigmoidicity (paper Equation 1). Value not
     # reported in the paper; SIG = 20 is used to give a sharp transition
     # between GI regions (see vignette Errata).
     # ------------------------------------------------------------------
-    sig         <- fixed(20)  ; label("STEP function sigmoidicity SIG; not reported (unitless)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
+    slope_step_switch         <- fixed(20)  ; label("STEP function sigmoidicity SIG; not reported (unitless)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
 
     # ------------------------------------------------------------------
     # Combined additive + proportional residual error (Table III).
@@ -146,7 +146,7 @@ Henin_2012_diclofenac <- function() {
     # ------------------------------------------------------------------
     etalka_psi   ~ log(1.09^2 + 1)          # Table III: KA_PSI IIV = 109% CV (RSE 370%)
     etalka_dsi   ~ log(0.53^2 + 1)          # Table III: KA_DSI IIV = 53% CV (RSE 227%)
-    etalogitfa   ~ log(0.08^2 + 1)          # Table III: FA IIV = 8% CV (RSE 13%); on logit scale approximation
+    etalogitf_gut_availability   ~ log(0.08^2 + 1)          # Table III: FA IIV = 8% CV (RSE 13%); on logit scale approximation
     etalcl       ~ log(0.169^2 + 1)         # Table III: CL IIV = 16.9% (RSE 9%)
     etalvc       ~ log(0.201^2 + 1)         # Table III: V1 IIV = 20.1% (RSE 18%)
     etalq        ~ log(0.375^2 + 1)         # Table III: Q2 IIV = 37.5% (RSE 32%)
@@ -163,16 +163,16 @@ Henin_2012_diclofenac <- function() {
     ka_dsi      <- exp(lka_dsi + etalka_dsi)
     ka_col      <- exp(lka_col)
 
-    logitfa_i   <- logitfa + etalogitfa
-    fa          <- expit(logitfa_i)
+    logitfa_i   <- logitf_gut_availability + etalogitf_gut_availability
+    f_gut_availability          <- expit(logitfa_i)
 
     # Allometric scaling to 70 kg reference.
-    cl          <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc          <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q           <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl
-    vp          <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q2          <- exp(lq2 + etalq2) * (WT / 70)^e_wt_cl
-    vp2         <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc_vp
+    cl          <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc          <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q           <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl
+    vp          <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q2          <- exp(lq2 + etalq2) * (WT / 70)^cov_wt_cl
+    vp2         <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc_vp
 
     # ------------------------------------------------------------------
     # Tablet-position STEP indicators (Equation 1). No-return
@@ -180,9 +180,9 @@ Henin_2012_diclofenac <- function() {
     # transit is a single event (IP_APSI); IP_FA is not used because
     # no drug is released in the stomach.
     # ------------------------------------------------------------------
-    s_apsi      <- expit(sig * (t - IP_APSI))
-    s_psidsi    <- expit(sig * (t - IP_PSI_DSI))
-    s_dsic      <- expit(sig * (t - IP_DSI_C))
+    s_apsi      <- expit(slope_step_switch * (t - IP_APSI))
+    s_psidsi    <- expit(slope_step_switch * (t - IP_PSI_DSI))
+    s_dsic      <- expit(slope_step_switch * (t - IP_DSI_C))
 
     pos_stomach <- 1 - s_apsi
     pos_psi     <- s_apsi - s_psidsi
@@ -202,7 +202,7 @@ Henin_2012_diclofenac <- function() {
     # The remaining (1 - FA) is treated as a bioavailability loss.
     # ------------------------------------------------------------------
     d/dt(depot)       <- -ka_eff * depot
-    d/dt(central)     <-  fa * ka_eff * depot - (cl / vc) * central -
+    d/dt(central)     <-  f_gut_availability * ka_eff * depot - (cl / vc) * central -
                           (q  / vc) * central + (q  / vp) * peripheral1 -
                           (q2 / vc) * central + (q2 / vp2) * peripheral2
     d/dt(peripheral1) <-  (q  / vc) * central - (q  / vp) * peripheral1

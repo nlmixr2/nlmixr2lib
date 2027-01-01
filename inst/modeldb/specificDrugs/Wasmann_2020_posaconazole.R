@@ -139,9 +139,9 @@ Wasmann_2020_posaconazole <- function() {
     lvp <- log(96.2); label("Peripheral volume of distribution at 70 kg reference body weight (L)") # Table 2, Final model 'Vp; 70kg (L)' = 96.2 (RSE 12%, 95% CI 73.7-118)
 
     # Allometric total body weight power exponents (Table 2, Final model; Results equations)
-    e_wt_cl <- 0.54; label("Allometric exponent of total body weight on clearance (unitless)") # Table 2, Final model 'theta1' = 0.54 (RSE 26%, 95% CI 0.26-0.78)
-    e_wt_vc <- 0.77; label("Allometric exponent of total body weight on central volume (unitless)") # Table 2, Final model 'theta2' = 0.77 (RSE 24%, 95% CI 0.40-1.12)
-    e_wt_vp <- 1.16; label("Allometric exponent of total body weight on peripheral volume (unitless)") # Table 2, Final model 'theta3' = 1.16 (RSE 18%, 95% CI 0.779-1.56)
+    cov_wt_cl <- 0.54; label("Allometric exponent of total body weight on clearance (unitless)") # Table 2, Final model 'theta1' = 0.54 (RSE 26%, 95% CI 0.26-0.78)
+    cov_wt_vc <- 0.77; label("Allometric exponent of total body weight on central volume (unitless)") # Table 2, Final model 'theta2' = 0.77 (RSE 24%, 95% CI 0.40-1.12)
+    cov_wt_vp <- 1.16; label("Allometric exponent of total body weight on peripheral volume (unitless)") # Table 2, Final model 'theta3' = 1.16 (RSE 18%, 95% CI 0.779-1.56)
 
     # Inter-individual variability (Table 2, Final model)
     # IIV on CL was removed in the final model after TBW inclusion reduced it to near zero (OFV +<1, P > 0.05).
@@ -154,10 +154,10 @@ Wasmann_2020_posaconazole <- function() {
 
   model({
     # Individual PK parameters (Wasmann 2020 Results equations and Table 2, Final model)
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
     q <- exp(lq)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     # Micro-constants
     kel <- cl / vc

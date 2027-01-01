@@ -14,6 +14,7 @@ source_aliases:
 example_models:
 - Zhou_2018_alisertib_stomatitis.R
 - Zhou_2022_alisertib_stomatitis.R
+- Gupta_2022b_mobocertinib_stomatitis.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. In
   the founding paper this is the STEEPEST of three parallel exposure-safety relationships
   -- its log-AUC slope is roughly twice that of the neutropenia and diarrhoea endpoints

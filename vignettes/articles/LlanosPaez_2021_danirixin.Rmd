@@ -92,8 +92,8 @@ str(mod$population)
 | Items scored 0-3 (3, 8, 10, 11, 14) have three thresholds | `DIF4` = 0 with no SE | Table S1; Table I score ranges |
 | Item parameters held at their step-1 values | `fixed()` | Methods, 'Longitudinal Model' |
 | Step function, Eq. 7 | `psi_0 + RMAX` for `t > TR` | Methods, 'Longitudinal Model'; Results: a step function fitted best |
-| `psi0` (typical baseline) | 0, not estimated | Methods ('mean value fixed to 0'); Table S1 |
-| `etapsi0` variance | 1.54 | Table S2 step-function rows, baseline omega^2 |
+| `rbase_latent_disease` (typical baseline) | 0, not estimated | Methods ('mean value fixed to 0'); Table S1 |
+| `etarbase_latent_disease` variance | 1.54 | Table S2 step-function rows, baseline omega^2 |
 | `ltr_danirixin`, `etaltr_danirixin` | log(54.8 day); 1.71 | Table S2 drug-arm row; Results 54.8 days (SE 15.6) |
 | `ltr_pbo`, `etaltr_pbo` | log(51.1 day); 4.02 | Table S2 placebo-arm row; Results 51.1 days (SE 18.9) |
 | `rmax_danirixin`, `etarmax_danirixin` | -0.16; 1.35 | Table S2 drug-arm row; Results -0.16 (SE 0.18) |
@@ -139,7 +139,7 @@ z <- vapply(c(2, 3, 5, 7, 11), function(b) qnorm(halton(n_per_arm, b)), numeric(
 eta_sd <- sqrt(diag(omega))
 cohort <- data.frame(
   k = seq_len(n_per_arm),
-  etapsi0 = z[, 1] * eta_sd[["etapsi0"]],
+  etarbase_latent_disease = z[, 1] * eta_sd[["etarbase_latent_disease"]],
   etaltr_danirixin = z[, 2] * eta_sd[["etaltr_danirixin"]],
   etaltr_pbo = z[, 2] * eta_sd[["etaltr_pbo"]],
   etarmax_danirixin = z[, 3] * eta_sd[["etarmax_danirixin"]],
@@ -199,7 +199,7 @@ psi_grid <- seq(-8, 20, by = 0.25)
 # return NA score probabilities. Only the day-0 rows are used.
 icc_events <- data.frame(
   id = seq_along(psi_grid), evid = 0, cmt = "exact1",
-  TRT_DANIRIXIN = 0, etapsi0 = psi_grid,
+  TRT_DANIRIXIN = 0, etarbase_latent_disease = psi_grid,
   etaltr_danirixin = 0, etaltr_pbo = 0, etarmax_danirixin = 0, etarmax_pbo = 0,
   etalmet_start = 0, etalmet_end = 0
 ) |>
@@ -278,7 +278,7 @@ follow with the mean equilibrium time. For a typical placebo patient (step
 ```{r relaxation}
 typ <- data.frame(
   id = 1, time = seq(40, 70, by = 0.25), evid = 0, cmt = "exact1",
-  TRT_DANIRIXIN = 0, etapsi0 = 0,
+  TRT_DANIRIXIN = 0, etarbase_latent_disease = 0,
   etaltr_danirixin = 0, etaltr_pbo = 0, etarmax_danirixin = 0, etarmax_pbo = 0,
   etalmet_start = 0, etalmet_end = 0
 )

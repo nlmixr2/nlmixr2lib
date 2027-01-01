@@ -77,7 +77,7 @@ str(hum$population)
 | `lkin` (kgrowth) | 0.43 mm/year | Table S1, Table S2; Results |
 | `lkout` (kel) | 0.053 1/year | Table S1, Table S2; Results |
 | `lvwt_healthy` | 8.5 mm | Table S2 |
-| `lvwt0` | 16.6 mm | Methods 'PK/PD model for predictions'; Results |
+| `rbase_lvwt` | 16.6 mm | Methods 'PK/PD model for predictions'; Results |
 | `attr0` | 1.36 g | Table S1; Methods (1% of 136 g) |
 | `mw_ab`, `mw_ttr` | 150000, 13750 g/mol | Data S1 'Human PK/PD simulations' |
 | `g_per_mm = attr0 / (lvwt0 - lvwt_healthy)` | 0.168 g/mm | Methods LVWT equation; Table S1 'k' |
@@ -432,7 +432,7 @@ change <- dplyr::bind_rows(
 ) |>
   dplyr::filter(dose_mgkg > 0) |>
   dplyr::mutate(
-    pct_change = 100 * (total_target / hum$theta[["attr0"]] - 1),
+    pct_change = 100 * (target_total / hum$theta[["attr0"]] - 1),
     treatment = as.character(treatment)
   ) |>
   dplyr::select(treatment, dose_mgkg, window, pct_change) |>
@@ -508,7 +508,7 @@ stopifnot(abs(lvwt_at(61.5) - 16.1) < 0.3, abs(lvwt_at(76) - 12.9) < 0.3)
   ATTR mass), whose steady state is 16.6 mm -- the paper's baseline LVWT and
   the asymptote of Figure S1. The packaged model follows the code.
 - **ATTR state in grams.** The code tracks ATTR in nmol of TTR monomer; the
-  package tracks the same quantity as mass in grams (`total_target`) and
+  package tracks the same quantity as mass in grams (`target_total`) and
   converts to nM for binding with the 13750 g/mol monomer weight. The two are
   identical because every ATTR term is linear in the ATTR amount. Antibody
   amounts are in mg and are converted to nM with 150000 g/mol, again as in

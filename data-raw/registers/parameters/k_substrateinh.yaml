@@ -27,5 +27,10 @@ notes: Ratified by the maintainers 2026-09-22. Spelled-out stem `k_substrateinh`
   / `km_<process>` saturable-kinetics neighbourhood (`vmax_reab` / `km_reab`, `vmax_pah`
   / `km_pah`); not gated by `checkModelConventions()`, so this entry is documentation
   of the mechanistic concept.
+former_names:
+- name: lki
+  now: lk_substrateinh
+  models: 2
+  step: one-meaning
 gloss: canonical substrate-inhibition constant
 section: Paper-named mechanistic parameters

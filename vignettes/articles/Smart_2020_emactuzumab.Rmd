@@ -68,7 +68,7 @@ readModelDb("Smart_2020_emactuzumab")()$population[c("n_subjects", "n_studies", 
 | Structure (2 compartments, linear + Michaelis-Menten elimination from central) | n/a | Supplement 6 `$DES`: `DADT(1) = -A(1)*(K10+K12)+A(2)*K21-DCP*VM/(KM+DCP)` |
 | `lcl` (linear CL) | 0.011175 L/h | Table S1 `CL` (printed 0.01; Wald CI 0.00895-0.0134, midpoint) |
 | `lvc` (V1, men) | 4.14 L | Table S1 `V1`; THETA(2) for SEX = 0 |
-| `e_sexf_vc` | log(3.05 / 4.14) | Table S1 `V1SEX` = 3.05 L, THETA(7) for SEX = 1 |
+| `cov_sexf_vc` | log(3.05 / 4.14) | Table S1 `V1SEX` = 3.05 L, THETA(7) for SEX = 1 |
 | `lq` | 0.0303 L/h | Table S1 `Q` (printed 0.03; CI 0.0233-0.0373, midpoint) |
 | `lvp` (V2) | 4.39 L | Table S1 `V2` |
 | `lvmax` | 0.317 mg/h | Table S1 `VM` (printed 0.32; CI 0.208-0.426, midpoint) |

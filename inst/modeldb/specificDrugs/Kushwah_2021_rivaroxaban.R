@@ -75,8 +75,8 @@ Kushwah_2021_rivaroxaban <- function() {
     # fitted to the fasted-state USP 4 release profile (Figure 1) and held
     # fixed in the correlation. ra = 1/MDT, gam1 = b. The Figure 7 inset also
     # prints TLAG = 0 and INT = 0 for the Weibull fit.
-    lra <- fixed(log(1 / 2.711759)); label("Weibull dissolution rate-scaling parameter 1/MDT, in in vitro time (1/h)") # Figure 7 inset 'Parameters of Weibull function': MDT = 2.711759 h; ra = 1/MDT
-    lgam1 <- fixed(log(1.178319)); label("Weibull dissolution shape parameter b (unitless)") # Figure 7 inset: B = 1.178319
+    lrate_weibull <- fixed(log(1 / 2.711759)); label("Weibull dissolution rate-scaling parameter 1/MDT, in in vitro time (1/h)") # Figure 7 inset 'Parameters of Weibull function': MDT = 2.711759 h; ra = 1/MDT
+    lshape_weibull <- fixed(log(1.178319)); label("Weibull dissolution shape parameter b (unitless)") # Figure 7 inset: B = 1.178319
     lfdepot <- fixed(log(0.862838)); label("Fraction dissolved in vitro at infinite time Finf (fraction)") # Figure 7 inset: FINF = 0.862838
 
     # IVIVC correlation, Eq. 5: Fabs = AbsScale * Diss(Tscale * Tvivo - Tshift).
@@ -112,8 +112,8 @@ Kushwah_2021_rivaroxaban <- function() {
   })
 
   model({
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
     fdepot <- exp(lfdepot)
     ivivc_tscale <- exp(livivc_tscale)
     ivivc_tshape <- exp(livivc_tshape)
@@ -149,7 +149,7 @@ Kushwah_2021_rivaroxaban <- function() {
     tt <- ivivc_tshift + ivivc_tscale * s^ivivc_tshape
     krel <- 0
     if (tt > 0 & s > 0) {
-      krel <- gam1 * ra * (ra * tt)^(gam1 - 1) * ivivc_tscale * ivivc_tshape * s^(ivivc_tshape - 1)
+      krel <- shape_weibull * rate_weibull * (rate_weibull * tt)^(shape_weibull - 1) * ivivc_tscale * ivivc_tshape * s^(ivivc_tshape - 1)
     }
 
     d/dt(depot) <- -krel * depot

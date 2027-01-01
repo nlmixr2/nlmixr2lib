@@ -75,9 +75,9 @@ two lines, $\mathrm{AGE}_{\max,i} = (\mathrm{Intercept} -
 
 | Equation / parameter | Value (95% CI) | Source location |
 |----------------------|---------------:|-----------------|
-| `intercept` (developmental intercept at age 0)        | 270 m (197, 344)            | Table 2 row 1 |
+| `e0_development` (developmental intercept at age 0)        | 270 m (197, 344)            | Table 2 row 1 |
 | `slope_dev` typical (developmental slope)             | 19.6 m/year (9.4, 29.8)     | Table 2 row 2 |
-| `intercept2` (disease-induced intercept at age 0)     | 1298 m (1158, 1437)         | Table 2 row 3 |
+| `e0_decline` (disease-induced intercept at age 0)     | 1298 m (1158, 1437)         | Table 2 row 3 |
 | `slope_decl` typical (disease-induced slope)          | -84.9 m/year (-97.6, -72.2) | Table 2 row 4 |
 | `addSd` (additive residual SD)                        | 56.9 m (52.2, 61.6)         | Table 2 row 5 |
 | Population age at maximum 6MWT (derived per-subject)  | 10.0 years (6.78, 13.1)     | Table 2 row 6 |

@@ -88,7 +88,7 @@ Pertinez_2021_favipiravir <- function() {
 
     # Intracellular FAVI-RTP (Pertinez 2021 in vitro fits, Results).
     lkmet_favipiravirtp <- log(0.088); label("kin at a free favipiravir concentration of 1 uM (1/h)") # Figure 3 annotation 'Intercept (at 1uM) = 0.088'; Eq 6 kin_intercept
-    e_logc_kmet_favipiravirtp <- -0.012; label("Change in kin per unit ln(free favipiravir, uM) (1/h)") # Figure 3 annotation 'Slope = -0.012'; Eq 6 kin_slope
+    cov_logc_kmet_favipiravirtp <- -0.012; label("Change in kin per unit ln(free favipiravir, uM) (1/h)") # Figure 3 annotation 'Slope = -0.012'; Eq 6 kin_slope
     lkel_favipiravirtp <- log(0.108); label("Intracellular FAVI-RTP elimination rate constant kout (1/h)") # Results: mean of the four Table 2 kout estimates = 0.108 1/h
     fu <- fixed(0.46); label("Fraction of favipiravir unbound in plasma (fraction)") # Methods: 'Fuplasma set at 0.46' (54 % plasma protein binding, ref 10)
 
@@ -121,15 +121,15 @@ Pertinez_2021_favipiravir <- function() {
 
     # Plasma favipiravir, mg/L -> uM
     Cc <- central / vc * 1000 / mw_favipiravir
-    Cfree <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Eq 6 with the free plasma concentration in place of the medium
     # concentration: kin = ln(C) x kin_slope + kin_intercept. The formation
     # flux kin x C tends to 0 as C -> 0; the guard avoids log(0) before
     # absorption starts.
-    if (Cfree > 0) {
-      kmet_favipiravirtp <- exp(lkmet_favipiravirtp) + e_logc_kmet_favipiravirtp * log(Cfree)
-      rtp_formation <- kmet_favipiravirtp * Cfree
+    if (Cc_unbound > 0) {
+      kmet_favipiravirtp <- exp(lkmet_favipiravirtp) + cov_logc_kmet_favipiravirtp * log(Cc_unbound)
+      rtp_formation <- kmet_favipiravirtp * Cc_unbound
     } else {
       kmet_favipiravirtp <- exp(lkmet_favipiravirtp)
       rtp_formation <- 0

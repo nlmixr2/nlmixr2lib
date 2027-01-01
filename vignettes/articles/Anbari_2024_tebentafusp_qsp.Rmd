@@ -197,7 +197,7 @@ myeloid and cytokine modules together.
 
 ```{r refstate}
 ref <- c(
-  C_total = 9.5888483125e7, T_total = 2.3454024248e5, T_total_LN = 4.2978463628e4,
+  C_total = 9.5888483125e7, T_total = 2.3454024248e5, T_LN_total = 4.2978463628e4,
   R_Tcell = 1.3609667377e4, Tregs_ = 3.5956251876e4, M_total = 2.2423239501e6,
   H_APC = 0.99995920345, H_mAPC = 0.99998298306, H_APCh = 0.99995920345,
   H_P0 = 0.067066223676, H_P1 = 0.67391142087,
@@ -258,7 +258,7 @@ ev_pk <- rxode2::et(c(0, t_start + seq(0, 7, by = 0.02))) |>
 pk1 <- do.call(rxode2::rxSolve, c(list(mod, ev_pk), SOLVE)) |>
   as.data.frame() |>
   filter(time >= t_start) |>
-  mutate(day = time - t_start, conc_pgml = Cc * MW_TEBEN * 1000)
+  mutate(unit_day = time - t_start, conc_pgml = Cc * MW_TEBEN * 1000)
 
 # full regimen, Supplementary Figure 1B
 dose_times <- c(0, 7, seq(14, 399, by = 7))
@@ -270,12 +270,12 @@ for (j in seq_along(dose_times)) {
 tx <- do.call(rxode2::rxSolve, c(list(mod, ev_tx), SOLVE)) |>
   as.data.frame() |>
   filter(time >= t_start) |>
-  mutate(day = time - t_start)
+  mutate(unit_day = time - t_start)
 ```
 
 ```{r pkfig, echo = FALSE, fig.height = 4, fig.cap = "Replicates Supplementary Figure 1: (A) plasma tebentafusp after a single 20 ug dose, points digitised from the published model curve; (B) plasma and tumour tebentafusp over the first five weeks of the clinical regimen, sampled daily as in the paper."}
-fig1a_digitised <- data.frame(day = c(0, 0.5, 1, 3, 7), conc_pgml = c(4050, 870, 506, 200, 25.5))
-pA <- ggplot(pk1, aes(day, conc_pgml)) +
+fig1a_digitised <- data.frame(unit_day = c(0, 0.5, 1, 3, 7), conc_pgml = c(4050, 870, 506, 200, 25.5))
+pA <- ggplot(pk1, aes(unit_day, conc_pgml)) +
   geom_line(colour = "#c2185b", linewidth = 0.8) +
   geom_point(data = fig1a_digitised, shape = 21, fill = "white") +
   scale_y_log10(limits = c(10, 1e4)) +
@@ -284,10 +284,10 @@ pA <- ggplot(pk1, aes(day, conc_pgml)) +
 # the published curves join daily output points (the authors' 1-day output step),
 # so panel B is sampled daily as well
 pB <- tx |>
-  filter(day <= 35, abs(day - round(day)) < 1e-6) |>
-  transmute(day, Central = x_V_C_teben * MW_TEBEN * 1000, Tumour = x_V_T_teben * MW_TEBEN * 1000) |>
-  pivot_longer(-day, names_to = "Compartment", values_to = "conc_pgml") |>
-  ggplot(aes(day, conc_pgml, colour = Compartment)) +
+  filter(unit_day <= 35, abs(unit_day - round(unit_day)) < 1e-6) |>
+  transmute(unit_day, Central = x_V_C_teben * MW_TEBEN * 1000, Tumour = x_V_T_teben * MW_TEBEN * 1000) |>
+  pivot_longer(-unit_day, names_to = "Compartment", values_to = "conc_pgml") |>
+  ggplot(aes(unit_day, conc_pgml, colour = Compartment)) +
   geom_line(linewidth = 0.7) +
   scale_y_log10(limits = c(10, 2e4)) +
   scale_colour_manual(values = c(Central = "#c2185b", Tumour = "#1f77b4")) +
@@ -302,24 +302,24 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 ```
 
 ```{r pkcmp, echo = FALSE}
-at <- function(d) pk1$conc_pgml[which.min(abs(pk1$day - d))]
+at <- function(d) pk1$conc_pgml[which.min(abs(pk1$unit_day - d))]
 pk_cmp <- data.frame(
-  day = fig1a_digitised$day,
+  unit_day = fig1a_digitised$unit_day,
   digitised = fig1a_digitised$conc_pgml,
-  model = signif(vapply(fig1a_digitised$day, at, 1), 4)
+  model = signif(vapply(fig1a_digitised$unit_day, at, 1), 4)
 ) |>
   mutate(pct_diff = round(100 * (model - digitised) / digitised, 1))
 pk_cmp |>
   rename(
-    "Day" = day, "Figure S1A model curve (pg/mL)" = digitised,
+    "Day" = unit_day, "Figure S1A model curve (pg/mL)" = digitised,
     "Packaged model (pg/mL)" = model, "Difference (%)" = pct_diff
   ) |>
   knitr::kable(caption = "Plasma tebentafusp after 20 ug: packaged model against the model curve digitised from Supplementary Figure 1A.")
 stopifnot(
   # The day-0 value is dose / V_C and pins the dose conversion and V_C; the
   # day-7 value pins the terminal phase. Digitising a log axis costs ~10%.
-  abs(pk_cmp$pct_diff[pk_cmp$day == 0]) < 10,
-  abs(pk_cmp$pct_diff[pk_cmp$day == 7]) < 15,
+  abs(pk_cmp$pct_diff[pk_cmp$unit_day == 0]) < 10,
+  abs(pk_cmp$pct_diff[pk_cmp$unit_day == 7]) < 15,
   abs(median(pk_cmp$pct_diff)) < 25
 )
 ```
@@ -337,8 +337,8 @@ way, the packaged model reproduces Figure 1B closely.
 
 ```{r pk1b, echo = FALSE}
 daily <- tx |>
-  filter(abs(day - round(day)) < 1e-6) |>
-  mutate(day = round(day))
+  filter(abs(unit_day - round(unit_day)) < 1e-6) |>
+  mutate(unit_day = round(unit_day))
 fig1b_digitised <- data.frame(
   point = c(
     "Central, day 1", "Central, day 6 (trough)", "Central, day 7 (30 ug)",
@@ -346,16 +346,16 @@ fig1b_digitised <- data.frame(
     "Tumour, day 1", "Tumour, day 7 (trough)", "Tumour, day 8",
     "Tumour, day 14 (trough)", "Tumour, day 15", "Tumour, day 21 (trough)"
   ),
-  day = c(1, 6, 7, 13, 20, 1, 7, 8, 14, 15, 21),
+  unit_day = c(1, 6, 7, 13, 20, 1, 7, 8, 14, 15, 21),
   where = rep(c("central", "tumour"), c(5, 6)),
   digitised = c(393, 41, 5220, 62, 139, 229, 15.5, 358, 23.7, 789, 52.8)
 )
 fig1b_cmp <- fig1b_digitised |>
   rowwise() |>
   mutate(model = signif(1000 * MW_TEBEN * if (where == "central") {
-    daily$x_V_C_teben[daily$day == day]
+    daily$x_V_C_teben[daily$unit_day == unit_day]
   } else {
-    daily$x_V_T_teben[daily$day == day]
+    daily$x_V_T_teben[daily$unit_day == unit_day]
   }, 4)) |>
   ungroup() |>
   mutate(pct_diff = round(100 * (model - digitised) / digitised, 1))
@@ -383,7 +383,7 @@ of the plasma-tumour exchange (item 7 under
 
 ```{r nca}
 conc_df <- pk1 |>
-  transmute(id = 1L, treatment = "20 ug single dose", time = day, Cc = conc_pgml / 1000) |>
+  transmute(id = 1L, treatment = "20 ug single dose", time = unit_day, Cc = conc_pgml / 1000) |>
   filter(!is.na(Cc))
 dose_df <- data.frame(id = 1L, treatment = "20 ug single dose", time = 0, amt = DOSE_UG[1])
 o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
@@ -411,10 +411,10 @@ ev_none <- rxode2::et(c(seq(0, t_start, length.out = 20), t_start + seq(0, 400, 
 untreated <- do.call(rxode2::rxSolve, c(list(mod, ev_none), SOLVE)) |>
   as.data.frame() |>
   filter(time >= t_start) |>
-  mutate(day = time - t_start)
+  mutate(unit_day = time - t_start)
 arms <- bind_rows(
-  untreated |> transmute(day, arm = "No treatment", tumour_diameter),
-  tx |> transmute(day, arm = "Tebentafusp", tumour_diameter)
+  untreated |> transmute(unit_day, arm = "No treatment", tumour_diameter),
+  tx |> transmute(unit_day, arm = "Tebentafusp", tumour_diameter)
 ) |>
   group_by(arm) |>
   mutate(pct_change = 100 * (tumour_diameter / first(tumour_diameter) - 1)) |>
@@ -422,7 +422,7 @@ arms <- bind_rows(
 ```
 
 ```{r txfig, echo = FALSE, fig.cap = "Reference patient: percent change in tumour diameter over 400 days with and without tebentafusp. Dashed lines are the RECIST 1.1 thresholds (+20% progressive disease, -30% partial response)."}
-ggplot(arms, aes(day, pct_change, colour = arm)) +
+ggplot(arms, aes(unit_day, pct_change, colour = arm)) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = c(20, -30), linetype = "dashed", colour = "grey50") +
   labs(x = "Days since treatment start", y = "Tumour size change (%)", colour = NULL) +
@@ -433,7 +433,7 @@ ggplot(arms, aes(day, pct_change, colour = arm)) +
 arms |>
   group_by(arm) |>
   summarise(
-    day56 = round(pct_change[which.min(abs(day - 56))], 1),
+    day56 = round(pct_change[which.min(abs(unit_day - 56))], 1),
     day400 = round(last(pct_change), 1),
     best = round(min(pct_change), 1),
     .groups = "drop"
@@ -491,7 +491,7 @@ vp_dist <- tibble::tribble(
   "n_t1_clones", "normal", 17, 4, "dimensionless",
   "n_t0_clones", "normal", 17, 4, "dimensionless",
   "k_c1_death", "loguniform", 1e-5, 1e-3, "1/day",
-  "k_t1", "loguniform", 0.01, 1, "1/day",
+  "kdeath_tcell_exhaustion", "loguniform", 0.01, 1, "1/day",
   "k_p1_d1", "loguniform", 4e-10, 4e-6, "molarity",
   "k_treg", "loguniform", 0.02, 0.2, "1/day",
   "t_pd1_total", "loguniform", 3000, 1e5, "molecule",
@@ -579,16 +579,16 @@ treated <- do.call(
   as.data.frame() |>
   subject_id() |>
   left_join(starts, by = "id") |>
-  mutate(day = time - t_start)
+  mutate(unit_day = time - t_start)
 
 # RECIST 1.1 on the diameter: best change <= -30% is a response; a rise of
 # >= 20% at any time is progression; otherwise stable disease
 recist <- treated |>
   group_by(id) |>
-  mutate(pct_change = 100 * (tumour_diameter / tumour_diameter[which.min(abs(day))] - 1)) |>
+  mutate(pct_change = 100 * (tumour_diameter / tumour_diameter[which.min(abs(unit_day))] - 1)) |>
   summarise(
-    best = min(pct_change[day > 0]), worst = max(pct_change),
-    end = pct_change[which.max(day)], .groups = "drop"
+    best = min(pct_change[unit_day > 0]), worst = max(pct_change),
+    end = pct_change[which.max(unit_day)], .groups = "drop"
   ) |>
   mutate(status = case_when(best <= -30 ~ "CR/PR", worst >= 20 ~ "PD", TRUE ~ "SD")) |>
   left_join(vp |> select(id, k_c1_growth), by = "id")
@@ -710,7 +710,7 @@ deposited code.
 6. **Avogadro conversions are explicit.** The surface-surface binding reactions
    in the synapses and the endosomal peptide-MHC reactions mix nanomole-based
    rate constants with molecule-per-area densities. SimBiology converts
-   silently (the platform code defines `cell` as `molecule`); the packaged model
+   silently (the platform code defines `unit_cell` as `molecule`); the packaged model
    divides by `NAVG_nmol` at each of those points.
 7. **Tebentafusp exchange between plasma and tumour is scaled by the tumour
    volume.** Reaction 81 has a rate constant in 1/s acting on a concentration

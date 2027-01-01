@@ -70,7 +70,7 @@ Dao_2022_imipenem <- function() {
         "DAYS, centred on 21 days -- Zhang 2025 Table 1 reports the cohort",
         "PNA as 21 days (range 2.1-153) and Table 3's formula reads",
         "(1 + 0.22 * (PNA - 21) / 21). The canonical PNA column carries",
-        "MONTHS per inst/references/covariate-columns.md, so model()",
+        "MONTHS per data-raw/registers/covariates/, so model()",
         "recovers days with pna_days <- PNA * 30.4375 before forming the",
         "centred term, leaving the printed constants 0.22 and 21 exactly",
         "as the review gives them. This is the same reparameterisation",
@@ -147,7 +147,7 @@ Dao_2022_imipenem <- function() {
       description = "Postmenstrual age",
       units = "weeks",
       type = "continuous",
-      notes = "Screened, not retained (Zhang 2025 Table 3); gestational age and postnatal age were retained separately instead. Cohort median 31 weeks, range 25.6-48.3 (Table 1). Not a registered canonical in inst/references/covariate-columns.md; recorded here as documentation only, since it is never referenced in model()."
+      notes = "Screened, not retained (Zhang 2025 Table 3); gestational age and postnatal age were retained separately instead. Cohort median 31 weeks, range 25.6-48.3 (Table 1). Not a registered canonical in data-raw/registers/covariates/; recorded here as documentation only, since it is never referenced in model()."
     ),
     SGA = list(
       description = "Small for gestational age",
@@ -221,11 +221,11 @@ Dao_2022_imipenem <- function() {
     # standard errors and does not say, so it is left UNWRAPPED rather than
     # asserting a fixed() provenance the secondary source does not support.
     # Note that the SAME exponent is used on volume -- see covariateData$WT.
-    e_wt_cl    <- 0.75; label("Allometric WT exponent on CL (unitless)")                     # Zhang 2025 Table 3 (Dao 2022): (BW/1.16)^0.75 in the CL formula
-    e_wt_vc    <- 0.75; label("WT exponent on Vc (unitless)")                                # Zhang 2025 Table 3 (Dao 2022): (BW/1.16)^0.75 in the V formula
-    e_pna_cl   <- 0.22; label("Centred linear coefficient of PNA on CL (unitless)")          # Zhang 2025 Table 3 (Dao 2022): (1 + 0.22 * (PNA - 21)/21), PNA in days
-    e_ga_cl    <- 1.31; label("Centred linear coefficient of GA on CL (unitless)")           # Zhang 2025 Table 3 (Dao 2022): (1 + 1.31 * (GA - 26.9)/26.9), GA in weeks
-    e_creat_cl <- 0.2;  label("Inverse power exponent of serum creatinine on CL (unitless)") # Zhang 2025 Table 3 (Dao 2022): (46.6/SCr)^0.2
+    cov_wt_cl    <- 0.75; label("Allometric WT exponent on CL (unitless)")                     # Zhang 2025 Table 3 (Dao 2022): (BW/1.16)^0.75 in the CL formula
+    cov_wt_vc    <- 0.75; label("WT exponent on Vc (unitless)")                                # Zhang 2025 Table 3 (Dao 2022): (BW/1.16)^0.75 in the V formula
+    cov_pna_cl   <- 0.22; label("Centred linear coefficient of PNA on CL (unitless)")          # Zhang 2025 Table 3 (Dao 2022): (1 + 0.22 * (PNA - 21)/21), PNA in days
+    cov_ga_cl    <- 1.31; label("Centred linear coefficient of GA on CL (unitless)")           # Zhang 2025 Table 3 (Dao 2022): (1 + 1.31 * (GA - 26.9)/26.9), GA in weeks
+    cov_creat_cl <- 0.2;  label("Inverse power exponent of serum creatinine on CL (unitless)") # Zhang 2025 Table 3 (Dao 2022): (46.6/SCr)^0.2
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -257,11 +257,11 @@ Dao_2022_imipenem <- function() {
 
     # ----- Individual PK parameters -----
     cl <- exp(lcl + etalcl) *
-          (WT / 1.16)^e_wt_cl *
-          (1 + e_pna_cl * (pna_days - 21) / 21) *
-          (1 + e_ga_cl  * (GA - 26.9) / 26.9) *
-          (46.6 / CREAT)^e_creat_cl
-    vc <- exp(lvc) * (WT / 1.16)^e_wt_vc
+          (WT / 1.16)^cov_wt_cl *
+          (1 + cov_pna_cl * (pna_days - 21) / 21) *
+          (1 + cov_ga_cl  * (GA - 26.9) / 26.9) *
+          (46.6 / CREAT)^cov_creat_cl
+    vc <- exp(lvc) * (WT / 1.16)^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

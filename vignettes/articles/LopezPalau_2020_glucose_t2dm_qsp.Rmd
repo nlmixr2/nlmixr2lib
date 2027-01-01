@@ -68,7 +68,7 @@ insulin-release parameters (`eta_36`, `eta_39`, `eta_40`, `eta_42`, `eta_44`,
   `ini()` (defaults: `176` mg/dL and `11.2` mU/L from Mari 2008). All other
   organ fasting concentrations and `r_pir_b` are derived algebraically inside
   `model()`.
-* **Oral glucose tolerance test (OGTT):** set `ogc0` to the oral glucose dose
+* **Oral glucose tolerance test (OGTT):** set `dose_oral_glucose` to the oral glucose dose
   in mg (e.g., `50000` for 50 g, `70000` for 70 g, `75000` for 75 g; default
   `0` for fasting / IV tests).
 * **Intravenous glucose infusion (PGIGI):** dose into `g_h` with `amt` in mg
@@ -143,10 +143,10 @@ consistency in minutes:
 | Insulin transport (`Q^I * I / V^I`) | `(L/min) * (mU/L) / L` | `mU/(L*min)` | `d(mU/L)/dt` |
 | Peripheral insulin clearance (`r_pic`) | `(mU/L) / ((1/(L/min)) - (min/L))` | `mU/min` | `r_pic / V_PI^I = mU/(L*min)` |
 | Glucagon dynamics (`r_mgamc * (r_pgr_n - gamma_n) / v_gam`) | `(mL/min) * (unitless) / mL` | `1/min` | `d(unitless)/dt` |
-| Gut incretins (`om_gut_gain * ogc_s - omega_g / t_om`) | `(pmol/mg)*(mg/min) - pmol/min` | `pmol/min` | `d(pmol)/dt` |
-| Plasma incretins (`(r_gwr - r_momc * omega) / v_om`) | `(pmol/min - (L/min)*(pmol/L)) / L` | `pmol/(L*min)` | `d(pmol/L)/dt` |
-| Stomach glucose (`ogc_s - g_s / t_ge`) | `mg/min - mg/min` | `mg/min` | `d(mg)/dt` |
-| Intestinal absorption rate (`g_s / (t_a * t_ge) - r_oga / t_a`) | `mg/min^2 - (mg/min)/min` | `mg/min^2` | `d(mg/min)/dt` |
+| Gut incretins (`om_gut_gain * ogc_s - omega_g / time_constant_incretin_release`) | `(pmol/mg)*(mg/min) - pmol/min` | `pmol/min` | `d(pmol)/dt` |
+| Plasma incretins (`(r_gwr - r_momc * omega) / v_incretin`) | `(pmol/min - (L/min)*(pmol/L)) / L` | `pmol/(L*min)` | `d(pmol/L)/dt` |
+| Stomach glucose (`ogc_s - g_s / time_constant_gastric_emptying`) | `mg/min - mg/min` | `mg/min` | `d(mg)/dt` |
+| Intestinal absorption rate (`g_s / (time_constant_glucose_absorption * time_constant_gastric_emptying) - r_oga / time_constant_glucose_absorption`) | `mg/min^2 - (mg/min)/min` | `mg/min^2` | `d(mg/min)/dt` |
 | Delayed modifiers (`m_hgp_i`, `m_hgu_i`, `f2_hgp`) | `(unitless) / min` | `1/min` | `d(unitless)/dt` |
 | Pancreatic release states (`p_pir`, `i_pir`, `q_pir`) | `(1/min) * (unitless)` | `1/min` | `d(unitless)/dt` |
 
@@ -221,7 +221,7 @@ attractor.
 ```{r healthy-ss-recovery, fig.cap = "Healthy nominal model (Table S IV): fasting steady-state hold at 90 mg/dL and recovery from hyperglycemic (15 g IV glucose bolus) and hypoglycemic (1.5 U IV insulin bolus) perturbations."}
 mod_healthy <- mod |>
   ini(
-    g_pv_b = 90, i_pv_b = 13, ogc0 = 0,
+    g_pv_b = 90, i_pv_b = 13, dose_oral_glucose = 0,
     m_pgu_i_a = 7.03, m_pgu_i_b = 6.52, m_pgu_i_c = 0.338, m_pgu_i_d = -5.82,
     m_hgp_g_a = 1.42, m_hgp_g_b = -1.41, m_hgp_g_c = 0.62, m_hgp_g_d = -0.497,
     m_hgp_i_a = 1.21, m_hgp_i_b = -1.14, m_hgp_i_c = 1.66, m_hgp_i_d = -0.89,
@@ -334,7 +334,7 @@ Figure 2 of the paper shows peripheral vascular glucose and insulin during a
 
 ```{r figure-2, fig.height = 5.5, fig.cap = "Replicates Figure 2 of Lopez-Palau and Olais-Govea (2020): simulated peripheral vascular glucose and insulin concentrations during a 70 g OGTT (DeFronzo et al. 1985 baseline)."}
 ev_180 <- et(seq(0, 180, by = 1))
-mod_fig2 <- mod |> ini(g_pv_b = 149, i_pv_b = 25, ogc0 = 70000)
+mod_fig2 <- mod |> ini(g_pv_b = 149, i_pv_b = 25, dose_oral_glucose = 70000)
 sim_fig2 <- rxode2::rxSolve(mod_fig2, ev_180, rtol = 1e-8, atol = 1e-10) |>
   as.data.frame()
 
@@ -383,7 +383,7 @@ for (k in seq_along(steps_mg_kg_min)) {
     et(time = t_starts[k], amt = rate_mg_min * 40, dur = 40, cmt = "g_h")
 }
 
-mod_fig3 <- mod |> ini(g_pv_b = 157.5, i_pv_b = 13.02, ogc0 = 0)
+mod_fig3 <- mod |> ini(g_pv_b = 157.5, i_pv_b = 13.02, dose_oral_glucose = 0)
 sim_fig3 <- rxode2::rxSolve(mod_fig3, ev_pgigi, rtol = 1e-8, atol = 1e-10) |>
   as.data.frame()
 
@@ -429,8 +429,8 @@ stopifnot(max(abs(fig3_ref$diff_mg_dl)) < 3.0)
 ## Figure 4: 50 g and 75 g OGTT validations (Firth 1986 and Mari 2008)
 
 ```{r figure-4, fig.cap = "Replicates Figure 4 of Lopez-Palau and Olais-Govea (2020): peripheral vascular glucose during the 50 g OGTT (Firth et al. 1986, solid) and 75 g OGTT (Mari et al. 2008, dashed)."}
-mod_50 <- mod |> ini(g_pv_b = 185, i_pv_b = 14, ogc0 = 50000)
-mod_75 <- mod |> ini(g_pv_b = 176, i_pv_b = 11.2, ogc0 = 75000)
+mod_50 <- mod |> ini(g_pv_b = 185, i_pv_b = 14, dose_oral_glucose = 50000)
+mod_75 <- mod |> ini(g_pv_b = 176, i_pv_b = 11.2, dose_oral_glucose = 75000)
 
 sim_50 <- rxode2::rxSolve(mod_50, ev_180, rtol = 1e-8, atol = 1e-10) |>
   as.data.frame() |> mutate(Test = "50 g OGTT (Firth 1986)")

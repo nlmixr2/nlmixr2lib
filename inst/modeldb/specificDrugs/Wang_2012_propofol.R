@@ -52,6 +52,8 @@ Wang_2012_propofol <- function() {
     notes = "4,396 propofol plasma concentration observations contributed across the seven cohorts (Table I 'Samples c' column gives per-subject sample counts 4-21). Cohort sizes after exclusions (Table I): neonates 25, infants 20, toddlers 12, children 53, adolescents 14, female adults 24, healthy adult volunteers 24. Concentrations were logarithmically transformed and fitted simultaneously in NONMEM VI (FOCEI) because the concentration range across cohorts spanned more than 1,000 fold (Methods, 'Pharmacokinetic Modeling')."
   )
 
+  paper_specific_parameters <- c("pow_wt_cl_max", "pow_wt_cl_max_decrease", "wt50_pow_wt_cl")
+
   ini({
     # Final PK model estimates (Wang 2012 Table IV). Time in minutes, dose in
     # mg, central-compartment concentration in mg/L (= ug/mL). The paper
@@ -80,10 +82,10 @@ Wang_2012_propofol <- function() {
     # the covariance step did not succeed when they were estimated; the
     # values come from the successful run without covariance (Wang 2012
     # Results paragraph on Model IV).
-    k0_cl   <- fixed(1.34);     label("BDE exponent of WT/70 on CL at WT = 0 kg (unitless)")   # Wang 2012 Table IV Final model: k0 = 1.34 FIX (bootstrap mean 1.35, CV% 6.2)
-    kmax_cl <- 0.79;            label("BDE maximum decrease in WT/70 exponent on CL (unitless)") # Wang 2012 Table IV Final model: kmax = 0.79 (CV% 12.2)
-    k50_cl  <- 3.78;            label("BDE body weight at which half of maximum decrement is reached (kg)") # Wang 2012 Table IV Final model: k50 = 3.78 (CV% 15.1)
-    hill_cl <- fixed(5.24);     label("BDE Hill coefficient; steepness of sigmoidal decline (unitless)") # Wang 2012 Table IV Final model: gamma = 5.24 FIX (bootstrap mean 5.25, CV% 41.6)
+    pow_wt_cl_max   <- fixed(1.34);     label("BDE exponent of WT/70 on CL at WT = 0 kg (unitless)")   # Wang 2012 Table IV Final model: k0 = 1.34 FIX (bootstrap mean 1.35, CV% 6.2)
+    pow_wt_cl_max_decrease <- 0.79;            label("BDE maximum decrease in WT/70 exponent on CL (unitless)") # Wang 2012 Table IV Final model: kmax = 0.79 (CV% 12.2)
+    wt50_pow_wt_cl  <- 3.78;            label("BDE body weight at which half of maximum decrement is reached (kg)") # Wang 2012 Table IV Final model: k50 = 3.78 (CV% 15.1)
+    hill_pow_wt_cl <- fixed(5.24);     label("BDE Hill coefficient; steepness of sigmoidal decline (unitless)") # Wang 2012 Table IV Final model: gamma = 5.24 FIX (bootstrap mean 5.25, CV% 41.6)
 
     # Body-weight exponent on the fast peripheral volume V2 (Wang 2012
     # Table IV Final model footnote: V2 = V2_p * (BW/70)^m). The slow
@@ -91,7 +93,7 @@ Wang_2012_propofol <- function() {
     # both use a linear (BW/70) scaling -- exponent fixed at 1 -- so they
     # do not carry a separate estimated exponent parameter here; their
     # scaling is encoded directly in model().
-    e_wt_vp <- 0.55;            label("Allometric exponent of WT/70 on V2 (unitless)")          # Wang 2012 Table IV Final model: m = 0.55 (CV% 17.5)
+    cov_wt_vp <- 0.55;            label("Allometric exponent of WT/70 on V2 (unitless)")          # Wang 2012 Table IV Final model: m = 0.55 (CV% 17.5)
 
     # Inter-individual variability (log-normal eta on log-scale parameters).
     # Wang 2012 Table IV Final model reports IIV directly as the variance
@@ -109,10 +111,9 @@ Wang_2012_propofol <- function() {
     # log-transformed concentrations (Methods, Statistical Model Eq.
     # following Eq. for log-normal IIV): log(C_ij) = log(C_pred,ij) +
     # eps_ij with eps ~ N(0, sigma^2). The text explicitly notes that
-    # this 'corresponds to proportional error on untransformed data',
-    # so the equivalent linear-scale proportional SD is sqrt(sigma^2) =
-    # sqrt(0.06) = 0.2449.
-    propSd  <- sqrt(0.06);  label("Proportional residual error on linear concentration (fraction)")  # Wang 2012 Table IV Final model: sigma^2 = 0.06 (CV% 10.3); propSd = sqrt(0.06) = 0.2449
+    # this 'corresponds to proportional error on untransformed data'. The SD
+    # on the log scale is sqrt(sigma^2).
+    expSd  <- sqrt(0.06);  label("Residual SD on the log scale (unitless)")  # Wang 2012 Table IV Final model: sigma^2 = 0.06 (CV% 10.3); expSd = sqrt(0.06) = 0.2449
   })
 
   model({
@@ -120,7 +121,7 @@ Wang_2012_propofol <- function() {
     # The exponent declines sigmoidally with body weight from k0_cl at
     # WT = 0 kg to (k0_cl - kmax_cl) at large WT, passing through the
     # half-decrement at WT = k50_cl.
-    k_cl <- k0_cl - kmax_cl * WT^hill_cl / (k50_cl^hill_cl + WT^hill_cl)
+    pow_wt_cl <- pow_wt_cl_max - pow_wt_cl_max_decrease * WT^hill_pow_wt_cl / (wt50_pow_wt_cl^hill_pow_wt_cl + WT^hill_pow_wt_cl)
 
     # Central-volume covariate model (Wang 2012 Table IV V1 row): V1 scales
     # linearly with (WT/70) for subjects with postnatal age below 100 days
@@ -133,10 +134,10 @@ Wang_2012_propofol <- function() {
     # bodyweight-dependent exponent; linear (WT/70) on Q3 and V3; power
     # (WT/70)^m on V2; conditional (WT/70) on V1 via v1_scale; no
     # body-weight scaling on Q2 (Wang 2012 Table IV).
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^k_cl
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^pow_wt_cl
     vc  <- exp(lvc  + etalvc)  * v1_scale
     q   <- exp(lq)
-    vp  <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vp
+    vp  <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vp
     q2  <- exp(lq2  + etalq2)  * (WT / 70)
     vp2 <- exp(lvp2 + etalvp2) * (WT / 70)
 
@@ -153,6 +154,6 @@ Wang_2012_propofol <- function() {
     # Propofol plasma / whole-blood concentration in the central
     # compartment. Dose units mg, vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

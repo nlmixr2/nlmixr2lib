@@ -18,7 +18,7 @@ Garot_2011_ceftriaxone <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLcr. Measured by 24-hour urine collection (not BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form; precedent: Delattre_2010_amikacin.R). The paper's Table 3 final-model equation centres the covariate on the population median CLcr expressed in L/h: CL = theta1 + theta2 * (CLcr / 4.26), with CLcr in L/h. 4.26 L/h is equivalent to 71 mL/min (4.26 * 1000 / 60). The model below carries CRCL in mL/min and divides by 71 mL/min to match the paper's normalization. The text reports a population median CLcr of 68.5 mL/min (range 5.5-214 mL/min), slightly different from the 71 mL/min normalization constant; the discrepancy is preserved as published rather than re-centred. Haemofiltration (n=12) was tested and had no effect on PK parameters, so HF status is not carried as a covariate.",
+      notes = "Source column CLcr. Measured by 24-hour urine collection (not BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form; precedent: Delattre_2010_amikacin.R). The paper's Table 3 final-model equation centres the covariate on the population median CLcr expressed in L/h: CL = theta1 + theta2 * (CLcr / 4.26), with CLcr in L/h. 4.26 L/h is equivalent to 71 mL/min (4.26 * 1000 / 60). The model below carries CRCL in mL/min and divides by 71 mL/min to match the paper's normalization. The text reports a population median CLcr of 68.5 mL/min (range 5.5-214 mL/min), slightly different from the 71 mL/min normalization constant; the discrepancy is preserved as published rather than re-centred. Haemofiltration (n=12) was tested and had no effect on PK parameters, so HF status is not carried as a covariate.",
       source_name = "CLcr"
     )
   )
@@ -56,7 +56,7 @@ Garot_2011_ceftriaxone <- function() {
     # The CL slope is interpreted as L/h gained per unit of (CRCL / 71 mL/min);
     # at the median patient (CRCL = 71 mL/min) CL = 0.56 + 0.32 = 0.88 L/h, which
     # matches the population-mean CL of 0.88 L/h reported in the Results.
-    e_crcl_cl <- 0.32; label("Renal CL slope per (CRCL / 71 mL/min) (L/h)") # Garot 2011 Table 3: theta2 = 0.32 L/h
+    cov_crcl_cl <- 0.32; label("Renal CL slope per (CRCL / 71 mL/min) (L/h)") # Garot 2011 Table 3: theta2 = 0.32 L/h
 
     # Inter-individual variability (Garot 2011 Table 3 final-model BSV omega^2
     # column). The paper reports variance values 0.24, 0.23, 0.42 with the
@@ -82,7 +82,7 @@ Garot_2011_ceftriaxone <- function() {
     # with divisive normalization (TVCL = intercept + slope * CRCL / 71 mL/min),
     # wrapped in exp(etalcl) to give log-normal IIV. V1, V2 follow the standard
     # exp(lparam + etalparam) form. No IIV on Q.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL / 71)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 71)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)

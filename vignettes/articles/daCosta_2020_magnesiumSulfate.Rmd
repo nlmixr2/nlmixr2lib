@@ -64,8 +64,8 @@ magnesium concentrations, three to four per woman):
 | Structure: one compartment, first-order elimination, IV infusion | `d/dt(central) <- -kel * central` | Methods 2.4 (infusion equation); Table 2 (1-cmt combined error selected) |
 | `lcl` | log(1.38) L/h | Table 3, CL_pop; Results equation `exp(0.3221 ...)` |
 | `lvc` | log(13.3) L | Table 3, V_pop; Results equation `exp(2.5878 ...)` |
-| `e_creat_cl` | -0.0814 per mg/dL | Table 3, Beta_CL_creatinine_mg_dL |
-| `e_wt_vc` | 0.0752 per kg | Table 3, Beta_V_Weith_kg |
+| `cov_creat_cl` | -0.0814 per mg/dL | Table 3, Beta_CL_creatinine_mg_dL |
+| `cov_wt_vc` | 0.0752 per kg | Table 3, Beta_V_Weith_kg |
 | `etalcl` | 0.015^2 = 0.000225 | Table 3, Omega_CL = 0.015 (Monolix SD) |
 | `etalvc` | 0.404^2 = 0.163216 | Table 3, Omega_V = 0.404 (Monolix SD) |
 | `addSd` | 1.76 mg/dL | Table 3, residual error a |

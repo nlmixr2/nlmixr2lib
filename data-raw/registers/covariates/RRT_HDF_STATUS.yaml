@@ -1,0 +1,30 @@
+names:
+- RRT_HDF_STATUS
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's extracorporeal renal-replacement modality is intermittent
+  hemodiafiltration (HDF), which combines diffusive dialysis with high-volume convective
+  ultrafiltration and substitution fluid; 0 = the subject is on the paper's reference
+  intermittent dialysis modality (standard intermittent hemodialysis, HD, in the founding
+  example) or is not on intermittent HDF. Completes the `RRT_<MODALITY>_STATUS` family
+  alongside `RRT_HEMODIAL_STATUS`, `RRT_CVVHD_STATUS`, `RRT_CVVHDF_STATUS`, and `RRT_SLED_STATUS`,
+  distinguishing chronic intermittent HDF sessions (typically 4 h) from continuous
+  ICU CVVHDF (`RRT_CVVHDF_STATUS`).
+reference_category: 0 (not on intermittent HDF; standard intermittent hemodialysis
+  in the founding example).
+source_aliases:
+- alias: HDF
+  note: '`HDF` -- conventional abbreviation in chronic dialysis popPK/PD literature.'
+  from: bullet
+example_models: Jaspers_2022_nadroparin.R
+notes: Ratified 2026-12-28 as the intermittent-HDF member of the `RRT_<MODALITY>_STATUS`
+  family (`RRT_HEMODIAL_STATUS`, `RRT_CRRT_STATUS`, `RRT_CVVHD_STATUS`, `RRT_CVVHDF_STATUS`,
+  `RRT_SLED_STATUS`). In the founding cohort (`Jaspers_2022_nadroparin.R`), all 21
+  HDF patients used the high-flux FX800 dialyzer (1.8 m^2, KUF 63 mL/h/mmHg) while
+  all 116 HD patients used low-flux F8HPS or F6HPS dialyzers, so convective HDF clearance
+  and high-flux membrane properties/adsorption cannot be separated in that dataset;
+  record any such modality-dialyzer confounding in per-model notes.
+gloss: canonical for the intermittent-hemodiafiltration modality indicator within
+  a dialysis cohort
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -186,7 +186,26 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     "Xurine",
     "Xfeces"
   )
-  paper_specific_parameters <- c("ar")
+  paper_specific_parameters <- c(
+    "sf_dif_apical_efflux",
+    "f_vsalv",
+    "lkmpgp",
+    "lcdpp4_skin",
+    "lcdpp4_lung",
+    "lcdpp4_liver",
+    "lcdpp4_kidney",
+    "lcdpp4_spleen",
+    "lcdpp4_salivarygland",
+    "lcdpp4_thymus",
+    "lcdpp4_reproductiveorgans",
+    "lasdpp4",
+    "latdpp4",
+    "flumen_kidney",
+    "lratio_ps_dif_apical_basolateral",
+    "gi_motility_factor_inhibited",
+    "flumen_gut",
+    "lratio_dpp4_intestine_liver"
+  )
 
   compartmentData <- list(
     Aehc_1 = list(analyte = "linagliptin", units = "nmol", specimen = "tissue", verified = FALSE),
@@ -689,7 +708,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkp_skin_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of skin 0.726
     lkp_spleen_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of spleen 1.366512
     lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of thymus 1.188825
-    fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S2 free fraction in enterocyte 0.232
+    fu_enterocyte <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S2 free fraction in enterocyte 0.232
     fu_alb <- fixed(0.227); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S2 free fraction of 2nd binding protein (not saturable) 0.227
     hct <- fixed(0.44); label("Haematocrit (unitless)")  # Table S2 bloodcell plasma volume ratio, hematocrit 0.44
     lkbile <- fixed(log(0.605)); label("Biliary transit rate constant (1/h)")  # Table S2 biliary transit rate constant 0.605
@@ -705,14 +724,14 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lcdpp4_reproductiveorgans <- fixed(log(176.00888)); label("Transmembrane DPP-4 concentration in reproductive organs; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
     lkp_reproductive_organ_vivo <- fixed(log(2.128587)); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table S2 Kp reproductive organ 2.13 (estimated in rat analysis)
     lkp_saliva_vivo <- fixed(log(1.634672)); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table S2 Kp salivary gland 1.63 (estimated in rat analysis)
-    ar <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
-    fdif_duodenum <- fixed(0.076); label("Duodenal fraction of small-intestinal diffusion area (unitless)")  # Data S2; duodenal fraction of small-intestinal passive-diffusion area (Pang segmented-flow)
-    fdif_jejunum <- fixed(0.395); label("Jejunal fraction of small-intestinal diffusion area (unitless)")  # Data S2; jejunal fraction of small-intestinal passive-diffusion area
-    fdif_ileum <- fixed(0.529); label("Ileal fraction of small-intestinal diffusion area (unitless)")  # Data S2; ileal fraction of small-intestinal passive-diffusion area
-    fpgp_duodenum <- fixed(0.057); label("Duodenal fraction of intestinal P-gp (unitless)")  # Data S2; duodenal fraction of intestinal P-gp
-    fpgp_jejunum <- fixed(0.273); label("Jejunal fraction of intestinal P-gp (unitless)")  # Data S2; jejunal fraction of intestinal P-gp
-    fpgp_ileum <- fixed(0.67); label("Ileal fraction of intestinal P-gp (unitless)")  # Data S2; ileal fraction of intestinal P-gp
-    gammaent <- fixed(1); label("Enterocyte basolateral:apical diffusion ratio (unitless)")  # Data S2 Gammaent=1 (enterocyte basolateral:apical diffusion ratio)
+    sf_dif_apical_efflux <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
+    f_dif_duodenum <- fixed(0.076); label("Duodenal fraction of small-intestinal diffusion area (unitless)")  # Data S2; duodenal fraction of small-intestinal passive-diffusion area (Pang segmented-flow)
+    f_dif_jejunum <- fixed(0.395); label("Jejunal fraction of small-intestinal diffusion area (unitless)")  # Data S2; jejunal fraction of small-intestinal passive-diffusion area
+    f_dif_ileum <- fixed(0.529); label("Ileal fraction of small-intestinal diffusion area (unitless)")  # Data S2; ileal fraction of small-intestinal passive-diffusion area
+    f_pgp_duodenum <- fixed(0.057); label("Duodenal fraction of intestinal P-gp (unitless)")  # Data S2; duodenal fraction of intestinal P-gp
+    f_pgp_jejunum <- fixed(0.273); label("Jejunal fraction of intestinal P-gp (unitless)")  # Data S2; jejunal fraction of intestinal P-gp
+    f_pgp_ileum <- fixed(0.67); label("Ileal fraction of intestinal P-gp (unitless)")  # Data S2; ileal fraction of intestinal P-gp
+    ps_dif_ratio_enterocyte <- fixed(1); label("Enterocyte basolateral:apical diffusion ratio (unitless)")  # Data S2 Gammaent=1 (enterocyte basolateral:apical diffusion ratio)
     lkfeces_duodenum <- fixed(log(5.12)); label("Duodenal luminal transit rate constant (1/h)")  # Data S2; duodenal luminal transit rate constant (1/h)
     lkfeces_ileum <- fixed(log(1.21)); label("Ileal luminal transit rate constant (1/h)")  # Data S2; ileal luminal transit rate constant (1/h)
     lkfeces_jejunum <- fixed(log(1.47)); label("Jejunal luminal transit rate constant (1/h)")  # Data S2; jejunal luminal transit rate constant (1/h)
@@ -728,11 +747,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     flumen_kidney <- 0.447; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 2 flumen,kidney median 0.447
     lvmax_pgp <- log(10000000); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 2 Vmax,P-gp median 1e7 nmol/h
     lps_dif_ent_be <- log(1.91); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 2 PSdif,ent,BE median 1.91 L/h
-    llr <- log(6.22); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 2 LR median 6.22
+    lratio_ps_dif_apical_basolateral <- log(6.22); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 2 LR median 6.22
     gi_motility_factor_inhibited <- 0.694; label("Intestinal-transit scaling factor under gastrointestinal-motility inhibition (unitless)")  # Table 2 rAlpha median 0.694
     lkp_remainder_vivo <- log(1.85); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 2 Kp,rem.vivo median 1.85
     flumen_gut <- 0.56; label("Fraction of intestinal DPP-4 on the luminal side (unitless)")  # Table 2 flumen,gut median 0.56
-    lrgl <- log(59.3); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Table 2 rGL median 59.3
+    lratio_dpp4_intestine_liver <- log(59.3); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Table 2 rGL median 59.3
     propSd <- fixed(0.1); label("Proportional residual error; placeholder; not estimated (fraction)")  # placeholder: CGNM is fixed-effects least-squares; the paper reports no residual-error model
   })
 
@@ -814,9 +833,9 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     kd <- exp(lkd)
     VmaxPgp <- exp(lvmax_pgp)
     PSdifentBE <- exp(lps_dif_ent_be)
-    LR <- exp(llr)
+    LR <- exp(lratio_ps_dif_apical_basolateral)
     Kprem_vivo <- exp(lkp_remainder_vivo)
-    rGL <- exp(lrgl)
+    rGL <- exp(lratio_dpp4_intestine_liver)
 
   if (GI_MOTILITY_INHIBITION==0) {
     gi_motility_factor <- 1
@@ -918,8 +937,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   Qduode_muc*Alung/Vl/Kpl*bpr -
   Qduode_muc*Amucosal_blood1/Vmucosal_blood1 +
-  fgut*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte -
-  (fu_alb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1
+  fu_enterocyte*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte -
+  (fu_alb/bpr)*PSdifentBE*f_dif_duodenum*Amucosal_blood1/Vmucosal_blood1
   
   d/dt(AsDPP4c_mucosal_blood1) <- +kon*AsDPP4f_mucosal_blood1*Amucosal_blood1/Vmucosal_blood1/bpr*fu_alb -
   koff*AsDPP4c_mucosal_blood1
@@ -934,11 +953,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_mucosal_blood1
   
   
-  d/dt(Aduodenum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte +
-  (fu_alb/bpr)*PSdifentBE*fdif_duodenum*Amucosal_blood1/Vmucosal_blood1 +
-  LR*PSdifentBE*fdif_duodenum*Aduodenum_lumen/Vduodenum_lumen -
-  fgut*VmaxPgp*fpgp_duodenum/(KmPgp+fgut*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte -
-  fgut*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
+  d/dt(Aduodenum_enterocyte) <- -fu_enterocyte*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte +
+  (fu_alb/bpr)*PSdifentBE*f_dif_duodenum*Amucosal_blood1/Vmucosal_blood1 +
+  LR*PSdifentBE*f_dif_duodenum*Aduodenum_lumen/Vduodenum_lumen -
+  fu_enterocyte*VmaxPgp*f_pgp_duodenum/(KmPgp+fu_enterocyte*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte -
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
   
   
   d/dt(Aduodenum_lumen) <- -kon*AtDPP4f_duodenum_lumen*Aduodenum_lumen/Vduodenum_lumen +
@@ -946,9 +965,9 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   kbile*Aehc_3 -
   gi_motility_factor*kfeces_duodenum*Aduodenum_lumen -
-  LR*PSdifentBE*fdif_duodenum*Aduodenum_lumen/Vduodenum_lumen +
-  fgut*VmaxPgp*fpgp_duodenum/(KmPgp+fgut*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte +
-  fgut*ar*(PSdifentBE/gammaent)*fdif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
+  LR*PSdifentBE*f_dif_duodenum*Aduodenum_lumen/Vduodenum_lumen +
+  fu_enterocyte*VmaxPgp*f_pgp_duodenum/(KmPgp+fu_enterocyte*Aduodenum_enterocyte/Vduodenum_enterocyte)*Aduodenum_enterocyte/Vduodenum_enterocyte +
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_duodenum*Aduodenum_enterocyte/Vduodenum_enterocyte
   
   d/dt(AtDPP4c_duodenum_lumen) <- +kon*AtDPP4f_duodenum_lumen*Aduodenum_lumen/Vduodenum_lumen -
   koff*AtDPP4c_duodenum_lumen
@@ -965,8 +984,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   Qjeju_muc*Alung/Vl/Kpl*bpr -
   Qjeju_muc*Amucosal_blood2/Vmucosal_blood2 +
-  fgut*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte -
-  (fu_alb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2
+  fu_enterocyte*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte -
+  (fu_alb/bpr)*PSdifentBE*f_dif_jejunum*Amucosal_blood2/Vmucosal_blood2
   
   d/dt(AsDPP4c_mucosal_blood2) <- +kon*AsDPP4f_mucosal_blood2*Amucosal_blood2/Vmucosal_blood2/bpr*fu_alb -
   koff*AsDPP4c_mucosal_blood2
@@ -981,11 +1000,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_mucosal_blood2
   
   
-  d/dt(Ajejunum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte +
-  (fu_alb/bpr)*PSdifentBE*fdif_jejunum*Amucosal_blood2/Vmucosal_blood2 +
-  LR*PSdifentBE*fdif_jejunum*Ajejunum_lumen/Vjejunum_lumen -
-  fgut*VmaxPgp*fpgp_jejunum/(KmPgp+fgut*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte -
-  fgut*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
+  d/dt(Ajejunum_enterocyte) <- -fu_enterocyte*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte +
+  (fu_alb/bpr)*PSdifentBE*f_dif_jejunum*Amucosal_blood2/Vmucosal_blood2 +
+  LR*PSdifentBE*f_dif_jejunum*Ajejunum_lumen/Vjejunum_lumen -
+  fu_enterocyte*VmaxPgp*f_pgp_jejunum/(KmPgp+fu_enterocyte*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte -
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
   
   
   d/dt(Ajejunum_lumen) <- -kon*AtDPP4f_jejunum_lumen*Ajejunum_lumen/Vjejunum_lumen +
@@ -993,9 +1012,9 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   gi_motility_factor*kfeces_duodenum*Aduodenum_lumen -
   gi_motility_factor*kfeces_jejunum*Ajejunum_lumen -
-  LR*PSdifentBE*fdif_jejunum*Ajejunum_lumen/Vjejunum_lumen +
-  fgut*VmaxPgp*fpgp_jejunum/(KmPgp+fgut*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte +
-  fgut*ar*(PSdifentBE/gammaent)*fdif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
+  LR*PSdifentBE*f_dif_jejunum*Ajejunum_lumen/Vjejunum_lumen +
+  fu_enterocyte*VmaxPgp*f_pgp_jejunum/(KmPgp+fu_enterocyte*Ajejunum_enterocyte/Vjejunum_enterocyte)*Ajejunum_enterocyte/Vjejunum_enterocyte +
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_jejunum*Ajejunum_enterocyte/Vjejunum_enterocyte
   
   d/dt(AtDPP4c_jejunum_lumen) <- +kon*AtDPP4f_jejunum_lumen*Ajejunum_lumen/Vjejunum_lumen -
   koff*AtDPP4c_jejunum_lumen
@@ -1012,8 +1031,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   Qile_muc*Alung/Vl/Kpl*bpr -
   Qile_muc*Amucosal_blood3/Vmucosal_blood3 +
-  fgut*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte -
-  (fu_alb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3
+  fu_enterocyte*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_ileum*Aileum_enterocyte/Vileum_enterocyte -
+  (fu_alb/bpr)*PSdifentBE*f_dif_ileum*Amucosal_blood3/Vmucosal_blood3
   
   d/dt(AsDPP4c_mucosal_blood3) <- +kon*AsDPP4f_mucosal_blood3*Amucosal_blood3/Vmucosal_blood3/bpr*fu_alb -
   koff*AsDPP4c_mucosal_blood3
@@ -1028,11 +1047,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   koff*AtDPP4c_mucosal_blood3
   
   
-  d/dt(Aileum_enterocyte) <- -fgut*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte +
-  (fu_alb/bpr)*PSdifentBE*fdif_ileum*Amucosal_blood3/Vmucosal_blood3 +
-  LR*PSdifentBE*fdif_ileum*Aileum_lumen/Vileum_lumen -
-  fgut*VmaxPgp*fpgp_ileum/(KmPgp+fgut*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte -
-  fgut*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
+  d/dt(Aileum_enterocyte) <- -fu_enterocyte*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_ileum*Aileum_enterocyte/Vileum_enterocyte +
+  (fu_alb/bpr)*PSdifentBE*f_dif_ileum*Amucosal_blood3/Vmucosal_blood3 +
+  LR*PSdifentBE*f_dif_ileum*Aileum_lumen/Vileum_lumen -
+  fu_enterocyte*VmaxPgp*f_pgp_ileum/(KmPgp+fu_enterocyte*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte -
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_ileum*Aileum_enterocyte/Vileum_enterocyte
   
   
   d/dt(Aileum_lumen) <- -kon*AtDPP4f_ileum_lumen*Aileum_lumen/Vileum_lumen +
@@ -1040,9 +1059,9 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   
   gi_motility_factor*kfeces_jejunum*Ajejunum_lumen -
   gi_motility_factor*kfeces_ileum*Aileum_lumen -
-  LR*PSdifentBE*fdif_ileum*Aileum_lumen/Vileum_lumen +
-  fgut*VmaxPgp*fpgp_ileum/(KmPgp+fgut*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte +
-  fgut*ar*(PSdifentBE/gammaent)*fdif_ileum*Aileum_enterocyte/Vileum_enterocyte
+  LR*PSdifentBE*f_dif_ileum*Aileum_lumen/Vileum_lumen +
+  fu_enterocyte*VmaxPgp*f_pgp_ileum/(KmPgp+fu_enterocyte*Aileum_enterocyte/Vileum_enterocyte)*Aileum_enterocyte/Vileum_enterocyte +
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/ps_dif_ratio_enterocyte)*f_dif_ileum*Aileum_enterocyte/Vileum_enterocyte
   
   d/dt(AtDPP4c_ileum_lumen) <- +kon*AtDPP4f_ileum_lumen*Aileum_lumen/Vileum_lumen -
   koff*AtDPP4c_ileum_lumen
@@ -1434,28 +1453,28 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   # soluble DPP-4 #
   #################
   
-  Vtotal <- VBlood+Veh+Vsv+Vlv+Vkvesv+Vsplv+Vsalv+Vthyv+Vrepv+Vpanv+Vremv +
+  V_total <- VBlood+Veh+Vsv+Vlv+Vkvesv+Vsplv+Vsalv+Vthyv+Vrepv+Vpanv+Vremv +
   Vmucosal_blood1+Vmucosal_blood2+Vmucosal_blood3+Vserosav
   
-  AsDPP4f_blood(0) <- AsDPP4*VBlood/Vtotal
-  AsDPP4f_hepat_1(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_2(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_3(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_4(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_hepat_5(0) <- AsDPP4*Veh/Vtotal/5
-  AsDPP4f_skin(0) <- AsDPP4*Vsv/Vtotal
-  AsDPP4f_lung(0) <- AsDPP4*Vlv/Vtotal
-  AsDPP4f_kidneyVessel(0) <- AsDPP4*Vkvesv/Vtotal
-  AsDPP4f_spleen(0) <- AsDPP4*Vsplv/Vtotal
-  AsDPP4f_salivarygland(0) <- AsDPP4*Vsalv/Vtotal
-  AsDPP4f_thymus(0) <- AsDPP4*Vthyv/Vtotal
-  AsDPP4f_reproductiveorgans(0) <- AsDPP4*Vrepv/Vtotal
-  AsDPP4f_pancreas(0) <- AsDPP4*Vpanv/Vtotal
-  AsDPP4f_remainder(0) <- AsDPP4*Vremv/Vtotal
-  AsDPP4f_mucosal_blood1(0) <- AsDPP4*Vmucosal_blood1/Vtotal
-  AsDPP4f_mucosal_blood2(0) <- AsDPP4*Vmucosal_blood2/Vtotal
-  AsDPP4f_mucosal_blood3(0) <- AsDPP4*Vmucosal_blood3/Vtotal
-  AsDPP4f_serosa(0) <- AsDPP4*Vserosav/Vtotal
+  AsDPP4f_blood(0) <- AsDPP4*VBlood/V_total
+  AsDPP4f_hepat_1(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_2(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_3(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_4(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_hepat_5(0) <- AsDPP4*Veh/V_total/5
+  AsDPP4f_skin(0) <- AsDPP4*Vsv/V_total
+  AsDPP4f_lung(0) <- AsDPP4*Vlv/V_total
+  AsDPP4f_kidneyVessel(0) <- AsDPP4*Vkvesv/V_total
+  AsDPP4f_spleen(0) <- AsDPP4*Vsplv/V_total
+  AsDPP4f_salivarygland(0) <- AsDPP4*Vsalv/V_total
+  AsDPP4f_thymus(0) <- AsDPP4*Vthyv/V_total
+  AsDPP4f_reproductiveorgans(0) <- AsDPP4*Vrepv/V_total
+  AsDPP4f_pancreas(0) <- AsDPP4*Vpanv/V_total
+  AsDPP4f_remainder(0) <- AsDPP4*Vremv/V_total
+  AsDPP4f_mucosal_blood1(0) <- AsDPP4*Vmucosal_blood1/V_total
+  AsDPP4f_mucosal_blood2(0) <- AsDPP4*Vmucosal_blood2/V_total
+  AsDPP4f_mucosal_blood3(0) <- AsDPP4*Vmucosal_blood3/V_total
+  AsDPP4f_serosa(0) <- AsDPP4*Vserosav/V_total
   
   ################
   # tissue DPP-4 #

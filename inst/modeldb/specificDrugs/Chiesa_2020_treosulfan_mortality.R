@@ -33,7 +33,7 @@ Chiesa_2020_treosulfan_mortality <- function() {
       notes = "Chiesa 2020 Methods: the sum of all three doses divided by the individual clearance estimate. Generate it with modellib('Chiesa_2020_treosulfan'). Supplied in mg*h/L, the unit used throughout the paper; Table 3 states the Cox coefficient per g*h/L (the abstract: 'for each increase in treosulfan AUC(0-inf) of 1,000 mg hour/L'), so model() divides by 1000.",
       source_name = "cumulative AUC(0-inf)"
     ),
-    HSCT_HLA_MISMATCH = list(
+    HCT_HLA_MISMATCH = list(
       description = "HLA-mismatched haematopoietic stem cell donor (1 = mismatched family or mismatched unrelated donor, 0 = HLA-matched donor)",
       units = "(binary)",
       type = "binary",
@@ -57,19 +57,19 @@ Chiesa_2020_treosulfan_mortality <- function() {
 
   ini({
     # Table 3 'Multivariable analysis' (Cox proportional hazards):
-    #   h(t) = h0(t) * exp(e_auc_haz * AUC / 1000
-    #                      + e_hsct_hla_mismatch_haz * HSCT_HLA_MISMATCH)
+    #   h(t) = h0(t) * exp(cov_auc_haz * AUC / 1000
+    #                      + cov_hsct_hla_mismatch_haz * HSCT_HLA_MISMATCH)
     # Coefficients are the natural logs of the printed hazard ratios.
     # No baseline hazard is encoded: a Cox regression leaves h0(t)
     # unspecified, so it is not an unreported parameter. Figure 3b gives
     # Kaplan-Meier curves above / below 6,000 mg*h/L only, which cannot
     # identify h0(t) for this two-covariate model.
-    e_auc_haz <- log(1.32); label("Log hazard ratio for death per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (1/(g*h/L))") # Table 3 multivariable: HR 1.32 (95% CI 1.07, 1.64), P = 0.0093
-    e_hsct_hla_mismatch_haz <- log(3.35); label("Log hazard ratio for death with an HLA-mismatched family or unrelated donor vs an HLA-matched donor (unitless)") # Table 3 multivariable 'Donor - MMFD/MMUD': HR 3.35 (95% CI 0.74, 15.23), P = 0.12
+    cov_auc_haz <- log(1.32); label("Log hazard ratio for death per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (1/(g*h/L))") # Table 3 multivariable: HR 1.32 (95% CI 1.07, 1.64), P = 0.0093
+    cov_hct_hla_mismatch_haz <- log(3.35); label("Log hazard ratio for death with an HLA-mismatched family or unrelated donor vs an HLA-matched donor (unitless)") # Table 3 multivariable 'Donor - MMFD/MMUD': HR 3.35 (95% CI 0.74, 15.23), P = 0.12
   })
 
   model({
-    lhr <- e_auc_haz * AUC_TREOSULFAN_COURSE / 1000 + e_hsct_hla_mismatch_haz * HSCT_HLA_MISMATCH
+    lhr <- cov_auc_haz * AUC_TREOSULFAN_COURSE / 1000 + cov_hct_hla_mismatch_haz * HCT_HLA_MISMATCH
     hr <- exp(lhr)
   })
 }

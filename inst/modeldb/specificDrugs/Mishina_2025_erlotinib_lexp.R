@@ -10,7 +10,7 @@ Mishina_2025_erlotinib_lexp <- function() {
   )
   vignette <- "Mishina_2025_erlotinib_tumor_size"
   units <- list(time = "month", dosing = "mg", concentration = "cm (tumor size)")
-  paper_specific_residual_sds <- c("lambda_tumor_size")
+  paper_specific_residual_sds <- c("yeojohnson_resid_tumor_size")
 
   covariateData <- list(
     LDH = list(
@@ -55,7 +55,7 @@ Mishina_2025_erlotinib_lexp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lambda_tumor_size")
+  paper_specific_parameters <- c("yeojohnson_resid_tumor_size")
 
   population <- list(
     species = "human",
@@ -78,45 +78,45 @@ Mishina_2025_erlotinib_lexp <- function() {
     label("Typical baseline tumor size Base (cm)") # S4 LExp table: Base_pop = 6.79 (RSE 3.35%)
     lkse <- log(0.0497)
     label("Typical tumor shrinkage rate constant kd (1/month)") # S4 LExp table: k_d_pop = 0.0497 (RSE 30.1%)
-    lp <- log(0.241)
+    lkgrow_linear <- log(0.241)
     label("Typical linear tumor growth rate kg (cm/month)") # S4 LExp table: k_g_pop = 0.241 (RSE 14.3%)
 
     # Covariate effects: log(P_i) = log(P_pop) + beta * log(COV / median) for
     # continuous covariates and + beta * [SMKSTAT = 2] for smoking.
-    e_ast_rbase <- -0.409
+    cov_ast_rbase <- -0.409
     label("Exponent of baseline AST / 19 U/L on Base (unitless)") # S4 LExp table: beta_Base_ASTb = -0.409 (RSE 21.5%)
-    e_ldh_rbase <- 0.641
+    cov_ldh_rbase <- 0.641
     label("Exponent of baseline LDH / 177 U/L on Base (unitless)") # S4 LExp table: beta_Base_LDHb = 0.641 (RSE 13.2%)
-    e_nlr_kse <- -0.799
+    cov_nlr_kse <- -0.799
     label("Exponent of baseline NLR / 3.72 on kd (unitless)") # S4 LExp table: beta_k_d_NLRb = -0.799 (RSE 32.9%)
-    e_tum_sld_kse <- -1.06
+    cov_tum_sld_kse <- -1.06
     label("Exponent of observed baseline SLD / 72 mm on kd (unitless)") # S4 LExp table: beta_k_d_SLDb = -1.06 (RSE 23.1%)
-    e_smoke_kse <- -1.7
+    cov_smoke_kse <- -1.7
     label("Log-scale shift in kd for current smokers vs never smokers (unitless)") # S4 LExp table: beta_k_d_SMKSTAT_2 = -1.7 (RSE 20.5%)
-    e_tum_sld_p <- 2.83
+    cov_tum_sld_kgrow_linear <- 2.83
     label("Exponent of observed baseline SLD / 72 mm on kg (unitless)") # S4 LExp table: beta_k_g_SLDb = 2.83 (RSE 16.1%)
 
     # IIV. cov(Base, kg) = corr * omega_Base * omega_kg = -0.676 * 0.64 * 1.92 = -0.8306688
-    etalrbase + etalp ~ c(0.4096, -0.8306688, 3.6864) # S4 LExp table: omega_Base = 0.64, omega_k_g = 1.92, corr_k_g_Base = -0.676
+    etalrbase + etalkgrow_linear ~ c(0.4096, -0.8306688, 3.6864) # S4 LExp table: omega_Base = 0.64, omega_k_g = 1.92, corr_k_g_Base = -0.676
     etalkse ~ 3.9204 # S4 LExp table: omega_k_d = 1.98 -> 1.98^2
 
     # Residual error: additive on LN_DV = log(SLD + 1) (Model_Code/explin_LN_DV_fit.txt),
     # i.e. a Yeo-Johnson transform with lambda = 0 for SLD >= 0.
     addSd <- 0.105
     label("Additive residual SD on the log(SLD + 1) scale (unitless)") # S4 LExp table: a = 0.105 (RSE 2.31%)
-    lambda_tumor_size <- fixed(0)
+    yeojohnson_resid_tumor_size <- fixed(0)
     label("Yeo-Johnson transform parameter for tumor size; 0 gives log(SLD + 1) (unitless)") # Model_Code/explin_LN_DV_fit.txt: LN_DV = log(SLD + 1); Results: log transformation of SLD
   })
 
   model({
-    rbase <- exp(lrbase + e_ldh_rbase * log(LDH / 177) + e_ast_rbase * log(AST / 19) + etalrbase)
-    kse <- exp(lkse + e_nlr_kse * log(NLR / 3.72) + e_tum_sld_kse * log(TUM_SLD / 72) +
-      e_smoke_kse * SMOKE + etalkse)
-    p <- exp(lp + e_tum_sld_p * log(TUM_SLD / 72) + etalp)
+    rbase <- exp(lrbase + cov_ldh_rbase * log(LDH / 177) + cov_ast_rbase * log(AST / 19) + etalrbase)
+    kse <- exp(lkse + cov_nlr_kse * log(NLR / 3.72) + cov_tum_sld_kse * log(TUM_SLD / 72) +
+      cov_smoke_kse * SMOKE + etalkse)
+    kgrow_linear <- exp(lkgrow_linear + cov_tum_sld_kgrow_linear * log(TUM_SLD / 72) + etalkgrow_linear)
 
     # Model_Code/explin_LN_DV_fit.txt: SLD = Base * exp(-k_d * t) + k_g * t, t in
     # months from the start of erlotinib (the growth term is not multiplied by Base).
-    tumor_size <- rbase * exp(-kse * t) + p * t
-    tumor_size ~ add(addSd) + yeoJohnson(lambda_tumor_size)
+    tumor_size <- rbase * exp(-kse * t) + kgrow_linear * t
+    tumor_size ~ add(addSd) + yeoJohnson(yeojohnson_resid_tumor_size)
   })
 }

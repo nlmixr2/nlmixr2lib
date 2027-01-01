@@ -136,14 +136,14 @@ Das_2019_ceftaroline <- function() {
     lcl_hemodialysis_ceftaroline <- log(11.18); label("Ceftaroline clearance during a hemodialysis session (L/h)")  # Suppl Table S3: 'CLc, dialysis' = 11.18 (RSE 0.73%; unit not printed)
 
     # ----- Covariate effects -- Supplementary Methods and Table S3.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # Suppl Methods: exponent fixed as 0.75 for clearance, reference 70 kg
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # Suppl Methods: exponent fixed as 1.0 for volume, reference 70 kg
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # Suppl Methods: exponent fixed as 0.75 for clearance, reference 70 kg
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # Suppl Methods: exponent fixed as 1.0 for volume, reference 70 kg
 
-    e_age_cl_ceftaroline  <- -0.23; label("Exponent of (AGE/36) on ceftaroline CL (unitless)")                                  # Suppl Table S3: 'Age effect on CLc ~ (Age/36)' = -0.23 (RSE 9.74%)
-    e_crcl_cl_ceftaroline <- 0.54;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2 (unitless)")       # Suppl Table S3: 'NCrCL effect on CLc ~ (NCrCL/80)' = 0.54 (RSE 5.17%)
-    e_rrt_hemodial_status_cl_ceftaroline <- 0.34; label("ESRD (hemodialysis) multiplier on interdialytic ceftaroline CL (unitless)")  # Suppl Table S3: 'ESRD effect on CLc' = 0.34 (RSE 5.14%)
-    e_dis_healthy_cl_ceftaroline <- 1.16; label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")  # Suppl Table S3: 'Patient status effect on CLc' = 1.16 (RSE 3.07%)
-    e_dis_healthy_vc_ceftaroline <- 1.59; label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")  # Suppl Table S3: 'Patient status effect on Vcc' = 1.59 (RSE 2.43%)
+    cov_age_cl_ceftaroline  <- -0.23; label("Exponent of (AGE/36) on ceftaroline CL (unitless)")                                  # Suppl Table S3: 'Age effect on CLc ~ (Age/36)' = -0.23 (RSE 9.74%)
+    cov_crcl_cl_ceftaroline <- 0.54;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2 (unitless)")       # Suppl Table S3: 'NCrCL effect on CLc ~ (NCrCL/80)' = 0.54 (RSE 5.17%)
+    cov_rrt_hemodial_status_cl_ceftaroline <- 0.34; label("ESRD (hemodialysis) multiplier on interdialytic ceftaroline CL (unitless)")  # Suppl Table S3: 'ESRD effect on CLc' = 0.34 (RSE 5.14%)
+    cov_dis_healthy_cl_ceftaroline <- 1.16; label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")  # Suppl Table S3: 'Patient status effect on CLc' = 1.16 (RSE 3.07%)
+    cov_dis_healthy_vc_ceftaroline <- 1.59; label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")  # Suppl Table S3: 'Patient status effect on Vcc' = 1.59 (RSE 2.43%)
 
     # ----- Inter-individual variability -- Supplementary Table S3 prints each
     # as a CV; carried as omega^2 = CV^2 (log-normal etas).
@@ -178,13 +178,13 @@ Das_2019_ceftaroline <- function() {
     ref_age  <- 36 # years (Supplementary Table S3)
     ref_crcl <- 80 # mL/min/1.73 m^2 (Supplementary Table S3)
 
-    allom_cl <- (WT / ref_wt)^e_wt_cl_q
-    allom_v  <- (WT / ref_wt)^e_wt_vc_vp
+    allom_cl <- (WT / ref_wt)^cov_wt_cl_q
+    allom_v  <- (WT / ref_wt)^cov_wt_vc_vp
 
     # Renal term: saturates at the 80 mL/min/1.73 m^2 reference and is
     # replaced by the ESRD multiplier in subjects on hemodialysis.
-    crcl_cl <- (min(CRCL, ref_crcl) / ref_crcl)^(e_crcl_cl_ceftaroline * (1 - RRT_HEMODIAL_STATUS))
-    age_cl  <- (AGE / ref_age)^e_age_cl_ceftaroline
+    crcl_cl <- (min(CRCL, ref_crcl) / ref_crcl)^(cov_crcl_cl_ceftaroline * (1 - RRT_HEMODIAL_STATUS))
+    age_cl  <- (AGE / ref_age)^cov_age_cl_ceftaroline
 
     # ----- Ceftaroline fosamil
     cl <- exp(lcl + etalcl) * allom_cl
@@ -197,12 +197,12 @@ Das_2019_ceftaroline <- function() {
     # hemodialysis session runs.
     cl_ceftaroline <-
       exp(lcl_ceftaroline + etalcl_ceftaroline) * allom_cl * crcl_cl * age_cl *
-        e_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
-        e_dis_healthy_cl_ceftaroline^(1 - DIS_HEALTHY) *
+        cov_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
+        cov_dis_healthy_cl_ceftaroline^(1 - DIS_HEALTHY) *
         (1 - RRT_HEMODIAL_ACTIVE) +
       exp(lcl_hemodialysis_ceftaroline) * RRT_HEMODIAL_ACTIVE
     vc_ceftaroline <- exp(lvc_ceftaroline + etalvc_ceftaroline) * allom_v *
-      e_dis_healthy_vc_ceftaroline^(1 - DIS_HEALTHY)
+      cov_dis_healthy_vc_ceftaroline^(1 - DIS_HEALTHY)
     q_ceftaroline  <- exp(lq_ceftaroline) * allom_cl
     vp_ceftaroline <- exp(lvp_ceftaroline + etalvp_ceftaroline) * allom_v
 

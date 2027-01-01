@@ -44,7 +44,7 @@ compartment system and no dosing.
 $$\text{rr} = e_0 + (r_\text{max} - e_0)\,
   \frac{C^{\,\text{hill}}}{\text{ec50}^{\,\text{hill}} + C^{\,\text{hill}}}$$
 
-Because amitriptyline *speeds* the heart, `rmax` (500.8 ms, about 120
+Because amitriptyline *speeds* the heart, `rmax_rr` (500.8 ms, about 120
 beats/min) lies **below** `e0` (995.3 ms, about 60 beats/min) and the curve
 falls monotonically. The maximal attainable effect is
 `e0 - rmax` = 494.5 ms of R-R shortening.
@@ -472,9 +472,9 @@ parameters, plus a point-by-point comparison against the published fitted curve
 * **Sex is not a covariate.** Figure 2 distinguishes female, male and
   not-available points, but no sex effect is estimated and none is encoded.
 * **`CP_AMITRIPTYLINE_UM` is a new canonical covariate column**, registered in
-  `inst/references/covariate-columns.md` as a member of the established
+  `data-raw/registers/covariates/` as a member of the established
   `CP_<drug>_<units>` family. **`rr` is a new canonical observation variable**
   for the absolute R-R interval, registered in
-  `inst/references/compartment-names.md` as the reciprocal-scale partner of the
+  `data-raw/registers/compartments/` as the reciprocal-scale partner of the
   absolute heart-rate output `hr`; it is distinct from the existing `d_rr`,
   which is a change from baseline on an incomparable scale.

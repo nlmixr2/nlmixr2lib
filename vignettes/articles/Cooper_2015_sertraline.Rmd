@@ -56,7 +56,7 @@ place for review.
 | `lvc` (V)              | 5340 L            | Table 2, row "V (l)"                           |
 | `lcl` (theta_CL)       | 130 L/h           | Table 2, row "theta CL"                        |
 | `lfdepot` (F)          | 1 (fixed)         | Table 2, row "F"                               |
-| `e_charcoal_cl`        | 1.92              | Table 2, row "f CL-char"                       |
+| `cov_charcoal_cl`        | 1.92              | Table 2, row "f CL-char"                       |
 | `etaltlag` (BSV ts_lag)| omega^2 = 0.922   | Table 2, BSV row "t s,lag" (variance)          |
 | `etalka` (BSV Ka)      | omega^2 = 1.02    | Table 2, BSV row "K a" (variance)              |
 | `etalvc` (BSV V)       | omega^2 = 0.085   | Table 2, BSV row "V" (variance)                |
@@ -317,7 +317,7 @@ are the published estimates unchanged.
   SDAC bolus as a per-subject binary indicator on apparent CL rather
   than time-resolving the charcoal-mediated GI binding window. The
   packaged model carries the same simplification: CL is multiplied by
-  `(1 + (e_charcoal_cl - 1) * CONMED_CHARCOAL)` across the entire
+  `(1 + (cov_charcoal_cl - 1) * CONMED_CHARCOAL)` across the entire
   observation record for SDAC subjects. A future paper that
   time-resolves the SDAC effect (e.g. a transient on-CL effect that
   decays after the GI binding window) would warrant a separate

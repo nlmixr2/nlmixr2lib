@@ -58,7 +58,7 @@ Ankrom_2016_apixaban_rat <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_fxa")
 
   population <- list(
     species = "rat (Sprague-Dawley, male)",
@@ -111,7 +111,7 @@ Ankrom_2016_apixaban_rat <- function() {
     # ---- fXa enzyme-occupancy constants (Table 1, rat apixaban) ----------
     # EO = 100 * C / (Ki/fu + C). Ki is the rat fXa inhibition constant and
     # fu the rat plasma fraction unbound; both are fixed measured constants.
-    lki <- fixed(log(0.0021))
+    lki_fxa <- fixed(log(0.0021))
     label("Rat fXa inhibition constant Ki (umol/L)") # Table 1 apixaban rat fXa Ki = 2.1 nmol/L = 0.0021 umol/L
     lfu <- fixed(log(0.019))
     label("Rat plasma fraction unbound fu (unitless)") # Table 1 apixaban % unbound (rat) = 1.9% = 0.019
@@ -134,12 +134,12 @@ Ankrom_2016_apixaban_rat <- function() {
     ic50 <- exp(lic50)
     rbase_CBT <- exp(lrbase_CBT)
     slope_CBT <- exp(lslope_CBT)
-    ki <- exp(lki)
+    ki_fxa <- exp(lki_fxa)
     fu <- exp(lfu)
 
     # fXa enzyme occupancy (%), Ankrom 2016 Methods / Figure 4 equation:
     # EO = 100 * C / (Ki/fu + C). Derived output; not a fitted endpoint.
-    EO <- 100 * CP_APIXABAN_UM / (ki / fu + CP_APIXABAN_UM)
+    EO <- 100 * CP_APIXABAN_UM / (ki_fxa / fu + CP_APIXABAN_UM)
 
     # Clot weight: vehicle-proportional Imax (Ankrom 2016 Results). The
     # printed equation 'CW = CWvehicle * (1 - Imax * C/IC50 + C)' is a

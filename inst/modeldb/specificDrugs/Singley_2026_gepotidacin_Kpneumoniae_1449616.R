@@ -37,7 +37,7 @@ Singley_2026_gepotidacin_Kpneumoniae_1449616 <- function() {
     concentration = "ug/mL unbound (Cc); log10 CFU per thigh (log_cfu)"
   )
 
-  paper_specific_compartments <- c("fauc_0_24")
+  paper_specific_compartments <- c("auc_0_24_unbound")
 
   covariateData <- list(
     DOSE = list(
@@ -63,7 +63,7 @@ Singley_2026_gepotidacin_Kpneumoniae_1449616 <- function() {
   compartmentData <- list(
     depot = list(analyte = "gepotidacin", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "gepotidacin (unbound)", units = "mg", specimen = "plasma", verified = TRUE),
-    fauc_0_24 = list(analyte = "gepotidacin (unbound)", units = "ug*h/mL", specimen = "plasma", verified = TRUE)
+    auc_0_24_unbound = list(analyte = "gepotidacin (unbound)", units = "ug*h/mL", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
@@ -101,7 +101,7 @@ Singley_2026_gepotidacin_Kpneumoniae_1449616 <- function() {
     label("Clearance CL (L/h)") # Table S1 'CLpop (L/h)' = 0.101
     lvc <- log(0.018)
     label("Central volume of distribution V (L)") # Table S1 'Vpop (L)' = 0.018
-    e_dose_ka <- -0.437
+    cov_dose_ka <- -0.437
     label("Power exponent of dose per administration (DOSE/2.7 mg) on ka (unitless)") # Table S1 'Dose effect on Kapop' = -0.437
 
     # Isolate MIC, a measured input to the index.
@@ -129,7 +129,7 @@ Singley_2026_gepotidacin_Kpneumoniae_1449616 <- function() {
   })
 
   model({
-    ka <- exp(lka) * (DOSE / 2.7)^e_dose_ka
+    ka <- exp(lka) * (DOSE / 2.7)^cov_dose_ka
     cl <- exp(lcl)
     vc <- exp(lvc)
     kel <- cl / vc
@@ -145,13 +145,13 @@ Singley_2026_gepotidacin_Kpneumoniae_1449616 <- function() {
 
     # Free-drug AUC over the first 24 h after the first dose; the state is
     # constant after 24 h, so the index holds its 24 h value from then on.
-    d/dt(fauc_0_24) <- Cc * (t < 24)
-    fauc_mic <- fauc_0_24 / mic
+    d/dt(auc_0_24_unbound) <- Cc * (t < 24)
+    aucmic_unbound <- auc_0_24_unbound / mic
 
     # Change in log10 CFU per thigh from the start of treatment to the end
     # of the study; e0 at zero exposure, approaching e0 - imax at high
     # exposure.
-    dlog10cfu <- e0 - imax * fauc_mic^hill / (fauc_mic^hill + ic50^hill)
+    dlog10cfu <- e0 - imax * aucmic_unbound^hill / (aucmic_unbound^hill + ic50^hill)
     log_cfu <- log10_cfu0 + dlog10cfu
     log_cfu ~ add(addSd)
   })

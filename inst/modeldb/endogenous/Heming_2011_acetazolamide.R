@@ -95,7 +95,7 @@ Heming_2011_acetazolamide <- function() {
     label("Typical serum bicarbonate baseline Bicar0 (mmol/L)") # Table 2 'Bicar0, mmol/L' = 35.5 (2% rse)
     lkout <- log(0.395)
     label("Typical bicarbonate turnover-loss rate kout (1/day)") # Table 2 'kout' = 0.395 (17% rse); the table unit 'mmol/day' is a mislabel (kout is a first-order rate, 1/day, per Methods)
-    lea50 <- log(117)
+    led50 <- log(117)
     label("Acetazolamide amount for half-maximal effect A50 (mg)") # Table 2 'A50' = 117 (18% rse); 'ACET dosage that induces 50% of the maximal effect'
     led50_furosemide <- log(187)
     label("Furosemide daily dose halving kout Fur50 (mg/day)") # Table 2 'Fur50' = 187 (21% rse); 'dose of furosemide that induces a 50% decrease of kout'
@@ -109,11 +109,11 @@ Heming_2011_acetazolamide <- function() {
     label("Maximal fractional increase in bicarbonate elimination Emax (unitless)")
 
     # Covariate effects on the bicarbonate baseline Bicar0 (Heming 2011 Table 2).
-    e_saps_ii_rbase <- -0.112
+    cov_saps_ii_rbase <- -0.112
     label("Power exponent of (SAPS_II/50) on Bicar0 (unitless)") # Table 2 'x SAPS II effect (SAPS II/50)' = -0.112 (39% rse)
-    e_chloride_rbase <- -1.18
+    cov_chloride_rbase <- -1.18
     label("Power exponent of (CHLORIDE/100) on Bicar0 (unitless)") # Table 2 'x Serum chloride effect (chloride/100)' = -1.18 (17% rse)
-    e_steroid_rbase <- 1.092
+    cov_steroid_rbase <- 1.092
     label("Multiplicative factor on Bicar0 if systemic corticosteroid present (unitless)") # Table 2 'x Corticosteroid effect, if present' = 1.092 (41% rse)
 
     # Between-subject variability (exponential). Table 2 reports Monolix omega
@@ -132,16 +132,16 @@ Heming_2011_acetazolamide <- function() {
     # Fixed structural constants back-transformed to the natural scale.
     kel <- exp(lkel) # acetazolamide K-PD elimination rate (1/day)
     emax <- exp(lemax) # maximal fractional elimination increase (= 1)
-    ea50 <- exp(lea50) # acetazolamide amount for half-maximal effect (mg)
+    ed50 <- exp(led50) # acetazolamide amount for half-maximal effect (mg)
     ed50_furosemide <- exp(led50_furosemide) # furosemide daily dose halving kout (mg/day)
 
     # Covariate-adjusted individual bicarbonate baseline (mmol/L):
     # Bicar0 = TV(Bicar0) * (SAPS II/50)^-0.112 * (chloride/100)^-1.18
     #          * (1.092 if systemic corticosteroid). Heming 2011 Table 2 / Results.
     rbase <- exp(lrbase + etalrbase) *
-      (SAPS_II / 50)^e_saps_ii_rbase *
-      (CHLORIDE / 100)^e_chloride_rbase *
-      e_steroid_rbase^CONMED_STEROID
+      (SAPS_II / 50)^cov_saps_ii_rbase *
+      (CHLORIDE / 100)^cov_chloride_rbase *
+      cov_steroid_rbase^CONMED_STEROID
 
     # Individual bicarbonate turnover-loss rate, reduced by concomitant
     # furosemide: kout = TV(kout) * [1 - DOSE_FUR/(DOSE_FUR + Fur50)].
@@ -158,7 +158,7 @@ Heming_2011_acetazolamide <- function() {
 
     # Acetazolamide stimulates bicarbonate elimination (Heming 2011 Methods):
     # EACET = 1 + Emax * A(t) / (A(t) + A50).
-    eacet <- 1 + emax * depot_kpd / (depot_kpd + ea50)
+    eacet <- 1 + emax * depot_kpd / (depot_kpd + ed50)
 
     # Serum bicarbonate turnover (mmol/L), with drug-stimulated loss:
     # d/dt(Bicar) = kin - EACET * kout * Bicar.

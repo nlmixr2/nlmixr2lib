@@ -171,7 +171,7 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     label("Apparent peripheral volume of distribution V2/F (L)") # Table 2: theta5 = 436 L (SE 137, RSE 31.4%)
     ld1 <- log(0.16)
     label("Duration of the zero-order release into the buccal depot D1 (h)") # Table 2: theta6 = 0.16 h (SE 0.0473, RSE 29.6%)
-    lka2 <- log(0.399)
+    lka_depot2 <- log(0.399)
     label("First-order absorption rate constant from the swallowed depot Ka2 (1/h)") # Table 2: theta7 = 0.399 1/h (SE 0.0677, RSE 17.0%)
     logitfdepot <- logit(0.86)
     label("Fraction of the dose passing through the buccal depot Bio (unitless)") # Table 2: theta8 = 86% (SE 0.0488, RSE 5.67%)
@@ -179,9 +179,9 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     label("Lag time before the swallowed dose reaches the second depot Tlag (h)") # Table 2: theta9 = 1 h (SE 0.00196, RSE 0.20%)
 
     # Covariate model, Table 2. Power exponents on (BW/10).
-    e_wt_cl <- 1.03
+    cov_wt_cl <- 1.03
     label("Power exponent on (WT/10) for CL/F (unitless)") # Table 2 'Influence of BW on CL' = 1.03 (SE 0.0627, RSE 6.09%)
-    e_wt_vc <- 0.691
+    cov_wt_vc <- 0.691
     label("Power exponent on (WT/10) for V1/F (unitless)") # Table 2 'Influence of BW on V1' = 0.691 (SE 0.135, RSE 19.54%)
 
     # Inter-individual variability, Table 2. The printed column is an omega
@@ -203,12 +203,11 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     etalogitfdepot ~ 0.627 # Table 2 'IIV Bio' = 0.627 (shrinkage 42.9%, RSE 31.18%)
 
     # Residual error. The paper modelled log-transformed concentrations with
-    # an additive error ('log-transform both sides'), which the Methods
-    # state is a proportional error model in the untransformed domain. The
+    # an additive error ('log-transform both sides'). The
     # estimate is reported directly on the SD scale: 0.0291 / 0.228 = 12.76%
     # reproduces the printed RSE without a factor of two.
-    propSd <- 0.228
-    label("Proportional residual error (fraction)") # Table 2 'ADD = theta10' = 22.8% CV (SE 0.0291, RSE 12.76%)
+    expSd <- 0.228
+    label("Residual SD on the log scale (unitless)") # Table 2 'ADD = theta10' = 22.8% CV (SE 0.0291, RSE 12.76%)
   })
 
   model({
@@ -216,13 +215,13 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     # 1. Individual parameters, Table 2 structural-model column. Body
     #    weight is centred on 10 kg (Table 2 caption).
     # ----------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 10)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 10)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 10)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 10)^cov_wt_vc
     ka <- exp(lka + etalka)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     d1 <- exp(ld1 + etald1)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     tlag <- exp(ltlag)
     fdepot <- expit(logitfdepot + etalogitfdepot)
 
@@ -244,8 +243,8 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     #               delay and empties first-order at Ka2.
     # ----------------------------------------------------------------
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 -
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 -
       kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
@@ -262,6 +261,6 @@ Gasthuys_2018_desmopressin_piglet <- function() {
     #    the factor of 1000 converts to the pg/mL used throughout the paper.
     # ----------------------------------------------------------------
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

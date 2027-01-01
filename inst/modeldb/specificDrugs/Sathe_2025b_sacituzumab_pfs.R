@@ -87,13 +87,15 @@ Sathe_2025b_sacituzumab_pfs <- function() {
     notes = "The 277-patient exposure-response set less two ASCENT patients without PFS data. 204 PFS events (74.2%; Table S4). PFS was by blinded independent central review in ASCENT and by investigator assessment in IMMU-132-01, where central review was missing for most patients. The proportional-hazards assumption was formally violated for CAVG_tAB, but Schoenfeld and Martingale residuals showed limited bias and the model was accepted (Supplementary Section 1)."
   )
 
+  paper_specific_parameters <- c("ch0_pfs_12mo")
+
   ini({
     # Sathe 2025b Supplementary Table S10, PFS rows (log-hazard scale;
     # positive = higher risk of progression or death).
-    e_cav_pfs_haz <- -0.00730; label("Log hazard ratio for progression or death per 1 ug/mL increase in CAVG_tAB (1/(ug/mL))") # Sathe 2025b Table S10, PFS Slope for CAVG_tAB (per ug/mL): -0.00730 [-0.0104 to -0.00423], p < 0.001
-    e_cpi_pfs_haz <- 0.495; label("Log hazard ratio for progression or death, prior checkpoint inhibitor without platinum versus Others; log scale (unitless)") # Sathe 2025b Table S10, PFS Coefficient for prior treatment CPI vs. others: 0.495 [-0.0898 to 1.08], p = 0.0971
-    e_platin_pfs_haz <- 0.736; label("Log hazard ratio for progression or death, prior platinum without checkpoint inhibitor versus Others; log scale (unitless)") # Sathe 2025b Table S10, PFS Coefficient for prior treatment platinum based vs. others: 0.736 [0.357-1.12], p < 0.001
-    e_cpi_platin_pfs_haz <- 1.01; label("Log hazard ratio for progression or death, prior checkpoint inhibitor and platinum versus Others; log scale (unitless)") # Sathe 2025b Table S10, PFS Coefficient for prior treatment CPI + platinum based vs. others: 1.01 [0.559-1.45], p < 0.001
+    cov_cav_pfs_haz <- -0.00730; label("Log hazard ratio for progression or death per 1 ug/mL increase in CAVG_tAB (1/(ug/mL))") # Sathe 2025b Table S10, PFS Slope for CAVG_tAB (per ug/mL): -0.00730 [-0.0104 to -0.00423], p < 0.001
+    cov_cpi_pfs_haz <- 0.495; label("Log hazard ratio for progression or death, prior checkpoint inhibitor without platinum versus Others; log scale (unitless)") # Sathe 2025b Table S10, PFS Coefficient for prior treatment CPI vs. others: 0.495 [-0.0898 to 1.08], p = 0.0971
+    cov_platin_pfs_haz <- 0.736; label("Log hazard ratio for progression or death, prior platinum without checkpoint inhibitor versus Others; log scale (unitless)") # Sathe 2025b Table S10, PFS Coefficient for prior treatment platinum based vs. others: 0.736 [0.357-1.12], p < 0.001
+    cov_cpi_platin_pfs_haz <- 1.01; label("Log hazard ratio for progression or death, prior checkpoint inhibitor and platinum versus Others; log scale (unitless)") # Sathe 2025b Table S10, PFS Coefficient for prior treatment CPI + platinum based vs. others: 1.01 [0.559-1.45], p < 0.001
 
     # Baseline (all covariates zero) cumulative hazard at 12 months, NOT
     # printed. Back-solved from the eight Table S11 predictions as
@@ -108,10 +110,10 @@ Sathe_2025b_sacituzumab_pfs <- function() {
     # Prior-treatment categories: Others (both indicators 0, reference),
     # CPI only, platinum only, and both. Each non-reference cell carries
     # its own printed coefficient.
-    lhr <- e_cav_pfs_haz * CAV +
-      e_cpi_pfs_haz * PRIOR_CHECKPOINT_INHIBITOR * (1 - PRIOR_PLATIN) +
-      e_platin_pfs_haz * PRIOR_PLATIN * (1 - PRIOR_CHECKPOINT_INHIBITOR) +
-      e_cpi_platin_pfs_haz * PRIOR_CHECKPOINT_INHIBITOR * PRIOR_PLATIN
+    lhr <- cov_cav_pfs_haz * CAV +
+      cov_cpi_pfs_haz * PRIOR_CHECKPOINT_INHIBITOR * (1 - PRIOR_PLATIN) +
+      cov_platin_pfs_haz * PRIOR_PLATIN * (1 - PRIOR_CHECKPOINT_INHIBITOR) +
+      cov_cpi_platin_pfs_haz * PRIOR_CHECKPOINT_INHIBITOR * PRIOR_PLATIN
     hr <- exp(lhr)
 
     # Probability of being progression-free at the 12-month landmark.

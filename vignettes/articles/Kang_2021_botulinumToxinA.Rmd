@@ -78,7 +78,7 @@ The same information is available programmatically via each model's
 | `coef = emax * dr / (edk50 + dr)` | n/a | Eq. 6 |
 | `d/dt(tumor_vol) = kin + Simeoni growth - kkill * coef * tumor_vol` | n/a | Eq. 7; Figure 1C |
 | `tumor_vol(0) = 0` at inoculation | n/a | Eq. 7 (no initial condition printed; see Assumptions) |
-| `psi` | 20 (fixed) | not printed; Simeoni 2004 value (see Assumptions) |
+| `pow_growth_switch` | 20 (fixed) | not printed; Simeoni 2004 value (see Assumptions) |
 | Treated: `lkel` (KDE) | 0.0292 1/h | Table 3, treated group |
 | Treated: `ltumor_exp_growth` (L0) | 0.013 1/h (fixed) | Table 3, treated group ('FIX') |
 | Treated: `ltumor_lin_growth` (L1) | 16.7 mm^3/h (fixed) | Table 3, treated group ('FIX') |

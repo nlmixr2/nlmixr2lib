@@ -180,6 +180,8 @@ Wolowich_2025_thc_gedm <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gedm_alpha", "gedm_beta", "gedm_delta", "gedm_gamma")
+
   ini({
     # ==================================================================
     # PK BACKBONE -- Wolowich 2025 Table 1 ('Pharmacokinetic model'),

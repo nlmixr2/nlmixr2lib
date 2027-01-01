@@ -87,7 +87,7 @@ below collects the equations and parameters in one place for reviewer audit.
 | Natural-progression steady state `gss = kin/kout`            | n/a    | Methods — paragraph after Eq. 1           |
 | `kel`        | 0.077/day (fixed; t½ = 9 d)          | Table 2 (borrowed from ref. 20)            |
 | `V_vitreous` | 4 mL (fixed)                         | Methods — paragraph after Eq. 1           |
-| `gss`        | 11 ETDRS letters                     | Table 2                                   |
+| `bcva_steady_state`        | 11 ETDRS letters                     | Table 2                                   |
 | `kout`       | 0.19/year (t½ = 3.6 y)               | Table 2                                   |
 | `Emax_ss`    | 6.1                                  | Table 2                                   |
 | `dEmax_0`    | 41                                   | Table 2                                   |
@@ -363,7 +363,7 @@ ggplot(cfb_baseline, aes(AGE, delta_bcva_12)) +
   )
 ```
 
-## Natural-progression check — untreated decay toward `gss`
+## Natural-progression check — untreated decay toward `bcva_steady_state`
 
 No-dose simulation confirms the Methods-stated behaviour: SCORE_BCVA decays from
 the observed baseline toward the steady-state value $g_{ss} \approx 11$

@@ -35,20 +35,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
   # tissue. The kidney is split across four bookkeeping sub-states, none of
   # which is assayed on its own, so they carry specimen 'tissue' with the
   # physical interpretation in the analyte text.
-  paper_specific_parameters <- c(
-    "clp",
-    "clreab",
-    "deb",
-    "fvol_kidney_vascular",
-    "fvol_tubule",
-    "kasc",
-    "kbind",
-    "kunbind",
-    "sa_kid",
-    "skp_lung",
-    "skpu_lung",
-    "wt"
-  )
+  paper_specific_parameters <- c("clreab", "k_binding_kidney", "kunbind", "sa_kid", "skp_lung", "skpu_lung", "wt")
 
   compartmentData <- list(
     a_venous = list(analyte = "polymyxin B", units = "mg", specimen = "plasma", verified = TRUE),
@@ -124,7 +111,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     # ================================================================
     wt <- fixed(3.2); label("Body weight (kg)")                                              # Table S1 Weight = 3.2 kg; $PK WT = 3.2
     hct <- fixed(0.36); label("Hematocrit (fraction)")                                       # Table S1 Hematocrit = 0.36; $PK HT = 0.36
-    deb <- fixed(15.96); label("Cardiac output coefficient (L/h/kg^0.75)")                   # $PK DEB = 15.96; Table S1 cardiac output 38.185 L/h = 15.96*3.2^0.75
+    qcc <- fixed(15.96); label("Cardiac output coefficient (L/h/kg^0.75)")                   # $PK DEB = 15.96; Table S1 cardiac output 38.185 L/h = 15.96*3.2^0.75
     gfr <- fixed(0.62); label("Glomerular filtration rate (L/h)")                            # Table S1 GFR = 0.62 L/h; $PK GFR = 0.62
 
     fq_brain <- fixed(0.018); label("Fraction of plasma flow to brain (unitless)")           # Table S1 FQ brain = 0.018
@@ -177,10 +164,10 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     # Carried from the deposited SC 1-compartment plasma fit and held fixed in
     # the PBPK run (NONMEM $THETA ... FIX); Table 1 reports them as estimates
     # with the sub-fit RSE.
-    kasc <- fixed(6.55); label("First-order SC absorption rate constant (1/h)")              # Table 1 KaSC = 6.55 (RSE 16.3%); $THETA 6.55 FIX
-    clp <- fixed(0.184); label("Plasma clearance (L/h)")                                      # $THETA CLP = 0.184 FIX; Table 1 rounds to 0.18 (RSE 5.4%)
+    ka_sc <- fixed(6.55); label("First-order SC absorption rate constant (1/h)")              # Table 1 KaSC = 6.55 (RSE 16.3%); $THETA 6.55 FIX
+    cl <- fixed(0.184); label("Plasma clearance (L/h)")                                      # $THETA CLP = 0.184 FIX; Table 1 rounds to 0.18 (RSE 5.4%)
     clreab <- fixed(0.0563); label("Tubular reabsorption clearance (L/h)")                    # $THETA CLREAB = 0.0563 FIX; Table 1 Clreab = 0.06 = 9*urine flow
-    kbind <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")           # $THETA KBIND = 0.091 FIX; Table 1 Kbind = 0.091
+    k_binding_kidney <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")           # $THETA KBIND = 0.091 FIX; Table 1 Kbind = 0.091
     kunbind <- fixed(0.0145); label("Renal non-specific unbinding rate constant (1/h)")      # $THETA KUNBIND = 0.0145 FIX; Table 1 Kunbind = 0.0145
     ps_lung_elf <- fixed(1.99); label("Lung<->ELF permeability-rate product (L/h)")                 # $THETA PSELF = 1.99 FIX; Table 1 = Papplung*SAlung*3.6 = 1.99
 
@@ -225,7 +212,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     #    with hematocrit (CO = DEB*WT^0.75*(1-HCT)). Every organ flow is a
     #    fraction of CO; the remainder flow closes the circulation.
     # ================================================================
-    co <- deb * wt^0.75 * (1 - hct)
+    co <- qcc * wt^0.75 * (1 - hct)
     q_brain <- fq_brain * co
     q_heart <- fq_heart * co
     q_skin <- fq_skin * co
@@ -277,7 +264,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     kp_gut <- exp(lkp_gut)
     kp_rest <- exp(lkp_rest)
 
-    fuelf <- fu / (0.6 + 0.4 * fu)
+    fu_elf <- fu / (0.6 + 0.4 * fu)
 
     # Renal passive vascular<->extravascular diffusion (L/h): Pappkidney * SA * 3.6.
     psdiff <- papp_kid * sa_kid * 3.6
@@ -286,13 +273,13 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     # well-stirred model ($PK CLH / CLINT / CLR block). The IF branch guards
     # the degenerate case CLH >= Q_liver (never reached in rabbit; retained for
     # faithfulness and for the allometrically scaled human sibling).
-    clh <- clp * (1 - fe)
+    clh <- cl * (1 - fe)
     if (clh >= q_liver) {
       clint <- (0.99 * q_liver) * q_liver / ((q_liver - 0.99 * q_liver) * fu)
-      clr <- clp - (clint * fu * q_liver / (clint * fu + q_liver))
+      clr <- cl - (clint * fu * q_liver / (clint * fu + q_liver))
     } else {
       clint <- clh * q_liver / ((q_liver - clh) * fu)
-      clr <- clp * fe
+      clr <- cl * fe
     }
     # Glomerular filtration clearance of unbound drug.
     clrpmb <- fu * gfr
@@ -329,7 +316,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
       q_rest * (crest / kp_rest) + q_brain * (cbra / kp_brain) +
       q_heart * (chrt / kp_heart) + q_muscle * (cmus / kp_muscle) +
       q_skin * (cskn / kp_skin) + q_adipose * (cadi / kp_adipose) -
-      q_lung * cven + kasc * depot
+      q_lung * cven + ka_sc * depot
     d/dt(a_arterial) <- q_lung * (clun / kp_lung) - q_lung * cart
     d/dt(a_brain) <- q_brain * cart - q_brain * (cbra / kp_brain)
     d/dt(a_heart) <- q_heart * cart - q_heart * (chrt / kp_heart)
@@ -338,7 +325,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_adipose) <- q_adipose * cart - q_adipose * (cadi / kp_adipose)
     d/dt(a_gut) <- q_gut * cart - q_gut * (cgi / kp_gut)
     d/dt(a_lung) <- q_lung * cven - q_lung * (clun / kp_lung) -
-      ps_lung_elf * (clun / kpu_lung) + ps_lung_elf * celf * fuelf
+      ps_lung_elf * (clun / kpu_lung) + ps_lung_elf * celf * fu_elf
     d/dt(a_liver) <- q_hepart * cart + q_spleen * (cspl / kp_spleen) +
       q_gut * (cgi / kp_gut) - q_liver * (cliv / kp_liver) -
       clint * fu * (cliv / kp_liver)
@@ -346,12 +333,12 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_kidney_vascular) <- q_kidney * cart - clrpmb * ckidvas -
       q_kidney * ckidvas - psdiff * ckidvas + psdiff * ckidcel
     d/dt(a_kidney_tubule) <- clrpmb * ckidvas - clreab * ctub - clr * ctub
-    d/dt(a_kidney_ev) <- clreab * ctub - kbind * a_kidney_ev +
+    d/dt(a_kidney_ev) <- clreab * ctub - k_binding_kidney * a_kidney_ev +
       kunbind * a_kidney_bound + psdiff * ckidvas - psdiff * ckidcel
-    d/dt(a_kidney_bound) <- kbind * a_kidney_ev - kunbind * a_kidney_bound
+    d/dt(a_kidney_bound) <- k_binding_kidney * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
-    d/dt(depot) <- -kasc * depot
-    d/dt(a_elf) <- ps_lung_elf * (clun / kpu_lung) - ps_lung_elf * celf * fuelf - cl_elf * celf
+    d/dt(depot) <- -ka_sc * depot
+    d/dt(a_elf) <- ps_lung_elf * (clun / kpu_lung) - ps_lung_elf * celf * fu_elf - cl_elf * celf
 
     # ================================================================
     # 6. Observations. Plasma (venous) is the error-bearing endpoint; the

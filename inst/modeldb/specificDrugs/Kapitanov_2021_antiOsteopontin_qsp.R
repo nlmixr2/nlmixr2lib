@@ -50,11 +50,6 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
     "complex_plasma",
     "complex2_plasma"
   )
-  paper_specific_parameters <- c(
-    "fsc",
-    "tp0"
-  )
-
   compartmentData <- list(
     depot = list(analyte = "anti-osteopontin mAb", units = "nmol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "anti-osteopontin mAb", units = "nM", specimen = "plasma", verified = TRUE),
@@ -107,7 +102,7 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
     lcl <- fixed(log(0.252)); label("Drug elimination clearance Cl (L/day)")     # Deposited SimBiology code / Betts 2018: Cl = 0.252 (Table 3 prints 0.454, swapped with Q)
     lq <- fixed(log(0.454)); label("Drug distributive clearance Q (L/day)")      # Deposited SimBiology code / Betts 2018: Q = 0.454 (Table 3 prints 0.252, swapped with Cl)
     lka <- fixed(log(0.26)); label("First-order SC absorption rate (1/day)")     # Table 3 ka = 0.26 1/d (assumed, Dirks and Meibohm 2010)
-    fsc <- fixed(0.60); label("SC bioavailability (fraction)")                   # Table 3 F = 60%
+    fdepot <- fixed(0.60); label("SC bioavailability (fraction)")                   # Table 3 F = 60%
 
     # --- Drug-target binding (Binding Parameters). kon fixed at 1e6 M^-1 s^-1
     #     = 86.4 nM^-1 day^-1; koff = kon * KD is derived. Bivalent scheme.
@@ -116,7 +111,7 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
 
     # --- Osteopontin turnover (text). Baseline 10 nM, half-life ~10 min, so
     #     kdeg = ln(2)/(10/1440 day) ~ 99.77 /day; synthesis holds baseline.
-    tp0 <- fixed(10); label("Initial free osteopontin in plasma (nM)")           # text: mean serum concentration ~10 nM
+    rbase_target_plasma <- fixed(10); label("Initial free osteopontin in plasma (nM)")           # text: mean serum concentration ~10 nM
     kdeg <- fixed(99.77); label("Osteopontin degradation rate in plasma (1/day)") # text: half-life ~10 min -> ln(2)/(10/1440) = 99.77 /day
   })
 
@@ -143,7 +138,7 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
     vt <- vc * kpt / ktp # = vp
     kelc <- kel
     koff <- kon * kd
-    ksynp <- kdeg * tp0 # drug-free steady state holds osteopontin at tp0
+    ksynp <- kdeg * rbase_target_plasma # drug-free steady state holds osteopontin at tp0
 
     # ===================================================================
     # 2. Free antibody: plasma (central) and peripheral tissue
@@ -151,7 +146,7 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
     #    bivalent first-arm binding of Eq 11 (factor 2 forward).
     # ===================================================================
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- fsc * ka * depot / vc +
+    d/dt(central) <- fdepot * ka * depot / vc +
       ktp * (vt / vc) * peripheral1 - kpt * central +
       koff * complex_plasma - 2 * kon * central * target_plasma - kel * central
     d/dt(peripheral1) <- kpt * (vc / vt) * central - ktp * peripheral1
@@ -174,7 +169,7 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
     # ===================================================================
     # 4. Drug-free initial condition (osteopontin at baseline).
     # ===================================================================
-    target_plasma(0) <- tp0
+    target_plasma(0) <- rbase_target_plasma
 
     # ===================================================================
     # 5. Read-outs. Cc is the free plasma mAb concentration; cov_plasma is
@@ -182,6 +177,6 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
     #    quantity Figures 2-3 plot. No residual error (deterministic).
     # ===================================================================
     Cc <- central
-    cov_plasma <- 100 * (1 - target_plasma / tp0)
+    cov_plasma <- 100 * (1 - target_plasma / rbase_target_plasma)
   })
 }

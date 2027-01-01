@@ -41,6 +41,8 @@ example_models:
 - Eloot_2016_pCresylSulfate.R
 - Dupont_2025_amikacin_tbw.R
 - Dupont_2025_amikacin_abw.R
+- Hu_2015_peginterferon_beta_1a.R
+- Gerhart_2026_nirmatrelvir.R
 notes: Distinct from a renal-impairment indicator (subject-level baseline class) and
   from `RRT_HEMODIAL_STATUS` (the subject-level treatment-status indicator) -- `RRT_HEMODIAL_ACTIVE`
   is the per-time-point gate that turns the dialysis-clearance term on and off WITHIN
@@ -48,6 +50,7 @@ notes: Distinct from a renal-impairment indicator (subject-level baseline class)
   clearance depends on flow rates; pair with a filter-specific mass-transfer coefficient
   (estimated `lkoa` in the model, not a covariate) when the Michaels parameterisation
   is used. Pair with `lcl_hemodialysis` (canonical) when the dialysis arm is a primary
-  estimated structural parameter rather than a derived expression.
+  estimated structural parameter rather than a derived expression, or with `lkel_hemodialysis`
+  when the source estimates it as a rate constant.
 gloss: canonical for hemodialysis-active indicator (time-varying per-session gate)
 section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -1,0 +1,10 @@
+names:
+- differentiation
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: differentiation.'
+example_models:
+- BoivinChampeaux_2026_hepatitisB_qsp.R
+- Dogra_2023_covid19vaccine.R
+- Gadkar_2022_pi3kiColitis_qsp.R
+gloss: process word
+section: Processes

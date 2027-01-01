@@ -72,7 +72,7 @@ not in this paper.
 |----------|-------|--------|
 | Maternal reservoir `Vm` (`v_mres`) | 250 mL, fixed | Methods, Approach 3 |
 | Fetal reservoir `Vf` (`v_fres`) | 150 mL, fixed | Methods, Approach 3 |
-| Syncytiotrophoblast `Vs` (`v_pb`) | 3.395 mL, fixed | Methods, Approach 3 |
+| Syncytiotrophoblast `Vs` (`v_placental_barrier`) | 3.395 mL, fixed | Methods, Approach 3 |
 | Dose | 1250 ug into the maternal reservoir | Methods, Approach 3 |
 | `CLPDM` (`lcl_pdm`) | 0.0023 L/h/mL placental volume = 1.263 mL/min per cotyledon | Methods, Approach 3; Table 1; Equation 1 inverted |
 | `CLPDF` (`lcl_pdf`) | 0.039 L/h/mL placental volume = 21.42 mL/min per cotyledon | Methods, Approach 3; Table 1; Equation 1 inverted |

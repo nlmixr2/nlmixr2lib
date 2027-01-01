@@ -45,9 +45,9 @@ time variable is postnatal age in years and the outputs are
 
 | Output | Meaning |
 |---|---|
-| `fugt1a9_s1` | fraction of adult UGT1A9 activity, scenario 1 (Simcyp default) |
-| `fugt1a9_s2` | fraction of adult UGT1A9 activity, scenario 2 (literature based) |
-| `fugt1a9_ratio_s2_s1` | scenario 2 divided by scenario 1 |
+| `f_ugt1a9_s1` | fraction of adult UGT1A9 activity, scenario 1 (Simcyp default) |
+| `f_ugt1a9_s2` | fraction of adult UGT1A9 activity, scenario 2 (literature based) |
+| `f_ugt1a9_ratio_s2_s1` | scenario 2 divided by scenario 1 |
 
 In the Simcyp clearance cascade the ontogeny fraction multiplies the
 UGT1A9 intrinsic clearance of each virtual child. Why the dapagliflozin
@@ -147,7 +147,7 @@ stopifnot(
 age_grid <- sort(unique(c(seq(0, 2, by = 0.005), seq(2, 25, by = 0.05))))
 sim <- rxode2::rxSolve(ui, rxode2::et(age_grid)) |>
   as.data.frame() |>
-  dplyr::select(age = time, fugt1a9_s1, fugt1a9_s2, fugt1a9_ratio_s2_s1)
+  dplyr::select(age = time, f_ugt1a9_s1, f_ugt1a9_s2, f_ugt1a9_ratio_s2_s1)
 # Evaluate the model at arbitrary ages, returned in the order requested
 # (rxSolve sorts its output by time).
 at <- function(a) {
@@ -178,16 +178,16 @@ s2_closed <- ifelse(
 )
 stopifnot(
   # 1. At birth each profile returns its FBirth exactly.
-  abs(at(0)$fugt1a9_s1 - 0.086) < 1e-12,
-  abs(at(0)$fugt1a9_s2 - 0) < 1e-12,
+  abs(at(0)$f_ugt1a9_s1 - 0.086) < 1e-12,
+  abs(at(0)$f_ugt1a9_s2 - 0) < 1e-12,
   # 2. The packaged outputs equal Eq. 1 / Eq. 2 at every check age.
-  all(abs(pts$fugt1a9_s1 - s1_closed) < 1e-10),
-  all(abs(pts$fugt1a9_s2 - s2_closed) < 1e-10),
+  all(abs(pts$f_ugt1a9_s1 - s1_closed) < 1e-10),
+  all(abs(pts$f_ugt1a9_s2 - s2_closed) < 1e-10),
   # 3. Scenario 1 is flat above its 15-year cap, at the adult value to 0.2%.
-  abs(at(15)$fugt1a9_s1 - at(19)$fugt1a9_s1) < 1e-12,
-  abs(at(15)$fugt1a9_s1 - 1) < 0.002,
+  abs(at(15)$f_ugt1a9_s1 - at(19)$f_ugt1a9_s1) < 1e-12,
+  abs(at(15)$f_ugt1a9_s1 - 1) < 0.002,
   # 4. Scenario 2 is flat above its 20-year exponential cap.
-  abs(at(20)$fugt1a9_s2 - at(25)$fugt1a9_s2) < 1e-12
+  abs(at(20)$f_ugt1a9_s2 - at(25)$f_ugt1a9_s2) < 1e-12
 )
 ```
 
@@ -208,13 +208,13 @@ stopifnot(abs(eq2(1, 1.243, -0.833, 0.2, 25) / eq1(1, 0, 1.305, 0.086, 1.1) - 1)
 sim |>
   dplyr::filter(age <= 20) |>
   tidyr::pivot_longer(
-    c(fugt1a9_s1, fugt1a9_s2),
+    c(f_ugt1a9_s1, f_ugt1a9_s2),
     names_to = "scenario", values_to = "fraction"
   ) |>
   dplyr::mutate(scenario = dplyr::recode(
     scenario,
-    fugt1a9_s1 = "Scenario 1 (Simcyp default)",
-    fugt1a9_s2 = "Scenario 2 (literature based)"
+    f_ugt1a9_s1 = "Scenario 1 (Simcyp default)",
+    f_ugt1a9_s2 = "Scenario 2 (literature based)"
   )) |>
   ggplot(aes(age, fraction)) +
   geom_line() +
@@ -244,7 +244,7 @@ fig2 <- tibble::tribble(
   "s2", 20, 0.93
 )
 fig2_pts <- at(fig2$age)
-fig2$packaged <- ifelse(fig2$scenario == "s1", fig2_pts$fugt1a9_s1, fig2_pts$fugt1a9_s2)
+fig2$packaged <- ifelse(fig2$scenario == "s1", fig2_pts$f_ugt1a9_s1, fig2_pts$f_ugt1a9_s2)
 fig2 |>
   dplyr::mutate(difference = packaged - figure) |>
   dplyr::rename("Scenario" = scenario, "Age (y)" = age, "Figure 2 (read)" = figure,
@@ -260,10 +260,10 @@ quarter of adult:
 
 ```{r four-months}
 four_m <- at(4 / 12)
-cross_1 <- min(sim$age[sim$fugt1a9_s2 >= 1])
-c(s1_at_4_months = four_m$fugt1a9_s1, s2_at_4_months = four_m$fugt1a9_s2,
+cross_1 <- min(sim$age[sim$f_ugt1a9_s2 >= 1])
+c(s1_at_4_months = four_m$f_ugt1a9_s1, s2_at_4_months = four_m$f_ugt1a9_s2,
   s2_first_reaches_1_at_months = 12 * cross_1)
-stopifnot(four_m$fugt1a9_s2 >= 1, four_m$fugt1a9_s1 < 0.3)
+stopifnot(four_m$f_ugt1a9_s2 >= 1, four_m$f_ugt1a9_s1 < 0.3)
 ```
 
 # Validation against Table 3
@@ -299,7 +299,7 @@ tab3 <- tibble::tribble(
   "1 to 3 months", 1 / 12, 0.25, 0.15, 363.62, 0.60, 402.28
 )
 ont_range <- function(lo, hi) {
-  r <- sim$fugt1a9_ratio_s2_s1[sim$age >= lo & sim$age <= hi]
+  r <- sim$f_ugt1a9_ratio_s2_s1[sim$age >= lo & sim$age <= hi]
   c(min = min(r), max = max(r))
 }
 t3 <- tab3 |>

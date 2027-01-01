@@ -30,7 +30,7 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
     sep = " "
   )
   vignette <- "Niu_2020_birinapant_paclitaxel"
-  paper_specific_parameters <- c("lkmax_brp", "lkmax_ptx")
+  paper_specific_parameters <- c("lkmax_brp", "lkmax_ptx", "lsf_kc50_combination")
   units <- list(
     time = "h",
     dosing = "nmol/L",
@@ -134,7 +134,7 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
 
   ini({
     # Proliferation rate (Supplementary Table S4)
-    lkg <- log(2.25e-2)
+    lkgrow <- log(2.25e-2)
     label("First-order net cell proliferation rate constant, kG (1/h)") # Supplementary Table S4: kG = 2.25e-2 h-1 (CV 1.08%)
 
     # Birinapant cytotoxic signal parameters (Supplementary Table S4)
@@ -144,7 +144,7 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
     label("Birinapant concentration inducing 50% of maximum cell killing, KC50B (nmol/L)") # Supplementary Table S4: KC50 Birinapant = 277 nM (CV 40.6%)
     hill_brp <- 0.823
     label("Hill coefficient for birinapant cell killing, gammaB (unitless)") # Supplementary Table S4: gamma Birinapant = 0.823 (CV 13.9%); natural scale per Hill convention
-    ltau_brp <- log(11.0)
+    lmtt_brp <- log(11.0)
     label("Mean transit time per signal compartment for birinapant, tauB (h)") # Supplementary Table S4: tau Birinapant = 11.0 h (CV 16.4%)
 
     # Paclitaxel cytotoxic signal parameters (Supplementary Table S4)
@@ -154,11 +154,11 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
     label("Paclitaxel concentration inducing 50% of maximum cell killing, KC50P (nmol/L)") # Supplementary Table S4: KC50 Paclitaxel = 18.3 nM (CV 3.52%)
     hill_ptx <- 2.73
     label("Hill coefficient for paclitaxel cell killing, gammaP (unitless)") # Supplementary Table S4: gamma Paclitaxel = 2.73 (CV 5.48%); natural scale per Hill convention
-    ltau_ptx <- log(4.62)
+    lmtt_ptx <- log(4.62)
     label("Mean transit time per signal compartment for paclitaxel, tauP (h)") # Supplementary Table S4: tau Paclitaxel = 4.62 h (CV 9.72%)
 
     # Drug-drug interaction parameter (Supplementary Table S4)
-    lpsi <- log(0.690)
+    lsf_kc50_combination <- log(0.690)
     label("Synergy interaction factor multiplying KC50 under combined exposure, psi (unitless)") # Supplementary Table S4: Psi = 0.690 (CV 3.71%; 95% CI 0.64-0.74 in Results)
 
     # Residual error model: ADAPT5 Var = (delta + sigma * N)^2 (Supplementary Tables S1 & S4)
@@ -170,20 +170,20 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
 
   model({
     # 1. Back-transformed structural parameters
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kmax_brp <- exp(lkmax_brp)
     kc50_brp <- exp(lkc50_brp)
-    tau_brp <- exp(ltau_brp)
+    mtt_brp <- exp(lmtt_brp)
     kmax_ptx <- exp(lkmax_ptx)
     kc50_ptx <- exp(lkc50_ptx)
-    tau_ptx <- exp(ltau_ptx)
-    psi <- exp(lpsi)
+    mtt_ptx <- exp(lmtt_ptx)
+    sf_kc50_combination <- exp(lsf_kc50_combination)
 
     # 2. Interaction term (Fig. 1a caption: fixed to 1 for single-drug
     # treatment, fitted psi for drug combinations)
     psi_eff <- 1
     if (birinapant > 0 && paclitaxel > 0) {
-      psi_eff <- psi
+      psi_eff <- sf_kc50_combination
     }
 
     # 3. Concentration-dependent killing inputs (Supplementary Table S1, Eq 2)
@@ -204,18 +204,18 @@ Niu_2020_birinapant_paclitaxel_growth <- function() {
     d/dt(paclitaxel) <- 0
 
     # Normalized cell number / viability ratio N(t)
-    d/dt(viability) <- kg * viability - (sig_brp3 + sig_ptx3) * viability
+    d/dt(viability) <- kgrow * viability - (sig_brp3 + sig_ptx3) * viability
     viability(0) <- 1
 
     # Birinapant 3-compartment signal transduction chain
-    d/dt(sig_brp1) <- (k_brp - sig_brp1) / tau_brp
-    d/dt(sig_brp2) <- (sig_brp1 - sig_brp2) / tau_brp
-    d/dt(sig_brp3) <- (sig_brp2 - sig_brp3) / tau_brp
+    d/dt(sig_brp1) <- (k_brp - sig_brp1) / mtt_brp
+    d/dt(sig_brp2) <- (sig_brp1 - sig_brp2) / mtt_brp
+    d/dt(sig_brp3) <- (sig_brp2 - sig_brp3) / mtt_brp
 
     # Paclitaxel 3-compartment signal transduction chain
-    d/dt(sig_ptx1) <- (k_ptx - sig_ptx1) / tau_ptx
-    d/dt(sig_ptx2) <- (sig_ptx1 - sig_ptx2) / tau_ptx
-    d/dt(sig_ptx3) <- (sig_ptx2 - sig_ptx3) / tau_ptx
+    d/dt(sig_ptx1) <- (k_ptx - sig_ptx1) / mtt_ptx
+    d/dt(sig_ptx2) <- (sig_ptx1 - sig_ptx2) / mtt_ptx
+    d/dt(sig_ptx3) <- (sig_ptx2 - sig_ptx3) / mtt_ptx
 
     # 5. Observation and ADAPT5 combined1 residual error: Var = (addSd + propSd * viability)^2
     viability ~ add(addSd) + prop(propSd) + combined1()

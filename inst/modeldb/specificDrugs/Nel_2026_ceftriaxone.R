@@ -200,23 +200,23 @@ Nel_2026_ceftriaxone <- function() {
     label("Absolute subcutaneous bioavailability (fraction)")
     # Table 2 'FSC' = 0.958 (RSE 2%); the abstract quotes the bootstrap median 95.7%.
 
-    e_age_vc <- 0.0094
+    cov_age_vc <- 0.0094
     label("Exponential age coefficient on Vc, per year from 60 years (1/year)")
     # Table 2 'thetaAGE where Vc x EXP(thetaAGE*(AGE-60))' = 0.0094 (RSE 33%).
 
-    e_crcl_cl <- fixed(1)
+    cov_crcl_cl <- fixed(1)
     label("Exponent on (CRCL / 100) for CL (unitless)")
     # Results 'CL = 1.57 x CrCl/100': linear, no exponent estimated.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on (WT / 70) for Vc (unitless)")
     # Methods: a priori allometric exponent 1 on volumes; Results 'Vc = 17.6 x (WT/70) x ...'.
 
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent on (WT / 70) for Vp (unitless)")
     # Methods: a priori allometric exponent 1 on volumes; Table 2 unit 'l.70kg-1'.
 
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent on (WT / 70) for Q (unitless)")
     # Methods: a priori allometric exponent 0.75 on clearances; Table 2 unit 'l.h-1.70kg-1'.
 
@@ -237,13 +237,13 @@ Nel_2026_ceftriaxone <- function() {
     age_ref <- 60 # years
 
     # CL = 1.57 x CrCl/100 (no weight term)
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
     # Vc = 17.6 x (WT/70) x exp(0.0094 x (AGE - 60))
     vc <- exp(lvc + etalvc) *
-      (WT / wt_ref)^e_wt_vc *
-      exp(e_age_vc * (AGE - age_ref))
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vp
-    q <- exp(lq) * (WT / wt_ref)^e_wt_q
+      (WT / wt_ref)^cov_wt_vc *
+      exp(cov_age_vc * (AGE - age_ref))
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vp
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_q
     ka <- exp(lka)
 
     kel <- cl / vc

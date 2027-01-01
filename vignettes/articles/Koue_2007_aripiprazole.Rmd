@@ -67,9 +67,9 @@ final parameter point estimates and 95% confidence intervals.
 | `lcl` (CL/F per kg, Group 1) | 0.0645 L/h/kg | Table 2 theta4 (Eq. 4) |
 | `lvp` (V2/F per kg) | 1.54 L/kg | Table 2 theta8 (Eq. 5) |
 | `lq` (Q/F per kg) | 0.168 L/h/kg | Table 2 theta9 (Eq. 6) |
-| `e_2d6im_cl` (Group-2 additive shift on CL/F per kg) | -0.0135 L/h/kg | Table 2 theta5 (Eq. 4); paper reports as a positive decrement |
-| `e_2d6pm_cl` (Group-3 additive shift on CL/F per kg) | -0.0293 L/h/kg | Table 2 theta6 (Eq. 4); paper reports as a positive decrement |
-| `e_azole_cl` (Itraconazole additive shift on CL/F per kg) | -0.0181 L/h/kg | Table 2 theta7 (Eq. 4); paper reports as a positive decrement |
+| `cov_2d6im_cl` (Group-2 additive shift on CL/F per kg) | -0.0135 L/h/kg | Table 2 theta5 (Eq. 4); paper reports as a positive decrement |
+| `cov_2d6pm_cl` (Group-3 additive shift on CL/F per kg) | -0.0293 L/h/kg | Table 2 theta6 (Eq. 4); paper reports as a positive decrement |
+| `cov_azole_cl` (Itraconazole additive shift on CL/F per kg) | -0.0181 L/h/kg | Table 2 theta7 (Eq. 4); paper reports as a positive decrement |
 | IIV omega_ALAG (SD, log scale) | 0.110 | Table 2 omega_ALAG; variance = 0.110^2 = 0.0121 |
 | IIV omega_KA (SD, log scale) | 0.910 | Table 2 omega_KA; variance = 0.910^2 = 0.8281 |
 | IIV omega_V1/F (SD, log scale) | 0.381 | Table 2 omega_V1/F; variance = 0.381^2 = 0.1452 |

@@ -164,16 +164,16 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     lvc <- log(2.68);  label("Bamlanivimab central volume V1 at 70 kg (L)")                # Table S2: V1 = 2.68 L (%SEE 0.888)
     lq  <- log(0.281); label("Bamlanivimab intercompartmental clearance Q at 70 kg (L/day)") # Table S2: Q = 0.281 L/d (%SEE 2.85)
     lvp <- log(2.68);  label("Bamlanivimab peripheral volume V2 at 70 kg (L)")             # Table S2: V2 = 2.68 L (%SEE 1.22)
-    e_wt_cl_q  <- fixed(0.81); label("Allometric exponent of body weight on bamlanivimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a (Betts 2018)
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on bamlanivimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
+    cov_wt_cl_q  <- fixed(0.81); label("Allometric exponent of body weight on bamlanivimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a (Betts 2018)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on bamlanivimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
 
     # ---- Etesevimab PK (Supplementary Table S2, etesevimab columns) ----
     lcl_ete <- log(0.111); label("Etesevimab clearance CL at 70 kg (L/day)")                 # Table S2: CL = 0.111 L/d (%SEE 0.928)
     lvc_ete <- log(2.45);  label("Etesevimab central volume V1 at 70 kg (L)")                # Table S2: V1 = 2.45 L (%SEE 1.00)
     lq_ete  <- log(0.308); label("Etesevimab intercompartmental clearance Q at 70 kg (L/day)") # Table S2: Q = 0.308 L/d (%SEE 3.96)
     lvp_ete <- log(2.18);  label("Etesevimab peripheral volume V2 at 70 kg (L)")             # Table S2: V2 = 2.18 L (%SEE 1.40)
-    e_wt_cl_q_ete  <- fixed(0.81); label("Allometric exponent of body weight on etesevimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a
-    e_wt_vc_vp_ete <- fixed(1);    label("Allometric exponent of body weight on etesevimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
+    cov_wt_cl_q_ete  <- fixed(0.81); label("Allometric exponent of body weight on etesevimab CL and Q (unitless)")   # Table S2: 0.81 (Fixed), footnote a
+    cov_wt_vc_vp_ete <- fixed(1);    label("Allometric exponent of body weight on etesevimab V1 and V2 (unitless)") # Table S2: 1.00 (Fixed), footnote b
 
     # ---- Viral dynamics (Table 1; NONMEM stream in Supplementary Material S1) ----
     # The stream carries the virus and the cell pools in units of 1e6
@@ -182,10 +182,10 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     # and are used on that scale.
     ltarget0 <- fixed(log(400)); label("Uninfected target-cell pool at symptom onset (1e6 cells)")                  # Table 1: 4 x 10^8 (Fixed, Baccam 2006); stream THETA(1) = 400 FIX
     lvirus0  <- log(10^(7.60 - 6)); label("Viral load at symptom onset; log10 copies/mL = 7.60 (1e6 copies/mL)")    # Table 1: log10 viral load at onset of symptoms = 7.60 (%RSE 9.05)
-    lbeta    <- log(5.23e-7);    label("Infection rate constant beta; stream scale ((1e6*copies/mL)^-1*day^-1)")    # Table 1: beta = 5.23 x 10^-7 (%RSE 31.2)
-    lp       <- log(0.0844);     label("Virus production rate PV (day^-1)")                                       # Table 1: PV = 0.0844 day^-1 (%RSE 26.1)
-    lc       <- log(1.42);       label("Virus elimination rate CV (day^-1)")                                      # Table 1: CV = 1.42 day^-1 (%RSE 2.30)
-    ldelta   <- log(0.290);      label("Death rate of infected cells DI (day^-1)")                                # Table 1: DI = 0.290 day^-1 (%RSE 3.04)
+    lkinfect    <- log(5.23e-7);    label("Infection rate constant beta; stream scale ((1e6*copies/mL)^-1*day^-1)")    # Table 1: beta = 5.23 x 10^-7 (%RSE 31.2)
+    lprod_virus       <- log(0.0844);     label("Virus production rate PV (day^-1)")                                       # Table 1: PV = 0.0844 day^-1 (%RSE 26.1)
+    lkel_virus       <- log(1.42);       label("Virus elimination rate CV (day^-1)")                                      # Table 1: CV = 1.42 day^-1 (%RSE 2.30)
+    lkdeath_infected   <- log(0.290);      label("Death rate of infected cells DI (day^-1)")                                # Table 1: DI = 0.290 day^-1 (%RSE 3.04)
     lemax    <- log(0.462);      label("Maximum antibody-driven increase in the virus elimination rate (day^-1)") # Table 1: Emax = 0.462 (%RSE 3.90), footnote c
     lec50    <- log(0.467);      label("Bamlanivimab EC50 on virus elimination (ug/mL)")                          # Table 1: EC50 = 0.467 ug/mL (%RSE 16.3)
     ec50_ratio_ete <- fixed(3);  label("Etesevimab EC50 as a multiple of the bamlanivimab EC50 (unitless)")       # Results 'Viral dynamic modeling' and Table 1 footnote c: EC50 x 3; stream '(EC50*3)'
@@ -201,12 +201,12 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     etalvirus0 ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA BLOCK(1) 0.0225
     # Table 1: IIV beta 2526%, PV 47.2%, CV 85.4% -> variances 6.460, 0.2011,
     # 0.5477; correlations beta-PV 0.939, beta-CV 0.344, PV-CV 0.359.
-    etalbeta + etalp + etalc ~ c(
+    etalkinfect + etalprod_virus + etalkel_virus ~ c(
       6.460,
       1.0703, 0.2011,
       0.6471, 0.11916, 0.5477
     )
-    etaldelta ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
+    etalkdeath_infected ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
     etalemax  ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
     etalec50  ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
 
@@ -218,20 +218,20 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
 
   model({
     # ---- Bamlanivimab PK (Table S2 footnotes a and b) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
 
     # ---- Etesevimab PK ----
-    cl_ete <- exp(lcl_ete + etalcl_ete) * (WT / 70)^e_wt_cl_q_ete
-    vc_ete <- exp(lvc_ete + etalvc_ete) * (WT / 70)^e_wt_vc_vp_ete
-    q_ete  <- exp(lq_ete) * (WT / 70)^e_wt_cl_q_ete
-    vp_ete <- exp(lvp_ete) * (WT / 70)^e_wt_vc_vp_ete
+    cl_ete <- exp(lcl_ete + etalcl_ete) * (WT / 70)^cov_wt_cl_q_ete
+    vc_ete <- exp(lvc_ete + etalvc_ete) * (WT / 70)^cov_wt_vc_vp_ete
+    q_ete  <- exp(lq_ete) * (WT / 70)^cov_wt_cl_q_ete
+    vp_ete <- exp(lvp_ete) * (WT / 70)^cov_wt_vc_vp_ete
 
     kel_ete <- cl_ete / vc_ete
     k12_ete <- q_ete / vc_ete
@@ -240,10 +240,10 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     # ---- Viral-dynamic parameters (stream $PK, mu-referenced) ----
     target0 <- exp(ltarget0)
     virus0  <- exp(lvirus0 + etalvirus0)
-    beta    <- exp(lbeta + etalbeta)
-    p       <- exp(lp + etalp)
-    c       <- exp(lc + etalc)
-    delta   <- exp(ldelta + etaldelta)
+    kinfect    <- exp(lkinfect + etalkinfect)
+    prod_virus       <- exp(lprod_virus + etalprod_virus)
+    kel_virus       <- exp(lkel_virus + etalkel_virus)
+    kdeath_infected   <- exp(lkdeath_infected + etalkdeath_infected)
     emax    <- exp(lemax + etalemax)
     ec50    <- exp(lec50 + etalec50)
     ec50_ete <- ec50 * ec50_ratio_ete
@@ -263,9 +263,9 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     d/dt(peripheral1_ete) <-  k12_ete * central_ete - k21_ete * peripheral1_ete
 
     # Target-cell-limited viral dynamics (Methods equations; stream $DES)
-    d/dt(virus)    <- p * infected - c * virus - eff * virus - eff_ete * virus
-    d/dt(target)   <- -beta * target * virus
-    d/dt(infected) <- beta * target * virus - delta * infected
+    d/dt(virus)    <- prod_virus * infected - kel_virus * virus - eff * virus - eff_ete * virus
+    d/dt(target)   <- -kinfect * target * virus
+    d/dt(infected) <- kinfect * target * virus - kdeath_infected * infected
 
     # Time 0 is the onset of symptoms; infected cells start at zero.
     virus(0)    <- virus0

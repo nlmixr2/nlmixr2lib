@@ -62,12 +62,12 @@ sampled at baseline, on days 8, 15 and 29, and every 4 weeks to week 24.
 | `lkin_target` (s) | 5e5 cells/mL/day (fixed) | Table 1 |
 | `lkdeg_target` (d_T) | 0.003 /day (fixed) | Table 1 |
 | `imax_infection` (eta) | 0.5 (fixed) | Table 1; Methods (partial blocking) |
-| `lbeta_infect` (b) | 4e-10 mL/(copies day) (fixed) | Table 1 |
+| `lkinfect` (b) | 4e-10 mL/(copies day) (fixed) | Table 1 |
 | `lkprol_infected` (m) | 0.003 /day (fixed) | Table 1 |
 | `lkdeg_infected` (d_I) | 0.043 /day (fixed) | Table 1 |
 | `lprod_virus` (p) | 6.24 /day (fixed) | Table 1 |
 | `lkdeg_virus` (c) | 0.7 /day (fixed) | Table 1 |
-| `lalpha_immune` (alpha) | 7.54e-4 | Table 3 median |
+| `lkkill_infected` (alpha) | 7.54e-4 | Table 3 median |
 | `f_cure` (f) | 0.1 | Table 3 median |
 | `imax_production` (eps) | 0.969 | Table 3 median |
 | `lkin_immune` (S_E) | 9.33 | Table 3 median |
@@ -207,7 +207,7 @@ th <- rxode2::rxode(mod)$theta
 e_t <- sim$immune[match(c(0, 7.83, 33.17, 168), sim$time)]
 # Net first-order loss of infected cells: d_I - m + alpha E
 loss_i <- exp(th[["lkdeg_infected"]]) - exp(th[["lkprol_infected"]]) +
-  exp(th[["lalpha_immune"]]) * e_t
+  exp(th[["lkkill_infected"]]) * e_t
 data.frame(
   `Time (days)` = c(0, 7.83, 33.17, 168),
   `Immune effectors` = e_t,

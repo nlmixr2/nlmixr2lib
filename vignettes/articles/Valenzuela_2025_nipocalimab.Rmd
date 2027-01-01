@@ -132,7 +132,7 @@ mod_typical <- rxode2::zeroRe(mod)
 # Observation rows sit on the ODE state each endpoint is computed from; dvid
 # selects the endpoint by its position in the ~ lines (Cc, pctUnoccupiedFcRn,
 # IgG_obs, dMGADL). Dose rows get NA.
-obs_states <- c("central", "total_target", "total_igg", "effect")
+obs_states <- c("central", "target_total", "igg_total", "effect")
 set_dvid <- function(ev) {
   ev$dvid <- ifelse(ev$evid == 0L, match(ev$cmt, obs_states), NA_integer_)
   ev
@@ -146,8 +146,8 @@ for (td in q2w_times) {
   ev_q2w <- et(ev_q2w, amt = dose_mg, cmt = "central", time = td, id = 1)
 }
 ev_q2w <- et(ev_q2w, time = obs_times, cmt = "central",      id = 1)  # Cc
-ev_q2w <- et(ev_q2w, time = obs_times, cmt = "total_target", id = 1)  # pctUnoccupiedFcRn
-ev_q2w <- et(ev_q2w, time = obs_times, cmt = "total_igg",    id = 1)  # IgG_obs
+ev_q2w <- et(ev_q2w, time = obs_times, cmt = "target_total", id = 1)  # pctUnoccupiedFcRn
+ev_q2w <- et(ev_q2w, time = obs_times, cmt = "igg_total",    id = 1)  # IgG_obs
 ev_q2w <- et(ev_q2w, time = obs_times, cmt = "effect",       id = 1)  # dMGADL
 ev_q2w <- set_dvid(ev_q2w)
 
@@ -168,8 +168,8 @@ for (td in load_times[-1]) {
   ev_load <- et(ev_load, amt = dose_mg, cmt = "central", time = td, id = 1)
 }
 ev_load <- et(ev_load, time = obs_times, cmt = "central",      id = 1)  # Cc
-ev_load <- et(ev_load, time = obs_times, cmt = "total_target", id = 1)  # pctUnoccupiedFcRn
-ev_load <- et(ev_load, time = obs_times, cmt = "total_igg",    id = 1)  # IgG_obs
+ev_load <- et(ev_load, time = obs_times, cmt = "target_total", id = 1)  # pctUnoccupiedFcRn
+ev_load <- et(ev_load, time = obs_times, cmt = "igg_total",    id = 1)  # IgG_obs
 ev_load <- et(ev_load, time = obs_times, cmt = "effect",       id = 1)  # dMGADL
 ev_load <- set_dvid(ev_load)
 
@@ -190,8 +190,8 @@ mean IgG CFB of approximately −70 % for 15 mg/kg Q2W.
 baseline_igg_gmg <- 11.4 * 0.777  # IgG0 * FRIgG0_M281_004
 
 igg_df <- bind_rows(
-  sim_q2w  |> transmute(time, IgG = total_igg, regimen = "15 mg/kg Q2W"),
-  sim_load |> transmute(time, IgG = total_igg, regimen = "30 mg/kg load -> 15 mg/kg Q2W")
+  sim_q2w  |> transmute(time, IgG = igg_total, regimen = "15 mg/kg Q2W"),
+  sim_load |> transmute(time, IgG = igg_total, regimen = "30 mg/kg load -> 15 mg/kg Q2W")
 ) |>
   mutate(IgG_CFB_pct = 100 * (IgG - baseline_igg_gmg) / baseline_igg_gmg)
 
@@ -218,7 +218,7 @@ gMG participant on 15 mg/kg Q2W (without loading dose).
 # Cc is already in ug/mL (model concentration unit).
 sim_plot <- sim_q2w |>
   mutate(pctRO        = 100 - pctUnoccupiedFcRn,
-         IgG_CFB_pct  = 100 * (total_igg - baseline_igg_gmg) / baseline_igg_gmg)
+         IgG_CFB_pct  = 100 * (igg_total - baseline_igg_gmg) / baseline_igg_gmg)
 
 p_pk <- ggplot(sim_plot, aes(time, Cc)) +
   geom_line(colour = "steelblue", linewidth = 0.7) +
@@ -323,7 +323,7 @@ knitr::kable(as.data.frame(nca_res), digits = 2,
 ```{r igg-check}
 ss_mean_igg_cfb <- sim_q2w |>
   filter(time >= 84, time <= 112) |>
-  summarise(mean_cfb_pct = mean(100 * (total_igg - baseline_igg_gmg) / baseline_igg_gmg))
+  summarise(mean_cfb_pct = mean(100 * (igg_total - baseline_igg_gmg) / baseline_igg_gmg))
 ss_mean_igg_cfb
 ```
 

@@ -9,6 +9,7 @@ description: Self-reported adherence to the prescribed regimen over a recent rec
 example_models:
 - Ngara_2020_atazanavir.R
 - Ngara_2020_ritonavir.R
+- Ngara_2021_atazanavir_vf_adherence.R
 notes: 'Reference: (continuous; record the centring value used by each model in its
   `covariateData` notes). `VAS` is kept as the standard abbreviation of the instrument.
   Distinct from `SELFADMIN` (whether a single dose was observed) and from objective

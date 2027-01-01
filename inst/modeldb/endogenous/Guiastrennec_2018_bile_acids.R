@@ -41,7 +41,19 @@ Guiastrennec_2018_bile_acids <- function() {
     "lower_si2",
     "lower_si3"
   )
-  paper_specific_parameters <- c("lkg0")
+  paper_specific_parameters <- c(
+    "lslpcal",
+    "steep",
+    "potency_fat",
+    "pcarb",
+    "pprot",
+    "ltrefill_onset",
+    "ltrefill_dur",
+    "gb_cc",
+    "lhltul",
+    "logitf_absorbed_upper_si",
+    "lk_upper_si_lower_si"
+  )
 
   paper_specific_etas <- c("etatrefill_off")
 
@@ -170,13 +182,13 @@ Guiastrennec_2018_bile_acids <- function() {
     # estimates from the 2016 model (supplementary code IT50, IKG0, ISLP,
     # IKUL, ISTEEP). For a new population the 2016 typical values and BSV
     # are used and held fixed.
-    lkg0 <- fixed(log(1.06))
+    lkst <- fixed(log(1.06))
     label("Baseline gastric-emptying rate constant KG0 (1/min)") # Guiastrennec 2016 Table 3: KG0 = 1.06
-    lkul <- fixed(log(0.0266))
+    lk_upper_si_lower_si <- fixed(log(0.0266))
     label("Calorie transfer rate constant from upper to lower small intestine KUL (1/min)") # Guiastrennec 2016 Table 3: KUL = 0.0266
     lslpcal <- fixed(log(0.0173))
     label("Magnitude of the caloric-feedback slope on KG, SLPCAL; sign negative in model (1/kcal)") # Guiastrennec 2016 Table 3: SLPCAL = -0.0173
-    e_sexf_slpcal <- fixed(0.407)
+    cov_sexf_slpcal <- fixed(0.407)
     label("Female effect on SLPCAL (fraction)") # Guiastrennec 2016 Table 3: SEX-SLPCAL = +40.7%
     steep <- fixed(0.285)
     label("Steepness of the logistic gastric-emptying onset SIG (1/min)") # Guiastrennec 2016 Table 3 and Eq. 3: SIG = 0.285
@@ -188,21 +200,21 @@ Guiastrennec_2018_bile_acids <- function() {
     label("Maximal calorie absorption rate RAMAX (kcal/min)") # Table 2: RAMAX 2.29 fixed; Figure S2 code RAMAXD = 0.573*4
     km <- fixed(25.12)
     label("Calorie amount at half-maximal absorption KM (kcal)") # Table 2: KM 25.1 fixed; Figure S2 code KM = 6.28*4
-    lhldj <- log(2.52)
+    lthalf_duodenum_jejunum <- log(2.52)
     label("Half-life of calorie transfer from duodenum to jejunum HLDJ (min)") # Table 2: HLDJ = 2.52 min
 
     # --- Gallbladder emptying ---------------------------------------------
     lrbase_gb <- log(29.4)
     label("Baseline (fasting) gallbladder volume for 70 kg (mL)") # Table 2: Base GB = 29.4 mL
-    lhlrb <- log(1250)
+    lthalf_release_gallbladder <- log(1250)
     label("Half-life of basal gallbladder emptying HLRB (min)") # Table 2: HLRB = 1,250 min
-    e_dis_diab_hlrb <- -0.481
+    cov_dis_diab_thalf_release_gallbladder <- -0.481
     label("Type 2 diabetes effect on HLRB (fraction)") # Table 2: T2D-HLRB = -48.1%; Eq. 4
     lslope_efat <- log(101)
     label("Slope of fat-equivalent stimulation of gallbladder emptying Slopeefat (1/g)") # Table 2: Slopeefat = 101
-    e_age_slope_efat <- -0.0250
+    cov_age_slope_efat <- -0.0250
     label("Age effect on Slopeefat; from 64 y (1/year)") # Table 2: Age-Slopeefat = -2.50 %/year; Eq. 5
-    e_dis_diab_slope_efat <- -0.329
+    cov_dis_diab_slope_efat <- -0.329
     label("Type 2 diabetes effect on Slopeefat (fraction)") # Table 2: T2D-Slopeefat = -32.9%; Eq. 5
     potency_fat <- fixed(1)
     label("Potency of fat on gallbladder emptying; fat equivalents per g (unitless)") # Table 2: Pfat = 100% fixed
@@ -222,23 +234,23 @@ Guiastrennec_2018_bile_acids <- function() {
     # --- Enterohepatic circulation ----------------------------------------
     lhltul <- log(59.7)
     label("Half-life of TBA transfer from upper to lower small intestine HLTUL (min)") # Table 2: HLTUL = 59.7 min
-    logitfau <- log(0.216 / (1 - 0.216))
+    logitf_absorbed_upper_si <- log(0.216 / (1 - 0.216))
     label("Logit of the fraction of TBA absorbed in the upper small intestine FAU (unitless)") # Table 2: FAU = 21.6%
-    e_drink_ogtt_fau <- 1.25
+    cov_drink_ogtt_f_absorbed_upper_si <- 1.25
     label("OGTT drink shift on the logit of FAU (unitless)") # Table 2: OGTT-FAU = +125; additive on the logit in Figure S2 code (THETA(16))
     lmtt_al <- log(109)
     label("Mean transit time of TBA through the lower small intestine MTTA,L (min)") # Table 2: MTTA,L = 109 min
-    e_carb_mtt_al <- 0.00614
+    cov_carb_mtt_al <- 0.00614
     label("Carbohydrate effect on MTTA,L; from 93 g (1/g)") # Table 2: Carbs-MTTA,L = +0.614 %/g; Eq. 6
-    e_sexf_mtt_al <- -0.279
+    cov_sexf_mtt_al <- -0.279
     label("Female effect on MTTA,L (fraction)") # Table 2: Female-MTTA,L = -27.9%; Eq. 6
     logiteh <- log(0.638 / (1 - 0.638))
     label("Logit of the hepatic extraction of TBA EH (unitless)") # Table 2: EH = 63.8%
-    e_fed_highfat_eh <- -0.294
+    cov_fed_highfat_eh <- -0.294
     label("High-fat drink shift on the logit of EH (unitless)") # Table 2: High fat-EH = -29.4; additive on the logit in Figure S2 code (THETA(18))
     lq_liver <- fixed(log(1.5))
     label("Fasting hepatic blood flow for 70 kg QH (L/min)") # Table 2: QH = 1.5 fixed (fasting); Figure S2 code TVQH = 1.5
-    e_fed_q_liver <- fixed(0.3)
+    cov_fed_q_liver <- fixed(0.3)
     label("Fractional increase in hepatic blood flow after the drink (unitless)") # Figure S2 code: TVQH * 1.3 (Table 2: 2.0 fixed, fed)
     lvc <- fixed(log(2.839))
     label("TBA central volume for 70 kg VC (L)") # Table 2 and Table in Figure S3: VC = 2.84 fixed; Figure S2 code 2.839
@@ -251,7 +263,7 @@ Guiastrennec_2018_bile_acids <- function() {
     # Total variability (BSV + BOV, one eta per parameter), Table S3 final
     # variance-covariance. Order: Base GB, HLRB, Slopeefat, FAU (logit), MTTA,L,
     # EH (logit), Trefill_onset, refill offset time.
-    etalrbase_gb + etalhlrb + etalslope_efat + etalogitfau + etalmtt_al + etalogiteh + etaltrefill_onset + etatrefill_off ~ c(
+    etalrbase_gb + etalthalf_release_gallbladder + etalslope_efat + etalogitf_absorbed_upper_si + etalmtt_al + etalogiteh + etaltrefill_onset + etatrefill_off ~ c(
       0.0718,
       0.0343, 0.894,
       0.00748, 0.688, 1.04,
@@ -263,8 +275,8 @@ Guiastrennec_2018_bile_acids <- function() {
     ) # Table S3 (variance-covariance of the etas)
     # Gastric-emptying BSV from Guiastrennec 2016 Table 3 (CV% = sqrt(omega),
     # as in that paper's supplementary code and in Table 2 here).
-    etalkg0 ~ fixed(2.4025) # Guiastrennec 2016 Table 3: KG0 BSV 155% -> 1.55^2
-    etalkul ~ fixed(0.3136) # Guiastrennec 2016 Table 3: KUL BSV 56% -> 0.56^2
+    etalkst ~ fixed(2.4025) # Guiastrennec 2016 Table 3: KG0 BSV 155% -> 1.55^2
+    etalk_upper_si_lower_si ~ fixed(0.3136) # Guiastrennec 2016 Table 3: KUL BSV 56% -> 0.56^2
     etalslpcal ~ fixed(0.0361) # Guiastrennec 2016 Table 3: SLPCAL BSV 19% -> 0.19^2
 
     # --- Residual error ----------------------------------------------------
@@ -283,19 +295,19 @@ Guiastrennec_2018_bile_acids <- function() {
     efat_drink <- potency_fat * DOSE_FAT_G + pprot * DOSE_PROT_G + pcarb * DOSE_CARB_G
 
     # Gastric emptying (Guiastrennec 2016)
-    kg0 <- exp(lkg0 + etalkg0)
-    kul <- exp(lkul + etalkul)
-    slpcal <- -exp(lslpcal + etalslpcal) * (1 + e_sexf_slpcal * SEXF)
+    kst <- exp(lkst + etalkst)
+    k_upper_si_lower_si <- exp(lk_upper_si_lower_si + etalk_upper_si_lower_si)
+    slpcal <- -exp(lslpcal + etalslpcal) * (1 + cov_sexf_slpcal * SEXF)
     t50 <- exp(lt50ogtt) * DRINK_OGTT + exp(lt50fat) * (1 - DRINK_OGTT)
-    kdj <- log(2) / exp(lhldj)
+    kdj <- log(2) / exp(lthalf_duodenum_jejunum)
 
     # Gallbladder emptying (Eqs. 3-5)
     rbase_gb <- exp(lrbase_gb + etalrbase_gb) * (WT / 70)
-    hlrb <- exp(lhlrb + etalhlrb) * (1 + e_dis_diab_hlrb * DIS_DIAB)
-    krb <- log(2) / hlrb
+    thalf_release_gallbladder <- exp(lthalf_release_gallbladder + etalthalf_release_gallbladder) * (1 + cov_dis_diab_thalf_release_gallbladder * DIS_DIAB)
+    krb <- log(2) / thalf_release_gallbladder
     slope_efat <- exp(lslope_efat + etalslope_efat) *
-      (1 + e_age_slope_efat * (AGE - 64)) *
-      (1 + e_dis_diab_slope_efat * DIS_DIAB)
+      (1 + cov_age_slope_efat * (AGE - 64)) *
+      (1 + cov_dis_diab_slope_efat * DIS_DIAB)
     trefill_onset <- exp(ltrefill_onset + etaltrefill_onset)
     # The eta sits on the offset time (onset + duration), as in the
     # supplementary code (TOFF = (TON + THETA(14)) * EXP(ETA(11))).
@@ -303,14 +315,14 @@ Guiastrennec_2018_bile_acids <- function() {
 
     # Enterohepatic circulation (Eq. 6; logit-scale fractions)
     ktul <- log(2) / exp(lhltul)
-    logitfau_i <- logitfau + e_drink_ogtt_fau * DRINK_OGTT + etalogitfau
-    fau <- expit(logitfau_i)
-    kau <- ktul * fau / (1 - fau)
+    logitfau_i <- logitf_absorbed_upper_si + cov_drink_ogtt_f_absorbed_upper_si * DRINK_OGTT + etalogitf_absorbed_upper_si
+    f_absorbed_upper_si <- expit(logitfau_i)
+    kau <- ktul * f_absorbed_upper_si / (1 - f_absorbed_upper_si)
     mtt_al <- exp(lmtt_al + etalmtt_al) *
-      (1 + e_sexf_mtt_al * SEXF) *
-      (1 + e_carb_mtt_al * (DOSE_CARB_G - 93))
+      (1 + cov_sexf_mtt_al * SEXF) *
+      (1 + cov_carb_mtt_al * (DOSE_CARB_G - 93))
     kal <- 3 / mtt_al
-    logiteh_i <- logiteh + e_fed_highfat_eh * FED_HIGHFAT + etalogiteh
+    logiteh_i <- logiteh + cov_fed_highfat_eh * FED_HIGHFAT + etalogiteh
     eh <- expit(logiteh_i)
     fh <- 1 - eh
 
@@ -337,7 +349,7 @@ Guiastrennec_2018_bile_acids <- function() {
       relax <- (1 - expit(slope_refill * (tdrink - trefill_onset))) +
         expit(slope_refill * (tdrink - trefill_off))
     }
-    q_liver <- qh_fast * (1 + e_fed_q_liver * fed)
+    q_liver <- qh_fast * (1 + cov_fed_q_liver * fed)
 
     # Calorie amounts floored at zero for the rate expressions
     # ("compartment safety" in the supplementary code).
@@ -348,13 +360,13 @@ Guiastrennec_2018_bile_acids <- function() {
     efat_duod <- 0
     if (kcal_drink > 0) efat_duod <- x3 / kcal_drink * efat_drink
 
-    kg <- kg0 * (1 + slpcal * x2) * lag_ge
+    kg <- kst * (1 + slpcal * x2) * lag_ge
     rad <- ramax * x2 / (km + x2)
     rad2 <- ramax * x3 / (km + x3)
     b_rel <- (1 + slope_efat * efat_duod) * relax
 
     d/dt(stomach) <- -kg * stomach
-    d/dt(upper_si) <- kg * stomach - rad - kul * x2
+    d/dt(upper_si) <- kg * stomach - rad - k_upper_si_lower_si * x2
     d/dt(duodenum) <- kg * stomach - rad2 - kdj * x3
     d/dt(gallbladder) <- liver * q_liver * eh / (vh * gb_cc) - gallbladder * krb * b_rel
     d/dt(bile_upper_si) <- gallbladder * krb * b_rel * gb_cc - bile_upper_si * (kau + ktul)

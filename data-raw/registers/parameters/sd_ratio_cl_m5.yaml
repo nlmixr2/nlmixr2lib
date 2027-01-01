@@ -1,6 +1,7 @@
 names:
 - sd_ratio_cl_m5
 - sd_ratio_kgrow
+- sd_ratio_lrbase_reliever_puffs_24h
 type: paper-named-param
 role: Multiplier applied to a shared eta so that a second parameter carries a *different*
   IIV magnitude while remaining perfectly correlated with the first. Used when a source
@@ -16,6 +17,7 @@ role: Multiplier applied to a shared eta so that a second parameter carries a *d
 example_models:
 - Courlet_2023_cabamiquine.R
 - Keunecke_2020_regorafenib_phase3.R
+- vanDijkman_2024_asthma_reliever.R
 notes: 'Heading added 2026-09-02 alongside the Keunecke 2020 regorafenib extraction,
   registering a shape that `Courlet_2023_cabamiquine.R` had already shipped unregistered
   -- per the register''s "extend, never duplicate" rule, rather than founding a second

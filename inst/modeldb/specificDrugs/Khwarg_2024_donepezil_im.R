@@ -55,7 +55,7 @@ Khwarg_2024_donepezil_im <- function() {
     # into a second lagged first-order depot, and the remaining 1 - F4 - F5 as a
     # zero-order input delivered directly into the central compartment over D2.
     lka <- log(0.00402); label("Absorption rate constant from the first IM depot (1/h)") # Table 2 IM: KA4 = 0.00402 1/h (RSE 6.7%; bootstrap 0.004, 95% CI 0.004-0.005)
-    lka2 <- log(0.0134); label("Absorption rate constant from the second IM depot (1/h)") # Table 2 IM: KA5 = 0.0134 1/h (RSE 17.2%; bootstrap 0.015, 95% CI 0.011-0.034)
+    lka_depot2 <- log(0.0134); label("Absorption rate constant from the second IM depot (1/h)") # Table 2 IM: KA5 = 0.0134 1/h (RSE 17.2%; bootstrap 0.015, 95% CI 0.011-0.034)
     lfdepot <- log(0.748); label("Fraction of the IM dose entering the first depot (fraction)") # Table 2 IM: F4 = 0.748 (RSE 1.9%; bootstrap 0.748, 95% CI 0.719-0.778)
     lfdepot2 <- log(0.145); label("Fraction of the IM dose entering the second depot (fraction)") # Table 2 IM: F5 = 0.145 (RSE 11.2%; bootstrap 0.144, 95% CI 0.106-0.172)
     ltlag <- log(235); label("Absorption lag time of the first IM depot (h)") # Table 2 IM: ALAG4 = 235 h (RSE 0.5%; bootstrap 234.934, 95% CI 231.951-236.813)
@@ -88,7 +88,7 @@ Khwarg_2024_donepezil_im <- function() {
   model({
     # Individual parameters
     ka <- exp(lka)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
@@ -114,8 +114,8 @@ Khwarg_2024_donepezil_im <- function() {
     # The f() multipliers perform the dose split, so each record carries the
     # full nominal dose. See the vignette for a worked event table.
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     f(depot) <- fdepot

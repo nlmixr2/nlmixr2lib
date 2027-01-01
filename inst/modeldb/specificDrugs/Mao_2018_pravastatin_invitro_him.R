@@ -99,7 +99,7 @@ Mao_2018_pravastatin_invitro_him <- function() {
     # The Supplementary Figure S2 and S3 captions (the simulation inputs) both
     # give fu,inc = 0.98; the Discussion gives 0.96. The as-run 0.98 is
     # carried; the vignette Assumptions records the conflict.
-    fu_inc <- fixed(0.98); label("Fraction of pravastatin unbound in the incubation, hepatocyte binding (unitless)") # Supplementary Figure S2/S3 captions 'fu,inc as 0.98'; Discussion para 2 prints 0.96
+    fu_incubation <- fixed(0.98); label("Fraction of pravastatin unbound in the incubation, hepatocyte binding (unitless)") # Supplementary Figure S2/S3 captions 'fu,inc as 0.98'; Discussion para 2 prints 0.96
 
     # No residual error model is reported for the GraphPad fit; held at 0
     # rather than invented.
@@ -117,9 +117,9 @@ Mao_2018_pravastatin_invitro_him <- function() {
     # Unbound Michaelis constant (uM) and unbound linear-range uptake
     # intrinsic clearance (uL/min/million cells), the values the Simcyp
     # OATP1B1 term effectively used after the fu,inc correction.
-    km_u <- km * fu_inc
+    km_unbound <- km * fu_incubation
     clint_uptake <- vmax / km
-    clint_uptake_u <- vmax / km_u
+    clint_uptake_unbound <- vmax / km_unbound
 
     # The fit used nominal concentrations, so the medium is not depleted.
     d/dt(pravastatin) <- 0

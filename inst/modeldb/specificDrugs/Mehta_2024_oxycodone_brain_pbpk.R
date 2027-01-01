@@ -150,7 +150,7 @@ Mehta_2024_oxycodone_brain_pbpk <- function() {
     pka <- fixed(8.53); label("Oxycodone basic pKa (unitless)") # Table S3, Pka oxycodone = 8.53 (monoprotic base)
     bpr <- fixed(1.3); label("Blood:plasma concentration ratio (unitless)") # Table S3, BP Humans oxycodone = 1.3
     fu <- fixed(0.59); label("Fraction unbound in plasma (fraction)") # Table S3, Fupl Humans oxycodone = 0.59
-    fu_br <- fixed(0.45); label("Fraction unbound in brain mass (fraction)") # Table S3, Fubm Humans oxycodone = 0.45
+    fu_brain <- fixed(0.45); label("Fraction unbound in brain mass (fraction)") # Table S3, Fubm Humans oxycodone = 0.45
     fu_csf <- fixed(1); label("Fraction unbound in cranial CSF (fraction)") # Table S3, Fuccsf oxycodone = 1 (assumed)
 
     # ---- Brain barrier permeability-surface-area products (Table 3, Table S3).
@@ -260,19 +260,19 @@ Mehta_2024_oxycodone_brain_pbpk <- function() {
     # =====================================================================
     pow <- 10^logp
     dstar <- 10^((1.115 * logp - 1.35) - log10(1 + 10^(pka - 7)))
-    fut <- 1 / (1 + ((1 - fu) / fu) * 0.5)
+    fu_tissue <- 1 / (1 + ((1 - fu) / fu) * 0.5)
     den_pl <- pow * (0.0035 + 0.3 * 0.0023) + (0.945 + 0.7 * 0.0023)
     kp_adipose <- ((dstar * (0.79 + 0.3 * 0.002) + (0.18 + 0.7 * 0.002)) /
       (dstar * (0.0035 + 0.3 * 0.0023) + (0.945 + 0.7 * 0.0023))) * fu
-    kp_bone <- ((pow * (0.074 + 0.3 * 0.0011) + (0.439 + 0.7 * 0.0011)) / den_pl) * (fu / fut)
-    kp_gut <- ((pow * (0.0487 + 0.3 * 0.0163) + (0.718 + 0.7 * 0.0163)) / den_pl) * (fu / fut)
-    kp_heart <- ((pow * (0.0115 + 0.3 * 0.0166) + (0.758 + 0.7 * 0.0166)) / den_pl) * (fu / fut)
-    kp_kidney <- ((pow * (0.0207 + 0.3 * 0.0162) + (0.783 + 0.7 * 0.0162)) / den_pl) * (fu / fut)
-    kp_liver <- ((pow * (0.0348 + 0.3 * 0.0252) + (0.751 + 0.7 * 0.0252)) / den_pl) * (fu / fut)
-    kp_lung <- ((pow * (0.003 + 0.3 * 0.009) + (0.811 + 0.7 * 0.009)) / den_pl) * (fu / fut)
-    kp_muscle <- ((pow * (0.0238 + 0.3 * 0.0072) + (0.76 + 0.7 * 0.0072)) / den_pl) * (fu / fut)
-    kp_skin <- ((pow * (0.0284 + 0.3 * 0.0111) + (0.7177 + 0.7 * 0.0111)) / den_pl) * (fu / fut)
-    kp_spleen <- ((pow * (0.0201 + 0.3 * 0.0198) + (0.787 + 0.7 * 0.0198)) / den_pl) * (fu / fut)
+    kp_bone <- ((pow * (0.074 + 0.3 * 0.0011) + (0.439 + 0.7 * 0.0011)) / den_pl) * (fu / fu_tissue)
+    kp_gut <- ((pow * (0.0487 + 0.3 * 0.0163) + (0.718 + 0.7 * 0.0163)) / den_pl) * (fu / fu_tissue)
+    kp_heart <- ((pow * (0.0115 + 0.3 * 0.0166) + (0.758 + 0.7 * 0.0166)) / den_pl) * (fu / fu_tissue)
+    kp_kidney <- ((pow * (0.0207 + 0.3 * 0.0162) + (0.783 + 0.7 * 0.0162)) / den_pl) * (fu / fu_tissue)
+    kp_liver <- ((pow * (0.0348 + 0.3 * 0.0252) + (0.751 + 0.7 * 0.0252)) / den_pl) * (fu / fu_tissue)
+    kp_lung <- ((pow * (0.003 + 0.3 * 0.009) + (0.811 + 0.7 * 0.009)) / den_pl) * (fu / fu_tissue)
+    kp_muscle <- ((pow * (0.0238 + 0.3 * 0.0072) + (0.76 + 0.7 * 0.0072)) / den_pl) * (fu / fu_tissue)
+    kp_skin <- ((pow * (0.0284 + 0.3 * 0.0111) + (0.7177 + 0.7 * 0.0111)) / den_pl) * (fu / fu_tissue)
+    kp_spleen <- ((pow * (0.0201 + 0.3 * 0.0198) + (0.787 + 0.7 * 0.0198)) / den_pl) * (fu / fu_tissue)
     # Rest of body: arithmetic mean of the ten tissue Kp values (code Kprest_human)
     kp_other <- (kp_adipose + kp_lung + kp_bone + kp_heart + kp_kidney + kp_muscle + kp_skin + kp_spleen + kp_gut + kp_liver) / 10
 
@@ -280,7 +280,7 @@ Mehta_2024_oxycodone_brain_pbpk <- function() {
     # Clearance and brain transfer.
     # =====================================================================
     cl <- exp(lcl + etalcl)
-    fu_bb <- fu / bpr
+    fu_brain_blood <- fu / bpr
     ps_bbb <- exp(lps_bbb)
     psc <- f_ps_blood_csf_barrier * ps_bbb
     ps_brain_csf <- exp(lps_brain_csf)
@@ -333,11 +333,11 @@ Mehta_2024_oxycodone_brain_pbpk <- function() {
     d/dt(liver) <- q_ha * c_art + q_gut * c_gu / kp_gut * bpr + q_spleen * c_sp / kp_spleen * bpr -
       q_liver * c_li / kp_liver * bpr
     # 4Brain model (Fig 3): brain blood, brain mass, cranial and spinal CSF
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb * (fu_br * c_bm - fu_bb * c_bb) +
-      psc * (fu_csf * c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
-    d/dt(brain) <- ps_bbb * (fu_bb * c_bb - fu_br * c_bm) + ps_brain_csf * (fu_csf * c_ccsf - fu_br * c_bm) -
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb * (fu_brain * c_bm - fu_brain_blood * c_bb) +
+      psc * (fu_csf * c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
+    d/dt(brain) <- ps_bbb * (fu_brain_blood * c_bb - fu_brain * c_bm) + ps_brain_csf * (fu_csf * c_ccsf - fu_brain * c_bm) -
       q_bulk * c_bm
-    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_br * c_bm - fu_csf * c_ccsf) + psc * (fu_bb * c_bb - fu_csf * c_ccsf) +
+    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_brain * c_bm - fu_csf * c_ccsf) + psc * (fu_brain_blood * c_bb - fu_csf * c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 

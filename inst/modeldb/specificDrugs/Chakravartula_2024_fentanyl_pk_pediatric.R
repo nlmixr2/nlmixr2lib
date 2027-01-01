@@ -129,6 +129,8 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     upstream_model = "Mann J et al. Clin Pharmacol Ther. 2022;112(5):1020-1032 (Mann_2022_fentanyl_iv), importing Algera MH et al. Clin Pharmacol Ther. 2021;109(3):637-645."
   )
 
+  paper_specific_parameters <- c("ffm_ref")
+
   ini({
     # Adult structural PK (Mann 2022 Supplement 1 Table S1, IV fentanyl;
     # rate constants converted from per-second to per-minute by *60).
@@ -144,7 +146,7 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     label("Adult inter-compartmental clearance Q2 (L/min)")                 # Mann 2022 Table S1: Q2 = 0.034 L/s = 2.04 L/min
     lq2  <- log(2.28)
     label("Adult inter-compartmental clearance Q3 (L/min)")                 # Mann 2022 Table S1: Q3 = 0.038 L/s = 2.28 L/min
-    lk1  <- fixed(log(0.18))
+    lke0  <- fixed(log(0.18))
     label("Biophase equilibration rate k1; no IIV reported (1/min)")       # Mann 2022 Table S1: k1 = 0.003 1/s = 0.18/min; omega^2 = 0
 
     # Pediatric allometric scaling (Chakravartula 2024 Methods)
@@ -152,11 +154,11 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     label("Reference adult total body weight (kg)")                         # Chakravartula 2024 Methods: adult W = 70 kg
     ffm_ref <- fixed(56.1)
     label("Reference adult fat-free mass (kg)")                             # Chakravartula 2024 Methods: adult FFM = 56.1 kg (Okada et al.)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on CL and Q (unitless)")         # Chakravartula 2024 Methods: CL = CL * (W_i/70)^0.75
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Body-weight allometric exponent on peripheral volumes (unitless)") # Inherited from Mann 2022 for V2, V3 (paper specifies only central V)
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Fat-free-mass allometric exponent on central volume (unitless)")  # Chakravartula 2024 Methods: Vc = Vc * (FFM_i/56.1)
 
     # IIV inherited from Mann 2022 / Algera 2021 (log-scale omega^2).
@@ -183,13 +185,13 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     # clearances scale on body weight (0.75); the central volume scales on
     # fat-free mass (Okada); peripheral volumes retain the adult body-weight
     # allometry.
-    cl  <- exp(lcl  + etalcl)  * wt_ratio^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * ffm_ratio^e_ffm_vc
-    vp  <- exp(lvp  + etalvp)  * wt_ratio^e_wt_vp
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vp
-    q   <- exp(lq   + etalq)   * wt_ratio^e_wt_cl
-    q2  <- exp(lq2  + etalq2)  * wt_ratio^e_wt_cl
-    k1  <- exp(lk1)
+    cl  <- exp(lcl  + etalcl)  * wt_ratio^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * ffm_ratio^cov_ffm_vc
+    vp  <- exp(lvp  + etalvp)  * wt_ratio^cov_wt_vp
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vp
+    q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
+    q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
+    ke0  <- exp(lke0)
 
     # Fentanyl free base 336.4 g/mol (matches FDA delaymymod.c Mmass).
     fentanyl_mw_g_mol <- 336.4
@@ -208,7 +210,7 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
                           q2 / vp2 * peripheral2
     d/dt(peripheral1) <-  q  / vc * central - q  / vp  * peripheral1
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
-    d/dt(effect)      <-  k1 * (central / vc_eff - effect)
+    d/dt(effect)      <-  ke0 * (central / vc_eff - effect)
 
     # Outputs
     Cc    <- (central / vc) * 1000                                          # plasma fentanyl (ng/mL) = (mg/L) * 1000

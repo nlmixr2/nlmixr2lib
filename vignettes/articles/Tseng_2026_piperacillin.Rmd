@@ -76,7 +76,7 @@ comment naming its origin. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lvc` (tvV) | 11.95 L | Table 2, Fixed Effect `tvV`; RSE 36.5%; bootstrap median 12.22 (95% CI 8.75-19.78) |
 | `lcl` (tvCL) | 4.89 L/h | Table 2, Fixed Effect `tvCL`; RSE 19.0%; bootstrap median 4.98 (95% CI 3.99-6.63) |
-| `e_crcl_cl` (theta eGFR) | 1.12 | Table 2, Fixed Effect `theta eGFR`; RSE 29.5%; bootstrap median 1.15 (95% CI 0.37-1.76) |
+| `cov_crcl_cl` (theta eGFR) | 1.12 | Table 2, Fixed Effect `theta eGFR`; RSE 29.5%; bootstrap median 1.15 (95% CI 0.37-1.76) |
 | eGFR reference constant | 104.368 mL/min/1.73 m^2 | Table 2 Notes, printed formula |
 | `etalcl` variance | 0.1225 (= 0.35^2) | Table 2, Random Effect `omega CL` = 0.35; RSE 21.0%; CV 36.17%; shrinkage 0.027 |
 | no eta on `lvc` | n/a | Table 2 footnote: `omega V` removed for 83.2% shrinkage |
@@ -108,7 +108,7 @@ c(cv_from_omega_0.35 = 100 * sqrt(exp(0.35^2) - 1),
 piperacillin and the model was fit on that scale, so `Cc` is the total
 concentration. The paper's efficacy target is defined on the free
 concentration, obtained by multiplying by a fixed unbound fraction of 0.7; the
-model exposes this as `Cfree`. The neurotoxicity threshold of 361 mg/L is, by
+model exposes this as `Cc_unbound`. The neurotoxicity threshold of 361 mg/L is, by
 contrast, a *total* trough concentration. The replication below confirms the
 free reading of the efficacy target empirically: using total concentrations
 against the MIC roughly triples the reproduction error.
@@ -204,7 +204,7 @@ troughs <- do.call(rbind, lapply(seq_len(nrow(arms)), function(k) {
   a <- arms[k, ]
   s <- solve_arm(a$dose, a$tinf, a$tau, a$egfr, eta_grid)
   data.frame(regimen = a$regimen, dose = a$dose, tinf = a$tinf, tau = a$tau,
-             egfr = a$egfr, id = s$id, cl = s$cl, Cc = s$Cc, Cfree = s$Cfree)
+             egfr = a$egfr, id = s$id, cl = s$cl, Cc = s$Cc, Cc_unbound = s$Cc_unbound)
 }))
 dim(troughs)
 ```
@@ -244,10 +244,10 @@ stopifnot(
 )
 ```
 
-The `Cfree` observable must likewise be exactly `fu` times `Cc`.
+The `Cc_unbound` observable must likewise be exactly `fu` times `Cc`.
 
 ```{r gate-fu}
-stopifnot(max(abs(troughs$Cfree / troughs$Cc - 0.7)) < 1e-12)
+stopifnot(max(abs(troughs$Cc_unbound / troughs$Cc - 0.7)) < 1e-12)
 ```
 
 # Gate 2: replicating Figure 3, target attainment
@@ -317,7 +317,7 @@ exceeds the MIC.
 ```{r simulated-pta}
 simulated_pta <- tidyr::crossing(troughs, mic = c(4, 8, 16)) |>
   group_by(regimen, egfr, mic) |>
-  summarise(simulated = 100 * mean(Cfree > mic), .groups = "drop")
+  summarise(simulated = 100 * mean(Cc_unbound > mic), .groups = "drop")
 
 pta <- published_pta |>
   left_join(simulated_pta, by = c("regimen", "egfr", "mic")) |>
@@ -690,7 +690,7 @@ profiles <- bind_rows(lapply(egfr_strata, function(e) {
   bind_rows(profile_arm(4500, 1, 6, e), profile_arm(4500, 4, 6, e))
 }))
 
-ggplot(profiles, aes(time, Cfree, colour = factor(egfr))) +
+ggplot(profiles, aes(time, Cc_unbound, colour = factor(egfr))) +
   geom_line(linewidth = 0.7) +
   geom_hline(yintercept = c(4, 8, 16), linetype = "dotted", colour = "grey40") +
   facet_wrap(~regimen) +
@@ -711,8 +711,8 @@ the mechanism behind the paper's recommendation.
 ```{r profile-check}
 trough_by_arm <- profiles |>
   filter(time == max(time)) |>
-  select(regimen, egfr, Cfree) |>
-  tidyr::pivot_wider(names_from = regimen, values_from = Cfree)
+  select(regimen, egfr, Cc_unbound) |>
+  tidyr::pivot_wider(names_from = regimen, values_from = Cc_unbound)
 
 trough_by_arm |>
   mutate(across(where(is.numeric), ~ round(.x, 2))) |>

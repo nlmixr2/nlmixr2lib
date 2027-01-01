@@ -78,8 +78,24 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lambda_db",
-    "lambda_du"
+    "ex_liver",
+    "ex_spleen",
+    "sf_red_marrow",
+    "f_immunoreactive_arm",
+    "enhancement",
+    "n_cell_rm_per_kg",
+    "ag_ratio_rm_blood",
+    "ag_blood_organ_frac",
+    "k_central_isf",
+    "k_isf_central",
+    "int_liver",
+    "int_spleen",
+    "k_ref_height",
+    "k_ref_fraction",
+    "k_metap_metaex1",
+    "k_metaex1_metap",
+    "k_metaex1_metaex2",
+    "k_metaex2_metaex1"
   )
 
   compartmentData <- list(
@@ -547,9 +563,9 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
     ex_liver <- fixed(0.235) ; label("Liver fraction of the extravascular delay compartment, exL (unitless)")    # Table 1
     ex_spleen <- fixed(0.107) ; label("Spleen fraction of the extravascular delay compartment, exS (unitless)") # Table 1
     fq_red_marrow <- fixed(0.0067) ; label("Fraction of total plasma flow reaching the red marrow, fRM (unitless)")      # Table 1 reports fRM in per cent
-    crm <- fixed(1.22) ; label("Individual correction of the L2-L4 to whole red marrow scaling factor, cRM (unitless)") # Table 1
-    lambda_db <- fixed(6.8e-5) ; label("Degradation rate of bound antibody, lambda_db (1/min)")       # Table 1 reports lambda_db in units of 1e-5 /min
-    rim <- fixed(0.801) ; label("Probability that one antibody arm is immunoreactive, r_im (unitless)")  # Table 1
+    sf_red_marrow <- fixed(1.22) ; label("Individual correction of the L2-L4 to whole red marrow scaling factor, cRM (unitless)") # Table 1
+    kdeg_antibody_bound <- fixed(6.8e-5) ; label("Degradation rate of bound antibody, lambda_db (1/min)")       # Table 1 reports lambda_db in units of 1e-5 /min
+    f_immunoreactive_arm <- fixed(0.801) ; label("Probability that one antibody arm is immunoreactive, r_im (unitless)")  # Table 1
     v_serum <- fixed(2.99) ; label("Total serum volume, V (L)")                                        # Table 1
 
     # ---- Binding (S1 Text Table B) ---------------------------------------
@@ -565,18 +581,18 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
     # Table B gives 1.72e-4 /min for 111In and 1.80e-4 /min for 90Y. The shipped
     # value is 111In, the pre-therapeutic label these parameters were fitted to;
     # switch it with rxode2::ini(mod, lambdaPhy = 1.80e-4) for the 90Y therapy.
-    lambda_phy <- fixed(1.72e-4) ; label("Physical decay constant of the radiolabel, lambda_phy (1/min)")
+    kdecay_physical <- fixed(1.72e-4) ; label("Physical decay constant of the radiolabel, lambda_phy (1/min)")
 
     # ---- Distribution, degradation and clearance (S1 Text Table B) -------
     k_central_isf <- fixed(0.0017) ; label("Transport rate from plasma to the interstitial space, k_in (1/min)")    # Table B, ref [1] Eger 1987
     k_isf_central <- fixed(0.005) ; label("Transport rate from the interstitial space to plasma, k_out (1/min)")   # Table B, ref [1]
-    lambda_du <- fixed(3.9e-4) ; label("Degradation rate of unbound antibody, lambda_du (1/min)")          # Table B, ref [1]
-    lambda_clex <- fixed(3.9e-5) ; label("Clearance from the extravascular delay space, lambda_clex (1/min)")  # Table B, ref [1]
-    lambda_metaex1 <- fixed(0.39) ; label("Degradation product, vascular to extravascular pool 1 (1/min)")     # Table B, ref [17] Houston 1979
-    lambda_metaex2 <- fixed(0.17) ; label("Degradation product, extravascular pool 1 to vascular (1/min)")     # Table B, ref [17]
-    lambda_metaex3 <- fixed(0.018) ; label("Degradation product, extravascular pool 1 to pool 2 (1/min)")      # Table B, ref [17]
-    lambda_metaex4 <- fixed(0.013) ; label("Degradation product, extravascular pool 2 to pool 1 (1/min)")      # Table B, ref [17]
-    lambda_cl <- fixed(0.047) ; label("Clearance of degradation product from the body, lambda_cl (1/min)")     # Table B, ref [17]
+    kdeg_antibody_unbound <- fixed(3.9e-4) ; label("Degradation rate of unbound antibody, lambda_du (1/min)")          # Table B, ref [1]
+    kel_extravascular_delay <- fixed(3.9e-5) ; label("Clearance from the extravascular delay space, lambda_clex (1/min)")  # Table B, ref [1]
+    k_metap_metaex1 <- fixed(0.39) ; label("Degradation product, vascular to extravascular pool 1 (1/min)")     # Table B, ref [17] Houston 1979
+    k_metaex1_metap <- fixed(0.17) ; label("Degradation product, extravascular pool 1 to vascular (1/min)")     # Table B, ref [17]
+    k_metaex1_metaex2 <- fixed(0.018) ; label("Degradation product, extravascular pool 1 to pool 2 (1/min)")      # Table B, ref [17]
+    k_metaex2_metaex1 <- fixed(0.013) ; label("Degradation product, extravascular pool 2 to pool 1 (1/min)")      # Table B, ref [17]
+    kel_degradation_product <- fixed(0.047) ; label("Clearance of degradation product from the body, lambda_cl (1/min)")     # Table B, ref [17]
 
     # ---- Volume and flow fractions (S1 Text Eq 1 and Table B) ------------
     fvol_liver <- fixed(0.1) ; label("Antibody distribution volume of the liver as a fraction of V (unitless)")      # S1 Text Eq 1, ref [5] Leggett 1995
@@ -669,12 +685,12 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
     # S1 Text Eqs 10-16. Dose the same total nmol of antibody into each of the
     # six main vascular compartments; bioavailability applies the radiolabelled
     # fraction and the immunoreactivity split r^2 : 2 r (1 - r) : (1 - r)^2.
-    f(ab_fa_plasma_lab) <- frac_labeled * rim^2
-    f(ab_ha_plasma_lab) <- frac_labeled * 2 * rim * (1 - rim)
-    f(ab_na_plasma_lab) <- frac_labeled * (1 - rim)^2
-    f(ab_fa_plasma_unlab) <- (1 - frac_labeled) * rim^2
-    f(ab_ha_plasma_unlab) <- (1 - frac_labeled) * 2 * rim * (1 - rim)
-    f(ab_na_plasma_unlab) <- (1 - frac_labeled) * (1 - rim)^2
+    f(ab_fa_plasma_lab) <- frac_labeled * f_immunoreactive_arm^2
+    f(ab_ha_plasma_lab) <- frac_labeled * 2 * f_immunoreactive_arm * (1 - f_immunoreactive_arm)
+    f(ab_na_plasma_lab) <- frac_labeled * (1 - f_immunoreactive_arm)^2
+    f(ab_fa_plasma_unlab) <- (1 - frac_labeled) * f_immunoreactive_arm^2
+    f(ab_ha_plasma_unlab) <- (1 - frac_labeled) * 2 * f_immunoreactive_arm * (1 - f_immunoreactive_arm)
+    f(ab_na_plasma_unlab) <- (1 - frac_labeled) * (1 - f_immunoreactive_arm)^2
 
     # ============================== ODEs ================================
     # ---- Free antibody, main vascular compartment (Eqs 28, 34, 39) -----
@@ -686,139 +702,139 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
       (fLiver + fSpleen + fGi) / vLiver * ab_fa_liver_unlab +
       fMarrow / vMarrow * ab_fa_marrow_unlab -
       (fLiver + fSpleen + fGi + fMarrow) / vPlasma * ab_fa_plasma_unlab -
-      (lambda_du + k_central_isf) * ab_fa_plasma_unlab + k_isf_central * ab_fa_int_unlab + lambda_phy * ab_fa_plasma_lab
+      (kdeg_antibody_unbound + k_central_isf) * ab_fa_plasma_unlab + k_isf_central * ab_fa_int_unlab + kdecay_physical * ab_fa_plasma_lab
     d/dt(ab_fa_plasma_lab) <- -2 * kon_mono * agPlasma * ab_fa_plasma_lab / vPlasma + koff * agmono_fa_plasma_lab +
       (fLiver + fSpleen + fGi) / vLiver * ab_fa_liver_lab +
       fMarrow / vMarrow * ab_fa_marrow_lab -
       (fLiver + fSpleen + fGi + fMarrow) / vPlasma * ab_fa_plasma_lab -
-      (lambda_du + k_central_isf) * ab_fa_plasma_lab + k_isf_central * ab_fa_int_lab - lambda_phy * ab_fa_plasma_lab
+      (kdeg_antibody_unbound + k_central_isf) * ab_fa_plasma_lab + k_isf_central * ab_fa_int_lab - kdecay_physical * ab_fa_plasma_lab
     d/dt(ab_ha_plasma_unlab) <- -2 * kon_mono * agPlasma * ab_ha_plasma_unlab / vPlasma + koff * agmono_ha_plasma_unlab +
       (fLiver + fSpleen + fGi) / vLiver * ab_ha_liver_unlab +
       fMarrow / vMarrow * ab_ha_marrow_unlab -
       (fLiver + fSpleen + fGi + fMarrow) / vPlasma * ab_ha_plasma_unlab -
-      (lambda_du + k_central_isf) * ab_ha_plasma_unlab + k_isf_central * ab_ha_int_unlab + lambda_phy * ab_ha_plasma_lab
+      (kdeg_antibody_unbound + k_central_isf) * ab_ha_plasma_unlab + k_isf_central * ab_ha_int_unlab + kdecay_physical * ab_ha_plasma_lab
     d/dt(ab_ha_plasma_lab) <- -2 * kon_mono * agPlasma * ab_ha_plasma_lab / vPlasma + koff * agmono_ha_plasma_lab +
       (fLiver + fSpleen + fGi) / vLiver * ab_ha_liver_lab +
       fMarrow / vMarrow * ab_ha_marrow_lab -
       (fLiver + fSpleen + fGi + fMarrow) / vPlasma * ab_ha_plasma_lab -
-      (lambda_du + k_central_isf) * ab_ha_plasma_lab + k_isf_central * ab_ha_int_lab - lambda_phy * ab_ha_plasma_lab
+      (kdeg_antibody_unbound + k_central_isf) * ab_ha_plasma_lab + k_isf_central * ab_ha_int_lab - kdecay_physical * ab_ha_plasma_lab
     d/dt(ab_na_plasma_unlab) <- (fLiver + fSpleen + fGi) / vLiver * ab_na_liver_unlab +
       fMarrow / vMarrow * ab_na_marrow_unlab -
       (fLiver + fSpleen + fGi + fMarrow) / vPlasma * ab_na_plasma_unlab -
-      (lambda_du + k_central_isf) * ab_na_plasma_unlab + k_isf_central * ab_na_int_unlab + lambda_phy * ab_na_plasma_lab
+      (kdeg_antibody_unbound + k_central_isf) * ab_na_plasma_unlab + k_isf_central * ab_na_int_unlab + kdecay_physical * ab_na_plasma_lab
     d/dt(ab_na_plasma_lab) <- (fLiver + fSpleen + fGi) / vLiver * ab_na_liver_lab +
       fMarrow / vMarrow * ab_na_marrow_lab -
       (fLiver + fSpleen + fGi + fMarrow) / vPlasma * ab_na_plasma_lab -
-      (lambda_du + k_central_isf) * ab_na_plasma_lab + k_isf_central * ab_na_int_lab - lambda_phy * ab_na_plasma_lab
+      (kdeg_antibody_unbound + k_central_isf) * ab_na_plasma_lab + k_isf_central * ab_na_int_lab - kdecay_physical * ab_na_plasma_lab
 
     # ---- Free antibody, liver (Eqs 25, 31, 36) -------------------------
     d/dt(ab_fa_liver_unlab) <- -2 * kon_mono * agLiver * ab_fa_liver_unlab / vLiver + koff * agmono_fa_liver_unlab +
       fLiver / vPlasma * ab_fa_plasma_unlab +
       fSpleen / vSpleen * ab_fa_spleen_unlab + fGi / vGi * ab_fa_gi_unlab -
-      (fLiver + fSpleen + fGi) / vLiver * ab_fa_liver_unlab + lambda_phy * ab_fa_liver_lab
+      (fLiver + fSpleen + fGi) / vLiver * ab_fa_liver_unlab + kdecay_physical * ab_fa_liver_lab
     d/dt(ab_fa_liver_lab) <- -2 * kon_mono * agLiver * ab_fa_liver_lab / vLiver + koff * agmono_fa_liver_lab +
       fLiver / vPlasma * ab_fa_plasma_lab +
       fSpleen / vSpleen * ab_fa_spleen_lab + fGi / vGi * ab_fa_gi_lab -
-      (fLiver + fSpleen + fGi) / vLiver * ab_fa_liver_lab - lambda_phy * ab_fa_liver_lab
+      (fLiver + fSpleen + fGi) / vLiver * ab_fa_liver_lab - kdecay_physical * ab_fa_liver_lab
     d/dt(ab_ha_liver_unlab) <- -2 * kon_mono * agLiver * ab_ha_liver_unlab / vLiver + koff * agmono_ha_liver_unlab +
       fLiver / vPlasma * ab_ha_plasma_unlab +
       fSpleen / vSpleen * ab_ha_spleen_unlab + fGi / vGi * ab_ha_gi_unlab -
-      (fLiver + fSpleen + fGi) / vLiver * ab_ha_liver_unlab + lambda_phy * ab_ha_liver_lab
+      (fLiver + fSpleen + fGi) / vLiver * ab_ha_liver_unlab + kdecay_physical * ab_ha_liver_lab
     d/dt(ab_ha_liver_lab) <- -2 * kon_mono * agLiver * ab_ha_liver_lab / vLiver + koff * agmono_ha_liver_lab +
       fLiver / vPlasma * ab_ha_plasma_lab +
       fSpleen / vSpleen * ab_ha_spleen_lab + fGi / vGi * ab_ha_gi_lab -
-      (fLiver + fSpleen + fGi) / vLiver * ab_ha_liver_lab - lambda_phy * ab_ha_liver_lab
+      (fLiver + fSpleen + fGi) / vLiver * ab_ha_liver_lab - kdecay_physical * ab_ha_liver_lab
     d/dt(ab_na_liver_unlab) <- fLiver / vPlasma * ab_na_plasma_unlab +
       fSpleen / vSpleen * ab_na_spleen_unlab + fGi / vGi * ab_na_gi_unlab -
-      (fLiver + fSpleen + fGi) / vLiver * ab_na_liver_unlab + lambda_phy * ab_na_liver_lab
+      (fLiver + fSpleen + fGi) / vLiver * ab_na_liver_unlab + kdecay_physical * ab_na_liver_lab
     d/dt(ab_na_liver_lab) <- fLiver / vPlasma * ab_na_plasma_lab +
       fSpleen / vSpleen * ab_na_spleen_lab + fGi / vGi * ab_na_gi_lab -
-      (fLiver + fSpleen + fGi) / vLiver * ab_na_liver_lab - lambda_phy * ab_na_liver_lab
+      (fLiver + fSpleen + fGi) / vLiver * ab_na_liver_lab - kdecay_physical * ab_na_liver_lab
 
     # ---- Free antibody, spleen and red marrow (Eqs 24, 30, 35) ---------
     # The unlabelled half of Eq 35 prints a minus on the inflow from the main
     # vascular compartment; its labelled twin and Eq 36 both print a plus, so
     # the minus is a transcription slip and the inflow is encoded positive.
     d/dt(ab_fa_spleen_unlab) <- -2 * kon_mono * agSpleen * ab_fa_spleen_unlab / vSpleen + koff * agmono_fa_spleen_unlab +
-      fSpleen / vPlasma * ab_fa_plasma_unlab - fSpleen / vSpleen * ab_fa_spleen_unlab + lambda_phy * ab_fa_spleen_lab
+      fSpleen / vPlasma * ab_fa_plasma_unlab - fSpleen / vSpleen * ab_fa_spleen_unlab + kdecay_physical * ab_fa_spleen_lab
     d/dt(ab_fa_spleen_lab) <- -2 * kon_mono * agSpleen * ab_fa_spleen_lab / vSpleen + koff * agmono_fa_spleen_lab +
-      fSpleen / vPlasma * ab_fa_plasma_lab - fSpleen / vSpleen * ab_fa_spleen_lab - lambda_phy * ab_fa_spleen_lab
+      fSpleen / vPlasma * ab_fa_plasma_lab - fSpleen / vSpleen * ab_fa_spleen_lab - kdecay_physical * ab_fa_spleen_lab
     d/dt(ab_ha_spleen_unlab) <- -2 * kon_mono * agSpleen * ab_ha_spleen_unlab / vSpleen + koff * agmono_ha_spleen_unlab +
-      fSpleen / vPlasma * ab_ha_plasma_unlab - fSpleen / vSpleen * ab_ha_spleen_unlab + lambda_phy * ab_ha_spleen_lab
+      fSpleen / vPlasma * ab_ha_plasma_unlab - fSpleen / vSpleen * ab_ha_spleen_unlab + kdecay_physical * ab_ha_spleen_lab
     d/dt(ab_ha_spleen_lab) <- -2 * kon_mono * agSpleen * ab_ha_spleen_lab / vSpleen + koff * agmono_ha_spleen_lab +
-      fSpleen / vPlasma * ab_ha_plasma_lab - fSpleen / vSpleen * ab_ha_spleen_lab - lambda_phy * ab_ha_spleen_lab
-    d/dt(ab_na_spleen_unlab) <- fSpleen / vPlasma * ab_na_plasma_unlab - fSpleen / vSpleen * ab_na_spleen_unlab + lambda_phy * ab_na_spleen_lab
-    d/dt(ab_na_spleen_lab) <- fSpleen / vPlasma * ab_na_plasma_lab - fSpleen / vSpleen * ab_na_spleen_lab - lambda_phy * ab_na_spleen_lab
+      fSpleen / vPlasma * ab_ha_plasma_lab - fSpleen / vSpleen * ab_ha_spleen_lab - kdecay_physical * ab_ha_spleen_lab
+    d/dt(ab_na_spleen_unlab) <- fSpleen / vPlasma * ab_na_plasma_unlab - fSpleen / vSpleen * ab_na_spleen_unlab + kdecay_physical * ab_na_spleen_lab
+    d/dt(ab_na_spleen_lab) <- fSpleen / vPlasma * ab_na_plasma_lab - fSpleen / vSpleen * ab_na_spleen_lab - kdecay_physical * ab_na_spleen_lab
     d/dt(ab_fa_marrow_unlab) <- -2 * kon_mono * agMarrow * ab_fa_marrow_unlab / vMarrow + koff * agmono_fa_marrow_unlab +
-      fMarrow / vPlasma * ab_fa_plasma_unlab - fMarrow / vMarrow * ab_fa_marrow_unlab + lambda_phy * ab_fa_marrow_lab
+      fMarrow / vPlasma * ab_fa_plasma_unlab - fMarrow / vMarrow * ab_fa_marrow_unlab + kdecay_physical * ab_fa_marrow_lab
     d/dt(ab_fa_marrow_lab) <- -2 * kon_mono * agMarrow * ab_fa_marrow_lab / vMarrow + koff * agmono_fa_marrow_lab +
-      fMarrow / vPlasma * ab_fa_plasma_lab - fMarrow / vMarrow * ab_fa_marrow_lab - lambda_phy * ab_fa_marrow_lab
+      fMarrow / vPlasma * ab_fa_plasma_lab - fMarrow / vMarrow * ab_fa_marrow_lab - kdecay_physical * ab_fa_marrow_lab
     d/dt(ab_ha_marrow_unlab) <- -2 * kon_mono * agMarrow * ab_ha_marrow_unlab / vMarrow + koff * agmono_ha_marrow_unlab +
-      fMarrow / vPlasma * ab_ha_plasma_unlab - fMarrow / vMarrow * ab_ha_marrow_unlab + lambda_phy * ab_ha_marrow_lab
+      fMarrow / vPlasma * ab_ha_plasma_unlab - fMarrow / vMarrow * ab_ha_marrow_unlab + kdecay_physical * ab_ha_marrow_lab
     d/dt(ab_ha_marrow_lab) <- -2 * kon_mono * agMarrow * ab_ha_marrow_lab / vMarrow + koff * agmono_ha_marrow_lab +
-      fMarrow / vPlasma * ab_ha_plasma_lab - fMarrow / vMarrow * ab_ha_marrow_lab - lambda_phy * ab_ha_marrow_lab
-    d/dt(ab_na_marrow_unlab) <- fMarrow / vPlasma * ab_na_plasma_unlab - fMarrow / vMarrow * ab_na_marrow_unlab + lambda_phy * ab_na_marrow_lab
-    d/dt(ab_na_marrow_lab) <- fMarrow / vPlasma * ab_na_plasma_lab - fMarrow / vMarrow * ab_na_marrow_lab - lambda_phy * ab_na_marrow_lab
+      fMarrow / vPlasma * ab_ha_plasma_lab - fMarrow / vMarrow * ab_ha_marrow_lab - kdecay_physical * ab_ha_marrow_lab
+    d/dt(ab_na_marrow_unlab) <- fMarrow / vPlasma * ab_na_plasma_unlab - fMarrow / vMarrow * ab_na_marrow_unlab + kdecay_physical * ab_na_marrow_lab
+    d/dt(ab_na_marrow_lab) <- fMarrow / vPlasma * ab_na_plasma_lab - fMarrow / vMarrow * ab_na_marrow_lab - kdecay_physical * ab_na_marrow_lab
 
     # ---- Free antibody, gastrointestinal tract (Eqs 26, 32, 37) --------
-    d/dt(ab_fa_gi_unlab) <- fGi / vPlasma * ab_fa_plasma_unlab - fGi / vGi * ab_fa_gi_unlab + lambda_phy * ab_fa_gi_lab
-    d/dt(ab_fa_gi_lab) <- fGi / vPlasma * ab_fa_plasma_lab - fGi / vGi * ab_fa_gi_lab - lambda_phy * ab_fa_gi_lab
-    d/dt(ab_ha_gi_unlab) <- fGi / vPlasma * ab_ha_plasma_unlab - fGi / vGi * ab_ha_gi_unlab + lambda_phy * ab_ha_gi_lab
-    d/dt(ab_ha_gi_lab) <- fGi / vPlasma * ab_ha_plasma_lab - fGi / vGi * ab_ha_gi_lab - lambda_phy * ab_ha_gi_lab
-    d/dt(ab_na_gi_unlab) <- fGi / vPlasma * ab_na_plasma_unlab - fGi / vGi * ab_na_gi_unlab + lambda_phy * ab_na_gi_lab
-    d/dt(ab_na_gi_lab) <- fGi / vPlasma * ab_na_plasma_lab - fGi / vGi * ab_na_gi_lab - lambda_phy * ab_na_gi_lab
+    d/dt(ab_fa_gi_unlab) <- fGi / vPlasma * ab_fa_plasma_unlab - fGi / vGi * ab_fa_gi_unlab + kdecay_physical * ab_fa_gi_lab
+    d/dt(ab_fa_gi_lab) <- fGi / vPlasma * ab_fa_plasma_lab - fGi / vGi * ab_fa_gi_lab - kdecay_physical * ab_fa_gi_lab
+    d/dt(ab_ha_gi_unlab) <- fGi / vPlasma * ab_ha_plasma_unlab - fGi / vGi * ab_ha_gi_unlab + kdecay_physical * ab_ha_gi_lab
+    d/dt(ab_ha_gi_lab) <- fGi / vPlasma * ab_ha_plasma_lab - fGi / vGi * ab_ha_gi_lab - kdecay_physical * ab_ha_gi_lab
+    d/dt(ab_na_gi_unlab) <- fGi / vPlasma * ab_na_plasma_unlab - fGi / vGi * ab_na_gi_unlab + kdecay_physical * ab_na_gi_lab
+    d/dt(ab_na_gi_lab) <- fGi / vPlasma * ab_na_plasma_lab - fGi / vGi * ab_na_gi_lab - kdecay_physical * ab_na_gi_lab
 
     # ---- Free antibody, interstitial space (Eqs 27, 33, 38) ------------
-    d/dt(ab_fa_int_unlab) <- k_central_isf * ab_fa_plasma_unlab - k_isf_central * ab_fa_int_unlab + lambda_phy * ab_fa_int_lab
-    d/dt(ab_fa_int_lab) <- k_central_isf * ab_fa_plasma_lab - k_isf_central * ab_fa_int_lab - lambda_phy * ab_fa_int_lab
-    d/dt(ab_ha_int_unlab) <- k_central_isf * ab_ha_plasma_unlab - k_isf_central * ab_ha_int_unlab + lambda_phy * ab_ha_int_lab
-    d/dt(ab_ha_int_lab) <- k_central_isf * ab_ha_plasma_lab - k_isf_central * ab_ha_int_lab - lambda_phy * ab_ha_int_lab
-    d/dt(ab_na_int_unlab) <- k_central_isf * ab_na_plasma_unlab - k_isf_central * ab_na_int_unlab + lambda_phy * ab_na_int_lab
-    d/dt(ab_na_int_lab) <- k_central_isf * ab_na_plasma_lab - k_isf_central * ab_na_int_lab - lambda_phy * ab_na_int_lab
+    d/dt(ab_fa_int_unlab) <- k_central_isf * ab_fa_plasma_unlab - k_isf_central * ab_fa_int_unlab + kdecay_physical * ab_fa_int_lab
+    d/dt(ab_fa_int_lab) <- k_central_isf * ab_fa_plasma_lab - k_isf_central * ab_fa_int_lab - kdecay_physical * ab_fa_int_lab
+    d/dt(ab_ha_int_unlab) <- k_central_isf * ab_ha_plasma_unlab - k_isf_central * ab_ha_int_unlab + kdecay_physical * ab_ha_int_lab
+    d/dt(ab_ha_int_lab) <- k_central_isf * ab_ha_plasma_lab - k_isf_central * ab_ha_int_lab - kdecay_physical * ab_ha_int_lab
+    d/dt(ab_na_int_unlab) <- k_central_isf * ab_na_plasma_unlab - k_isf_central * ab_na_int_unlab + kdecay_physical * ab_na_int_lab
+    d/dt(ab_na_int_lab) <- k_central_isf * ab_na_plasma_lab - k_isf_central * ab_na_int_lab - kdecay_physical * ab_na_int_lab
 
     # ---- Bivalently bound fully immunoreactive antibody (Eq 22) --------
     d/dt(agbi_fa_plasma_unlab) <- kon_mono * alphaPlasma * agPlasma * agmono_fa_plasma_unlab -
-      2 * koff * agbi_fa_plasma_unlab - lambda_db * agbi_fa_plasma_unlab + lambda_phy * agbi_fa_plasma_lab
+      2 * koff * agbi_fa_plasma_unlab - kdeg_antibody_bound * agbi_fa_plasma_unlab + kdecay_physical * agbi_fa_plasma_lab
     d/dt(agbi_fa_plasma_lab) <- kon_mono * alphaPlasma * agPlasma * agmono_fa_plasma_lab -
-      2 * koff * agbi_fa_plasma_lab - lambda_db * agbi_fa_plasma_lab - lambda_phy * agbi_fa_plasma_lab
+      2 * koff * agbi_fa_plasma_lab - kdeg_antibody_bound * agbi_fa_plasma_lab - kdecay_physical * agbi_fa_plasma_lab
     d/dt(agbi_fa_liver_unlab) <- kon_mono * alphaLiver * agLiver * agmono_fa_liver_unlab -
-      2 * koff * agbi_fa_liver_unlab - lambda_db * agbi_fa_liver_unlab + lambda_phy * agbi_fa_liver_lab
+      2 * koff * agbi_fa_liver_unlab - kdeg_antibody_bound * agbi_fa_liver_unlab + kdecay_physical * agbi_fa_liver_lab
     d/dt(agbi_fa_liver_lab) <- kon_mono * alphaLiver * agLiver * agmono_fa_liver_lab -
-      2 * koff * agbi_fa_liver_lab - lambda_db * agbi_fa_liver_lab - lambda_phy * agbi_fa_liver_lab
+      2 * koff * agbi_fa_liver_lab - kdeg_antibody_bound * agbi_fa_liver_lab - kdecay_physical * agbi_fa_liver_lab
     d/dt(agbi_fa_spleen_unlab) <- kon_mono * alphaSpleen * agSpleen * agmono_fa_spleen_unlab -
-      2 * koff * agbi_fa_spleen_unlab - lambda_db * agbi_fa_spleen_unlab + lambda_phy * agbi_fa_spleen_lab
+      2 * koff * agbi_fa_spleen_unlab - kdeg_antibody_bound * agbi_fa_spleen_unlab + kdecay_physical * agbi_fa_spleen_lab
     d/dt(agbi_fa_spleen_lab) <- kon_mono * alphaSpleen * agSpleen * agmono_fa_spleen_lab -
-      2 * koff * agbi_fa_spleen_lab - lambda_db * agbi_fa_spleen_lab - lambda_phy * agbi_fa_spleen_lab
+      2 * koff * agbi_fa_spleen_lab - kdeg_antibody_bound * agbi_fa_spleen_lab - kdecay_physical * agbi_fa_spleen_lab
     d/dt(agbi_fa_marrow_unlab) <- kon_mono * alphaMarrow * agMarrow * agmono_fa_marrow_unlab -
-      2 * koff * agbi_fa_marrow_unlab - lambda_db * agbi_fa_marrow_unlab + lambda_phy * agbi_fa_marrow_lab
+      2 * koff * agbi_fa_marrow_unlab - kdeg_antibody_bound * agbi_fa_marrow_unlab + kdecay_physical * agbi_fa_marrow_lab
     d/dt(agbi_fa_marrow_lab) <- kon_mono * alphaMarrow * agMarrow * agmono_fa_marrow_lab -
-      2 * koff * agbi_fa_marrow_lab - lambda_db * agbi_fa_marrow_lab - lambda_phy * agbi_fa_marrow_lab
+      2 * koff * agbi_fa_marrow_lab - kdeg_antibody_bound * agbi_fa_marrow_lab - kdecay_physical * agbi_fa_marrow_lab
 
     # ---- Monovalently bound fully immunoreactive antibody (Eq 23) ------
     d/dt(agmono_fa_plasma_unlab) <- 2 * kon_mono * agPlasma * ab_fa_plasma_unlab / vPlasma -
       kon_mono * alphaPlasma * agPlasma * agmono_fa_plasma_unlab - koff * agmono_fa_plasma_unlab +
-      2 * koff * agbi_fa_plasma_unlab - lambda_db * agmono_fa_plasma_unlab + lambda_phy * agmono_fa_plasma_lab
+      2 * koff * agbi_fa_plasma_unlab - kdeg_antibody_bound * agmono_fa_plasma_unlab + kdecay_physical * agmono_fa_plasma_lab
     d/dt(agmono_fa_plasma_lab) <- 2 * kon_mono * agPlasma * ab_fa_plasma_lab / vPlasma -
       kon_mono * alphaPlasma * agPlasma * agmono_fa_plasma_lab - koff * agmono_fa_plasma_lab +
-      2 * koff * agbi_fa_plasma_lab - lambda_db * agmono_fa_plasma_lab - lambda_phy * agmono_fa_plasma_lab
+      2 * koff * agbi_fa_plasma_lab - kdeg_antibody_bound * agmono_fa_plasma_lab - kdecay_physical * agmono_fa_plasma_lab
     d/dt(agmono_fa_liver_unlab) <- 2 * kon_mono * agLiver * ab_fa_liver_unlab / vLiver -
       kon_mono * alphaLiver * agLiver * agmono_fa_liver_unlab - koff * agmono_fa_liver_unlab +
-      2 * koff * agbi_fa_liver_unlab - lambda_db * agmono_fa_liver_unlab + lambda_phy * agmono_fa_liver_lab
+      2 * koff * agbi_fa_liver_unlab - kdeg_antibody_bound * agmono_fa_liver_unlab + kdecay_physical * agmono_fa_liver_lab
     d/dt(agmono_fa_liver_lab) <- 2 * kon_mono * agLiver * ab_fa_liver_lab / vLiver -
       kon_mono * alphaLiver * agLiver * agmono_fa_liver_lab - koff * agmono_fa_liver_lab +
-      2 * koff * agbi_fa_liver_lab - lambda_db * agmono_fa_liver_lab - lambda_phy * agmono_fa_liver_lab
+      2 * koff * agbi_fa_liver_lab - kdeg_antibody_bound * agmono_fa_liver_lab - kdecay_physical * agmono_fa_liver_lab
     d/dt(agmono_fa_spleen_unlab) <- 2 * kon_mono * agSpleen * ab_fa_spleen_unlab / vSpleen -
       kon_mono * alphaSpleen * agSpleen * agmono_fa_spleen_unlab - koff * agmono_fa_spleen_unlab +
-      2 * koff * agbi_fa_spleen_unlab - lambda_db * agmono_fa_spleen_unlab + lambda_phy * agmono_fa_spleen_lab
+      2 * koff * agbi_fa_spleen_unlab - kdeg_antibody_bound * agmono_fa_spleen_unlab + kdecay_physical * agmono_fa_spleen_lab
     d/dt(agmono_fa_spleen_lab) <- 2 * kon_mono * agSpleen * ab_fa_spleen_lab / vSpleen -
       kon_mono * alphaSpleen * agSpleen * agmono_fa_spleen_lab - koff * agmono_fa_spleen_lab +
-      2 * koff * agbi_fa_spleen_lab - lambda_db * agmono_fa_spleen_lab - lambda_phy * agmono_fa_spleen_lab
+      2 * koff * agbi_fa_spleen_lab - kdeg_antibody_bound * agmono_fa_spleen_lab - kdecay_physical * agmono_fa_spleen_lab
     d/dt(agmono_fa_marrow_unlab) <- 2 * kon_mono * agMarrow * ab_fa_marrow_unlab / vMarrow -
       kon_mono * alphaMarrow * agMarrow * agmono_fa_marrow_unlab - koff * agmono_fa_marrow_unlab +
-      2 * koff * agbi_fa_marrow_unlab - lambda_db * agmono_fa_marrow_unlab + lambda_phy * agmono_fa_marrow_lab
+      2 * koff * agbi_fa_marrow_unlab - kdeg_antibody_bound * agmono_fa_marrow_unlab + kdecay_physical * agmono_fa_marrow_lab
     d/dt(agmono_fa_marrow_lab) <- 2 * kon_mono * agMarrow * ab_fa_marrow_lab / vMarrow -
       kon_mono * alphaMarrow * agMarrow * agmono_fa_marrow_lab - koff * agmono_fa_marrow_lab +
-      2 * koff * agbi_fa_marrow_lab - lambda_db * agmono_fa_marrow_lab - lambda_phy * agmono_fa_marrow_lab
+      2 * koff * agbi_fa_marrow_lab - kdeg_antibody_bound * agmono_fa_marrow_lab - kdecay_physical * agmono_fa_marrow_lab
 
     # ---- Monovalently bound half immunoreactive antibody (Eq 29) -------
     # As printed, Eq 29 also carries -k_on,mono * alpha_i * Ag_i * AgAb_ha,mono
@@ -829,124 +845,124 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
     # fully immunoreactive Eq 23. The printed factor 2 on the association is
     # kept as published.
     d/dt(agmono_ha_plasma_unlab) <- 2 * kon_mono * agPlasma * ab_ha_plasma_unlab / vPlasma -
-      koff * agmono_ha_plasma_unlab - lambda_db * agmono_ha_plasma_unlab + lambda_phy * agmono_ha_plasma_lab
+      koff * agmono_ha_plasma_unlab - kdeg_antibody_bound * agmono_ha_plasma_unlab + kdecay_physical * agmono_ha_plasma_lab
     d/dt(agmono_ha_plasma_lab) <- 2 * kon_mono * agPlasma * ab_ha_plasma_lab / vPlasma -
-      koff * agmono_ha_plasma_lab - lambda_db * agmono_ha_plasma_lab - lambda_phy * agmono_ha_plasma_lab
+      koff * agmono_ha_plasma_lab - kdeg_antibody_bound * agmono_ha_plasma_lab - kdecay_physical * agmono_ha_plasma_lab
     d/dt(agmono_ha_liver_unlab) <- 2 * kon_mono * agLiver * ab_ha_liver_unlab / vLiver -
-      koff * agmono_ha_liver_unlab - lambda_db * agmono_ha_liver_unlab + lambda_phy * agmono_ha_liver_lab
+      koff * agmono_ha_liver_unlab - kdeg_antibody_bound * agmono_ha_liver_unlab + kdecay_physical * agmono_ha_liver_lab
     d/dt(agmono_ha_liver_lab) <- 2 * kon_mono * agLiver * ab_ha_liver_lab / vLiver -
-      koff * agmono_ha_liver_lab - lambda_db * agmono_ha_liver_lab - lambda_phy * agmono_ha_liver_lab
+      koff * agmono_ha_liver_lab - kdeg_antibody_bound * agmono_ha_liver_lab - kdecay_physical * agmono_ha_liver_lab
     d/dt(agmono_ha_spleen_unlab) <- 2 * kon_mono * agSpleen * ab_ha_spleen_unlab / vSpleen -
-      koff * agmono_ha_spleen_unlab - lambda_db * agmono_ha_spleen_unlab + lambda_phy * agmono_ha_spleen_lab
+      koff * agmono_ha_spleen_unlab - kdeg_antibody_bound * agmono_ha_spleen_unlab + kdecay_physical * agmono_ha_spleen_lab
     d/dt(agmono_ha_spleen_lab) <- 2 * kon_mono * agSpleen * ab_ha_spleen_lab / vSpleen -
-      koff * agmono_ha_spleen_lab - lambda_db * agmono_ha_spleen_lab - lambda_phy * agmono_ha_spleen_lab
+      koff * agmono_ha_spleen_lab - kdeg_antibody_bound * agmono_ha_spleen_lab - kdecay_physical * agmono_ha_spleen_lab
     d/dt(agmono_ha_marrow_unlab) <- 2 * kon_mono * agMarrow * ab_ha_marrow_unlab / vMarrow -
-      koff * agmono_ha_marrow_unlab - lambda_db * agmono_ha_marrow_unlab + lambda_phy * agmono_ha_marrow_lab
+      koff * agmono_ha_marrow_unlab - kdeg_antibody_bound * agmono_ha_marrow_unlab + kdecay_physical * agmono_ha_marrow_lab
     d/dt(agmono_ha_marrow_lab) <- 2 * kon_mono * agMarrow * ab_ha_marrow_lab / vMarrow -
-      koff * agmono_ha_marrow_lab - lambda_db * agmono_ha_marrow_lab - lambda_phy * agmono_ha_marrow_lab
+      koff * agmono_ha_marrow_lab - kdeg_antibody_bound * agmono_ha_marrow_lab - kdecay_physical * agmono_ha_marrow_lab
 
     # ---- Degraded-antibody submodel, Eger/Houston (Eqs 40-43) ---------
-    d/dt(ex_fa_unlab) <- lambda_du * ab_fa_plasma_unlab - lambda_clex * ex_fa_unlab + lambda_phy * ex_fa_lab
-    d/dt(ex_fa_lab) <- lambda_du * ab_fa_plasma_lab - lambda_clex * ex_fa_lab - lambda_phy * ex_fa_lab
-    d/dt(ex_ha_unlab) <- lambda_du * ab_ha_plasma_unlab - lambda_clex * ex_ha_unlab + lambda_phy * ex_ha_lab
-    d/dt(ex_ha_lab) <- lambda_du * ab_ha_plasma_lab - lambda_clex * ex_ha_lab - lambda_phy * ex_ha_lab
-    d/dt(ex_na_unlab) <- lambda_du * ab_na_plasma_unlab - lambda_clex * ex_na_unlab + lambda_phy * ex_na_lab
-    d/dt(ex_na_lab) <- lambda_du * ab_na_plasma_lab - lambda_clex * ex_na_lab - lambda_phy * ex_na_lab
+    d/dt(ex_fa_unlab) <- kdeg_antibody_unbound * ab_fa_plasma_unlab - kel_extravascular_delay * ex_fa_unlab + kdecay_physical * ex_fa_lab
+    d/dt(ex_fa_lab) <- kdeg_antibody_unbound * ab_fa_plasma_lab - kel_extravascular_delay * ex_fa_lab - kdecay_physical * ex_fa_lab
+    d/dt(ex_ha_unlab) <- kdeg_antibody_unbound * ab_ha_plasma_unlab - kel_extravascular_delay * ex_ha_unlab + kdecay_physical * ex_ha_lab
+    d/dt(ex_ha_lab) <- kdeg_antibody_unbound * ab_ha_plasma_lab - kel_extravascular_delay * ex_ha_lab - kdecay_physical * ex_ha_lab
+    d/dt(ex_na_unlab) <- kdeg_antibody_unbound * ab_na_plasma_unlab - kel_extravascular_delay * ex_na_unlab + kdecay_physical * ex_na_lab
+    d/dt(ex_na_lab) <- kdeg_antibody_unbound * ab_na_plasma_lab - kel_extravascular_delay * ex_na_lab - kdecay_physical * ex_na_lab
 
-    d/dt(metap_fa_unlab) <- lambda_clex * ex_fa_unlab - lambda_cl * metap_fa_unlab -
-      lambda_metaex1 * metap_fa_unlab + lambda_metaex2 * metaex1_fa_unlab +
-      lambda_db * (agmono_fa_plasma_unlab + agbi_fa_plasma_unlab +
+    d/dt(metap_fa_unlab) <- kel_extravascular_delay * ex_fa_unlab - kel_degradation_product * metap_fa_unlab -
+      k_metap_metaex1 * metap_fa_unlab + k_metaex1_metap * metaex1_fa_unlab +
+      kdeg_antibody_bound * (agmono_fa_plasma_unlab + agbi_fa_plasma_unlab +
         agmono_fa_liver_unlab + agbi_fa_liver_unlab +
         agmono_fa_spleen_unlab + agbi_fa_spleen_unlab +
-        agmono_fa_marrow_unlab + agbi_fa_marrow_unlab) + lambda_phy * metap_fa_lab
-    d/dt(metap_fa_lab) <- lambda_clex * ex_fa_lab - lambda_cl * metap_fa_lab -
-      lambda_metaex1 * metap_fa_lab + lambda_metaex2 * metaex1_fa_lab +
-      lambda_db * (agmono_fa_plasma_lab + agbi_fa_plasma_lab +
+        agmono_fa_marrow_unlab + agbi_fa_marrow_unlab) + kdecay_physical * metap_fa_lab
+    d/dt(metap_fa_lab) <- kel_extravascular_delay * ex_fa_lab - kel_degradation_product * metap_fa_lab -
+      k_metap_metaex1 * metap_fa_lab + k_metaex1_metap * metaex1_fa_lab +
+      kdeg_antibody_bound * (agmono_fa_plasma_lab + agbi_fa_plasma_lab +
         agmono_fa_liver_lab + agbi_fa_liver_lab +
         agmono_fa_spleen_lab + agbi_fa_spleen_lab +
-        agmono_fa_marrow_lab + agbi_fa_marrow_lab) - lambda_phy * metap_fa_lab
-    d/dt(metap_ha_unlab) <- lambda_clex * ex_ha_unlab - lambda_cl * metap_ha_unlab -
-      lambda_metaex1 * metap_ha_unlab + lambda_metaex2 * metaex1_ha_unlab +
-      lambda_db * (agmono_ha_plasma_unlab + agmono_ha_liver_unlab + agmono_ha_spleen_unlab + agmono_ha_marrow_unlab) + lambda_phy * metap_ha_lab
-    d/dt(metap_ha_lab) <- lambda_clex * ex_ha_lab - lambda_cl * metap_ha_lab -
-      lambda_metaex1 * metap_ha_lab + lambda_metaex2 * metaex1_ha_lab +
-      lambda_db * (agmono_ha_plasma_lab + agmono_ha_liver_lab + agmono_ha_spleen_lab + agmono_ha_marrow_lab) - lambda_phy * metap_ha_lab
-    d/dt(metap_na_unlab) <- lambda_clex * ex_na_unlab - lambda_cl * metap_na_unlab -
-      lambda_metaex1 * metap_na_unlab + lambda_metaex2 * metaex1_na_unlab + lambda_phy * metap_na_lab
-    d/dt(metap_na_lab) <- lambda_clex * ex_na_lab - lambda_cl * metap_na_lab -
-      lambda_metaex1 * metap_na_lab + lambda_metaex2 * metaex1_na_lab - lambda_phy * metap_na_lab
+        agmono_fa_marrow_lab + agbi_fa_marrow_lab) - kdecay_physical * metap_fa_lab
+    d/dt(metap_ha_unlab) <- kel_extravascular_delay * ex_ha_unlab - kel_degradation_product * metap_ha_unlab -
+      k_metap_metaex1 * metap_ha_unlab + k_metaex1_metap * metaex1_ha_unlab +
+      kdeg_antibody_bound * (agmono_ha_plasma_unlab + agmono_ha_liver_unlab + agmono_ha_spleen_unlab + agmono_ha_marrow_unlab) + kdecay_physical * metap_ha_lab
+    d/dt(metap_ha_lab) <- kel_extravascular_delay * ex_ha_lab - kel_degradation_product * metap_ha_lab -
+      k_metap_metaex1 * metap_ha_lab + k_metaex1_metap * metaex1_ha_lab +
+      kdeg_antibody_bound * (agmono_ha_plasma_lab + agmono_ha_liver_lab + agmono_ha_spleen_lab + agmono_ha_marrow_lab) - kdecay_physical * metap_ha_lab
+    d/dt(metap_na_unlab) <- kel_extravascular_delay * ex_na_unlab - kel_degradation_product * metap_na_unlab -
+      k_metap_metaex1 * metap_na_unlab + k_metaex1_metap * metaex1_na_unlab + kdecay_physical * metap_na_lab
+    d/dt(metap_na_lab) <- kel_extravascular_delay * ex_na_lab - kel_degradation_product * metap_na_lab -
+      k_metap_metaex1 * metap_na_lab + k_metaex1_metap * metaex1_na_lab - kdecay_physical * metap_na_lab
 
-    d/dt(metaex1_fa_unlab) <- lambda_metaex1 * metap_fa_unlab -
-      (lambda_metaex2 + lambda_metaex3) * metaex1_fa_unlab +
-      lambda_metaex4 * metaex2_fa_unlab + lambda_phy * metaex1_fa_lab
-    d/dt(metaex1_fa_lab) <- lambda_metaex1 * metap_fa_lab -
-      (lambda_metaex2 + lambda_metaex3) * metaex1_fa_lab +
-      lambda_metaex4 * metaex2_fa_lab - lambda_phy * metaex1_fa_lab
-    d/dt(metaex1_ha_unlab) <- lambda_metaex1 * metap_ha_unlab -
-      (lambda_metaex2 + lambda_metaex3) * metaex1_ha_unlab +
-      lambda_metaex4 * metaex2_ha_unlab + lambda_phy * metaex1_ha_lab
-    d/dt(metaex1_ha_lab) <- lambda_metaex1 * metap_ha_lab -
-      (lambda_metaex2 + lambda_metaex3) * metaex1_ha_lab +
-      lambda_metaex4 * metaex2_ha_lab - lambda_phy * metaex1_ha_lab
-    d/dt(metaex1_na_unlab) <- lambda_metaex1 * metap_na_unlab -
-      (lambda_metaex2 + lambda_metaex3) * metaex1_na_unlab +
-      lambda_metaex4 * metaex2_na_unlab + lambda_phy * metaex1_na_lab
-    d/dt(metaex1_na_lab) <- lambda_metaex1 * metap_na_lab -
-      (lambda_metaex2 + lambda_metaex3) * metaex1_na_lab +
-      lambda_metaex4 * metaex2_na_lab - lambda_phy * metaex1_na_lab
+    d/dt(metaex1_fa_unlab) <- k_metap_metaex1 * metap_fa_unlab -
+      (k_metaex1_metap + k_metaex1_metaex2) * metaex1_fa_unlab +
+      k_metaex2_metaex1 * metaex2_fa_unlab + kdecay_physical * metaex1_fa_lab
+    d/dt(metaex1_fa_lab) <- k_metap_metaex1 * metap_fa_lab -
+      (k_metaex1_metap + k_metaex1_metaex2) * metaex1_fa_lab +
+      k_metaex2_metaex1 * metaex2_fa_lab - kdecay_physical * metaex1_fa_lab
+    d/dt(metaex1_ha_unlab) <- k_metap_metaex1 * metap_ha_unlab -
+      (k_metaex1_metap + k_metaex1_metaex2) * metaex1_ha_unlab +
+      k_metaex2_metaex1 * metaex2_ha_unlab + kdecay_physical * metaex1_ha_lab
+    d/dt(metaex1_ha_lab) <- k_metap_metaex1 * metap_ha_lab -
+      (k_metaex1_metap + k_metaex1_metaex2) * metaex1_ha_lab +
+      k_metaex2_metaex1 * metaex2_ha_lab - kdecay_physical * metaex1_ha_lab
+    d/dt(metaex1_na_unlab) <- k_metap_metaex1 * metap_na_unlab -
+      (k_metaex1_metap + k_metaex1_metaex2) * metaex1_na_unlab +
+      k_metaex2_metaex1 * metaex2_na_unlab + kdecay_physical * metaex1_na_lab
+    d/dt(metaex1_na_lab) <- k_metap_metaex1 * metap_na_lab -
+      (k_metaex1_metap + k_metaex1_metaex2) * metaex1_na_lab +
+      k_metaex2_metaex1 * metaex2_na_lab - kdecay_physical * metaex1_na_lab
 
-    d/dt(metaex2_fa_unlab) <- lambda_metaex3 * metaex1_fa_unlab - lambda_metaex4 * metaex2_fa_unlab + lambda_phy * metaex2_fa_lab
-    d/dt(metaex2_fa_lab) <- lambda_metaex3 * metaex1_fa_lab - lambda_metaex4 * metaex2_fa_lab - lambda_phy * metaex2_fa_lab
-    d/dt(metaex2_ha_unlab) <- lambda_metaex3 * metaex1_ha_unlab - lambda_metaex4 * metaex2_ha_unlab + lambda_phy * metaex2_ha_lab
-    d/dt(metaex2_ha_lab) <- lambda_metaex3 * metaex1_ha_lab - lambda_metaex4 * metaex2_ha_lab - lambda_phy * metaex2_ha_lab
-    d/dt(metaex2_na_unlab) <- lambda_metaex3 * metaex1_na_unlab - lambda_metaex4 * metaex2_na_unlab + lambda_phy * metaex2_na_lab
-    d/dt(metaex2_na_lab) <- lambda_metaex3 * metaex1_na_lab - lambda_metaex4 * metaex2_na_lab - lambda_phy * metaex2_na_lab
+    d/dt(metaex2_fa_unlab) <- k_metaex1_metaex2 * metaex1_fa_unlab - k_metaex2_metaex1 * metaex2_fa_unlab + kdecay_physical * metaex2_fa_lab
+    d/dt(metaex2_fa_lab) <- k_metaex1_metaex2 * metaex1_fa_lab - k_metaex2_metaex1 * metaex2_fa_lab - kdecay_physical * metaex2_fa_lab
+    d/dt(metaex2_ha_unlab) <- k_metaex1_metaex2 * metaex1_ha_unlab - k_metaex2_metaex1 * metaex2_ha_unlab + kdecay_physical * metaex2_ha_lab
+    d/dt(metaex2_ha_lab) <- k_metaex1_metaex2 * metaex1_ha_lab - k_metaex2_metaex1 * metaex2_ha_lab - kdecay_physical * metaex2_ha_lab
+    d/dt(metaex2_na_unlab) <- k_metaex1_metaex2 * metaex1_na_unlab - k_metaex2_metaex1 * metaex2_na_unlab + kdecay_physical * metaex2_na_lab
+    d/dt(metaex2_na_lab) <- k_metaex1_metaex2 * metaex1_na_lab - k_metaex2_metaex1 * metaex2_na_lab - kdecay_physical * metaex2_na_lab
 
     # ---- Cleared from the body (bookkeeping, not a published state) ----
     # lambda_cl is the only route out of the system (Table B, 'clearance from
     # body'); accumulating it makes total antibody mass exactly conserved and
     # gives the vignette a mass-balance gate.
-    d/dt(cleared_unlab) <- lambda_cl * (metap_fa_unlab + metap_ha_unlab + metap_na_unlab) + lambda_phy * cleared_lab
-    d/dt(cleared_lab) <- lambda_cl * (metap_fa_lab + metap_ha_lab + metap_na_lab) - lambda_phy * cleared_lab
+    d/dt(cleared_unlab) <- kel_degradation_product * (metap_fa_unlab + metap_ha_unlab + metap_na_unlab) + kdecay_physical * cleared_lab
+    d/dt(cleared_lab) <- kel_degradation_product * (metap_fa_lab + metap_ha_lab + metap_na_lab) - kdecay_physical * cleared_lab
 
     # ========================= Observed signals =========================
     # S1 Text Eqs 17-21. Every readout counts radiolabelled material only.
     metaLab <- metap_fa_lab + metap_ha_lab + metap_na_lab
     exLab <- ex_fa_lab + ex_ha_lab + ex_na_lab
     intLab <- ab_fa_int_lab + ab_ha_int_lab + ab_na_int_lab
-    boundPlasmaLab <- agbi_fa_plasma_lab + agmono_fa_plasma_lab + agmono_ha_plasma_lab
-    freePlasmaLab <- ab_fa_plasma_lab + ab_ha_plasma_lab + ab_na_plasma_lab
+    plasmaLabBound <- agbi_fa_plasma_lab + agmono_fa_plasma_lab + agmono_ha_plasma_lab
+    plasmaLabUnbound <- ab_fa_plasma_lab + ab_ha_plasma_lab + ab_na_plasma_lab
 
     # Eq 17: liver region of interest (nmol).
     abLiverRoi <- agbi_fa_liver_lab + agmono_fa_liver_lab + ab_fa_liver_lab +
       agmono_ha_liver_lab + ab_ha_liver_lab + ab_na_liver_lab +
-      ex_liver * exLab + (vLiver / v_serum) * (metaLab + boundPlasmaLab) +
+      ex_liver * exLab + (vLiver / v_serum) * (metaLab + plasmaLabBound) +
       int_liver * intLab
 
     # Eq 18: spleen region of interest (nmol).
     abSpleenRoi <- agbi_fa_spleen_lab + agmono_fa_spleen_lab + ab_fa_spleen_lab +
       agmono_ha_spleen_lab + ab_ha_spleen_lab + ab_na_spleen_lab +
-      ex_spleen * exLab + (vSpleen / v_serum) * (metaLab + boundPlasmaLab) +
+      ex_spleen * exLab + (vSpleen / v_serum) * (metaLab + plasmaLabBound) +
       int_spleen * intLab
 
     # Eq 19: serum concentration of radiolabelled material (nmol/L).
-    Cc <- (freePlasmaLab + (vPlasma / v_serum) * metaLab) / vPlasma
+    Cc <- (plasmaLabUnbound + (vPlasma / v_serum) * metaLab) / vPlasma
 
     # Total red marrow content: the bracket of Eq 20 without the blood
     # background x. This is the quantity the red-marrow time-integrated activity
     # coefficient of Table 2 is computed from.
     abMarrow <- agbi_fa_marrow_lab + agmono_fa_marrow_lab + ab_fa_marrow_lab +
       agmono_ha_marrow_lab + ab_ha_marrow_lab + ab_na_marrow_lab +
-      (vMarrow / v_serum) * (metaLab + boundPlasmaLab)
+      (vMarrow / v_serum) * (metaLab + plasmaLabBound)
 
     # Eq 21: activity of the arteries and veins overlapping the L2-L4 region of
     # interest.
     xBlood <- (v_roi_l2_l4 / vPlasma) *
-      (freePlasmaLab + (vPlasma / v_serum) * (metaLab + boundPlasmaLab))
+      (plasmaLabUnbound + (vPlasma / v_serum) * (metaLab + plasmaLabBound))
 
     # Eq 20 with Table A: the L2-L4 gamma-camera reading the model predicts.
     kScale <- (k_ref_height / HT) / k_ref_fraction
-    abMarrowRoi <- crm * (abMarrow + xBlood) / kScale
+    abMarrowRoi <- sf_red_marrow * (abMarrow + xBlood) / kScale
 
     # Whole-body retained radiolabelled material (nmol). Not a published
     # equation: the whole-body gamma-camera signal is every radiolabelled state

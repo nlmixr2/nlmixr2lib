@@ -1,0 +1,15 @@
+names:
+- sd_resid_high
+type: paper-named-param
+role: Log-scale residual standard deviation at high concentrations.
+example_models:
+- Gibiansky_2019_obinutuzumab.R
+- Gibiansky_2021_rituximab.R
+- Ide_2020_elotuzumab.R
+former_names:
+- name: sdh
+  now: sd_resid_high
+  models: 8
+  step: short-stems
+gloss: canonical log-scale residual standard deviation at high concentrations
+section: Paper-named mechanistic parameters

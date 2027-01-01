@@ -58,7 +58,7 @@ Wang_2020_lanadelumab_conmed_antiinflammatory <- function() {
     # fit must.
     logit_ref <- 0.6558
     label("Logit of the probability of anti-inflammatory or antirheumatic drug use at zero lanadelumab exposure (unitless)") # figure-derived: Figure S43 fitted curve, p = 0.658 at AUC 0
-    e_auc_logit <- -0.002009
+    cov_auc_logit <- -0.002009
     label("Log-odds of anti-inflammatory or antirheumatic drug use per 1 ug*day/mL increase in AUC_LANADELUMAB_SS (unitless)") # figure-derived: Figure S43 fitted curve, p = 0.205 at AUC 1000 and 0.034 at AUC 2000
 
     # The source likelihood is Bernoulli; this placeholder exists only so
@@ -68,7 +68,7 @@ Wang_2020_lanadelumab_conmed_antiinflammatory <- function() {
   })
 
   model({
-    logit_conmed_antiinflammatory <- logit_ref + e_auc_logit * AUC_LANADELUMAB_SS
+    logit_conmed_antiinflammatory <- logit_ref + cov_auc_logit * AUC_LANADELUMAB_SS
     prob_conmed_antiinflammatory <- expit(logit_conmed_antiinflammatory)
     prob_conmed_antiinflammatory ~ add(addSd_prob_conmed_antiinflammatory)
   })

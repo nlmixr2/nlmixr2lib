@@ -408,7 +408,7 @@ pta_one_regimen <- function(dose_mg, tau, dur_h) {
   stopifnot(stats::sd(log(per_subject$cl / per_subject$WT)) > 0.05)
 
   vapply(mics, function(mic) {
-    frac <- tapply(s$Cu > mic, s$id, mean)
+    frac <- tapply(s$Cc_unbound > mic, s$id, mean)
     100 * mean(frac >= 0.40)
   }, numeric(1))
 }
@@ -506,7 +506,7 @@ pta_continuous <- function(rate_mg_day) {
   s <- rxode2::rxSolve(mod, events = ev, keep = c("WT")) |>
     as.data.frame()
 
-  vapply(mics, function(mic) 100 * mean(s$Cu > mic), numeric(1))
+  vapply(mics, function(mic) 100 * mean(s$Cc_unbound > mic), numeric(1))
 }
 
 pta_table3 <- tibble::tibble(rate = rates_mg_day) |>
@@ -637,7 +637,7 @@ adjusted to reduce this discrepancy.**
   (0.75 / 1) exponents were retrofitted.
 - **Protein binding is an assumption of the source**, not an estimate:
   "Protein binding was assumed to be 10%", citing the pivmecillinam SmPC. It is
-  encoded as `fu <- fixed(0.9)` and drives `Cu`, the free concentration used
+  encoded as `fu <- fixed(0.9)` and drives `Cc_unbound`, the free concentration used
   for %*f*T>MIC.
 - **Body-weight distribution.** The paper states that lognormal distributions
   were fitted to the NCHS percentile data but does not print the resulting mean

@@ -115,7 +115,7 @@ Hirasawa_2022_cefodizime_rat_pbpk <- function() {
     q_cpbf <- fixed(0.004 * 4); label("Choroid-plexus blood flow (mL/min)")  # Section 2.7: 4 mg x 4 mL/min/g
 
     # ---- Rat CNS physiology: Saleh 2021 Supplementary table 2 ----
-    v_mv <- fixed(0.054); label("Brain microvessel volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_brain_vascular <- fixed(0.054); label("Brain microvessel volume (mL)")  # Saleh 2021 Suppl. table 2
     v_ecf <- fixed(0.36); label("Brain ECF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_icf <- fixed(1.44); label("Brain ICF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_lys <- fixed(0.018); label("Brain lysosome volume (mL)")  # Saleh 2021 Suppl. table 2
@@ -225,7 +225,7 @@ Hirasawa_2022_cefodizime_rat_pbpk <- function() {
     C_PL <- central / vc
     C_P1 <- peripheral1 / vp
     C_P2 <- peripheral2 / vp2
-    C_MV <- brain_vascular / v_mv
+    C_MV <- brain_vascular / v_brain_vascular
     C_CP <- brain_choroid_plexus_vascular / v_cpmv
     C_ECF <- brain_ecf / v_ecf
     C_BCM <- brain_cell_membrane / v_brain_cell_membrane

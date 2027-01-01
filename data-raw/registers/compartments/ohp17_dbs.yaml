@@ -14,7 +14,7 @@ example_models: Stachanow_2023_hydrocortisone.R
 notes: The matrix is part of the name because plasma 17-OHP runs several-fold higher
   than DBS 17-OHP (median plasma / DBS ratio 9.29 in Stachanow 2023), so a plasma
   or serum 17-OHP output must not reuse it. The paired observed-baseline covariate
-  is `OHP17_DBS_BL` in `covariate-columns.md`. Registered as documentation of a paper-named
+  is `OHP17_DBS_BL` in `data-raw/registers/covariates/`. Registered as documentation of a paper-named
   output of a multi-output model.
 gloss: canonical 17-alpha-hydroxyprogesterone dried-blood-spot concentration output
 section: Paper-specific PD-endpoint output states

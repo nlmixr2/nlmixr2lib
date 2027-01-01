@@ -118,15 +118,15 @@ Rees_2019_tobramycin_ciprofloxacin_PAOmutS <- function() {
 
     # Log10 pre-existing mutation frequencies seeding RI and IR at t = 0 (Table 2)
     log10mf_tob <- -3.93; label("Log10 tobramycin mutation frequency seeding TOB-R/CIP-I (unitless)")    # Table 2 PAOdelta-mutS: Log10 MFTOB = -3.93 (SE 6.52%)
-    log10mf_cip <- -8.39; label("Log10 ciprofloxacin mutation frequency seeding TOB-I/CIP-R (unitless)") # Table 2 PAOdelta-mutS: Log10 MFCIP = -8.39 (SE 4.60%)
+    log10_mut_ciprofloxacin <- -8.39; label("Log10 ciprofloxacin mutation frequency seeding TOB-I/CIP-R (unitless)") # Table 2 PAOdelta-mutS: Log10 MFCIP = -8.39 (SE 4.60%)
 
     # --- Killing by tobramycin (Table 2, PAOdelta-mutS column; Emax, subpopulation-specific KC50,TOB) ---
     kmax_tob_ss <- 10.8;  label("Maximum tobramycin killing rate constant, TOB-S/CIP-S (1/h)")   # Table 2 PAOdelta-mutS: Kmax,SS,TOB = 10.8 h-1 (SE 34.1%)
     kmax_tob_ri <- 0.305; label("Maximum tobramycin killing rate constant, TOB-R/CIP-I (1/h)")   # Table 2 PAOdelta-mutS: Kmax,RI,TOB = 0.305 h-1 (SE 42.1%)
     kmax_tob_ir <- 0.367; label("Maximum tobramycin killing rate constant, TOB-I/CIP-R (1/h)")   # Table 2 PAOdelta-mutS: Kmax,IR,TOB = 0.367 h-1 (SE 47.2%)
-    kc50_ss_tob <- 2.11;  label("Tobramycin KC50, TOB-S/CIP-S subpopulation (mg/L)")             # Table 2 PAOdelta-mutS: KC50,TOB = 2.11 mg/L (SE 41.9%, fn 2 TOB-S/CIP-S)
-    kc50_ri_tob <- 7.33;  label("Tobramycin KC50, TOB-R/CIP-I subpopulation (mg/L)")             # Table 2 PAOdelta-mutS: KC50,TOB = 7.33 mg/L (SE 17.2%, fn 3 TOB-R/CIP-I)
-    kc50_ir_tob <- 4.50;  label("Tobramycin KC50, TOB-I/CIP-R subpopulation (mg/L)")             # Table 2 PAOdelta-mutS: KC50,TOB = 4.50 mg/L (SE 14.9%, fn 4 TOB-I/CIP-R)
+    kc50_ss_tobramycin <- 2.11;  label("Tobramycin KC50, TOB-S/CIP-S subpopulation (mg/L)")             # Table 2 PAOdelta-mutS: KC50,TOB = 2.11 mg/L (SE 41.9%, fn 2 TOB-S/CIP-S)
+    kc50_ri_tobramycin <- 7.33;  label("Tobramycin KC50, TOB-R/CIP-I subpopulation (mg/L)")             # Table 2 PAOdelta-mutS: KC50,TOB = 7.33 mg/L (SE 17.2%, fn 3 TOB-R/CIP-I)
+    kc50_ir_tobramycin <- 4.50;  label("Tobramycin KC50, TOB-I/CIP-R subpopulation (mg/L)")             # Table 2 PAOdelta-mutS: KC50,TOB = 4.50 mg/L (SE 14.9%, fn 4 TOB-I/CIP-R)
 
     # --- Killing by ciprofloxacin (Table 2, PAOdelta-mutS column; Emax function) ---
     kmax_cip_ss <- 17.1;  label("Maximum ciprofloxacin killing rate constant, TOB-S/CIP-S (1/h)") # Table 2 PAOdelta-mutS: Kmax,SS,CIP = 17.1 h-1 (SE 14.2%)
@@ -166,9 +166,9 @@ Rees_2019_tobramycin_ciprofloxacin_PAOmutS <- function() {
     syn_pos <- max(syn, 0)
 
     # 5. Per-subpopulation killing rates (1/h; Eqs 2-3 with Hill_TOB = 1)
-    kill_ss <- kmax_tob_ss * ctob_pos / (ctob_pos + kc50_ss_tob) + kmax_cip_ss * ccip_pos / (ccip_pos + kc50_cip)
-    kill_ri <- kmax_tob_ri * ctob_pos / (ctob_pos + kc50_ri_tob) + kmax_cip_ri * ccip_pos / (ccip_pos + kc50_cip)
-    kill_ir <- kmax_tob_ir * ctob_pos / (ctob_pos + kc50_ir_tob) + kmax_cip_ir * ccip_pos / (ccip_pos + syn_pos * kc50_cip)
+    kill_ss <- kmax_tob_ss * ctob_pos / (ctob_pos + kc50_ss_tobramycin) + kmax_cip_ss * ccip_pos / (ccip_pos + kc50_cip)
+    kill_ri <- kmax_tob_ri * ctob_pos / (ctob_pos + kc50_ri_tobramycin) + kmax_cip_ri * ccip_pos / (ccip_pos + kc50_cip)
+    kill_ir <- kmax_tob_ir * ctob_pos / (ctob_pos + kc50_ir_tobramycin) + kmax_cip_ir * ccip_pos / (ccip_pos + syn_pos * kc50_cip)
 
     # 6. Total bacterial population (Eq 1) and plateau factor (Section 2.4.1)
     CFUall <- bact_susceptible_susceptible1 + bact_susceptible_susceptible2 +
@@ -192,7 +192,7 @@ Rees_2019_tobramycin_ciprofloxacin_PAOmutS <- function() {
     #    mutation frequencies; susceptible subpopulation takes the remainder;
     #    all bacteria initialized in state 1 (state 2 = 0).
     cfu_ri0 <- cfu0 * 10^log10mf_tob
-    cfu_ir0 <- cfu0 * 10^log10mf_cip
+    cfu_ir0 <- cfu0 * 10^log10_mut_ciprofloxacin
     cfu_ss0 <- cfu0 - cfu_ri0 - cfu_ir0
 
     bact_susceptible_susceptible1(0) <- cfu_ss0

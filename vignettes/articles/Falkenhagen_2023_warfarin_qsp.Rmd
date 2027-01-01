@@ -100,13 +100,13 @@ comment naming its origin. They are collected here for review.
 | `lkdeg_ii` (deg_II) | 0.010 1/h | Wajima 2009 reference; half-life 69.3 h matches the "~69 h" in Results |
 | `lkdeg_vii` (deg_VII) | 0.12 1/h | Wajima 2009 reference; half-life 5.8 h matches the "~6 h" in Results |
 | `lkdeg_x` (deg_X) | 0.018 1/h | Wajima 2009 reference; half-life 38.5 h matches the "~39 h" in Results |
-| `gamma` | -0.1975 | Equation (13); slope of the log-log fit in Figure 4 |
+| `pow_inr_coagulation_factor` | -0.1975 | Equation (13); slope of the log-log fit in Figure 4 |
 | `le0` (INR0) | 1 | INR = PT/PT_ref (Equation 1); Figure 6 profiles start at 1 |
 | `bl_vk` (VK(0)) | 1.0 rel. units | Wajima 2009 reference initial value; Zenodo code archive |
 | `bl_vkh2` (VKH2(0)) | 0.1 rel. units | Wajima 2009 reference initial value; Zenodo code archive |
 | `bl_ii` (II(0)) | 1394.4 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
 | `bl_vii` (VII(0)) | 10.0 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
-| `bl_x` (X(0)) | 174.3 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
+| `rbase_factor_x` (X(0)) | 174.3 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
 | all `eta*` variances | 0.16 (= 0.4^2) | Equation (3) / Supplementary Equation S2 |
 | `addSd` | 0 (fixed) | Not reported; the model was never fitted to data |
 
@@ -433,7 +433,7 @@ sim_vk |>
 
 Figure 4 plots the normalised INR against the product of the normalised
 coagulation-factor concentrations on a log-log scale, and shows that a straight
-line of slope `gamma` describes it. In this model the power law *is* the
+line of slope `pow_inr_coagulation_factor` describes it. In this model the power law *is* the
 observation equation, so the check here is a consistency check: the simulated
 `(INR, factor product)` pairs must fall exactly on the line of slope
 `gamma = -0.1975`, and the recovered slope must return that value.

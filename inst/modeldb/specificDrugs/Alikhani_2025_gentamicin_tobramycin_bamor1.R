@@ -80,8 +80,8 @@ Alikhani_2025_gentamicin_tobramycin_bamor1 <- function() {
     lcl <- log(5.8); label("Typical CL at BAMor_1/Scr/10 = 1 (L/h)") # Supp Table 4 (19.1): Cl_pop = 5.8 L/h, SE 0.26, RSE 4.48
     lvc <- log(49.09); label("Typical V for gentamicin (L)") # Supp Table 4 (19.1): V_pop = 49.09 L, SE 3.27, RSE 6.66
 
-    e_bamor1_creat_cl <- 0.15; label("Power exponent on BAMor_1/Scr/10 for CL (unitless)") # Supp Table 4 (19.1): Beta_Cl_(BAMor/creat) = 0.15, SE 0.047, RSE 30.5
-    e_trt_tobramycin_vc <- 0.24; label("Log-scale effect of tobramycin (vs gentamicin) on V (unitless)") # Supp Table 4 (19.1): Beta_V_drug_tobramycin = 0.24, SE 0.083, RSE 34.5
+    cov_bamor1_creat_cl <- 0.15; label("Power exponent on BAMor_1/Scr/10 for CL (unitless)") # Supp Table 4 (19.1): Beta_Cl_(BAMor/creat) = 0.15, SE 0.047, RSE 30.5
+    cov_trt_tobramycin_vc <- 0.24; label("Log-scale effect of tobramycin (vs gentamicin) on V (unitless)") # Supp Table 4 (19.1): Beta_V_drug_tobramycin = 0.24, SE 0.083, RSE 34.5
 
     # Monolix reports omega as the SD of the log-normal random effect;
     # nlmixr2 takes the variance, omega^2.
@@ -100,8 +100,8 @@ Alikhani_2025_gentamicin_tobramycin_bamor1 <- function() {
 
     # Supplementary Table 3 row 19.1:
     #   log(Cl) = log(Cl_pop) + beta * log(BAMor_1 / creat / 10) + eta_Cl
-    cl <- exp(lcl + etalcl) * (bamor1 / CREAT / 10)^e_bamor1_creat_cl
-    vc <- exp(lvc + e_trt_tobramycin_vc * TRT_TOBRAMYCIN + etalvc)
+    cl <- exp(lcl + etalcl) * (bamor1 / CREAT / 10)^cov_bamor1_creat_cl
+    vc <- exp(lvc + cov_trt_tobramycin_vc * TRT_TOBRAMYCIN + etalvc)
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

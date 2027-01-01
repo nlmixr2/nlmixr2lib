@@ -26,7 +26,7 @@ Albitar_2021_clozapine <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "TIME-VARYING in the source dataset: each record carries the age at that follow-up, so age rises by 1 year per 52.18 weeks over the up-to-800-week follow-up (control stream $INPUT AGE; the supplement's simulated dataset shows the same). Enters the log-hazard as e_age_haz * (AGE - 40.8). The control stream centres at 40.8 years; the paper's text and Table 4 round this to 'the median of 41 years'.",
+      notes = "TIME-VARYING in the source dataset: each record carries the age at that follow-up, so age rises by 1 year per 52.18 weeks over the up-to-800-week follow-up (control stream $INPUT AGE; the supplement's simulated dataset shows the same). Enters the log-hazard as cov_age_haz * (AGE - 40.8). The control stream centres at 40.8 years; the paper's text and Table 4 round this to 'the median of 41 years'.",
       source_name = "AGE"
     ),
     CONMED_ATYPICAL_ANTIPSYCHOTIC = list(
@@ -34,7 +34,7 @@ Albitar_2021_clozapine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no second atypical antipsychotic)",
-      notes = "Control stream column ATA, Table 4/5 'AAP' / 'Concomitant AAP'. 21 of 116 patients (18.1%) received a concomitant atypical antipsychotic (Table 1). Time-fixed per subject in the supplement's simulated dataset. Enters the log-hazard as e_conmed_atypical_antipsychotic_haz * CONMED_ATYPICAL_ANTIPSYCHOTIC (aHR 4.01).",
+      notes = "Control stream column ATA, Table 4/5 'AAP' / 'Concomitant AAP'. 21 of 116 patients (18.1%) received a concomitant atypical antipsychotic (Table 1). Time-fixed per subject in the supplement's simulated dataset. Enters the log-hazard as cov_conmed_atypical_antipsychotic_haz * CONMED_ATYPICAL_ANTIPSYCHOTIC (aHR 4.01).",
       source_name = "ATA"
     ),
     DOSE_CLOZAPINE_CUM6MO_G = list(
@@ -42,7 +42,7 @@ Albitar_2021_clozapine <- function() {
       units = "g",
       type = "continuous",
       reference_category = NULL,
-      notes = "Control stream column CTDD ('cumulative dose at 6 months'); Table 4/5 'CTDD, clozapine cumulative dose achieved after six months'. Time-fixed per subject. Enters the log-hazard as e_dose_clozapine_cum6mo_haz * (DOSE_CLOZAPINE_CUM6MO_G - 34.15). The control stream centres at 34.15 g; the paper's text and Table 4 round this to 'the median of 34 g'. Range in the supplement's simulated dataset 2.4-137 g (median 34.7 g).",
+      notes = "Control stream column CTDD ('cumulative dose at 6 months'); Table 4/5 'CTDD, clozapine cumulative dose achieved after six months'. Time-fixed per subject. Enters the log-hazard as cov_dose_clozapine_cum6mo_haz * (DOSE_CLOZAPINE_CUM6MO_G - 34.15). The control stream centres at 34.15 g; the paper's text and Table 4 round this to 'the median of 34 g'. Range in the supplement's simulated dataset 2.4-137 g (median 34.7 g).",
       source_name = "CTDD"
     ),
     T_PREVEVENT = list(
@@ -86,8 +86,6 @@ Albitar_2021_clozapine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "Cumulative hazard of positive-symptoms improvement",
@@ -116,15 +114,15 @@ Albitar_2021_clozapine <- function() {
     # Final estimates: the supplement's control stream lists them as $THETA /
     # $OMEGA under $ESTIMATION MAXEVAL=0 (an evaluation run at the final
     # values), at more digits than Table 5, to which each one rounds.
-    llam_haz <- log(0.002172); label("Scale of the Weibull hazard of positive-symptoms improvement, lambda (1/week)") # Supplement control stream $THETA(1) 0.002172; Table 5 theta1 = 0.0022 (RSE 19.8%)
-    lgam_haz <- log(0.8526); label("Shape of the Weibull hazard of positive-symptoms improvement, gamma (unitless)") # Supplement control stream $THETA(2) 0.8526; Table 5 theta2 = 0.853 (RSE 8.3%)
+    lhaz_rate <- log(0.002172); label("Scale of the Weibull hazard of positive-symptoms improvement, lambda (1/week)") # Supplement control stream $THETA(1) 0.002172; Table 5 theta1 = 0.0022 (RSE 19.8%)
+    lhaz_shape <- log(0.8526); label("Shape of the Weibull hazard of positive-symptoms improvement, gamma (unitless)") # Supplement control stream $THETA(2) 0.8526; Table 5 theta2 = 0.853 (RSE 8.3%)
 
-    e_age_haz <- -0.043833; label("Log-hazard change per year of age, centred at 40.8 years (1/year)") # Supplement control stream $THETA(3) -0.043833; Table 5 theta3 = -0.0438, aHR 0.96
-    e_conmed_atypical_antipsychotic_haz <- 1.3865; label("Log-hazard shift with a concomitant second atypical antipsychotic (unitless)") # Supplement control stream $THETA(4) 1.3865; Table 5 theta4 = 1.39, aHR 4.01
-    e_dose_clozapine_cum6mo_haz <- 0.018343; label("Log-hazard change per g of six-month cumulative clozapine dose, centred at 34.15 g (1/g)") # Supplement control stream $THETA(5) 0.018343; Table 5 theta5 = 0.0183, aHR 1.02
+    cov_age_haz <- -0.043833; label("Log-hazard change per year of age, centred at 40.8 years (1/year)") # Supplement control stream $THETA(3) -0.043833; Table 5 theta3 = -0.0438, aHR 0.96
+    cov_conmed_atypical_antipsychotic_haz <- 1.3865; label("Log-hazard shift with a concomitant second atypical antipsychotic (unitless)") # Supplement control stream $THETA(4) 1.3865; Table 5 theta4 = 1.39, aHR 4.01
+    cov_dose_clozapine_cum6mo_haz <- 0.018343; label("Log-hazard change per g of six-month cumulative clozapine dose, centred at 34.15 g (1/g)") # Supplement control stream $THETA(5) 0.018343; Table 5 theta5 = 0.0183, aHR 1.02
 
     # IIV on the Weibull scale: LAM = THETA(1)*EXP(ETA(1)).
-    etallam_haz ~ 1.0236 # Supplement control stream $OMEGA 1.0236; Table 5 IIV 101% = sqrt(1.0236)
+    etalhaz_rate ~ 1.0236 # Supplement control stream $OMEGA 1.0236; Table 5 IIV 101% = sqrt(1.0236)
 
     # The source likelihood is the RTTE event density (Y = SUR or SUR*HAZNOW,
     # $ESTIMATION LIKE), so there is no observation-error model to translate.
@@ -132,13 +130,13 @@ Albitar_2021_clozapine <- function() {
   })
 
   model({
-    lam <- exp(llam_haz + etallam_haz)
-    gam <- exp(lgam_haz)
+    lam <- exp(lhaz_rate + etalhaz_rate)
+    gam <- exp(lhaz_shape)
 
     covhaz <- exp(
-      e_age_haz * (AGE - 40.8) +
-        e_conmed_atypical_antipsychotic_haz * CONMED_ATYPICAL_ANTIPSYCHOTIC +
-        e_dose_clozapine_cum6mo_haz * (DOSE_CLOZAPINE_CUM6MO_G - 34.15)
+      cov_age_haz * (AGE - 40.8) +
+        cov_conmed_atypical_antipsychotic_haz * CONMED_ATYPICAL_ANTIPSYCHOTIC +
+        cov_dose_clozapine_cum6mo_haz * (DOSE_CLOZAPINE_CUM6MO_G - 34.15)
     )
 
     # Time since the previous event: the Weibull clock restarts at each event

@@ -217,14 +217,14 @@ Bhagunde_2026_lecanemab_ptau181 <- function() {
     lvp <- fixed(log(2.00));   label("Lecanemab peripheral volume at the reference subject (L)")  # Majid 2024 Table 1: V2 = 2.00 L (RSE 4.09%)
     lq  <- fixed(log(0.00718)); label("Lecanemab intercompartmental clearance (L/h)")              # Majid 2024 Table 1: Q = 0.00718 L/h (RSE 4.23%)
 
-    e_wt_cl            <- fixed(0.353);  label("Power exponent for body weight on CL, (WT/72)^e (unitless)")            # Majid 2024 Table 1
-    e_alb_cl           <- fixed(-0.374); label("Power exponent for serum albumin on CL, (ALB/43)^e (unitless)")         # Majid 2024 Table 1
-    e_sexf_cl          <- fixed(0.791);  label("Ratio of CL in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
-    e_ada_pos_cl       <- fixed(1.13);   label("Ratio of CL in ADA-positive to ADA-negative subjects, applied as e^ADA_POS (unitless)")  # Majid 2024 Table 1
-    e_wt_vc            <- fixed(0.513);  label("Power exponent for body weight on V1, (WT/72)^e (unitless)")            # Majid 2024 Table 1
-    e_sexf_vc          <- fixed(0.868);  label("Ratio of V1 in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
-    e_race_japanese_vc <- fixed(0.920);  label("Ratio of V1 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
-    e_race_japanese_vp <- fixed(0.671);  label("Ratio of V2 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
+    cov_wt_cl            <- fixed(0.353);  label("Power exponent for body weight on CL, (WT/72)^e (unitless)")            # Majid 2024 Table 1
+    cov_alb_cl           <- fixed(-0.374); label("Power exponent for serum albumin on CL, (ALB/43)^e (unitless)")         # Majid 2024 Table 1
+    cov_sexf_cl          <- fixed(0.791);  label("Ratio of CL in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
+    cov_ada_pos_cl       <- fixed(1.13);   label("Ratio of CL in ADA-positive to ADA-negative subjects, applied as e^ADA_POS (unitless)")  # Majid 2024 Table 1
+    cov_wt_vc            <- fixed(0.513);  label("Power exponent for body weight on V1, (WT/72)^e (unitless)")            # Majid 2024 Table 1
+    cov_sexf_vc          <- fixed(0.868);  label("Ratio of V1 in females to males, applied as e^SEXF (unitless)")         # Majid 2024 Table 1
+    cov_race_japanese_vc <- fixed(0.920);  label("Ratio of V1 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
+    cov_race_japanese_vp <- fixed(0.671);  label("Ratio of V2 in Japanese to non-Japanese subjects, applied as e^RACE_JAPANESE (unitless)")  # Majid 2024 Table 1
 
     # ---------------------------------------------------------------- #
     # Plasma p-tau181 indirect-response PD model                        #
@@ -235,9 +235,9 @@ Bhagunde_2026_lecanemab_ptau181 <- function() {
     lec50  <- log(31.4);  label("Lecanemab serum concentration producing half of Emax (ug/mL)")           # Bhagunde 2026 Table 1: EC50 = 31.4 (RSE 59.2%). The table mg/mL unit label is a typographical error -- see the vignette Errata
     lkout  <- log(0.428); label("First-order degradation rate constant of the plasma p-tau181 pool (1/year)")  # Bhagunde 2026 Table 1: Kout = 0.428 /year (RSE 21.9%), t1/2 = ln(2)/0.428 = 1.62 year, matching the paper approximately 1.6 years
 
-    e_wt_rbase            <- -0.235; label("Power exponent for body weight on baseline p-tau181, (WT/72)^e (unitless)")           # Bhagunde 2026 Table 1: Body weight on baseline (exponent) = -0.235 (RSE 17.7%)
-    e_mmse_rbase          <- -0.468; label("Power exponent for baseline MMSE on baseline p-tau181, (SCORE_MMSE/26)^e (unitless)") # Bhagunde 2026 Table 1: Baseline MMSE on baseline (exponent) = -0.468 (RSE 21.8%)
-    e_apoe4_carrier_rbase <- 1.07;   label("Ratio of baseline p-tau181 in APOE4 carriers to non-carriers, applied as e^APOE4_CARRIER (unitless)")  # Bhagunde 2026 Table 1: APOE4 carrier status (vs noncarrier) on baseline (ratio) = 1.07 (RSE 1.81%)
+    cov_wt_rbase            <- -0.235; label("Power exponent for body weight on baseline p-tau181, (WT/72)^e (unitless)")           # Bhagunde 2026 Table 1: Body weight on baseline (exponent) = -0.235 (RSE 17.7%)
+    cov_mmse_rbase          <- -0.468; label("Power exponent for baseline MMSE on baseline p-tau181, (SCORE_MMSE/26)^e (unitless)") # Bhagunde 2026 Table 1: Baseline MMSE on baseline (exponent) = -0.468 (RSE 21.8%)
+    cov_apoe4_carrier_rbase <- 1.07;   label("Ratio of baseline p-tau181 in APOE4 carriers to non-carriers, applied as e^APOE4_CARRIER (unitless)")  # Bhagunde 2026 Table 1: APOE4 carrier status (vs noncarrier) on baseline (ratio) = 1.07 (RSE 1.81%)
 
     # Lecanemab PK interindividual variability, fixed from Majid 2024. Majid
     # 2024 Table 1 defines "CV%, square root of variance x 100", so each PK
@@ -265,11 +265,11 @@ Bhagunde_2026_lecanemab_ptau181 <- function() {
     mmse_ref     <- 26     # MMSE units; normalisation recovered from Bhagunde 2026 Figure 4C (see covariateData notes)
 
     # Individual lecanemab PK parameters (Majid 2024 Table 1 equations)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl * (ALB / alb_ref)^e_alb_cl *
-      e_sexf_cl^SEXF * e_ada_pos_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc * e_sexf_vc^SEXF *
-      e_race_japanese_vc^RACE_JAPANESE
-    vp <- exp(lvp + etalvp) * e_race_japanese_vp^RACE_JAPANESE
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl * (ALB / alb_ref)^cov_alb_cl *
+      cov_sexf_cl^SEXF * cov_ada_pos_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc * cov_sexf_vc^SEXF *
+      cov_race_japanese_vc^RACE_JAPANESE
+    vp <- exp(lvp + etalvp) * cov_race_japanese_vp^RACE_JAPANESE
     q  <- exp(lq)
 
     kel <- cl / vc
@@ -278,9 +278,9 @@ Bhagunde_2026_lecanemab_ptau181 <- function() {
 
     # Individual plasma p-tau181 PD parameters
     rbase <- exp(lrbase + etalrbase) *
-      (WT / wt_ref)^e_wt_rbase *
-      (SCORE_MMSE / mmse_ref)^e_mmse_rbase *
-      e_apoe4_carrier_rbase^APOE4_CARRIER
+      (WT / wt_ref)^cov_wt_rbase *
+      (SCORE_MMSE / mmse_ref)^cov_mmse_rbase *
+      cov_apoe4_carrier_rbase^APOE4_CARRIER
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
     kout <- exp(lkout + etalkout) / hrs_per_year

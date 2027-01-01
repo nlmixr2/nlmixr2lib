@@ -69,8 +69,8 @@ collects them in one place for review.
 | `lvc` (V1)  | 3.6 L | Table 2 (RSE 3.7%; bootstrap 3.6, CI 3.4-3.8) |
 | `lq` (Q)    | 0.0225 L/h | Table 2 (RSE 28.4%; bootstrap 0.0223, CI 0.0175-0.02936) |
 | `lvp` (V2)  | 6.4 L | Table 2 (RSE 11.9%; bootstrap 6.5, CI 5.6-7.5) |
-| `e_wt_cl_q` | 0.75 (fixed) | Results 2.2: "fixed exponents of 0.75 on clearances (CL, Q)" |
-| `e_wt_vc_vp`| 1 (fixed) | Results 2.2: "and of 1 on volumes of distribution (V1, V2)" |
+| `cov_wt_cl_q` | 0.75 (fixed) | Results 2.2: "fixed exponents of 0.75 on clearances (CL, Q)" |
+| `cov_wt_vc_vp`| 1 (fixed) | Results 2.2: "and of 1 on volumes of distribution (V1, V2)" |
 | `fu`        | 0.07 (fixed) | Discussion: "assuming a 7% free fraction of DAL in plasma"; total 14.29 mg/L equals free 1 mg/L |
 | `etalcl`    | 0.047265 = log(0.22^2 + 1) | Table 2, Random Effects (CV%): omega CL = 22% (shrinkage 8%) |
 | `etalvc`    | 0.029490 = log(0.173^2 + 1) | Table 2: omega V1 = 17.3% (shrinkage 17%) |
@@ -212,7 +212,7 @@ stopifnot(dplyr::n_distinct(sim_2dose$id) == 3L * n_per_band)
 stopifnot(dplyr::n_distinct(sim_3dose$id) == 3L * n_per_band)
 ```
 
-`Cc` is total plasma dalbavancin and `Ccu` the free concentration
+`Cc` is total plasma dalbavancin and `Cc_unbound` the free concentration
 (`Ccu = Cc * fu`). The paper's PK/PD target is 100% fT above 4x MIC with the MIC
 set at the 0.25 mg/L EUCAST/USCAST clinical breakpoint, i.e. a free concentration
 at or above 1 mg/L for the whole treatment period.
@@ -247,7 +247,7 @@ pta_by_week <- function(sim, weeks) {
   sim |>
     dplyr::filter(time %in% (weeks * hours_per_week)) |>
     dplyr::group_by(band, week = time / hours_per_week) |>
-    dplyr::summarise(pta = 100 * mean(Ccu >= target_free), .groups = "drop")
+    dplyr::summarise(pta = 100 * mean(Cc_unbound >= target_free), .groups = "drop")
 }
 ```
 
@@ -390,9 +390,9 @@ probe_events <- dplyr::bind_rows(
 
 sens <- rxode2::rxSolve(mod, events = probe_events, keep = c("WT", "band")) |>
   as.data.frame() |>
-  dplyr::filter(!is.na(Ccu)) |>
+  dplyr::filter(!is.na(Cc_unbound)) |>
   dplyr::group_by(WT) |>
-  dplyr::summarise(pta_week6 = 100 * mean(Ccu >= target_free), .groups = "drop")
+  dplyr::summarise(pta_week6 = 100 * mean(Cc_unbound >= target_free), .groups = "drop")
 
 stopifnot(nrow(sens) == length(wt_probe))
 
@@ -422,9 +422,9 @@ profile_quantiles <- function(sim, label) {
   sim |>
     dplyr::group_by(band, time) |>
     dplyr::summarise(
-      p10 = quantile(Ccu, 0.10), p25 = quantile(Ccu, 0.25),
-      p50 = quantile(Ccu, 0.50),
-      p75 = quantile(Ccu, 0.75), p90 = quantile(Ccu, 0.90),
+      p10 = quantile(Cc_unbound, 0.10), p25 = quantile(Cc_unbound, 0.25),
+      p50 = quantile(Cc_unbound, 0.50),
+      p75 = quantile(Cc_unbound, 0.75), p90 = quantile(Cc_unbound, 0.90),
       .groups = "drop"
     ) |>
     dplyr::mutate(regimen = label)
@@ -752,7 +752,7 @@ trip through the solver and PKNCA's lambda-z fit.
 - **Unbound fraction.** `fu` is fixed at 0.07 from the paper's Discussion
   ("assuming a 7% free fraction of DAL in plasma", consistent with the 93%
   protein binding it cites). It was not estimated in the popPK fit; it enters
-  only through `Ccu` and the 14.29 mg/L threshold.
+  only through `Cc_unbound` and the 14.29 mg/L threshold.
 - **Applicability.** Every patient in the estimation cohort had creatinine
   clearance above 30 mL/min, and creatinine clearance was screened as a covariate
   and rejected. The model should not be extrapolated to severe renal impairment,

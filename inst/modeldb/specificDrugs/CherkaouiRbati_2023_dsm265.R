@@ -102,6 +102,15 @@ CherkaouiRbati_2023_dsm265 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lt50_release_liver",
+    "lwidth_release_liver",
+    "lscale_kgrow",
+    "lscale_ec50",
+    "lk_liver_blood",
+    "lf_invasion_sporozoite"
+  )
+
   ini({
     # -----------------------------------------------------------------------
     # PK: two-compartment, zero-order absorption with lag, linear elimination
@@ -116,7 +125,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     ld1 <- log(2.85); label("Zero-order absorption duration (h)")            # Table 2: Tk,0 = 2.85 h (RSE 5.84%)
     ltlag <- log(0.147); label("Absorption lag time (h)")                    # Table 2: Tlag,1 = 0.147 h (RSE 12.7%)
     lfrel <- fixed(log(1)); label("Relative bioavailability (fraction)")     # Table 2: F = 1 (FIX)
-    e_dose_frel <- -0.102; label("Dose-level effect on relative bioavailability; power on dose/400 mg (unitless)") # Table 2: beta_F,Dose = -0.102 (RSE 27%); transform log(dose/400)
+    cov_dose_frel <- -0.102; label("Dose-level effect on relative bioavailability; power on dose/400 mg (unitless)") # Table 2: beta_F,Dose = -0.102 (RSE 27%); transform log(dose/400)
 
     # -----------------------------------------------------------------------
     # PD: liver- and blood-stage parasite growth and drug kill
@@ -133,17 +142,17 @@ CherkaouiRbati_2023_dsm265 <- function() {
     lhill_liver <- fixed(log(10)); label("Liver-stage Hill coefficient (unitless)")          # Table 3: h_L = 10 (fixed to h_B)
     lhill_blood <- fixed(log(10)); label("Blood-stage Hill coefficient (unitless)")          # Table 3: h_B = 10 (fixed; chosen between 1 and 10 by AIC, Table S1)
     lkin <- fixed(log(0.0771)); label("Kill-effect turnover rate (1/h)")                     # Table 3: k_in = 0.0771 1/h (fixed from step 2; shared liver/blood)
-    lklb <- fixed(log(6)); label("Merozoite liver-to-blood invasion rate (1/h)")             # Table 3: k_LB = 6 1/h (fixed; mean transfer time 10 min)
-    lt50 <- fixed(log(144)); label("Time of half hepatocyte burst after infection (h)")      # Table 3: T50 = 144 h (fixed; midpoint of the 5-7 day liver stage)
-    lsigtliver <- fixed(log(0.1)); label("Spread of the merozoite release window (h)")       # Table 3: sigma_LB = 0.1 h (fixed; >98% released within Day 6 +/- 30 min)
-    lfinc <- fixed(log(0.00119)); label("Fraction of inoculated sporozoites invading hepatocytes (fraction)") # Table 3: F_inc = 0.00119 (fixed from step 4; Table S3)
+    lk_liver_blood <- fixed(log(6)); label("Merozoite liver-to-blood invasion rate (1/h)")             # Table 3: k_LB = 6 1/h (fixed; mean transfer time 10 min)
+    lt50_release_liver <- fixed(log(144)); label("Time of half hepatocyte burst after infection (h)")      # Table 3: T50 = 144 h (fixed; midpoint of the 5-7 day liver stage)
+    lwidth_release_liver <- fixed(log(0.1)); label("Spread of the merozoite release window (h)")       # Table 3: sigma_LB = 0.1 h (fixed; >98% released within Day 6 +/- 30 min)
+    lf_invasion_sporozoite <- fixed(log(0.00119)); label("Fraction of inoculated sporozoites invading hepatocytes (fraction)") # Table 3: F_inc = 0.00119 (fixed from step 4; Table S3)
 
     # Per-individual correlation scalings (typical 1): a single rho draw
     # scales both stage growth rates, another scales both stage EC50s, so
     # liver and blood are 100% correlated within an individual (Table 3:
     # rho_GRL,GRB = 1 and rho_EC50L,EC50B = 1).
-    lrhogr <- fixed(log(1)); label("Growth-rate correlation scaling (fraction)")             # Table 3: rho_GRL,GRB = 1 (fixed); IIV carried on this scaling
-    lrhoec50 <- fixed(log(1)); label("EC50 correlation scaling (fraction)")                  # Table 3: rho_EC50L,EC50B = 1 (fixed); IIV carried on this scaling
+    lscale_kgrow <- fixed(log(1)); label("Growth-rate correlation scaling (fraction)")             # Table 3: rho_GRL,GRB = 1 (fixed); IIV carried on this scaling
+    lscale_ec50 <- fixed(log(1)); label("EC50 correlation scaling (fraction)")                  # Table 3: rho_EC50L,EC50B = 1 (fixed); IIV carried on this scaling
 
     # -----------------------------------------------------------------------
     # IIV (Table 2 for PK, Table 3 for PD; omegas reported as SD).
@@ -154,9 +163,9 @@ CherkaouiRbati_2023_dsm265 <- function() {
     etald1 ~ 0.3170    # Table 2: IIV Tk,0 = 0.563 SD; 0.563^2
     etaltlag ~ 0.5184  # Table 2: IIV Tlag,1 = 0.72 SD; 0.72^2
     etalfrel ~ 0.0437  # Table 2: IIV F = 0.209 SD; 0.209^2
-    etalfinc ~ fixed(0.0202)   # Table 3: IIV F_inc = 0.142 SD, held from step 4; 0.142^2
-    etalrhogr ~ fixed(0.0139)  # Table 3: IIV GR = 0.118 SD, held from step 3; 0.118^2
-    etalrhoec50 ~ 0.1971       # Table 3: IIV EC50 = 0.444 SD; 0.444^2
+    etalf_invasion_sporozoite ~ fixed(0.0202)   # Table 3: IIV F_inc = 0.142 SD, held from step 4; 0.142^2
+    etalscale_kgrow ~ fixed(0.0139)  # Table 3: IIV GR = 0.118 SD, held from step 3; 0.118^2
+    etalscale_ec50 ~ 0.1971       # Table 3: IIV EC50 = 0.444 SD; 0.444^2
 
     # -----------------------------------------------------------------------
     # Residual error.
@@ -180,26 +189,26 @@ CherkaouiRbati_2023_dsm265 <- function() {
     vp <- exp(lvp + etalvp)
     d1 <- exp(ld1 + etald1)
     tlag <- exp(ltlag + etaltlag)
-    frel <- exp(lfrel + etalfrel) * (podo(central) / 400)^e_dose_frel
+    frel <- exp(lfrel + etalfrel) * (podo(central) / 400)^cov_dose_frel
 
     # 2. Individual PD parameters. A single rho draw scales both stage growth
     #    rates; a second scales both stage EC50s (100% within-subject
     #    correlation). Finc carries its own IIV.
-    rhogr <- exp(lrhogr + etalrhogr)
-    rhoec50 <- exp(lrhoec50 + etalrhoec50)
-    kgrow_liver <- exp(lkgrow_liver) * rhogr
-    kgrow_blood <- exp(lkgrow_blood) * rhogr
-    ec50_liver <- exp(lec50_liver) * rhoec50
-    ec50_blood <- exp(lec50_blood) * rhoec50
+    scale_kgrow <- exp(lscale_kgrow + etalscale_kgrow)
+    scale_ec50 <- exp(lscale_ec50 + etalscale_ec50)
+    kgrow_liver <- exp(lkgrow_liver) * scale_kgrow
+    kgrow_blood <- exp(lkgrow_blood) * scale_kgrow
+    ec50_liver <- exp(lec50_liver) * scale_ec50
+    ec50_blood <- exp(lec50_blood) * scale_ec50
     emax_liver <- exp(lemax_liver)
     emax_blood <- exp(lemax_blood)
     hill_liver <- exp(lhill_liver)
     hill_blood <- exp(lhill_blood)
     kin <- exp(lkin)
-    klb <- exp(lklb)
-    t50 <- exp(lt50)
-    sigtliver <- exp(lsigtliver)
-    finc <- exp(lfinc + etalfinc)
+    k_liver_blood <- exp(lk_liver_blood)
+    t50_release_liver <- exp(lt50_release_liver)
+    width_release_liver <- exp(lwidth_release_liver)
+    f_invasion_sporozoite <- exp(lf_invasion_sporozoite + etalf_invasion_sporozoite)
 
     # 3. Micro-constants.
     kel <- cl / vc
@@ -215,9 +224,9 @@ CherkaouiRbati_2023_dsm265 <- function() {
     #    Sigmoidal fraction of hepatocytes burst since infection (infection is
     #    at absolute t = 0; drug is administered at negative times relative to
     #    infection, matching the source data convention).
-    trlb <- expit((t - t50) / sigtliver)
+    trlb <- expit((t - t50_release_liver) / width_release_liver)
     # Merozoite release flux from liver to blood (parasites/h).
-    liver_to_blood <- klb * trlb * parasite_liver
+    liver_to_blood <- k_liver_blood * trlb * parasite_liver
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
@@ -234,7 +243,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     dur(central) <- d1
     alag(central) <- tlag
     f(central) <- frel
-    f(parasite_liver) <- finc
+    f(parasite_liver) <- f_invasion_sporozoite
 
     # 6. Observations: DSM265 concentration and log blood parasitemia
     #    (parasites per mL). The paper fits additive error on ln parasitemia.

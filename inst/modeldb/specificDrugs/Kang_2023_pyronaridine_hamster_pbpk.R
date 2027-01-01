@@ -80,6 +80,8 @@ Kang_2023_pyronaridine_hamster_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_trachea_lung", "lk_lung_trachea")
+
   ini({
     # All seven parameters below are the fitted biochemical parameters of
     # Kang 2023 Table 2, pyronaridine block. The paper reports point

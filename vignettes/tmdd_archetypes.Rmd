@@ -25,9 +25,9 @@ drug-specific fits; the initial estimates are plausible mAb-scale defaults.
 | Model                    | Structural form        | Drug compartments | Target states                  |
 |--------------------------|------------------------|-------------------|--------------------------------|
 | `PK_1cmt_tmdd_full`      | Mager & Jusko 2001     | depot + central   | free `target` + `complex`      |
-| `PK_1cmt_tmdd_qss`       | Gibiansky et al. 2008  | depot + central   | `total_target` (QSS algebraic) |
+| `PK_1cmt_tmdd_qss`       | Gibiansky et al. 2008  | depot + central   | `target_total` (QSS algebraic) |
 | `PK_1cmt_tmdd_mm`        | Gibiansky et al. 2008  | depot + central   | none (saturable elimination)   |
-| `PK_2cmt_tmdd_qss`       | Gibiansky et al. 2008  | depot + central + peripheral1 | `total_target` (QSS algebraic) |
+| `PK_2cmt_tmdd_qss`       | Gibiansky et al. 2008  | depot + central + peripheral1 | `target_total` (QSS algebraic) |
 | `PK_2cmt_tmdd_mm`        | Gibiansky et al. 2008  | depot + central + peripheral1 | none (saturable elimination)   |
 
 Source citations, stored in each model's `reference` field:
@@ -123,7 +123,7 @@ sims_single |>
 ## Target and complex trajectories (1-cmt models)
 
 The full model carries `target` (free) and `complex` as explicit ODE states.
-The QSS model carries `total_target = free + complex` as a single state and
+The QSS model carries `target_total = free + complex` as a single state and
 derives the split algebraically. The MM model collapses target into a
 saturable elimination pathway and does not expose target state variables.
 
@@ -137,7 +137,7 @@ target_long <- dplyr::bind_rows(
   tibble::tibble(time = sim_full$time, value = sim_full$complex,
                  species = "drug-target complex",  model = "full"),
   tibble::tibble(time = sim_qss$time,
-                 value = sim_qss$total_target - sim_qss$complex,
+                 value = sim_qss$target_total - sim_qss$complex,
                  species = "free target",          model = "QSS"),
   tibble::tibble(time = sim_qss$time, value = sim_qss$complex,
                  species = "drug-target complex",  model = "QSS")

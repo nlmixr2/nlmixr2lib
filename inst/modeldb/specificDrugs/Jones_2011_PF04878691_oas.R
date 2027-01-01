@@ -105,7 +105,7 @@ Jones_2011_PF04878691_oas <- function() {
     lkout    <- log(0.034);  label("OAS first-order elimination rate constant kout (1/h)")                                                  # Table 2 (kout = 0.034 1/h, %CV 35)
     lslope   <- log(3.5);    label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma; paper SLP, units 1 / (ng/mL)^gamma (not stated)") # Table 2 (SLP = 3.5, %CV 18)
     lrbase   <- log(0.96);   label("OAS baseline fold change; rbase = kin/kout, unitless fold change (unitless)")                                     # Table 2 (BASE = 0.96 fold change, %CV 6.7)
-    lgamma   <- log(1.6);    label("Sigmoidicity exponent on Cc in the OAS stimulation power function (unitless)")                   # Table 2 (gamma = 1.6, %CV 10)
+    lpow_drug_effect   <- log(1.6);    label("Sigmoidicity exponent on Cc in the OAS stimulation power function (unitless)")                   # Table 2 (gamma = 1.6, %CV 10)
 
     # OAS IIVs from Table 2 (multiplicative exponential random effects on
     # log scale per Methods 'IIV ... multiplicative exponential random
@@ -155,7 +155,7 @@ Jones_2011_PF04878691_oas <- function() {
     rbase     <- exp(lrbase + etalrbase)
     kout      <- exp(lkout  + etalkout)
     slope_oas <- exp(lslope)
-    gamma_oas <- exp(lgamma)
+    pow_drug_effect_oas <- exp(lpow_drug_effect)
 
     kin_oas <- rbase * kout
 
@@ -164,7 +164,7 @@ Jones_2011_PF04878691_oas <- function() {
     # max(Cc, 0): past washout, integration noise can take Cc slightly
     # negative, where the non-integer power is NaN.
     Cc_pos <- max(Cc, 0)
-    d/dt(oas) <- kin_oas * (1 + slope_oas * Cc_pos^gamma_oas) - kout * oas
+    d/dt(oas) <- kin_oas * (1 + slope_oas * Cc_pos^pow_drug_effect_oas) - kout * oas
 
     oas ~ prop(propSd_oas)
   })

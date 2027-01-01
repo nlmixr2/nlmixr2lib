@@ -1,0 +1,10 @@
+names:
+- epidermis
+role: The epidermis, the outer skin layer (the viable epidermis where a model also carries
+  the stratum corneum).
+example_models:
+- FelixGarza_2017_psoriasis_bluelight_qsp.R
+- Hsieh_2025_pyrethroids_pbpk.R
+- Kim_2007_naphthalene_pbpk.R
+gloss: 'place word: epidermis'
+section: Whole-organ and tissue places

@@ -71,8 +71,8 @@ from the final model fitted to the original data set (Table 2, middle column).
 | `lvc` | log(24.8 L) | Table 2, V1 24.8 x 1000 mL |
 | `lvp` | log(27.3 L) | Table 2, V2 27.3 x 1000 mL |
 | `lq` | log(2.51 L/min) | Table 2, Q 2510 mL/min |
-| `e_dis_epilepsy_cl` | 0.80 | Table 2, 'CL, type of disease' (footnote: effect of epilepsy on CL) |
-| `e_wt_vc` | 0.0055 per kg | Table 2, 'V1, weight (%)' 0.55 (footnote: effect per kg, scaled to 70 kg) |
+| `cov_dis_epilepsy_cl` | 0.80 | Table 2, 'CL, type of disease' (footnote: effect of epilepsy on CL) |
+| `cov_wt_vc` | 0.0055 per kg | Table 2, 'V1, weight (%)' 0.55 (footnote: effect per kg, scaled to 70 kg) |
 | `etalcl` | log(1 + 0.252^2) | Table 2, CV CL 25.2% |
 | `etalvc` | log(1 + 0.217^2) | Table 2, CV V1 21.7% |
 | `etalvp` | log(1 + 0.316^2) | Table 2, CV V2 31.6% |

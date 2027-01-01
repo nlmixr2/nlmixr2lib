@@ -1,0 +1,496 @@
+---
+title: "LL37 (Snoussi 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{LL37 (Snoussi 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Snoussi_2018_ll37"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Snoussi_2018_ll37"))$description`
+* Article: <https://doi.org/10.7554/eLife.38174>
+
+Snoussi et al. observed that *Escherichia coli* cells take up and retain a large
+number of molecules of the human antimicrobial peptide LL37 once their growth is
+inhibited, and that this sequestration lowers the free peptide concentration
+enough for the remaining cells to recover. Their two-equation model (Results,
+Equations 1-2) describes growing bacteria `[B]` that divide at a fixed rate
+`kD` and are killed at the second-order rate `kk [B][P]`, and free peptide `[P]`
+that is removed `N` molecules at a time by every killed cell:
+
+* `d[B]/dt = kD [B] - kk [B][P]`
+* `d[P]/dt = -N kk [B][P]`
+
+The same system was later reused to describe the inoculum effect of
+antimicrobial peptides more generally (Witzany et al., 2023).
+
+# Population
+
+The model is an *in vitro* model of the non-motile *E. coli* K12 strain ST08
+(NCM3722 delta-motA) growing in MOPS-based rich defined medium at 37 degrees C
+with an average generation time of 23 min (Materials and methods). The two
+estimated parameters (`kk` and `N`) were fitted to the average MIC of LL37
+versus inoculum size from a two-dimensional 96-well dilution of peptide and
+cells (Figure 1A-B, four biological repeats; inocula about 0.4-6.1 x 10^6
+cells/mL). Cell densities come from OD600 calibrated against hemocytometer
+counts (6.09 x 10^8 cells/mL per OD600 unit). The paper reports no
+between-well variability and no residual error model.
+
+```{r population}
+str(readModelDb("Snoussi_2018_ll37")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(bacteria)` | `kgrow * bacteria - kirrev * bacteria * central` | Results, Equation 1 |
+| `d/dt(central)` | `-(n_sequestered / 6.02214076e14) * kirrev * bacteria * central` | Results, Equation 2 (molecules converted to umol/L) |
+| `bacteria(0)` | `10^INOC_LOG10CFU` cells/mL | Results, Figure 4B-D (initial inoculum) |
+| `lkgrow` (`kD`) | `log(log(2) / 23)` 1/min, fixed | Results, model section ("TD ~ 23 min"); Materials and methods |
+| `lkirrev` (`kk`) | `log(0.040)` L/umol/min | Results, model section ("kk = 0.040 uM^-1 min^-1") |
+| `ln_sequestered` (`N`) | `log(3.8e7)` molecules/cell | Results, model section ("N = 3.8 x 10^7 AMPs absorbed per dead cell") |
+
+The paper states `[B]` in cells/mL and `[P]` in uM, with `N` in molecules per
+killed cell. Equation 2 is therefore only dimensionally consistent after the
+molecules removed per mL are converted to umol/L: 1 umol/L = 10^-9 mol/mL x
+6.02214076 x 10^23 molecules/mol = 6.02214076 x 10^14 molecules/mL. The model
+file carries this factor as a named constant.
+
+# Simulation helpers
+
+LL37 is given as a single bolus into `central` at time 0, so the dose amount is
+the initial free peptide concentration in umol/L. The starting inoculum enters
+through the `INOC_LOG10CFU` covariate (cells/mL on the log10 scale).
+
+```{r helpers}
+mod <- readModelDb("Snoussi_2018_ll37")
+mod_ui <- rxode2::rxode(mod)
+
+kgrow <- log(2) / 23
+kirrev <- 0.040
+n_seq_umol <- 3.8e7 / 6.02214076e14 # umol/L of LL37 removed per killed cell/mL
+p_crit <- kgrow / kirrev # free LL37 at which net growth is zero (umol/L)
+
+make_events <- function(b0, p0, times) {
+  grid <- data.frame(id = seq_along(b0), b0 = b0, p0 = p0)
+  dose <- grid |>
+    mutate(time = 0, evid = 1L, amt = p0, cmt = "central")
+  obs <- grid[rep(seq_len(nrow(grid)), each = length(times)), ] |>
+    mutate(time = rep(times, nrow(grid)), evid = 0L, amt = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    mutate(INOC_LOG10CFU = log10(b0)) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, evid, amt, cmt, INOC_LOG10CFU, b0, p0)
+}
+
+solve_wells <- function(b0, p0, times) {
+  ev <- make_events(b0, p0, times)
+  sim <- as.data.frame(rxode2::rxSolve(
+    mod_ui,
+    events = ev,
+    keep = c("b0", "p0"),
+    atol = 1e-12,
+    rtol = 1e-10
+  ))
+  stopifnot(!anyNA(sim$Cc), !anyNA(sim$bacteria))
+  sim
+}
+```
+
+# Typical-value checks
+
+## Minimum inhibitory concentration in the dilute limit
+
+As the inoculum goes to zero, peptide depletion vanishes and the MIC is the
+free concentration at which killing balances division, `kD / kk` (Results,
+"the MIC value approaches the finite value kD/kk = 0.75 uM").
+
+```{r mic-limit}
+p_crit
+stopifnot(abs(p_crit - 0.75) < 0.005)
+```
+
+## A conserved quantity and the closed-form MIC
+
+Dividing Equation 2 by Equation 1 gives
+`dP/dB = -N kk P / (kD - kk P)`, which integrates to the conserved quantity
+
+`H = kD ln[P] - kk [P] + N kk [B]` (with `N` in umol/L per cell/mL),
+
+constant along every trajectory. Checking that the packaged model keeps `H`
+constant verifies the ODEs, the sign of each term and the unit conversion of
+`N` together; the two sides use the same solve, so the tolerance is the solver
+tolerance.
+
+```{r conservation}
+cons <- solve_wells(b0 = c(1e6, 3e6), p0 = c(1.2, 1.2), times = seq(0, 250, by = 5)) |>
+  mutate(H = kgrow * log(Cc) - kirrev * Cc + n_seq_umol * kirrev * bacteria) |>
+  group_by(id) |>
+  mutate(H_drift = abs(H - first(H)) / abs(first(H))) |>
+  ungroup()
+max(cons$H_drift)
+stopifnot(max(cons$H_drift) < 1e-5)
+```
+
+A culture is inhibited when free peptide stays above `kD / kk` after the
+bacteria are gone. At the MIC the trajectory ends exactly at
+`[B] = 0, [P] = kD / kk`, so `H` evaluated there and at time 0 gives the MIC
+for any inoculum `B0` as the root (above `kD / kk`) of
+
+`kk P0 - kD ln P0 = kD - kD ln(kD / kk) + N kk B0`.
+
+```{r closed-form-mic}
+mic_residual <- function(p0, b0) {
+  kirrev * p0 - kgrow * log(p0) -
+    (kgrow - kgrow * log(p_crit) + n_seq_umol * kirrev * b0)
+}
+mic_closed_form <- function(b0) {
+  uniroot(mic_residual, b0 = b0, lower = p_crit * (1 + 1e-9), upper = 100, tol = 1e-10)$root
+}
+```
+
+# Replicate Figure 4B
+
+Figure 4B shows the inoculum effect at an initial LL37 concentration of 1.2 uM:
+the larger inoculum (3 x 10^6 cells/mL) depletes the peptide and survives after
+a growth delay, while the smaller one (10^6 cells/mL) is inhibited with about
+1 uM of peptide left in solution.
+
+```{r fig4b, fig.height = 6, fig.width = 7}
+fig4b <- solve_wells(b0 = c(3e6, 1e6), p0 = c(1.2, 1.2), times = seq(0, 430, by = 2)) |>
+  mutate(inoculum = ifelse(b0 == 3e6, "large (3e6 cells/mL)", "small (1e6 cells/mL)"))
+
+p_b <- ggplot(fig4b, aes(time, bacteria / 1e6, linetype = inoculum)) +
+  geom_line(colour = "steelblue") +
+  scale_y_log10() +
+  labs(x = "Time (minutes)", y = "Growing bacteria (x 10^6 cells/mL)", linetype = NULL)
+p_p <- ggplot(fig4b, aes(time, Cc, linetype = inoculum)) +
+  geom_line(colour = "darkorange") +
+  labs(x = "Time (minutes)", y = "Free LL37 (uM)", linetype = NULL)
+p_b
+p_p
+```
+
+*Replicates Figure 4B of Snoussi 2018.*
+
+The curves digitised from Figure 4B (by the maintainers) give the following
+landmarks; the simulated values are read from the same solve.
+
+```{r fig4b-landmarks}
+large <- filter(fig4b, b0 == 3e6)
+small <- filter(fig4b, b0 == 1e6)
+landmarks <- data.frame(
+  quantity = c(
+    "Large inoculum: minimum of growing bacteria (x 10^6 cells/mL)",
+    "Large inoculum: time of that minimum (min)",
+    "Large inoculum: growing bacteria at 430 min (x 10^6 cells/mL)",
+    "Large inoculum: first time free LL37 < 0.01 uM (min)",
+    "Small inoculum: growing bacteria at 410 min (x 10^6 cells/mL)",
+    "Small inoculum: free LL37 at 430 min (uM)"
+  ),
+  figure_4b = c(1.5, 100, 700, 330, 0.01, 1.0),
+  simulated = c(
+    min(large$bacteria) / 1e6,
+    large$time[which.min(large$bacteria)],
+    large$bacteria[large$time == 430] / 1e6,
+    min(large$time[large$Cc < 0.01]),
+    small$bacteria[small$time == 410] / 1e6,
+    small$Cc[small$time == 430]
+  )
+)
+knitr::kable(
+  landmarks |>
+    mutate(simulated = signif(simulated, 3)) |>
+    rename(
+      "Quantity" = quantity,
+      "Figure 4B (digitised)" = figure_4b,
+      "Packaged model" = simulated
+    )
+)
+
+stopifnot(
+  # The inoculum effect itself: the large inoculum survives, the small one does not.
+  large$bacteria[large$time == 430] > 3e6,
+  small$bacteria[small$time == 430] < 1e6 * 0.05,
+  # Free peptide: depleted by the large inoculum, left near 1 uM by the small one.
+  min(large$time[large$Cc < 0.01]) > 250,
+  min(large$time[large$Cc < 0.01]) < 400,
+  abs(small$Cc[small$time == 430] - 1.0) < 0.05
+)
+```
+
+The residual peptide left by the small inoculum also follows from `H`: with
+`[B] -> 0`, the plateau `P_inf` solves
+`kD ln P_inf - kk P_inf = kD ln P0 - kk P0 + N kk B0`.
+
+```{r plateau}
+plateau_residual <- function(p, h0) kgrow * log(p) - kirrev * p - h0
+h0 <- kgrow * log(1.2) - kirrev * 1.2 + n_seq_umol * kirrev * 1e6
+p_inf <- uniroot(plateau_residual, h0 = h0, lower = p_crit, upper = 1.2, tol = 1e-10)$root
+p_inf
+# The simulated plateau at 430 min matches the closed form.
+stopifnot(abs(small$Cc[small$time == 430] / p_inf - 1) < 0.01)
+```
+
+# Replicate Figure 4C: MIC versus inoculum size
+
+The authors computed the MIC for each inoculum by simulating 1000 min and
+bisecting on the initial peptide concentration until
+`[P](1000 min) = kD / kk` (Materials and methods, "Analysis of the theoretical
+model with Mathematica"). The same procedure is run here on the packaged model,
+all inocula at once, and compared with the closed-form MIC from the conserved
+quantity.
+
+```{r fig4c-bisection}
+inocula <- c(0.05, 0.1, seq(0.25, 6.25, by = 0.25)) * 1e6
+lower <- rep(p_crit, length(inocula))
+upper <- rep(5, length(inocula))
+for (iter in 1:30) {
+  mid <- (lower + upper) / 2
+  end_p <- solve_wells(b0 = inocula, p0 = mid, times = 1000) |>
+    filter(time == 1000) |>
+    arrange(id)
+  above <- end_p$Cc > p_crit
+  upper[above] <- mid[above]
+  lower[!above] <- mid[!above]
+}
+mic <- data.frame(
+  inoculum = inocula,
+  mic_bisection = (lower + upper) / 2,
+  mic_closed_form = vapply(inocula, mic_closed_form, numeric(1))
+)
+mic$pct_below <- 100 * (1 - mic$mic_bisection / mic$mic_closed_form)
+range(mic$pct_below)
+stopifnot(all(mic$pct_below > 0), max(mic$pct_below) < 2.5)
+```
+
+The finite 1000-min horizon makes the bisection MIC slightly lower than the
+asymptotic closed form (by `r round(max(mic$pct_below), 1)`% at the most dilute
+inoculum, falling as the inoculum grows). Just below the true MIC the surviving
+culture first declines for a long time before it depletes the peptide and
+regrows, so at 1000 min the free peptide is still above `kD / kk` and the rule
+classifies it as inhibited. The two methods agree on the shape of the curve;
+the bisection values follow the paper's procedure and are the ones compared
+with Figure 4C below.
+
+The model curve is compared with the "theory" curve and the experimental
+averages digitised from Figure 4C by the maintainers.
+
+```{r fig4c, fig.width = 6, fig.height = 4}
+fig4c_theory <- data.frame(
+  inoculum = c(0.1, 2, 4, 6) * 1e6,
+  mic_figure = c(0.82, 1.24, 1.53, 1.78)
+)
+fig4c_exp <- data.frame(
+  inoculum = c(0.45, 0.6, 0.97, 1.2, 1.45, 1.8, 2.17, 2.7, 3.25, 4.05, 4.9, 6.1) * 1e6,
+  mic = c(0.93, 0.98, 1.05, 1.13, 1.09, 1.21, 1.21, 1.30, 1.43, 1.55, 1.67, 1.67)
+)
+
+ggplot(mic, aes(inoculum / 1e6, mic_bisection)) +
+  geom_line(colour = "red") +
+  geom_point(data = fig4c_exp, aes(inoculum / 1e6, mic), shape = 1, size = 2) +
+  geom_point(data = fig4c_theory, aes(inoculum / 1e6, mic_figure), shape = 4, colour = "red") +
+  coord_cartesian(ylim = c(0.5, 2)) +
+  labs(
+    x = "Inoculum size (10^6 cells/mL)", y = "MIC (uM)",
+    caption = "Line: packaged model. Circles: experimental averages; crosses: paper's theory curve (both digitised)."
+  )
+```
+
+*Replicates Figure 4C of Snoussi 2018.*
+
+```{r fig4c-compare}
+fig4c_cmp <- fig4c_theory |>
+  mutate(
+    mic_model = mic$mic_bisection[match(inoculum, mic$inoculum)],
+    pct_diff = 100 * (mic_model - mic_figure) / mic_figure
+  )
+knitr::kable(
+  fig4c_cmp |>
+    mutate(inoculum = inoculum / 1e6) |>
+    rename(
+      "Inoculum (10^6 cells/mL)" = inoculum,
+      "Figure 4C theory (uM)" = mic_figure,
+      "Packaged model (uM)" = mic_model,
+      "Difference (%)" = pct_diff
+    ),
+  digits = 2
+)
+stopifnot(max(abs(fig4c_cmp$pct_diff)) < 5)
+```
+
+The model reproduces the paper's theory curve within the reading error of the
+digitised figure. The paper also reports MICs from separate experiments that
+were not part of the fit. The model matches the one at 6.1 x 10^6 cells/mL and
+under-predicts the two dense cultures, which lie outside the fitted range
+(model values from the closed form):
+
+```{r dense}
+dense <- data.frame(
+  inoculum = c(6.1e6, 12.2e6, 24.4e6),
+  experimental = c("1.87 +/- 0.23", "3.69 +/- 0.43", "7.09 +/- 1.88"),
+  source = c("Results, cell-size section (RDM)", "Results, MIC section", "Results, MIC section")
+) |>
+  mutate(model = vapply(inoculum, mic_closed_form, numeric(1)))
+stopifnot(all(dense$model[2:3] < c(3.69 - 0.43, 7.09 - 1.88)))
+knitr::kable(
+  dense |>
+    mutate(inoculum = inoculum / 1e6) |>
+    rename(
+      "Inoculum (10^6 cells/mL)" = inoculum,
+      "Experimental MIC (uM)" = experimental,
+      "Source" = source,
+      "Packaged model (uM)" = model
+    ),
+  digits = 2
+)
+```
+
+# Replicate Figure 4D: growth delay
+
+The growth delay is the extra time a surviving culture needs to reach a given
+density compared with the lowest LL37 concentration of the same inoculum. Once
+the peptide is depleted the culture grows exponentially at `kD`, so the delay
+does not depend on the density threshold chosen; the threshold used here is
+OD600 = 0.1 (6.09 x 10^7 cells/mL), the `T0.1` of the plate analysis. The
+reference concentrations are the lowest data points of each series in
+Figure 4D (digitised: 0.56, 0.62 and 0.67 uM).
+
+```{r fig4d, fig.width = 6, fig.height = 4}
+threshold <- 0.1 * 6.09e8
+series <- data.frame(b0 = c(0.96e6, 3.25e6, 6.09e6), p_ref = c(0.56, 0.62, 0.67))
+conc_grid <- seq(0.5, 1.35, by = 0.01)
+grid <- bind_rows(
+  tidyr::crossing(series, p0 = round(conc_grid, 2)) |>
+    filter(p0 >= p_ref, p0 < vapply(b0, mic_closed_form, numeric(1)) - 0.02),
+  series |> mutate(p0 = p_ref)
+) |>
+  distinct()
+
+sim4d <- solve_wells(b0 = grid$b0, p0 = grid$p0, times = seq(0, 2500, by = 1))
+t_threshold <- sim4d |>
+  group_by(id, b0, p0) |>
+  summarise(
+    t_cross = {
+      k <- which(bacteria >= threshold)[1]
+      # Interpolate log density linearly between the bracketing grid points.
+      time[k - 1] + (log(threshold) - log(bacteria[k - 1])) /
+        (log(bacteria[k]) - log(bacteria[k - 1])) * (time[k] - time[k - 1])
+    },
+    .groups = "drop"
+  )
+stopifnot(!anyNA(t_threshold$t_cross))
+
+delay <- t_threshold |>
+  inner_join(series, by = "b0") |>
+  group_by(b0) |>
+  mutate(delay = t_cross - t_cross[abs(p0 - p_ref) < 1e-9]) |>
+  ungroup() |>
+  mutate(series = factor(paste0(b0 / 1e6, " x 10^6 cells/mL")))
+
+fig4d_digitised <- data.frame(
+  b0 = c(0.96e6, 0.96e6, 0.96e6, 3.25e6, 3.25e6, 3.25e6, 6.09e6, 6.09e6),
+  p0 = c(0.8, 0.9, 1.0, 1.0, 1.2, 1.35, 1.0, 1.35),
+  delay_figure = c(100, 230, 490, 75, 180, 400, 25, 105)
+)
+
+ggplot(delay, aes(p0, delay, colour = series)) +
+  geom_line() +
+  geom_point(
+    data = fig4d_digitised |> mutate(series = factor(paste0(b0 / 1e6, " x 10^6 cells/mL"))),
+    aes(p0, delay_figure), shape = 4, size = 2
+  ) +
+  coord_cartesian(ylim = c(0, 600)) +
+  labs(
+    x = "[LL37] (uM)", y = "Growth delay (min)", colour = NULL,
+    caption = "Lines: packaged model. Crosses: theory curves digitised from Figure 4D."
+  )
+```
+
+*Replicates Figure 4D of Snoussi 2018 (theory curves).*
+
+```{r fig4d-compare}
+fig4d_cmp <- fig4d_digitised |>
+  inner_join(select(delay, b0, p0, delay), by = c("b0", "p0")) |>
+  mutate(diff_min = delay - delay_figure)
+stopifnot(nrow(fig4d_cmp) == nrow(fig4d_digitised))
+knitr::kable(
+  fig4d_cmp |>
+    mutate(
+      b0 = b0 / 1e6,
+      delay = round(delay),
+      diff_min = round(diff_min)
+    ) |>
+    rename(
+      "Inoculum (10^6 cells/mL)" = b0,
+      "[LL37] (uM)" = p0,
+      "Figure 4D theory (min)" = delay_figure,
+      "Packaged model (min)" = delay,
+      "Difference (min)" = diff_min
+    )
+)
+```
+
+The delay rises steeply as the concentration approaches the MIC of each
+inoculum and falls with inoculum size at a fixed concentration, as in
+Figure 4D. The steep part of the 0.96 x 10^6 cells/mL curve is sensitive to
+small reading errors in the digitised concentration, so the comparison is
+asserted on the flatter points and on the ordering of the three series.
+
+```{r fig4d-assert}
+flat <- filter(fig4d_cmp, delay_figure <= 250)
+stopifnot(
+  max(abs(flat$diff_min)) < 40,
+  # At 1.0 uM the delay falls with inoculum size.
+  with(
+    filter(delay, abs(p0 - 1.0) < 1e-9),
+    all(diff(delay[order(b0)]) < 0)
+  )
+)
+```
+
+# Assumptions and deviations
+
+* **Units of `N`.** The paper gives `N` as molecules per killed cell with
+  `[B]` in cells/mL and `[P]` in uM. The model divides `N` by
+  6.02214076 x 10^14 molecules/mL per umol/L so that Equation 2 is in uM/min.
+  The paper does not print this conversion, but the reproduced Figure 4B-D and
+  the stated dilute-limit MIC confirm it.
+* **Inoculum as `INOC_LOG10CFU`.** The paper's inocula are cells/mL from
+  hemocytometer-calibrated OD600, not plated CFU. Each counted cell is treated
+  as one viable, growing cell, so the starting density is supplied as
+  `INOC_LOG10CFU = log10(cells/mL)`.
+* **Peptide as a bolus.** The initial LL37 concentration is given as a bolus
+  into `central` at time 0, in umol/L. The paper reports the peptide was stable
+  at 37 degrees C over the experiment (Appendix 2), and the model has no
+  degradation term.
+* **No variability.** The paper fitted the two unknown parameters by least
+  squares to the average MIC (Mathematica `FindMinimum`) and reports no
+  between-well variability, residual error or parameter uncertainty, so the
+  model is deterministic.
+* **Figure digitisation.** The Figure 4B landmarks, Figure 4C theory and
+  experimental points, and Figure 4D theory curves and reference
+  concentrations were digitised by the maintainers from the published figure
+  and are approximate. Figure 4D's reference is "the lowest AMP concentration
+  (row H)" of each column; the concentrations used here are read from the first
+  data point of each series.
+* **No PKNCA analysis.** The model has no pharmacokinetics in the usual sense
+  (free peptide is lost only by sequestration into killed cells), so it is
+  validated against the conserved quantity, the closed-form MIC and the
+  published figures rather than by non-compartmental analysis.
+* **Dense cultures.** The model was fitted to inocula up to about
+  6 x 10^6 cells/mL and under-predicts the MICs measured at 12.2 and
+  24.4 x 10^6 cells/mL; these are reported above but not used as a gate.

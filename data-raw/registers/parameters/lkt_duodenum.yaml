@@ -1,5 +1,6 @@
 names:
 - lkt_duodenum
+- kt_duodenum
 type: log-transformed-pk
 role: First-order rate constant for luminal transit out of the `duodenum` into the
   next small-intestinal segment (1 / time).

@@ -73,7 +73,7 @@ Balakirouchenane_2020_dabrafenib <- function() {
         "Median-centred at MAGE = 61.2 years (Table 2 footnote; the Table 1",
         "cohort median) and applied as a linear deviation on both dabrafenib",
         "CL/F and hydroxy-dabrafenib CLm/F, e.g.",
-        "cl *= (1 + e_age_cl * (AGE - 61.2) / 61.2) with e_age_cl = -0.536.",
+        "cl *= (1 + cov_age_cl * (AGE - 61.2) / 61.2) with cov_age_cl = -0.536.",
         "Table 2 prints the two coefficients without a sign (0.536 and 0.589);",
         "they are encoded NEGATIVE because every statement in the paper has",
         "clearance falling with age: Results 2.2.1 ('CL/F is reduced ... by 55%",
@@ -250,9 +250,9 @@ Balakirouchenane_2020_dabrafenib <- function() {
     # Table 2 prints the age coefficients unsigned; they are negative, as the
     # paper's own 20-vs-90-year clearance decreases (55% and 51%) and its
     # Figure 3 AUCs require (see covariateData$AGE$notes).
-    e_age_cl <- -0.536; label("Linear age effect on dabrafenib CL/F per unit relative deviation from 61.2 years (unitless)") # Table 2 'theta age/(CL/F) 0.536' (RSE 28.4%), sign from Results 2.2.1
-    e_age_cl_ohdab <- -0.589; label("Linear age effect on hydroxy-dabrafenib CLm/F per unit relative deviation from 61.2 years (unitless)") # Table 2 'theta age/(CLm/F) 0.589' (RSE 33.6%), sign from Results 2.2.1
-    e_sexf_cl <- 0.832; label("Multiplicative factor on dabrafenib CL/F for women vs men (unitless)") # Table 2 'theta sex/(CL/F) 0.832' (RSE 6.4%); bootstrap median 0.829
+    cov_age_cl <- -0.536; label("Linear age effect on dabrafenib CL/F per unit relative deviation from 61.2 years (unitless)") # Table 2 'theta age/(CL/F) 0.536' (RSE 28.4%), sign from Results 2.2.1
+    cov_age_cl_ohdab <- -0.589; label("Linear age effect on hydroxy-dabrafenib CLm/F per unit relative deviation from 61.2 years (unitless)") # Table 2 'theta age/(CLm/F) 0.589' (RSE 33.6%), sign from Results 2.2.1
+    cov_sexf_cl <- 0.832; label("Multiplicative factor on dabrafenib CL/F for women vs men (unitless)") # Table 2 'theta sex/(CL/F) 0.832' (RSE 6.4%); bootstrap median 0.829
 
     # ---- Inter-individual variability (Table 2) ----
     # Reported as CV%; on the exponential-eta scale omega^2 = log(1 + CV^2).
@@ -301,12 +301,12 @@ Balakirouchenane_2020_dabrafenib <- function() {
     ka <- exp(lka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl + iov_cl) *
-      (1 + e_age_cl * (AGE - ageMedian) / ageMedian) * e_sexf_cl^SEXF
+      (1 + cov_age_cl * (AGE - ageMedian) / ageMedian) * cov_sexf_cl^SEXF
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
     cl_ohdab <- exp(lcl_ohdab + etalcl_ohdab) *
-      (1 + e_age_cl_ohdab * (AGE - ageMedian) / ageMedian)
+      (1 + cov_age_cl_ohdab * (AGE - ageMedian) / ageMedian)
     vc_ohdab <- exp(lvc_ohdab + etalvc_ohdab)
     q_ohdab <- exp(lq_ohdab)
     vp_ohdab <- exp(lvp_ohdab)

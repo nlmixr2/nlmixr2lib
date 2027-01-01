@@ -36,4 +36,7 @@ test_that("shard 4 of the model database satisfies the naming conventions", {
     paste0(.err$model, " [", .err$category, "] ", .err$name, ": ", .err$message)
   }
   expect_identical(.errText, character(0))
+  # The naming checks answer the same from a model's cached facts as from the
+  # model, for every model: buildModelDb() re-checks names from those facts.
+  expect_identical(attr(res, "factsMismatch"), character(0))
 })

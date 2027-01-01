@@ -78,6 +78,8 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     notes = "Patients with primary hyperoxaluria type 1 and at least one post-baseline spot Uox/Cr value from PHYOX2 (NCT03847909), PHYOX3 (NCT04042402) and PHYOX8 (NCT05001269). Age subgroups: 2 to <6 y (n=8), 6 to <9 y (n=5), 9 to <12 y (n=5), 12 to <18 y (n=6), >=18 y (n=17). The PK layer of this model was estimated on the larger 148-participant PK dataset; see modellib('Zhang_2025_nedosiran'). Baseline demographics are Supplementary Table S2 of Zhang 2025."
   )
 
+  paper_specific_parameters <- c("logitf_absorption_slow")
+
   ini({
     # ---------------------------------------------------------------
     # PK layer (Zhang 2025 Table 2) -- identical to the standalone
@@ -91,23 +93,23 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     lvmax <- log(3.37);   label("Maximum rate of saturable elimination (mg/h)")              # Table 2: Vmax = 3.37 mg/h (RSE 20.9%, 95% CI 1.99-4.75)
     lkm   <- log(248);    label("Michaelis-Menten constant for saturable elimination (ng/mL)") # Table 2: KM = 248 ng/mL (RSE 26.7%, 95% CI 118-378)
 
-    lka1     <- log(0.212);   label("First-order absorption/transit rate constant, slow pathway (1/h)") # Table 2: ka1 = 0.212 1/h (RSE 6.78%, 95% CI 0.184-0.240)
-    lka2     <- log(14.9);    label("First-order absorption/transit rate constant, fast pathway (1/h)") # Table 2: ka2 = 14.9 1/h (RSE 4.48%, 95% CI 13.6-16.2)
-    logitffo <- 0.8094862;    label("Logit of the fraction of the dose absorbed via the slow pathway (unitless)") # Table 2: FR1 = 0.692 (RSE 2.20%, 95% CI 0.662-0.721); qlogis(0.692) = 0.8094862
+    lktr     <- log(0.212);   label("First-order absorption/transit rate constant, slow pathway (1/h)") # Table 2: ka1 = 0.212 1/h (RSE 6.78%, 95% CI 0.184-0.240)
+    lktr_depot2     <- log(14.9);    label("First-order absorption/transit rate constant, fast pathway (1/h)") # Table 2: ka2 = 14.9 1/h (RSE 4.48%, 95% CI 13.6-16.2)
+    logitf_absorption_slow <- 0.8094862;    label("Logit of the fraction of the dose absorbed via the slow pathway (unitless)") # Table 2: FR1 = 0.692 (RSE 2.20%, 95% CI 0.662-0.721); qlogis(0.692) = 0.8094862
 
-    e_wt_cl_q     <- fixed(0.750); label("Allometric exponent on CL/F and Q/F (unitless)")             # Table 2: CL.BW = 0.750, shared by CL/F and Q/F per the covariate-formula footnote
-    e_wt_vc_vp    <- fixed(1.00);  label("Allometric exponent on Vc/F and Vp/F (unitless)")            # Table 2: V.BW = 1.00, shared by Vc/F and Vp/F per the covariate-formula footnote
-    e_wt_ka       <- -0.221;       label("Body-weight exponent shared by ka1 and ka2 (unitless)")      # Table 2: ka.BW = -0.221 (RSE 47.9%, 95% CI -0.428 to 0.0135)
-    e_wt_vmax     <- 0.492;        label("Body-weight exponent on Vmax (unitless)")                    # Table 2: Vmax.BW = 0.492 (RSE 14.2%, 95% CI 0.355-0.629)
-    e_crcl_cl     <- 0.969;        label("eGFR exponent on CL/F (unitless)")                           # Table 2: CL.EGFR = 0.969 (RSE 11.6%, 95% CI 0.749-1.19)
-    e_crcl_vc     <- 0.174;        label("eGFR exponent on Vc/F (unitless)")                           # Table 2: Vc.EGFR = 0.174 (RSE 18.1%, 95% CI 0.112-0.236)
-    e_ph1_ka1 <- 1.32;         label("Multiplicative factor on ka1 for primary hyperoxaluria type 1 (unitless)") # Table 2: ka1.PH = 1.32 (RSE 9.66%, 95% CI 1.07-1.57); enters as ka1.PH^PH
+    cov_wt_cl_q     <- fixed(0.750); label("Allometric exponent on CL/F and Q/F (unitless)")             # Table 2: CL.BW = 0.750, shared by CL/F and Q/F per the covariate-formula footnote
+    cov_wt_vc_vp    <- fixed(1.00);  label("Allometric exponent on Vc/F and Vp/F (unitless)")            # Table 2: V.BW = 1.00, shared by Vc/F and Vp/F per the covariate-formula footnote
+    cov_wt_ka       <- -0.221;       label("Body-weight exponent shared by ka1 and ka2 (unitless)")      # Table 2: ka.BW = -0.221 (RSE 47.9%, 95% CI -0.428 to 0.0135)
+    cov_wt_vmax     <- 0.492;        label("Body-weight exponent on Vmax (unitless)")                    # Table 2: Vmax.BW = 0.492 (RSE 14.2%, 95% CI 0.355-0.629)
+    cov_crcl_cl     <- 0.969;        label("eGFR exponent on CL/F (unitless)")                           # Table 2: CL.EGFR = 0.969 (RSE 11.6%, 95% CI 0.749-1.19)
+    cov_crcl_vc     <- 0.174;        label("eGFR exponent on Vc/F (unitless)")                           # Table 2: Vc.EGFR = 0.174 (RSE 18.1%, 95% CI 0.112-0.236)
+    cov_ph1_ktr <- 1.32;         label("Multiplicative factor on ka1 for primary hyperoxaluria type 1 (unitless)") # Table 2: ka1.PH = 1.32 (RSE 9.66%, 95% CI 1.07-1.57); enters as ka1.PH^PH
 
     etalvc       ~ 0.0749600   # Table 2: Vc/F.IIV = 27.9 CV% (shrinkage 23.7%); log(1 + 0.279^2)
-    etalka1      ~ 0.2175672   # Table 2: ka1.IIV  = 49.3 CV% (shrinkage 16.8%); log(1 + 0.493^2)
-    etalka2      ~ 0.2508801   # Table 2: ka2.IIV  = 53.4 CV% (shrinkage 8.94%); log(1 + 0.534^2)
+    etalktr      ~ 0.2175672   # Table 2: ka1.IIV  = 49.3 CV% (shrinkage 16.8%); log(1 + 0.493^2)
+    etalktr_depot2      ~ 0.2508801   # Table 2: ka2.IIV  = 53.4 CV% (shrinkage 8.94%); log(1 + 0.534^2)
     etalvmax     ~ 0.1161826   # Table 2: Vmax.IIV = 35.1 CV% (shrinkage 11.5%); log(1 + 0.351^2)
-    etalogitffo  ~ 0.116964    # Table 2: FR1.IIV = 0.342 SD, additive on the logit scale (shrinkage 35.4%); 0.342^2
+    etalogitf_absorption_slow  ~ 0.116964    # Table 2: FR1.IIV = 0.342 SD, additive on the logit scale (shrinkage 35.4%); 0.342^2
 
     expSd <- 0.3010484; label("Exponential residual error SD on the log scale for nedosiran; log ng/mL (unitless)") # Table 2: ExpError = 30.8 CV% (shrinkage 12.6%); sqrt(log(1 + 0.308^2))
 
@@ -128,7 +130,7 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     lkout  <- fixed(-6.208673);         label("First-order elimination rate constant of the Uox/Cr pool (1/h)")   # Table 3: kout = 0.338 1/wk; log(0.338 / 168) = -6.208673
     lke0   <- fixed(-8.576964);         label("Effect-compartment equilibration rate constant (1/h)")              # Table 3: Lambda = 21.9 wk equilibration half-life; ke0 = log(2)/Lambda per Fig. 1; log(log(2) / (21.9 * 168)) = -8.576964
 
-    e_age_rbase <- -0.450; label("Age exponent on the Uox/Cr baseline (unitless)") # Table 3: AGE.BSL = -0.450 (RSE 14.6%, 95% CI -0.578 to -0.321)
+    cov_age_rbase <- -0.450; label("Age exponent on the Uox/Cr baseline (unitless)") # Table 3: AGE.BSL = -0.450 (RSE 14.6%, 95% CI -0.578 to -0.321)
 
     etalrbase ~ 0.1638894  # Table 3: BSL.IIV  = 42.2 CV% (shrinkage 4.42%); log(1 + 0.422^2)
     etalic50  ~ 0.5457510  # Table 3: IC50.IIV = 85.2 CV% (shrinkage 34.1%); log(1 + 0.852^2)
@@ -143,15 +145,15 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     #    the full transcription, including the note that the printed
     #    Vmax formula omits its Vmax.BW superscript.
     # ==================================================================
-    cl   <- exp(lcl)                 * (WT / 70)^e_wt_cl_q  * (CRCL / 90)^e_crcl_cl
-    vc   <- exp(lvc + etalvc)        * (WT / 70)^e_wt_vc_vp * (CRCL / 90)^e_crcl_vc
-    q    <- exp(lq)                  * (WT / 70)^e_wt_cl_q
-    vp   <- exp(lvp)                 * (WT / 70)^e_wt_vc_vp
-    ka1  <- exp(lka1 + etalka1)      * (WT / 70)^e_wt_ka * e_ph1_ka1^DIS_PH1
-    ka2  <- exp(lka2 + etalka2)      * (WT / 70)^e_wt_ka
-    vmax <- exp(lvmax + etalvmax)    * (WT / 70)^e_wt_vmax
+    cl   <- exp(lcl)                 * (WT / 70)^cov_wt_cl_q  * (CRCL / 90)^cov_crcl_cl
+    vc   <- exp(lvc + etalvc)        * (WT / 70)^cov_wt_vc_vp * (CRCL / 90)^cov_crcl_vc
+    q    <- exp(lq)                  * (WT / 70)^cov_wt_cl_q
+    vp   <- exp(lvp)                 * (WT / 70)^cov_wt_vc_vp
+    ktr  <- exp(lktr + etalktr)      * (WT / 70)^cov_wt_ka * cov_ph1_ktr^DIS_PH1
+    ktr_depot2  <- exp(lktr_depot2 + etalktr_depot2)      * (WT / 70)^cov_wt_ka
+    vmax <- exp(lvmax + etalvmax)    * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm)
-    ffo  <- expit(logitffo + etalogitffo)
+    f_absorption_slow  <- expit(logitf_absorption_slow + etalogitf_absorption_slow)
 
     # ==================================================================
     # 2. PD layer -- individual parameters. The covariate formula is the
@@ -165,7 +167,7 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     hill  <- exp(lhill)
     kout  <- exp(lkout)
     ke0   <- exp(lke0)
-    rbase <- exp(lrbase + etalrbase) * (AGE / 6)^e_age_rbase
+    rbase <- exp(lrbase + etalrbase) * (AGE / 6)^cov_age_rbase
     kin   <- kout * rbase
 
     # ==================================================================
@@ -184,18 +186,19 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     #    as. The canonical sigmoidal Imax form is used here. See the
     #    vignette's Assumptions and deviations section.
     # ==================================================================
-    eff <- imax * effect^hill / (effect^hill + ic50^hill)
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    eff <- imax * max(effect, 0)^hill / (max(effect, 0)^hill + ic50^hill)
 
     # ==================================================================
     # 5. ODE system (Zhang 2025 Fig. 1 schematic).
     # ==================================================================
-    d/dt(depot)       <- -ka1 * depot
-    d/dt(transit1)    <-  ka1 * depot - ka1 * transit1
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(transit2)    <-  ka2 * depot2 - ka2 * transit2
-    d/dt(transit3)    <-  ka2 * transit2 - ka2 * transit3
-    d/dt(transit4)    <-  ka2 * transit3 - ka2 * transit4
-    d/dt(central)     <-  ka1 * transit1 + ka2 * transit4 -
+    d/dt(depot)       <- -ktr * depot
+    d/dt(transit1)    <-  ktr * depot - ktr * transit1
+    d/dt(depot2)      <- -ktr_depot2 * depot2
+    d/dt(transit2)    <-  ktr_depot2 * depot2 - ktr_depot2 * transit2
+    d/dt(transit3)    <-  ktr_depot2 * transit2 - ktr_depot2 * transit3
+    d/dt(transit4)    <-  ktr_depot2 * transit3 - ktr_depot2 * transit4
+    d/dt(central)     <-  ktr * transit1 + ktr_depot2 * transit4 -
       (cl / vc) * central -
       (q / vc) * central + (q / vp) * peripheral1 -
       vmax * Cc / (km + Cc)
@@ -215,8 +218,8 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     #    injected amount (cmt = "depot" and cmt = "depot2"); the f()
     #    multipliers below perform the FR1 / (1 - FR1) split.
     # ==================================================================
-    f(depot)  <- ffo
-    f(depot2) <- 1 - ffo
+    f(depot)  <- f_absorption_slow
+    f(depot2) <- 1 - f_absorption_slow
 
     # ==================================================================
     # 8. Observations and residual error.

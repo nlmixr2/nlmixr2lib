@@ -65,11 +65,11 @@ table below collects them in one place.
 | Survival function `S(t) = exp(-integral_0^t h(u) du)` | n/a | Methods Equation 1 |
 | Piecewise step-function hazard, 5 intervals | n/a | Methods Equation 2; Figure 1 (graphical) |
 | Time cut-offs (5, 8, 25, 100 days) | n/a | Methods, "Development of the base model" (5 intervals after stepwise removal from a 15-step start; OFV-guided) |
-| `h1` baseline hazard for t <= 5 days | 0.00465 | Table 3, row 1 |
-| `h2` baseline hazard for 5 < t <= 8 days | 0.05780 | Table 3, row 2 |
-| `h3` baseline hazard for 8 < t <= 25 days | 0.01870 | Table 3, row 3 |
-| `h4` baseline hazard for 25 < t <= 100 days | 0.00470 | Table 3, row 4 |
-| `h5` baseline hazard for t > 100 days | 0.00013 | Table 3, row 5 |
+| `haz_base_day0to5` baseline hazard for t <= 5 days | 0.00465 | Table 3, row 1 |
+| `haz_base_day5to8` baseline hazard for 5 < t <= 8 days | 0.05780 | Table 3, row 2 |
+| `haz_base_day8to25` baseline hazard for 8 < t <= 25 days | 0.01870 | Table 3, row 3 |
+| `haz_base_day25to100` baseline hazard for 25 < t <= 100 days | 0.00470 | Table 3, row 4 |
+| `haz_base_day100plus` baseline hazard for t > 100 days | 0.00013 | Table 3, row 5 |
 | No IIV (`OMEGA` not estimated) | n/a | Methods, "Development of the base model": "as only one observation was available per individual, random effects on the baseline hazard could not be estimated" |
 | No residual error (`$EST METHOD=0 LIKE`) | n/a | Methods, "Software and estimation method" |
 | Covariate screen result: 15 candidate covariates, none retained | n/a | Table 4 (univariate dOFV ranges 0.04-4.80); Results, "Covariate model"; Figure 3 (XV-SCM); Figure 4 (boot-SCM) |

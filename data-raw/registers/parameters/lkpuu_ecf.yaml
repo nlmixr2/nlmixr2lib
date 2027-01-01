@@ -1,0 +1,29 @@
+names:
+- lkpuu_ecf
+- kpuu_ecf
+type: paper-named-param
+role: Unbound steady-state partition coefficient between brain extracellular fluid
+  and plasma, `Kp,uu = Cu,ECF,ss / Cu,plasma,ss = CLin / CLout`; a value below unity
+  indicates net efflux at the blood-brain barrier and a value above unity net influx.
+  The bare form `kpuu_ecf` is used inside `model()`; `lkpuu_ecf` is its log, used when
+  the source estimates it with log-normal inter-individual variability (`etalkpuu_ecf`).
+source_aliases:
+- alias: Kp,uu,brain
+  note: '`Kp,uu,brain` -- Chen 2017 Table 1 and Equation 8 (`CLin / CLout`), estimated
+    with its own IIV so that the efflux clearance is `clout <- clin / kpuu_ecf`;
+    `Chen_2017_atenolol_rat.R`.'
+  from: bullet
+example_models:
+- Chen_2017_atenolol_rat.R
+- Hirasawa_2022_atenolol_microdialysis_rat_pbpk.R
+- Gulave_2025_morphine_pbpk.R
+- Saleh_2021_atenolol_rat_pbpk.R
+notes: The partition is unbound-brain-ECF to unbound-plasma. Pairs with the `ecf`
+  compartment and the plasma-to-ECF influx clearance `lclin`; the efflux clearance
+  is commonly derived as `clout <- clin / kpuu_ecf`. Cross-references the `ecf` and
+  `brain_ecf` compartments - a whole-body PBPK model that resolves several extracellular-fluid
+  sites should qualify the site rather than reuse this bare name. Already shipped as
+  a fixed or algebraic quantity across the Hirasawa 2022, Saleh 2021 / 2023, Gulave
+  2025 and Sun 2025 brain-PBPK models; registering the name renames none of them.
+gloss: canonical unbound brain-ECF-to-plasma partition coefficient
+section: Paper-named mechanistic parameters

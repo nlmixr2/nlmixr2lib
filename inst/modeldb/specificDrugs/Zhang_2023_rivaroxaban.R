@@ -30,7 +30,7 @@ Zhang_2023_rivaroxaban <- function() {
       notes = paste(
         "Reported as eGFR in mL/min (Table 1 median 73.27, range 20.40-113.71,",
         "mean 71.65 +/- 22.09 mL/min; estimating equation not stated by authors).",
-        "Enters CL/F as (CRCL / 73.275)^e_crcl_cl using the 3-decimal median",
+        "Enters CL/F as (CRCL / 73.275)^cov_crcl_cl using the 3-decimal median",
         "73.275 printed in the final CL/F equation (Results p. 70). Patients",
         "with CrCl < 15 mL/min or on dialysis were excluded."
       ),
@@ -43,8 +43,8 @@ Zhang_2023_rivaroxaban <- function() {
       reference_category = NULL,
       notes = paste(
         "Reported in umol/L (Table 1 median 13.63, range 1.98-51.60, mean",
-        "15.55 +/- 8.87 umol/L). Enters CL/F as (TBILI / 13.63)^(-e_tbili_cl)",
-        "with e_tbili_cl = 0.246 per Table 2 and the final CL/F equation (Results p. 70)."
+        "15.55 +/- 8.87 umol/L). Enters CL/F as (TBILI / 13.63)^(-cov_tbili_cl)",
+        "with cov_tbili_cl = 0.246 per Table 2 and the final CL/F equation (Results p. 70)."
       ),
       source_name = "TBIL"
     ),
@@ -59,7 +59,7 @@ Zhang_2023_rivaroxaban <- function() {
         "Matches the canonical orientation directly (Methods p. 68: 'COVgene = 0'",
         "for homozygous wild type and 'COVgene = 1' for heterozygous and homozygous",
         "mutation; Results p. 70: 'rs42 = 1 denotes CT and TT expression'). Enters",
-        "CL/F as (1 + SNP_ABCB1_RS1045642 * e_snp_abcb1_rs1045642_cl)."
+        "CL/F as (1 + SNP_ABCB1_RS1045642 * cov_snp_abcb1_rs1045642_cl)."
       ),
       source_name = "rs42"
     )
@@ -187,9 +187,9 @@ Zhang_2023_rivaroxaban <- function() {
     lvc <- log(42.9); label("Apparent volume of distribution; V/F (L)") # Table 2 'V/F (L)' = 42.9 (5% RSE), bootstrap median 43.13 (38.41-47.36)
 
     # Covariate effects on CL/F (Results p. 70 final equation & Table 2).
-    e_crcl_cl <- 0.528; label("Power exponent of eGFR on CL/F (unitless)") # Table 2 'theta EGFR-CL' = 0.528 (18% RSE), bootstrap median 0.537 (0.335-0.721)
-    e_tbili_cl <- 0.246; label("Magnitude of negative power exponent of total bilirubin on CL/F (unitless)") # Table 2 'theta TBIL-CL' = 0.246 (25% RSE), entering as (TBIL/13.63)^(-theta) in Results p. 70 equation
-    e_snp_abcb1_rs1045642_cl <- 0.257; label("Fractional increase in CL/F for ABCB1 rs1045642 CT/TT carriers vs CC (unitless)") # Table 2 'theta rs42-CL' = 0.257 (39% RSE), bootstrap median 0.26 (0.056-0.457)
+    cov_crcl_cl <- 0.528; label("Power exponent of eGFR on CL/F (unitless)") # Table 2 'theta EGFR-CL' = 0.528 (18% RSE), bootstrap median 0.537 (0.335-0.721)
+    cov_tbili_cl <- 0.246; label("Magnitude of negative power exponent of total bilirubin on CL/F (unitless)") # Table 2 'theta TBIL-CL' = 0.246 (25% RSE), entering as (TBIL/13.63)^(-theta) in Results p. 70 equation
+    cov_snp_abcb1_rs1045642_cl <- 0.257; label("Fractional increase in CL/F for ABCB1 rs1045642 CT/TT carriers vs CC (unitless)") # Table 2 'theta rs42-CL' = 0.257 (39% RSE), bootstrap median 0.26 (0.056-0.457)
 
     # IIV on CL/F. Eta on V/F was removed in the final model due to 63.8%
     # shrinkage (Results p. 70). Table 2 reports the raw NONMEM OMEGA variance
@@ -212,9 +212,9 @@ Zhang_2023_rivaroxaban <- function() {
   model({
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (CRCL / 73.275)^e_crcl_cl *
-      (TBILI / 13.63)^(-e_tbili_cl) *
-      (1 + SNP_ABCB1_RS1045642 * e_snp_abcb1_rs1045642_cl)
+      (CRCL / 73.275)^cov_crcl_cl *
+      (TBILI / 13.63)^(-cov_tbili_cl) *
+      (1 + SNP_ABCB1_RS1045642 * cov_snp_abcb1_rs1045642_cl)
     vc <- exp(lvc)
 
     kel <- cl / vc

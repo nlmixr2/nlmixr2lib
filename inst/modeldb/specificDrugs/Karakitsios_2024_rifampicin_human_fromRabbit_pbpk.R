@@ -30,7 +30,7 @@ Karakitsios_2024_rifampicin_human_fromRabbit_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
-  paper_specific_parameters <- c("ph_ew")
+  paper_specific_parameters <- c("ph_ew", "ph_lesion")
 
   compartmentData <- list(
     depot = list(analyte = "rifampicin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -99,9 +99,9 @@ Karakitsios_2024_rifampicin_human_fromRabbit_pbpk <- function() {
     # 3. Species-related lung physiology for humans (Table S4).
     # =====================================================================
     q_lung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
-    v_pb      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
-    v_ew      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
-    v_iw      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
+    v_pulmonary_blood      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
+    v_lung_extracellular_water      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
+    v_lung_intracellular_water      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
     sa_cells  <- fixed(96)         ; label("Surface area of lung cells SAcells (m^2)")      # Table S4 human surface area of lung cells = 96 m^2
     ph_plasma <- fixed(7.4)        ; label("Plasma pH (unitless)")                          # Table S4 human pH plasma = 7.4
     ph_ew     <- fixed(7.4)        ; label("Lung extracellular-water pH (unitless)")        # Table S4 human pH EW-Lung = 7.4
@@ -170,7 +170,7 @@ Karakitsios_2024_rifampicin_human_fromRabbit_pbpk <- function() {
     # 3. Lung constants (instantaneous PB-EW equilibrium; PS in mL/h).
     kewb     <- fu_plasma * fni_plasma / (fu_ew * fni_ew * bpr)
     ps_cells <- perm_cells * sa_cells * 1e4
-    v_ew_eff <- v_ew + v_pb / kewb
+    v_ew_eff <- v_lung_extracellular_water + v_pulmonary_blood / kewb
 
     cblood <- central / vc * bpr
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
@@ -179,7 +179,7 @@ Karakitsios_2024_rifampicin_human_fromRabbit_pbpk <- function() {
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
       (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
-    d/dt(lung_iw) <- jcells / v_iw
+    d/dt(lung_iw) <- jcells / v_lung_intracellular_water
 
     # 5. Infected lung, equations (10) and (11).
     d/dt(lesion) <- rate_lesion * (lung_ew * fni_ew - fnifu_lesion * lesion)
@@ -190,14 +190,14 @@ Karakitsios_2024_rifampicin_human_fromRabbit_pbpk <- function() {
 
     c_lung_ew <- lung_ew / fu_ew
     c_lung_pb <- c_lung_ew / kewb
-    c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew + lung_iw * v_iw) /
-      (v_pb + v_ew + v_iw)
+    c_lung <- (c_lung_pb * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water + lung_iw * v_lung_intracellular_water) /
+      (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water)
     c_lesion <- lesion
     c_caseum <- caseum
 
-    cu_plasma <- Cc * fu_plasma
-    cu_ew     <- lung_ew
-    cu_lesion <- lesion * fu_lesion
-    cu_caseum <- caseum * fu_caseum
+    Cc_unbound <- Cc * fu_plasma
+    c_lung_ew_unbound     <- lung_ew
+    c_lesion_unbound <- lesion * fu_lesion
+    c_caseum_unbound <- caseum * fu_caseum
   })
 }

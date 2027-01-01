@@ -143,18 +143,18 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     # dataset, same ECF structure, which S1 calls 'the original one
     # compartment ECF model'), converted with the morphine free-base molar
     # mass 285.34 g/mol: 9.92 * 1000 / 285.34 = 34.77 nM.
-    lc50 <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
+    lkm_influx_bbb <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
 
     # ------------------------------------------------------------------
     # EEG PD -- Table 4, column 'ECPL1 selected model' (OFV 44748.0,
     # AIC 44770.0). Supplement S1 eqs 10-12.
     # ------------------------------------------------------------------
-    lk1e <- log(0.0393); label("Rate constant into and out of the transit compartment, k1e (1/min)") # Table 4: k1e = 0.0393 /min (CV 18%)
+    lkin_effect <- log(0.0393); label("Rate constant into and out of the transit compartment, k1e (1/min)") # Table 4: k1e = 0.0393 /min (CV 18%)
     lke0 <- log(0.0382); label("Rate constant out of the effect compartment, keo (1/min)") # Table 4: keo = 0.0382 /min (CV 14%)
     # Table 4 estimates separate k1e-Pgp and keo-Pgp values for the GF120918
     # arm; the log-ratio below reproduces them exactly when CONMED_ELACRIDAR = 1.
-    e_conmed_elacridar_k1e <- log(0.0565 / 0.0393); label("Log-ratio of k1e with GF120918 to k1e without (unitless)") # Table 4: k1e-Pgp = 0.0565 /min (CV 44%)
-    e_conmed_elacridar_ke0 <- log(0.016 / 0.0382); label("Log-ratio of keo with GF120918 to keo without (unitless)") # Table 4: keo-Pgp = 0.016 /min (CV 46%)
+    cov_conmed_elacridar_kin_effect <- log(0.0565 / 0.0393); label("Log-ratio of k1e with GF120918 to k1e without (unitless)") # Table 4: k1e-Pgp = 0.0565 /min (CV 44%)
+    cov_conmed_elacridar_ke0 <- log(0.016 / 0.0382); label("Log-ratio of keo with GF120918 to keo without (unitless)") # Table 4: keo-Pgp = 0.016 /min (CV 46%)
     le0 <- log(45.1); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 4: E0 = 45.1 uV (CV 4%)
     lemax <- log(27.9); label("Maximal morphine-induced increase in EEG amplitude, Emax (uV)") # Table 4: Emax = 27.9 uV (CV 23%)
     lec50 <- log(1270); label("Effect-compartment concentration giving half-maximal effect, EC50 (nM)") # Table 4: EC50 = 1270 nM (CV 52%)
@@ -214,10 +214,10 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
     NstarMax <- exp(lnstar_max + etalnstar_max)
-    c50 <- exp(lc50)
+    km_influx_bbb <- exp(lkm_influx_bbb)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
-      NstarMax * Cc / (c50 + Cc) -
+      NstarMax * Cc / (km_influx_bbb + Cc) -
       kefflux_bbb * brain_ecf
 
     Cbrain_ecf <- brain_ecf
@@ -226,11 +226,11 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     #   dCtrans/dt = k1e * (Cp - Ctrans)
     #   dCeff/dt   = k1e * Ctrans - keo * Ceff
     # as printed: the effect compartment is fed at k1e and drained at keo.
-    k1e <- exp(lk1e + e_conmed_elacridar_k1e * CONMED_ELACRIDAR)
-    ke0 <- exp(lke0 + e_conmed_elacridar_ke0 * CONMED_ELACRIDAR)
+    kin_effect <- exp(lkin_effect + cov_conmed_elacridar_kin_effect * CONMED_ELACRIDAR)
+    ke0 <- exp(lke0 + cov_conmed_elacridar_ke0 * CONMED_ELACRIDAR)
 
-    d/dt(effect1) <- k1e * (Cc - effect1)
-    d/dt(effect2) <- k1e * effect1 - ke0 * effect2
+    d/dt(effect1) <- kin_effect * (Cc - effect1)
+    d/dt(effect2) <- kin_effect * effect1 - ke0 * effect2
 
     # ---- EEG amplitude (Supplement S1 eq 12) ----
     e0 <- exp(le0 + etale0)

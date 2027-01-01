@@ -65,10 +65,10 @@ not the release fit. The same information is available programmatically via
 | Biexponential release, `Q(t) = Dose - Qb1 * exp(-kb1 * t) - (Dose - Qb1) * exp(-kb2 * t)` | n/a | Table 1, Biexponential row |
 | Implant load `Dose` (both models) | 150 mg (fixed) | Table 2 |
 | `lfdepot` (first-order; `Qmax / Dose`) | log(67.86 / 150) | Table 2 (Qmax = 67.86 mg); Section 3.1 ("45.3% of original LNG load") |
-| `lka` (first-order; `k1`) | log(0.0009) /day | Table 2 |
+| `lkrel` (first-order; `k1`) | log(0.0009) /day | Table 2 |
 | `logitfrel` (biexponential; `Qb1 / Dose`) | logit(44.64 / 150) | Table 2 (Qb1 = 44.64 mg) |
-| `lka_fast` (biexponential; `k1b`) | log(0.00127) /day | Table 2 |
-| `lka_slow` (biexponential; `k2b`) | log(8.985e-5) /day | Table 2 |
+| `lkrel_fast` (biexponential; `k1b`) | log(0.00127) /day | Table 2 |
+| `lkrel_slow` (biexponential; `k2b`) | log(8.985e-5) /day | Table 2 |
 | Residual error, inter-individual variability | none | Section 2.2 (unweighted nonlinear least squares; no variance reported) |
 
 Table 2 and Supplementary Table S1 print identical values for both models.
@@ -219,10 +219,10 @@ packaged as separate models, but they can be applied to the packaged models
 through `ini()`:
 
 ```{r sino}
-mod_fo_sino <- mod_fo |> rxode2::ini(lfdepot = log(75.6 / 150), lka = log(0.0008))
+mod_fo_sino <- mod_fo |> rxode2::ini(lfdepot = log(75.6 / 150), lkrel = log(0.0008))
 mod_be_sino <- mod_be |>
   rxode2::ini(logitfrel = log((14.95 / 150) / (1 - 14.95 / 150)),
-              lka_fast = log(0.0062), lka_slow = log(0.0002))
+              lkrel_fast = log(0.0062), lkrel_slow = log(0.0002))
 
 sim_sino <- dplyr::bind_rows(
   solve_release(mod_fo_sino, "depot", "First-order"),
@@ -248,7 +248,7 @@ released slowly. The packaged parameterisation reproduces that split:
 sino_theta <- mod_be_sino$theta
 sino_split <- c(
   fast_pool_pct = 100 * rxode2::expit(sino_theta[["logitfrel"]]),
-  fast_pool_mean_days = 1 / exp(sino_theta[["lka_fast"]])
+  fast_pool_mean_days = 1 / exp(sino_theta[["lkrel_fast"]])
 )
 sino_split
 # The paper's own figures: 9.97% of the load, over about 5 months (161 days).

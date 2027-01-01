@@ -251,9 +251,9 @@ Chen_2024_sertraline <- function() {
     # Allometric exponents. Methods 2.2 Formula (3) and Table 3 hold the
     # weight exponents at 0.75 for CL/F and 1 for V/F per Anderson and Holford
     # (2008), with no SE or bootstrap row.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F for WT/70, from Anderson and Holford 2008 (unitless)") # Table 3 / Formula 3 / Formula 6: 0.75 (fixed)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on V/F for WT/70, from Anderson and Holford 2008 (unitless)") # Table 3 / Formula 3 / Formula 7: 1 (fixed)
 
     # Concomitant-zopiclone effect on CL/F, entered in the linear-shift
@@ -261,7 +261,7 @@ Chen_2024_sertraline <- function() {
     # Results 3.2 Formula (6) prints (1 - 0.547 * ZOP); Abstract and Discussion
     # report the with:without zopiclone clearance ratio as 0.453:1, which
     # reproduces 1 - 0.547 = 0.453 exactly.
-    e_zop_cl <- -0.547
+    cov_zop_cl <- -0.547
     label("Proportional change in CL/F with concomitant zopiclone (fraction)") # Table 3: theta_ZOP = -0.547 (SE 19.0%; bootstrap median -0.550 [-0.727, -0.245]); Formula 6
 
     # Between-subject variability on CL/F only (Table 3 reports no omega on
@@ -291,8 +291,8 @@ Chen_2024_sertraline <- function() {
     #      CL/F = 74  * (weight/70)^0.75 * (1 - 0.547 * ZOP) * exp(etalcl)
     #      V/F  = 874 * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_zop_cl * CONMED_ZOPICLONE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_zop_cl * CONMED_ZOPICLONE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

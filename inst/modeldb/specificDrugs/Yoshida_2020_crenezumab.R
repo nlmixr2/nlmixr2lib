@@ -41,7 +41,7 @@ Yoshida_2020_crenezumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "The paper estimates a male deviation on Kdeg ('Sex (male) on Kdeg' = -0.16), shared by amyloid-beta(1-40) and (1-42). Encoded as (1 + e_sex_kdeg * (1 - SEXF)) so that the printed coefficient is used unchanged and females are the reference.",
+      notes = "The paper estimates a male deviation on Kdeg ('Sex (male) on Kdeg' = -0.16), shared by amyloid-beta(1-40) and (1-42). Encoded as (1 + cov_sex_kdeg * (1 - SEXF)) so that the printed coefficient is used unchanged and females are the reference.",
       source_name = "Sex"
     )
   )
@@ -50,25 +50,25 @@ Yoshida_2020_crenezumab <- function() {
     depot = list(analyte = "crenezumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "crenezumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "crenezumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_ab40 = list(
+    ab40_total = list(
       analyte = "amyloid-beta(1-40), total (free + crenezumab-bound)",
       units = "pmol",
       specimen = "plasma",
       verified = TRUE
     ),
-    total_ab40_peripheral = list(
+    ab40_peripheral_total = list(
       analyte = "amyloid-beta(1-40), total",
       units = "pmol",
       specimen = "tissue",
       verified = TRUE
     ),
-    total_ab42 = list(
+    ab42_total = list(
       analyte = "amyloid-beta(1-42), total (free + crenezumab-bound)",
       units = "pmol",
       specimen = "plasma",
       verified = TRUE
     ),
-    total_ab42_peripheral = list(
+    ab42_peripheral_total = list(
       analyte = "amyloid-beta(1-42), total",
       units = "pmol",
       specimen = "tissue",
@@ -80,10 +80,10 @@ Yoshida_2020_crenezumab <- function() {
   # TMDD approximation and their peripheral distribution compartments. The
   # ab40 / ab42 analyte tokens follow Ramakrishnan_2023_amyloid_qsp.R.
   paper_specific_compartments <- c(
-    "total_ab40",
-    "total_ab40_peripheral",
-    "total_ab42",
-    "total_ab42_peripheral"
+    "ab40_total",
+    "ab40_peripheral_total",
+    "ab42_total",
+    "ab42_peripheral_total"
   )
 
   population <- list(
@@ -126,13 +126,13 @@ Yoshida_2020_crenezumab <- function() {
     lvp_ab42 <- log(8.19); label("Peripheral distribution volume of amyloid-beta(1-42) (L)") # Table 2 Abeta(1-42) 'Vperiph (L)' 8.19
 
     # Covariate effects: power form on crenezumab parameters, linear form on amyloid-beta parameters (Table 2 footnote)
-    e_wt_cl <- 0.835; label("Power exponent of body weight on CLel (unitless)") # Table 2 'BWT (kg) on CLel' 0.835
-    e_wt_clint <- 0.474; label("Power exponent of body weight on CLint (unitless)") # Table 2 'BWT (kg) on CLint' 0.474
-    e_wt_vc <- 0.725; label("Power exponent of body weight on Vcent (unitless)") # Table 2 'BWT (kg) on Vcent' 0.725
-    e_age_rbase_ab40 <- 0.0037; label("Linear age effect on amyloid-beta(1-40) baseline (1/year)") # Table 2 Abeta(1-40) 'Age (year) on baseline' 0.0037
-    e_crcl_rbase_ab40 <- -0.0035; label("Linear GFR effect on amyloid-beta(1-40) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-40) 'GFR on baseline' -0.0035
-    e_crcl_rbase_ab42 <- -0.0048; label("Linear GFR effect on amyloid-beta(1-42) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-42) 'GFR on baseline' -0.0048
-    e_sex_kdeg <- -0.16; label("Male fractional change in Kdeg, shared by amyloid-beta(1-40) and (1-42) (unitless)") # Table 2 'Sex (male) on Kdeg' -0.16, footnote b
+    cov_wt_cl <- 0.835; label("Power exponent of body weight on CLel (unitless)") # Table 2 'BWT (kg) on CLel' 0.835
+    cov_wt_clint <- 0.474; label("Power exponent of body weight on CLint (unitless)") # Table 2 'BWT (kg) on CLint' 0.474
+    cov_wt_vc <- 0.725; label("Power exponent of body weight on Vcent (unitless)") # Table 2 'BWT (kg) on Vcent' 0.725
+    cov_age_rbase_ab40 <- 0.0037; label("Linear age effect on amyloid-beta(1-40) baseline (1/year)") # Table 2 Abeta(1-40) 'Age (year) on baseline' 0.0037
+    cov_crcl_rbase_ab40 <- -0.0035; label("Linear GFR effect on amyloid-beta(1-40) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-40) 'GFR on baseline' -0.0035
+    cov_crcl_rbase_ab42 <- -0.0048; label("Linear GFR effect on amyloid-beta(1-42) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-42) 'GFR on baseline' -0.0048
+    cov_sex_kdeg <- -0.16; label("Male fractional change in Kdeg, shared by amyloid-beta(1-40) and (1-42) (unitless)") # Table 2 'Sex (male) on Kdeg' -0.16, footnote b
 
     # Unit conversion for the binding terms (Kd in nM, crenezumab in mg/L)
     mw <- fixed(150000); label("Crenezumab molecular weight used for mass-to-molar conversion (g/mol)") # not printed in the paper; nominal IgG molecular weight
@@ -149,15 +149,15 @@ Yoshida_2020_crenezumab <- function() {
 
     # Residual error: not reported in the paper
     propSd <- fixed(0); label("Proportional residual error on serum crenezumab; not reported in source (fraction)") # not reported in the source
-    propSd_Ctotal_ab40 <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-40); not reported in source (fraction)") # not reported in the source
-    propSd_Ctotal_ab42 <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-42); not reported in source (fraction)") # not reported in the source
+    propSd_Cc_ab40_total <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-40); not reported in source (fraction)") # not reported in the source
+    propSd_Cc_ab42_total <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-42); not reported in source (fraction)") # not reported in the source
   })
 
   model({
     # Crenezumab individual parameters (power covariate form, reference 72.3 kg)
-    cl <- exp(lcl + etalcl) * (WT / 72.3)^e_wt_cl
-    clint <- exp(lclint + etalclint) * (WT / 72.3)^e_wt_clint
-    vc <- exp(lvc + etalvc) * (WT / 72.3)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 72.3)^cov_wt_cl
+    clint <- exp(lclint + etalclint) * (WT / 72.3)^cov_wt_clint
+    vc <- exp(lvc + etalvc) * (WT / 72.3)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
     ka <- exp(lka)
@@ -174,11 +174,11 @@ Yoshida_2020_crenezumab <- function() {
     kd_ab40 <- exp(lkd_ab40 + etalkd)
     kd_ab42 <- exp(lkd_ab42 + etalkd)
     rbase_ab40 <- exp(lrbase_ab40 + etalrbase_ab40) *
-      (1 + e_age_rbase_ab40 * (AGE - 72)) *
-      (1 + e_crcl_rbase_ab40 * (CRCL - 72.5))
+      (1 + cov_age_rbase_ab40 * (AGE - 72)) *
+      (1 + cov_crcl_rbase_ab40 * (CRCL - 72.5))
     rbase_ab42 <- exp(lrbase_ab42 + etalrbase_ab42) *
-      (1 + e_crcl_rbase_ab42 * (CRCL - 72.5))
-    sex_kdeg <- 1 + e_sex_kdeg * (1 - SEXF)
+      (1 + cov_crcl_rbase_ab42 * (CRCL - 72.5))
+    sex_kdeg <- 1 + cov_sex_kdeg * (1 - SEXF)
     kdeg_ab40 <- exp(lkdeg_ab40 + etalkdeg) * sex_kdeg
     kdeg_ab42 <- exp(lkdeg_ab42 + etalkdeg) * sex_kdeg
     q_ab40 <- exp(lq_ab40)
@@ -198,40 +198,40 @@ Yoshida_2020_crenezumab <- function() {
     # Michaelis-Menten approximation (Figure 1): the free fraction of each
     # amyloid-beta species is Kd / (Kd + Ccren) and the bound fraction
     # Ccren / (Kd + Ccren)
-    ffree_ab40 <- kd_ab40 / (kd_ab40 + Cc_nM)
-    ffree_ab42 <- kd_ab42 / (kd_ab42 + Cc_nM)
+    fu_ab40 <- kd_ab40 / (kd_ab40 + Cc_nM)
+    fu_ab42 <- kd_ab42 / (kd_ab42 + Cc_nM)
 
     # Target-mediated elimination of the complex (pmol/day); the matching loss
     # of crenezumab mass is (pmol/day) * mw * 1e-9 mg/pmol
-    tmde_ab40 <- kint * total_ab40 * (1 - ffree_ab40)
-    tmde_ab42 <- kint * total_ab42 * (1 - ffree_ab42)
+    tmde_ab40 <- kint * ab40_total * (1 - fu_ab40)
+    tmde_ab42 <- kint * ab42_total * (1 - fu_ab42)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1 -
       (tmde_ab40 + tmde_ab42) * mw * 1e-9
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(total_ab40) <- ksyn_ab40 - kdeg_ab40 * total_ab40 * ffree_ab40 - tmde_ab40 -
-      q_ab40 / vc * total_ab40 + q_ab40 / vp_ab40 * total_ab40_peripheral
-    d/dt(total_ab40_peripheral) <- q_ab40 / vc * total_ab40 - q_ab40 / vp_ab40 * total_ab40_peripheral
-    d/dt(total_ab42) <- ksyn_ab42 - kdeg_ab42 * total_ab42 * ffree_ab42 - tmde_ab42 -
-      q_ab42 / vc * total_ab42 + q_ab42 / vp_ab42 * total_ab42_peripheral
-    d/dt(total_ab42_peripheral) <- q_ab42 / vc * total_ab42 - q_ab42 / vp_ab42 * total_ab42_peripheral
+    d/dt(ab40_total) <- ksyn_ab40 - kdeg_ab40 * ab40_total * fu_ab40 - tmde_ab40 -
+      q_ab40 / vc * ab40_total + q_ab40 / vp_ab40 * ab40_peripheral_total
+    d/dt(ab40_peripheral_total) <- q_ab40 / vc * ab40_total - q_ab40 / vp_ab40 * ab40_peripheral_total
+    d/dt(ab42_total) <- ksyn_ab42 - kdeg_ab42 * ab42_total * fu_ab42 - tmde_ab42 -
+      q_ab42 / vc * ab42_total + q_ab42 / vp_ab42 * ab42_peripheral_total
+    d/dt(ab42_peripheral_total) <- q_ab42 / vc * ab42_total - q_ab42 / vp_ab42 * ab42_peripheral_total
 
-    total_ab40(0) <- rbase_ab40 * vc
-    total_ab40_peripheral(0) <- rbase_ab40 * vp_ab40
-    total_ab42(0) <- rbase_ab42 * vc
-    total_ab42_peripheral(0) <- rbase_ab42 * vp_ab42
+    ab40_total(0) <- rbase_ab40 * vc
+    ab40_peripheral_total(0) <- rbase_ab40 * vp_ab40
+    ab42_total(0) <- rbase_ab42 * vc
+    ab42_peripheral_total(0) <- rbase_ab42 * vp_ab42
 
     f(depot) <- fdepot
 
     # Total (measured) and free (model-inferred) plasma amyloid-beta, pM
-    Ctotal_ab40 <- total_ab40 / vc
-    Ctotal_ab42 <- total_ab42 / vc
-    Cfree_ab40 <- Ctotal_ab40 * ffree_ab40
-    Cfree_ab42 <- Ctotal_ab42 * ffree_ab42
+    Cc_ab40_total <- ab40_total / vc
+    Cc_ab42_total <- ab42_total / vc
+    Cc_ab40_unbound <- Cc_ab40_total * fu_ab40
+    Cc_ab42_unbound <- Cc_ab42_total * fu_ab42
 
     Cc ~ prop(propSd)
-    Ctotal_ab40 ~ prop(propSd_Ctotal_ab40)
-    Ctotal_ab42 ~ prop(propSd_Ctotal_ab42)
+    Cc_ab40_total ~ prop(propSd_Cc_ab40_total)
+    Cc_ab42_total ~ prop(propSd_Cc_ab42_total)
   })
 }

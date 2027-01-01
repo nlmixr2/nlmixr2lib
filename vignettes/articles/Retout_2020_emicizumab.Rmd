@@ -81,11 +81,11 @@ table below collects them.
 | `lka` | log(0.536) 1/day | Table 4, KA |
 | `lcl` | log(0.272) L/day | Table 4, CL/F (BW 70 kg, ALB 45 g/L, age <= 30 years) |
 | `lvc` | log(10.4) L | Table 4, V/F |
-| `e_wt_cl` | 0.911 | Table 4, 'Effect of BW on CL/F' |
-| `e_alb_cl` | 0.0157 | Table 4, 'Effect of ALB on CL/F'; sign from the Section 3.1 CL/F equation |
-| `e_wt_vc` | 1.00 | Table 4, 'Effect of BW on V/F' |
-| `e_race_black_vc` | -0.215 | Table 4, 'Effect of Black on V/F' |
-| `e_age_fdepot` | 0.00651 | Table 4, 'Effect of AGE>30 years on F'; sign from the Section 3.1 F equation |
+| `cov_wt_cl` | 0.911 | Table 4, 'Effect of BW on CL/F' |
+| `cov_alb_cl` | 0.0157 | Table 4, 'Effect of ALB on CL/F'; sign from the Section 3.1 CL/F equation |
+| `cov_wt_vc` | 1.00 | Table 4, 'Effect of BW on V/F' |
+| `cov_race_black_vc` | -0.215 | Table 4, 'Effect of Black on V/F' |
+| `cov_age_fdepot` | 0.00651 | Table 4, 'Effect of AGE>30 years on F'; sign from the Section 3.1 F equation |
 | `etalcl`, `etalvc`, `etalka` | 0.079152, 0.064927, 0.422404 | Table 4, BPV 28.7%, 25.9%, 72.5% CV; `omega^2 = log(1 + CV^2)` |
 | cov(`etalcl`, `etalvc`) | 0.015556 | Table 4, correlation CL/F-V/F 0.217 |
 | cov(`etalcl`, `etalka`) | -0.062352 | Table 4, correlation CL/F-KA -0.341 |
@@ -109,10 +109,10 @@ ui <- rxode2::rxode(mod)
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 
 typ_cl <- function(WT, ALB) {
-  exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]] * (1 - th[["e_alb_cl"]] * (ALB - 45))
+  exp(th[["lcl"]]) * (WT / 70)^th[["cov_wt_cl"]] * (1 - th[["cov_alb_cl"]] * (ALB - 45))
 }
 typ_f <- function(AGE) {
-  1 - th[["e_age_fdepot"]] * (AGE > 30) * (AGE - 30)
+  1 - th[["cov_age_fdepot"]] * (AGE > 30) * (AGE - 30)
 }
 typ_cav <- function(WT, ALB, AGE, mgkg = 1.5, tau = 7) {
   typ_f(AGE) * mgkg * WT / (typ_cl(WT, ALB) * tau)
@@ -125,11 +125,11 @@ closed <- tibble::tribble(
   "Cav,SS at ALB 33 g/L (ug/mL)", 46.4, typ_cav(70, 33, 30),
   "Cav,SS at ALB 57 g/L (ug/mL)", 68.0, typ_cav(70, 57, 30),
   "Exposure change at 77 years (%)", -31, 100 * (typ_cav(70, 45, 77) / cav_ref - 1),
-  "CL/F change at 9 kg (%)", -85, 100 * ((9 / 70)^th[["e_wt_cl"]] - 1),
-  "CL/F change at 156 kg (%)", 108, 100 * ((156 / 70)^th[["e_wt_cl"]] - 1),
-  "V/F change at 9 kg (%)", -87, 100 * ((9 / 70)^th[["e_wt_vc"]] - 1),
-  "V/F change at 156 kg (%)", 123, 100 * ((156 / 70)^th[["e_wt_vc"]] - 1),
-  "V/F change, Black race (%)", -22, 100 * th[["e_race_black_vc"]],
+  "CL/F change at 9 kg (%)", -85, 100 * ((9 / 70)^th[["cov_wt_cl"]] - 1),
+  "CL/F change at 156 kg (%)", 108, 100 * ((156 / 70)^th[["cov_wt_cl"]] - 1),
+  "V/F change at 9 kg (%)", -87, 100 * ((9 / 70)^th[["cov_wt_vc"]] - 1),
+  "V/F change at 156 kg (%)", 123, 100 * ((156 / 70)^th[["cov_wt_vc"]] - 1),
+  "V/F change, Black race (%)", -22, 100 * th[["cov_race_black_vc"]],
   "Typical absorption half-life (day)", 1.27, log(2) / exp(th[["lka"]])
 )
 knitr::kable(closed, digits = 2, caption = "Reference-patient statements in Retout 2020 (Sections 3.1, 3.2 and 4, Figure 2 caption) against the packaged model. The half-life row compares the typical value with the Table 5 median.")
@@ -143,10 +143,10 @@ stopifnot(
   abs(typ_cav(70, 33, 30) - 46.4) < 0.1,
   abs(typ_cav(70, 57, 30) - 68.0) < 0.1,
   abs(100 * (typ_cav(70, 45, 77) / cav_ref - 1) - (-31)) < 0.5,
-  abs(100 * ((9 / 70)^th[["e_wt_cl"]] - 1) - (-85)) < 0.5,
-  abs(100 * ((156 / 70)^th[["e_wt_cl"]] - 1) - 108) < 0.5,
-  abs(100 * ((9 / 70)^th[["e_wt_vc"]] - 1) - (-87)) < 0.5,
-  abs(100 * ((156 / 70)^th[["e_wt_vc"]] - 1) - 123) < 0.5,
+  abs(100 * ((9 / 70)^th[["cov_wt_cl"]] - 1) - (-85)) < 0.5,
+  abs(100 * ((156 / 70)^th[["cov_wt_cl"]] - 1) - 108) < 0.5,
+  abs(100 * ((9 / 70)^th[["cov_wt_vc"]] - 1) - (-87)) < 0.5,
+  abs(100 * ((156 / 70)^th[["cov_wt_vc"]] - 1) - 123) < 0.5,
   abs(log(2) / exp(th[["lka"]]) - 1.27) < 0.05
 )
 ```

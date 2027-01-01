@@ -1,0 +1,18 @@
+names:
+- lt_plt
+- lt_ret
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lt_plt: log-transformed mean lifespan of platelets.
+  lt_ret: log-transformed mean residence time of reticulocytes.
+example_models:
+- Cao_2025_ferricCarboxymaltose_rat.R
+- Fan_2023_rHuEPO_romiplostim_rat.R
+former_names:
+- name: ltplt
+  now: lt_plt
+  models: 1
+  step: short-names
+gloss: canonical parameters shared by the Cao 2025 and Fan 2023 models
+section: Parameters shared within one model lineage

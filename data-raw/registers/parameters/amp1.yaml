@@ -21,5 +21,22 @@ notes: Carried on the linear scale because the source estimates the amplitudes u
   (a fraction that multiplies a baseline); `amp<n>` carries an absolute amplitude
   that is added. A single-harmonic additive rhythm drops the number (`amp` / `lamp`,
   `tacro`).
+former_names:
+- name: a11
+  now: amp1_sbp
+  models: 1
+  step: one-meaning
+- name: a12
+  now: amp1_dbp
+  models: 1
+  step: one-meaning
+- name: a21
+  now: amp2_sbp
+  models: 1
+  step: one-meaning
+- name: a22
+  now: amp2_dbp
+  models: 1
+  step: one-meaning
 gloss: canonical bare absolute amplitudes of a multi-harmonic additive cosine rhythm
 section: Paper-named mechanistic parameters

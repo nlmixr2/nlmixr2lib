@@ -17,7 +17,7 @@ Almquist_2022_anifrolumab <- function() {
   compartmentData <- list(
     central = list(analyte = "anifrolumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "anifrolumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "IFNAR1 receptor", units = "mg", specimen = "retina", verified = FALSE)
+    target_total = list(analyte = "IFNAR1 receptor", units = "mg", specimen = "retina", verified = FALSE)
   )
 
   covariateData <- list(
@@ -34,7 +34,7 @@ Almquist_2022_anifrolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (IFNGS-high)",
-      notes = "1 = baseline 21-gene IFN signature score >= 4-gene-test cut-off (IFNGS-high; reference category, factor on CL = 1); 0 = IFNGS-low (factor on CL = e_ifngslow_cl < 1, so CL is reduced for IFNGS-low subjects). The 4-gene IFNGS test (IFI27, IFI44, IFI44L, RSAD2) classifies high vs low using an analytically validated cut-off; >=75% of patients across the SLE studies were IFNGS-high (Almquist 2022 Methods, 21-Gene IFNGS PD Assay section).",
+      notes = "1 = baseline 21-gene IFN signature score >= 4-gene-test cut-off (IFNGS-high; reference category, factor on CL = 1); 0 = IFNGS-low (factor on CL = cov_ifngslow_cl < 1, so CL is reduced for IFNGS-low subjects). The 4-gene IFNGS test (IFI27, IFI44, IFI44L, RSAD2) classifies high vs low using an analytically validated cut-off; >=75% of patients across the SLE studies were IFNGS-high (Almquist 2022 Methods, 21-Gene IFNGS PD Assay section).",
       source_name = "BGENEFLG"
     )
   )
@@ -77,20 +77,20 @@ Almquist_2022_anifrolumab <- function() {
     kdeg   <- fixed(77.4); label("Receptor degradation rate kdeg; equals internalisation rate kint per supplement (1/day)")  # Supplement appendix: kdeg = kint = 77.4 d^-1 fixed
 
     # Covariate effects on linear CL and Vc
-    e_ifngslow_cl <- 0.793;  label("Multiplicative factor on CL for IFNGS-low subjects; 1 = high reference, below 1 = low (unitless)")  # Table 1: F_IFNGS-low = 0.793
-    e_wt_cl       <- 0.601;  label("Allometric power exponent of (WT/69.1) on CL (unitless)")                            # Table 1: BW on CL = 0.601
-    e_wt_vc       <- 0.764;  label("Allometric power exponent of (WT/69.1) on Vc (unitless)")                            # Table 1: BW on Vc = 0.764
+    cov_ifngslow_cl <- 0.793;  label("Multiplicative factor on CL for IFNGS-low subjects; 1 = high reference, below 1 = low (unitless)")  # Table 1: F_IFNGS-low = 0.793
+    cov_wt_cl       <- 0.601;  label("Allometric power exponent of (WT/69.1) on CL (unitless)")                            # Table 1: BW on CL = 0.601
+    cov_wt_vc       <- 0.764;  label("Allometric power exponent of (WT/69.1) on Vc (unitless)")                            # Table 1: BW on Vc = 0.764
 
     # Time-varying linear CL: empirical Emax-on-time multiplicative factor
     # F_emp(t) = exp((tmax + eta_tmax) * t / (tc50 + t))   per Almquist 2022 main-text Eq. for F_EMPIR (paper text reduces the supplement's Hill form to Hill power = 1)
-    tmax   <- -0.155;  label("Maximal change in log(CL) over time; asymptotic (unitless)")                              # Table 1: Tmax = -0.155
+    cl_time_max   <- -0.155;  label("Maximal change in log(CL) over time; asymptotic (unitless)")                              # Table 1: Tmax = -0.155
     tc50   <- 380;     label("Time to reach half the maximal change in log(CL) (day)")                                 # Table 1: TC50 = 380 days
 
     # IIV (variances; Tmax has additive eta on the linear scale, all others are exp-additive on log-scale)
     etalcl   ~ 0.109   # Table 1: omega^2 = 0.109 (CV ~33.0%) on lcl
     etalvc   ~ 0.0723  # Table 1: omega^2 = 0.0723 (CV ~26.9%) on lvc
     etalrbase_target   ~ 0.0882  # Table 1: omega^2 = 0.0882 (CV ~29.7%) on lrbase_target
-    etatmax  ~ 0.146   # Table 1: omega^2 = 0.146 (CV ~38.2%) on tmax (additive eta, NONMEM ETA(4))
+    etacl_time_max  ~ 0.146   # Table 1: omega^2 = 0.146 (CV ~38.2%) on tmax (additive eta, NONMEM ETA(4))
 
     # Residual error (paper Table 1 reports SDs in ng/mL; this implementation works in ug/mL so addSd is /1000)
     propSd <- 0.305;     label("Proportional residual error (fraction)")                                                # Table 1: proportional SD = 0.305
@@ -106,11 +106,11 @@ Almquist_2022_anifrolumab <- function() {
     wtref  <- 69.1   # kg
 
     # Covariate-corrected individual PK parameters
-    f_ifngs <- e_ifngslow_cl^(1 - BGENE21_HIGH)               # 1 if BGENE21_HIGH=1 (high), else e_ifngslow_cl
-    f_emp   <- exp((tmax + etatmax) * t / (tc50 + t))         # Emax-on-time multiplicative factor for linear CL
+    f_ifngs <- cov_ifngslow_cl^(1 - BGENE21_HIGH)               # 1 if BGENE21_HIGH=1 (high), else cov_ifngslow_cl
+    f_emp   <- exp((cl_time_max + etacl_time_max) * t / (tc50 + t))         # Emax-on-time multiplicative factor for linear CL
 
-    cl    <- exp(lcl + etalcl) * f_ifngs * (WT / wtref)^e_wt_cl * f_emp
-    vc    <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
+    cl    <- exp(lcl + etalcl) * f_ifngs * (WT / wtref)^cov_wt_cl * f_emp
+    vc    <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc
     q     <- exp(lq)
     vp    <- exp(lvp)
     kss   <- exp(lkss)                                        # nmol/L
@@ -121,27 +121,27 @@ Almquist_2022_anifrolumab <- function() {
     cdrug_ugmL <- central     / vc                            # ug/mL = mg/L (free drug in central)
     cdrug_nM   <- cdrug_ugmL  / mwdrug                        # nmol/L (free drug in central)
     cperi_ugmL <- peripheral1 / vp                            # ug/mL (free drug in peripheral)
-    crtot_nM   <- total_target / vc                           # nmol/L (total IFNAR1 = free + bound)
+    target_total_nM   <- target_total / vc                           # nmol/L (total IFNAR1 = free + bound)
 
     # Quasi-steady-state drug:target complex concentration (nmol/L)
-    complex_nM <- crtot_nM * cdrug_nM / (kss + cdrug_nM)
+    complex_nM <- target_total_nM * cdrug_nM / (kss + cdrug_nM)
 
     # QSS partitioning denominator: 1 + d[Ab*R]/dAb (Mager & Krzyzanski 2005; supplement appendix Eq. for DADT(2))
-    qss_denom  <- 1 + crtot_nM * kss / (kss + cdrug_nM)^2
+    qss_denom  <- 1 + target_total_nM * kss / (kss + cdrug_nM)^2
 
     # Aggregate free-drug mass-loss rate from the central compartment (mg/day):
     #   linear CL out of Vc + complex internalisation + intercompartmental flux to peripheral
     # Internalisation: kint (1/day) * complex_nM (nmol/L) * vc (L) * mwdrug (mg/nmol) = mg/day
-    ab_total_loss <- cl * cdrug_ugmL +
+    ab_loss_total <- cl * cdrug_ugmL +
                      kint * complex_nM * vc * mwdrug +
                      q * (cdrug_ugmL - cperi_ugmL)
 
     # ODE system: free drug central + peripheral; total receptor pool with linear turnover.
     # Receptor pool: dRtot/dt = kdeg * (R0*Vc - Rtot)  -- supplement appendix DADT(4) under kint = kdeg.
-    d/dt(central)      <- -ab_total_loss / qss_denom
+    d/dt(central)      <- -ab_loss_total / qss_denom
     d/dt(peripheral1)  <-  q * (cdrug_ugmL - cperi_ugmL)
-    d/dt(total_target) <-  kdeg * (rbase_target * vc - total_target)
-    total_target(0)    <-  rbase_target * vc                            # nmol; supplement appendix A0(4) = R0*V2
+    d/dt(target_total) <-  kdeg * (rbase_target * vc - target_total)
+    target_total(0)    <-  rbase_target * vc                            # nmol; supplement appendix A0(4) = R0*V2
 
     # Observation: free anifrolumab serum concentration in ug/mL
     Cc <- cdrug_ugmL

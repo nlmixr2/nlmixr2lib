@@ -93,7 +93,7 @@ Abouelhassan_2024_sulbactam_mouse <- function() {
     #   -> mean = (8.28 + 26.71 + 26.79 + 8.64) / 4 = 17.605 1/h
     #   [200 mg/kg fit, excluded from the mean: Ka = 78.44 1/h]
 
-    lvelf <- log(0.5125)
+    lv_elf <- log(0.5125)
     label("Apparent ELF distribution volume Vc/F (L/kg)")
     # Table 2 Vc/F row: 0.59 (1), 0.52 (10), 0.45 (25), 0.49 (100) mg/kg
     #   -> mean = (0.59 + 0.52 + 0.45 + 0.49) / 4 = 0.5125 L/kg
@@ -119,7 +119,7 @@ Abouelhassan_2024_sulbactam_mouse <- function() {
     # 1. Individual parameters. No between-subject variability is estimable
     #    from destructive sampling, so no etas are declared.
     ka   <- exp(lka)
-    velf <- exp(lvelf)
+    v_elf <- exp(lv_elf)
     kel  <- exp(lkel)
 
     # 2. ODE system. Subcutaneous dose enters `depot`; the single fitted
@@ -133,7 +133,7 @@ Abouelhassan_2024_sulbactam_mouse <- function() {
     # 3. Observation. Bioavailability is not separately identifiable from the
     #    subcutaneous data, so it is absorbed into the apparent volume Vc/F
     #    exactly as the paper reports it.
-    Celf <- elf / velf
+    Celf <- elf / v_elf
     Celf ~ prop(propSd_Celf)
   })
 }

@@ -263,7 +263,7 @@ Koenig_2025_cefiderocol <- function() {
     # %fT > MIC target-attainment analysis is evaluated against; only total
     # plasma cefiderocol was assayed and fitted, so the residual error below
     # attaches to Cc and not to Cfree.
-    Cfree <- FU * Cc
+    Cc_unbound <- FU * Cc
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
   })

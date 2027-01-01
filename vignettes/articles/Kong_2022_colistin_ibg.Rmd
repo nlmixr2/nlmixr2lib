@@ -1,0 +1,296 @@
+---
+title: "Colistin with isopropoxy benzene guanidine against mcr-1-positive Salmonella in broilers (Kong 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Colistin with isopropoxy benzene guanidine against mcr-1-positive Salmonella in broilers (Kong 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load}
+mod_cst <- readModelDb("Kong_2022_colistin_chicken")
+mod_ibg <- readModelDb("Kong_2022_colistin_ibg_chicken")
+ui_cst <- rxode2::rxode(mod_cst)
+ui_ibg <- rxode2::rxode(mod_ibg)
+```
+
+* Citation: `r ui_cst$reference`
+* Article: <https://doi.org/10.3389/fmicb.2022.907116> (PMCID: PMC9163831, open access)
+
+```{r description, results = "asis"}
+cat("**Kong_2022_colistin_chicken.** ", ui_cst$description, "\n\n")
+cat("**Kong_2022_colistin_ibg_chicken.** ", ui_ibg$description, "\n")
+```
+
+Kong 2022 infected Sanhuang broilers orally with the mcr-1-positive
+*Salmonella* Typhimurium strain 26FS14, gave single oral doses of colistin
+alone or with 32 mg/kg isopropoxy benzene guanidine (IBG), measured colistin in
+ileum content by LC-MS/MS, and counted viable *Salmonella* in ileum content 24
+h after dosing. Intestinal PK was summarised by non-compartmental analysis only
+(Table 2). The fitted models are two inhibitory Imax relationships between the
+intestinal AUC0-24h/MIC index and the 24 h change in bacterial count, one for
+colistin alone and one for the combination (Equation 2, Table 3, Figure 3).
+The two curves were fitted separately, so they are packaged as two files. Each
+has no ODE states: the observation `Cc` is the Imax curve itself, evaluated at
+the supplied intestinal AUC (`AUC_COLISTIN_INTESTINE`) divided by the model's
+fixed `mic`.
+
+# Population
+
+```{r population}
+str(ui_cst$population)
+```
+
+Two-week-old Sanhuang broilers (100 +/- 10 g, 240 in total) were infected by
+oral gavage with 1 mL of 10^9-10^10 CFU/mL of strain 26FS14. After a 7-day
+acclimation, 200 infected broilers formed the PK study (five groups of 40: 2,
+4, 8 and 16 mg/kg colistin alone and 4 mg/kg colistin with 32 mg/kg IBG; four
+broilers per sampling time). PD groups (n = 4) received 2, 4, 8 or 16 mg/kg
+colistin alone or with 32 mg/kg IBG 3 h after inoculation and were sacrificed
+24 h later. The bacterial burden at the start of therapy was 7.11 +/- 0.23
+log10 CFU/g, and untreated broilers grew by 0.59 +/- 0.11 log10 CFU/g over 24 h
+(Results).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Effect equation `E = E0 - Imax * X / (IC50 + X)`, X = AUC0-24h/MIC | -- | Materials and Methods, Equation 2 |
+| `e0`, colistin alone | 0.51 log10 CFU | Table 3, Colistin, E0 |
+| `imax`, colistin alone | 4.55 log10 CFU | Table 3, Colistin, Imax |
+| `lic50`, colistin alone | log(122.19) h | Table 3, Colistin, IC50 |
+| `mic`, colistin alone | 2 mg/L (fixed) | Table 1, 26FS14, MIC CST |
+| `e0`, colistin + IBG | 0.41 log10 CFU | Table 3, Colistin/IBG, E0 |
+| `imax`, colistin + IBG | 5.85 log10 CFU | Table 3, Colistin/IBG, Imax |
+| `lic50`, colistin + IBG | log(619.45) h | Table 3, Colistin/IBG, IC50 |
+| `mic`, colistin + IBG | 0.25 mg/L (fixed) | Table 1, 26FS14, MIC CST (in combination) |
+| `addSd` (both) | 0 (fixed) | not reported; Figure 3 gives R^2 only |
+| Intestinal AUC0-24h (covariate values) | 31.58, 43.79, 191.81, 505.29; 48.46 (combination) mg*h/L | Table 2 |
+| Target indices (validation) | 15.62, 60.66, 150.15; 47.55, 197.70, 435.44, 865.87, 1894.39 h | Table 3 |
+| Doses for the targets (validation) | 1.94, 7.54, 18.68; 0.74, 3.07, 6.77, 13.46, 29.45 mg/kg | Results, 'Dose Determination' |
+
+```{r helper}
+# Evaluate a packaged model at a vector of intestinal AUC0-24h values (mg*h/L).
+solve_auc <- function(mod, auc) {
+  ev <- data.frame(id = seq_along(auc), time = 24, evid = 0, amt = NA_real_,
+                   AUC_COLISTIN_INTESTINE = auc)
+  # The models have no random effects by design; silence only rxode2's notice
+  # that a multi-row solve has no omega.
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, ev, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  stopifnot(nrow(out) == length(auc), !anyNA(out$Cc))
+  out$Cc
+}
+arms <- tibble(
+  arm = c("Colistin", "Colistin/IBG"),
+  model = list(mod_cst, mod_ibg),
+  mic = c(2, 0.25),
+  e0 = c(0.51, 0.41),
+  imax = c(4.55, 5.85),
+  ic50 = c(122.19, 619.45)
+)
+
+# GATE 1: structure. At zero exposure the prediction is e0; at an index equal
+# to IC50 it is e0 - imax / 2; it falls monotonically with exposure. Both sides
+# use the same parameters, so the bound is tight.
+for (i in seq_len(nrow(arms))) {
+  a <- arms[i, ]
+  chk <- solve_auc(a$model[[1]], c(0, a$ic50 * a$mic, 10 * a$ic50 * a$mic))
+  stopifnot(
+    abs(chk[1] - a$e0) < 1e-8,
+    abs(chk[2] - (a$e0 - a$imax / 2)) < 1e-8,
+    chk[3] < chk[2], chk[2] < chk[1]
+  )
+}
+```
+
+# Replicating Figure 3
+
+The points are the Table 2 intestinal AUC0-24h values divided by each arm's
+MIC. The combination arm's PK was measured only at 4 mg/kg colistin (48.46
+mg*h/L); Figure 3B places the 2, 8 and 16 mg/kg combination groups at the
+colistin-alone AUCs divided by 0.25 mg/L (126.3, 767.2 and 2021.2 h), so the
+same is done here, and both 4 mg/kg AUCs are shown.
+
+```{r figure-3, fig.cap = "Replicates the fitted curves of Figure 3A (colistin alone) and Figure 3B (colistin + 32 mg/kg IBG) of Kong 2022: inhibitory Imax relationship between the intestinal AUC0-24h/MIC index and the 24 h change in ileum-content Salmonella count. Points: the model prediction at each dose group's Table 2 AUC0-24h."}
+t2 <- bind_rows(
+  tibble(arm = "Colistin", dose_mgkg = c(2, 4, 8, 16),
+         auc = c(31.58, 43.79, 191.81, 505.29)),
+  tibble(arm = "Colistin/IBG", dose_mgkg = c(2, 4, 4, 8, 16),
+         auc = c(31.58, 43.79, 48.46, 191.81, 505.29))
+) |>
+  left_join(select(arms, arm, model, mic), by = "arm") |>
+  group_by(arm) |>
+  mutate(index = auc / mic, E = solve_auc(model[[1]], auc)) |>
+  ungroup()
+
+curves <- bind_rows(
+  tibble(arm = "Colistin", index = seq(0, 300, by = 2)),
+  tibble(arm = "Colistin/IBG", index = seq(0, 2500, by = 10))
+) |>
+  left_join(select(arms, arm, model, mic), by = "arm") |>
+  group_by(arm) |>
+  mutate(E = solve_auc(model[[1]], index * mic)) |>
+  ungroup()
+
+ggplot(curves, aes(index, E)) +
+  geom_hline(yintercept = 0, colour = "grey60", linetype = "dashed") +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = t2, colour = "firebrick", size = 2) +
+  facet_wrap(~arm, scales = "free_x") +
+  labs(x = "AUC0-24h/MIC (h)", y = "Change in log10 CFU/g over 24 h") +
+  theme_minimal()
+```
+
+```{r table-2}
+t2 |>
+  transmute(arm, dose_mgkg, auc, index = round(index, 2), E = round(E, 2)) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Colistin dose (mg/kg)" = dose_mgkg,
+    "Intestinal AUC0-24h (mg*h/L, Table 2)" = auc,
+    "AUC0-24h/MIC (h)" = index,
+    "Predicted change (log10 CFU/g)" = E
+  ) |>
+  knitr::kable()
+```
+
+At the right edge of each Figure 3 panel the published curves read about -2.7
+(index 300, colistin alone) and -4.3 (index 2500, combination); the packaged
+models give `r round(solve_auc(mod_cst, 300 * 2), 2)` and
+`r round(solve_auc(mod_ibg, 2500 * 0.25), 2)`.
+
+# Validation gate: the Table 3 target indices
+
+Table 3 prints, beside the parameters, the AUC0-24h/MIC needed for stasis and
+for 1 to 4 log10 kills. Inverting each packaged model locates them on its
+fitted curve.
+
+```{r target-gate}
+invert <- function(mod, mic, target) {
+  f <- function(idx) solve_auc(mod, idx * mic) - target
+  uniroot(f, c(1e-6, 1e6), tol = 1e-10)$root
+}
+published <- bind_rows(
+  tibble(arm = "Colistin", E = c(0, -1, -2),
+         published = c(15.62, 60.66, 150.15)),
+  tibble(arm = "Colistin/IBG", E = c(0, -1, -2, -3, -4),
+         published = c(47.55, 197.70, 435.44, 865.87, 1894.39))
+)
+targets <- published |>
+  left_join(select(arms, arm, model, mic), by = "arm") |>
+  rowwise() |>
+  mutate(model_index = invert(model, mic, E)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model_index - published) / published) |>
+  select(arm, E, published, model_index, pct_diff)
+
+targets |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Change (log10 CFU/g)" = E,
+    "Table 3 AUC0-24h/MIC (h)" = published,
+    "Model AUC0-24h/MIC (h)" = model_index,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# GATE 2: every Table 3 target lies on the packaged curve to within 2%. The
+# parameters are printed to 2 decimals (E0 = 0.51 / 0.41), and the stasis
+# index is the most sensitive to that rounding (dX/dE0 is about 34 h per
+# log10 CFU for colistin alone); a mistyped digit in e0, imax or IC50 moves
+# at least one row far outside the bound.
+stopifnot(all(abs(targets$pct_diff) < 2))
+```
+
+The colistin-alone curve cannot reach a 3 log10 kill (`e0 - imax` =
+`r 0.51 - 4.55` log10 CFU/g), which is why Table 3 leaves those cells blank.
+
+## Validation gate: the doses in 'Dose Determination'
+
+The paper's dose equation is `Dose = (AUC/MIC) * MIC * CL / (fu * F)` with
+`fu = 1` (Equation 3). It does not print CL, but if the eight printed doses use
+one clearance and the same MICs as the models, `Dose / (target * MIC)` is the
+same number for every row.
+
+```{r dose-gate}
+doses <- published |>
+  mutate(
+    dose = c(1.94, 7.54, 18.68, 0.74, 3.07, 6.77, 13.46, 29.45),
+    mic = ifelse(arm == "Colistin", 2, 0.25),
+    implied_cl = dose / (published * mic)
+  )
+doses |>
+  dplyr::rename(
+    "Arm" = arm, "Change (log10 CFU/g)" = E, "Target (h)" = published,
+    "Printed dose (mg/kg)" = dose, "MIC (mg/L)" = mic,
+    "Dose / (target x MIC)" = implied_cl
+  ) |>
+  knitr::kable(digits = 5)
+
+# GATE 3: one clearance explains all eight doses to within 1% when the
+# colistin-alone targets are multiplied by MIC = 2 mg/L and the combination
+# targets by 0.25 mg/L. This confirms that the paper's AUC/MIC index splits
+# into the absolute intestinal AUC and these two MICs, which is the form the
+# models carry. Doses are printed to 2 decimals, so the smallest (0.74 mg/kg)
+# carries up to 0.7% rounding; the bound is on the spread about the median.
+cl_implied <- median(doses$implied_cl)
+stopifnot(all(abs(doses$implied_cl / cl_implied - 1) < 0.01))
+cl_implied
+```
+
+# Assumptions and deviations
+
+* **No PK model.** Kong 2022 reports only non-compartmental intestinal PK
+  (Table 2), so the intestinal AUC0-24h is a user-supplied covariate
+  (`AUC_COLISTIN_INTESTINE`). It is the AUC in ileum content after oral
+  dosing, not a plasma AUC; colistin is barely absorbed orally, so it must not
+  be replaced with a plasma exposure.
+* **Absolute AUC plus `mic`, not a ratio covariate.** The 26FS14 MICs of 2
+  mg/L (alone) and 0.25 mg/L (with IBG, Table 1) split the paper's index, as
+  Figure 3 and GATE 3 show, so each model carries the absolute intestinal AUC
+  and a fixed `mic`. Change `mic` to apply a curve to another isolate.
+* **IBG is not a covariate.** The combination model applies only to colistin
+  given with 32 mg/kg IBG; IBG exposure was not measured, and its effect is
+  carried entirely by the separately fitted parameters and the lowered MIC.
+* **Combination AUCs.** Only the 4 mg/kg combination arm had its PK measured.
+  For the other combination doses Figure 3B uses the colistin-alone AUCs; the
+  paper reports no significant PK difference between the arms (Results).
+* **Residual error.** Table 3 gives point estimates only and Figure 3 gives
+  R^2 (0.9173 and 0.9085); no residual SD is reported, so `addSd` is fixed to 0
+  and both models are deterministic. No standard errors are reported.
+* **Sign convention.** `Cc` is the signed 24 h change in log10 CFU/g ileum
+  content: positive is growth, negative is kill, as Kong 2022 defines E.
+* **Other indices.** Equation 2 was also applied to Cmax/MIC and %T>MIC
+  (Methods), but only the AUC0-24h/MIC fit is reported, so only it is packaged.
+
+## Errata in the source
+
+* **Units of E0 and Imax.** Table 3 prints `log10CFU/lung`, but the model is
+  of ileum content, and the Methods define E in log10 CFU/g; Figure 3 labels
+  the axis log10 CFU/mL. log10 CFU/g is used here.
+* **Discussion targets.** The Discussion gives 34.33, 348.95 and 559.86 as the
+  combination targets for stasis, 3 log10 kill and 4 log10 kill. They disagree
+  with Table 3 and the Abstract (47.55, 865.87, 1894.39), which match the
+  Table 3 parameters (GATE 2) and the printed doses (GATE 3); the Table 3
+  values are used.
+* **AUC range.** The Results text gives AUC0-24h from 31.58 to 494.40
+  mg*h/L, but Table 2 prints 505.29 at 16 mg/kg, and the Figure 3A point at
+  about 252.6 h (505.29 / 2) agrees with Table 2.
+* **Figure 2 caption** lists a 6 mg/kg dose that no other part of the paper
+  mentions.
+* No erratum or correction was found on Europe PMC (checked 2026-12-29).

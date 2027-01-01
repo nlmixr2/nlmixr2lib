@@ -20,5 +20,10 @@ example_models:
 - Du_2025_repotrectinib.R
 - Bonate_2004_apomine.R
 notes: The 2026-08-31 rename from `cl_hill_*` makes the name carry the
+former_names:
+- name: tmax
+  now: cl_time_max
+  models: 1
+  step: one-meaning
 gloss: canonical signed maximum magnitude of a sigmoidal-in-time clearance change
 section: Bare structural PK parameters

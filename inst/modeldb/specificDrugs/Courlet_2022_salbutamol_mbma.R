@@ -74,7 +74,7 @@ Courlet_2022_salbutamol_mbma <- function() {
         "1 = PK sampling performed during physical activity, 0 = at rest",
         "(Supplementary Material S1 Equation 4). Missing activity data were",
         "pooled with rest (Results, Covariate analysis). Multiplies urine",
-        "production by (1 + e_exercise_urprod), i.e. 0.0467 -> 0.0396 L/h."
+        "production by (1 + cov_exercise_urprod), i.e. 0.0467 -> 0.0396 L/h."
       ),
       source_name = "physical / exercise"
     ),
@@ -160,7 +160,7 @@ Courlet_2022_salbutamol_mbma <- function() {
     lurprod <- log(0.0467); label("Urine production rate at rest, UR_PROD (L/h)") # Table 1: UR_PROD = 0.0467 L/h
 
     # Covariate effect
-    e_exercise_urprod <- -0.153; label("Fractional change in urine production during physical exercise (unitless)") # Table 1: theta physical,UR_PROD = -0.153 (RSE 43%)
+    cov_exercise_urprod <- -0.153; label("Fractional change in urine production during physical exercise (unitless)") # Table 1: theta physical,UR_PROD = -0.153 (RSE 43%)
 
     # IIV. Table 1 reports CV%; variances below are log(CV^2 + 1).
     etalcl ~ 0.14158 # Table 1: omega CL = 39% CV (RSE 12%)
@@ -191,7 +191,7 @@ Courlet_2022_salbutamol_mbma <- function() {
     cl <- exp(lcl + etalcl * wN)
     kurine <- exp(lkurine)
     urprod <- exp(lurprod + (etalurprod * (1 - USG_CORRECTED) + etalurprod_usg * USG_CORRECTED) * wN) *
-      (1 + e_exercise_urprod * EXERCISE)
+      (1 + cov_exercise_urprod * EXERCISE)
 
     # CL = (k30 + k34) x V3 (Supplementary Material S1 Equation 2); k30 is the
     # non-urinary elimination of free salbutamol.

@@ -1,0 +1,245 @@
+---
+title: "Propofol probability of loss of consciousness in end-stage kidney disease (Jun 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol probability of loss of consciousness in end-stage kidney disease (Jun 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 7, fig.height = 4.5, dpi = 90)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Jun MR, Kim MG, Han KS, Park JE, Cho HB, Park SY, Song S, Yoo JH, Chung JW, Kim SH. (2021). Potency of propofol for inducing loss of consciousness in end-stage kidney disease patients. *PLoS ONE* 16(8):e0254520.
+* Article: <https://doi.org/10.1371/journal.pone.0254520>
+
+This is a sigmoid Emax (logistic) pharmacodynamic (PD) model for the probability of **loss of consciousness** (LOC) during target-controlled-infusion (TCI) induction of anesthesia with propofol. It is a sibling of `Koo_2012_propofol.R` / `Shin_2014_sevoflurane.R`, with the opposite monotonicity: here P(LOC) **rises** with effect-site concentration (induction), rather than falling (recovery). The model has no PK component (no dose, no ODE) -- the per-record effect-site propofol concentration is supplied as the time-varying covariate `CEFFECT` (in the source study, the Ce delivered and predicted by the Schnider 1998 / 1999 propofol TCI controller), and the model returns the typical-value probability of LOC at that concentration.
+
+Jun 2021 fit the model jointly across **three arms of a single trial**, each with its own effect-site concentration at 50% probability of LOC (`Ce50`) and one shared Hill exponent (`gamma`):
+
+| Arm | Indicator | Ce50 (ug/mL) | %RSE |
+|-----|-----------|--------------|------|
+| Control (normal kidney function) | `STUDYARM_CONTROL` | 4.56 | 8.97 |
+| ESKD (general anesthesia) | `STUDYARM_ESKD` | 3.75 | 7.47 |
+| ESKD-CEB (plus cervical epidural block) | `STUDYARM_ESKD_CEB` | 3.21 | 10.09 |
+| Shared Hill exponent gamma | -- | 6.21 | -- |
+
+The arm a subject belongs to is selected by the mutually-exclusive `STUDYARM_CONTROL` / `STUDYARM_ESKD` / `STUDYARM_ESKD_CEB` indicators (exactly one is 1 per subject).
+
+# Population
+
+* **45 patients** in three arms of 15, at a single centre in Korea; ESKD enrolment October 2016 - April 2018 (ICTRP Ref. 2016-05-006-003).
+  - **Control** (n = 15): normal kidney function, elective surgery under general anesthesia.
+  - **ESKD** (n = 15): end-stage kidney disease, arteriovenous fistula surgery under general anesthesia.
+  - **ESKD-CEB** (n = 15): ESKD patients who received a cervical epidural block (15 ml of 0.45% ropivacaine at C7-T1) and monitored anesthesia care.
+* All ESKD patients were dialyzed the day before surgery.
+* Age (arm mean +/- SD): Control 49.7 +/- 9.5, ESKD 59.1 +/- 13.9, ESKD-CEB 66.1 +/- 11.6 years (Table 1).
+* Weight (arm mean +/- SD): Control 68.4 +/- 12.6, ESKD 56.4 +/- 9.9, ESKD-CEB 52.4 +/- 11.0 kg (Table 1).
+* Exclusion: neurological / psychological disease, liver function abnormality, BMI >= 30, hearing impairment, soybean or propofol / local-anesthetic allergy, kidney transplantation, CNS-active medication.
+* Anesthesia: propofol effect-site TCI (Orchestra Base Primea, Schnider 1998 / 1999 model); target Ce started at 0.5 ug/mL and increased in 0.5 ug/mL increments every 3 min until LOC (no response to the verbal command "open your eyes").
+* Effect-site Ce at LOC (arm mean +/- SD; Results): Control 4.3 +/- 0.9, ESKD 3.7 +/- 0.9, ESKD-CEB 3.3 +/- 1.0 ug/mL. Median (IQR) Ce at LOC (Table 2): 4.0 (3.5-5.0), 4.0 (3.0-4.0), 3.0 (2.5-3.5) ug/mL.
+
+The same metadata is available programmatically:
+
+```{r population-meta}
+mod_fn <- readModelDb("Jun_2021_propofol")
+str(formals(mod_fn))
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()` entry in `inst/modeldb/specificDrugs/Jun_2021_propofol.R`. The table below collects them in one place for review.
+
+| nlmixr2 parameter | Source value | Source location |
+|-------------------|--------------|-----------------|
+| `ec50_control` -> Control-arm Ce50 (ug/mL) | 4.56 (%RSE 8.97) | Fig 2 inset table; abstract |
+| `ec50_eskd` -> ESKD-arm Ce50 (ug/mL) | 3.75 (%RSE 7.47) | Fig 2 inset table; abstract |
+| `ec50_eskd_ceb` -> ESKD-CEB-arm Ce50 (ug/mL) | 3.21 (%RSE 10.09) | Fig 2 inset table; abstract |
+| `hill` -> shared Hill exponent gamma | 6.21 | Fig 2 inset table |
+| `addSd_prob_loc` (placeholder additive residual) | 0.001 (NOT from source) | n/a -- see 'Assumptions and deviations' |
+| Sigmoid Emax equation | `P(LOC) = Ce^gamma / (Ce50^gamma + Ce^gamma)` | eq1 image; supplement S1 `$PRED` (`PROB = CE**GAM/(CE50**GAM + CE**GAM)`, `IPRED = PROB` for `DV = 1` = LOC) |
+| Arm selection | `IF(GRP.EQ.0/1/2) CE50 = TH1/TH2/TH3` | supplement S1 `$PRED` (three independent Ce50 THETAs selected by the `GRP` column) |
+| Likelihood | Bernoulli (`$EST ... LIKELIHOOD LAPLACE METHOD=conditional`) | supplement S1 `$ESTIMATION`; Methods |
+| IIV of Ce50 | fixed at zero | Methods ('The IIV ... of the Ce50 was fixed at zero') |
+
+# Mechanistic structure
+
+At the typical value the probability of LOC at effect-site concentration `Ce = CEFFECT` in arm `g` is
+
+$$
+P_{\mathrm{LOC}}(\mathrm{Ce}) =
+\frac{\mathrm{Ce}^{\gamma}}
+     {\mathrm{Ce}_{50,g}^{\gamma} + \mathrm{Ce}^{\gamma}}
+$$
+
+with a shared Hill exponent `gamma = 6.21` and an arm-specific `Ce50` (4.56 / 3.75 / 3.21 ug/mL for Control / ESKD / ESKD-CEB). Sanity-check limits of the sigmoid:
+
+- `Ce = 0` -> `P(LOC) = 0` (no anesthetic, fully conscious).
+- `Ce -> Inf` -> `P(LOC) -> 1` (deep anesthesia, unconscious).
+- `Ce = Ce50` -> `P(LOC) = 0.5` by construction.
+
+The arm ordering of Ce50 (Control > ESKD > ESKD-CEB) means ESKD patients, and especially those with a cervical epidural block, lose consciousness at a lower propofol effect-site concentration: the curves shift leftward. Jun 2021 report a statistically significant difference only between the Control and ESKD-CEB arms.
+
+# Virtual cohort
+
+We sweep `CEFFECT` over a grid covering the full clinical range (0 to 8 ug/mL spans induction through deep anesthesia) in each of the three arms. Each arm is one "subject" with its own `STUDYARM_` indicator set.
+
+```{r cohort}
+set.seed(20261229)
+
+ce_grid <- seq(0, 8, by = 0.05)
+arms <- tibble::tibble(
+  arm   = c("Control", "ESKD", "ESKD-CEB"),
+  id    = 1:3,
+  STUDYARM_CONTROL  = c(1, 0, 0),
+  STUDYARM_ESKD     = c(0, 1, 0),
+  STUDYARM_ESKD_CEB = c(0, 0, 1)
+)
+
+events <- tidyr::expand_grid(arms, CEFFECT = ce_grid) |>
+  dplyr::mutate(time = 0, evid = 0) |>
+  dplyr::arrange(id, CEFFECT) |>
+  as.data.frame()
+
+head(events)
+```
+
+# Simulation (typical-value reproduction of Figure 2)
+
+```{r simulate-typical}
+mod_typical <- rxode2::zeroRe(rxode2::rxode2(mod_fn))
+sim <- rxode2::rxSolve(
+  mod_typical,
+  events = events,
+  keep   = c("arm", "STUDYARM_CONTROL", "STUDYARM_ESKD", "STUDYARM_ESKD_CEB")
+)
+
+sim_df <- as.data.frame(sim) |>
+  dplyr::select(id, arm, CEFFECT, ec50, prob_loc)
+
+head(sim_df)
+```
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Jun 2021: probability of loss of consciousness vs propofol effect-site concentration for the Control, ESKD, and ESKD-CEB arms (typical value)."}
+ce50_lines <- sim_df |>
+  dplyr::distinct(arm, ec50)
+
+ggplot(sim_df, aes(CEFFECT, prob_loc, colour = arm)) +
+  geom_line(linewidth = 1) +
+  geom_vline(data = ce50_lines,
+             aes(xintercept = ec50, colour = arm),
+             linetype = 2, alpha = 0.5) +
+  geom_hline(yintercept = 0.5, linetype = 3, alpha = 0.3) +
+  scale_colour_manual(values = c("Control" = "darkorange",
+                                 "ESKD" = "forestgreen",
+                                 "ESKD-CEB" = "royalblue")) +
+  labs(x = "Propofol effect-site concentration CEFFECT (ug/mL)",
+       y = "Probability of loss of consciousness",
+       colour = NULL,
+       title = "Figure 2 -- P(LOC) vs propofol Ce by study arm (typical value)",
+       caption = "Dashed verticals at Ce50 = 4.56 / 3.75 / 3.21 ug/mL for Control / ESKD / ESKD-CEB.") +
+  theme(legend.position = "bottom")
+```
+
+# Numerical checks
+
+The packaged model reproduces the Jun 2021 final estimates, so the simulated typical-value `ec50` per arm must equal the paper's reported Ce50 exactly.
+
+```{r ce50-check}
+ce50_check <- sim_df |>
+  dplyr::distinct(arm, ec50) |>
+  dplyr::mutate(
+    paper_ce50 = c("Control" = 4.56, "ESKD" = 3.75, "ESKD-CEB" = 3.21)[arm],
+    diff       = ec50 - paper_ce50
+  )
+
+knitr::kable(ce50_check, digits = 5,
+             caption = "Simulated typical-value Ce50 per arm vs Jun 2021 Fig 2 inset (target difference 0).")
+
+stopifnot(all(abs(ce50_check$diff) < 1e-8))
+```
+
+The probability of LOC at `Ce = Ce50` must be exactly 0.5 for every arm by construction:
+
+```{r p50-check}
+p50_check <- sim_df |>
+  dplyr::group_by(arm) |>
+  dplyr::slice_min(abs(CEFFECT - ec50), n = 1) |>
+  dplyr::ungroup() |>
+  dplyr::select(arm, CEFFECT, ec50, prob_loc)
+
+knitr::kable(p50_check, digits = 4,
+             caption = "Probability of LOC at the CEFFECT grid-point closest to Ce50 (target 0.5).")
+
+stopifnot(all(abs(p50_check$prob_loc - 0.5) < 0.02))
+```
+
+Sigmoid limits at the extremes of the simulation grid (target ~0 at Ce = 0, ~1 at Ce = 8 ug/mL):
+
+```{r tail-check}
+tail_check <- sim_df |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    P_at_Ce0   = prob_loc[which.min(CEFFECT)],
+    P_at_Ce8   = prob_loc[which.max(CEFFECT)],
+    .groups = "drop"
+  )
+
+knitr::kable(tail_check, digits = 4,
+             caption = "Probability of LOC at the CEFFECT grid endpoints (target ~0 at Ce = 0; approaching 1 at Ce = 8 ug/mL, with the steep gamma = 6.21 sigmoid of the Control arm, whose Ce50 = 4.56 ug/mL is highest, still rising).")
+
+stopifnot(all(tail_check$P_at_Ce0 < 0.01))
+stopifnot(all(tail_check$P_at_Ce8 > 0.95))
+```
+
+The shared Hill exponent sets the curve steepness. The arm ordering of Ce50 (Control > ESKD > ESKD-CEB) must hold:
+
+```{r ordering-check}
+ce50_wide <- ce50_check |>
+  dplyr::select(arm, ec50) |>
+  tidyr::pivot_wider(names_from = arm, values_from = ec50)
+
+stopifnot(ce50_wide[["Control"]] > ce50_wide[["ESKD"]])
+stopifnot(ce50_wide[["ESKD"]] > ce50_wide[["ESKD-CEB"]])
+cat("Ce50 ordering Control > ESKD > ESKD-CEB holds.\n")
+```
+
+# Comparison against published anchors
+
+Jun 2021 does not report an NCA / PKNCA-style table -- the binary LOC observation is not a continuous PK quantity, so PKNCA is not applicable. The Figure 2 replication is the primary anchor. A secondary anchor is the observed effect-site concentration at the time of LOC: the fitted `Ce50` (the 50% probability point) should sit close to the arm-mean observed Ce at LOC.
+
+```{r loc-anchor}
+loc_anchor <- tibble::tibble(
+  arm              = c("Control", "ESKD", "ESKD-CEB"),
+  fitted_ce50      = c(4.56, 3.75, 3.21),
+  observed_mean_ce = c(4.3, 3.7, 3.3),   # Results, mean +/- SD Ce at LOC
+  observed_median_ce = c(4.0, 4.0, 3.0)  # Table 2, median (IQR) Ce at LOC
+) |>
+  dplyr::mutate(diff_pct_mean = 100 * (fitted_ce50 - observed_mean_ce) / observed_mean_ce)
+
+knitr::kable(loc_anchor, digits = 3,
+             caption = "Fitted Ce50 vs observed effect-site Ce at LOC (Jun 2021 Results mean +/- SD and Table 2 median). The fitted 50%-probability concentration is within a few percent of the observed mean LOC concentration in every arm.")
+
+stopifnot(all(abs(loc_anchor$diff_pct_mean) < 10))
+```
+
+# Assumptions and deviations
+
+- **Likelihood simplification (placeholder additive residual).** Jun 2021's source likelihood is Bernoulli on the binary LOC observation, fit by NONMEM 7 level 3 `$EST ... LIKELIHOOD LAPLACE METHOD=conditional` (supplement S1 `$ESTIMATION`; Methods). rxode2 / nlmixr2 do not natively express a Bernoulli observation for a probability output within the `ini()` / `model()` syntax used here, so the packaged model declares the observation as `prob_loc ~ add(addSd_prob_loc)` with a small fixed placeholder additive residual (0.001). This preserves the typical-value sigmoid Emax mapping that drives Figure 2, but the residual structure of the source Bernoulli likelihood is dropped. The same pattern is used by `Komatsu_2016_penicillinG_clinical_success.R`, `Koo_2012_propofol.R`, and `Shin_2014_sevoflurane.R`. For fitting against binary LOC observations, a downstream user can swap the residual line for the appropriate Bernoulli expression once it is natively supported in nlmixr2; the structural parameters are unaffected.
+- **IIV fixed at zero (vs the supplement control stream's initial estimates).** The Methods state "The IIV (random inter-individual effect) of the Ce50 was fixed at zero", and no final IIV value is reported anywhere in the paper; Figure 2 shows deterministic typical-value sigmoid curves. The packaged model therefore carries no between-subject random effect. The supplement control stream (S1 Appendix) lists `$OMEGA 0.2` as *initial* estimates for the three Ce50 etas and `0 FIX` for the gamma eta; those are starting values, and the printed-text statement that the final Ce50 IIV was fixed at zero governs. No variance is invented.
+- **Bare `ec50` / `hill` scale.** The supplement control stream estimates both `CE50 = THETA * EXP(ETA)` and `GAM = THETA * EXP(ETA)` on the natural scale (natural-scale THETA with exponential IIV), so the typical values take the bare `ec50` / `hill` stems rather than the log-scale `lec50` / `lhill` (parameter-register scale ruling 2026-12-01). The three arm-specific Ce50 use the stratum-suffixed form `ec50_control` / `ec50_eskd` / `ec50_eskd_ceb`, keyed to the mutually-exclusive `STUDYARM_` indicators.
+- **`STUDYARM_` arm-indicator family.** The three arm indicators belong to the `STUDYARM_<arm>` covariate family ratified by the maintainers for within-trial arms (distinct from `STUDY_<id>`, a separate study, and from `TRT_<drug>`, a drug given). The three arm-specific Ce50 values are kept as the authors fitted them -- three independent typical values, each with its own %RSE -- rather than being re-expressed as a reference value plus disease / epidural-block offsets.
+- **`prob_loc` observation name (vs `Cc` convention).** The naming conventions reserve `Cc` for concentration outputs; this is a unitless probability, not a concentration, so the shape-validated `prob_<endpoint>` name `prob_loc` is used. It is the induction (loss-of-consciousness) complement of the recovery-of-consciousness output `prob_roc`.
+- **No PK component; CEFFECT supplied externally.** Jun 2021 fits only the PD layer; propofol PK is handled by the Schnider 1998 / 1999 TCI controller, whose parameter values are not restated in the paper. The packaged model has no ODE state, no dose, and no time evolution; `time` in any event table is set to 0 (it does not affect the static algebraic mapping). The per-record propofol effect-site concentration is supplied via the `CEFFECT` covariate (from any Schnider-style TCI simulation, a registry propofol PK model such as `modellib('Knibbe_2005_propofol_human')` chained with an effect-site link, or observed plasma concentrations equilibrated with an effect-site rate constant).
+- **No NCA / PKNCA validation block.** This is a static binary-outcome PD model with no continuous concentration prediction; PKNCA is not applicable. The Figure 2 replication, the exact Ce50 / P(0.5) / sigmoid-tail checks, and the observed-Ce-at-LOC anchor are the validation anchors.
+- **No usable supplement beyond the control stream; no errata identified.** The sole supplement (S1 Appendix) is the NONMEM control stream, which is used above for the model structure, the arm-selection logic, the Bernoulli likelihood, and the IIV specification. No errata or corrigenda were located by a 2026-12-29 search of the PLoS ONE article landing page and PubMed (PMID 34383773). The sigmoid Emax formula is rendered in the source as an equation image (eq1); its decoded form matches the control stream's `PROB = CE**GAM/(CE50**GAM + CE**GAM)` exactly.
+- **Companion model: propofol recovery analog.** `Koo_2012_propofol.R` (`modellib('Koo_2012_propofol')`) fits the same sigmoid Emax family to the *recovery* of consciousness under propofol-remifentanil TCI, also driven by `CEFFECT`. The two share the structure and differ in monotonicity (`prob_loc` rises with Ce; `prob_roc` falls with Ce).

@@ -73,15 +73,17 @@ Huh_2025_ritlecitinib_herpes_zoster <- function() {
     notes = "Huh 2025 Results: 1744 subjects (121 healthy volunteers, 1259 alopecia areata and 364 vitiligo patients) from phase 1 studies B7981001, B7981003, B7981008, B7981022 and B7981036, phase 2/3 alopecia areata studies B7931005, B7981015 and B7981032 and phase 2b vitiligo study B7981019 (Table 1); 22 subjects had at least one herpes zoster event (MedDRA preferred terms herpes zoster and herpes zoster infection neurological, Table S1). Only the first event per subject was analysed. Fitted with glm(family = poisson) in R (Supplement 2)."
   )
 
+  paper_specific_compartments <- c("herpes_zoster_count")
+
   ini({
-    lbase <- -11.3; label("Log baseline herpes zoster rate at CAV = 0 for a 34-year-old subject (events/day)") # Table 2 Herpes Zoster ER model: Intercept (theta 0) = -11.3 (95% CI -12.2, -10.5)
-    e_age_lbase <- 0.0396; label("Log-scale effect per year of age above 34 years on the baseline rate (1/year)") # Table 2: Effect of age (referenced to 34 years) on theta 0 = 0.0396 (95% CI 0.0106, 0.0686)
+    lrbase <- -11.3; label("Log baseline herpes zoster rate at CAV = 0 for a 34-year-old subject (events/day)") # Table 2 Herpes Zoster ER model: Intercept (theta 0) = -11.3 (95% CI -12.2, -10.5)
+    cov_age_lrbase <- 0.0396; label("Log-scale effect per year of age above 34 years on the baseline rate (1/year)") # Table 2: Effect of age (referenced to 34 years) on theta 0 = 0.0396 (95% CI 0.0106, 0.0686)
     slope <- 0.0873; label("Slope of the log rate on the square root of CAV (1/(ng/mL)^0.5)") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.0873 (95% CI -0.014, 0.189); acts on sqrt(CAV), see vignette
   })
   model({
     # Huh 2025 Equation 3: log(lambda) = theta0 + log(t) + theta_Cave * f(Cave)
     # + covariates, with f = square root (selected by AIC, Supplement 2).
-    aerate <- exp(lbase + e_age_lbase * (AGE - 34) + slope * sqrt(CAV))
+    aerate <- exp(lrbase + cov_age_lrbase * (AGE - 34) + slope * sqrt(CAV))
 
     # Expected number of first events over the interval from the first dose
     # (time-interval offset t in days).

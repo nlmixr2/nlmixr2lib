@@ -139,7 +139,7 @@ Gibiansky_2010_mab_two_target_tmdd_full <- function() {
     # concentrations, respectively' (Simulation study: methods); log-scale SD =
     # sqrt(log(1 + CV^2)).
     expSd <- fixed(0.149167); label("Log-normal residual error on free drug Cc; 15% CV (unitless)") # Simulation study: methods, 15% CV
-    expSd_Ctotal_target_soluble <- fixed(0.198042); label("Log-normal residual error on total soluble target; 20% CV (unitless)") # Simulation study: methods, 20% CV
+    expSd_Ctarget_soluble_total <- fixed(0.198042); label("Log-normal residual error on total soluble target; 20% CV (unitless)") # Simulation study: methods, 20% CV
   })
 
   model({
@@ -169,7 +169,7 @@ Gibiansky_2010_mab_two_target_tmdd_full <- function() {
     k21 <- q / vp
 
     # Free drug concentration (the paper's C)
-    cfree <- central / vc
+    Cc_unbound <- central / vc
 
     # ---- ODE system (Gibiansky 2010 Eqs 1-3, N = 2) ----
     # Eq 1, multiplied through by Vc: the F_SC * ka * Ad input is carried by
@@ -177,19 +177,19 @@ Gibiansky_2010_mab_two_target_tmdd_full <- function() {
     # to amounts by vc.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * central -
-      vc * (kon_s * cfree * target_soluble - koff_s * complex_soluble) -
-      vc * (kon_m * cfree * target_membrane - koff_m * complex_membrane)
+      vc * (kon_s * Cc_unbound * target_soluble - koff_s * complex_soluble) -
+      vc * (kon_m * Cc_unbound * target_membrane - koff_m * complex_membrane)
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Eq 2 (free targets)
     d/dt(target_soluble) <- ksyn_s - kdeg_s * target_soluble -
-      kon_s * cfree * target_soluble + koff_s * complex_soluble
+      kon_s * Cc_unbound * target_soluble + koff_s * complex_soluble
     d/dt(target_membrane) <- ksyn_m - kdeg_m * target_membrane -
-      kon_m * cfree * target_membrane + koff_m * complex_membrane
+      kon_m * Cc_unbound * target_membrane + koff_m * complex_membrane
 
     # Eq 3 (drug-target complexes)
-    d/dt(complex_soluble) <- kon_s * cfree * target_soluble - (kint_s + koff_s) * complex_soluble
-    d/dt(complex_membrane) <- kon_m * cfree * target_membrane - (kint_m + koff_m) * complex_membrane
+    d/dt(complex_soluble) <- kon_s * Cc_unbound * target_soluble - (kint_s + koff_s) * complex_soluble
+    d/dt(complex_membrane) <- kon_m * Cc_unbound * target_membrane - (kint_m + koff_m) * complex_membrane
 
     f(depot) <- fdepot
 
@@ -201,10 +201,10 @@ Gibiansky_2010_mab_two_target_tmdd_full <- function() {
     # The simulated observations are the free drug and the total (free +
     # drug-bound) S-target concentrations; the M-target was simulated but
     # treated as unobservable (Simulation study: methods).
-    Cc <- cfree
-    Ctotal_target_soluble <- target_soluble + complex_soluble
+    Cc <- Cc_unbound
+    Ctarget_soluble_total <- target_soluble + complex_soluble
 
     Cc ~ lnorm(expSd)
-    Ctotal_target_soluble ~ lnorm(expSd_Ctotal_target_soluble)
+    Ctarget_soluble_total ~ lnorm(expSd_Ctarget_soluble_total)
   })
 }

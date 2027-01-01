@@ -100,21 +100,21 @@ Per-parameter origins are recorded as in-file comments next to each
 | OAS `lkout` (1/h)                             | 0.034  | Table 2, TH1                             |
 | OAS `lslope` (per (ng/mL)^gamma)              | 3.5    | Table 2, TH2                             |
 | OAS `lrbase` (fold change)                    | 0.96   | Table 2, TH3                             |
-| OAS `lgamma`                                  | 1.6    | Table 2, TH4                             |
+| OAS `lpow_drug_effect`                                  | 1.6    | Table 2, TH4                             |
 | OAS IIVs (`kout`, `rbase`)                    | 1.7, 0.18 | Table 2, OM1 / OM3                    |
 | OAS `propSd`                                  | 0.19   | Table 2, SIG1                            |
 | `dLYMPH/dt = kin - kout * (1 + slope * Cc^gamma) * LYMPH`, with `kin = rbase * kout` | n/a | Methods, "Population PK-OAS and PK-lymphocyte models" |
 | Lymph `lkout` (1/h)                           | 0.044  | Table 3, TH1                             |
 | Lymph `lslope` (per (ng/mL)^gamma)            | 0.44   | Table 3, TH2                             |
 | Lymph `lrbase` (cells/uL)                     | 1890   | Table 3, TH3 (paper-printed unit "pg/mL" is a typo; see Errata) |
-| Lymph `lgamma`                                | 2.2    | Table 3, TH4                             |
+| Lymph `lpow_drug_effect`                                | 2.2    | Table 3, TH4                             |
 | Lymph IIVs (`kout`, `slope`, `rbase`)         | 0.19, 0.20, 0.051 | Table 3, OM1 / OM2 / OM3      |
 | Lymph `propSd`                                | 0.021  | Table 3, SIG1                            |
 | `vload = BASE + Imax * oas_fc_above^gamma / (VO50^gamma + oas_fc_above^gamma)`, `oas_fc_above = oas / rbase_oas - 1` | n/a | Methods, "Population OAS-viral load model" |
 | VL `lrbase_vl` (log10 copies/mL)               | 7.3    | Table 4, TH1                             |
 | VL `limax_vl` (|Imax|, log10 copies/mL; signed inside model() as `-imax_abs`) | 2.7 | Table 4, TH2 (= -2.7) |
 | VL `lvo50_vl` (fold change above baseline)    | 3.6    | Table 4, TH3                             |
-| VL `lgamma_vl`                                | 0.68   | Table 4, TH4                             |
+| VL `lhill_vl`                                | 0.68   | Table 4, TH4                             |
 | VL IIVs (Imax, VO50)                          | 0.29, 0.25 | Table 4, OM2 / OM3 (see Errata)      |
 | VL `addSd_vload` (log10 scale)                | 0.41   | Table 4, TH5                             |
 

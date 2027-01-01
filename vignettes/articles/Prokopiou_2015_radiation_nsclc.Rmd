@@ -1,0 +1,385 @@
+---
+title: "Radiotherapy proliferation saturation index in NSCLC (Prokopiou 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiotherapy proliferation saturation index in NSCLC (Prokopiou 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Prokopiou_2015_radiation_nsclc"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Prokopiou_2015_radiation_nsclc"))$description`
+* Article: <https://doi.org/10.1186/s13014-015-0465-x> (open access)
+
+Prokopiou et al. propose the proliferation saturation index (PSI), the ratio
+of tumour volume to a host-influenced carrying capacity `K`, as a
+patient-specific predictor of radiotherapy response. Between fractions the
+tumour grows logistically (Eq. 1),
+
+  dV/dt = lambda * V * (1 - V / K) = lambda * V * (1 - PSI),
+
+and each fraction of `d` Gy removes a linear-quadratic fraction of the
+proliferating volume `V * (1 - V / K)` instantaneously,
+
+  V_postIR = V - gamma_d * V * (1 - V / K),  gamma_d = 1 - exp(-(alpha * d + beta * d^2)).
+
+Quiescent cells (the `V / K` share) are taken to be radioresistant, so a tumour
+near its carrying capacity (PSI near 1) responds little.
+
+The packaged model gives each fraction as a unit bolus (`amt = 1`) into the
+`tumor_vol` state whose bioavailability is the state-dependent volume change
+`-gamma_d * V * (1 - V / K)`; rxode2 evaluates `f()` with the current state,
+so the jump is applied exactly at the fraction time. The fraction size in Gy is
+the parameter `rad_dose`.
+
+# Population
+
+The model was fitted to 13 tumour-volume measurements from four patients with
+non-small cell lung cancer treated with radiotherapy alone (2 Gy x 30, once
+daily at 9 am, no weekend treatment), digitised by the authors from Wang and
+Feng 2013 (Prokopiou 2015 reference 27). Tumour volumes at the start of
+treatment were 7.6, 27.4, 97.7 and 189.3 cm^3 (Table 1). The growth rate and
+radiosensitivity were held common to all four patients and the pretreatment
+PSI was estimated per patient; there is no random-effects or residual-error
+model. The same information is available as
+`readModelDb("Prokopiou_2015_radiation_nsclc")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkgrow` (lambda) | log(0.045) 1/day | Results; Table 1; Fig. 2 caption |
+| `f_kill_2gy` | 0.084 | Results; Table 1; Fig. 2 caption |
+| `abratio` | 20 Gy (fixed) | Results ("alpha/beta = 20 approximated from literature", refs 30-33) |
+| `rad_dose` | 2 Gy (fixed, treatment input) | Methods; Table 1 fractionation scheme |
+| `TUM_VOL` | 7.6 / 27.4 / 97.7 / 189.3 cm^3 | Data fitting section; Table 1 |
+| `TUM_PROLIFERATION_SATURATION_INDEX_BL` | 0.11 / 0.031 / 0.75 / 0.14 | Table 1; Fig. 2 |
+| `d/dt(tumor_vol)` logistic growth | n/a | Eq. 1 |
+| fraction jump `V - gamma_d * V * (1 - V / K)` | n/a | Methods, 'Tumor radiation response model' |
+| `gamma_d = 1 - exp(-(alpha d + beta d^2))` | n/a | Methods, 'Alternative radiotherapy protocols' |
+| `K = V(0) / PSI` | n/a | Methods (PSI = V / K) |
+
+# Simulation helpers
+
+```{r helpers}
+mod <- readModelDb("Prokopiou_2015_radiation_nsclc")
+
+# Fraction times in days on the clock: t = 0 is midnight before the first
+# treatment day (a Monday), so a 9 am fraction falls at day + 0.375 and a 3 pm
+# fraction at day + 0.625. q.d.: one fraction on each weekday at 9 am; b.i.d.:
+# 9 am and 3 pm. No treatment at weekends.
+fraction_times <- function(n, bid = FALSE) {
+  weekdays <- unlist(lapply(0:11, function(w) w * 7 + 0:4))
+  tt <- if (bid) sort(c(weekdays + 0.375, weekdays + 0.625)) else weekdays + 0.375
+  tt[seq_len(n)]
+}
+stopifnot(length(fraction_times(58, bid = TRUE)) == 58, max(fraction_times(30)) == 39.375)
+
+# One subject per row of `subjects` (columns id, TUM_VOL in mm^3,
+# TUM_PROLIFERATION_SATURATION_INDEX_BL), all receiving the same schedule.
+# Observations on the tumour-volume state on a regular grid; an observation at
+# a fraction time reports the post-fraction volume.
+make_events <- function(subjects, n, bid = FALSE, t_end = 42, dt = 0.05) {
+  tt <- fraction_times(n, bid)
+  per_subject <- function(i) {
+    s <- subjects[i, ]
+    dplyr::bind_rows(
+      data.frame(time = tt, amt = rep(1, length(tt)), evid = rep(1L, length(tt))),
+      data.frame(time = seq(0, t_end, by = dt), amt = 0, evid = 0L)
+    ) |>
+      dplyr::mutate(
+        id = s$id, cmt = "tumor_vol", TUM_VOL = s$TUM_VOL,
+        TUM_PROLIFERATION_SATURATION_INDEX_BL = s$TUM_PROLIFERATION_SATURATION_INDEX_BL
+      )
+  }
+  dplyr::bind_rows(lapply(seq_len(nrow(subjects)), per_subject)) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_rt <- function(events, params = NULL) {
+  sim <- as.data.frame(rxode2::rxSolve(
+    mod,
+    events = events, params = params,
+    keep = c("TUM_VOL", "TUM_PROLIFERATION_SATURATION_INDEX_BL")
+  ))
+  stopifnot(!anyNA(sim$tumor_vol), all(sim$tumor_vol > 0))
+  sim
+}
+```
+
+# Carrying capacity (Table 1)
+
+The model derives each patient's carrying capacity as `K = V(0) / PSI`. Table 1
+prints `K` alongside `V(0)` and the PSI rounded to two significant figures, so
+the derived `K` agrees with the printed one to within the rounding of the PSI.
+
+```{r table1}
+patients <- data.frame(
+  id = 1:4,
+  TUM_VOL = c(7.6, 27.4, 97.7, 189.3) * 1000, # Table 1, cm^3 -> mm^3
+  TUM_PROLIFERATION_SATURATION_INDEX_BL = c(0.11, 0.031, 0.75, 0.14),
+  K_paper = c(72, 892, 131, 1329)
+)
+k_check <- patients |>
+  mutate(
+    K_model = TUM_VOL / 1000 / TUM_PROLIFERATION_SATURATION_INDEX_BL,
+    pct_diff = 100 * (K_model - K_paper) / K_paper
+  )
+k_check |>
+  select(id, TUM_PROLIFERATION_SATURATION_INDEX_BL, K_paper, K_model, pct_diff) |>
+  rename(
+    "Patient" = id, "PSI" = TUM_PROLIFERATION_SATURATION_INDEX_BL,
+    "K, Table 1 (cm^3)" = K_paper, "K = V(0)/PSI (cm^3)" = K_model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+# A two-significant-figure PSI moves K by up to ~5% (0.11 could be 0.105-0.115).
+stopifnot(all(abs(k_check$pct_diff) < 5))
+```
+
+# Exactness of the fraction jump
+
+The authors simulated the model with the closed-form logistic solution between
+fractions (Methods). The chunk below reimplements that piecewise solution
+independently and compares it with `rxSolve()` for patient 3 over the full
+2 Gy x 30 course. Both sides use the same parameters, so the difference is pure
+numerical error and a tight bound is appropriate.
+
+```{r closed-form}
+logistic_closed_form <- function(v0, k, lambda, t) k * v0 * exp(lambda * t) / (k + v0 * (exp(lambda * t) - 1))
+
+piecewise_solution <- function(v0, k, lambda, gamma_d, fractions, obs_times) {
+  out <- numeric(length(obs_times))
+  v <- v0
+  t_last <- 0
+  events <- sort(unique(c(fractions, obs_times)))
+  for (t in events) {
+    v <- logistic_closed_form(v, k, lambda, t - t_last)
+    t_last <- t
+    if (t %in% fractions) v <- v - gamma_d * v * (1 - v / k)
+    out[obs_times == t] <- v
+  }
+  out
+}
+
+p3 <- patients[3, ]
+ev3 <- make_events(p3, n = 30)
+sim3 <- solve_rt(ev3)
+cf <- piecewise_solution(
+  v0 = 97.7, k = 97.7 / 0.75, lambda = 0.045, gamma_d = 0.084,
+  fractions = fraction_times(30), obs_times = sim3$time
+)
+rel_err <- abs(sim3$tumor_vol - cf) / cf
+max(rel_err)
+stopifnot(max(rel_err) < 1e-4)
+```
+
+# Replication of Figure 2: the four fitted patients
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Prokopiou 2015: tumour volume relative to the start of radiotherapy for the four NSCLC patients (lambda = 0.045 /day, gamma_2Gy = 0.084, 2 Gy x 30 q.d., no weekend treatment)."}
+ev_fit <- make_events(patients, n = 30)
+sim_fit <- solve_rt(ev_fit) |>
+  mutate(rel_vol = tumor_vol / (TUM_VOL / 1000), patient = paste("Patient", id))
+
+ggplot(sim_fit, aes(time, rel_vol)) +
+  geom_line() +
+  facet_wrap(~patient, nrow = 1) +
+  coord_cartesian(ylim = c(0.4, 1)) +
+  labs(x = "Days since start of treatment", y = "Fraction of initial volume")
+```
+
+The Results section quotes the volume reduction for patients 1, 3 and 4. The
+model's largest reduction over the course (the volume just after the last
+fraction) is compared with them below.
+
+```{r fig2-table}
+reduction <- sim_fit |>
+  group_by(id) |>
+  summarise(model = 100 * (1 - min(rel_vol)), .groups = "drop") |>
+  mutate(paper = c(53.4, NA, 20.4, 52.1), diff = model - paper)
+reduction |>
+  rename(
+    "Patient" = id, "Reduction, model (%)" = model,
+    "Reduction, paper (%)" = paper, "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+# The paper's reductions use the PSI before rounding to Table 1's two
+# significant figures; the rounded PSI moves the reduction by under a point.
+stopifnot(all(abs(reduction$diff) < 1, na.rm = TRUE))
+```
+
+# Replication of Figure 1a: PSI dynamics under standard fractionation
+
+Figure 1a illustrates how the PSI evolves during 2 Gy x 30 for tumours that
+start at different PSI, using illustrative values lambda = 0.1 /day and
+gamma_2Gy = 0.25 rather than the fitted ones. The time-varying index is the
+model output `psi`.
+
+```{r fig1a, fig.cap = "Replicates Figure 1a of Prokopiou 2015: PSI during standard fractionation (2 Gy x 30, q.d., no weekend treatment) for five starting PSI values, with lambda = 0.1 /day and gamma_2Gy = 0.25."}
+start_psi <- c(0.99, 0.95, 0.9, 0.85, 0.8)
+fig1_subjects <- data.frame(
+  id = seq_along(start_psi), TUM_VOL = 1000,
+  TUM_PROLIFERATION_SATURATION_INDEX_BL = start_psi
+)
+sim_fig1 <- solve_rt(
+  make_events(fig1_subjects, n = 30, t_end = 40),
+  params = c(lkgrow = log(0.1), f_kill_2gy = 0.25)
+)
+ggplot(sim_fig1, aes(time, psi, colour = factor(TUM_PROLIFERATION_SATURATION_INDEX_BL))) +
+  geom_line() +
+  labs(x = "Days since start of treatment", y = "Proliferation saturation index", colour = "PSI at start")
+
+end_psi <- sim_fig1 |>
+  group_by(TUM_PROLIFERATION_SATURATION_INDEX_BL) |>
+  summarise(psi_day40 = psi[time == 40], .groups = "drop")
+# A tumour at its carrying capacity barely responds, and the response grows
+# as the starting PSI falls (Fig. 1a ordering).
+stopifnot(!is.unsorted(end_psi$psi_day40))
+end_psi
+```
+
+# Replication of Figure 4: hyperfractionation by pretreatment PSI
+
+Figure 4 compares the RTOG hyperfractionation arm (1.2 Gy x 58, b.i.d. at 9 am
+and 3 pm) with standard care (2 Gy x 30, panel a) and with a daily schedule of
+equal biologically effective dose (2.21 Gy x 30, panel b). The "improvement in
+V reduction" is the relative difference in final tumour volume,
+`100 * (V_reference - V_hyperfractionation) / V_reference`, which reproduces
+the paper's stated average of 27.6% across PSI in panel a. Final volumes are
+taken six weeks (42 days) after the first fraction.
+
+The figure's simulations use alpha = 0.0487 /Gy with alpha/beta = 20 in the
+linear-quadratic model, the value the Results section derives from
+gamma_2Gy. That alpha corresponds to a 2-Gy kill fraction of
+`1 - exp(-2.2 * 0.0487) = 0.1016`, not the fitted 0.084, so the comparison
+below overrides `f_kill_2gy` with it (see Assumptions and deviations). The
+paper's bar heights were digitised by the maintainers from Figure 4.
+
+```{r fig4}
+psi_grid <- seq(0.05, 0.95, by = 0.05)
+fig4_subjects <- data.frame(
+  id = seq_along(psi_grid), TUM_VOL = 1000,
+  TUM_PROLIFERATION_SATURATION_INDEX_BL = psi_grid
+)
+gamma_fig4 <- 1 - exp(-(0.0487 * 2 + 0.0487 / 20 * 4))
+
+final_volume <- function(fraction_gy, n, bid) {
+  sim <- solve_rt(
+    make_events(fig4_subjects, n = n, bid = bid, t_end = 42, dt = 1),
+    params = c(f_kill_2gy = gamma_fig4, rad_dose = fraction_gy)
+  )
+  sim |>
+    filter(time == 42) |>
+    select(id, tumor_vol) |>
+    arrange(id)
+}
+v_soc <- final_volume(2, 30, FALSE)
+v_hf <- final_volume(1.2, 58, TRUE)
+v_eq <- final_volume(2.21, 30, FALSE)
+
+fig4 <- data.frame(
+  psi = psi_grid,
+  model_a = 100 * (v_soc$tumor_vol - v_hf$tumor_vol) / v_soc$tumor_vol,
+  model_b = 100 * (v_eq$tumor_vol - v_hf$tumor_vol) / v_eq$tumor_vol,
+  paper_a = c(32.3, 32.3, 32.3, 32.3, 32.2, 32.1, 31.9, 31.7, 31.3, 30.8, 30.2, 29.4, 28.3, 26.8, 25.0, 22.6, 19.3, 14.9, 8.8),
+  paper_b = c(0.5, 1.1, 1.7, 2.2, 2.8, 3.4, 4.0, 4.6, 5.2, 5.7, 6.3, 6.8, 7.2, 7.4, 7.5, 7.3, 6.8, 5.6, 3.5)
+)
+fig4 |>
+  select(psi, model_a, paper_a, model_b, paper_b) |>
+  rename(
+    "PSI" = psi, "Panel a, model (%)" = model_a, "Panel a, paper (%)" = paper_a,
+    "Panel b, model (%)" = model_b, "Panel b, paper (%)" = paper_b
+  ) |>
+  knitr::kable(digits = c(2, 1, 1, 1, 1))
+c(mean_panel_a_model = mean(fig4$model_a), mean_panel_a_paper_text = 27.6)
+```
+
+```{r fig4-plot, fig.cap = "Replicates Figure 4 of Prokopiou 2015: improvement in tumour volume reduction with 1.2 Gy x 58 b.i.d. hyperfractionation over (a) 2 Gy x 30 and (b) 2.21 Gy x 30 (equal BED), by pretreatment PSI. Bars: model; points: digitised from the paper; red line: the paper's 5% threshold."}
+fig4 |>
+  pivot_longer(-psi, names_to = c("source", "panel"), names_sep = "_") |>
+  mutate(panel = paste0("(", panel, ") vs ", ifelse(panel == "a", "2 Gy x 30", "2.21 Gy x 30"))) |>
+  ggplot(aes(psi, value)) +
+  geom_col(data = function(d) filter(d, source == "model"), fill = "grey70", width = 0.04) +
+  geom_point(data = function(d) filter(d, source == "paper")) +
+  geom_hline(yintercept = 5, colour = "red") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Pretreatment PSI", y = "Improvement in V reduction (%)")
+```
+
+```{r fig4-check}
+# Structural: a wrong kill form or fraction schedule shifts whole panels by
+# many points; the digitised bars are read to about +/- 0.3 points.
+stopifnot(
+  max(abs(fig4$model_a - fig4$paper_a)) < 3,
+  max(abs(fig4$model_b - fig4$paper_b)) < 1.5,
+  abs(mean(fig4$model_a) - 27.6) < 2
+)
+# Panel b peaks at intermediate-to-high PSI, as in the paper (peak 0.75).
+stopifnot(fig4$psi[which.max(fig4$model_b)] >= 0.6, fig4$psi[which.max(fig4$model_b)] <= 0.85)
+```
+
+# Untreated growth approaches the carrying capacity
+
+Without radiotherapy the logistic law takes the tumour to `K`, so the PSI
+rises to 1. A tumour of 97.7 cm^3 at PSI 0.75 (patient 3) is followed for two
+years without treatment.
+
+```{r untreated}
+ev_untreated <- make_events(patients[3, ], n = 0, t_end = 730, dt = 10)
+sim_untreated <- solve_rt(ev_untreated)
+tail(sim_untreated$psi, 1)
+stopifnot(abs(tail(sim_untreated$psi, 1) - 1) < 1e-3)
+```
+
+# Assumptions and deviations
+
+- **Linear-quadratic alpha.** The model carries the estimated 2-Gy kill fraction
+  `gamma_2gy = 0.084` and derives alpha from it with alpha/beta = 20 Gy through
+  the printed linear-quadratic equation, giving alpha = 0.0399 /Gy, so that
+  `gamma_d` equals the fitted 0.084 at 2 Gy. The Results section instead states
+  alpha = 0.0487 /Gy, which is what `1 - exp(-(2 alpha - 4 beta)) = 0.084`
+  gives, i.e. the derivation flipped the sign of the beta term. The
+  hyperfractionation section states "alpha = 0.045 /Gy". Figure 4 is
+  reproduced closely only with alpha = 0.0487 /Gy in the correct
+  linear-quadratic form (the replication above), which implies a 2-Gy kill
+  fraction of 0.1016 in those simulations. The packaged default keeps the
+  fitted value, which reproduces the Figure 2 patient fits; users reproducing
+  Figure 4 override `f_kill_2gy` as shown.
+- **Pretreatment PSI is a covariate.** The paper estimated one PSI per patient
+  and proposes computing it prospectively from two pre-treatment CT volumes
+  (Eq. 2). It is supplied per subject as
+  `TUM_PROLIFERATION_SATURATION_INDEX_BL` together with the tumour volume at
+  the start of radiotherapy (`TUM_VOL`, mm^3); the model works in cm^3 as the
+  paper does.
+- **Fraction timing.** Time is on the clock: t = 0 is midnight before the
+  first treatment day (a Monday), so the 9 am fractions fall at day + 0.375 and
+  the b.i.d. 3 pm fractions at day + 0.625, following the protocol times the
+  paper states. With this convention the model reproduces the quoted 20.4%
+  reduction of patient 3 exactly; placing the first fraction at t = 0 instead
+  raises every reduction by 0.7-1.6 points. Fig. 4 compares "final tumor
+  sizes"; final volumes are taken at day 42, matching the extent of Fig. 2.
+- **Fraction size is a parameter.** `rad_dose` (Gy) is fixed at 2 and overridden
+  per scenario (1.2 and 2.21 Gy in Fig. 4), as in the other radiotherapy models
+  of the library. Every fraction in one solve has the same size.
+- **No variability model.** The paper fitted by least squares on relative
+  residuals (Eq. 3) without random effects or a residual-error model, so the
+  model is deterministic. The uniform +/-x% perturbations of the paper's
+  virtual-cohort analysis (Fig. 3) are a sensitivity analysis, not an estimated
+  variability, and are not encoded.
+- **Solver note.** An observation placed a vanishingly short time (about 1e-6
+  day) after a fraction can make the solver fail ("excess work done"); observe
+  at the fraction time itself, which reports the post-fraction volume, or at
+  least about 1e-3 day later.
+- No correction notice for the article was found in Europe PMC (checked
+  2026-12-29).

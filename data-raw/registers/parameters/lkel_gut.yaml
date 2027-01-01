@@ -16,6 +16,11 @@ example_models:
 notes: Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258);
   pairs with `lka_rectum`. Distinct from `lkf`, the faecal excretion rate constant
   of a model without a transit chain.
+former_names:
+- name: lkg
+  now: lkel_gut_lumen
+  models: 4
+  step: one-meaning
 gloss: canonical log-transformed loss rate constant out of the end of a gut-transit
   chain
 section: Log-transformed structural PK parameters

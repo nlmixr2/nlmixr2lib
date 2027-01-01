@@ -11,7 +11,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     "(0, 1) blocks virion production after an individual pharmacological delay tau ",
     "(encoded via mtime(t_on) <- tau so the ODE solver stops exactly at treatment onset). ",
     "Patient age enters exponentially on plasma virion clearance rate c ",
-    "(c_i = c_pop * exp(e_age_c * AGE) * exp(etalc), S2 Table footnote). ",
+    "(c_i = c_pop * exp(cov_age_c * AGE) * exp(etalc), S2 Table footnote). ",
     "No drug PK is modeled; time 0 is the start of dual DCV/ASV therapy. ",
     "Suitable for simulating on-treatment biphasic HCV RNA trajectories (log10 IU/mL) ",
     "and time-to-cure projections (<1 virus copy in 13.5 L extracellular fluid, ",
@@ -61,7 +61,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
       reference_category = NULL,
       notes = paste0(
         "Time-fixed baseline age in years. Enters uncentred exponentially on plasma ",
-        "virion clearance rate c: c_i = c_pop * exp(e_age_c * AGE) * exp(etalc) ",
+        "virion clearance rate c: c_i = c_pop * exp(cov_age_c * AGE) * exp(etalc) ",
         "(Canini 2017 S2 Table footnote; Wald test P = 0.038; selected by lowest BIC = 355 ",
         "in S4 Table). Modeled cohort (n = 68, S7 Table): mean 71.4 +/- 8.4 years, ",
         "median 73 years, range 52-88 years. Note: Results and Discussion prose erroneously ",
@@ -129,19 +129,19 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     lrbase <- log(6.03)
     label("Baseline HCV viral load on log10 scale V0 (log10 IU/mL)")           # Canini 2017 S2 Table: V0 = 6.03 log10 IU/mL (RSE 1%); main text reports 6.05 (see vignette Errata)
 
-    ldelta <- log(0.391)
+    lkdeath_infected <- log(0.391)
     label("Loss rate constant of HCV-infected hepatocytes delta (1/day)")      # Canini 2017 S2 Table: delta = 0.391 /day (RSE 5%), corresponding to t1/2 = 1.77 days
 
-    lc <- log(9.73)
+    lkel_virus <- log(9.73)
     label("Reference plasma virion clearance rate c at age 0 (1/day)")         # Canini 2017 S2 Table: c_pop = 9.73 /day (RSE 21%); individual c_i = c_pop * exp(gamma * age) * exp(eta_c)
 
-    e_age_c <- 0.00596
+    cov_age_kel_virus <- 0.00596
     label("Exponential effect of age on plasma virion clearance rate c (1/year)") # Canini 2017 S2 Table: gamma = 0.00596 /year (RSE 48%, Wald P = 0.038); verified positive against S3 Table
 
-    ltau <- log(15.4 / 1440)
+    ltlag_effect <- log(15.4 / 1440)
     label("Pharmacological delay tau before therapy onset; 15.4 min (day)")    # Canini 2017 S2 Table: tau = 15.4 min (RSE 26%) = 15.4 / 1440 day = 0.01069 day
 
-    logiteps <- logit(0.999)
+    logitefficacy <- logit(0.999)
     label("Antiviral effectiveness in blocking viral production eps (fraction)") # Canini 2017 S2 Table: eps = 0.999 (RSE ~0%); logit-transformed to constrain individual eps strictly in (0, 1)
 
     # =========================================================================
@@ -158,10 +158,10 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     #   (logit-scale SD 0.50).
     # =========================================================================
     etalrbase   ~ log(1 + 0.08^2)             # Canini 2017 S2 Table: V0 IIV = 8% (RSE 8%) on log10 IU/mL scale -> omega^2 = 0.00638
-    etaldelta   ~ fixed(log(1 + 0.20^2))      # Canini 2017 S2 Table: delta IIV = 20% (-), held constant per Results text -> omega^2 = 0.03922
-    etalc       ~ log(1 + 0.073^2)            # Canini 2017 S2 Table: c IIV = 7.3% (RSE 87%; text rounds to 7%) -> omega^2 = 0.00531
-    etaltau     ~ log(1 + 1.23^2)             # Canini 2017 S2 Table: tau IIV = 123% (RSE 14%) -> omega^2 = 0.9214
-    etalogiteps ~ (0.0005 / (1 - 0.999))^2    # Canini 2017 S2 Table: eps IIV = 0.05% CV (RSE 22%; text '0.5%') -> logit-scale SD 0.50, omega^2 = 0.25
+    etalkdeath_infected   ~ fixed(log(1 + 0.20^2))      # Canini 2017 S2 Table: delta IIV = 20% (-), held constant per Results text -> omega^2 = 0.03922
+    etalkel_virus       ~ log(1 + 0.073^2)            # Canini 2017 S2 Table: c IIV = 7.3% (RSE 87%; text rounds to 7%) -> omega^2 = 0.00531
+    etaltlag_effect     ~ log(1 + 1.23^2)             # Canini 2017 S2 Table: tau IIV = 123% (RSE 14%) -> omega^2 = 0.9214
+    etalogitefficacy ~ (0.0005 / (1 - 0.999))^2    # Canini 2017 S2 Table: eps IIV = 0.05% CV (RSE 22%; text '0.5%') -> logit-scale SD 0.50, omega^2 = 0.25
 
     # =========================================================================
     # Residual error (Canini 2017 S2 Table footnote & S1 Information).
@@ -177,10 +177,10 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     # =========================================================================
     v0_log10 <- exp(lrbase + etalrbase)
     v0       <- 10^v0_log10
-    delta    <- exp(ldelta + etaldelta)
-    c_rate   <- exp(lc + e_age_c * AGE + etalc)
-    tau      <- exp(ltau + etaltau)
-    eps      <- expit(logiteps + etalogiteps)
+    kdeath_infected    <- exp(lkdeath_infected + etalkdeath_infected)
+    c_rate   <- exp(lkel_virus + cov_age_kel_virus * AGE + etalkel_virus)
+    tlag_effect      <- exp(ltlag_effect + etaltlag_effect)
+    efficacy      <- expit(logitefficacy + etalogitefficacy)
 
     # =========================================================================
     # 2. Pharmacological delay onset via model time event mtime().
@@ -188,8 +188,8 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     # forces the ODE integrator to stop exactly at t = tau so no step crosses
     # the discontinuity.
     # =========================================================================
-    mtime(t_on) <- tau
-    eps_eff     <- eps * (t >= t_on)
+    mtime(t_on) <- tlag_effect
+    eps_eff     <- efficacy * (t >= t_on)
 
     # =========================================================================
     # 3. Biphasic HCV viral-kinetic ODE system (Canini 2017 Methods Eq 1).
@@ -199,7 +199,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     # normalized to 1 (matching Canini_2015_danoprevir and Canini_2018_setrobuvir),
     # giving beta * T0 = delta * c and steady-state initial condition I(0) = c * V0.
     # =========================================================================
-    d/dt(infected) <- delta * c_rate * virus - delta * infected
+    d/dt(infected) <- kdeath_infected * c_rate * virus - kdeath_infected * infected
     d/dt(virus)    <- (1 - eps_eff) * infected - c_rate * virus
 
     infected(0) <- c_rate * v0

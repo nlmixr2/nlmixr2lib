@@ -12,7 +12,7 @@
 .precBaseline <- function(theta) {
   kin <- exp(theta[["lkin"]])
   kout <- exp(theta[["lkout"]])
-  kpout <- exp(theta[["lkpout"]])
+  kpout <- exp(theta[["lkout_precursor"]])
   r0 <- exp(theta[["lrbase"]])
   kpin <- r0 * kout * (kin + kpout) / kin
   list(r0 = r0, p0 = kpin / (kin + kpout), kin = kin, kpout = kpout, kpin = kpin)

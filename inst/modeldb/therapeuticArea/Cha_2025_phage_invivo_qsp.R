@@ -94,13 +94,12 @@ Cha_2025_phage_invivo_qsp <- function() {
     "I"
   )
   paper_specific_parameters <- c(
-    "b50",
     "b50imm",
     "bacteria_0",
     "burst_mpa",
     "burst_ppa",
     "burst_ppb",
-    "kdp",
+    "k_dormant_proliferating",
     "log10c",
     "log10kinfm_mpa",
     "log10kinfm_ppa",
@@ -108,14 +107,14 @@ Cha_2025_phage_invivo_qsp <- function() {
     "log10kinfw_mpa",
     "log10kinfw_ppa",
     "log10kinfw_ppb",
-    "phi_mmm",
-    "phi_mmw",
-    "phi_mwm",
-    "phi_mww",
-    "phi_wmm",
-    "phi_wmw",
-    "phi_wwm",
-    "phi_www"
+    "coef_genotype_mmm",
+    "coef_genotype_mmw",
+    "coef_genotype_mwm",
+    "coef_genotype_mww",
+    "coef_genotype_wmm",
+    "coef_genotype_wmw",
+    "coef_genotype_wwm",
+    "coef_genotype_www"
   )
 
   # Phages are dosed into the central lung titre compartments.
@@ -265,7 +264,7 @@ Cha_2025_phage_invivo_qsp <- function() {
     label("Bacterial growth rate constant kgrowth (1/h)") # in vitro Table 1 kgrowth = 0.854
     kdeath <- fixed(0.0207353445269554)
     label("Bacterial death rate constant kdeath (1/h)") # in vitro Table 1 kdeath = 0.0207
-    kdp <- fixed(0.0307444034394272)
+    k_dormant_proliferating <- fixed(0.0307444034394272)
     label("Dormant-to-proliferating conversion rate constant kDP (1/h)") # in vitro Table 1 kDP = 0.0307
     log10c <- fixed(8.79)
     label("Log10 proliferative carrying capacity log10(C) (log10 CFU/mL)") # Eq text: recalibrated in vivo to 10^8.79 CFU/mL
@@ -292,21 +291,21 @@ Cha_2025_phage_invivo_qsp <- function() {
     label("Burst size of PP-B (virions/cell)") # in vitro Table 1 = 19.5
 
     # ---- Subpopulation structure (logit coefficients, from in vitro) -----
-    phi_www <- fixed(0)
+    coef_genotype_www <- fixed(0)
     label("Logit coefficient, all-sensitive genotype, reference (unitless)") # in vitro Table 1 = 0 fixed
-    phi_wwm <- fixed(-4.89892747057375)
+    coef_genotype_wwm <- fixed(-4.89892747057375)
     label("Logit coefficient, PP-B-resistant genotype (unitless)") # in vitro Table 1 = -4.9
-    phi_wmw <- fixed(-7.81216273988249)
+    coef_genotype_wmw <- fixed(-7.81216273988249)
     label("Logit coefficient, PP-A-resistant genotype (unitless)") # in vitro Table 1 = -7.81
-    phi_wmm <- fixed(-7.98297677819687)
+    coef_genotype_wmm <- fixed(-7.98297677819687)
     label("Logit coefficient, PP-A+PP-B-resistant genotype (unitless)") # in vitro Table 1 = -7.98
-    phi_mww <- fixed(-6.83093459478167)
+    coef_genotype_mww <- fixed(-6.83093459478167)
     label("Logit coefficient, MP-A-resistant genotype (unitless)") # in vitro Table 1 = -6.83
-    phi_mwm <- fixed(-7.30874765879888)
+    coef_genotype_mwm <- fixed(-7.30874765879888)
     label("Logit coefficient, MP-A+PP-B-resistant genotype (unitless)") # in vitro Table 1 = -7.31
-    phi_mmw <- fixed(-17.1200513745545)
+    coef_genotype_mmw <- fixed(-17.1200513745545)
     label("Logit coefficient, MP-A+PP-A-resistant genotype (unitless)") # in vitro Table 1 = -17.1
-    phi_mmm <- fixed(-16.3142555665037)
+    coef_genotype_mmm <- fixed(-16.3142555665037)
     label("Logit coefficient, all-resistant genotype (unitless)") # in vitro Table 1 = -16.3
 
     # ---- Phage PK (two-compartment lung; calibrated to in vivo) ----------
@@ -330,13 +329,13 @@ Cha_2025_phage_invivo_qsp <- function() {
     label("Peripheral-to-central transfer of PP-B (1/h)") # phage_model_func_241023.r k21C = 0.1
 
     # ---- Innate immunity (Eq 11; calibrated to in vivo) ------------------
-    alpha <- fixed(200)
+    ksyn_immune <- fixed(200)
     label("Immune activation rate constant alpha (mL/CFU/h)") # immunity_and_cocktail.r alpha = 200
-    beta <- fixed(1)
+    kdeg_immune <- fixed(1)
     label("Immune decay rate constant beta (1/h)") # phage_model_func_241023.r beta = 1
     kkill_immune <- fixed(5e-7)
     label("Immune-mediated bacterial kill rate constant epsilon, per immune unit (1/h)") # immunity_and_cocktail.r eps = 5e-7 (full immune function)
-    b50 <- fixed(1e6)
+    km_kill_immune <- fixed(1e6)
     label("Half-saturation proliferating-bacteria load for immune kill B50 (CFU/mL)") # phage_model_func_241023.r log10B50 = 6
     b50imm <- fixed(1e5)
     label("Half-saturation proliferating-bacteria load for immune activation B50' (CFU/mL)") # phage_model_func_241023.r log10B50_2 = 5
@@ -351,14 +350,14 @@ Cha_2025_phage_invivo_qsp <- function() {
     kinfM_PPB <- 10^log10kinfm_ppb
 
     # Genotype fractions from the logit coefficients.
-    e000 <- exp(phi_www)
-    e001 <- exp(phi_wwm)
-    e010 <- exp(phi_wmw)
-    e011 <- exp(phi_wmm)
-    e100 <- exp(phi_mww)
-    e101 <- exp(phi_mwm)
-    e110 <- exp(phi_mmw)
-    e111 <- exp(phi_mmm)
+    e000 <- exp(coef_genotype_www)
+    e001 <- exp(coef_genotype_wwm)
+    e010 <- exp(coef_genotype_wmw)
+    e011 <- exp(coef_genotype_wmm)
+    e100 <- exp(coef_genotype_mww)
+    e101 <- exp(coef_genotype_mwm)
+    e110 <- exp(coef_genotype_mmw)
+    e111 <- exp(coef_genotype_mmm)
     totfr <- e000 + e001 + e010 + e011 + e100 + e101 + e110 + e111
     fr000 <- e000 / totfr
     fr001 <- e001 / totfr
@@ -383,7 +382,7 @@ Cha_2025_phage_invivo_qsp <- function() {
 
     kPD <- B / C
     # Saturable immune clearance factor applied to proliferating bacteria.
-    immkill <- kkill_immune * I / (1 + BP / b50)
+    immkill <- kkill_immune * I / (1 + BP / km_kill_immune)
 
     BP000(0) <- fr000 * bacteria_0 * 2e8
     BP001(0) <- fr001 * bacteria_0 * 2e8
@@ -395,22 +394,22 @@ Cha_2025_phage_invivo_qsp <- function() {
     BP111(0) <- fr111 * bacteria_0 * 2e8
 
     # ---- Bacterial dynamics (Eqs 7-10 generalised to 3 phages) -----------
-    d/dt(BP000) <- kgrow * BP000 - kPD * BP000 + kdp * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000 - immkill * BP000
-    d/dt(BF000) <- kPD * BP000 - kdp * BF000 - kdeath * BF000
-    d/dt(BP001) <- kgrow * BP001 - kPD * BP001 + kdp * BF001 - kdeath * BP001 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP001 - immkill * BP001
-    d/dt(BF001) <- kPD * BP001 - kdp * BF001 - kdeath * BF001
-    d/dt(BP010) <- kgrow * BP010 - kPD * BP010 + kdp * BF010 - kdeath * BP010 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP010 - immkill * BP010
-    d/dt(BF010) <- kPD * BP010 - kdp * BF010 - kdeath * BF010
-    d/dt(BP011) <- kgrow * BP011 - kPD * BP011 + kdp * BF011 - kdeath * BP011 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP011 - immkill * BP011
-    d/dt(BF011) <- kPD * BP011 - kdp * BF011 - kdeath * BF011
-    d/dt(BP100) <- kgrow * BP100 - kPD * BP100 + kdp * BF100 - kdeath * BP100 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP100 - immkill * BP100
-    d/dt(BF100) <- kPD * BP100 - kdp * BF100 - kdeath * BF100
-    d/dt(BP101) <- kgrow * BP101 - kPD * BP101 + kdp * BF101 - kdeath * BP101 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP101 - immkill * BP101
-    d/dt(BF101) <- kPD * BP101 - kdp * BF101 - kdeath * BF101
-    d/dt(BP110) <- kgrow * BP110 - kPD * BP110 + kdp * BF110 - kdeath * BP110 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP110 - immkill * BP110
-    d/dt(BF110) <- kPD * BP110 - kdp * BF110 - kdeath * BF110
-    d/dt(BP111) <- kgrow * BP111 - kPD * BP111 + kdp * BF111 - kdeath * BP111 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP111 - immkill * BP111
-    d/dt(BF111) <- kPD * BP111 - kdp * BF111 - kdeath * BF111
+    d/dt(BP000) <- kgrow * BP000 - kPD * BP000 + k_dormant_proliferating * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000 - immkill * BP000
+    d/dt(BF000) <- kPD * BP000 - k_dormant_proliferating * BF000 - kdeath * BF000
+    d/dt(BP001) <- kgrow * BP001 - kPD * BP001 + k_dormant_proliferating * BF001 - kdeath * BP001 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP001 - immkill * BP001
+    d/dt(BF001) <- kPD * BP001 - k_dormant_proliferating * BF001 - kdeath * BF001
+    d/dt(BP010) <- kgrow * BP010 - kPD * BP010 + k_dormant_proliferating * BF010 - kdeath * BP010 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP010 - immkill * BP010
+    d/dt(BF010) <- kPD * BP010 - k_dormant_proliferating * BF010 - kdeath * BF010
+    d/dt(BP011) <- kgrow * BP011 - kPD * BP011 + k_dormant_proliferating * BF011 - kdeath * BP011 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP011 - immkill * BP011
+    d/dt(BF011) <- kPD * BP011 - k_dormant_proliferating * BF011 - kdeath * BF011
+    d/dt(BP100) <- kgrow * BP100 - kPD * BP100 + k_dormant_proliferating * BF100 - kdeath * BP100 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP100 - immkill * BP100
+    d/dt(BF100) <- kPD * BP100 - k_dormant_proliferating * BF100 - kdeath * BF100
+    d/dt(BP101) <- kgrow * BP101 - kPD * BP101 + k_dormant_proliferating * BF101 - kdeath * BP101 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP101 - immkill * BP101
+    d/dt(BF101) <- kPD * BP101 - k_dormant_proliferating * BF101 - kdeath * BF101
+    d/dt(BP110) <- kgrow * BP110 - kPD * BP110 + k_dormant_proliferating * BF110 - kdeath * BP110 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP110 - immkill * BP110
+    d/dt(BF110) <- kPD * BP110 - k_dormant_proliferating * BF110 - kdeath * BF110
+    d/dt(BP111) <- kgrow * BP111 - kPD * BP111 + k_dormant_proliferating * BF111 - kdeath * BP111 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP111 - immkill * BP111
+    d/dt(BF111) <- kPD * BP111 - k_dormant_proliferating * BF111 - kdeath * BF111
 
     # ---- Phage PK (amplification + 2-compartment lung disposition) -------
     d/dt(PA) <- (burst_mpa - 1) * (kinfW_MPA * BP0xx + kinfM_MPA * BP1xx) * PA - kel_MPA * PA - (k12_MPA * PA - k21_MPA * PA2)
@@ -421,7 +420,7 @@ Cha_2025_phage_invivo_qsp <- function() {
     d/dt(PC2) <- k12_PPB * PC - k21_PPB * PC2
 
     # ---- Innate immunity (Eq 11) -----------------------------------------
-    d/dt(I) <- alpha * BP / (1 + BP / b50imm) - beta * I
+    d/dt(I) <- ksyn_immune * BP / (1 + BP / b50imm) - kdeg_immune * I
 
     # ---- Observations ----------------------------------------------------
     Btot_CFU <- B

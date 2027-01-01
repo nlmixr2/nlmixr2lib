@@ -124,7 +124,7 @@ FDA_2008_eplerenone <- function() {
     label("Apparent peripheral volume Vp/F (L)") # Table 6: Vp/F (theta5) = 42.1 (FIXED); Section 4.2.3 METHODS: fixed from rich-sampling modelling
     lq <- fixed(log(0.856))
     label("Apparent intercompartmental clearance Q/F (L/h)") # Table 6: Q/F (theta6) = 0.856 (FIXED)
-    e_wt_vc <- 0.500
+    cov_wt_vc <- 0.500
     label("Linear additive effect of WT on Vc/F per kg above 45 kg (L/kg)") # Table 6 final model: theta_BWT(Vc/F) (theta9) = 0.500 (0.298-0.702) L/kg
 
     # IIV reported as 'approximate CV' (Section 4.2.3 METHODS), i.e. sqrt(omega^2);
@@ -143,7 +143,7 @@ FDA_2008_eplerenone <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl)
-    vc <- (exp(lvc) + e_wt_vc * (WT - 45)) * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * (WT - 45)) * exp(etalvc)
     vp <- exp(lvp)
     q <- exp(lq)
 

@@ -87,8 +87,8 @@ square-root-transformed total concentrations.
 | `tdepur` | 2 day | Table 1, experiment I; SI A10 |
 | `lkassim` (ku) | log(10.6), dead log(5.7) L/kg/day | Table 3, Table S11; Table S12 |
 | `lkel` (ke) | log(5.2), dead log(3.6) 1/day | Table 3, Table S11; Table S12 |
-| `lk1` (kon) | log(199.6), dead fixed log(200) kg/umol/day | Table S11 (Table 3: 200); SI A10 |
-| `k2` (koff) | fixed 0 1/day | Table 3, Figure 3 caption |
+| `lkon` (kon) | log(199.6), dead fixed log(200) kg/umol/day | Table S11 (Table 3: 200); SI A10 |
+| `koff` (koff) | fixed 0 1/day | Table 3, Figure 3 caption |
 | `lbmax` (Bmax) | log(25.0), dead log(28.1) umol/kg MP | Table 3; Table S12 |
 | `fvol_membrane_protein` (FMS) | fixed 0.01 kg MP/kg | Eq. 6 text, Figure 3 caption, Table S11 |
 | `addSd` | fixed 0 | not reported |

@@ -1,0 +1,308 @@
+---
+title: "Pyronaridine + piperaquine concentration-QTc (Felices 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pyronaridine + piperaquine concentration-QTc (Felices 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20250722)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Felices_2025_pyronaridine_piperaquine_QTcF")()$reference`
+* Article: <https://doi.org/10.1111/cts.70305>
+
+Felices et al. (2025) analysed a Phase 1, randomized, double-blind,
+placebo-controlled study of the long-acting antimalarials pyronaridine (PYR)
+and piperaquine (PQP), given alone and in combination, in 37 healthy adults of
+African sub-Saharan origin (NCT05160363). A concentration-QTc model related the
+time-matched PYR and PQP concentrations to the change from baseline in the
+Fridericia-corrected QT interval (DeltaQTcF). The final model is **linear in
+PYR concentration** and a **saturable Emax function of PQP concentration**
+(Supplement Equation S2):
+
+$$
+\Delta QTcF_{ijkl} = (\theta_0 + \eta_{0,i})
+  + (\theta_2 + \eta_{2,i})\,\mathrm{PYR}_{ijkl}
+  + \frac{(\theta_1^{1} + \eta_{1,i})\,\mathrm{PQP}_{ijkl}}{\theta_1^{2} + \mathrm{PQP}_{ijkl}}
+  + \theta_{3,j}\,\mathrm{TRT}_j
+  + \theta_6\,(QTcF_{i,\mathrm{baseline}} - \overline{QTcF_0})
+  + \theta_{4,k,l} + \varepsilon_{ijkl}
+$$
+
+where `TRT_j` is a treatment-arm indicator (placebo + placebo is the
+reference), `PYR`/`PQP` are the whole-blood / plasma concentrations
+(`CP_PYRONARIDINE_NGML`, `CP_PIPERAQUINE_NGML`, 0 for placebo),
+`QTcF_i,baseline` is the per-subject day-1 pre-dose baseline (`QTC_BL`), and
+`theta_4,k,l` is a day-by-time diurnal fixed-effect block (see
+*Assumptions and deviations*). Between-subject random effects are additive on
+the intercept, the PYR slope and the PQP Emax, and are correlated.
+
+This is a **PD-only** model: PYR and PQP concentrations enter as data columns.
+The registry carries population PK models for both drugs (e.g.
+`Ayyoub_2016_pyronaridine`, and the piperaquine models of Tarning, Hoglund,
+Chotsiri and Wattanakul) from which a user can simulate the concentration
+trajectories to drive this model. Here the published geometric-mean maximum
+concentrations (Table 3) are supplied directly, so the vignette validates the
+model as an exact known-answer reproduction of the paper's predictions.
+
+The clinically interpreted quantity is the time-matched **placebo-corrected**
+effect, DeltaDeltaQTcF. Because the intercept, baseline and day-by-time terms
+do not depend on treatment, they cancel in the placebo correction, leaving (per
+Supplement Methods S1) the treatment-specific intercept plus the drug term(s):
+
+$$
+\Delta\Delta QTcF_{\mathrm{PYR+pbo}} = \theta_{3,\mathrm{PYR}} + \theta_2\,\mathrm{PYR},
+\qquad
+\Delta\Delta QTcF_{\mathrm{PQP+pbo}} = \theta_{3,\mathrm{PQP}} + \frac{\theta_1^{1}\,\mathrm{PQP}}{\theta_1^{2} + \mathrm{PQP}} .
+$$
+
+# Population
+
+Thirty-seven healthy adults of self-reported black ethnicity and sub-Saharan
+ancestry (aged 18-45 years, body weight >= 50 kg, body mass index 18-28
+kg/m^2) were randomized to PYR + PQP (n = 15), PYR + placebo (n = 8),
+PQP + placebo (n = 8) or double placebo (n = 6), dosed once daily (fasted) for
+3 days by body weight (Felices 2025 Methods and Table 1). PYR doses spanned
+8.1-11.0 mg/kg and PQP doses 13.1-18.9 mg/kg. Triplicate digitalized ECGs were
+recorded at times matched to PK samples; 1329 ECGs and 1032 / 1033 PYR / PQP
+ECG-matched pairs entered the analysis. The sex distribution of the analysis
+set is not reported in this concentration-QTc paper (baseline demographics were
+published separately). The model was fitted in SAS 9.4 (final AIC 6939.1).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure | linear PYR + Emax PQP mixed-effects, Eq. S2 | Supplement |
+| `e0` (theta_0) | -3.2369 ms | Table S1 |
+| `cov_trt_pyr_e0` (theta_3,PYR) | 1.9266 ms | Table S1 |
+| `cov_trt_pqp_e0` (theta_3,PQP) | 3.4972 ms | Table S1 |
+| `cov_trt_pyr_pqp_e0` (theta_3,PYR+PQP) | 2.5538 ms | Table S1 |
+| `cov_qtc_bl_e0` (theta_6) | -0.1161 ms/ms | Table S1 |
+| `slope` (theta_2, PYR) | 0.009375 ms/(ng/mL) | Table S1 |
+| `emax` (theta_1^1, PQP) | 25.6571 ms | Table S1 |
+| `ec50` (theta_1^2, PQP) | 300.00 ng/mL | Table S1 |
+| IIV variance intercept / PYR slope / PQP Emax | 19.2559 / 0.000146 / 10.4294 | Table S1 |
+| IIV covariance (intercept, Emax) / (slope, Emax) | 0.1169 / -0.02719 | Table S1 |
+| Residual variance (SD) | 42.1360 (6.49 ms) | Table S1 |
+| Baseline QTcF centering | 400 ms (assumed; mean not printed) | Methods |
+| Validation targets: DeltaDeltaQTcF (PYR+pbo d1/d3) | 4.35 / 4.94 ms at 258.7 / 321.4 ng/mL | Table 3 |
+| Validation targets: DeltaDeltaQTcF (PQP+pbo d1/d3) | 9.82 / 19.2 ms at 98.1 / 473.3 ng/mL | Table 3 |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Felices_2025_pyronaridine_piperaquine_QTcF")
+# Typical-value form: zero the random effects. omega = NA is also passed at
+# each rxSolve() so no etas are re-sampled.
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+The model is algebraic (no ODE states): every covariate is a data column and
+`QTcF` (DeltaQTcF) is returned directly. `ddQTcF()` forms the placebo-corrected
+effect by differencing a treatment arm against a matched placebo record (same
+baseline, zero concentrations, all arm indicators 0).
+
+```{r helper}
+# DeltaQTcF at supplied covariates, typical value.
+dQTcF <- function(pyr = 0, pqp = 0, trt_pyr = 0, trt_pqp = 0,
+                  trt_pyr_pqp = 0, qtc_bl = 400) {
+  ev <- data.frame(
+    id = 1L, time = 1, evid = 0L, amt = 0,
+    CP_PYRONARIDINE_NGML = pyr, CP_PIPERAQUINE_NGML = pqp,
+    TRT_PYR = trt_pyr, TRT_PQP = trt_pqp, TRT_PYR_PQP = trt_pyr_pqp,
+    QTC_BL = qtc_bl
+  )
+  s <- rxode2::rxSolve(mod_typ, ev, omega = NA, returnType = "data.frame")
+  stopifnot(!anyNA(s$QTcF))
+  s$QTcF[nrow(s)]
+}
+# Placebo-corrected DeltaDeltaQTcF for a single-drug arm.
+ddQTcF <- function(pyr = 0, pqp = 0, trt_pyr = 0, trt_pqp = 0,
+                   trt_pyr_pqp = 0, qtc_bl = 400) {
+  trt <- dQTcF(pyr, pqp, trt_pyr, trt_pqp, trt_pyr_pqp, qtc_bl)
+  pbo <- dQTcF(0, 0, 0, 0, 0, qtc_bl)
+  trt - pbo
+}
+```
+
+# Known-answer reproduction of Table 3
+
+The model solve must reproduce the paper's predicted DeltaDeltaQTcF at the
+reported geometric-mean Cmax values. These are deterministic typical-value
+predictions, so the agreement is to the rounding of the printed table.
+
+```{r table3}
+chk <- tibble::tibble(
+  arm = c("PYR + placebo", "PYR + placebo", "PQP + placebo", "PQP + placebo"),
+  day = c(1L, 3L, 1L, 3L),
+  analyte = c("PYR", "PYR", "PQP", "PQP"),
+  gm_cmax = c(258.7, 321.4, 98.1, 473.3),
+  reported = c(4.35, 4.94, 9.82, 19.2)
+)
+chk$predicted <- c(
+  ddQTcF(pyr = 258.7, trt_pyr = 1),
+  ddQTcF(pyr = 321.4, trt_pyr = 1),
+  ddQTcF(pqp = 98.1, trt_pqp = 1),
+  ddQTcF(pqp = 473.3, trt_pqp = 1)
+)
+chk$abs_diff <- abs(chk$predicted - chk$reported)
+chk |>
+  dplyr::rename(
+    Arm = arm, Day = day, Analyte = analyte,
+    `GM Cmax (ng/mL)` = gm_cmax, `Reported (ms)` = reported,
+    `Predicted (ms)` = predicted, `|diff| (ms)` = abs_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+# Each predicted value must match the printed Table 3 value to its last
+# printed digit (<= 0.05 ms). A mis-transcribed slope, Emax, EC50 or
+# treatment intercept would move one of these by far more.
+stopifnot(all(chk$abs_diff < 0.05))
+```
+
+# Closed-form cross-check
+
+The rxode2 solve must equal the hand-coded Supplement Methods S1 expression to
+numerical precision (both use the same typical-value parameters, so the only
+difference is floating-point arithmetic).
+
+```{r closedform}
+p <- mod_typ$theta
+closed_pyr <- function(pyr) p[["cov_trt_pyr_e0"]] + p[["slope"]] * pyr
+closed_pqp <- function(pqp) {
+  p[["cov_trt_pqp_e0"]] + p[["emax"]] * pqp / (p[["ec50"]] + pqp)
+}
+stopifnot(
+  isTRUE(all.equal(ddQTcF(pyr = 321.4, trt_pyr = 1), closed_pyr(321.4))),
+  isTRUE(all.equal(ddQTcF(pqp = 473.3, trt_pqp = 1), closed_pqp(473.3)))
+)
+```
+
+# Replicate Figure 2: concentration-response curves
+
+Figure 2 of Felices 2025 shows the predicted DeltaDeltaQTcF against each drug's
+concentration: a straight line for PYR and a saturating Emax curve for PQP that
+flattens above about 500 ng/mL. The observed day-1 and day-3 geometric-mean
+Cmax points are overlaid.
+
+```{r figure2, fig.width = 7, fig.height = 3.4}
+pyr_grid <- seq(0, 450, length.out = 100)
+pqp_grid <- seq(0, 700, length.out = 100)
+
+curve_pyr <- tibble::tibble(
+  conc = pyr_grid,
+  ddqtcf = vapply(pyr_grid, function(c) ddQTcF(pyr = c, trt_pyr = 1), numeric(1)),
+  analyte = "Pyronaridine (linear)"
+)
+curve_pqp <- tibble::tibble(
+  conc = pqp_grid,
+  ddqtcf = vapply(pqp_grid, function(c) ddQTcF(pqp = c, trt_pqp = 1), numeric(1)),
+  analyte = "Piperaquine (Emax)"
+)
+pts <- tibble::tibble(
+  conc = c(258.7, 321.4, 98.1, 473.3),
+  ddqtcf = chk$predicted,
+  analyte = c(rep("Pyronaridine (linear)", 2), rep("Piperaquine (Emax)", 2))
+)
+stopifnot(!anyNA(curve_pyr$ddqtcf), !anyNA(curve_pqp$ddqtcf))
+
+ggplot(dplyr::bind_rows(curve_pyr, curve_pqp), aes(conc, ddqtcf)) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey50") +
+  geom_line(colour = "#2c7fb8") +
+  geom_point(data = pts, colour = "#d95f0e", size = 2) +
+  facet_wrap(~analyte, scales = "free_x") +
+  labs(
+    x = "Concentration (ng/mL)",
+    y = expression(Delta * Delta * "QTcF (ms)"),
+    caption = "Replicates Figure 2 of Felices 2025; dashed line = 10 ms threshold."
+  ) +
+  theme_bw()
+```
+
+The PQP curve crosses the 10 ms threshold of regulatory concern while the PYR
+curve stays below it across the observed range, exactly as reported.
+
+# Between-subject variability
+
+The three correlated random effects spread the individual concentration-QTc
+relationships. A small cohort illustrates the intercept and slope / Emax
+spread; this is not a formal VPC (the paper's VPC is by deciles of
+concentration over the full observed dataset).
+
+```{r iiv, fig.width = 6, fig.height = 3.6}
+n_sub <- 120L
+pqp_obs <- seq(0, 700, length.out = 30)
+ev_iiv <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+  data.frame(
+    id = i, time = seq_along(pqp_obs), evid = 0L, amt = 0,
+    CP_PYRONARIDINE_NGML = 0, CP_PIPERAQUINE_NGML = pqp_obs,
+    TRT_PYR = 0, TRT_PQP = 1, TRT_PYR_PQP = 0, QTC_BL = 400
+  )
+}))
+sim_iiv <- rxode2::rxSolve(mod, ev_iiv, returnType = "data.frame")
+stopifnot(!anyNA(sim_iiv$QTcF))
+
+qbands <- sim_iiv |>
+  dplyr::group_by(CP_PIPERAQUINE_NGML) |>
+  dplyr::summarise(
+    med = median(QTcF),
+    lo = quantile(QTcF, 0.05),
+    hi = quantile(QTcF, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(qbands, aes(CP_PIPERAQUINE_NGML, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "#2c7fb8", alpha = 0.25) +
+  geom_line(colour = "#2c7fb8") +
+  labs(
+    x = "Piperaquine concentration (ng/mL)",
+    y = expression(Delta * "QTcF (ms), PQP + placebo arm"),
+    caption = "Median and 5th-95th percentile over 120 simulated subjects."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Day-by-time diurnal block omitted.** The published model carries 27
+  day-by-time interaction fixed effects (`theta_4,k,l`, Supplement Table S1)
+  that absorb the drug-independent circadian drift of QTcF over the three
+  dosing days. The authors state these terms "are not relevant for the
+  interpretation of the model and will not be discussed further." They are
+  shared by every treatment arm, so they cancel exactly in the
+  placebo-corrected DeltaDeltaQTcF (Supplement Methods S1) that is the model's
+  clinically interpreted output, and they have no canonical day-by-time
+  covariate encoding in this library. They are therefore omitted; the packaged
+  model reproduces every DeltaDeltaQTcF prediction in Table 3 exactly, and
+  differs from the published model only in the raw DeltaQTcF time course, which
+  is removed by placebo correction.
+* **Baseline centering reference.** The baseline-QTcF term centers on the mean
+  of all baselines, which the paper does not print. Eligibility excluded
+  baseline QTcF > 450 ms in healthy adults, so the cohort mean is near the
+  registered rounded standard of 400 ms, which the model uses. This term also
+  cancels in DeltaDeltaQTcF, so the exact reference does not affect any
+  validated prediction.
+* **Combination arm.** The PYR + PQP arm predictions (Table 3, e.g.
+  DeltaDeltaQTcF 23.1 ms at the day-3 PQP geometric-mean Cmax of 642.6 ng/mL)
+  require the mean of the co-administered drug's concentration at the indexed
+  drug's Tmax (Supplement Methods S1), which the paper does not print per
+  subject. The model structure reproduces these when those cross-concentrations
+  are supplied; the mono-therapy arms above, which are fully determined by
+  printed values, are used as the known-answer gate.
+* **PK not included.** The model is PD-only; no PKNCA validation applies
+  because the model output is a QT interval change, not a drug concentration.
+  Supply `CP_PYRONARIDINE_NGML` and `CP_PIPERAQUINE_NGML` from observed samples
+  or an upstream population PK model.
+* **Sex distribution** of the concentration-QTc analysis set is not reported in
+  this paper.

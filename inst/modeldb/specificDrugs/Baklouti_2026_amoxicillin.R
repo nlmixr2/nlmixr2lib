@@ -115,6 +115,8 @@ Baklouti_2026_amoxicillin <- function() {
     notes = "Baseline demographics from Baklouti 2026 Tables 1 and 2. Three blood and three milk samples per mother (75 + 75 = 150 observations), all drawn at home within one dosing interval: nominally 15-30 min, 1-2 h and 3-4 h post-dose. Blood and milk could not be drawn at exactly the same minute, so pairs are near-simultaneous rather than synchronous. Milk was collected with an electric breast pump, about 20 mL of FOREMILK per sample without emptying the breast; because amoxicillin is water-soluble and concentrates in the low-fat foremilk, the authors describe this as a deliberate worst-case sampling scheme for milk exposure. Assay LC-MS/MS with LLOQ 0.2 mg/L (plasma) and 0.01 mg/L (milk); no sample fell below either limit and no data were missing. Three mothers took other drugs (one antihypertensive, one anti-inflammatory, one another antibiotic); one had a history of hypertension; none smoked or drank alcohol."
   )
 
+  paper_specific_parameters <- c("lkeff_milk")
+
   ini({
     # ------------------------------------------------------------------
     # Structural parameters. Every value is a FINAL estimate from
@@ -143,7 +145,7 @@ Baklouti_2026_amoxicillin <- function() {
 
     # Unidirectional plasma-to-milk transfer. Member of the registered
     # k_<from>_<to> directional-transfer family (see the k_central_elf
-    # entry in inst/references/parameter-names.md, whose Notes cite
+    # entry in data-raw/registers/parameters/, whose Notes cite
     # k_central_milk / k_milk_central in Wattanakul_2024_primaquine.R).
     # Here it is ESTIMATED rather than derived from a q / vc pair, so it
     # takes the log-transformed ini() form.

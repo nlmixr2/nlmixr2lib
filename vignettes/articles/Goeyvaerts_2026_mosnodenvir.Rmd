@@ -95,9 +95,9 @@ collects them.
 | PopPK | `lfdepot_capsule` | 0.683 | Supplement Table S2 |
 | PopPK | `limax_fdepot`, `led50` | 1, 400 mg (fixed) | Supplement Table S2 and note equation |
 | PopPK | `lka`, `lka_solution`, `lka_fed` | 0.0473, 0.0417, 0.0536 1/h | Supplement Table S2 |
-| PopPK | `e_dose_ka` | -0.152 | Supplement Table S2 and note equation |
+| PopPK | `cov_dose_ka` | -0.152 | Supplement Table S2 and note equation |
 | PopPK | `lktr`, `lktr_fed` | 6.26, 4.19 1/h | Supplement Table S2 |
-| PopPK | `e_bmi_cl`, `e_bmi_fdepot`, `e_bmi_ka` | -1.69, -1.58, 1.39 | Supplement Table S2 (footnote a: (BMI/24.7)^gamma) |
+| PopPK | `cov_bmi_cl`, `cov_bmi_fdepot`, `cov_bmi_ka` | -1.69, -1.58, 1.39 | Supplement Table S2 (footnote a: (BMI/24.7)^gamma) |
 | PopPK | IIV CL/F, Vc/F, F, Ka, KTR | 29.5, 51.0, 33.3, 36.8, 46.4 %CV | Supplement Table S2 |
 | PopPK | IOV F, KTR | 22.7, 48.7 %CV | Supplement Table S2 |
 | PopPK | `expSd` | 15.3 %CV | Supplement Table S2 |
@@ -105,12 +105,12 @@ collects them.
 | VDM | `lrbase_target` (T0) | 10^7 cells/mL | Table 2 |
 | VDM | `lkdeg_target` (kT), `lkdeg_infected` (kI) | 0.14 1/day | Table 2 |
 | VDM | `lprod_virus` (pI) | 10^2 | Table 2 |
-| VDM | `lalpha_immune` (alpha) | 10^-3 | Table 2 |
+| VDM | `lkkill_immune` (alpha) | 10^-3 | Table 2 |
 | VDM | `lrbase_immune` (A0) | 1 | Table 2 |
 | VDM | `lrbase_virus` (V0) | 10^1.05 (C1); 10^1.28 (C1+C2) | Table 2 |
-| VDM | `lbeta_infect` (beta) | 10^-8.34 (C1); 10^-8.35 (C1+C2) | Table 2 |
+| VDM | `lkinfect` (beta) | 10^-8.34 (C1); 10^-8.35 (C1+C2) | Table 2 |
 | VDM | `lkdeg_virus` (kV) | 1.13 (C1); 1.46 (C1+C2) 1/day | Table 2 |
-| VDM | `lphi_immune` (phi) | 10^-2.03 (C1); 10^-2.17 (C1+C2) | Table 2 |
+| VDM | `lkgrow_immune` (phi) | 10^-2.03 (C1); 10^-2.17 (C1+C2) | Table 2 |
 | VDM | `lic50` | 263 (C1); 200 (C1+C2) ng/mL | Table 2 |
 | VDM | `lhill` | 1.57 (C1); 1.55 (C1+C2) | Table 2 |
 | VDM | `limax` | 1 (fixed) | Table 2 |
@@ -334,7 +334,7 @@ vdm_subj <- bind_rows(
 ) |>
   mutate(
     etalic50 = rnorm(n(), 0, sqrt(1.1927746)),
-    etalphi_immune = rnorm(n(), 0, sqrt(0.4100762)),
+    etalkgrow_immune = rnorm(n(), 0, sqrt(0.4100762)),
     etalrbase_virus = 0
   )
 
@@ -483,11 +483,11 @@ set.seed(20260811)
 vdm_subj_final <- vdm_subj |>
   mutate(
     etalic50 = rnorm(n(), 0, sqrt(2.3446155)),
-    etalphi_immune = rnorm(n(), 0, sqrt(0.3715956))
+    etalkgrow_immune = rnorm(n(), 0, sqrt(0.3715956))
   )
 vdm_events_final <- vdm_events |>
-  select(-etalic50, -etalphi_immune) |>
-  left_join(vdm_subj_final |> select(id, etalic50, etalphi_immune), by = "id")
+  select(-etalic50, -etalkgrow_immune) |>
+  left_join(vdm_subj_final |> select(id, etalic50, etalkgrow_immune), by = "id")
 
 sim_final <- quietly(rxode2::rxSolve(
   mod_final, vdm_events_final,

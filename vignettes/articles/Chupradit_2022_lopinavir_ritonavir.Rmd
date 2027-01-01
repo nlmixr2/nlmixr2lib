@@ -1,0 +1,448 @@
+---
+title: "Lopinavir and ritonavir pellets in African children (Chupradit 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lopinavir and ritonavir pellets in African children (Chupradit 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Chupradit_2022_lopinavir_ritonavir"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Chupradit_2022_lopinavir_ritonavir"))$description`
+* Source: PAGE 30 (2022) abstract 10102
+  (<https://www.page-meeting.org/?abstract=10102>). The conference abstract
+  is the only source used for this model. The analysis was later published
+  in full as Chupradit S et al., Clin Pharmacol Ther 2024;115(5):1105-1113
+  (doi:10.1002/cpt.3174); that paper was not used here, and its final
+  estimates may differ from the abstract's.
+
+The LIVING study evaluated the lopinavir/ritonavir (LPV/r) 40/10 mg oral
+pellets in routine care in Kenya and Uganda. Separate one-compartment
+population PK models with first-order absorption, an absorption lag time
+and first-order elimination were developed for LPV and RTV in NONMEM. The
+RTV plasma concentration was then linked to LPV apparent clearance as a
+direct inhibition (Imax) model. The packaged model solves both drugs
+together so that the individual predicted RTV concentration drives LPV
+CL/F at every time point:
+
+$$CL/F_{LPV}(t) = CL/F_{typ} \cdot \left(\frac{WT}{13.6}\right)^{0.75} \cdot \left(1 - \frac{I_{max} \cdot C_{RTV}(t)}{IC_{50} + C_{RTV}(t)}\right)$$
+
+# Population
+
+514 children living with HIV (52% female) contributed 2,998 LPV/r plasma
+concentrations. Mean (SD) age was 3.28 (2.01) years, range 0.3-12.4 years;
+mean (SD) body weight 12.56 (3.97) kg, range 4.6-25 kg. 17% and 9% of
+children were moderately and severely underweight by weight-for-age
+z-score. All received LPV/r pellets twice daily by WHO weight band (2, 3,
+4, 5 and 6 capsules for 3-5.9, 6-9.9, 10-13.9, 14-19.9 and 20-24.9 kg)
+together with abacavir/lamivudine dispersible tablets. Sparse PK samples
+were taken at month 1 and every 6 months afterwards.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure (both drugs) | 1-cmt, first-order absorption with lag, first-order elimination | Abstract Results |
+| LPV CL/F | 5.70 L/h per 13.6 kg (IIV 14.6%) | Abstract Results |
+| LPV V/F | 29.90 L per 13.6 kg (IIV 31.90%) | Abstract Results |
+| LPV Ka | 0.50 1/h (IIV 88.40%) | Abstract Results |
+| LPV lag time | 0.46 h | Abstract Results |
+| RTV CL/F | 11.40 L/h per 13.6 kg (IIV 32.60%) | Abstract Results |
+| RTV V/F | 38.8 L per 13.6 kg (IIV 74.10%) | Abstract Results |
+| RTV Ka | 0.16 1/h | Abstract Results |
+| RTV lag time | 0.29 h | Abstract Results |
+| RTV inhibition of LPV CL/F | Emax model, direct inhibition | Abstract Methods and Results |
+| Imax | 0.9 (fixed) | Abstract Results |
+| IC50 | 0.049 mg/L | Abstract Results |
+| Body weight on CL/F and V/F | allometric, reference 13.6 kg | Abstract Methods and Results |
+| Allometric exponents | 0.75 (CL/F), 1 (V/F) | Not printed; assumed (see Errata) |
+| Residual error | not reported | fixed to 0 (see Errata) |
+| Target LPV AUC0-12 | 40-160 mg.h/L | Abstract Methods |
+
+# Virtual cohort
+
+Forty children per WHO weight band, with body weight drawn uniformly
+inside each band and truncated to the 4.6-25 kg range of the study. Each
+child receives the band's LPV/r pellet dose twice daily for 14 days, and
+the last 12-hour dosing interval (312-324 h) is sampled every 0.5 h for
+NCA. Observation rows sit on the LPV `central` state with `dvid = 1`
+(the model has two endpoints, `Cc` and `Cc_rtv`); both concentrations are
+returned as columns on every observation row.
+
+```{r cohort}
+rxode2::rxSetSeed(2022)
+bands <- tibble::tribble(
+  ~band,          ~wt_lo, ~wt_hi, ~n_caps,
+  "3-5.9 kg",       4.6,    5.9,     2,
+  "6-9.9 kg",       6.0,    9.9,     3,
+  "10-13.9 kg",    10.0,   13.9,     4,
+  "14-19.9 kg",    14.0,   19.9,     5,
+  "20-24.9 kg",    20.0,   24.9,     6
+) |>
+  mutate(
+    band = factor(band, levels = band),
+    dose_lpv = 40 * n_caps,
+    dose_rtv = 10 * n_caps
+  )
+n_per_band <- 40
+cohort <- bands |>
+  slice(rep(seq_len(n()), each = n_per_band)) |>
+  mutate(
+    id = seq_len(n()),
+    WT = runif(n(), wt_lo, wt_hi)
+  )
+
+tau <- 12
+dose_times <- seq(0, 13 * 24, by = tau)
+obs_times <- seq(312, 324, by = 0.5)
+
+doses <- cohort |>
+  select(id, band, WT, dose_lpv, dose_rtv) |>
+  tidyr::crossing(time = dose_times) |>
+  tidyr::pivot_longer(
+    c(dose_lpv, dose_rtv),
+    names_to = "drug",
+    values_to = "amt"
+  ) |>
+  mutate(
+    cmt = ifelse(drug == "dose_lpv", "depot", "depot_rtv"),
+    evid = 1L
+  ) |>
+  select(id, band, WT, time, amt, cmt, evid)
+
+obs <- cohort |>
+  select(id, band, WT) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, cmt = "central", evid = 0L, dvid = 1L)
+
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Chupradit_2022_lopinavir_ritonavir")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "band",
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim$Cc),
+  !anyNA(sim$Cc_rtv),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cc_rtv >= -1e-6 * max(sim$Cc_rtv))
+)
+```
+
+## Steady-state profiles by weight band
+
+```{r profiles}
+prof <- sim |>
+  mutate(tad = time - 312) |>
+  select(id, band, tad, LPV = Cc, RTV = Cc_rtv) |>
+  tidyr::pivot_longer(c(LPV, RTV), names_to = "drug", values_to = "conc") |>
+  group_by(band, drug, tad) |>
+  summarise(
+    p05 = quantile(conc, 0.05),
+    p50 = median(conc),
+    p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+ggplot(prof, aes(tad, p50, colour = band, fill = band)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma concentration (mg/L)",
+    colour = "WHO weight band",
+    fill = "WHO weight band",
+    caption = "Median and 90% prediction interval over the last dosing interval at steady state."
+  )
+```
+
+## RTV inhibition of LPV clearance
+
+The abstract fixes Imax to 0.9, so at RTV concentrations well above the
+IC50 of 0.049 mg/L the LPV CL/F approaches 10% of its uninhibited value.
+
+```{r inhibition}
+crtv_grid <- tibble::tibble(crtv = 10^seq(-3, 0.5, length.out = 200)) |>
+  mutate(frac_cl = 1 - 0.9 * crtv / (0.049 + crtv))
+ggplot(crtv_grid, aes(crtv, frac_cl)) +
+  geom_line() +
+  geom_vline(xintercept = 0.049, linetype = "dashed") +
+  scale_x_log10() +
+  labs(
+    x = "RTV plasma concentration (mg/L)",
+    y = "LPV CL/F relative to uninhibited CL/F",
+    caption = "Dashed line: IC50 = 0.049 mg/L."
+  )
+```
+
+# Typical-value check
+
+For the typical 13.6 kg child receiving 4 capsules (160/40 mg LPV/RTV)
+twice daily, RTV is linear, so its steady-state AUC0-12 must equal
+dose / (CL/F) = 40 / 11.4 = 3.51 mg.h/L. This pins the RTV clearance, the
+dose unit and the dosing of the RTV depot. The same solve gives the LPV
+exposure under the inhibition the RTV concentrations produce.
+
+```{r typical}
+typ_events <- bind_rows(
+  tibble::tibble(time = dose_times, amt = 160, cmt = "depot", evid = 1L),
+  tibble::tibble(time = dose_times, amt = 40, cmt = "depot_rtv", evid = 1L),
+  tibble::tibble(time = obs_times, amt = 0, cmt = "central", evid = 0L, dvid = 1L)
+) |>
+  mutate(id = 1L, WT = 13.6) |>
+  arrange(time, desc(evid))
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = typ_events,
+  addlKeepsCov = FALSE,
+  atol = 1e-10,
+  rtol = 1e-10
+) |>
+  as.data.frame()
+stopifnot(!anyNA(typ$Cc), !anyNA(typ$Cc_rtv))
+typ_long <- typ |>
+  select(time, LPV = Cc, RTV = Cc_rtv) |>
+  tidyr::pivot_longer(c(LPV, RTV), names_to = "drug", values_to = "conc")
+typ_dose <- typ_events |>
+  filter(evid == 1L) |>
+  mutate(drug = ifelse(cmt == "depot", "LPV", "RTV")) |>
+  select(drug, time, amt)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_long, conc ~ time | drug),
+  PKNCA::PKNCAdose(typ_dose, amt ~ time | drug),
+  intervals = data.frame(start = 312, end = 324, auclast = TRUE)
+))
+typ_auc <- as.data.frame(typ_nca$result)
+auc_rtv_typ <- typ_auc$PPORRES[typ_auc$drug == "RTV"]
+auc_lpv_typ <- typ_auc$PPORRES[typ_auc$drug == "LPV"]
+c(AUC_RTV = auc_rtv_typ, expected_RTV = 40 / 11.4, AUC_LPV = auc_lpv_typ)
+# Trapezoidal error on a 0.5 h grid over a smooth profile is well under 1%.
+stopifnot(abs(auc_rtv_typ / (40 / 11.4) - 1) < 0.01)
+```
+
+# PKNCA validation
+
+```{r pknca}
+nca_conc <- sim |>
+  select(id, band, time, Cc, Cc_rtv)
+stopifnot(!anyNA(nca_conc$Cc), !anyNA(nca_conc$Cc_rtv))
+nca_dose_lpv <- doses |>
+  filter(cmt == "depot") |>
+  select(id, band, time, amt)
+nca_dose_rtv <- doses |>
+  filter(cmt == "depot_rtv") |>
+  select(id, band, time, amt)
+intervals <- data.frame(
+  start = 312,
+  end = 324,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+
+run_nca <- function(conc_col, dose_df) {
+  conc_df <- nca_conc |>
+    select(id, band, time, conc = all_of(conc_col))
+  conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | band + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | band + id)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result)
+}
+nca_lpv <- run_nca("Cc", nca_dose_lpv) |> mutate(drug = "LPV")
+nca_rtv <- run_nca("Cc_rtv", nca_dose_rtv) |> mutate(drug = "RTV")
+nca_all <- bind_rows(nca_lpv, nca_rtv)
+stopifnot(!anyNA(nca_all$PPORRES))
+
+nca_summary <- nca_all |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  group_by(drug, band, PPTESTCD) |>
+  summarise(
+    median = signif(median(PPORRES), 3),
+    p05 = signif(quantile(PPORRES, 0.05), 3),
+    p95 = signif(quantile(PPORRES, 0.95), 3),
+    .groups = "drop"
+  ) |>
+  mutate(value = paste0(median, " (", p05, "-", p95, ")")) |>
+  select(drug, band, PPTESTCD, value) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value)
+nca_summary |>
+  dplyr::rename(
+    "Drug" = drug,
+    "WHO weight band" = band,
+    "AUC0-12 (mg.h/L)" = auclast,
+    "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin
+  ) |>
+  knitr::kable(caption = "Simulated steady-state NCA, median (5th-95th percentile).")
+```
+
+## Comparison against the target exposure
+
+The abstract reports no NCA values. Its stated result is that simulated LPV
+exposures reached the target AUC0-12 of 40-160 mg.h/L across all WHO
+weight bands. The table below gives, for each band, the share of the
+virtual children inside, below and above that range. Underexposure is
+rare in every band. The 6-9.9 kg band, where 3 capsules give the highest
+mg/kg dose, has its median close to the 160 mg.h/L upper limit, so a
+stochastic median is not used as the pass criterion: from one cohort draw
+to another it can land on either side of the limit.
+
+```{r target}
+target <- nca_lpv |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(band) |>
+  summarise(
+    median_auc = median(PPORRES),
+    pct_in_target = 100 * mean(PPORRES >= 40 & PPORRES <= 160),
+    pct_below = 100 * mean(PPORRES < 40),
+    pct_above = 100 * mean(PPORRES > 160),
+    .groups = "drop"
+  )
+target |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "WHO weight band" = band,
+    "Median LPV AUC0-12 (mg.h/L)" = median_auc,
+    "% in 40-160" = pct_in_target,
+    "% below 40" = pct_below,
+    "% above 160" = pct_above
+  ) |>
+  knitr::kable(caption = "Simulated LPV AUC0-12 against the 40-160 mg.h/L target.")
+```
+
+The pass criterion is the typical child (no between-subject variability)
+at the midpoint weight of each band, which is deterministic. Each typical
+LPV AUC0-12 must lie inside the 40-160 mg.h/L target.
+
+```{r target-typical}
+band_typ <- bands |>
+  mutate(id = seq_len(n()), WT = (wt_lo + wt_hi) / 2)
+band_typ_events <- bind_rows(
+  band_typ |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = dose_lpv, cmt = "depot", evid = 1L),
+  band_typ |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = dose_rtv, cmt = "depot_rtv", evid = 1L),
+  band_typ |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, cmt = "central", evid = 0L, dvid = 1L)
+) |>
+  select(id, band, WT, time, amt, cmt, evid, dvid) |>
+  arrange(id, time, desc(evid))
+band_typ_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = band_typ_events,
+  keep = "band",
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(!anyNA(band_typ_sim$Cc))
+band_typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(
+    band_typ_sim |> select(id, band, time, Cc),
+    Cc ~ time | band + id
+  ),
+  PKNCA::PKNCAdose(
+    band_typ_events |>
+      filter(cmt == "depot") |>
+      select(id, band, time, amt),
+    amt ~ time | band + id
+  ),
+  intervals = data.frame(start = 312, end = 324, auclast = TRUE)
+))
+band_typ_auc <- as.data.frame(band_typ_nca$result) |>
+  left_join(select(band_typ, id, WT, dose_lpv), by = "id")
+band_typ_auc |>
+  transmute(
+    band,
+    WT = round(WT, 2),
+    dose_lpv,
+    auc = round(PPORRES, 1)
+  ) |>
+  dplyr::rename(
+    "WHO weight band" = band,
+    "Weight (kg)" = WT,
+    "LPV dose (mg BID)" = dose_lpv,
+    "Typical LPV AUC0-12 (mg.h/L)" = auc
+  ) |>
+  knitr::kable(caption = "Typical-child LPV AUC0-12 at the midpoint weight of each WHO band.")
+stopifnot(all(band_typ_auc$PPORRES > 40 & band_typ_auc$PPORRES < 160))
+```
+
+# Assumptions and deviations
+
+* **Source is a conference abstract.** All values come from the PAGE 30
+  (2022) abstract 10102. The later full paper (Clin Pharmacol Ther
+  2024;115(5):1105-1113) was not consulted, and its final estimates may
+  differ.
+* **Allometric exponents not printed.** The abstract says body weight
+  entered CL/F and V/F of both drugs by allometric scaling and prints the
+  typical values per 13.6 kg, but gives no exponents. The theory-based
+  values 0.75 (CL/F) and 1 (V/F) are assumed and encoded as `fixed()`.
+* **Residual error not reported.** The abstract gives no residual-error
+  model or magnitude. Each output carries a proportional error with
+  `propSd` and `propSd_rtv` fixed to 0, so simulations show
+  between-subject variability only. Do not use this model for estimation or
+  VPCs against observed data without supplying a residual-error model.
+* **IIV only where printed.** The abstract prints IIV for LPV CL/F, V/F and
+  Ka and for RTV CL/F and V/F, and none for the lag times, RTV Ka or the
+  IC50; those parameters carry no random effect. No correlation between
+  random effects is reported, so the IIV is diagonal.
+* **CV% to variance.** The abstract prints IIV as %CV without saying how it
+  was computed. The variances use the exact log-normal relation
+  omega^2 = log(CV^2 + 1). With the first-order relation omega^2 = CV^2
+  instead, the variances for LPV Ka (88.4%) and RTV V/F (74.1%) would be
+  about 35% and 25% larger. The RTV V/F IIV is printed as "74.10" without
+  the percent sign; it is read as 74.10%.
+* **Which CL/F the 5.70 L/h is.** The abstract writes the inhibition as an
+  Emax model on LPV CL/F but does not say whether the printed 5.70 L/h is
+  the uninhibited CL/F or a value with RTV present. It is encoded as the
+  uninhibited typical value, as the Imax equation requires. With this
+  reading the simulated LPV AUC0-12 falls in the 40-160 mg.h/L target in
+  every weight band, as the abstract reports; if 5.70 L/h were the
+  inhibited clearance, the typical AUC0-12 at 160 mg would be about
+  28 mg.h/L, below the target.
+* **Driver of the inhibition.** The RTV concentration that inhibits LPV
+  CL/F is the individual predicted RTV plasma concentration from the RTV
+  model, solved simultaneously. The abstract calls the effect "dynamic"
+  and "direct inhibition", which this matches.
+* **Target units.** The abstract writes the LPV target AUC0-12 as
+  "40-160 mg.h/mL". With LPV concentrations in mg/L this is read as
+  40-160 mg.h/L, the range used by the cited Pinto 2018 study; mg.h/mL
+  would be 1000-fold too high.
+* **Virtual cohort.** Body weight is uniform within each WHO weight band,
+  and the lowest band is truncated at the study minimum of 4.6 kg. The
+  abstract's simulation used a "standardized in silico paediatric
+  population" whose demographics it does not give.
+* **Covariates not retained.** Age-based maturation, malnutrition status
+  (weight-for-age z-score) and sex were tested and not retained; they are
+  documented in `covariatesDataExcluded` in the model file.

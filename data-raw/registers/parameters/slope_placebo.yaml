@@ -10,7 +10,10 @@ role: 'The two coefficients of an additive linear effect model in which the resp
   unit dummy amount and are only interpretable together with the unit-dose convention
   of that system. Both are kept on the bare, untransformed scale: published values
   are typically negative (an improvement), which forbids a log transform, and the
-  accompanying IIV is additive.'
+  accompanying IIV is additive. `slope_drug` also serves as the linear term of a
+  polynomial drug-exposure-response, `E = e0 + slope_drug * x + quad_drug * x^2`,
+  where it pairs with the quadratic `quad_drug` and the baseline `e0`; suffix by the
+  driving drug when a model carries more than one (`slope_drug_itraconazole`).'
 source_aliases:
 - alias: PSLP
   note: '`PSLP`, "placebo response parameter" -- Ravva 2015 Supplementary Table S1.'
@@ -24,6 +27,8 @@ example_models:
 - Hartmann_2026_nintedanib_fvcz.R
 - vanEsdonk_2018_pregabalin_coldpressor.R
 - Gupta_1999_oxybutynin_uui.R
+- Correia_2021_gemcitabine_itraconazole.R
+- Correia_2021_fluorouracil_itraconazole.R
 notes: 'Ratified 2026-09-03 alongside the Ravva 2015 varenicline craving extraction
   (PMC4832970; the maintainers chose `slope_drug`, with its partner spelled `slope_placebo`
   to match the full-token placebo convention). The two are registered as a pair because
@@ -34,5 +39,10 @@ notes: 'Ratified 2026-09-03 alongside the Ravva 2015 varenicline craving extract
   IPRED panels of such papers show. When a paper fits several parallel linear models
   of different endpoints, suffix by endpoint (`slope_drug_<endpoint>`) the same way
   multi-output residual SDs are suffixed.'
+former_names:
+- name: slp
+  now: slope_placebo
+  models: 2
+  step: short-names
 gloss: canonical linear placebo and drug effect slopes
 section: Paper-named mechanistic parameters

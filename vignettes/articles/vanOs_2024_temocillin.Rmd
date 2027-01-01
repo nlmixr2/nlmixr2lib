@@ -246,7 +246,7 @@ simTC$strain <- factor(simTC$strain, levels = names(strainModels))
 simTC$regimen <- factor(simTC$regimen, levels = regimens)
 
 simTC |>
-  dplyr::select(time, strain, regimen, Total = CFUtotal, Resistant = CFUres) |>
+  dplyr::select(time, strain, regimen, Total = CFU_total, Resistant = CFUres) |>
   tidyr::pivot_longer(c(Total, Resistant), names_to = "Population", values_to = "logCfu") |>
   # The ODE is continuous, so a fully eradicated subpopulation keeps decaying
   # below any biologically meaningful count; clamp for display only.
@@ -267,7 +267,7 @@ simTC |>
 ```{r figure-3}
 fig3 <- simFig3 |>
   dplyr::filter(time %in% c(24, 72)) |>
-  dplyr::select(id, time, strain, regimen, Total = CFUtotal, Resistant = CFUres) |>
+  dplyr::select(id, time, strain, regimen, Total = CFU_total, Resistant = CFUres) |>
   tidyr::pivot_longer(c(Total, Resistant), names_to = "Population", values_to = "logCfu") |>
   dplyr::mutate(logCfu = pmax(logCfu, -2),
                 Timepoint = factor(paste0(time, " h"), levels = c("24 h", "72 h")))
@@ -294,7 +294,7 @@ simulation.
 ```{r figure-3-claims}
 med <- simFig3 |>
   dplyr::group_by(strain, regimen, time) |>
-  dplyr::summarise(cfu = median(CFUtotal), .groups = "drop") |>
+  dplyr::summarise(cfu = median(CFU_total), .groups = "drop") |>
   tidyr::pivot_wider(names_from = time, values_from = cfu, names_prefix = "h")
 
 knitr::kable(
@@ -365,7 +365,7 @@ checks <- tibble::tibble(
                "Total count at t = 0 (log10 cfu/mL)",
                "Growth-control plateau at 72 h (log10 cfu/mL)"),
   Model = c(t0$bact_susceptible[1], t0$bact_less_susceptible[1], t0$bact_resistant[1],
-            t0$CFUtotal[1], gc$CFUtotal[gc$time == 72]),
+            t0$CFU_total[1], gc$CFU_total[gc$time == 72]),
   Reference = c(1e6 - 10^1.55, 10^1.55, 10^0.487, 6, 10),
   Source = c("NONMEM_code.txt A_0(3), total 1e6 less the LS count",
              "NONMEM_code.txt A_0(4) = 10^THETA(6), THETA(6) = 1.55",
@@ -545,10 +545,10 @@ ptaEvents <- dplyr::bind_rows(
 set.seed(20240720)
 simPta <- simStrain(strainModels[["ATCC 25922"]], ptaEvents)
 
-stopifnot(all(is.finite(simPta$Cu)))
+stopifnot(all(is.finite(simPta$Cc_unbound)))
 pta <- simPta |>
   dplyr::group_by(regimen, id) |>
-  dplyr::summarise(fT = 100 * mean(Cu > micTarget), .groups = "drop") |>
+  dplyr::summarise(fT = 100 * mean(Cc_unbound > micTarget), .groups = "drop") |>
   dplyr::group_by(regimen) |>
   dplyr::summarise(`Median fT>MIC (%)` = median(fT),
                    `PTA at 40% fT>MIC (%)` = 100 * mean(fT >= 40),
@@ -600,8 +600,8 @@ pta |>
   the analytic `Rate / CL` to three significant figures.
 
 - **Observation rows use `cmt = "bact_susceptible"` with `dvid = 1`.**
-  `CFUtotal` and `CFUres` are declared endpoints of these models (they appear
-  in `predDf`). Observation records sit on the ODE state `CFUtotal` is computed
+  `CFU_total` and `CFUres` are declared endpoints of these models (they appear
+  in `predDf`). Observation records sit on the ODE state `CFU_total` is computed
   from and select the endpoint with `dvid`; an ODE-state `cmt` without a `dvid`
   fails with a `'dvid'->'cmt'` error.
 
@@ -643,7 +643,7 @@ pta |>
   RUV in the PK or PK/PD models"). The residual standard deviations are still
   packaged in `ini()` so the models can be refitted.
 
-- **Floor on the log10 outputs.** `CFUtotal` and `CFUres` take `log10()` of a
+- **Floor on the log10 outputs.** `CFU_total` and `CFUres` take `log10()` of a
   count floored at 1e-30 so that a small negative solver excursion, which
   happens once a subpopulation is driven far below one organism in the whole
   system, returns the floor rather than `NaN`. Counts that low are not

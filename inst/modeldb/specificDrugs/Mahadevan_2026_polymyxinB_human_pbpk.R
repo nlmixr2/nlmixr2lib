@@ -28,7 +28,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
   paper_specific_compartment_pattern <- "^a_"
 
   paper_specific_parameters <- c(
-    "kbind",
+    "k_binding_kidney",
     "kunbind",
     "sa_kid",
     "sa_lung",
@@ -157,12 +157,12 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
   ini({
     # ================================================================
     # Allometric scaling of plasma clearance from the rabbit base model.
-    # CLp = clp_rabbit * (WT / wt_ref)^e_wt_clp. 0.184 L/h at 3.2 kg gives
+    # CLp = clp_rabbit * (WT / wt_ref)^cov_wt_clp. 0.184 L/h at 3.2 kg gives
     # 1.97 L/h at 75.7 kg (Results 'PBPK Model Translation to Humans').
     # ================================================================
     cl_plasma_rabbit <- fixed(0.184); label("Rabbit reference plasma clearance for allometric scaling (L/h)")   # rabbit PBPK CLp = 0.184 L/h
     wt_ref <- fixed(3.2); label("Rabbit reference body weight for allometric scaling (kg)")                # rabbit reference weight 3.2 kg
-    e_wt_clp <- fixed(0.75); label("Allometric exponent on plasma clearance (unitless)")                  # standard 3/4-power allometry; Results: CLp allometrically scaled
+    cov_wt_clp <- fixed(0.75); label("Allometric exponent on plasma clearance (unitless)")                  # standard 3/4-power allometry; Results: CLp allometrically scaled
     fe <- fixed(0.04); label("Fraction of dose excreted unchanged in urine (unitless)")                   # Table S2 fe = 0.04
 
     # ================================================================
@@ -181,7 +181,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     lkp_gut <- fixed(log(0.11844)); label("Gut:plasma partition coefficient (unitless)")                  # rabbit PBPK Kp GI 0.11844
     lkp_rest <- fixed(log(0.4)); label("Remainder-tissue:plasma partition coefficient (unitless)")        # rabbit PBPK Kprem 0.4 (fixed from rabbit in human run)
 
-    kbind <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")                        # rabbit Kbind 0.091
+    k_binding_kidney <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")                        # rabbit Kbind 0.091
     kunbind <- fixed(0.0145); label("Renal non-specific unbinding rate constant (1/h)")                   # rabbit Kunbind 0.0145
     papp_lung <- fixed(9.33e-6); label("Apparent permeability in lung (cm/s)")                            # Table 1 Papplung 9.33e-6 (reference 43)
     papp_kid <- fixed(6.02e-7); label("Apparent permeability in kidney (cm/s)")                           # rabbit PBPK Pappkidney 6.02e-7 (Table 1)
@@ -295,14 +295,14 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     kp_gut <- exp(lkp_gut)
     kp_rest <- exp(lkp_rest)
 
-    fuelf <- FU / (0.6 + 0.4 * FU)
+    fu_elf <- FU / (0.6 + 0.4 * FU)
 
     # Permeability-rate products with the human surface areas (L/h).
     pself <- papp_lung * sa_lung * 3.6
     psdiff <- papp_kid * sa_kid * 3.6
 
     # Allometrically scaled plasma clearance and derived hepatic / renal arms.
-    clp <- cl_plasma_rabbit * (WT / wt_ref)^e_wt_clp
+    clp <- cl_plasma_rabbit * (WT / wt_ref)^cov_wt_clp
     clh <- clp * (1 - fe)
     if (clh >= q_liver) {
       clint <- (0.99 * q_liver) * q_liver / ((q_liver - 0.99 * q_liver) * FU)
@@ -353,7 +353,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     d/dt(a_adipose) <- q_adipose * cart - q_adipose * (cadi / kp_adipose)
     d/dt(a_gut) <- q_gut * cart - q_gut * (cgi / kp_gut)
     d/dt(a_lung) <- q_lung * cven - q_lung * (clun / kp_lung) -
-      pself * (clun / kpu_lung) + pself * celf * fuelf
+      pself * (clun / kpu_lung) + pself * celf * fu_elf
     d/dt(a_liver) <- q_hepart * cart + q_spleen * (cspl / kp_spleen) +
       q_gut * (cgi / kp_gut) - q_liver * (cliv / kp_liver) -
       clint * FU * (cliv / kp_liver)
@@ -361,11 +361,11 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     d/dt(a_kidney_vascular) <- q_kidney * cart - clrpmb * ckidvas -
       q_kidney * ckidvas - psdiff * ckidvas + psdiff * ckidcel
     d/dt(a_kidney_tubule) <- clrpmb * ckidvas - clreab * ctub - clr * ctub
-    d/dt(a_kidney_ev) <- clreab * ctub - kbind * a_kidney_ev +
+    d/dt(a_kidney_ev) <- clreab * ctub - k_binding_kidney * a_kidney_ev +
       kunbind * a_kidney_bound + psdiff * ckidvas - psdiff * ckidcel
-    d/dt(a_kidney_bound) <- kbind * a_kidney_ev - kunbind * a_kidney_bound
+    d/dt(a_kidney_bound) <- k_binding_kidney * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
-    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - cl_elf * celf
+    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fu_elf - cl_elf * celf
 
     # ================================================================
     # 6. Observations. Plasma (venous) is the error-bearing endpoint; ELF and

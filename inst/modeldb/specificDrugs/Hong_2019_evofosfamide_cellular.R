@@ -178,6 +178,26 @@ Hong_2019_evofosfamide_cellular <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kmet0",
+    "kmemin_th302",
+    "kmemout_th302",
+    "kmemin_bripm",
+    "kmemout_bripm",
+    "kmemin_ipm",
+    "kmemout_ipm",
+    "kmemin_intm",
+    "kmemout_intm",
+    "rec_th302",
+    "rec_bripm",
+    "rec_intm",
+    "rec_ipm",
+    "ric_bripm",
+    "ric_intm",
+    "ric_ipm",
+    "auc10_th302"
+  )
+
   ini({
     # =====================================================================
     # Hong 2019 Supplementary Table S1 lists every parameter. The source
@@ -199,12 +219,12 @@ Hong_2019_evofosfamide_cellular <- function() {
     # =====================================================================
 
     # --- Volume fraction -------------------------------------------------
-    phicell <- fixed(0.45); label("Intracellular volume fraction of the tissue or culture (unitless)") # Table S1 'phi_i' = 0.45, cited to Foehrenbacher 2013
+    f_volume_intracellular <- fixed(0.45); label("Intracellular volume fraction of the tissue or culture (unitless)") # Table S1 'phi_i' = 0.45, cited to Foehrenbacher 2013
 
     # --- Oxygen-dependent bioreductive activation of the prodrug ---------
     #     Equation (3): kmet = ko2 / (ko2 + [O2]) * kmet0
     kmet0 <- fixed(0.0115); label("Maximum rate constant for intracellular bioreductive metabolism of TH-302, attained under anoxia (1/s)") # Table S1 'k_met,0' = 0.0115 +/- 0.05 s^-1, from anoxic HCT116 MCL flux
-    ko2 <- fixed(0.27); label("Oxygen concentration giving half-maximal inhibition of TH-302 bioreduction (uM)") # Suppl Methods 'Estimation of KO2': 0.27 uM (Table S1 prints the same value as 0.2 mmHg)
+    ic50_oxygen <- fixed(0.27); label("Oxygen concentration giving half-maximal inhibition of TH-302 bioreduction (uM)") # Suppl Methods 'Estimation of KO2': 0.27 uM (Table S1 prints the same value as 0.2 mmHg)
 
     # --- Membrane transfer rate constants (source symbols kin / kout) ----
     #     Named kmemin_/kmemout_ rather than kin/kout because the canonical
@@ -235,7 +255,7 @@ Hong_2019_evofosfamide_cellular <- function() {
     ric_ipm <- fixed(0.015); label("Intracellular loss of IPM to downstream products (1/s)") # Table S1 'ri' IPM = 0.015 s^-1
 
     # --- Pharmacodynamics: intracellular AUC giving 10% clonogenic survival
-    auc10_metab <- fixed(0.771); label("Intracellular Br-IPM + IPM AUC giving 10% clonogenic survival (uM*h)") # Table S1 'AUC10' Br-IPM and IPM (equation 4) = 0.771 uM.h, from Figure S3A
+    auc10_metabolite <- fixed(0.771); label("Intracellular Br-IPM + IPM AUC giving 10% clonogenic survival (uM*h)") # Table S1 'AUC10' Br-IPM and IPM (equation 4) = 0.771 uM.h, from Figure S3A
     auc10_th302 <- fixed(0.695); label("Intracellular TH-302 AUC giving 10% clonogenic survival (uM*h)") # Table S1 'AUC10' TH-302 (equation 5) = 0.695 uM.h, from Figure S3B
   })
 
@@ -267,7 +287,7 @@ Hong_2019_evofosfamide_cellular <- function() {
     # ===================================================================
     # 1. Oxygen dependence of bioreductive activation. Equation (3).
     # ===================================================================
-    kmet <- ko2 / (ko2 + STIM_OXYGEN_UM) * kmet0 * sPerH
+    kmet <- ic50_oxygen / (ic50_oxygen + STIM_OXYGEN_UM) * kmet0 * sPerH
 
     # Chemical (non-enzymatic) reduction of TH-302 in the medium is, per the
     # Supplementary Methods, "assumed to be zero except under anoxia". Anoxia
@@ -283,7 +303,7 @@ Hong_2019_evofosfamide_cellular <- function() {
     #    extracellular side scaled by phi_i / phi_e while the intracellular
     #    side is unscaled. That asymmetry is what conserves mass.
     # ===================================================================
-    phiRatio <- phicell / (1 - phicell)
+    phiRatio <- f_volume_intracellular / (1 - f_volume_intracellular)
 
     # ===================================================================
     # 3. The cascade. Equation (1) governs each extracellular species and
@@ -328,8 +348,8 @@ Hong_2019_evofosfamide_cellular <- function() {
     #    an intracellular AUC equal to AUC10 gives exactly 1 log of kill,
     #    i.e. 10% clonogenic survival -- which is the definition of AUC10.
     # ===================================================================
-    lck_bystander <- auc_metab_ic / auc10_metab # equation (4), 'bystander' model
-    lck_nobystander <- ko2 / (ko2 + STIM_OXYGEN_UM) * auc_th302_ic / auc10_th302 # equation (5), 'no bystander' model
+    lck_bystander <- auc_metab_ic / auc10_metabolite # equation (4), 'bystander' model
+    lck_nobystander <- ic50_oxygen / (ic50_oxygen + STIM_OXYGEN_UM) * auc_th302_ic / auc10_th302 # equation (5), 'no bystander' model
 
     sf_bystander <- 10^(-lck_bystander) # surviving fraction, 'bystander' model
     sf_nobystander <- 10^(-lck_nobystander) # surviving fraction, 'no bystander' model

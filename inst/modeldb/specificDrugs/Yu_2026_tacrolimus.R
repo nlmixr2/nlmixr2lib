@@ -88,10 +88,10 @@ Yu_2026_tacrolimus <- function() {
     # Covariate effects on log(CL/F). Monolix coefficients of log-transformed
     # continuous covariates are power exponents; the categorical race
     # coefficient is additive on log(CL/F).
-    e_age_cl <- -0.307; label("Power exponent of age on CL/F (unitless)") # Table S3 Age (years) = -0.307 (RSE 15.4%)
-    e_wt_cl <- 0.692; label("Power exponent of body weight on CL/F (unitless)") # Table S3 Weight (kg) = 0.692 (RSE 9.37%)
-    e_race_black_cl <- 0.401; label("Log-additive African American effect on CL/F (unitless)") # Table S3 Race (AA) = 0.401 (RSE 8.30%)
-    e_hct_cl <- -0.394; label("Power exponent of haematocrit on CL/F (unitless)") # Table S3 Hematocrit (%) = -0.394 (RSE 24.3%)
+    cov_age_cl <- -0.307; label("Power exponent of age on CL/F (unitless)") # Table S3 Age (years) = -0.307 (RSE 15.4%)
+    cov_wt_cl <- 0.692; label("Power exponent of body weight on CL/F (unitless)") # Table S3 Weight (kg) = 0.692 (RSE 9.37%)
+    cov_race_black_cl <- 0.401; label("Log-additive African American effect on CL/F (unitless)") # Table S3 Race (AA) = 0.401 (RSE 8.30%)
+    cov_hct_cl <- -0.394; label("Power exponent of haematocrit on CL/F (unitless)") # Table S3 Hematocrit (%) = -0.394 (RSE 24.3%)
 
     # Table S3 omega_CL = 0.514 is the SD of the log-normal random effect
     # (Table S3 C.V. 54.9% = sqrt(exp(0.514^2) - 1)); variance = 0.514^2.
@@ -104,13 +104,13 @@ Yu_2026_tacrolimus <- function() {
     # Continuous covariate power terms on CL/F, centred on the study-cohort
     # means of Table 1 (the paper does not print the Monolix centring values).
     # HCT is on the percent scale used by the paper.
-    f_wt <- (WT / 87.4)^e_wt_cl
-    f_age <- (AGE / 51.9)^e_age_cl
-    f_hct <- (HCT / 27.9)^e_hct_cl
+    f_wt <- (WT / 87.4)^cov_wt_cl
+    f_age <- (AGE / 51.9)^cov_age_cl
+    f_hct <- (HCT / 27.9)^cov_hct_cl
 
     tlag <- exp(ltlag)
     ka <- exp(lka)
-    cl <- exp(lcl + e_race_black_cl * RACE_BLACK + etalcl) * f_wt * f_age * f_hct
+    cl <- exp(lcl + cov_race_black_cl * RACE_BLACK + etalcl) * f_wt * f_age * f_hct
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

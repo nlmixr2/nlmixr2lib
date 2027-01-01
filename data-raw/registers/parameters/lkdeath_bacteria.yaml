@@ -10,5 +10,14 @@ example_models: Nguyen_2014_ciprofloxacin_piglet.R
 notes: Registered 2026-12-26, following `kdeath_erythrocyte`. Distinct from `kkill`,
   the drug-driven kill rate, and from `kgrow_bacteria`, the replication rate the loss
   opposes.
+former_names:
+- name: kd
+  now: kdeath_bacteria
+  models: 5
+  step: one-meaning
+- name: lkd
+  now: lkdeath_bacteria
+  models: 1
+  step: short-stems
 gloss: canonical untreated bacterial loss rate constant
 section: Paper-named mechanistic parameters

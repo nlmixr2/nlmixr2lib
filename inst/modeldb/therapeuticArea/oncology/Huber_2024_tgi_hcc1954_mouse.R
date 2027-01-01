@@ -89,7 +89,7 @@ Huber_2024_tgi_hcc1954_mouse <- function() {
 
   ini({
     # ---- Xenograft-specific in-vivo parameters (Appendix A) ---------------
-    lp <- log(0.09)
+    lkgrow_linear <- log(0.09)
     label("Linear tumour-radius growth rate g (mm/day)") # Appendix A text: 'g and d values for HCC1954 to be 0.09 and 0.16 mm/day'; CSV column 'Growth.Rate..mm.day.' = 0.09
     lemax <- log(0.16)
     label("Maximal drug-induced tumour-radius decay rate d (mm/day)") # Appendix A text (HCC1954 d = 0.16 mm/day); CSV column 'd..mm.day.' = 0.16
@@ -111,7 +111,7 @@ Huber_2024_tgi_hcc1954_mouse <- function() {
   })
 
   model({
-    p <- exp(lp)
+    kgrow_linear <- exp(lkgrow_linear)
     emax <- exp(lemax)
     ic50 <- exp(lic50)
     rbase <- exp(lrbase)
@@ -121,7 +121,7 @@ Huber_2024_tgi_hcc1954_mouse <- function() {
 
     # Mayneord-like linear radial growth with drug-induced decay (Eq. 8, 19, 30)
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- p - emax * drugEffect
+    d/dt(tumor_size) <- kgrow_linear - emax * drugEffect
 
     # Spherical tumour volume (Eq. 1; used for TGI in Eq. 9)
     tumor_vol <- 4 / 3 * pi * tumor_size^3

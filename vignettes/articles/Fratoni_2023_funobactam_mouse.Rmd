@@ -111,7 +111,7 @@ events <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
 ```{r simulate}
 sim <- rxode2::rxSolve(mod, events, keep = "treatment",
                        returnType = "data.frame")
-stopifnot(all(c("Cc", "Cu") %in% names(sim)), nrow(sim) > 0)
+stopifnot(all(c("Cc", "Cc_unbound") %in% names(sim)), nrow(sim) > 0)
 ```
 
 # Replicate published figures
@@ -132,7 +132,7 @@ sim |>
     levels = c("14.4 mg/kg q6h", "7.2 mg/kg q6h", "3.6 mg/kg q6h",
                "1.8 mg/kg q6h", "0.9 mg/kg q6h")
   )) |>
-  ggplot(aes(time, Cu, colour = treatment)) +
+  ggplot(aes(time, Cc_unbound, colour = treatment)) +
   geom_line(linewidth = 0.8) +
   scale_y_log10(limits = c(0.01, 100)) +
   labs(x = "Time (h)", y = "Free plasma funobactam (mg/L)", colour = "Regimen",
@@ -167,7 +167,7 @@ sim_ft <- sim |>
   dplyr::filter(time < 24) |>
   tidyr::crossing(MIC = mics) |>
   dplyr::group_by(treatment, MIC) |>
-  dplyr::summarise(simulated = 100 * mean(Cu > MIC), .groups = "drop")
+  dplyr::summarise(simulated = 100 * mean(Cc_unbound > MIC), .groups = "drop")
 
 ft_cmp <- published_ft |>
   dplyr::inner_join(sim_ft, by = c("treatment", "MIC"))
@@ -201,12 +201,12 @@ regimen at the same MIC. The simulated 0% agrees with Table 2.
 
 ```{r pknca}
 nca_conc <- sim |>
-  dplyr::filter(!is.na(Cu)) |>
-  dplyr::select(id, time, Cu, treatment)
+  dplyr::filter(!is.na(Cc_unbound)) |>
+  dplyr::select(id, time, Cc_unbound, treatment)
 # Guarantee a time-zero row (pre-dose free concentration is zero).
 nca_conc <- dplyr::bind_rows(
   nca_conc,
-  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cu = 0)
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc_unbound = 0)
 ) |>
   dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
   dplyr::arrange(id, time)
@@ -217,7 +217,7 @@ nca_dose <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
              time = seq(0, 24 - regimens$tau[i], by = regimens$tau[i]))
 }))
 
-conc_obj <- PKNCA::PKNCAconc(nca_conc, Cu ~ time | treatment + id,
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc_unbound ~ time | treatment + id,
                              concu = "mg/L", timeu = "h")
 dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id,
                              doseu = "mg/kg")
@@ -287,7 +287,7 @@ printed_auc <- sim_printed |>
   dplyr::filter(time <= 24) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(auc_printed = sum(diff(time) *
-    (head(Cu, -1) + tail(Cu, -1)) / 2), .groups = "drop")
+    (head(Cc_unbound, -1) + tail(Cc_unbound, -1)) / 2), .groups = "drop")
 
 nca_wide |>
   dplyr::inner_join(printed_auc, by = "treatment") |>
@@ -336,5 +336,5 @@ nca_wide |>
   `(%fT>CT)/MIC`) to the 24 h change in log10 cfu/thigh. They have no time
   course, and the paper reports only the derived stasis / 1-log / 2-log targets
   and `R^2` (Tables 4, 5 and S2), not `E0`, `Emax`, `EC50` or the Hill
-  coefficient. The `Cu` output is what a user needs to compute any of these
+  coefficient. The `Cc_unbound` output is what a user needs to compute any of these
   indices for a new regimen.

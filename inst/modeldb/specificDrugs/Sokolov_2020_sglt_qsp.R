@@ -269,6 +269,17 @@ Sokolov_2020_sglt_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "reabs_base",
+    "ratio_sglt1_dapagliflozin",
+    "ratio_sglt1_empagliflozin",
+    "ratio_sglt1_canagliflozin",
+    "lki_sglt2_dapagliflozin",
+    "lki_sglt2_empagliflozin",
+    "lki_sglt2_canagliflozin",
+    "f_ki_t2dm"
+  )
+
   ini({
     # All values are from the Sokolov 2020 deposited model code
     # (Supplementary SGLT_model_code.txt, 'MODEL PARAMETERS' section), cited
@@ -486,6 +497,6 @@ Sokolov_2020_sglt_qsp <- function() {
     uge <- glu_urine * mw_glucose / 1000
     # Reabsorption fluxes (mmol/h) and total-inhibition readout (percent).
     reabs_total <- reabs_sglt2 + reabs_sglt1
-    inh_total_pct <- 100 * (1 - reabs_total / reabs_base)
+    inh_pct_total <- 100 * (1 - reabs_total / reabs_base)
   })
 }

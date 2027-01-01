@@ -16,13 +16,14 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
   )
   paper_specific_parameters <- c(
     "growth_fraction",
-    "kqp",
-    "lsp2",
-    "lsq",
-    "lsq2",
+    "k_quiescent_cells_cycling_cells",
+    "lf_survival_cycling_shifted",
+    "lf_survival_quiescent",
+    "lf_survival_quiescent_shifted",
     "lt_cell_cycle",
-    "rind",
-    "tshift"
+    "f_resistance_induced",
+    "tshift",
+    "lf_survival_cycling"
   )
 
   units <- list(
@@ -107,32 +108,32 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     lrbase_tumor <- log(182.83035656237173)
     label("Tumour volume at the start of treatment V0 (cm^3)") # Additional file 1, sheet 'data': 'Start vol (cm3): 182.83'; sheet 'growth': 'Start Volume: 182.83'
 
-    ltd <- fixed(log(30))
+    ltdoubling_tumor <- fixed(log(30))
     label("Unperturbed tumour doubling time Td (day)") # Additional file 1, sheet 'growth': 'Td 30'; Appendix 2 grid value Td = 30 (fast tumour)
     lt_cell_cycle <- fixed(log(8))
     label("Cell-cycle time of cycling cells Tc (day)") # Additional file 1, sheet 'growth': 'Tc 8'; Appendix 2 grid value Tc = 8 days
     growth_fraction <- fixed(0.37)
     label("Growth fraction GF, the patient's %Ki67+ (fraction)") # Additional file 1, sheet 'growth': 'GF 0.37'; Methods: GF estimated by %Ki67+
-    kqp <- fixed(0)
+    k_quiescent_cells_cycling_cells <- fixed(0)
     label("Recycling rate gamma, quiescent to cycling (1/day)") # Additional file 1, sheet 'growth': 'g 0'; Appendix 2 grid value gamma = 0
 
-    lsp <- log(0.071680137771371152)
+    lf_survival_cycling <- log(0.071680137771371152)
     label("Fraction of sensitive cycling cells surviving one AC cycle Sp (fraction)") # Additional file 1, sheet 'drugs': 'Fraction of cells surviving ... proliferant 0.0717'
-    lsq <- log(0.83322729063981427)
+    lf_survival_quiescent <- log(0.83322729063981427)
     label("Fraction of sensitive quiescent cells surviving one AC cycle Sq (fraction)") # Additional file 1, sheet 'drugs': 'quiescent 0.8332'
     # Level III second-phase surviving fractions. Patient 6B is a Level II
     # fit with no sensitivity shift, so Sp2 = Sp and Sq2 = Sq and tshift is
     # inert; for a Level I or II fit keep lsp2 = lsp and lsq2 = lsq.
-    lsp2 <- fixed(log(0.071680137771371152))
+    lf_survival_cycling_shifted <- fixed(log(0.071680137771371152))
     label("Level III fraction of sensitive cycling cells surviving one AC cycle after tshift Sp2 (fraction)") # Table 1 Level III; equal to Sp for the Level II patient 6B
-    lsq2 <- fixed(log(0.83322729063981427))
+    lf_survival_quiescent_shifted <- fixed(log(0.83322729063981427))
     label("Level III fraction of sensitive quiescent cells surviving one AC cycle after tshift Sq2 (fraction)") # Table 1 Level III; equal to Sq for the Level II patient 6B
     tshift <- fixed(60)
     label("Level III time of the sensitivity shift (day)") # Results: shift after 20 (5 patients) or 60 days (4 patients); Figure 2C caption 'up to day 60'
 
     lfsen <- log(1 - 0.0081185461778048775)
     label("Fraction of cells drug-sensitive at the start of treatment, 1 - IniR (fraction)") # Additional file 1, sheet 'drugs': 'Initial fraction of resistant cells 0.00812' (IniR)
-    rind <- fixed(0)
+    f_resistance_induced <- fixed(0)
     label("Fraction of surviving sensitive cells becoming resistant at each AC cycle Rind (fraction)") # Additional file 1, sheet 'drugs': 'Frequency of resistant mutations induced by treat. 0'
 
     ldamage_transit <- log(0.51453754771340121)
@@ -147,12 +148,12 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
 
   model({
     v0 <- exp(lrbase_tumor)
-    td <- exp(ltd)
+    tdoubling_tumor <- exp(ltdoubling_tumor)
     t_cell_cycle <- exp(lt_cell_cycle)
-    sp <- exp(lsp)
-    sq <- exp(lsq)
-    sp2 <- exp(lsp2)
-    sq2 <- exp(lsq2)
+    f_survival_cycling <- exp(lf_survival_cycling)
+    f_survival_quiescent <- exp(lf_survival_quiescent)
+    f_survival_cycling_shifted <- exp(lf_survival_cycling_shifted)
+    f_survival_quiescent_shifted <- exp(lf_survival_quiescent_shifted)
     fsen <- exp(lfsen)
     damageTransit <- exp(ldamage_transit)
     kel <- exp(lkel)
@@ -162,20 +163,20 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     # rate, u the division rate per cycling cell, muq the natural loss rate
     # of quiescent cells and theta the probability that a newborn cell
     # re-enters the cycle.
-    kgrow <- log(2) / td
+    kgrow <- log(2) / tdoubling_tumor
     ebtc <- exp(kgrow * t_cell_cycle)
     udiv <- kgrow / (ebtc - 1)
-    tpot <- td / growth_fraction * (ebtc - 1)
-    muq <- log(2) * (1 / tpot - 1 / td) / (1 - growth_fraction)
-    theta <- 0.5 * ebtc - 0.5 * kqp * (2 - ebtc) / (muq + kgrow)
+    tpot <- tdoubling_tumor / growth_fraction * (ebtc - 1)
+    muq <- log(2) * (1 / tpot - 1 / tdoubling_tumor) / (1 - growth_fraction)
+    theta <- 0.5 * ebtc - 0.5 * k_quiescent_cells_cycling_cells * (2 - ebtc) / (muq + kgrow)
 
     # Level III sensitivity shift: cycles given at or after tshift use
     # Sp2 / Sq2.
-    spt <- sp
-    sqt <- sq
+    spt <- f_survival_cycling
+    sqt <- f_survival_quiescent
     if (t >= tshift) {
-      spt <- sp2
-      sqt <- sq2
+      spt <- f_survival_cycling_shifted
+      sqt <- f_survival_quiescent_shifted
     }
 
     # Each AC cycle is a unit bolus into depot_kpd that decays at kel; the
@@ -186,16 +187,16 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     # sensitive and fkill_p sends exactly (1 - Sp) to the dying stages and
     # Sp * Rind to the resistant pool (Appendix 1 treatment equations).
     pulse <- kel * depot_kpd
-    hkill_p <- -log(spt * (1 - rind))
-    hkill_q <- -log(sqt * (1 - rind))
-    fkill_p <- (1 - spt) / (1 - spt * (1 - rind))
-    fkill_q <- (1 - sqt) / (1 - sqt * (1 - rind))
+    hkill_p <- -log(spt * (1 - f_resistance_induced))
+    hkill_q <- -log(sqt * (1 - f_resistance_induced))
+    fkill_p <- (1 - spt) / (1 - spt * (1 - f_resistance_induced))
+    fkill_q <- (1 - sqt) / (1 - sqt * (1 - f_resistance_induced))
 
     d/dt(depot_kpd) <- -pulse
-    d/dt(cycling_cells) <- (2 * theta - 1) * udiv * cycling_cells + kqp * quiescent_cells - hkill_p * pulse * cycling_cells
-    d/dt(quiescent_cells) <- 2 * (1 - theta) * udiv * cycling_cells - (muq + kqp) * quiescent_cells - hkill_q * pulse * quiescent_cells
-    d/dt(cycling_cells_resistant) <- (2 * theta - 1) * udiv * cycling_cells_resistant + kqp * quiescent_cells_resistant + (1 - fkill_p) * hkill_p * pulse * cycling_cells
-    d/dt(quiescent_cells_resistant) <- 2 * (1 - theta) * udiv * cycling_cells_resistant - (muq + kqp) * quiescent_cells_resistant + (1 - fkill_q) * hkill_q * pulse * quiescent_cells
+    d/dt(cycling_cells) <- (2 * theta - 1) * udiv * cycling_cells + k_quiescent_cells_cycling_cells * quiescent_cells - hkill_p * pulse * cycling_cells
+    d/dt(quiescent_cells) <- 2 * (1 - theta) * udiv * cycling_cells - (muq + k_quiescent_cells_cycling_cells) * quiescent_cells - hkill_q * pulse * quiescent_cells
+    d/dt(cycling_cells_resistant) <- (2 * theta - 1) * udiv * cycling_cells_resistant + k_quiescent_cells_cycling_cells * quiescent_cells_resistant + (1 - fkill_p) * hkill_p * pulse * cycling_cells
+    d/dt(quiescent_cells_resistant) <- 2 * (1 - theta) * udiv * cycling_cells_resistant - (muq + k_quiescent_cells_cycling_cells) * quiescent_cells_resistant + (1 - fkill_q) * hkill_q * pulse * quiescent_cells
     d/dt(damaged_cells1) <- fkill_p * hkill_p * pulse * cycling_cells + fkill_q * hkill_q * pulse * quiescent_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damageTransit * (damaged_cells2 - damaged_cells3)

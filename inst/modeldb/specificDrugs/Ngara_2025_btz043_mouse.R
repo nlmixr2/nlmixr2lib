@@ -17,14 +17,7 @@ Ngara_2025_btz043_mouse <- function() {
   vignette <- "Ngara_2025_btz043_bpal_mouse"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c(
-    "gammab_imm",
-    "gammat_imm",
-    "kb_imm",
-    "kt_imm",
-    "lb50_imm",
-    "lt50_imm"
-  )
+  paper_specific_parameters <- c("kb_imm", "kt_imm", "lb50_imm", "lt50_imm")
 
   compartmentData <- list(
     depot = list(
@@ -105,14 +98,14 @@ Ngara_2025_btz043_mouse <- function() {
     # without re-estimation from Zhang 2020.
     # -----------------------------------------------------------------------
     lkgrow              <- log(1.27)          ; label("Baseline bacterial growth rate constant Kg in Tyagi 170922 (1/day)")                                 # Table 1 'Kg for study 1, d-1 = 1.27' (re-estimated); Results prose: Tyagi 170922
-    e_study_kw115_kgrow <- log(1.20 / 1.27)   ; label("Log-ratio shift in baseline bacterial growth rate constant Kg for KW115 versus Tyagi 170922 (unitless)") # Table 1 'Kg for study 2, d-1 = 1.20' (re-estimated); Results prose: KW115; exp(log(1.27) + log(1.20/1.27)) = 1.20
+    cov_study_kw115_kgrow <- log(1.20 / 1.27)   ; label("Log-ratio shift in baseline bacterial growth rate constant Kg for KW115 versus Tyagi 170922 (unitless)") # Table 1 'Kg for study 2, d-1 = 1.20' (re-estimated); Results prose: KW115; exp(log(1.27) + log(1.20/1.27)) = 1.20
     lkdeath             <- fixed(log(0.41))   ; label("Natural bacterial death rate constant Kd, taken from Zhang 2020 (1/day)")                            # Table 1 'Kd, d-1 = 0.41' (Zhang 2020 [Ref 19])
     kb_imm              <- fixed(0.203)       ; label("Maximal CFU-dependent adaptive immune inhibition KB, taken from Zhang 2020 (fraction)")              # Table 1 'KB, % = 20.3' (Zhang 2020 [Ref 19]); 20.3% = 0.203
     lb50_imm            <- fixed(log(10^7.86)); label("Bacterial burden for half-maximal CFU-dependent immune inhibition B50, taken from Zhang 2020 (CFU)") # Table 1 'B50, log10 CFU = 7.86' (Zhang 2020 [Ref 19]); 10^7.86 CFU/lung
-    gammab_imm          <- fixed(3.11)        ; label("Hill steepness of CFU-dependent adaptive immune inhibition, taken from Zhang 2020 (unitless)")       # Table 1 'gamma_B = 3.11' (Zhang 2020 [Ref 19])
+    hill_imm_cfu          <- fixed(3.11)        ; label("Hill steepness of CFU-dependent adaptive immune inhibition, taken from Zhang 2020 (unitless)")       # Table 1 'gamma_B = 3.11' (Zhang 2020 [Ref 19])
     kt_imm              <- fixed(0.702)       ; label("Maximal incubation-time-dependent adaptive immune inhibition KT, taken from Zhang 2020 (fraction)")  # Table 1 'KT, % = 70.2' (Zhang 2020 [Ref 19]); 70.2% = 0.702
     lt50_imm            <- fixed(log(17.4))   ; label("Incubation time for half-maximal time-dependent immune inhibition T50, taken from Zhang 2020 (day)") # Table 1 'T50, d = 17.4' (Zhang 2020 [Ref 19])
-    gammat_imm          <- fixed(5)           ; label("Hill steepness of time-dependent adaptive immune inhibition, taken from Zhang 2020 (unitless)")      # Table 1 'gamma_T = 5' (Zhang 2020 [Ref 19])
+    hill_imm_time          <- fixed(5)           ; label("Hill steepness of time-dependent adaptive immune inhibition, taken from Zhang 2020 (unitless)")      # Table 1 'gamma_T = 5' (Zhang 2020 [Ref 19])
 
     # Initial pulmonary bacterial load at infection (t = 0) is not tabulated
     # in Table 1; digitised from Supplementary Figure S3 at day 0:
@@ -170,7 +163,7 @@ Ngara_2025_btz043_mouse <- function() {
     # (Supplementary Equations S9, S10, and S12 with gamma = 1, no delay).
     # Time in model is hours; convert to days (t_day) for T50 (days) and
     # divide daily bacterial rates (1/day) by 24 to obtain hourly rates (1/h).
-    kgrow  <- exp(lkgrow + e_study_kw115_kgrow * STUDY_KW115)
+    kgrow  <- exp(lkgrow + cov_study_kw115_kgrow * STUDY_KW115)
     kdeath <- exp(lkdeath)
     b50    <- exp(lb50_imm)
     t50    <- exp(lt50_imm)
@@ -179,8 +172,8 @@ Ngara_2025_btz043_mouse <- function() {
 
     t_day <- t / 24
     b_pos <- max(bacteria, 1e-12)
-    rb    <- (b_pos / b50)^gammab_imm
-    rt    <- (t_day / t50)^gammat_imm
+    rb    <- (b_pos / b50)^hill_imm_cfu
+    rt    <- (t_day / t50)^hill_imm_time
     f_b   <- 1 - kb_imm * rb / (1 + rb)
     f_t   <- 1 - kt_imm * rt / (1 + rt)
     eff   <- emax * max(Cc, 0) / (ec50 + max(Cc, 0))

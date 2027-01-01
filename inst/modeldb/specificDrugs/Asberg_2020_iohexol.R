@@ -92,11 +92,11 @@ Asberg_2020_iohexol <- function() {
     label("Peripheral volume of distribution at WT = 85 kg (L)")
     # Table 2: Vps median 8.02 L (mean 9.44; 95% CI 8.66-10.23; shrinkage 7.3%)
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of WT on CL and Q (unitless)")
     # Table 2 footnote a: (WT/85)^0.75 on CLs and Qs; stated, not estimated
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of WT on V and Vp (unitless)")
     # Table 2 footnote a: (WT/85)^1.00 on Vs and Vps; stated, not estimated
 
@@ -149,10 +149,10 @@ Asberg_2020_iohexol <- function() {
 
     # Final-model parameterisation (Results): CL = CLs * WTc^0.75,
     # Q = Qs * WTc^0.75, V = Vs * WTc, Vp = Vps * WTc, with WTc = WT / 85.
-    cl <- exp(lcl) * (WT / wt_ref)^e_wt_cl_q
-    q <- exp(lq) * (WT / wt_ref)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / wt_ref)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vc_vp
+    cl <- exp(lcl) * (WT / wt_ref)^cov_wt_cl_q
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / wt_ref)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

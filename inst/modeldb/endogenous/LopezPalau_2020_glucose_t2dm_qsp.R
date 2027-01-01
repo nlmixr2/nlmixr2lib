@@ -69,7 +69,7 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     "m_pgu_i_b",
     "m_pgu_i_c",
     "m_pgu_i_d",
-    "ogc0",
+    "dose_oral_glucose",
     "om_gut_gain",
     "om_p_eff",
     "om_s_eff",
@@ -93,12 +93,9 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     "r_momc",
     "r_pgu_b",
     "r_rbcu",
-    "t_a",
     "t_b_g",
-    "t_ge",
     "t_ogc_dur",
     "t_ogc_start",
-    "t_om",
     "t_p_g",
     "t_p_i"
   )
@@ -241,7 +238,7 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     # -------------------------------------------------------------------
     g_pv_b <- fixed(176); label("Basal peripheral vascular glucose concentration (mg/dL)") # Main Text Methods: Mari 2008 = 176, Firth 1986 = 185, Carpentier 2000 = 157.5, DeFronzo 1985 ~ 149
     i_pv_b <- fixed(11.2); label("Basal peripheral vascular insulin concentration (mU/L)") # Main Text Methods: Mari 2008 = 11.2, Firth 1986 = 14, Carpentier 2000 = 13.02, DeFronzo 1985 ~ 25
-    ogc0 <- fixed(0); label("Oral glucose intake dose (mg)") # Main Text Methods: 0 (fasting / PGIGI), 50000 (50 g OGTT), 70000 (70 g OGTT), 75000 (75 g OGTT)
+    dose_oral_glucose <- fixed(0); label("Oral glucose intake dose (mg)") # Main Text Methods: 0 (fasting / PGIGI), 50000 (50 g OGTT), 70000 (70 g OGTT), 75000 (75 g OGTT)
 
     # -------------------------------------------------------------------
     # Hemodynamic parameters (pi, 46 values): Supplement Table S IV (p. 6)
@@ -271,7 +268,7 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
 
     # Whole-body glucagon and incretins volumes
     v_gam <- fixed(9930); label("Whole-body glucagon distribution volume (mL)") # Supplement Table S IV: V^Gamma = 9930
-    v_om <- fixed(9.930); label("Whole-body incretins distribution volume (L)") # Supplement Table S IV: V^omega = 9.930
+    v_incretin <- fixed(9.930); label("Whole-body incretins distribution volume (L)") # Supplement Table S IV: V^omega = 9.930
 
     # Glucose vascular blood flow rates (dL/min)
     q_b_g <- fixed(5.9); label("Brain glucose blood flow rate (dL/min)") # Supplement Table S IV: Q_B^G = 5.9
@@ -301,12 +298,12 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     # Transcapillary diffusion and physiological delay time constants (min)
     t_b_g <- fixed(2.1); label("Brain glucose transcapillary diffusion time (min)") # Supplement Table S IV: T_B^G = 2.1
     t_p_g <- fixed(5); label("Periphery glucose transcapillary diffusion time (min)") # Supplement Table S IV: T_P^G = 5
-    t_a <- fixed(22); label("Intestinal glucose absorption time constant (min)") # Supplement Table S IV: T_A = 22
+    time_constant_glucose_absorption <- fixed(22); label("Intestinal glucose absorption time constant (min)") # Supplement Table S IV: T_A = 22
     t_p_i <- fixed(20); label("Periphery insulin transcapillary diffusion time (min)") # Supplement Table S IV: T_P^I = 20
-    t_om <- fixed(25); label("Gut incretin release time constant (min)") # Supplement Table S IV: T_omega = 25
-    t_ge <- fixed(73); label("Gastric emptying time constant (min)") # Supplement Table S IV: T_GE = 73
-    tau_i <- fixed(25); label("Hepatic insulin action time constant (min)") # Supplement Table S IV: tau_I = 25
-    tau_gam <- fixed(65); label("Hepatic glucagon counter-regulation time constant (min)") # Supplement Table S IV: tau_Gamma = 65
+    time_constant_incretin_release <- fixed(25); label("Gut incretin release time constant (min)") # Supplement Table S IV: T_omega = 25
+    time_constant_gastric_emptying <- fixed(73); label("Gastric emptying time constant (min)") # Supplement Table S IV: T_GE = 73
+    time_constant_hepatic_insulin_action <- fixed(25); label("Hepatic insulin action time constant (min)") # Supplement Table S IV: tau_I = 25
+    time_constant_hepatic_glucagon_counterregulation <- fixed(65); label("Hepatic glucagon counter-regulation time constant (min)") # Supplement Table S IV: tau_Gamma = 65
 
     # -------------------------------------------------------------------
     # Unaltered metabolic parameters (eta): Supplement Table S IV (p. 6)
@@ -475,7 +472,7 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     #    equals ogc0 mg over [t_ogc_start, t_ogc_start + t_ogc_dur + 1]).
     # -------------------------------------------------------------------
     ts_ogc <- t - t_ogc_start
-    ogc_s <- (ogc0 / t_ogc_dur) * (
+    ogc_s <- (dose_oral_glucose / t_ogc_dur) * (
       ts_ogc * (ts_ogc > 0) -
         (ts_ogc - 1) * (ts_ogc > 1) -
         (ts_ogc - t_ogc_dur) * (ts_ogc > t_ogc_dur) +
@@ -531,7 +528,7 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     m_pgr_i <- m_pgr_i_a + m_pgr_i_b * tanh(m_pgr_i_c * (i_h_n + m_pgr_i_d))
     r_pgr_n <- m_pgr_g * m_pgr_i
 
-    r_gwr <- omega_g / t_om
+    r_gwr <- omega_g / time_constant_incretin_release
     r_pwc <- r_momc * omega
 
     # -------------------------------------------------------------------
@@ -560,13 +557,13 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
 
     # Glucagon and incretins subsystem (3 ODEs)
     d/dt(gamma_n) <- r_mgamc * (r_pgr_n - gamma_n) / v_gam
-    d/dt(omega) <- (r_gwr - r_pwc) / v_om
+    d/dt(omega) <- (r_gwr - r_pwc) / v_incretin
     d/dt(omega_g) <- om_gut_gain * ogc_s - r_gwr
 
     # Delayed hepatic effects (3 ODEs)
-    d/dt(m_hgp_i) <- (m_hgp_i_inf - m_hgp_i) / tau_i
-    d/dt(m_hgu_i) <- (m_hgu_i_inf - m_hgu_i) / tau_i
-    d/dt(f2_hgp) <- ((m_hgp_gam0 - 1) / 2 - f2_hgp) / tau_gam
+    d/dt(m_hgp_i) <- (m_hgp_i_inf - m_hgp_i) / time_constant_hepatic_insulin_action
+    d/dt(m_hgu_i) <- (m_hgu_i_inf - m_hgu_i) / time_constant_hepatic_insulin_action
+    d/dt(f2_hgp) <- ((m_hgp_gam0 - 1) / 2 - f2_hgp) / time_constant_hepatic_glucagon_counterregulation
 
     # Pancreatic insulin secretion dynamics (3 ODEs)
     d/dt(p_pir) <- pir_alpha * (p_pir_inf - p_pir)
@@ -574,8 +571,8 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     d/dt(q_pir) <- pir_k * (pir_q0 - q_pir) + pir_gamma * p_pir - s_pir
 
     # Gastric emptying and intestinal glucose absorption (2 ODEs)
-    d/dt(g_s) <- ogc_s - g_s / t_ge
-    d/dt(r_oga) <- g_s / (t_a * t_ge) - r_oga / t_a
+    d/dt(g_s) <- ogc_s - g_s / time_constant_gastric_emptying
+    d/dt(r_oga) <- g_s / (time_constant_glucose_absorption * time_constant_gastric_emptying) - r_oga / time_constant_glucose_absorption
 
     # -------------------------------------------------------------------
     # 5. Initial conditions at t = 0 (fasting basal state)

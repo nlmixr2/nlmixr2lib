@@ -77,7 +77,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `dpm_alpha_m15` | 0 (fixed) | Table 1, EYO -15; Section 2.4 identifiability constraint |
 | `dpm_alpha_m14` ... `dpm_alpha_0` | -0.07 ... -1.06 | Table 1, left half (posterior means) |
 | `dpm_alpha_p1` ... `dpm_alpha_p15` | -1.20 ... -9.22 | Table 1, right half (posterior means; EYO 12-15 flagged in footnote a) |
-| `lcpr` | log(1) (fixed) | Section 2.6 (CPR = exp(theta); not estimated, 1 = no effect) |
+| `lratio_cognitive_progression` | log(1) (fixed) | Section 2.6 (CPR = exp(theta); not estimated, 1 = no effect) |
 | `dpm_gamma`, `etadpm_gamma` | 0, variance 1 (fixed) | Section 2.4, gamma_i ~ N(0, 1) |
 | `dpm_delta`, `etadpm_delta` | 0, variance 2 (fixed) | Section 2.4, delta_i ~ N(0, 2) |
 | `addSd` | 0.333 | Section 2.5, posterior mean of sigma |
@@ -118,17 +118,17 @@ Table 1 value; between knots it is linear.
 ```{r typical}
 mod_typical <- rxode2::zeroRe(mod)
 
-typical_grid <- function(eyo, trt, t_entry, cpr) {
+typical_grid <- function(eyo, trt, t_entry, ratio_cognitive_progression) {
   ev <- data.frame(
     id = 1L, time = eyo, evid = 0L, amt = 0,
     TRT = trt, T_ENTRY = t_entry
   )
-  m <- mod_typical |> rxode2::ini(lcpr = fixed(log(cpr)))
+  m <- mod_typical |> rxode2::ini(lratio_cognitive_progression = fixed(log(ratio_cognitive_progression)))
   as.data.frame(rxode2::rxSolve(m, events = ev, returnType = "data.frame"))
 }
 
 eyo_fine <- seq(-20, 15, by = 0.01)
-nat <- typical_grid(eyo_fine, trt = 0L, t_entry = -15, cpr = 1)
+nat <- typical_grid(eyo_fine, trt = 0L, t_entry = -15, ratio_cognitive_progression = 1)
 
 # Knot values are reproduced exactly; between knots f is the linear average.
 at_knots <- nat$cog_comp[match(round(-15:15, 2), round(nat$time, 2))]
@@ -152,8 +152,8 @@ cross <- function(d, level = -1) {
   approx(d$cog_comp[(i - 1):i], d$time[(i - 1):i], xout = level)$y
 }
 
-trt07 <- typical_grid(eyo_fine, trt = 1L, t_entry = -15, cpr = 0.7)
-trt03 <- typical_grid(eyo_fine, trt = 1L, t_entry = -15, cpr = 0.3)
+trt07 <- typical_grid(eyo_fine, trt = 1L, t_entry = -15, ratio_cognitive_progression = 0.7)
+trt03 <- typical_grid(eyo_fine, trt = 1L, t_entry = -15, ratio_cognitive_progression = 0.3)
 
 pre_rate <- (f_at(-15) - f_at(0)) / 15
 post_rate <- (f_at(0) - f_at(4)) / 4
@@ -353,7 +353,7 @@ and the variability structure of Sections 2.3 to 2.5 instead.
   the arm. For placebo or natural-history subjects (`TRT = 0`) `T_ENTRY` has
   no effect.
 * **CPR is a user input.** The paper does not estimate $\theta$; it is the
-  treatment effect a trial would estimate. `lcpr` is fixed at `log(1)` (no
+  treatment effect a trial would estimate. `lratio_cognitive_progression` is fixed at `log(1)` (no
   effect). Override it, for example
   `mod |> rxode2::ini(lcpr = fixed(log(0.7)))`, to simulate a 30% slowing.
 * **Posterior means as point values.** The model was fit by MCMC; the knot

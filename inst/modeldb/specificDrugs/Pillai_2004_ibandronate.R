@@ -93,8 +93,8 @@ Pillai_2004_ibandronate <- function() {
     lhill  <- log(0.913)  ; label("Hill coefficient HILL (unitless)")                  # Pillai 2004 Table 4: HILL = 0.913
 
     # Calcium + vitamin D supplementation suppression term parameters
-    lvit  <- log(0.314)   ; label("Maximum supplement-induced uCTX suppression fraction VIT (unitless)")  # Pillai 2004 Table 4: VIT = 0.314
-    lkvit <- log(0.012)   ; label("Supplement-effect attainment rate constant KVIT (1/day)")              # Pillai 2004 Table 4: KVIT = 0.012 /day
+    limax_supplement  <- log(0.314)   ; label("Maximum supplement-induced uCTX suppression fraction VIT (unitless)")  # Pillai 2004 Table 4: VIT = 0.314
+    lkonset_supplement <- log(0.012)   ; label("Supplement-effect attainment rate constant KVIT (1/day)")              # Pillai 2004 Table 4: KVIT = 0.012 /day
 
     # Placebo / disease-progression drift (linear-scale because IIV is additive)
     slope_pbo <- 2.32e-4  ; label("Placebo / disease-progression slope SLOPE for uCTX, linear scale; ~0.7% per month (1/day)")  # Pillai 2004 Table 4: SLOPE = 2.32E-04 /day
@@ -109,10 +109,10 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     # Covariate effect: calcium + vitamin D supplementation on KDE
     # ---------------------------------------------------------------
-    # kel = exp(lkel + e_cavitd_kel * CONMED_CAVITD)
+    # kel = exp(lkel + cov_cavitd_kel * CONMED_CAVITD)
     # When CONMED_CAVITD = 0: kel = 0.112 /day (no-supplement)
     # When CONMED_CAVITD = 1: kel = 0.014 /day (with supplements)
-    e_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE; ratio; supplements give 8-fold slower KDE; log-scale ratio (unitless)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
+    cov_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE; ratio; supplements give 8-fold slower KDE; log-scale ratio (unitless)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
 
     # ---------------------------------------------------------------
     # Inter-individual variability (Pillai 2004 Table 4 BSV CV %)
@@ -122,8 +122,8 @@ Pillai_2004_ibandronate <- function() {
     etalkdeg   ~ log(0.34^2 + 1)        # Pillai 2004 Table 4: BSV(KD) = 34% CV -> log-normal variance ~ 0.1094
     etalkel    ~ log(0.30^2 + 1)        # Pillai 2004 Table 4: BSV(KDE, MF9853 / no-supp) = 30% CV -> log-normal variance ~ 0.0862. NB: Table 4 also reports BSV 139% CV in the supplemented studies; the higher with-supplement variability is documented in the vignette but the single etalkel variance is taken from the better-controlled no-supplement cohort per the paper's narrative.
     etaledk50  ~ log(0.83^2 + 1)        # Pillai 2004 Table 4: BSV(EKD50) = 83% CV -> log-normal variance ~ 0.5240
-    etalvit    ~ log(0.50^2 + 1)        # Pillai 2004 Table 4: BSV(VIT) = 50% CV -> log-normal variance ~ 0.2231
-    etalkvit   ~ log(1.92^2 + 1)        # Pillai 2004 Table 4: BSV(KVIT) = 192% CV -> log-normal variance ~ 1.5446
+    etalimax_supplement    ~ log(0.50^2 + 1)        # Pillai 2004 Table 4: BSV(VIT) = 50% CV -> log-normal variance ~ 0.2231
+    etalkonset_supplement   ~ log(1.92^2 + 1)        # Pillai 2004 Table 4: BSV(KVIT) = 192% CV -> log-normal variance ~ 1.5446
     etalfdepot ~ log(0.52^2 + 1)        # Pillai 2004 Table 4: BSV(F, 2.5 mg) = 52% CV -> log-normal variance ~ 0.2393
 
     # Additive IIV on placebo slope (paper Table 4 footnote: "BSV for slope is
@@ -144,11 +144,11 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     ksyn  <- exp(lksyn  + etalksyn)
     kdeg  <- exp(lkdeg  + etalkdeg)
-    kel   <- exp(lkel   + etalkel + e_cavitd_kel * CONMED_CAVITD)
+    kel   <- exp(lkel   + etalkel + cov_cavitd_kel * CONMED_CAVITD)
     edk50 <- exp(ledk50 + etaledk50)
     hill  <- exp(lhill)
-    vit   <- exp(lvit   + etalvit)
-    kvit  <- exp(lkvit  + etalkvit)
+    imax_supplement   <- exp(limax_supplement   + etalimax_supplement)
+    konset_supplement  <- exp(lkonset_supplement  + etalkonset_supplement)
     slope_ind <- slope_pbo + etaslope_pbo
     fdepot <- exp(lfdepot + etalfdepot)
 
@@ -196,7 +196,7 @@ Pillai_2004_ibandronate <- function() {
     #    paper's appendix.
     # ---------------------------------------------------------------
     pbo  <- 1 + slope_ind * t
-    vitd <- 1 - vit * (1 - exp(-kvit * t)) * CONMED_CAVITD
+    vitd <- 1 - imax_supplement * (1 - exp(-konset_supplement * t)) * CONMED_CAVITD
 
     # ---------------------------------------------------------------
     # 6. Observation and residual error. Cc is named per the

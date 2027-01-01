@@ -1,0 +1,628 @@
+---
+title: "Ustekinumab (Tratensek 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab (Tratensek 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tratensek_2025_ustekinumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tratensek_2025_ustekinumab"))$description`
+* Abstract: [PAGE 33 (2025) Abstr 11707](https://www.page-meeting.org/?abstract=11707)
+* Poster: [PAGE 33 (2025) Poster 11707 (PDF)](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11707.pdf)
+
+This model was extracted from the PAGE 33 (2025) conference abstract and its
+accompanying poster; no peer-reviewed journal article accompanies the abstract.
+Ustekinumab is a fully human IgG1 monoclonal antibody targeting the shared p40
+subunit of interleukin-12 (IL-12) and interleukin-23 (IL-23). The final poster
+model is a two-compartment population PK model with first-order subcutaneous
+absorption and a quasi-equilibrium target-mediated drug disposition (QE-TMDD)
+approximation (Gibiansky et al. 2008, 2009), developed in NONMEM 7.5 (FOCE-I).
+
+# Population
+
+The study was a prospective observational cohort of 35 adults (>= 18 years)
+with ulcerative colitis initiating ustekinumab at a single tertiary referral
+center (University Medical Centre Ljubljana, Slovenia) between June 2020 and
+February 2024, contributing 337 serum ustekinumab concentration measurements
+(up to 11 PK samples per patient: baseline, 1 h post-IV infusion, and weeks 2,
+4, 8, 8+1 day, 9, 10, 12, 16, 20, and 24).
+
+Baseline patient characteristics (PAGE 33 poster Table I, n = 35): 16 women
+(46%); median age 40 years (IQR 33-52); median weight 81 kg (IQR 68-92); median
+height 173 cm (IQR 169-181); median BMI 26 kg/m^2 (IQR 23-29); median disease
+duration 6 years (IQR 3-8); median serum albumin 42 g/L (IQR 39-46); median
+C-reactive protein 5 mg/L (IQR 5-11); median fecal calprotectin 278 mg/kg
+(IQR 104-500, n = 30); median IBDQ score 125 (IQR 103-182, n = 17). Prior
+biologic therapy was recorded in 21 patients (60.0%: anti-TNF 37.1%,
+vedolizumab 45.7%, both 22.9%). Mayo endoscopic score was 2 (moderate) in 14
+patients (40%), 3 (severe) in 13 (37.1%), and unavailable in 8 (22.9%).
+Smoking status was 8.6% active, 11.4% previous, and 80% never smoked.
+
+Patients received a weight-based single intravenous induction infusion over 1 h
+at week 0 (260 mg if <= 55 kg [2 patients, 5.7%], 390 mg if > 55 to <= 85 kg
+[19 patients, 54.3%], 520 mg if > 85 kg [13 patients, 37.1%]; 1 patient [2.9%]
+received 800 mg), followed by 90 mg subcutaneous maintenance every 8 weeks.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Tratensek_2025_ustekinumab")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Tratensek_2025_ustekinumab.R`. The table
+below collects all parameters and equations in one place for review. All
+numerical estimates come from the PAGE 33 (2025) poster Table II ("Model
+parametrization").
+
+| Equation / parameter | Value (% RSE) | Source location |
+|----------------------|---------------|-----------------|
+| `lka` (`Ka`) | 0.293 1/day (9%) | Poster Table II (Model parametrization) |
+| `lcl` (`CL`) | 0.182 L/day (12%) | Poster Table II (Model parametrization) |
+| `lvc` (`Vc`) | 2.77 L (7%) | Poster Table II (Model parametrization) |
+| `lvp` (`Vp`) | 1.01 L (23%) | Poster Table II (Model parametrization) |
+| `lq` (`Q`) | 0.686 L/day (24%) | Poster Table II (Model parametrization) |
+| `logitfdepot` (`F`) | 84.8% (8%); `logit(0.848) = 1.719` | Poster Table II (Model parametrization) |
+| `lksyn` (`ksyn`) | 21.2 nmol/(L*day) (25%) | Poster Table II (Model parametrization) |
+| `lkdeg` (`kdeg`) | 950.4 1/day (51%) | Poster Table II (Model parametrization) |
+| `lkd` (`Kd`) | 0.0185 nmol/L (41%) | Poster Table II (Model parametrization) |
+| `lkint` (`kint`) | 0.0152 1/day (27%) | Poster Table II (Model parametrization) |
+| `etalcl` (IIV `CL`) | 47% CV (33%); `omega^2 = log(1 + 0.47^2) = 0.19959` | Poster Table II (Model parametrization) |
+| `etalvc` (IIV `Vc`) | 10.6% CV (107%); `omega^2 = log(1 + 0.106^2) = 0.01117` | Poster Table II (Model parametrization) |
+| `etalogitfdepot` (IIV `F`) | 115.3% CV (67%); logit-scale `omega^2 = log(1 + 1.153^2) = 0.84561` | Poster Table II (Model parametrization); see Assumptions and deviations |
+| `addSd` (Additive RUV) | 1.28 nmol/L (28%) | Poster Table II (Model parametrization) |
+| `propSd` (Proportional RUV) | 22.2% (4%); `0.222` fraction | Poster Table II (Model parametrization) |
+| QE algebraic binding (`Cc_unbound`, `complex`, `target_unbound`) | n/a | Gibiansky et al. 2008 Eq. 7 (poster ref. 7); Poster Figure 1 |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(total_target)` | n/a | Poster Figure 1 ("Final model: QE TMDD model") |
+| `total_target(0) <- ksyn / kdeg` | `0.0223 nmol/L` (typical) | Standard pre-dose QE-TMDD steady state (Gibiansky et al. 2008) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available, and no covariates enter
+the final model. The virtual cohort below simulates the three standard
+weight-based induction and subcutaneous maintenance regimens (100 virtual
+patients per arm, 300 total):
+
+* **260 mg IV induction** (for patients <= 55 kg) + 90 mg SC at weeks 8 and 16
+* **390 mg IV induction** (for patients > 55 to <= 85 kg) + 90 mg SC at weeks 8 and 16
+* **520 mg IV induction** (for patients > 85 kg) + 90 mg SC at weeks 8 and 16
+
+Because the model is parameterized in molar units (`nmol` dosing and `nmol/L`
+concentrations), mg doses are converted to nmol using ustekinumab's molecular
+weight of 148.6 kDa (`1 mg = 1000 / 148.6 = 6.7295 nmol`).
+
+```{r cohort}
+set.seed(202511707L)
+
+mw_ust <- 148.6  # kDa (ustekinumab molecular weight)
+mg_to_nmol <- function(mg) mg * 1000 / mw_ust
+week <- 7        # days
+
+# Dense observation grid covering all 11 scheduled study timepoints
+# (baseline, 1 h post-infusion, weeks 2, 4, 8, 8+1 d, 9, 10, 12, 16, 20, 24)
+# plus intermediate points to resolve Cmax, Tmax, and AUC accurately.
+obs_days <- sort(unique(c(
+  0, 1 / 24, 0.25, 0.5, 1, 2, 4, 7, 14, 21, 28, 35, 42, 49, 56,
+  56 + c(0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 35, 42, 49, 56),
+  112 + c(0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 35, 42, 49, 56)
+)))
+
+make_arm <- function(n, label, ind_mg, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  iv_dose <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = mg_to_nmol(ind_mg),
+    dur = 1 / 24,   # 1-hour IV infusion (days)
+    evid = 1L,
+    cmt = "central",
+    treatment = label
+  )
+  sc_doses <- tidyr::crossing(id = ids, time = c(8, 16) * week) |>
+    dplyr::mutate(
+      amt = mg_to_nmol(90),
+      dur = 0,
+      evid = 1L,
+      cmt = "depot",
+      treatment = label
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_days) |>
+    dplyr::mutate(
+      amt = 0,
+      dur = 0,
+      evid = 0L,
+      cmt = "central",
+      treatment = label
+    )
+  dplyr::bind_rows(iv_dose, sc_doses, obs)
+}
+
+n_per_arm <- 100L
+events <- dplyr::bind_rows(
+  make_arm(n_per_arm, "260 mg IV + 90 mg SC Q8W", 260, id_offset = 0L),
+  make_arm(n_per_arm, "390 mg IV + 90 mg SC Q8W", 390, id_offset = n_per_arm),
+  make_arm(n_per_arm, "520 mg IV + 90 mg SC Q8W", 520, id_offset = 2L * n_per_arm)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# Guard against duplicate subject IDs across arms
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Tratensek_2025_ustekinumab")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+We also compute deterministic typical-value trajectories (`rxode2::zeroRe()`)
+for (1) the three standard clinical regimens, (2) a pre-dose steady-state hold
+verification (zero dose), and (3) a single-dose IV dose-ranging probe (1 mg to
+520 mg) to verify the nonlinear TMDD disposition.
+
+```{r simulate-typical}
+mod_typical <- rxode2::zeroRe(mod)
+
+# 1. Pre-dose equilibrium hold (no dose): total_target and tfree stay at ksyn/kdeg
+ev_hold <- tibble::tibble(
+  id = 1L,
+  time = c(0, 7, 28, 56, 168),
+  amt = 0,
+  dur = 0,
+  evid = 0L,
+  cmt = "central"
+)
+sim_hold <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_hold,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+t0_expected <- 21.2 / 950.4
+stopifnot(
+  max(abs(sim_hold$target_total - t0_expected)) < 1e-8,
+  max(abs(sim_hold$target_unbound - t0_expected)) < 1e-8,
+  max(abs(sim_hold$Cc)) < 1e-10
+)
+
+# 2. Typical-value profiles for the three clinical regimens
+ev_typ <- dplyr::bind_rows(
+  make_arm(1L, "260 mg IV + 90 mg SC Q8W", 260, id_offset = 0L),
+  make_arm(1L, "390 mg IV + 90 mg SC Q8W", 390, id_offset = 1L),
+  make_arm(1L, "520 mg IV + 90 mg SC Q8W", 520, id_offset = 2L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_typ$Cc))
+
+# 3. Single-dose IV probe across 1, 10, 90, 260, 390, 520 mg to confirm TMDD nonlinearity
+probe_doses <- c(1, 10, 90, 260, 390, 520)
+probe_grid <- sort(unique(c(0, 1 / 24, 0.25, 0.5, 1, 2, 4, seq(7, 56, by = 1))))
+ev_probe <- dplyr::bind_rows(lapply(seq_along(probe_doses), function(i) {
+  d_mg <- probe_doses[i]
+  lbl <- paste0(d_mg, " mg IV")
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = i, time = 0, amt = mg_to_nmol(d_mg), dur = 1 / 24,
+      evid = 1L, cmt = "central", treatment = lbl
+    ),
+    tibble::tibble(
+      id = i, time = probe_grid, amt = 0, dur = 0,
+      evid = 0L, cmt = "central", treatment = lbl
+    )
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_probe <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_probe,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_probe$Cc))
+```
+
+# Predicted concentration and target dynamics
+
+The PAGE 33 abstract and poster do not contain a numerical concentration-time
+or VPC figure to replicate directly (poster Figure 1 depicts the study design
+and compartmental QE-TMDD schematic). The figures below illustrate (1) the
+population concentration-time profiles across the three weight-tiered induction
+plus 90 mg SC Q8W maintenance regimens, and (2) the underlying free drug, total
+drug, and target dynamics of the Gibiansky QE-TMDD model.
+
+```{r figure-pk-vpc}
+sim_summary <- sim |>
+  dplyr::filter(time >= 1 / 24) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(sim_summary, aes(x = time / week, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  scale_y_log10(
+    sec.axis = sec_axis(~ . * mw_ust / 1000, name = "Free ustekinumab (ug/mL)")
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time (weeks)",
+    y = "Free ustekinumab Cc (nmol/L)",
+    title = "Simulated free ustekinumab concentration over 24 weeks",
+    subtitle = paste0(
+      "Median and 90% prediction interval (N = ", n_per_arm,
+      " virtual patients per arm)"
+    ),
+    caption = "Illustrates Tratensek 2025 QE-TMDD model under the study dosing schedule."
+  ) +
+  theme_bw()
+```
+
+```{r figure-tmdd-species, fig.height = 5.5}
+typ_390 <- sim_typ |>
+  dplyr::filter(treatment == "390 mg IV + 90 mg SC Q8W", time >= 1 / 24) |>
+  dplyr::select(time, Cc_unbound, Cc_total, target_total, target_unbound) |>
+  tidyr::pivot_longer(
+    cols = c(Cc_unbound, Cc_total, target_total, target_unbound),
+    names_to = "species",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("Cc_total", "Cc_unbound", "target_total", "target_unbound"),
+      labels = c(
+        "Total drug (free + complex)",
+        "Free drug (Cc)",
+        "Total target (free + complex)",
+        "Free target"
+      )
+    )
+  )
+
+ggplot(typ_390, aes(x = time / week, y = conc, colour = species)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time (weeks)",
+    y = "Concentration (nmol/L)",
+    colour = "Species",
+    title = "Typical-value QE-TMDD species dynamics (390 mg IV + 90 mg SC Q8W)",
+    subtitle = "Slow complex internalisation (kint = 0.0152 /day) vs rapid free-target degradation (kdeg = 950.4 /day)",
+    caption = "Drug binding protects soluble target from rapid degradation, driving total-target accumulation."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+PKNCA is evaluated on two intervals for all three clinical regimens:
+
+1. **IV induction interval (weeks 0-8, days 0-56)**: 1 h IV induction infusion
+   at week 0 through the week-8 pre-dose trough.
+2. **SC maintenance interval (weeks 16-24, days 112-168)**: second 90 mg SC
+   maintenance dosing interval.
+
+```{r pknca}
+# Verify no NA and relative non-negativity floor before PKNCA
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# 1. IV induction interval (days 0 to 56)
+conc_iv <- sim |>
+  dplyr::filter(time >= 0, time <= 8 * week) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_iv <- dplyr::bind_rows(
+  conc_iv,
+  conc_iv |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_iv <- events |>
+  dplyr::filter(evid == 1L, time == 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_iv_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_iv, Cc ~ time | treatment + id,
+                     concu = "nmol/L", timeu = "day"),
+    PKNCA::PKNCAdose(dose_iv, amt ~ time | treatment + id,
+                     doseu = "nmol"),
+    intervals = data.frame(
+      start = 0,
+      end = 8 * week,
+      cmax = TRUE,
+      tmax = TRUE,
+      auclast = TRUE,
+      cmin = TRUE,
+      half.life = TRUE
+    )
+  )
+)
+
+# 2. SC maintenance interval (weeks 16-24, relative days 0 to 56)
+sc_start <- 16 * week
+sc_end <- 24 * week
+
+conc_sc <- sim |>
+  dplyr::filter(time >= sc_start, time <= sc_end) |>
+  dplyr::mutate(time_rel = time - sc_start, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time_rel, Cc, treatment) |>
+  dplyr::arrange(id, treatment, time_rel)
+
+dose_sc <- events |>
+  dplyr::filter(evid == 1L, time == sc_start) |>
+  dplyr::mutate(time_rel = time - sc_start) |>
+  dplyr::select(id, time_rel, amt, treatment)
+
+nca_sc_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_sc, Cc ~ time_rel | treatment + id,
+                     concu = "nmol/L", timeu = "day"),
+    PKNCA::PKNCAdose(dose_sc, amt ~ time_rel | treatment + id,
+                     doseu = "nmol"),
+    intervals = data.frame(
+      start = 0,
+      end = 8 * week,
+      cmax = TRUE,
+      tmax = TRUE,
+      auclast = TRUE,
+      cmin = TRUE,
+      cav = TRUE
+    )
+  )
+)
+
+summarise_nca <- function(res, period_label) {
+  as.data.frame(res$result) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(
+      med = stats::median(PPORRES),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+    dplyr::mutate(period = period_label, .before = 1)
+}
+
+iv_tbl <- summarise_nca(nca_iv_res, "IV induction (wk 0-8)") |>
+  dplyr::select(period, treatment, cmax, tmax, auclast, cmin, half.life) |>
+  dplyr::rename(
+    "Period" = period,
+    "Regimen" = treatment,
+    "Cmax (nmol/L)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-56d (nmol*day/L)" = auclast,
+    "Cmin wk 8 (nmol/L)" = cmin,
+    "t1/2 (day)" = half.life
+  )
+
+knitr::kable(
+  iv_tbl,
+  digits = 2,
+  caption = "Simulated median PKNCA metrics during the IV induction interval (weeks 0-8; N = 100 virtual patients per arm)."
+)
+
+sc_tbl <- summarise_nca(nca_sc_res, "SC maintenance (wk 16-24)") |>
+  dplyr::select(period, treatment, cmax, tmax, auclast, cmin, cav) |>
+  dplyr::rename(
+    "Period" = period,
+    "Regimen" = treatment,
+    "Cmax (nmol/L)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-56d (nmol*day/L)" = auclast,
+    "Cmin wk 24 (nmol/L)" = cmin,
+    "Cavg (nmol/L)" = cav
+  )
+
+knitr::kable(
+  sc_tbl,
+  digits = 2,
+  caption = "Simulated median PKNCA metrics during the second SC maintenance interval (weeks 16-24; N = 100 virtual patients per arm)."
+)
+```
+
+## Dose-proportionality check (typical-value TMDD nonlinearity)
+
+PKNCA on the single-dose IV probe (`1` to `520 mg`) confirms the expected
+target-mediated nonlinearity: at low doses where target binding consumes a
+large fraction of free drug, dose-normalized `AUC0-56d` is markedly lower than
+at therapeutic induction doses.
+
+```{r pknca-nonlinearity}
+conc_probe <- sim_probe |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_probe <- dplyr::bind_rows(
+  conc_probe,
+  conc_probe |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_probe <- ev_probe |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_probe_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_probe, Cc ~ time | treatment + id,
+                     concu = "nmol/L", timeu = "day"),
+    PKNCA::PKNCAdose(dose_probe, amt ~ time | treatment + id,
+                     doseu = "nmol"),
+    intervals = data.frame(
+      start = 0,
+      end = 8 * week,
+      cmax = TRUE,
+      auclast = TRUE
+    )
+  )
+)
+
+probe_tbl <- as.data.frame(nca_probe_res$result) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    dose_probe |> dplyr::select(treatment, amt),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    dose_mg = amt * mw_ust / 1000,
+    auc_per_nmol = auclast / amt
+  ) |>
+  dplyr::arrange(dose_mg)
+
+# Deterministic checks on typical-value predictions (measured ratio ~1.153
+# between 520 mg and 1 mg IV on the ODE path)
+stopifnot(
+  all(diff(probe_tbl$cmax) > 0),
+  all(diff(probe_tbl$auc_per_nmol) > 0),
+  probe_tbl$auc_per_nmol[probe_tbl$dose_mg == 520] /
+    probe_tbl$auc_per_nmol[probe_tbl$dose_mg == 1] > 1.1
+)
+
+probe_tbl |>
+  dplyr::select(treatment, cmax, auclast, auc_per_nmol) |>
+  dplyr::rename(
+    "Single IV dose" = treatment,
+    "Cmax (nmol/L)" = cmax,
+    "AUC0-56d (nmol*day/L)" = auclast,
+    "AUC0-56d / Dose (day/L)" = auc_per_nmol
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Typical-value single-dose IV PKNCA showing super-proportional exposure from target saturation."
+  )
+```
+
+## Comparison against published NCA
+
+Neither the PAGE 33 abstract nor the poster reports NCA summary statistics
+(Cmax, AUC, or terminal half-life) for the ulcerative colitis cohort, so a
+published-vs-simulated `ncaComparisonTable()` cannot be constructed. As an
+informal clinical cross-check, the simulated typical-value free ustekinumab
+trough after a 390 mg IV induction is `r round(sim_typ$Cc[sim_typ$treatment == "390 mg IV + 90 mg SC Q8W" & sim_typ$time == 56] * mw_ust / 1000, 2)` ug/mL at week 8 and
+`r round(sim_typ$Cc[sim_typ$treatment == "390 mg IV + 90 mg SC Q8W" & sim_typ$time == 168] * mw_ust / 1000, 2)` ug/mL at week 24 (after two 90 mg SC Q8W maintenance doses), consistent with
+clinical ustekinumab trough concentrations reported in inflammatory bowel
+disease and with the same research group's Crohn's disease QE-TMDD model
+(`modellib("Aguiar_2021_ustekinumab")`).
+
+# Assumptions and deviations
+
+* **Conference abstract and poster source.** All parameter values and structural
+  specifications come from the PAGE 33 (2025) Abstr 11707 and its accompanying
+  poster, which constitute the complete public source (no peer-reviewed journal
+  manuscript or correction notice exists as of 2026-12-29).
+* **Erratum -- abstract vs. poster final model discrepancy.** The submitted
+  abstract selected Model 6 (`2-CMT + QE_extended`, adding a peripheral target
+  compartment; abstract OFV 1160.897, AIC 1196.897 vs. Model 5 OFV 1178.611,
+  AIC 1206.517). On the presented PAGE 33 poster, the OFV/AIC table was updated
+  (`2-CMT + QE_TMDD`: OFV 2446.50, AIC 2476.50; `2-CMT + QE_extended`: OFV
+  2440.32, AIC 2476.32), `2-CMT + QE_TMDD` is highlighted in bold as the final
+  model, the peripheral target compartment is greyed out in Figure 1, and Table
+  II reports parameters solely for `2-CMT + QE_TMDD` (with no target
+  distribution parameters). The packaged model implements the poster's final
+  `2-CMT + QE_TMDD` structure.
+* **Erratum -- subcutaneous bioavailability IIV scale.** Poster Table II reports
+  `F = 84.8%` (8% RSE) and `IIV F = 115.3% CV` (67% RSE) without explicitly
+  stating whether `F` was transformed on the logit or log scale. An unbounded
+  log-normal encoding (`F = 0.848 * exp(eta)`) with `omega^2 = log(1 + 1.153^2)`
+  would yield physically impossible absolute bioavailabilities `F > 1` in ~43%
+  of simulated subjects (95th percentile `F = 3.85`). Following the logit-normal
+  bioavailability parameterization used by the same research group in
+  `Aguiar_2021_ustekinumab`, the model encodes `F` on the logit scale
+  (`logitfdepot = log(0.848 / (1 - 0.848))`, `fdepot = expit(logitfdepot + etalogitfdepot)`)
+  with `etalogitfdepot ~ log(1 + 1.153^2)` (`0.84561`), which keeps `0 < F < 1`
+  for every subject (median 84.8%, 90% interval 55%-96%). Note that `IIV Vc`
+  also carries high uncertainty (107% RSE) and `IIV F` carries 67% RSE.
+* **Free vs. total ustekinumab observation.** Following the Gibiansky QE-TMDD
+  formulation and the Ljubljana group's ImmunoGuide free-ustekinumab ELISA
+  assay (`Aguiar_2021_ustekinumab`), `Cc` is set to free (unbound) central
+  ustekinumab (`Cc_unbound`, nmol/L). Because `kdeg` (950.4 1/day) greatly exceeds
+  `kint` (0.0152 1/day), drug binding protects the soluble target from rapid
+  degradation and produces substantial accumulation of the drug-target complex
+  relative to the drug-free baseline `R0 = ksyn / kdeg = 0.0223 nmol/L`; free
+  and total ustekinumab concentrations therefore differ appreciably during
+  therapy.
+* **Molecular weight for mg-to-nmol conversion.** The model is parameterized
+  natively in molar units (`nmol` and `nmol/L`). Neither the abstract nor the
+  poster states the exact molecular weight used to convert mg doses to nmol;
+  this article uses 148.6 kDa (per Stelara prescribing information;
+  `Aguiar_2021_ustekinumab` used 149 kDa, a 0.27% difference).
+* **No covariates in the final model.** Table I summarizes baseline
+  demographics and inflammatory biomarkers, and covariate modeling is listed
+  under Future improvements on the poster. All 35 patients are modeled without
+  covariate effects. One patient in Table I (2.9%) received an 800 mg IV
+  induction dose outside the three standard weight tiers; simulations above
+  cover the three licensed weight-based induction tiers (260, 390, and 520 mg).
+* **Minor typographical inconsistencies on the poster.** Both Results tables
+  are numbered "Table II", both figures are numbered "Figure 1", and two
+  entries in the list of tested nonlinear elimination models refer to
+  "rituximab" (carried over from the cited Ternant et al. 2019 reference). None
+  of these affect the extracted ustekinumab QE-TMDD parameters.
+* **All variability terms reported.** Because the poster reports all structural
+  parameters, all three IIV terms (`CL`, `Vc`, `F`), and both combined
+  residual-error terms with % RSEs, no `fixed(0)` placeholders were required.

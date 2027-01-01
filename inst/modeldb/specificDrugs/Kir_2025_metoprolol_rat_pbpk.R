@@ -115,6 +115,20 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "dose_po",
+    "t_abs1",
+    "t_abs2_control",
+    "t_abs2_malnourished",
+    "fd_rapidly_perfused",
+    "k01_control",
+    "k01_malnourished",
+    "k02_control",
+    "k02_malnourished",
+    "f_clint_control",
+    "f_clint_malnourished"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # Rat physiological system parameters, per kg body weight.
@@ -129,7 +143,7 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     v_rapidly_perfused <- fixed(9.43)   ; label("Tissue 1 volume, rapidly perfused = kidney + lung (mL/kg)")     # Supp Table S2 kidney 6.16 + lung 3.27; Monolix/ADAPT V1 = 9.43
     v_slowly_perfused  <- fixed(897.94) ; label("Tissue 2 volume, slowly perfused remainder (mL/kg)")            # Equation 9 closure; Monolix/ADAPT V2 = 897.94
     v_liver            <- fixed(33.81)  ; label("Liver volume (mL/kg)")                                          # Supp Table S2; Monolix/ADAPT Vliver = 33.81
-    q_co               <- fixed(179.91) ; label("Cardiac output (mL/min/kg)")                                    # Supp Table S2; Monolix/ADAPT Qco = 179.91 (beta-blocker-reduced, Methods 2.2.3)
+    q_cardiac_output               <- fixed(179.91) ; label("Cardiac output (mL/min/kg)")                                    # Supp Table S2; Monolix/ADAPT Qco = 179.91 (beta-blocker-reduced, Methods 2.2.3)
     q_liver            <- fixed(75.34)  ; label("Hepatic blood flow (mL/min/kg)")                                # Supp Table S2 75.348; Monolix/ADAPT Qliver = 75.34
 
     # Liver partition coefficient was PREDICTED, not fitted (Methods 2.2.3
@@ -178,8 +192,8 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     # unrounded estimates. Enters the liver ODE as CLint * fr (Monolix
     # writes this factor as `b`). Set to 1 to simulate the IV reference arm.
     # ------------------------------------------------------------------
-    fr_control          <- 0.336        ; label("Fraction of intrinsic clearance, oral control (unitless)")      # Table 3 fr C: 0.336 (SE 0.0611, RSE 18.2%)
-    fr_malnourished     <- 0.256        ; label("Fraction of intrinsic clearance, oral malnourished (unitless)") # Table 3 fr M: 0.256 (SE 0.0387, RSE 15.1%)
+    f_clint_control          <- 0.336        ; label("Fraction of intrinsic clearance, oral control (unitless)")      # Table 3 fr C: 0.336 (SE 0.0611, RSE 18.2%)
+    f_clint_malnourished     <- 0.256        ; label("Fraction of intrinsic clearance, oral malnourished (unitless)") # Table 3 fr M: 0.256 (SE 0.0387, RSE 15.1%)
 
     # ------------------------------------------------------------------
     # Apparent zero-order absorption rate constants (Table 3), in the units
@@ -222,7 +236,7 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     bpr    <- bpr_control + (bpr_malnourished - bpr_control) * MAL_NOURISH
     k01    <- k01_control + (k01_malnourished - k01_control) * MAL_NOURISH
     k02    <- k02_control + (k02_malnourished - k02_control) * MAL_NOURISH
-    fr     <- fr_control  + (fr_malnourished  - fr_control)  * MAL_NOURISH
+    fr     <- f_clint_control  + (f_clint_malnourished  - f_clint_control)  * MAL_NOURISH
     t_abs2 <- t_abs2_control + (t_abs2_malnourished - t_abs2_control) * MAL_NOURISH
     addSd  <- addSd_control  + (addSd_malnourished  - addSd_control)  * MAL_NOURISH
 
@@ -262,7 +276,7 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     c_slowly_perfused  <- a_slowly_perfused  / v_slowly_perfused
     c_liver            <- a_liver            / v_liver
 
-    q_tissue <- q_co - q_liver
+    q_tissue <- q_cardiac_output - q_liver
 
     # ================================================================
     # 5. mPBPK mass balance -- Article Equations 6-8, transcribed from the

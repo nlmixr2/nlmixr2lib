@@ -157,14 +157,14 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     lq <- fixed(log(2.900)); label("Intercompartmental clearance (L/day)")             # Agoram 2006 Table 3: theta_Q = 2900 mL/day, no SE and no bootstrap CI reported
 
     lfdepot <- log(0.443); label("Subcutaneous bioavailability (fraction)")            # Agoram 2006 Table 3: F = 0.443 (18.3% RSE); IIV of F not estimated (IV and SC data came from separate patients)
-    leepo   <- log(0.415); label("Endogenous-EPO contribution to measured serum concentration (ng/mL)")  # Agoram 2006 Table 3: theta_C0 = 0.415 ng/mL, SE 0.0391 (9.42% RSE)
+    lrbase_epo   <- log(0.415); label("Endogenous-EPO contribution to measured serum concentration (ng/mL)")  # Agoram 2006 Table 3: theta_C0 = 0.415 ng/mL, SE 0.0391 (9.42% RSE)
 
     # Covariate effects. Normalized power model on body weight (reference
     # 70 kg) and a multiplicative power term on the platinum-chemotherapy
     # indicator (Agoram 2006 Equations 12 and 13).
-    e_conmed_platin_gt2_cl <- 0.737;  label("Multiplicative effect of > 2 concomitant platinum chemotherapy cycles on CL (unitless)")  # Agoram 2006 Table 3: theta_1 (PCNT on CL) = 0.737, asymptotic 95% CI (0.551, 0.923); NULL value 1
-    e_wt_cl                <- 0.623;  label("Power exponent of (WT/70 kg) on clearance (unitless)")                                   # Agoram 2006 Table 3: theta_2 (BWT on CL) = 0.623, asymptotic 95% CI (0.172, 1.07); NULL value 0
-    e_wt_vc                <- 0.639;  label("Power exponent of (WT/70 kg) on central volume (unitless)")                              # Agoram 2006 Table 3: theta_3 (BWT on V1) = 0.639, asymptotic 95% CI (-0.01, 1.29); NULL value 0
+    cov_conmed_platin_gt2_cl <- 0.737;  label("Multiplicative effect of > 2 concomitant platinum chemotherapy cycles on CL (unitless)")  # Agoram 2006 Table 3: theta_1 (PCNT on CL) = 0.737, asymptotic 95% CI (0.551, 0.923); NULL value 1
+    cov_wt_cl                <- 0.623;  label("Power exponent of (WT/70 kg) on clearance (unitless)")                                   # Agoram 2006 Table 3: theta_2 (BWT on CL) = 0.623, asymptotic 95% CI (0.172, 1.07); NULL value 0
+    cov_wt_vc                <- 0.639;  label("Power exponent of (WT/70 kg) on central volume (unitless)")                              # Agoram 2006 Table 3: theta_3 (BWT on V1) = 0.639, asymptotic 95% CI (-0.01, 1.29); NULL value 0
 
     # IIV - log-normal (Agoram 2006 Equation 1, P_i = TVP * exp(eta)). Table 3
     # reports omega^2 VARIANCES directly. The Omega block carries one
@@ -174,7 +174,7 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     etalcl + etalvc ~ c(0.181,
                         0.134, 0.225)  # Agoram 2006 Table 3: omega^2_CL = 0.181 (21.9% RSE), omega^2_CL,V1 = 0.134 (60.4% RSE), omega^2_V1 = 0.225 (40.4% RSE)
     etalka   ~ 0.0883                  # Agoram 2006 Table 3: omega^2_Ka = 0.0883 (30.8% RSE)
-    etaleepo ~ 0.501                   # Agoram 2006 Table 3: omega^2_C0 = 0.501 (23.4% RSE)
+    etalrbase_epo ~ 0.501                   # Agoram 2006 Table 3: omega^2_C0 = 0.501 (23.4% RSE)
 
     # Residual error - log-transformed exponential model (Agoram 2006 Equation
     # 2: ln(C_ij) = ln(Chat_ij + Chat_i,eEPO) + eps_ij), i.e. log-normal on the
@@ -186,12 +186,12 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     # Individual PK parameters. Equation 12 applies the platinum indicator and
     # the weight power term to CL; Equation 13 applies the weight power term
     # to V1. Q and V2 carry no covariate effects.
-    cl   <- exp(lcl + etalcl) * (e_conmed_platin_gt2_cl^CONMED_PLATIN_GT2) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (cov_conmed_platin_gt2_cl^CONMED_PLATIN_GT2) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp   <- exp(lvp)
     q    <- exp(lq)
     ka   <- exp(lka + etalka)
-    eepo <- exp(leepo + etaleepo)
+    rbase_epo <- exp(lrbase_epo + etalrbase_epo)
 
     # Micro-constants for the two-compartment disposition (Agoram 2006 Figure
     # 1A: K = CL/V1, Q/V1 into and Q/V2 out of the peripheral compartment).
@@ -211,7 +211,7 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     # subject's endogenous EPO, which cross-reacts with the ELISA (Agoram 2006
     # Analytical Methods and Equation 2). Dose in ug, central in ug, vc in L
     # -> central/vc in ug/L = ng/mL; eepo also in ng/mL.
-    Cc <- central / vc + eepo
+    Cc <- central / vc + rbase_epo
     Cc ~ lnorm(expSd)
   })
 }

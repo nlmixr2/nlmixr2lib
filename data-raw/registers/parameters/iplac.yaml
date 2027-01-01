@@ -26,5 +26,10 @@ notes: 'Kept on the bare (untransformed) linear scale rather than log-transforme
   placebo effect on a seizure RATE rather than a fractional inhibition of an IDR input
   function. Later placebo-controlled IDR extractions in the IBD / CDAI family (certolizumab,
   ustekinumab, mirikizumab,...) should reuse this canonical.'
+former_names:
+- name: plac
+  now: iplac
+  models: 4
+  step: one-meaning
 gloss: canonical constant fractional placebo inhibition of an IDR production rate
 section: Paper-named mechanistic parameters

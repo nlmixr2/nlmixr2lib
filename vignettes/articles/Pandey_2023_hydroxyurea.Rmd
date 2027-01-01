@@ -77,17 +77,17 @@ str(rxode2::rxode(readModelDb("Pandey_2023_hydroxyurea"))$population)
 | `gamma_e` | 1.6 | Pandey 2022 Table 3 (median) |
 | `kdse,max` | 0.17 1/day | Pandey 2022 Table 3 (median) |
 | `Kdse,50` | 0.43 uM | Pandey 2022 Table 3 (median) |
-| `kte` | 0.2 1/day | Pandey 2022 Table 3 (median) |
+| `ktr_erythroid` | 0.2 1/day | Pandey 2022 Table 3 (median) |
 | `kde,max` | 0.03 1/day | Pandey 2022 Table 3 (median) |
 | `Kde,50` | 310 uM | Pandey 2022 Table 3 (median) |
 | `alpha` | 0.37 fL/uM | Pandey 2022 Table 3 (median) |
 | `kmet` | 1.2 uM/day | Pandey 2022 Table 5 (median) |
 | `Kmet` | 27 uM | Pandey 2022 Table 5 (median) |
-| `kdi` | 0.03 1/day | Pandey 2022 Table 5 (median) |
-| `kaf` | 1.5 pg/day | Pandey 2022 Table 5 (median) |
+| `kdeg_hbf_intermediate` | 0.03 1/day | Pandey 2022 Table 5 (median) |
+| `kprod_max_hbf_activated` | 1.5 pg/day | Pandey 2022 Table 5 (median) |
 | `Kaf` | 13 uM | Pandey 2022 Table 5 (median) |
 | `n` | 3.2 | Pandey 2022 Table 5 (median) |
-| `kdf` | 0.07 1/day | Pandey 2022 Table 5 (median) |
+| `kdeg_hbf` | 0.07 1/day | Pandey 2022 Table 5 (median) |
 | Baseline red-cell count `Ne(0)` | 2.777 x 10^12 cells/L | Pandey 2022 Table 1 (baseline mean) |
 | Baseline MCV `Vm0` | 85.34 fL | Pandey 2022 Table 1 (baseline mean) |
 | Baseline mean cell HbF `Fm(0)` | 8.004% x 29.76 pg = 2.38 pg | Pandey 2022 Table 1 (baseline means) with Eq. S.1 |
@@ -263,22 +263,22 @@ daily <- make_regimen(1L, "daily", dose_days = seq(0, 2999), n_days = 3000)
 s1 <- solve_days(daily)
 last <- s1[s1$time == 2999, ]
 C <- last$Cavg_uM
-ci_ss <- th[["kmet"]] * C / (th[["kmmet"]] + C) / th[["kdi"]]
-fm_ss <- (th[["kdf"]] * th[["rbase_fm"]] +
-  th[["kaf"]] * ci_ss^th[["hill_hbf"]] / (th[["kaf50"]]^th[["hill_hbf"]] + ci_ss^th[["hill_hbf"]])) / th[["kdf"]]
+ci_ss <- th[["kmet"]] * C / (th[["kmmet"]] + C) / th[["kdeg_hbf_intermediate"]]
+fm_ss <- (th[["kdeg_hbf"]] * th[["rbase_fm"]] +
+  th[["kprod_max_hbf_activated"]] * ci_ss^th[["hill_hbf"]] / (th[["kaf50"]]^th[["hill_hbf"]] + ci_ss^th[["hill_hbf"]])) / th[["kdeg_hbf"]]
 kde_ss <- th[["kdemax"]] * (1 - C / (th[["kde50"]] + C))
 kdse_ss <- th[["kdsemax"]] * C / (th[["kdse50"]] + C)
-prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["kte"]]
-kpemax <- th[["kte"]] * prol0 * (th[["psi_rbc"]]^th[["gamma_rbc"]] + th[["rbase_rbc"]]^th[["gamma_rbc"]]) /
-  th[["psi_rbc"]]^th[["gamma_rbc"]]
+prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["ktr_erythroid"]]
+kpemax <- th[["ktr_erythroid"]] * prol0 * (th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] + th[["rbase_rbc"]]^th[["hill_rbc"]]) /
+  th[["ec50_feedback_rbc"]]^th[["hill_rbc"]]
 rbc_ss <- uniroot(function(ne) {
-  kpemax * th[["psi_rbc"]]^th[["gamma_rbc"]] / (th[["psi_rbc"]]^th[["gamma_rbc"]] + ne^th[["gamma_rbc"]]) -
-    (th[["kte"]] + kdse_ss) * kde_ss * ne / th[["kte"]]
+  kpemax * th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] / (th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] + ne^th[["hill_rbc"]]) -
+    (th[["ktr_erythroid"]] + kdse_ss) * kde_ss * ne / th[["ktr_erythroid"]]
 }, c(0.01, 10), tol = 1e-12)$root
 ss <- data.frame(
   quantity = c("MCV (fL)", "Mean cell HbF (pg)", "RBC (10^12/L)"),
   simulated = c(last$MCV, last$hbf_mc, last$RBC),
-  analytic = c(th[["rbase_mcv"]] + th[["alpha_mcv"]] * C, fm_ss, rbc_ss)
+  analytic = c(th[["rbase_mcv"]] + th[["slope_mcv"]] * C, fm_ss, rbc_ss)
 )
 knitr::kable(ss, digits = 4, caption = "Day-3000 state vs. analytic steady state, uninterrupted 20 mg/kg/day.")
 stopifnot(all(abs(ss$simulated / ss$analytic - 1) < 1e-3))
@@ -431,7 +431,7 @@ because both values sit far below the daily average concentration of about
 
 ```{r per-participant}
 s2 <- read.table(header = TRUE, text = "
-id psi_rbc gamma_rbc kdsemax kdse50 kte kdemax kde50 alpha_mcv
+id ec50_feedback_rbc gamma_rbc kdsemax kdse50 ktr_erythroid kdemax kde50 slope_mcv
 1 9.0E+11 0.12 0.068 41.72 0.2913 0.014 859.49 0.325
 2 7.2E+12 1.91 0.110 54.89 0.5474 0.027 948.49 0.390
 3 1.8E+11 1.29 0.025 2.13 0.2270 0.040 516.24 1.124
@@ -474,7 +474,7 @@ id psi_rbc gamma_rbc kdsemax kdse50 kte kdemax kde50 alpha_mcv
 40 1.0E+10 0.87 0.000 0.03 0.0006 0.014 331.64 0.363
 ")
 s4 <- read.table(header = TRUE, text = "
-id kmet kmmet kdi kaf kaf50 hill_hbf kdf
+id kmet kmmet kdi kprod_max_hbf_activated kaf50 hill_hbf kdf
 1 0.565 2.75 0.735 5.40 5.12 1.93 0.027
 2 3.589 19.67 0.161 2.17 100.00 1.03 0.039
 3 0.584 29.25 0.073 0.27 2.22 3.25 0.018
@@ -517,8 +517,8 @@ id kmet kmmet kdi kaf kaf50 hill_hbf kdf
 40 7.699 96.47 0.031 0.27 94.71 0.65 0.017
 ")
 stopifnot(nrow(s2) == 40, nrow(s4) == 40)
-# psi_rbc is tabulated in cells/L; the model carries 10^12 cells/L.
-s2$psi_rbc <- s2$psi_rbc / 1e12
+# ec50_feedback_rbc is tabulated in cells/L; the model carries 10^12 cells/L.
+s2$ec50_feedback_rbc <- s2$ec50_feedback_rbc / 1e12
 typical <- th[c(names(s2)[-1], names(s4)[-1])]
 summ <- dplyr::bind_rows(
   lapply(names(s2)[-1], function(p) data.frame(parameter = p, x = s2[[p]])),
@@ -533,7 +533,7 @@ summ |>
     Parameter = parameter, "Q1 (2023)" = q1, "Median (2023)" = median,
     "Q3 (2023)" = q3, "Packaged typical value (2022 median)" = typical_value
   ) |>
-  knitr::kable(digits = 3, caption = "Corrected per-participant estimates of Pandey 2023 (Tables S2, S4) vs. the packaged typical values. psi_rbc in 10^12 cells/L.")
+  knitr::kable(digits = 3, caption = "Corrected per-participant estimates of Pandey 2023 (Tables S2, S4) vs. the packaged typical values. ec50_feedback_rbc in 10^12 cells/L.")
 ```
 
 To simulate one of these participants, override the parameters on the log
@@ -557,9 +557,9 @@ part_sim <- rxode2::rxSolve(mod,
 ) |>
   as.data.frame() |>
   dplyr::filter(time == round(time))
-# Each participant's own kte must be in force (params rows map to ids in order).
-kte_used <- part_sim |> dplyr::distinct(id, kte)
-stopifnot(all(abs(kte_used$kte / s2$kte[match(kte_used$id, s2$id)] - 1) < 1e-8))
+# Each participant's own ktr_erythroid must be in force (params rows map to ids in order).
+ktr_used <- part_sim |> dplyr::distinct(id, ktr_erythroid)
+stopifnot(all(abs(ktr_used$ktr_erythroid / s2$ktr_erythroid[match(ktr_used$id, s2$id)] - 1) < 1e-8))
 part_sim |>
   dplyr::select(time, regimen, `MCV (fL)` = MCV, `Mean cell HbF (pg)` = hbf_mc) |>
   tidyr::pivot_longer(-c(time, regimen)) |>

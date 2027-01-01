@@ -92,7 +92,7 @@ Toffoli_2001_etoposide <- function() {
     # Equation 2 (least-squares regression, r=0.57, P<0.001):
     #   CL (L/h) = 0.74 + 0.0057 * CRCL (mL/min)
     # Recentred on median CRCL = 70 mL/min: CL = 1.14 + 0.0057 * (CRCL - 70).
-    e_crcl_cl <- fixed(0.0057);     label("Additive CL slope on CRCL; L/h per mL/min - Toffoli 2001 Equation 2; page 4 (L/h/(mL/min))")
+    cov_crcl_cl <- fixed(0.0057);     label("Additive CL slope on CRCL; L/h per mL/min - Toffoli 2001 Equation 2; page 4 (L/h/(mL/min))")
 
     # IIV -- residual CV% after covariates from Toffoli 2001 Table 2 (page 4),
     # converted to log-scale variance via omega^2 = log(CV^2 + 1).
@@ -117,7 +117,7 @@ Toffoli_2001_etoposide <- function() {
     #   Eq. 2:  CL = 0.74 + 0.0057 * CRCL
     #   At median CRCL = 70:  CL_typical = 0.74 + 0.0057 * 70 = 1.139 ~ 1.14 (matches Table 2)
     #   Recentred:  CL_typical(CRCL) = 1.14 + 0.0057 * (CRCL - 70)
-    cl_typical <- exp(lcl) + e_crcl_cl * (CRCL - 70)
+    cl_typical <- exp(lcl) + cov_crcl_cl * (CRCL - 70)
 
     ka  <- exp(lka)
     cl  <- cl_typical * exp(etalcl)

@@ -61,7 +61,33 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     "a_elim",
     "auc_blood"
   )
-  paper_specific_parameters <- c("half_life_yr")
+  paper_specific_parameters <- c(
+    "half_life_yr",
+    "fw_blood",
+    "fl_fat_c",
+    "fw_fat_c",
+    "fl_fat_a",
+    "fw_fat_a",
+    "fl_musc_c",
+    "fl_musc_a",
+    "fw_musc",
+    "fw_rich",
+    "fl_milk_0",
+    "fl_milk_slp",
+    "fp_milk_0",
+    "fp_milk_slp",
+    "vmilk_0",
+    "vmilk_slp",
+    "cmilk",
+    "bf_infant_mo",
+    "age_preg_yr",
+    "gest_wk",
+    "lact_mo",
+    "wt_14",
+    "wt_peak",
+    "wt_final",
+    "ht_adult"
+  )
 
   compartmentData <- list(
     liver = list(analyte = "POP", units = "ug", specimen = "tissue", verified = TRUE),
@@ -120,7 +146,7 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     # Override KOW and HL_YR through rxSolve(params=) to switch compound:
     # PCB-180  KOW = 10^7.21 = 1.6218e7, HL_YR = 9.9
     # HCB      KOW = 10^5.73 = 5.3703e5, HL_YR = 6.0
-    lkow <- fixed(log(5.2481e6)) ; label("Natural log of the n-octanol:water partition coefficient Kow (unitless)") # text: log10 Kow 6.72 for PCB-153 (ATSDR); Kow = 10^6.72 = 5.2481e6
+    lkp_octanol_water <- fixed(log(5.2481e6)) ; label("Natural log of the n-octanol:water partition coefficient Kow (unitless)") # text: log10 Kow 6.72 for PCB-153 (ATSDR); Kow = 10^6.72 = 5.2481e6
     half_life_yr <- fixed(27.5) ; label("Elimination half-life (year)")                                        # text: 27.5 y for PCB-153 (ATSDR; To-Figueras 2000)
 
     # --- Tissue composition, lipid/water fractions (Table S3) ------------
@@ -174,7 +200,7 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     # 1. Master clock and chemical-/compound-level constants.
     # =====================================================================
     age <- time / 8760                 # age in years (8760 h/year)
-    kow <- exp(lkow)                   # n-octanol:water partition coefficient
+    kp_octanol_water <- exp(lkp_octanol_water)                   # n-octanol:water partition coefficient
 
     # Age-interpolated lipid/water fractions for adipose and muscle/skin
     # (Table S3: child <14 y, adult >=18 y, linear over 14-18 y).
@@ -184,11 +210,11 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     fl_musc <- fl_musc_c + (fl_musc_a - fl_musc_c) * frac_adult
 
     # Tissue:blood partition coefficients, Eq 6: P = (Kow*Fl_t + Fw_t)/(Kow*Fl_b + Fw_b).
-    denom_b <- kow * fl_blood + fw_blood
-    p_fat  <- (kow * fl_fat + fw_fat) / denom_b
-    p_slow <- (kow * fl_musc + fw_musc) / denom_b
+    denom_b <- kp_octanol_water * fl_blood + fw_blood
+    p_fat  <- (kp_octanol_water * fl_fat + fw_fat) / denom_b
+    p_slow <- (kp_octanol_water * fl_musc + fw_musc) / denom_b
     p_skin <- p_slow                                   # skin uses muscle/skin composition (Table S3)
-    p_rich <- (kow * fl_rich + fw_rich) / denom_b
+    p_rich <- (kp_octanol_water * fl_rich + fw_rich) / denom_b
     p_liver <- p_rich                                  # liver uses richly perfused composition (no distinct Table S3 value)
     p_mam <- p_rich                                    # mammary uses richly perfused PC (stated in Methods)
     p_ut <- p_rich                                     # uterine uses richly perfused PC (stated in Methods)
@@ -277,12 +303,12 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     vf_endp <- bw * 0.084026
     vmam_incr <- bw * 0.0065 * exp(-7.44868477 * exp(-0.000678 * hours_s))
     vmam_endp <- bw * 0.007088
-    vu_incr <- bw * 0.02 * exp(-4.715669973 * exp(-0.000376 * hours_s))
-    vu_endp <- bw * 0.029799
+    v_uterus_incr <- bw * 0.02 * exp(-4.715669973 * exp(-0.000376 * hours_s))
+    v_uterus_endp <- bw * 0.029799
 
     v_fat <- v_fat_basal + vf_incr * preg_on + vf_endp * (1 - hours_p / 4380) * postp_on
     v_mam <- v_mam_basal + vmam_incr * preg_on + vmam_endp * (1 - hours_p / 4380) * postp_on
-    v_ut <- v_ut_basal + vu_incr * preg_on + vu_endp * (1 - hours_p / 4380) * postp_on
+    v_ut <- v_ut_basal + v_uterus_incr * preg_on + v_uterus_endp * (1 - hours_p / 4380) * postp_on
 
     # Conceptus (placenta + fetus) volume (L); held at its birth value after
     # parturition (hours_s clamped at gest_h) so the burden stays trapped.
@@ -337,8 +363,8 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     vut_r <- 0.0014 * bw_r
     ql_r <- 60.00 * vl_r
     # Adult partition coefficients (Eq 6, adult composition).
-    pfat_r <- (kow * fl_fat_a + fw_fat_a) / denom_b
-    pslow_r <- (kow * fl_musc_a + fw_musc) / denom_b
+    pfat_r <- (kp_octanol_water * fl_fat_a + fw_fat_a) / denom_b
+    pslow_r <- (kp_octanol_water * fl_musc_a + fw_musc) / denom_b
     # Volume of distribution, Eq 11 (the blood term Vb is <0.1% of Vd for
     # log Kow > 5 and is dropped).
     vd_r <- pfat_r * vfat_r + p_rich * (vrich_r + vl_r + vmam_r + vut_r) +
@@ -386,7 +412,7 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     fl_milk <- (fl_milk_0 + fl_milk_slp * days_p) / 100
     fp_milk <- (fp_milk_0 + fp_milk_slp * days_p) / 100
     fw_milk <- 1 - fl_milk - fp_milk
-    p_milk <- (kow * fl_milk + fw_milk) / denom_b
+    p_milk <- (kp_octanol_water * fl_milk + fw_milk) / denom_b
     q_milk <- (vmilk_0 - vmilk_slp * days_p) / 24
     rae <- q_milk * (mammary / v_mam / p_mam) * p_milk * lact_on
 

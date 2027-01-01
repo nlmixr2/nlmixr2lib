@@ -229,11 +229,11 @@ vanGroen_2021_midazolam <- function() {
     label("Absorption rate constant (1/h)") # Table 2 ka = 4.16 1/h FIXED (Methods, Population pharmacokinetics)
     lcl <- log(0.98)
     label("Clearance for a 5 kg child (L/h)") # Table 2 CL5kg = 0.98 L/h (RSE 13%)
-    e_wt_cl <- 0.92
+    cov_wt_cl <- 0.92
     label("Power exponent of (WT/5) on clearance (unitless)") # Table 2 k1 = 0.92 (RSE 31%)
     lvc <- log(8.70)
     label("Volume of distribution for a 5 kg child (L)") # Table 2 V5kg = 8.70 L (RSE 11%)
-    e_wt_vc <- 1.16
+    cov_wt_vc <- 1.16
     label("Power exponent of (WT/5) on volume of distribution (unitless)") # Table 2 k2 = 1.16 (RSE 21%)
 
     etalcl ~ 0.65 # Table 2 'omega2 CL' = 0.65 (RSE 19%), variance on the log scale
@@ -250,8 +250,8 @@ vanGroen_2021_midazolam <- function() {
   model({
     # Table 2 covariate equations; the [14C]-labelled and unlabelled
     # midazolam share the disposition parameters.
-    cl <- exp(lcl + etalcl) * (WT / 5)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 5)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 5)^cov_wt_vc
     ka <- exp(lka)
     kel <- cl / vc
 

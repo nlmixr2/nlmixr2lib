@@ -69,6 +69,8 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     notes = "Summary-level MBMA: each modelled observation is a study-ARM mean change from baseline in HAMD, not an individual patient value. The model is intended for simulating study-arm-mean HAMD change and is NOT suitable for individual-subject simulation. There is no PK layer and no time course. The paper's primary subject is the use of partial residual plots (PRPs) as an MBMA diagnostic; the antidepressant MBMA is its worked example, and it is a complete, original, fully parameterised model. The paper additionally reports an INTENTIONALLY MISSPECIFIED variant in which venlafaxine's Emax dose-response is replaced by a constant shift (Figures S1-S2), used solely to demonstrate that PRPs can reveal misspecification; per the replicate-author-structure policy that deliberate straw-man variant is NOT extracted, only the final model."
   )
 
+  paper_specific_parameters <- c("shift_fluoxetine")
+
   ini({
     # ========================================================================
     # Maringwa 2025 Equations 1 and 2 (Methods, Model formulation):
@@ -170,7 +172,7 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     # negative) drug effect: Maringwa 2025 Results, "the larger the baseline,
     # the larger the negative changes (improvement in HAMD scores)".
     # ------------------------------------------------------------------------
-    e_score_hamd_drug <- 0.0986
+    cov_score_hamd_drug <- 0.0986
     label("Multiplicative effect of the arm-mean baseline HAMD score, centred at 25, on both drug effects; 1/HAMD point (unitless)")  # Maringwa 2025 Table 2, "Multiplicative effect of baseline HAMD score on Emax/Constant shift" = 0.0986 (SE 0.0366, 37% RSE); likelihood-ratio test P = 0.0122 (Results). Centring constant 25 from the supplement's ModelFuncx(), NOT the 23 printed in the displayed final equation; see the erratum block above.
 
     # ========================================================================
@@ -221,7 +223,7 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     # ---- Shared multiplicative baseline-severity term ------------------------
     # Centred at 25 per the supplement's ModelFuncx(); see the ini() erratum.
     # Acts on the DRUG effect only, so it cancels entirely from a placebo arm.
-    eff_baseline <- 1 + e_score_hamd_drug * (SCORE_HAMD - 25)
+    eff_baseline <- 1 + cov_score_hamd_drug * (SCORE_HAMD - 25)
 
     # ---- Equation 1 ----------------------------------------------------------
     # Cc is overloaded here as the single-output observation per nlmixr2lib

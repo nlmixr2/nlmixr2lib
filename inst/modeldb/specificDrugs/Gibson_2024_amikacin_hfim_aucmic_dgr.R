@@ -68,6 +68,8 @@ Gibson_2024_amikacin_hfim_aucmic_dgr <- function() {
     )
   )
 
+  paper_specific_compartments <- c("growth_recovery_day")
+
   ini({
     # Amikacin MIC of the challenge strain; a measured design constant, not estimated.
     mic <- fixed(8)

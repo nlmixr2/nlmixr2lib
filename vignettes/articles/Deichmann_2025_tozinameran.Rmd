@@ -1,0 +1,390 @@
+---
+title: "BNT162b2 (tozinameran) anti-SARS-CoV-2 IgG kinetics (Deichmann 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BNT162b2 (tozinameran) anti-SARS-CoV-2 IgG kinetics (Deichmann 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Deichmann_2025_tozinameran"))$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1013192> (open access, PMC12193770)
+* Data and code: <https://github.com/juliadeichmann/sars-cov-2_ab-kinetic-model>
+  (Stan model, inference and evaluation scripts; a synthetic cohort stands in
+  for the individual-level data, which cannot be shared).
+
+Deichmann 2025 fitted a mechanistic antibody-kinetics model to anti-SARS-CoV-2
+receptor-binding-domain (RBD) IgG trajectories in 1957 SARS-CoV-2-naive
+healthcare workers at Sheba Medical Center (Israel) after the two-dose primary
+series of the BNT162b2 (tozinameran, Pfizer-BioNTech) COVID-19 mRNA vaccine. IgG
+is reported as a sample-to-cutoff (s/co) ratio of the Access SARS-CoV-2 RBD IgG
+assay. The model identifies which demographics and comorbidities reduce the
+antibody response and how long vaccination keeps IgG above a protective
+threshold.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Deichmann_2025_tozinameran"))
+mod
+```
+
+# Population
+
+The training cohort (Table 1 of the paper) is 1957 healthcare workers: 76% women,
+median age 47 years (IQR 37-57, range 18-82), median BMI 24.8 kg/m^2 (IQR
+22.2-27.8), with few comorbidities (hypertension 11%, autoimmune disease 7%,
+dyslipidemia 7%, diabetes 6%, lung disease 3%, heart disease 3%, immunosuppression
+1.5%). All had a negative anti-SARS-CoV-2 IgG assay and no prior infection before
+vaccination; samples after a post-vaccination infection were excluded. Dose 1 was
+given in December 2020 and dose 2 in week 3. Serology was weekly for five weeks
+after dose 1 and then monthly for six months.
+
+# Model structure
+
+Each vaccine dose generates short- and long-lived antibody-producing cells (APCs),
+a fraction `rho` of them short-lived, after a fixed delay (`tlag_dose1` = 10 days
+after dose 1, `tlag_dose2` = 4 days after dose 2). The cells decay first-order
+(`kdeath_short` = `cs`, `kdeath_long` = `cl`) and secrete IgG (`igg`), which decays
+first-order at rate `r` above a constant pre-vaccination level `A0` (Eq 1-3 of the
+paper):
+
+$$\dot P_s = \rho\,\beta - c_s P_s, \qquad
+  \dot P_l = (1-\rho)\,\beta - c_l P_l, \qquad
+  \dot A = g\,(P_s + P_l) - r\,(A - A_0)$$
+
+The antibody production rate `g` is not identifiable apart from the number of APCs,
+so each dose's cell production is dosed directly: a unit bolus enters the short-
+and long-lived states of that dose, split `rho : (1 - rho)`, scaled by the dose's
+antibody boost `gB` (`gb_dose1`, `gb_dose2`). This reproduces the analytic solution
+the authors fitted (Eq 4). Writing a separate cell pair per dose lets each dose
+carry its own boost and delay without switching on the dose count.
+
+Covariates enter the boosts and the cell decay rates on the log scale. Age and BMI
+are log-log (`beta * log(AGE/43)`, `beta * log(BMI/25)`), so the population
+parameters are those of a 43-year-old woman with BMI 25 kg/m^2 and no comorbidities.
+Sex is coded female = 0 / male = 1 in the source, so the model multiplies the male
+indicator `1 - SEXF`. The long-lived decay rate `cl` is practically covariate- and
+IIV-free (the paper found it uniform across the population).
+
+# Source trace
+
+The paper prints no table of posterior estimates. Population parameters and
+random-effect SDs were digitised by the maintainers from Supplementary S1 Fig
+(panels a and d) and covariate effects from Fig 1C, using the values printed in
+the Results text where the text gives them. The fixed delays, covariate coding
+and centring are from the S1 Appendix (Sections S2.1-S2.3) and the authors' Stan
+code (`stan/model.stan`).
+
+| Element | Source | Value used |
+|---|---|---|
+| ODE structure (Ps, Pl, A) | Eq 1-3; analytic solution Eq 4-5 | -- |
+| Fixed delays `tlag_dose1`, `tlag_dose2` | S1 Appendix S2.2; `stan/model.stan` | 10 d, 4 d (fixed) |
+| `lrbase` (log A0) | S1 Fig a 'log A0 pop' (digitised) | -3.265; A0 = 0.038 s/co |
+| `lgb_dose1`, `lgb_dose2` | S1 Fig a 'log gB1 pop', 'log gB2 pop' (digitised) | 0.171, 2.807 |
+| `logitfrac_short` (rho) | S1 Fig a 'logit^-1 rho pop' (digitised) | expit 0.9823 |
+| `lkdeg` (log r) | S1 Fig a 'log r' (digitised) | -3.330; t1/2 19.4 d |
+| `lkdeath_short` (log cs) | S1 Fig a 'log cs pop' (digitised) | -1.404; t1/2 2.8 d |
+| `lkdeath_long` (log cl) | S1 Fig a 'log cl pop' (digitised) | -4.332; t1/2 52.7 d |
+| Covariate effects on gB1, gB2, cs, cl | Fig 1C (exp(beta), digitised); Results text where given | per `ini()` comments |
+| Random-effect SDs | S1 Fig d (digitised) | variance = SD^2 |
+| Residual `expSd` (sigma) | S1 Fig a 'sigma' (digitised); S1 Appendix S2.1 y ~ LogN(A, sigma) | 0.227 |
+
+The Results text gives a few covariate factors to more precision than the figure
+(sex, dyslipidemia, diabetes and immunosuppression on the boosts; age, BMI,
+autoimmune, lung and immunosuppression on `cs`); those are used where available,
+Fig 1C medians otherwise. Age effects on the boosts are read from the text drops
+("52% from age 30 to 60" for gB1, "1.49 between age 30 and 60" for cs).
+
+# Closed-form check
+
+The packaged ODE model must reproduce the analytic antibody concentration the
+authors fitted (Eq 4). Both are evaluated for the typical individual under the
+primary-series schedule (dose 1 at day 0, dose 2 at day 21).
+
+```{r closed-form}
+typ_cov <- function(id = 1L, age = 43, bmi = 25, sexf = 1,
+                    hypert = 0, hyperlip = 0, autoimm = 0, diab = 0,
+                    lung = 0, heart = 0, immuno = 0) {
+  data.frame(
+    id = id, AGE = age, BMI = bmi, SEXF = sexf,
+    DIS_HYPERT = hypert, DIS_HYPERLIP = hyperlip, DIS_AUTOIMMUNE = autoimm,
+    DIS_DIAB = diab, DIS_LUNG_DISEASE = lung, DIS_HEART_DISEASE = heart,
+    DIS_IMMUNOSUPPRESSION = immuno
+  )
+}
+
+dose_states <- c(
+  "plasma_cell_short_dose1", "plasma_cell_long_dose1",
+  "plasma_cell_short_dose2", "plasma_cell_long_dose2"
+)
+
+make_events <- function(cov, grid, t1 = 0, t2 = 21) {
+  ev <- rbind(
+    data.frame(time = c(t1, t1, t2, t2), amt = 1, evid = 1L, cmt = dose_states),
+    data.frame(time = grid, amt = 0, evid = 0L, cmt = "igg")
+  )
+  ev <- ev[order(ev$time, -ev$evid), ]
+  merge(cov, ev)
+}
+
+grid <- seq(0, 210, by = 0.25)
+mod_typical <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typical, make_events(typ_cov(), grid),
+  addlKeepsCov = FALSE, returnType = "data.frame"
+)
+sim_typ <- sim_typ[!is.na(sim_typ$igg) & !duplicated(sim_typ$time), ]
+
+# Analytic solution Eq 4-5 with the same digitised typical parameters.
+A0 <- exp(-3.265); gb1 <- exp(0.171); gb2 <- exp(2.807)
+rho <- plogis(4.016); r <- exp(-3.330); cs <- exp(-1.404); cl <- exp(-4.332)
+boost <- function(dt, gb) {
+  gb * (rho * (exp(-cs * dt) - exp(-r * dt)) / (r - cs) +
+    (1 - rho) * (exp(-cl * dt) - exp(-r * dt)) / (r - cl))
+}
+analytic <- A0 +
+  boost(pmax(0, sim_typ$time - 0 - 10), gb1) +
+  boost(pmax(0, sim_typ$time - 21 - 4), gb2)
+
+rel_err <- max(abs(sim_typ$igg - analytic) / pmax(analytic, 1e-8))
+rel_err
+# Same parameters on both sides: the only difference is ODE solver error.
+stopifnot(rel_err < 1e-6)
+```
+
+# Replicating the typical trajectory (Fig 1A)
+
+```{r fig1a}
+peak_day <- sim_typ$time[which.max(sim_typ$igg)]
+peak_val <- max(sim_typ$igg)
+
+ggplot(sim_typ, aes(time, igg)) +
+  geom_line(linewidth = 0.8, colour = "#B8860B") +
+  geom_hline(yintercept = 11.6, linetype = "dotted") +
+  geom_hline(yintercept = 26.4, linetype = "dashed") +
+  geom_vline(xintercept = c(0, 21), linetype = "dotted", colour = "grey60") +
+  scale_y_log10() +
+  labs(
+    x = "Time since dose 1 (days)", y = "anti-RBD IgG (s/co)",
+    title = "Typical BNT162b2 antibody trajectory",
+    caption = paste(
+      "Replicates the geometric-mean trend of Fig 1A of Deichmann 2025.",
+      "Dashed: assay upper limit of quantification (26.4 s/co).",
+      "Dotted: protective threshold (11.6 s/co, 500 BAU/mL)."
+    )
+  )
+
+# The paper reports peak IgG at 36 days (IQR 34-37) after vaccination.
+peak_day
+stopifnot(peak_day > 32, peak_day < 40)
+# The typical peak sits above the assay ULOQ (26.4 s/co), as in Fig 1A where
+# week-5 measurements cluster at the quantification limit.
+stopifnot(peak_val > 26.4)
+```
+
+# Duration of protection
+
+Protection is defined as IgG above 500 BAU/mL (s/co 11.6). The paper reports a
+population IQR of 75-115 days for the duration of protection after the primary
+series.
+
+```{r duration}
+after_peak <- sim_typ[sim_typ$time > peak_day, ]
+dur_protect <- after_peak$time[which(after_peak$igg <= 11.6)[1]]
+dur_protect
+# The typical duration of protection should land within the reported IQR.
+stopifnot(dur_protect > 75, dur_protect < 115)
+```
+
+# Covariate effects on peak IgG (Fig 3)
+
+The paper's analysis of the modeled response (Fig 3) reports the ratio of mean
+peak IgG between covariate groups and their reference. The cleanest and most
+direct of these is the male-vs-female ratio, 0.73 (95% CI 0.68-0.79); the
+categorical age and immunosuppression drops come from a grouped regression and
+are reproduced here only in direction and rough magnitude.
+
+```{r cov-ratio}
+peak_for <- function(...) {
+  s <- rxode2::rxSolve(
+    mod_typical, make_events(typ_cov(...), seq(0, 120, by = 0.2)),
+    addlKeepsCov = FALSE, returnType = "data.frame"
+  )
+  max(s$igg, na.rm = TRUE)
+}
+
+ratio_male <- peak_for(sexf = 0) / peak_for(sexf = 1)
+ratio_age <- peak_for(age = 60) / peak_for(age = 30)
+ratio_immuno <- peak_for(immuno = 1) / peak_for()
+
+tibble::tibble(
+  contrast = c("male / female", "age 60 / age 30", "immunosuppressed / none"),
+  model = c(ratio_male, ratio_age, ratio_immuno),
+  paper = c("0.73 [0.68-0.79]", "~0.45 (55% drop)", "~0.27 (73% drop)")
+) |>
+  dplyr::rename("Model ratio" = model, "Paper ratio of means" = paper) |>
+  knitr::kable(digits = 3, caption = "Ratio of peak IgG between covariate groups.")
+
+# The sex effect is a clean binary multiplier and should match closely.
+stopifnot(abs(ratio_male - 0.73) < 0.05)
+# Age and immunosuppression reduce the peak in the reported direction.
+stopifnot(ratio_age < 0.8, ratio_immuno < 0.6)
+```
+
+# Virtual cohort and VPC (Fig 1A)
+
+Original observed data are not public. The VPC below uses a 200-subject virtual
+cohort whose demographics approximate the training cohort (Table 1), simulated
+with the model's between-subject variability.
+
+```{r cohort}
+# rxode2's simulation RNG is partitioned per solver thread, so this cohort is
+# reproducible on this machine and differs on a machine with a different thread
+# count. Assertions below hold for any cohort the model can produce.
+set.seed(20250617)
+n_sub <- 200L
+
+cohort_cov <- tibble::tibble(
+  id = seq_len(n_sub),
+  AGE = round(pmin(pmax(rnorm(n_sub, 47, 12), 18), 82)),
+  BMI = pmin(pmax(rnorm(n_sub, 25.5, 4), 16), 45),
+  SEXF = rbinom(n_sub, 1, 0.76),
+  DIS_HYPERT = rbinom(n_sub, 1, 0.11),
+  DIS_HYPERLIP = rbinom(n_sub, 1, 0.07),
+  DIS_AUTOIMMUNE = rbinom(n_sub, 1, 0.07),
+  DIS_DIAB = rbinom(n_sub, 1, 0.06),
+  DIS_LUNG_DISEASE = rbinom(n_sub, 1, 0.03),
+  DIS_HEART_DISEASE = rbinom(n_sub, 1, 0.03),
+  DIS_IMMUNOSUPPRESSION = rbinom(n_sub, 1, 0.015)
+)
+
+obs_days <- c(0, 7, 14, 21, 28, 35, 50, 78, 106, 134, 162, 190)
+events <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+  make_events(cohort_cov[i, ], obs_days)
+}))
+
+sim <- rxode2::rxSolve(mod, events = events, addlKeepsCov = FALSE,
+                       returnType = "data.frame")
+sim <- sim[sim$evid == 0 | is.na(sim$evid), ]
+# A failed subject comes back as NA in every row; fail here rather than hide it.
+stopifnot(!anyNA(sim$igg))
+```
+
+```{r vpc}
+sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(igg, 0.05),
+    Q50 = quantile(igg, 0.50),
+    Q95 = quantile(igg, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "#B8860B") +
+  geom_line(colour = "#B8860B") +
+  geom_hline(yintercept = c(11.6, 26.4), linetype = c("dotted", "dashed")) +
+  scale_y_log10() +
+  labs(
+    x = "Time since dose 1 (days)", y = "anti-RBD IgG (s/co)",
+    title = "Virtual-cohort VPC (median and 5-95% interval)",
+    caption = "Replicates the spread of modeled IgG in Fig 1A of Deichmann 2025."
+  )
+
+# The cohort median peaks after dose 2 and wanes over the follow-up, as in Fig 1A.
+cohort_med <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(med = median(igg), .groups = "drop")
+peak_time_cohort <- cohort_med$time[which.max(cohort_med$med)]
+stopifnot(
+  peak_time_cohort >= 28, peak_time_cohort <= 50,
+  cohort_med$med[cohort_med$time == 0] < 0.2,          # pre-vaccination baseline
+  tail(cohort_med$med, 1) < max(cohort_med$med)        # wanes from the peak
+)
+```
+
+# Time to peak by NCA (PKNCA)
+
+The antibody response is a turnover process rather than a dosed drug
+concentration, so NCA is applied only to confirm the time of the peak on the
+typical trajectory, which the paper reports as 36 days (IQR 34-37) after
+vaccination.
+
+```{r pknca}
+conc_nca <- sim_typ |>
+  dplyr::transmute(id = 1L, time, conc = igg, group = "typical")
+stopifnot(!anyNA(conc_nca$conc), all(conc_nca$conc >= -1e-6 * max(conc_nca$conc)))
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, conc ~ time | group + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 1, group = "typical")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+
+intervals <- data.frame(start = 0, end = 210, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename("Peak IgG (s/co)" = cmax, "Time to peak (days)" = tmax) |>
+  knitr::kable(digits = 1, caption = "NCA of the typical IgG trajectory.")
+
+# PKNCA's tmax should agree with the peak day found above and the paper's 36 d.
+stopifnot(abs(nca_tab$tmax - peak_day) < 1)
+```
+
+# Assumptions and deviations
+
+* **Parameter values digitised from the figures.** Deichmann 2025 prints no
+  table of posterior estimates. The maintainers digitised the population
+  posterior modes and random-effect SDs from Supplementary S1 Fig (panels a and
+  d) and the covariate effects (exp(beta)) from Fig 1C, cross-checking against
+  the digitised half-lives of S1 Fig b (antibodies 19.4 days, short-lived APCs
+  2.8 days, long-lived APCs 52.7 days). Where the Results text gives a factor to
+  higher precision (sex, dyslipidemia, diabetes and immunosuppression on the
+  boosts; age, BMI, autoimmune, lung and immunosuppression on the short-lived
+  decay rate), the text value is used in preference to the figure. The narrow,
+  symmetric posteriors (S1 Fig) make the mode a good stand-in for the median.
+* **A0 added to the IgG decay term.** The fitted analytic solution (Eq 4) adds a
+  constant pre-vaccination level A0 to the vaccine-induced response. The ODE form
+  here writes the IgG state as A0 plus that response, giving the decay term
+  `-r (igg - A0)` with `igg(0) = A0`; it matches the analytic solution to solver
+  tolerance (closed-form check above).
+* **Antibody production rate g absorbed into the boost.** The number of APCs and
+  the production rate g are not identifiable apart (paper, Eq 4 note), so each
+  dose is dosed as a unit bolus into its cell states scaled by the antibody boost
+  gB; no separate g parameter is carried.
+* **Per-dose cell states.** The short- and long-lived cell pairs are duplicated
+  per dose (`_dose1`, `_dose2`) so each dose carries its own boost gB and delay
+  without switching on the dose count. The two doses' cells decay with the same
+  rates cs and cl, as in the paper (differences across the two closely spaced
+  doses are not identifiable; S1 Appendix S2.2).
+* **Sex coding.** The source codes sex as female = 0, male = 1 and reports the
+  male effect. The canonical covariate `SEXF` is 1 for female, so the model
+  applies the published coefficients to the male indicator `1 - SEXF`; the
+  reference (female) is unchanged.
+* **Fixed delays.** The humoral-response delays are fixed at 10 days (dose 1) and
+  4 days (dose 2) as in the paper, not estimated.
+* **No random effect on r or cl covariates.** The IgG decay rate r has no random
+  effect and no covariates (paper: waning is consistent across the population),
+  and the long-lived decay rate cl is effectively covariate- and IIV-free
+  (`sigma cl` about 0.03); both are encoded as such.
+* **Censoring.** 26% of the training samples exceed the assay ULOQ (26.4 s/co);
+  the paper imputes those during inference. The packaged model returns the
+  continuous IgG level; censoring is a property of the data, not the model.
+* **Synthetic-cohort posteriors not used.** The authors' GitHub repository ships
+  posterior draws, but they are from a fit to a synthetic cohort released in
+  place of the private individual data, so they were not used for the parameter
+  values here.
+* **No correction notice** for the article was found on PubMed or Europe PMC as
+  of 2026-12-30.

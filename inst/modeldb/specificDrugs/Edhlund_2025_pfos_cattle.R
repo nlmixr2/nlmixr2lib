@@ -210,14 +210,14 @@ Edhlund_2025_pfos_cattle <- function() {
     intakesoil <- CONC_PFOS_SOIL_NGKG * soilfrac * dmi
     intakeh2o <- CONC_PFOS_WATER_NGL * watermult * dmi
 
-    intaketotal <- intakemilk + intakefeed + intakesoil + intakeh2o
+    intake_total <- intakemilk + intakefeed + intakesoil + intakeh2o
 
     # --- Whole-body PFOS mass balance (ng) ------------------------------
     # First-order elimination with the continuous rate equal to the
     # workbook's daily fraction 1 - 0.5^(1/half-life): kel = ln(2)/half-life
     # so exp(-kel) = 0.5^(1/half-life) exactly (Equation 1).
     kel <- log(2) / thalf
-    d/dt(central) <- intaketotal - kel * central
+    d/dt(central) <- intake_total - kel * central
 
     # --- Observations ---------------------------------------------------
     # Muscle PFOS concentration (ug/kg): whole-body amount x muscle:body

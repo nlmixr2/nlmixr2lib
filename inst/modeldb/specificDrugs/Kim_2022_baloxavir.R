@@ -115,13 +115,13 @@ Kim_2022_baloxavir <- function() {
     # Absorption: parallel first-order (depot) and zero-order (central) inputs
     lka      <- log(0.917);    label("First-order absorption rate constant ka (1/h)")                              # Kim 2022 Table 2: Ka = 0.917 1/h (RSE 11.3%)
     ltlag    <- log(0.233);    label("Absorption lag time of the first-order input ALAG1 (h)")                    # Kim 2022 Table 2: ALAG1 = 0.233 h (RSE 12.7%)
-    logitffo <- qlogis(0.625); label("Logit of the fraction of the dose absorbed by the first-order route F1 (unitless)") # Kim 2022 Table 2: F1 = 0.625 (RSE 9.6%); F2 = 1 - F1 (Figure 2)
+    logitf_first_order <- qlogis(0.625); label("Logit of the fraction of the dose absorbed by the first-order route F1 (unitless)") # Kim 2022 Table 2: F1 = 0.625 (RSE 9.6%); F2 = 1 - F1 (Figure 2)
     ld2      <- log(2.49);     label("Duration of the zero-order input into the central compartment D2 (h)")      # Kim 2022 Table 2: D2 = 2.49 h (RSE 8.3%)
     ltlag2   <- log(1.42);     label("Absorption lag time of the zero-order input ALAG2 (h)")                     # Kim 2022 Table 2: ALAG2 = 1.42 h (RSE 8.7%)
 
     # Covariate effects (power functions centred on the reference weight)
-    e_wt_cl_q  <- 0.542; label("Power exponent on (WT/70) shared by CL/F, Q1/F and Q2/F (unitless)")    # Kim 2022 Table 2: effect of body weight on CL/F, Q1/F, Q2/F = 0.542 (RSE 74%)
-    e_wt_vc_vp <- 0.844; label("Power exponent on (WT/70) shared by Vc/F, Vp1/F and Vp2/F (unitless)")  # Kim 2022 Table 2: effect of body weight on Vc/F, Vp1/F, Vp2/F = 0.844 (RSE 29.3%)
+    cov_wt_cl_q  <- 0.542; label("Power exponent on (WT/70) shared by CL/F, Q1/F and Q2/F (unitless)")    # Kim 2022 Table 2: effect of body weight on CL/F, Q1/F, Q2/F = 0.542 (RSE 74%)
+    cov_wt_vc_vp <- 0.844; label("Power exponent on (WT/70) shared by Vc/F, Vp1/F and Vp2/F (unitless)")  # Kim 2022 Table 2: effect of body weight on Vc/F, Vp1/F, Vp2/F = 0.844 (RSE 29.3%)
 
     # Inter-individual variability. Table 2 prints the diagonals as 'CV%' and
     # the off-diagonals as bare numbers labelled 'correlation coefficient'.
@@ -148,16 +148,16 @@ Kim_2022_baloxavir <- function() {
     # Kim 2022 Methods: continuous covariates as power functions of
     # (covariate / median); Table 2 shares one exponent across the clearances
     # and one across the volumes.
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    q   <- exp(lq) * (WT / 70)^e_wt_cl_q
-    q2  <- exp(lq2) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vc_vp
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    q   <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    q2  <- exp(lq2) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vc_vp
 
     ka    <- exp(lka + etalka)
     tlag  <- exp(ltlag + etaltlag)
-    ffo   <- expit(logitffo)
+    f_first_order   <- expit(logitf_first_order)
     d2    <- exp(ld2)
     tlag2 <- exp(ltlag2)
 
@@ -174,9 +174,9 @@ Kim_2022_baloxavir <- function() {
 
     # Each administration is two dose records with the same amt: one into
     # depot and one into central with rate = -2 (modelled duration D2).
-    f(depot)      <- ffo
+    f(depot)      <- f_first_order
     alag(depot)   <- tlag
-    f(central)    <- 1 - ffo
+    f(central)    <- 1 - f_first_order
     dur(central)  <- d2
     alag(central) <- tlag2
 

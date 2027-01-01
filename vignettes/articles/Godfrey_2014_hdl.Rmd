@@ -1,0 +1,559 @@
+---
+title: "HDL catabolism and dicarbonyl glycation (Godfrey 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HDL catabolism and dicarbonyl glycation (Godfrey 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- rxode2::rxode(readModelDb("Godfrey_2014_hdl"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [Nutr Diabetes 4(9):e134 (2014)](https://doi.org/10.1038/nutd.2014.31) (open access, [PMC4183972](https://pmc.ncbi.nlm.nih.gov/articles/PMC4183972/))
+
+Godfrey et al. (2014) investigated arginine-directed glycation of human
+high-density lipoprotein (HDL; subfractions HDL2 and HDL3) by methylglyoxal and
+related reactive dicarbonyl metabolites (glyoxal and 3-deoxyglucosone), forming
+predominantly hydroimidazolone advanced glycation endproducts (AGEs, mainly
+MG-H1) on apolipoprotein A-1 (ApoA1). To evaluate the physiological impact of
+dicarbonyl modification on plasma HDL concentration and functionality, the
+authors constructed a deterministic one-compartment kinetic model in COPASI
+tracking two plasma species on a day time scale: unmodified (functional) HDL
+(`hdl`, uM) and dicarbonyl-modified HDL (`dc_hdl`, uM). Unmodified HDL is
+synthesised at a constant zero-order rate, degraded by first-order
+physiological catabolism, and converted by second-order reaction with plasma
+dicarbonyls into `dc_hdl`, which undergoes accelerated first-order clearance at
+twice the unmodified degradation rate.
+
+Because this is an endogenous steady-state turnover model with no drug dosing
+or absorption-elimination profile, validation follows the endogenous model
+framework (steady-state hold, perturbation recovery, symbolic and numerical
+mass-balance checks, dimensional analysis, and replication of the published
+dicarbonyl-perturbation trajectories in Figure 4i-k) rather than PKNCA NCA.
+
+# Population and biological context
+
+Clinical HDL adduct measurements in Godfrey et al. (2014) were obtained from
+two human cohorts recruited at University Hospital of Coventry and
+Warwickshire, Coventry, UK (Methods and Table 1):
+
+* **Healthy normolipidemic volunteers** (n = 22): age 38.0 +/- 12.1 years
+  (recruitment range 18-70 years), 9 males / 13 females, BMI 23.9 +/- 3.0
+  kg/m^2, total cholesterol 5.03 +/- 1.72 mM, LDL-C 3.38 +/- 1.61 mM, HDL-C
+  1.11 +/- 0.60 mM, triglycerides 1.18 +/- 0.11 mM, fasting glucose 5.17 +/-
+  0.43 mM. Dicarbonyl-modified HDL (DC-HDL) accounted for 2.8% of HDL2, 2.4% of
+  HDL3, and 2.6% of total HDL.
+* **Patients with type 2 diabetes mellitus (T2DM)** (n = 7): age 60.1 +/- 7.3
+  years, 5 males / 2 females, BMI 26.0 +/- 6.1 kg/m^2, total cholesterol 5.11
+  +/- 1.77 mM, LDL-C 3.11 +/- 1.23 mM, HDL-C 1.26 +/- 0.34 mM, triglycerides
+  1.62 +/- 1.06 mM, fasting glucose 6.32 +/- 2.13 mM, HbA1c 7.44 +/- 1.40%.
+  DC-HDL rose significantly to 5.6% of HDL2, 3.3% of HDL3, and 4.5% of total
+  HDL (P < 0.05).
+
+The human kinetic model parameters were not fitted to individual longitudinal
+clinical data; instead, they were assembled in COPASI from published human
+stable-isotope ApoA1/HDL turnover studies (Frenais et al. 1997; Thompson et al.
+1988), in vitro glycation rates measured during preparation of minimally
+modified HDL2 and HDL3, and the approximately two-fold acceleration of plasma
+clearance observed in 32 adult male Sprague-Dawley rats (HDL2 plasma half-life
+78.3 min vs. 42.8 min for MGmin-HDL2, -45%; HDL3 plasma half-life 41.0 min vs.
+27.5 min for MGmin-HDL3, -33%; Figure 3g-j).
+
+The same metadata are stored programmatically in `rxode2::rxode(readModelDb("Godfrey_2014_hdl"))$population`:
+
+```{r population, echo = FALSE}
+pop <- mod$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(x, collapse = ", "), character(1))
+) |>
+  knitr::kable(caption = "Model population metadata.")
+```
+
+# Source trace and dimensional analysis
+
+Per-parameter origins are recorded inline next to each `ini()` entry in
+`inst/modeldb/endogenous/Godfrey_2014_hdl.R`. The table below collects the
+source locations for every parameter, state equation, and derived observable.
+
+| Model element | Value / expression | Source location |
+|---|---|---|
+| `lksyn` (`ksyn`) | `2.33 uM/day` | Figure 4 caption ("Rate of HDL synthesis, 2.33 umol per day" in 1 L COPASI compartment; Figure 4h prints whole-body `Q_HDL Synthesis = 7.1 umol HDL/day` for ~3.05 L human plasma) |
+| `lkdeg` (`kdeg`) | `0.204 1/day` | Figure 4 caption ("kHDL degradation, 0.204 per day") |
+| `lkglyc` (`kglyc`) | `0.038 1/(uM*day)` | Figure 4 caption ("kHDLglycation, 0.038 umol^-1 per day", deduced from in vitro minimal methylglyoxal modification of HDL2 and HDL3) |
+| `lkdeg_dc_hdl` (`kdeg_dc_hdl`) | `0.408 1/day` | Figure 4 caption ("kDC-HDLdegradation, 0.408 per day (assumed 2 x kHDL degradation)") and Figure 4h schematic; informed by rat clearance studies (Figure 3g-j) |
+| `lc_dicarbonyl_base` (`c_dicarbonyl_base`) | `0.277 uM` | Figure 4 caption ("(Dicarbonyl), 0.277 uM") |
+| `scale_dicarbonyl` | `1` (scenarios: `1, 2, 3, 4`) | Figure 4 caption ("and x 2, 3 and 4") and Figure 4i-k |
+| `d/dt(hdl)` | `ksyn - kdeg * hdl - kglyc * c_dicarbonyl * hdl` | Figure 4h schematic and Results ("One-compartment kinetic model of HDL catabolism and dicarbonyl glycation in plasma") |
+| `d/dt(dc_hdl)` | `kglyc * c_dicarbonyl * hdl - kdeg_dc_hdl * dc_hdl` | Figure 4h schematic and Results |
+| `hdl(0)`, `dc_hdl(0)` | Exact healthy steady state at `0.277 uM` dicarbonyl (`10.861 uM`, `0.280 uM`) | Figure 4 caption ("relaxation from the steady state of healthy subjects (time zero)"); caption prints rounded `(HDL), 11.1 uM` (total) and `(DC-HDL), 0.28 uM` |
+| `hdl_functional`, `hdl_total`, `dc_hdl_pct` | `hdl`, `hdl + dc_hdl`, `100 * dc_hdl / hdl_total` | Results ("functional HDL (total HDL minus DC-HDL)") and Figure 4i-k |
+
+## Dimensional analysis
+
+Every state variable is carried as a plasma concentration in `uM` (`umol/L`)
+and time is in `day`, matching a 1 L reference compartment in COPASI where
+`umol` and `uM` are numerically identical. Dividing the whole-body synthesis
+flux in Figure 4h (`7.1 umol/day`) by a physiological human plasma volume of
+`3.05 L` yields `7.1 / 3.05 = 2.33 umol/(L*day) = 2.33 uM/day`.
+
+| Symbol / term | Expression | Units of factors | Resulting units |
+|---|---|---|---|
+| `hdl`, `dc_hdl` | ODE states | `uM` (`umol/L`) | `uM` |
+| `ksyn` | Zero-order HDL synthesis | `uM/day` | `uM/day` |
+| `v_deg_hdl` | `kdeg * hdl` | `(1/day) * uM` | `uM/day` |
+| `v_glyc` | `kglyc * c_dicarbonyl * hdl` | `(1/(uM*day)) * uM * uM` | `uM/day` |
+| `d/dt(hdl)` | `ksyn - v_deg_hdl - v_glyc` | `uM/day - uM/day - uM/day` | `uM/day` |
+| `v_deg_dc_hdl` | `kdeg_dc_hdl * dc_hdl` | `(1/day) * uM` | `uM/day` |
+| `d/dt(dc_hdl)` | `v_glyc - v_deg_dc_hdl` | `uM/day - uM/day` | `uM/day` |
+| `hdl_ss_base` | `ksyn / (kdeg + kglyc * c_dicarbonyl_base)` | `(uM/day) / (1/day)` | `uM` |
+| `dc_hdl_ss_base` | `kglyc * c_dicarbonyl_base * hdl_ss_base / kdeg_dc_hdl` | `(uM/day) / (1/day)` | `uM` |
+| `hdl_total`, `hdl_functional` | `hdl + dc_hdl`, `hdl` | `uM` | `uM` |
+| `dc_hdl_pct` | `100 * dc_hdl / hdl_total` | `(uM / uM) * %` | `%` |
+
+# Parameter table (paper vs. packaged model)
+
+```{r parameter-table}
+th <- mod$theta
+param_cmp <- tibble::tibble(
+  parameter = c(
+    "ksyn",
+    "kdeg",
+    "kglyc",
+    "kdeg_dc_hdl",
+    "c_dicarbonyl_base",
+    "scale_dicarbonyl"
+  ),
+  ini_name = c(
+    "lksyn",
+    "lkdeg",
+    "lkglyc",
+    "lkdeg_dc_hdl",
+    "lc_dicarbonyl_base",
+    "scale_dicarbonyl"
+  ),
+  paper_value = c(2.33, 0.204, 0.038, 0.408, 0.277, 1.0),
+  model_value = c(
+    exp(unname(th["lksyn"])),
+    exp(unname(th["lkdeg"])),
+    exp(unname(th["lkglyc"])),
+    exp(unname(th["lkdeg_dc_hdl"])),
+    exp(unname(th["lc_dicarbonyl_base"])),
+    unname(th["scale_dicarbonyl"])
+  ),
+  units = c("uM/day", "1/day", "1/(uM*day)", "1/day", "uM", "unitless")
+)
+
+stopifnot(all(abs(param_cmp$model_value - param_cmp$paper_value) < 1e-12))
+
+param_cmp |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "ini() name" = ini_name,
+    "Paper value" = paper_value,
+    "Model value" = model_value,
+    "Units" = units
+  ) |>
+  knitr::kable(digits = 4, caption = "Comparison of published and packaged parameter values.")
+```
+
+# Steady-state check
+
+At the healthy baseline (`scale_dicarbonyl = 1`, `c_dicarbonyl = 0.277 uM`),
+the model initializes at its exact analytical equilibrium and must hold that
+steady state indefinitely without drift. The slowest eigenvalue at healthy
+baseline is `-(kdeg + kglyc * 0.277) = -0.2145 1/day` (relaxation half-life
+3.23 days), so 90 days spans nearly 28 relaxation half-lives.
+
+```{r steady-state}
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 90, by = 1),
+  evid = 0L,
+  cmt = "hdl"
+)
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, returnType = "data.frame")
+stopifnot(
+  !anyNA(sim_ss$hdl),
+  !anyNA(sim_ss$dc_hdl),
+  all(sim_ss$hdl >= -1e-6 * max(sim_ss$hdl)),
+  all(sim_ss$dc_hdl >= -1e-6 * max(sim_ss$dc_hdl))
+)
+
+ss_summary <- tibble::tibble(
+  state = c("hdl (functional)", "dc_hdl", "hdl_total", "dc_hdl_pct (%)"),
+  t0 = c(
+    sim_ss$hdl[1],
+    sim_ss$dc_hdl[1],
+    sim_ss$hdl_total[1],
+    sim_ss$dc_hdl_pct[1]
+  ),
+  t90 = c(
+    sim_ss$hdl[nrow(sim_ss)],
+    sim_ss$dc_hdl[nrow(sim_ss)],
+    sim_ss$hdl_total[nrow(sim_ss)],
+    sim_ss$dc_hdl_pct[nrow(sim_ss)]
+  ),
+  max_abs_drift = c(
+    max(abs(sim_ss$hdl - sim_ss$hdl[1])),
+    max(abs(sim_ss$dc_hdl - sim_ss$dc_hdl[1])),
+    max(abs(sim_ss$hdl_total - sim_ss$hdl_total[1])),
+    max(abs(sim_ss$dc_hdl_pct - sim_ss$dc_hdl_pct[1]))
+  )
+)
+
+stopifnot(
+  max(ss_summary$max_abs_drift) < 1e-8,
+  abs(sim_ss$hdl_total[1] - 11.14) < 0.01,
+  abs(sim_ss$dc_hdl[1] - 0.280) < 0.002
+)
+
+ss_summary |>
+  dplyr::rename(
+    "State / observable" = state,
+    "Day 0" = t0,
+    "Day 90" = t90,
+    "Max abs drift" = max_abs_drift
+  ) |>
+  knitr::kable(digits = 6, caption = "Healthy baseline steady-state hold over 90 days.")
+```
+
+The baseline equilibrium is `10.861 uM` unmodified (functional) HDL and
+`0.280 uM` DC-HDL, giving `11.141 uM` total HDL (`2.52%` DC-HDL), matching the
+rounded values in Figure 4h and its caption (`11.1 uM` total HDL, `0.28 uM`
+DC-HDL, and `2.6%` DC-HDL in healthy volunteers).
+
+# Perturbation-recovery check
+
+Displacing both plasma states simultaneously to `0.5x` and `2.0x` their
+healthy baseline values and integrating forward for 45 days confirms that the
+healthy equilibrium is a globally stable attractor.
+
+```{r perturbation-recovery}
+hdl_bl <- sim_ss$hdl[1]
+dc_hdl_bl <- sim_ss$dc_hdl[1]
+
+ev_pert <- data.frame(
+  id = 1L,
+  time = seq(0, 45, by = 0.5),
+  evid = 0L,
+  cmt = "hdl"
+)
+
+sim_low <- rxode2::rxSolve(
+  mod,
+  events = ev_pert,
+  inits = c(hdl = 0.5 * hdl_bl, dc_hdl = 0.5 * dc_hdl_bl),
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(scenario = "0.5x baseline")
+
+sim_high <- rxode2::rxSolve(
+  mod,
+  events = ev_pert,
+  inits = c(hdl = 2.0 * hdl_bl, dc_hdl = 2.0 * dc_hdl_bl),
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(scenario = "2.0x baseline")
+
+sim_pert <- dplyr::bind_rows(sim_low, sim_high)
+stopifnot(!anyNA(sim_pert$hdl), !anyNA(sim_pert$dc_hdl))
+
+end_low <- sim_low[nrow(sim_low), ]
+end_high <- sim_high[nrow(sim_high), ]
+stopifnot(
+  abs(end_low$hdl / hdl_bl - 1) < 1e-3,
+  abs(end_low$dc_hdl / dc_hdl_bl - 1) < 1e-3,
+  abs(end_high$hdl / hdl_bl - 1) < 1e-3,
+  abs(end_high$dc_hdl / dc_hdl_bl - 1) < 1e-3
+)
+
+pert_long <- sim_pert |>
+  dplyr::select(time, scenario, hdl, dc_hdl) |>
+  tidyr::pivot_longer(cols = c(hdl, dc_hdl), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(
+    species = dplyr::recode(
+      species,
+      hdl = "Functional HDL (uM)",
+      dc_hdl = "DC-HDL (uM)"
+    )
+  )
+
+ref_lines <- tibble::tibble(
+  species = c("Functional HDL (uM)", "DC-HDL (uM)"),
+  baseline = c(hdl_bl, dc_hdl_bl)
+)
+
+ggplot(pert_long, aes(x = time, y = conc, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(data = ref_lines, aes(yintercept = baseline), linetype = "dashed", colour = "grey30") +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Plasma concentration (uM)",
+    colour = "Initial state",
+    title = "Perturbation recovery to healthy baseline steady state",
+    caption = "Dashed lines mark exact healthy baseline equilibria (10.861 uM functional HDL; 0.280 uM DC-HDL)."
+  ) +
+  theme_bw()
+```
+
+# Mass-balance and flux check
+
+At steady state for any constant plasma dicarbonyl concentration
+$[\text{DC}] = s \cdot [\text{DC}]_0$, setting both derivatives to zero gives
+the exact closed-form equilibria:
+
+$$[\text{HDL}]_{\text{ss}} = \frac{k_{\text{syn}}}{k_{\text{deg}} + k_{\text{glyc}} [\text{DC}]}, \qquad [\text{DC-HDL}]_{\text{ss}} = \frac{k_{\text{glyc}} [\text{DC}]}{k_{\text{deg,DC}}} [\text{HDL}]_{\text{ss}}.$$
+
+Adding the two steady-state balance equations cancels the internal glycation
+flux $v_{\text{glyc}}$ identically and reproduces the conservation equation
+printed at the bottom of Figure 4h:
+
+$$k_{\text{syn}} = k_{\text{deg}} [\text{HDL}]_{\text{ss}} + k_{\text{deg,DC}} [\text{DC-HDL}]_{\text{ss}} \quad \Longleftrightarrow \quad Q_{\text{HDL synthesis}} = Q_{\text{HDL degradation}} + Q_{\text{Glycated HDL degradation}}.$$
+
+```{r mass-balance}
+ksyn_v <- exp(unname(th["lksyn"]))
+kdeg_v <- exp(unname(th["lkdeg"]))
+kglyc_v <- exp(unname(th["lkglyc"]))
+kdeg_dc_v <- exp(unname(th["lkdeg_dc_hdl"]))
+dc0_v <- exp(unname(th["lc_dicarbonyl_base"]))
+
+scales <- c(1, 2, 3, 4)
+mb_tab <- tibble::tibble(scale = scales) |>
+  dplyr::mutate(
+    dc_uM = dc0_v * scale,
+    hdl_ss = ksyn_v / (kdeg_v + kglyc_v * dc_uM),
+    dc_hdl_ss = (kglyc_v * dc_uM * hdl_ss) / kdeg_dc_v,
+    total_ss = hdl_ss + dc_hdl_ss,
+    v_deg_hdl = kdeg_v * hdl_ss,
+    v_glyc = kglyc_v * dc_uM * hdl_ss,
+    v_deg_dc = kdeg_dc_v * dc_hdl_ss,
+    total_deg = v_deg_hdl + v_deg_dc,
+    flux_residual = ksyn_v - total_deg,
+    dc_pct = 100 * dc_hdl_ss / total_ss,
+    total_drop_pct = 100 * (total_ss[1] - total_ss) / total_ss[1],
+    func_drop_pct = 100 * (hdl_ss[1] - hdl_ss) / hdl_ss[1]
+  )
+
+stopifnot(
+  max(abs(mb_tab$flux_residual)) < 1e-12,
+  max(abs(mb_tab$v_glyc - mb_tab$v_deg_dc)) < 1e-12,
+  # Paper Results: 2x-4x dicarbonyl predicts 5-9% DC-HDL, 2-6% total HDL drop,
+  # 5-13% functional HDL drop (Discussion: 4.5-12.5% functional HDL drop).
+  mb_tab$dc_pct[2] > 4.5 && mb_tab$dc_pct[2] < 5.5,
+  mb_tab$dc_pct[4] > 9.0 && mb_tab$dc_pct[4] < 9.7,
+  mb_tab$total_drop_pct[2] > 2.0 && mb_tab$total_drop_pct[2] < 2.6,
+  mb_tab$total_drop_pct[4] > 6.0 && mb_tab$total_drop_pct[4] < 6.5,
+  mb_tab$func_drop_pct[2] > 4.5 && mb_tab$func_drop_pct[2] < 5.0,
+  mb_tab$func_drop_pct[4] > 12.5 && mb_tab$func_drop_pct[4] < 13.0
+)
+
+mb_tab |>
+  dplyr::select(
+    scale, dc_uM, total_ss, dc_hdl_ss, hdl_ss, dc_pct,
+    total_drop_pct, func_drop_pct, total_deg, flux_residual
+  ) |>
+  dplyr::rename(
+    "Dicarbonyl fold" = scale,
+    "Dicarbonyl (uM)" = dc_uM,
+    "Total HDL (uM)" = total_ss,
+    "DC-HDL (uM)" = dc_hdl_ss,
+    "Functional HDL (uM)" = hdl_ss,
+    "DC-HDL (%)" = dc_pct,
+    "Total HDL drop (%)" = total_drop_pct,
+    "Functional HDL drop (%)" = func_drop_pct,
+    "Total deg. flux (uM/day)" = total_deg,
+    "Synthesis - deg. (uM/day)" = flux_residual
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Analytical steady-state concentrations, fluxes, and percentage reductions across 1x-4x plasma dicarbonyl concentrations."
+  )
+```
+
+For a 2- to 4-fold elevation in plasma dicarbonyl concentration (`0.554` to
+`1.108 uM`), the model predicts DC-HDL of `4.91%` to `9.35%` of total HDL
+(paper: `5-9%`), a `2.28%` to `6.25%` decrease in total plasma HDL (paper:
+`2-6%`), and a `4.68%` to `12.83%` decrease in functional HDL (paper Results:
+`5-13%`; Discussion: `4.5-12.5%`).
+
+# Replication of Figure 4i-k
+
+Panels (i), (j), and (k) of Figure 4 in Godfrey et al. (2014) display the
+20-day relaxation from the healthy steady state (`t = 0`) to the new steady
+states under 1x, 2x, 3x, and 4x baseline plasma dicarbonyl concentration.
+
+```{r figure-4ijk, fig.height = 4.2}
+run_scenario <- function(mult) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq(0, 20, by = 0.2),
+    evid = 0L,
+    cmt = "hdl"
+  )
+  rxode2::rxSolve(
+    mod,
+    events = ev,
+    params = c(scale_dicarbonyl = mult),
+    returnType = "data.frame"
+  ) |>
+    dplyr::mutate(dicarbonyl_fold = paste0(mult, "x"))
+}
+
+sim_fig4 <- dplyr::bind_rows(lapply(scales, run_scenario))
+stopifnot(
+  !anyNA(sim_fig4$hdl_total),
+  !anyNA(sim_fig4$dc_hdl),
+  !anyNA(sim_fig4$hdl_functional)
+)
+
+# Verify numerical ODE solution at day 20 against exact closed-form trajectory
+analytic_day20 <- function(mult, t = 20) {
+  dc <- dc0_v * mult
+  lam1 <- kdeg_v + kglyc_v * dc
+  lam2 <- kdeg_dc_v
+  h0 <- ksyn_v / (kdeg_v + kglyc_v * dc0_v)
+  d0 <- kglyc_v * dc0_v * h0 / kdeg_dc_v
+  h_ss <- ksyn_v / lam1
+  d_ss <- kglyc_v * dc * h_ss / lam2
+  a_coef <- h0 - h_ss
+  c_part <- kglyc_v * dc * a_coef / (lam2 - lam1)
+  c_hom <- d0 - d_ss - c_part
+  h_t <- h_ss + a_coef * exp(-lam1 * t)
+  d_t <- d_ss + c_part * exp(-lam1 * t) + c_hom * exp(-lam2 * t)
+  tibble::tibble(
+    dicarbonyl_fold = paste0(mult, "x"),
+    hdl_exact = h_t,
+    dc_hdl_exact = d_t,
+    total_exact = h_t + d_t
+  )
+}
+
+day20_chk <- sim_fig4 |>
+  dplyr::filter(time == 20) |>
+  dplyr::inner_join(
+    dplyr::bind_rows(lapply(scales, analytic_day20)),
+    by = "dicarbonyl_fold"
+  ) |>
+  dplyr::mutate(
+    rel_err_hdl = abs(hdl_functional / hdl_exact - 1),
+    rel_err_dc = abs(dc_hdl / dc_hdl_exact - 1),
+    rel_err_tot = abs(hdl_total / total_exact - 1)
+  )
+
+stopifnot(
+  max(day20_chk$rel_err_hdl) < 1e-4,
+  max(day20_chk$rel_err_dc) < 1e-4,
+  max(day20_chk$rel_err_tot) < 1e-4
+)
+
+fig4_long <- sim_fig4 |>
+  dplyr::select(time, dicarbonyl_fold, hdl_total, dc_hdl, hdl_functional) |>
+  tidyr::pivot_longer(
+    cols = c(hdl_total, dc_hdl, hdl_functional),
+    names_to = "panel",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c("hdl_total", "dc_hdl", "hdl_functional"),
+      labels = c(
+        "(i) Total HDL (uM)",
+        "(j) DC-Glycated HDL (uM)",
+        "(k) Functional HDL (uM)"
+      )
+    ),
+    dicarbonyl_fold = factor(dicarbonyl_fold, levels = c("1x", "2x", "3x", "4x"))
+  )
+
+ggplot(fig4_long, aes(x = time, y = conc, colour = dicarbonyl_fold)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 3) +
+  coord_cartesian(ylim = c(0, 12)) +
+  labs(
+    x = "Time (days)",
+    y = "Plasma concentration (uM)",
+    colour = "Dicarbonyl",
+    title = "Figure 4i-k -- Plasma HDL relaxation under 1x-4x dicarbonyl concentrations",
+    caption = "Replicates Figure 4i, 4j, and 4k of Godfrey et al. (2014). Common 0-12 uM y-axis matches the published panel scale."
+  ) +
+  theme_bw()
+```
+
+Because Figure 4j uses a 0-10 uM vertical scale in the publication, the
+four DC-HDL trajectories sit near the bottom of the panel (0.28 to 0.98 uM).
+The zoomed view below resolves the transient overshoot in the 4x curve
+(peaking near `0.99 uM` around day 10 before settling at `0.977 uM`) caused by
+`dc_hdl` equilibrating faster (`0.408 1/day`) than unmodified `hdl` decays
+(`0.246 1/day`).
+
+```{r figure-4j-zoom, fig.height = 3.5}
+ggplot(
+  sim_fig4 |> dplyr::mutate(dicarbonyl_fold = factor(dicarbonyl_fold, levels = c("1x", "2x", "3x", "4x"))),
+  aes(x = time, y = dc_hdl, colour = dicarbonyl_fold)
+) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)",
+    y = "DC-Glycated HDL (uM)",
+    colour = "Dicarbonyl",
+    title = "Detail of Figure 4j -- DC-HDL concentration trajectories (0-1.2 uM scale)",
+    caption = "Zoomed view of Figure 4j of Godfrey et al. (2014)."
+  ) +
+  coord_cartesian(ylim = c(0, 1.2)) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Concentration-unit vs. whole-body synthesis rate notation.** The Figure 4
+  caption prints `Rate of HDL synthesis, 2.33 umol per day` and
+  `kHDLglycation, 0.038 umol^-1 per day`, whereas the schematic in Figure 4h
+  labels the influx arrow `Q_HDL Synthesis (7.1 umol HDL/day)`. In COPASI's
+  default 1 L reference compartment, amounts in `umol` equal concentrations in
+  `uM` (`umol/L`), and `7.1 umol/day` distributed into a typical human plasma
+  volume of `3.05 L` yields `2.33 uM/day`. The packaged ODEs therefore carry
+  both states in `uM` with `ksyn = 2.33 uM/day` and `kglyc = 0.038 1/(uM*day)`,
+  which reproduces all reported baseline concentrations and 2x-4x percentage
+  changes.
+* **Exact steady-state initialization.** The Figure 4 caption lists rounded
+  healthy steady-state concentrations (`(HDL), 11.1 uM` for total HDL and
+  `(DC-HDL), 0.28 uM`). The packaged model computes `hdl(0)` and `dc_hdl(0)`
+  from the exact analytical equilibrium at `c_dicarbonyl_base = 0.277 uM`
+  (`10.861 uM` functional HDL, `0.280 uM` DC-HDL, `11.141 uM` total HDL) so
+  that the baseline trajectory is strictly stationary.
+* **HDL degradation rate constant vs. quoted half-life.** The Results prose
+  cites a published HDL half-life of `4.47 days` (Thompson et al. 1988, which
+  corresponds to `ln(2) / 4.47 = 0.155 1/day`), whereas the Figure 4 caption
+  explicitly specifies `kHDL degradation, 0.204 per day` (and
+  `kDC-HDLdegradation, 0.408 per day`). The packaged model implements the
+  caption's explicit COPASI parameters (`0.204` and `0.408 1/day`) verbatim, as
+  these are the values that reproduce the published steady states and
+  2x-4x percentage reductions.
+* **Deterministic formulation (no IIV or residual error).** Godfrey et al.
+  (2014) constructed a deterministic COPASI model without between-subject
+  variability or residual error; all `ini()` parameters are therefore wrapped
+  in `fixed()`.
+* **Supplementary material and errata check.** The paper's supplementary
+  document (`Table S1` and `Figures S1-S3`) contains only in vitro glycation
+  adduct data and ETD mass spectra for ApoA1 hotspot peptides (R27, R123,
+  R149) and no additional kinetic equations or COPASI files. PubMed and
+  Crossref were checked on 2026-12-30; no errata or corrigenda have been
+  published for this article.

@@ -76,7 +76,7 @@ str(readModelDb("McCarthy_2016_mefloquine_mouse")()$population)
 | Growth-and-kill ODE with onset `(1 - exp(-klag * t))` | n/a | PK/PD modeling; Results-section ODE |
 | `lkgrow` (`G`) | 0.0312 1/h | Table 2, G |
 | `lemax` (`Dmax`) | 0.189 1/h | Table 2, Dmax |
-| `lklag` (`k`) | 0.00892 1/h | Table 2, k |
+| `lkkill_lag` (`k`) | 0.00892 1/h | Table 2, k |
 | `lic50` | 0.768 ug/mL | Table 2, IC50 |
 | `lhill` (`H`) | 1.81 | Table 2, H |
 | `lrbase` (`BL`) | 0.376 % | Table 2, BL |

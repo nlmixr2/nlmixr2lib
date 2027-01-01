@@ -1,0 +1,10 @@
+names:
+- uptake
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: uptake.'
+example_models:
+- Aoki_2024_intratarget_microdosing_pbpk.R
+- Arav_2023_levodopa.R
+- Bihorel_2026_aflibercept.R
+gloss: process word
+section: Processes

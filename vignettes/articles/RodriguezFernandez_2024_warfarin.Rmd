@@ -75,8 +75,8 @@ this paper**: Rodriguez-Fernandez 2024 fixes it wholesale from Reyes-Gonzalez
 | `lkel_22` | 0.0130 1/h | Reyes-Gonzalez 2020, Methods (\*2/\*2) |
 | `lkel_2n` | 0.0090 1/h | Reyes-Gonzalez 2020, Methods (\*2/\*n) |
 | `lkel_nn` | 0.0075 1/h | Reyes-Gonzalez 2020, Methods (\*n/\*n) |
-| `lmtt1` | 27.2 h (1.13 d) | Table 2 (FIX); hour equivalent from Results, "Base population PK/PD model" |
-| `lmtt2` | 110.9 h (4.62 d) | Table 2 (FIX); hour equivalent from Results, "Base population PK/PD model" |
+| `lmtt_coag_s` | 27.2 h (1.13 d) | Table 2 (FIX); hour equivalent from Results, "Base population PK/PD model" |
+| `lmtt_coag_l` | 110.9 h (4.62 d) | Table 2 (FIX); hour equivalent from Results, "Base population PK/PD model" |
 | `lrbase_ga` | 1.78 | Table 2, Baseline G/A |
 | `lrbase_gg` | 1.84 | Table 2, Baseline G/G |
 | `lrbase_aa` | 2.18 | Table 2, Baseline A/A |

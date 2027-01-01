@@ -46,7 +46,7 @@ pharmacodynamic estimates of Table 3 and the pharmacokinetic values of Table 2.
 * **Tumor.** The proliferating volume `cycling_cells` grows by Gompertz growth
   scaled to the lesion's own baseline, `(alpha - beta * log(v / v0)) * v`
   (Equation 2). Cytotoxic drugs move cells at rate `Q_gamma` into a
-  three-compartment death chain (`damaged_cells1..3`, rate `kk`). Microtubule
+  three-compartment death chain (`damaged_cells1..3`, rate `damage_transit`). Microtubule
   agents and the direct bevacizumab effect move cells at rate `Q_rho` into a
   reversibly injured pool (`injured_cells`), which empties at rate `kkinj`; a
   fraction `p` repairs and returns to proliferation and the rest enters the
@@ -57,7 +57,7 @@ pharmacodynamic estimates of Table 3 and the pharmacokinetic values of Table 2.
   paclitaxel and docetaxel share one microtubule term, each with the second
   drug weighted relative to the first.
 * **Vascular normalisation.** A second copy of the bevacizumab PK, lagged by
-  `tau`, multiplies both kill rates by `1 + w * C_bev(t - tau)`.
+  `tlag_vascular_normalization`, multiplies both kill rates by `1 + w * C_bev(t - tau)`.
 * **Observation.** The lesion longest diameter (mm) is that of a sphere holding
   the total volume (Equation 3), with Monolix `combined1` residual error.
 
@@ -313,7 +313,7 @@ lesion and the stochastic cohort below reproduce that optimum. The Methods text
 says that bevacizumab *followed* the chemotherapy, but the Results and
 Discussion describe bevacizumab given *before* pemetrexed-cisplatin, and only
 the latter reproduces an optimum near 0.4 day: the delayed vascular
-normalisation (`tau` = 0.254 day) then coincides with the short pemetrexed
+normalisation (`tlag_vascular_normalization` = 0.254 day) then coincides with the short pemetrexed
 exposure. The chemotherapy is therefore delayed by the gap here.
 
 ```{r gap-typical}
@@ -472,5 +472,5 @@ the baseline sizes or the time of the final assessment.
   random effects from the population distribution. The improvement is
   computed on the final lesion volume relative to concomitant dosing. A
   lesion that the ODE solver cannot finish at any gap (a very fast death
-  chain, `kk` in the tens of thousands per day) is left out of every gap, so
+  chain, `damage_transit` in the tens of thousands per day) is left out of every gap, so
   the gaps compare the same lesions.

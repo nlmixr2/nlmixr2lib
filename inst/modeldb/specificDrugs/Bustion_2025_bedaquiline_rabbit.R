@@ -89,6 +89,8 @@ Bustion_2025_bedaquiline_rabbit <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmaxpc", "lmaxpc_m2")
+
   ini({
     # Rabbit plasma PK (Bustion 2025 Table 1, BDQ column; footnote a: two
     # compartments, linear elimination, 1 transit compartment, metabolite (M2)

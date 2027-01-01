@@ -50,7 +50,7 @@ Kim_2017_tegafur_rat <- function() {
   # measured concentration (Kim 2017 equation 4 acts on the amount), which is
   # why it is `precursor_5fu` rather than a `central_5fu`-style state with an
   # invented volume. `precursor_<metab>` is registered in
-  # inst/references/compartment-names.md; this model is its founding example.
+  # data-raw/registers/compartments/; this model is its founding example.
 
   covariateData <- list(
     CONMED_SDT = list(

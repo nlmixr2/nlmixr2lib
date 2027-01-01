@@ -52,7 +52,6 @@ Ying_2024_dioxin_pbpk <- function() {
     "breastfeed",
     "dose_daily",
     "dur_bf",
-    "f_ab",
     "f_liver_max",
     "f_liver_min",
     "k_half",
@@ -133,7 +132,7 @@ Ying_2024_dioxin_pbpk <- function() {
     ke_hep <- 0.126
     label("Hepatic dioxin elimination rate constant ke (1/month)") # Ying 2024 Table S4 row 'ke' posterior mean = 0.126 (SD 0.06; prior log-normal GM 0.046, GSD 2.14)
 
-    ka_lipid <- 0.0066
+    kel_fecal_lipid <- 0.0066
     label("Lipid-partitioning intestinal elimination rate constant ka (1/month)") # Ying 2024 Table S4 row 'ka' posterior mean = 0.0066 (SD 0.0017; prior log-normal GM 0.0028, GSD 2.31)
 
     k_half <- 80.16
@@ -145,7 +144,7 @@ Ying_2024_dioxin_pbpk <- function() {
     f_liver_max <- 0.70
     label("Maximum fraction of body burden distributed to liver fmax (fraction)") # Ying 2024 Table S4 row 'fmax' posterior mean = 0.70 (SD 0.036; prior normal 0.7 +/- 0.045)
 
-    f_ab <- 0.97
+    fa_diet <- 0.97
     label("Fractional oral absorption of dietary dioxins fab (fraction)") # Ying 2024 Table S4 row 'fab' posterior mean = 0.97 (SD 0.008; prior normal 0.97 +/- 0.01)
 
     # -------------------------------------------------------------------
@@ -221,7 +220,7 @@ Ying_2024_dioxin_pbpk <- function() {
     #   dose_daily (pg/kg/day) * 30 (day/month) * f_ab / 1000 (pg/ng).
     # ===================================================================
     intake_bf <- milk_intake * milk_fat * milk_conc * 30 / 1000 / bw
-    intake_diet <- dose_daily * 30 * f_ab / 1000
+    intake_diet <- dose_daily * 30 * fa_diet / 1000
 
     if (t < dur_bf && breastfeed >= 0.5) {
       intake <- intake_bf
@@ -241,7 +240,7 @@ Ying_2024_dioxin_pbpk <- function() {
     # Elimination and growth-dilution fluxes (ng TEQ / kg bw / month).
     # ===================================================================
     hepatic_change <- ke_hep * cbody * hfactor
-    adipose_change <- ka_lipid * Ca * fvol_adipose
+    adipose_change <- kel_fecal_lipid * Ca * fvol_adipose
     bw_change <- (cbody / bw) * (bw - bw_old)
 
     # ===================================================================

@@ -844,7 +844,7 @@ therefore not packaged.
   than defects: `rx.<endpoint>.binom` is auto-created by rxode2 for a
   `dbinom()` endpoint and is reported as a residual-error parameter
   matching neither `propSd`/`addSd` nor a label, and the observation
-  variable (`bor`, `ae`, `htn`) is not `Cc` because these models predict
+  variable (`prob_bor`, `prob_ae`, `prob_hypertension`) is not `Cc` because these models predict
   an event probability, not a drug concentration. Renaming any of them
   would misdescribe the model: there is no residual-error parameter to
   name, because the source fits a fixed-effects `glm` in which all the
@@ -853,7 +853,7 @@ therefore not packaged.
   for a logistic exposure-response sister model -- raises the identical
   three warnings, so this is established practice in the registry rather
   than a new deviation. `CSS_NEMTA` is registered in
-  `inst/references/covariate-columns.md` in this same change and is not
+  `data-raw/registers/covariates/` in this same change and is not
   flagged.
 - The exposure-response models consume `CSS_NEMTA` as an input column.
   Generating it end-to-end for a new dosing scenario means simulating

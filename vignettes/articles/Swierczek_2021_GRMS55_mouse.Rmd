@@ -60,7 +60,7 @@ Equations 1-19.
 | `lka` (ka) | 1.49 1/h | Table 1(a) |
 | `lvc` (Vd/F) | 1.81 L/kg | Table 1(a) |
 | `lkel` (ke) | 4.59 1/h | Table 1(a) |
-| `ltau` (tau) | 0.405 h | Table 1(b) |
+| `lmtt_signal` (tau) | 0.405 h | Table 1(b) |
 | `lkout_tnf` / `_ifng` / `_il6` / `_il10` | 0.209 / 0.234 / 0.531 / 1.841 1/h | Table 1(b) |
 | `lic50_tnf` / `_ifng` / `_il6` | 7.97 / 12.27 / 13.40 mg/L | Table 1(b) |
 | `imax_tnf` / `_ifng` / `_il6` | 1 (fixed) | Section 2.5.1 |

@@ -226,6 +226,8 @@ Li_2025_amikacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("clcr_ref")
+
   ini({
     # ===== Structural PK (Li 2025 Table 4, final model; Eqs. 6 and 7) =====
     # Both typical values are standardised to a 70 kg adult, so they are the
@@ -237,8 +239,8 @@ Li_2025_amikacin <- function() {
     # Allometric exponents (Li 2025 Eq. 2 legend: "PWR is the empirical
     # coefficient, for CL is 0.75 and V is 1"). Declared empirical constants,
     # reported without SE / CI / bootstrap.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT / 70) for CL (unitless)")
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT / 70) for V (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT / 70) for CL (unitless)")
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT / 70) for V (unitless)")
 
     # Postmenstrual-age and creatinine-production constants (Li 2025 Table 4).
     # Both are reported as bare point estimates with "-" in every uncertainty
@@ -248,8 +250,8 @@ Li_2025_amikacin <- function() {
     # evidence they were held constant rather than estimated; Kage is in
     # addition a literature constant of the creatinine-production model that
     # Li 2025 cites to Allegaert 2008. See the vignette Errata section.
-    e_page_cl  <- fixed(0.032);   label("Linear slope of (PMA - 40 weeks) on CL, SLPCL (1/week)")
-    e_page_cpr <- fixed(0.00823); label("Age scaling constant of the creatinine production rate, Kage (1/year)")
+    cov_page_cl  <- fixed(0.032);   label("Linear slope of (PMA - 40 weeks) on CL, SLPCL (1/week)")
+    cov_page_cpr <- fixed(0.00823); label("Age scaling constant of the creatinine production rate, Kage (1/year)")
 
     # ===== IIV (Li 2025 Table 4) =====
     # Exponential (log-normal) random effects: V = tvV * exp(etaV),
@@ -269,7 +271,7 @@ Li_2025_amikacin <- function() {
     wt_ref    <- 70;  label("Adult standard body mass for allometric scaling (kg)")                  # Li 2025 Eq. 2 legend: "Weight_standard is 70 kg for adults"
     pma_ref   <- 40;  label("Reference postmenstrual age at term birth (week)")                     # Li 2025 Eqs. 3 and 5: (PMA - 40)
     age_ref   <- 40;  label("Adult reference age of the creatinine production rate (year)")         # Li 2025 Eq. 5: the "- 40" outside the (PMA - 40)/52 years conversion
-    cpr_adult <- 516; label("Adult male creatinine production rate; for a 70 kg reference (umol/h)")              # Li 2025 Methods: "the CPR was 516 umol.h-1" for "an individual mass of 70 kg in adult males"
+    kprod_creatinine_adult <- 516; label("Adult male creatinine production rate; for a 70 kg reference (umol/h)")              # Li 2025 Methods: "the CPR was 516 umol.h-1" for "an individual mass of 70 kg in adult males"
     clcr_ref  <- 6;   label("Adult normal creatinine clearance used to calibrate renal function; for a 70 kg reference (L/h)")  # Li 2025 Eq. 2-5 legend: "calibrated by CLcr of 6 L/h.per (70 kg)-1"
   })
 
@@ -283,14 +285,14 @@ Li_2025_amikacin <- function() {
     #   F_PMA = [1 + SLPCL * (PMA - 40)]
     # F_PMA = 1 at term birth (PMA = 40 weeks) and falls below 1 in preterm
     # infants (e.g. 0.747 at the cohort median PMA of 32.1 weeks).
-    fpma <- 1 + e_page_cl * (pma_wk - pma_ref)
+    fpma <- 1 + cov_page_cl * (pma_wk - pma_ref)
 
     # Li 2025 Eq. 5 -- creatinine production rate (umol/h per 70 kg):
     #   CPR = 516 * exp(Kage * ((PMA - 40) / 52 - 40))
     # The inner term is age in YEARS relative to term birth, (PMA - 40) / 52,
     # minus the 40-year adult reference age at which CPR = 516.
     age_yr <- (pma_wk - pma_ref) / 52
-    cpr    <- cpr_adult * exp(e_page_cpr * (age_yr - age_ref))
+    cpr    <- kprod_creatinine_adult * exp(cov_page_cpr * (age_yr - age_ref))
 
     # Li 2025 Eq. 4 -- renal function. CPR (umol/h per 70 kg) divided by serum
     # creatinine (umol/L) is creatinine clearance in L/h per 70 kg; Li 2025
@@ -305,8 +307,8 @@ Li_2025_amikacin <- function() {
     # ----- Individual PK parameters (Li 2025 Eqs. 6 and 7) -----
     #   CL = 1.43 * (WT / 70)^0.75 * F_PMA * RF * exp(etaCL)
     #   V  = 30.97 * (WT / 70)^1                * exp(etaV)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl * fpma * rf
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl * fpma * rf
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

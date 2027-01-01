@@ -159,15 +159,11 @@ Balla_2021_procainamide_rat_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "clintl",
-    "form",
-    "nfup",
-    "nmw",
-    "pp",
     "psin_napa",
     "psin_pa",
     "rmate",
-    "roct",
-    "sk"
+    "sf_uptake_active_kidney",
+    "sf_surface_area_ptc"
   )
 
   population <- list(
@@ -191,7 +187,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # Overall active-uptake fold change into the proximal-tubule cell
     # (Ract = PSact,vitD / PSact). 1 in control; fitted to 0.675 (CV 61.6%)
     # for the 1,25(OH)2D3-treated group (Table 3 footnote d, Eq A14).
-    roct <- fixed(1)
+    sf_uptake_active_kidney <- fixed(1)
     label("Active renal uptake fold change, Ract (unitless)")
     # rMATE1 protein-expression fold change scaling the apical renal intrinsic
     # clearance CLu,int,r. 1 in control; 0.312 for 1,25(OH)2D3 (Table 3 fn c).
@@ -203,7 +199,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     label("PA hepatic intrinsic clearance CLu,int (mL/min)")
     # Fraction of NAPA formation during hepatic elimination of PA (FNAPA).
     # Table 3: 0.562 control, 0.845 for 1,25(OH)2D3.
-    form <- fixed(0.562)
+    fm_napa <- fixed(0.562)
     label("Fraction of PA hepatic elimination forming NAPA, FNAPA (unitless)")
 
     # ---- Tissue-to-plasma partition coefficients, PA (Table 3, Control) ----
@@ -267,13 +263,13 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # with PK the permeability per unit surface area. PK = (PSin_pa - PP)*ROCT
     # + PP folds the active fold change ROCT into the active component only;
     # the kidney partition coefficient is then KpK = PK/PP * KpKpass.
-    pp <- fixed(0.00000031)
+    ps_passive_kidney <- fixed(0.00000031)
     label("Passive renal permeability per unit area, PSpas term (1/min/cm^2)")
     psin_pa <- fixed(0.0000009)
     label("PA total renal permeability per unit area at Ract=1 (1/min/cm^2)")
     psin_napa <- fixed(0.000000391)
     label("NAPA total renal permeability per unit area at Ract=1 (1/min/cm^2)")
-    sk <- fixed(397000)
+    sf_surface_area_ptc <- fixed(397000)
     label("Proximal-tubule-cell surface-area scaling SK (cm^2)")
     kp_kidney_passive_pa <- fixed(3.91)
     label("PA passive kidney partition coefficient fup/fu,kidney (unitless)")
@@ -283,11 +279,11 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # ---- Plasma free fractions and molecular weights ----
     fu <- fixed(0.87)
     label("PA plasma free fraction (unitless)")
-    nfup <- fixed(0.688)
+    fu_napa <- fixed(0.688)
     label("NAPA plasma free fraction (unitless)")
     mw <- fixed(235.325)
     label("PA molecular weight (g/mol)")
-    nmw <- fixed(277.362)
+    mw_napa <- fixed(277.362)
     label("NAPA molecular weight (g/mol)")
 
     # ---- Residual error (not reported in Balla 2021; nominal) ----
@@ -340,7 +336,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     QS4 <- GFR * 0.55
     Qloh <- GFR * 0.33
     QCD <- GFR * 0.18
-    QU <- GFR * 0.02
+    q_urine <- GFR * 0.02
     FractionGFRVol <- GFR / QK
     Vglm <- 0.08
     Vrbl <- 0.375
@@ -350,7 +346,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     VS4 <- Vglm * FractionGFRVol * 0.55
     Vloh <- Vglm * FractionGFRVol * 0.33
     Vcd <- Vglm * FractionGFRVol * 0.18
-    Vu <- 1.44
+    v_urine <- 1.44
     Vptc <- 1.03
     CLrabs <- 0.96 * Qloh
     NCLrabs <- 0.96 * Qloh
@@ -361,10 +357,10 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     NCLintK <- clint_renal_base_napa * rmate
     # Basolateral permeability with the active fold change ROCT folded into
     # the active component, and the resulting kidney partition coefficient.
-    PK <- (psin_pa - pp) * roct + pp
-    NPK <- (psin_napa - pp) * roct + pp
-    KpK <- PK / pp * kp_kidney_passive_pa
-    NKpK <- NPK / pp * kp_kidney_passive_napa
+    PK <- (psin_pa - ps_passive_kidney) * sf_uptake_active_kidney + ps_passive_kidney
+    NPK <- (psin_napa - ps_passive_kidney) * sf_uptake_active_kidney + ps_passive_kidney
+    KpK <- PK / ps_passive_kidney * kp_kidney_passive_pa
+    NKpK <- NPK / ps_passive_kidney * kp_kidney_passive_napa
 
     # ================================================================
     # Concentrations (amount / volume). Blood/tissue amounts are in ug;
@@ -391,7 +387,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     Crbl <- renalblood / Vrbl
     Cloh <- loh / Vloh
     Ccd <- cd / Vcd
-    Cur <- urine / Vu
+    c_urine <- urine / v_urine
 
     Nven <- venous_napa / VVE
     Nlung <- lung_napa / VG
@@ -414,7 +410,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     Nrbl <- renalblood_napa / Vrbl
     Nloh <- loh_napa / Vloh
     Ncd <- cd_napa / Vcd
-    Nur <- urine_napa / Vu
+    c_urine_napa <- urine_napa / v_urine
 
     # ================================================================
     # Procainamide (PA) whole-body ODEs (ADAPT XP(1)-XP(23)). Each d/dt is the
@@ -422,7 +418,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # the state is an amount; dosing is an IV bolus into `venous`.
     # ================================================================
     d/dt(venous) <- QC * Cart + QL * Cliv / kp_liver + QB * Cbr / kp_brain +
-      (QK - QU) * Crbl + QH * Che / kp_heart + QM * Cmu / kp_muscle +
+      (QK - q_urine) * Crbl + QH * Che / kp_heart + QM * Cmu / kp_muscle +
       QA * Cad / kp_adipose + QSk * Csk / kp_skin + QBo * Cbo / kp_bone - Q * Cven
     d/dt(lung) <- Q * (Cven - Clung / kp_lung)
     d/dt(arterial) <- Q * (Clung / kp_lung - Cart)
@@ -430,7 +426,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
       (QS * (Cart - Csp / kp_spleen) + QI * (Cart - Cgu / kp_gut)) / QL - Cliv / kp_liver) -
       clintl * fu / kp_liver * Cliv
     d/dt(brain) <- QB * (Cart - Cbr / kp_brain)
-    d/dt(ptc) <- fu * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) +
+    d/dt(ptc) <- fu * PK * 60 * sf_surface_area_ptc * Vptc * (Crbl - Cptc / KpK) +
       CLrabs * Cs23 - CLintK * fu / kp_kidney_passive_pa * Cptc
     d/dt(heart) <- QH * (Cart - Che / kp_heart)
     d/dt(spleen) <- QS * (Cart - Csp / kp_spleen)
@@ -446,11 +442,11 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(s23) <- QS4 * Cs1c - Qloh * Cs23 +
       CLintK * fu / kp_kidney_passive_pa * Cptc - CLrabs * Cs23
     d/dt(renalblood) <- (QK - fu * GFR) * Cgl -
-      fu * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) - (QK - QU) * Crbl
+      fu * PK * 60 * sf_surface_area_ptc * Vptc * (Crbl - Cptc / KpK) - (QK - q_urine) * Crbl
     d/dt(loh) <- Qloh * Cs23 - QCD * Cloh
-    d/dt(cd) <- QCD * Cloh - QU * Ccd
-    d/dt(urine) <- QU * (Ccd - Cur)
-    d/dt(ae) <- QU * Cur
+    d/dt(cd) <- QCD * Cloh - q_urine * Ccd
+    d/dt(urine) <- q_urine * (Ccd - c_urine)
+    d/dt(ae) <- q_urine * c_urine
 
     # ================================================================
     # N-acetylprocainamide (NAPA) whole-body ODEs (ADAPT XP(24)-XP(46)).
@@ -458,17 +454,17 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # with the ug-to-ug molar correction NMW/MW.
     # ================================================================
     d/dt(venous_napa) <- QC * Nart + QL * Nliv / kp_liver_napa + QB * Nbr / kp_brain_napa +
-      (QK - QU) * Nrbl + QH * Nhe / kp_heart_napa + QM * Nmu / kp_muscle_napa +
+      (QK - q_urine) * Nrbl + QH * Nhe / kp_heart_napa + QM * Nmu / kp_muscle_napa +
       QA * Nad / kp_adipose_napa + QSk * Nsk / kp_skin_napa + QBo * Nbo / kp_bone_napa - Q * Nven
     d/dt(lung_napa) <- Q * (Nven - Nlung / kp_lung_napa)
     d/dt(arterial_napa) <- Q * (Nlung / kp_lung_napa - Nart)
-    d/dt(liver_napa) <- form * clintl * fu / kp_liver * Cliv * nmw / mw +
+    d/dt(liver_napa) <- fm_napa * clintl * fu / kp_liver * Cliv * mw_napa / mw +
       QL * (Nart -
         (QS * (Nart - Nsp / kp_spleen_napa) + QI * (Nart - Ngu / kp_gut_napa)) / QL -
-        Nliv / kp_liver_napa) - clint_hepatic_napa * nfup / kp_liver_napa * Nliv
+        Nliv / kp_liver_napa) - clint_hepatic_napa * fu_napa / kp_liver_napa * Nliv
     d/dt(brain_napa) <- QB * (Nart - Nbr / kp_brain_napa)
-    d/dt(ptc_napa) <- nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) +
-      NCLrabs * Ns23 - NCLintK * nfup / kp_kidney_passive_napa * Nptc
+    d/dt(ptc_napa) <- fu_napa * NPK * 60 * sf_surface_area_ptc * Vptc * (Nrbl - Nptc / NKpK) +
+      NCLrabs * Ns23 - NCLintK * fu_napa / kp_kidney_passive_napa * Nptc
     d/dt(heart_napa) <- QH * (Nart - Nhe / kp_heart_napa)
     d/dt(spleen_napa) <- QS * (Nart - Nsp / kp_spleen_napa)
     d/dt(gut_napa) <- QI * (Nart - Ngu / kp_gut_napa)
@@ -477,17 +473,17 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(skin_napa) <- QSk * (Nart - Nsk / kp_skin_napa)
     d/dt(bone_napa) <- QBo * (Nart - Nbo / kp_bone_napa)
     d/dt(glom_napa) <- QK * (Nart - Ngl)
-    d/dt(s1a_napa) <- nfup * GFR * Ngl - QS2 * Ns1a
+    d/dt(s1a_napa) <- fu_napa * GFR * Ngl - QS2 * Ns1a
     d/dt(s1b_napa) <- QS2 * Ns1a - QS3 * Ns1b
     d/dt(s1c_napa) <- QS3 * Ns1b - QS4 * Ns1c
     d/dt(s23_napa) <- QS4 * Ns1c - Qloh * Ns23 +
-      NCLintK * nfup / kp_kidney_passive_napa * Nptc - NCLrabs * Ns23
-    d/dt(renalblood_napa) <- (QK - nfup * GFR) * Ngl -
-      nfup * NPK * 60 * sk * Vptc * (Nrbl - Nptc / NKpK) - (QK - QU) * Nrbl
+      NCLintK * fu_napa / kp_kidney_passive_napa * Nptc - NCLrabs * Ns23
+    d/dt(renalblood_napa) <- (QK - fu_napa * GFR) * Ngl -
+      fu_napa * NPK * 60 * sf_surface_area_ptc * Vptc * (Nrbl - Nptc / NKpK) - (QK - q_urine) * Nrbl
     d/dt(loh_napa) <- Qloh * Ns23 - QCD * Nloh
-    d/dt(cd_napa) <- QCD * Nloh - QU * Ncd
-    d/dt(urine_napa) <- QU * (Ncd - Nur)
-    d/dt(ae_napa) <- QU * Nur
+    d/dt(cd_napa) <- QCD * Nloh - q_urine * Ncd
+    d/dt(urine_napa) <- q_urine * (Ncd - c_urine_napa)
+    d/dt(ae_napa) <- q_urine * c_urine_napa
 
     # ---- Observations: venous-plasma concentrations (ug/mL) ----
     Cc <- Cven

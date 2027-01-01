@@ -82,7 +82,7 @@ virological responders and were fitted (Table 1); the two non-responders
 |---|---|---|
 | ODE system (T, H, I1, I2, V, A) | Eq. 1 | as printed |
 | Pre-treatment steady state (I20, T0, beta2, pH, phi) | Methods, Model parameter estimations and initial conditions | as printed, with C = cV |
-| `lbeta_infect` (beta1) | Methods; Table 1 footnote | 1e-8 mL/(IU day), fixed |
+| `lkinfect_fast` (beta1) | Methods; Table 1 footnote | 1e-8 mL/(IU day), fixed |
 | `lprod_virus_fast`, `lprod_virus_slow` (p1, p2) | Methods; Table 1 footnote | 10 IU/cell/day, fixed |
 | `lkdeg_infected` (delta) | Methods | 0.002 /day, fixed |
 | `lkprol_target`, `lkdeg_target` (pT, deltaT) | Methods | 0.001 /day each |

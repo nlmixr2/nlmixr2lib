@@ -1,0 +1,416 @@
+---
+title: "Praziquantel (Obura 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Praziquantel (Obura 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Obura_2026_praziquantel"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1128/mbio.02512-26> (open access; PMCID `PMC13850076`)
+
+Obura and colleagues characterise praziquantel (PZQ) pharmacokinetics in
+preschool-aged children. Children aged 1-4 years from the Praziquantel in
+Preschoolers (PIP) phase II trial in Uganda were randomised to 40 mg/kg once or
+80 mg/kg given as two 40 mg/kg doses 3 h apart. Their sparse samples were pooled
+with the intensive samples of 60 children aged 3-8 years from the SIMI study
+(Bustinduy 2016, packaged as `Bustinduy_2016_praziquantel`), who received 40 or
+60 mg/kg once. A two-compartment model with first-order absorption and an
+absorption lag was fitted to total PZQ (*R* + *S* enantiomers) with the
+non-parametric NPAG algorithm in Pmetrics 2.1.1. Clearance and central volume
+were scaled to a 14 kg child with allometric exponents fixed at 0.75 and 1; no
+other covariate was retained.
+
+# Population
+
+`r ui$population$n_subjects` children from two studies contributed 1,007 plasma
+samples (69, or 6.8%, below the 0.01 mg/L limit of quantification). Table 1 of
+the paper gives the baseline characteristics:
+
+* PIP (n = 190): age 1-4.2 years (arm means 2.8 and 2.7 years), weight 8.7-21.5 kg
+  (arm means 13.6 and 13.4 kg), 87 female. Samples at 0, 1.5, 3, 4 and 6 h after
+  the first dose.
+* SIMI (n = 60): age 3-8 years (arm means 6.4 and 6.3 years), weight 15-34 kg
+  (arm means 21.8 and 23.0 kg), 38 female. Samples at 0, 1, 2, 4, 6, 12 and 24 h.
+
+All children had active intestinal *Schistosoma mansoni* infection confirmed by
+Kato-Katz, and each was fed a meal of local foods before dosing. The same
+information is available programmatically via
+`readModelDb("Obura_2026_praziquantel")()$population`.
+
+# Source trace
+
+| Model element | Value in the model | Source location |
+|---|---|---|
+| Structure: gut, central, peripheral amounts | `depot`, `central`, `peripheral1` ODEs | Methods, Structural model development, Eqs. 1-3 |
+| Allometric CL and V, reference 14 kg | `(WT/14)^0.75`, `(WT/14)^1` | Eq. 2; Methods ("Allometric exponents were fixed to 0.75 and 1"); Table 2 footnote |
+| Observation `Y1 = A2 / Vc` | `Cc <- central / vc` | Eq. 4 |
+| `ka` | 2.14 1/h (mean; median 1.19), CV 88.70% | Table 2 |
+| `Tlag` | 1.19 h (mean; median 0.73), CV 84.99% | Table 2 |
+| `Vpop` (14 kg) | 223.57 L (mean; median 142.68), CV 87.53% | Table 2 |
+| `kcp` | 10.84 1/h (mean; median 12.41), CV 51.81% | Table 2 |
+| `kpc` | 9.18 1/h (mean; median 8.60), CV 72.23% | Table 2 |
+| `Clpop` (14 kg) | 307.97 L/h (mean; median 223.02), CV 78.63% | Table 2 |
+| Bioavailability | fixed at 1 (not estimated) | Eqs. 1-4 contain no F |
+| IIV | `omega^2 = log(CV^2 + 1)` from each Table 2 CV% | Table 2 (CV% = SD / mean) |
+| Residual error | proportional, fixed(0) | Results ("A proportional error model ..."); value not printed |
+| Covariates not retained | age, sex, regimen | Methods, Structural model development; Results |
+
+Table 2 CV% is SD / mean on the linear scale; the check below confirms this for
+each row, which is the premise of the log-normal approximation used for the
+inter-individual variability.
+
+```{r table2-check}
+tab2 <- tibble::tribble(
+  ~parameter, ~median, ~mean, ~sd, ~cv_pct,
+  "ka", 1.19, 2.14, 1.90, 88.70,
+  "Tlag", 0.73, 1.19, 1.01, 84.99,
+  "Vpop", 142.68, 223.57, 195.69, 87.53,
+  "kcp", 12.41, 10.84, 5.62, 51.81,
+  "kpc", 8.60, 9.18, 6.63, 72.23,
+  "Clpop", 223.02, 307.97, 242.17, 78.63
+) |>
+  mutate(cv_from_sd_over_mean = 100 * sd / mean)
+# Rounding of the printed SD and mean (2 decimals on ka and Tlag) admits ~0.15
+# percentage points; a CV computed on another scale would miss by tens.
+stopifnot(max(abs(tab2$cv_from_sd_over_mean - tab2$cv_pct)) < 0.15)
+knitr::kable(tab2, digits = 2, caption = "Table 2 of Obura 2026 with CV% recomputed as SD / mean.")
+```
+
+# Deterministic structural checks
+
+The typical child weighs 14 kg, the allometric reference.
+
+```{r typical}
+mod <- readModelDb("Obura_2026_praziquantel")
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_profile <- function(wt, doses, times = seq(0, 24, by = 0.01)) {
+  ev <- data.frame(
+    id = 1L, time = c(doses$time, times),
+    amt = c(doses$amt, rep(0, length(times))),
+    evid = c(rep(1L, nrow(doses)), rep(0L, length(times))),
+    cmt = "depot", WT = wt
+  )
+  ev$cmt[ev$evid == 0L] <- "central"
+  ev <- ev[order(ev$time, -ev$evid), ]
+  as.data.frame(rxode2::rxSolve(
+    mod_typ, ev,
+    addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  ))
+}
+
+wt0 <- 14
+d40 <- 40 * wt0
+s40 <- typ_profile(wt0, data.frame(time = 0, amt = d40))
+s40b <- typ_profile(wt0, data.frame(time = 3, amt = d40))
+s80 <- typ_profile(wt0, data.frame(time = c(0, 3), amt = d40))
+
+auc <- function(s) PKNCA::pk.calc.auc.last(conc = s$Cc, time = s$time)
+
+# 1. Mass balance with F = 1: the terminal half-life is about 1.1 h, so 24 h
+#    after a 1.19 h lag is about 20 half-lives and AUC(0-24) recovers Dose/CL.
+mb_err <- abs(auc(s40) / (d40 / 307.97) - 1)
+stopifnot(mb_err < 0.005)
+
+# 2. The split 80 mg/kg regimen is the superposition of two 40 mg/kg doses
+#    3 h apart (the model is linear).
+sup_err <- max(abs(s80$Cc - (s40$Cc + s40b$Cc)))
+stopifnot(sup_err < 1e-6 * max(s80$Cc))
+
+# 3. Nothing reaches plasma before the lag time.
+stopifnot(all(s40$Cc[s40$time < 1.19 - 1e-9] == 0))
+
+# 4. Allometry: at the same mg/kg dose, AUC scales as (WT/14)^(1 - 0.75).
+s40_28 <- typ_profile(28, data.frame(time = 0, amt = 40 * 28))
+allo_ratio <- auc(s40_28) / auc(s40)
+stopifnot(abs(allo_ratio / 2^0.25 - 1) < 0.005)
+
+tibble::tibble(
+  Check = c(
+    "AUC(0-24) recovers Dose/CL at 40 mg/kg, 14 kg (rel. error)",
+    "80 mg/kg split dose = superposition of two 40 mg/kg doses (max abs. diff, mg/L)",
+    "AUC ratio 28 kg vs 14 kg at 40 mg/kg (expected 2^0.25 = 1.189)"
+  ),
+  Value = c(signif(mb_err, 3), signif(sup_err, 3), signif(allo_ratio, 5))
+) |>
+  knitr::kable(caption = "Deterministic structural checks (all gated).")
+```
+
+The typical 14 kg child peaks at `r round(max(s40$Cc), 3)` mg/L after 40 mg/kg
+and at `r round(max(s80$Cc), 3)` mg/L after the split 80 mg/kg regimen.
+
+```{r typical-plot, fig.cap = "Typical-value total PZQ profiles for a 14 kg child after 40 mg/kg once and 80 mg/kg as two 40 mg/kg doses 3 h apart."}
+bind_rows(
+  mutate(s40, regimen = "40 mg/kg"),
+  mutate(s80, regimen = "80 mg/kg (2 x 40 mg/kg, 3 h apart)")
+) |>
+  filter(time <= 12) |>
+  ggplot(aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  labs(x = "Time after first dose (h)", y = "Total PZQ (mg/L)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort
+
+Subject-level data are not public. The cohort reproduces the two PIP arms, which
+are the arms for which the paper reports exposure, plus the two SIMI arms for the
+concentration-time figure. Weights are drawn from normal distributions with the
+Table 1 arm means and redrawn when outside the arm's Table 1 range (a weight band
+is a definition, so it is never clamped). The standard deviations are not
+reported and are assumed (2.4 kg for PIP, 4 kg for SIMI). Doses are given per kg;
+PIP actually used weight-band fixed doses whose bands are not printed.
+
+Inter-individual random effects are drawn in base R from the model's omega
+matrix and supplied as event-data columns, with `omega = NA` in the solve, so the
+cohort is the same on every machine regardless of rxode2 version or solver
+thread count.
+
+```{r cohort}
+set.seed(20261230)
+
+draw_wt <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- stats::rnorm(n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+arms <- tibble::tribble(
+  ~treatment, ~study, ~n, ~wt_mean, ~wt_sd, ~wt_lo, ~wt_hi, ~mgkg, ~ndose,
+  "PIP 40 mg/kg", "PIP", 200L, 13.6, 2.4, 8.7, 19.4, 40, 1L,
+  "PIP 80 mg/kg", "PIP", 200L, 13.4, 2.4, 8.9, 21.5, 40, 2L,
+  "SIMI 40 mg/kg", "SIMI", 100L, 21.8, 4.0, 15.0, 30.0, 40, 1L,
+  "SIMI 60 mg/kg", "SIMI", 100L, 23.0, 4.0, 15.1, 34.0, 60, 1L
+)
+
+subj <- arms |>
+  rowwise() |>
+  reframe(
+    treatment = treatment, study = study, mgkg = mgkg, ndose = ndose,
+    WT = draw_wt(n, wt_mean, wt_sd, wt_lo, wt_hi)
+  ) |>
+  mutate(id = row_number())
+
+omega <- rxode2::rxode(mod)$omega
+eta <- matrix(stats::rnorm(nrow(subj) * nrow(omega)), ncol = nrow(omega)) %*% chol(omega)
+colnames(eta) <- rownames(omega)
+subj <- bind_cols(subj, as.data.frame(eta))
+
+obs_times <- sort(unique(c(seq(0, 6, by = 0.1), seq(6.25, 24, by = 0.25))))
+
+doses <- subj |>
+  rowwise() |>
+  reframe(id = id, time = c(0, 3)[seq_len(ndose)], amt = mgkg * WT, evid = 1L, cmt = "depot")
+obs <- tidyr::expand_grid(id = subj$id, time = obs_times) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+
+events <- bind_rows(doses, obs) |>
+  left_join(select(subj, id, treatment, WT, all_of(colnames(eta))), by = "id") |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  omega = NA, addlKeepsCov = FALSE,
+  keep = c("treatment", "WT"), returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+# The eta columns were used: individual clearance differs between subjects.
+stopifnot(stats::sd(log(sim$cl[sim$time == 0])) > 0.3)
+```
+
+# Simulated concentration-time profiles
+
+The paper's Figure 3 is a visual predictive check of the pooled data; the
+observations are not available, so the figure below shows the simulated
+5th, 50th and 95th percentiles by arm.
+
+```{r vpc, fig.cap = "Simulated total PZQ percentiles (5th, 50th, 95th) by arm; compare with the shape of Figure 3 of Obura 2026."}
+sim |>
+  filter(time <= 12) |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc), p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(x = "Time after first dose (h)", y = "Total PZQ (mg/L)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+AUC0-24 is the exposure metric the paper links to cure. It is computed with
+PKNCA for each simulated child over 0-24 h from the first dose (covering both
+doses of the split regimen).
+
+```{r pknca}
+conc_nca <- sim |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, treatment, time, Cc)
+stopifnot(all(tapply(conc_nca$time, conc_nca$id, min) == 0))
+
+dose_nca <- doses |>
+  left_join(select(subj, id, treatment), by = "id") |>
+  select(id, treatment, time, amt)
+
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id),
+  intervals = intervals
+))
+nca_long <- as.data.frame(nca)
+stopifnot(nrow(nca_long) > 0, !anyNA(nca_long$PPORRES))
+
+nca_long |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    median = stats::median(PPORRES),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q75 = stats::quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  rename("Arm" = treatment, "NCA parameter" = PPTESTCD, "Median" = median, "Q1" = q25, "Q3" = q75) |>
+  knitr::kable(digits = 3, caption = "Simulated NCA by arm (AUC0-24 in mg*h/L, Cmax in mg/L, Tmax in h).")
+```
+
+# Comparison against published exposure
+
+The Results report the median (IQR) total AUC0-24 from the Bayesian posterior
+parameters of the PIP children: 2.16 (1.10-2.87) mg\*h/L after 40 mg/kg and 3.66
+(2.22-6.04) mg\*h/L after 80 mg/kg.
+
+```{r nca-compare}
+pip_auc <- nca_long |>
+  filter(PPTESTCD == "auclast", grepl("^PIP", treatment))
+
+published <- data.frame(treatment = c("PIP 40 mg/kg", "PIP 80 mg/kg"), auclast = c(2.16, 3.66))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = select(pip_auc, treatment, PPTESTCD, PPORRES),
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, digits = 3, caption = "Simulated median AUC0-24 vs the medians reported in the Results. * differs by more than 20%.")
+
+iqr_tab <- pip_auc |>
+  group_by(treatment) |>
+  summarise(
+    sim_median = stats::median(PPORRES),
+    sim_q1 = stats::quantile(PPORRES, 0.25),
+    sim_q3 = stats::quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  mutate(
+    pub_median = c(2.16, 3.66), pub_q1 = c(1.10, 2.22), pub_q3 = c(2.87, 6.04),
+    sim_spread = sim_q3 / sim_q1, pub_spread = pub_q3 / pub_q1,
+    pct_diff_median = 100 * (sim_median / pub_median - 1)
+  )
+iqr_tab |>
+  rename(
+    "Arm" = treatment, "Sim median" = sim_median, "Sim Q1" = sim_q1, "Sim Q3" = sim_q3,
+    "Paper median" = pub_median, "Paper Q1" = pub_q1, "Paper Q3" = pub_q3,
+    "Sim Q3/Q1" = sim_spread, "Paper Q3/Q1" = pub_spread, "% diff median" = pct_diff_median
+  ) |>
+  knitr::kable(digits = 2, caption = "AUC0-24 centre and spread, simulated vs published (PIP arms).")
+
+# Centre: a mis-transcribed clearance, a lost allometric term or a dose error
+# moves the median by a factor; the 40 mg/kg arm sits about 14% low (see
+# text), so 30% admits that while still catching such errors.
+stopifnot(all(abs(iqr_tab$pct_diff_median) < 30))
+# Spread: the Q3/Q1 ratio is set by the clearance variability (CV 78.6%); a
+# variance read as an SD, or the reverse, would move it far outside this band.
+stopifnot(all(abs(iqr_tab$sim_spread / iqr_tab$pub_spread - 1) < 0.25))
+```
+
+The simulated median AUC0-24 is `r round(iqr_tab$sim_median[1], 2)` mg\*h/L after
+40 mg/kg (`r round(iqr_tab$pct_diff_median[1], 0)`% against the published 2.16) and
+`r round(iqr_tab$sim_median[2], 2)` mg\*h/L after 80 mg/kg
+(`r round(iqr_tab$pct_diff_median[2], 0)`% against 3.66). The interquartile
+spread is reproduced in both arms. The paper's AUC values come from the
+individual Bayesian posteriors of the children actually studied, dosed by weight
+band, whereas the simulation uses the population mean parameters with a
+log-normal approximation of the NPAG distribution and exact mg/kg dosing. The
+published 80 mg/kg median is only 1.7 times the 40 mg/kg median, whereas a linear
+model at exact mg/kg dosing gives a ratio near 2
+(`r round(iqr_tab$sim_median[2] / iqr_tab$sim_median[1], 2)` in this finite cohort of
+200 children per arm). The 40 mg/kg arm is therefore the one that
+falls further below its published value, and no single set of linear-model
+parameters can match both published medians.
+
+For context, the paper estimates that an AUC0-24 of 1.79 mg\*h/L gives an 85%
+probability of parasitological cure in children with fewer than 400 eggs per gram
+at baseline, and 11.41 mg\*h/L in those with heavier infection. In the simulated
+PIP cohort, `r round(100 * mean(pip_auc$PPORRES[pip_auc$treatment == "PIP 40 mg/kg"] >= 1.79))`%
+of the 40 mg/kg arm and
+`r round(100 * mean(pip_auc$PPORRES[pip_auc$treatment == "PIP 80 mg/kg"] >= 1.79))`%
+of the 80 mg/kg arm reach 1.79 mg\*h/L.
+
+# Assumptions and deviations
+
+* **Mean, not median, as the typical value.** NPAG returns a discrete
+  non-parametric distribution. Table 2 reports its mean, median, SD and CV%. The
+  model uses the mean, as do the other NPAG praziquantel models in the package
+  (`Bustinduy_2016_praziquantel`, `Bustinduy_2020_praziquantel`). The mean vector
+  reproduces the published AUC0-24 medians and IQRs above. AUC0-24 is set almost
+  entirely by clearance, so the median vector (Clpop 223.02 instead of 307.97 L/h)
+  would raise every simulated AUC by the factor 307.97 / 223.02 = 1.38, putting the
+  80 mg/kg median about 30% and the 40 mg/kg median about 20% above the published
+  values.
+* **Log-normal approximation of the IIV.** Each Table 2 CV% is carried as
+  `omega^2 = log(CV^2 + 1)`. A log-normal cannot represent the full shape of the
+  non-parametric distribution, and the correlations between parameters are not
+  reported, so the model has none.
+* **Residual error unreported.** The paper states that a proportional error model
+  described the residual variability and that the data were weighted by the
+  reciprocal of the assay variance, but it prints neither value. The model carries
+  `propSd = fixed(0)`. The Methods also say that assay-specific (per-study)
+  residual error models were tested, without saying whether one was retained.
+* **Bioavailability.** Not estimated, so clearance and volume are apparent
+  (CL/F, V/F) and `lfdepot` is fixed at log(1).
+* **Population-level bias.** The authors note bias in the population predictions
+  (Figure 2A) and ran their own Monte Carlo simulations (Figure 5) from the
+  individual Bayesian posteriors, which are not published. Simulations from this
+  model use the population distribution and are therefore not the paper's
+  Figure 5 simulation. Figure 5 also depends on the PIP weight-band fixed doses,
+  which are not printed, so it is not reproduced here.
+* **Exposure-response models not encoded.** Table 4 gives odds ratios for
+  parasitological and antigenic cure per doubling of AUC0-24, adjusted for baseline
+  egg count or CAA, but no intercepts. Figure 4 plots the fitted curves for light
+  and heavy infection, a two-category split that Table 4's continuous covariate
+  does not define. The curves cannot be rebuilt from what is printed, so only the
+  PK model is packaged.
+* **Virtual cohort.** Weight SDs are assumed (2.4 kg PIP, 4 kg SIMI), and the
+  weights are redrawn when outside the Table 1 range. Doses are exact mg/kg rather
+  than PIP's weight bands.
+* **Errata.** A EuropePMC search on 2026-12-30 found no erratum or correction for
+  this article.

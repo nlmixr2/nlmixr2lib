@@ -1,0 +1,65 @@
+names:
+- crossarm_efficiency
+type: paper-named-param
+role: 'Efficiency with which the second arm of a bound bivalent antibody binds a further target on the same or the opposing cell surface, relative to binding from solution, in the tumour-immunity platform models. Always suffixed with the target and then the antibody (`crossarm_efficiency_pd1_nivo`).'
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+notes: 'The platform papers write it `chi`.'
+former_names:
+- name: chi_cd47_acd47_3d
+  now: crossarm_efficiency_cd47_acd47_3d
+  models: 1
+  step: greek-letters
+- name: chi_cea_cibis
+  now: crossarm_efficiency_cea_cibis
+  models: 1
+  step: greek-letters
+- name: chi_ctla4_actla4
+  now: crossarm_efficiency_ctla4_actla4
+  models: 5
+  step: greek-letters
+- name: chi_ctla4_ipi
+  now: crossarm_efficiency_ctla4_ipi
+  models: 5
+  step: greek-letters
+- name: chi_pd1
+  now: crossarm_efficiency_pd1_apd1
+  models: 1
+  step: greek-letters
+- name: chi_pd1_apd1
+  now: crossarm_efficiency_pd1_apd1
+  models: 5
+  step: greek-letters
+- name: chi_pd1_nivo
+  now: crossarm_efficiency_pd1_nivo
+  models: 4
+  step: greek-letters
+- name: chi_pd1_pembro
+  now: crossarm_efficiency_pd1_pembro
+  models: 1
+  step: greek-letters
+- name: chi_pdl1
+  now: crossarm_efficiency_pdl1_apdl1
+  models: 1
+  step: greek-letters
+- name: chi_pdl1_apdl1
+  now: crossarm_efficiency_pdl1_apdl1
+  models: 5
+  step: greek-letters
+- name: chi_pdl1_atezo
+  now: crossarm_efficiency_pdl1_atezo
+  models: 3
+  step: greek-letters
+- name: chi_pdl1_durv
+  now: crossarm_efficiency_pdl1_durv
+  models: 3
+  step: greek-letters
+gloss: canonical cross-arm binding efficiency of a bivalent antibody
+section: Paper-named mechanistic parameters

@@ -190,13 +190,13 @@ Zhou_2022_simurosertib <- function() {
 
     # Covariate exponents: Table 3 and Equation 7 (power functions centred
     # on the analysis-data-set medians, Equation 4).
-    e_crcl_cl <- 0.325
+    cov_crcl_cl <- 0.325
     label("Power exponent of CrCL/90.45 on CL/F (unitless)") # Table 3 'Covariate exponent for creatinine clearance on CL/F' 0.325 (RSE 15%)
-    e_wt_cl <- 0.484
+    cov_wt_cl <- 0.484
     label("Power exponent of WT/65.95 on CL/F (unitless)") # Table 3 'Covariate exponent for body weight on CL/F' 0.484 (RSE 21.8%)
-    e_wt_vc <- 0.867
+    cov_wt_vc <- 0.867
     label("Power exponent of WT/65.95 on Vc/F (unitless)") # Table 3 'Covariate exponent for body weight on Vc/F' 0.867 (RSE 11.4%)
-    e_wt_q <- 0.938
+    cov_wt_q <- 0.938
     label("Power exponent of WT/65.95 on Q/F (unitless)") # Table 3 'Covariate exponent for body weight on Q/F' 0.938 (RSE 15.7%)
 
     # IIV: Table 3 reports %CV; the footnote converts with
@@ -211,9 +211,9 @@ Zhou_2022_simurosertib <- function() {
   })
   model({
     # Equation 7 covariate model (references 90.45 mL/min and 65.95 kg)
-    cl <- exp(lcl + etalcl) * (CRCL / 90.45)^e_crcl_cl * (WT / 65.95)^e_wt_cl
-    vc <- exp(lvc) * (WT / 65.95)^e_wt_vc
-    q <- exp(lq) * (WT / 65.95)^e_wt_q
+    cl <- exp(lcl + etalcl) * (CRCL / 90.45)^cov_crcl_cl * (WT / 65.95)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 65.95)^cov_wt_vc
+    q <- exp(lq) * (WT / 65.95)^cov_wt_q
     vp <- exp(lvp)
     mtt <- exp(lmtt + etalmtt)
 

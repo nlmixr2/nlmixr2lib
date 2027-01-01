@@ -68,13 +68,13 @@ The same information is available programmatically via
 | derived `ka` (1/h) | 0.43 | 0.51 | Table 2 / Table 3 'KA (h-1)' |
 | `lcl` (CL/F, L/h) | `log(15.6)` | `log(15.5)` | Table 2 / Table 3 |
 | `lvc` (V2/F, L) | `log(284)` | `log(301)` | Table 2 / Table 3 |
-| `lcmpr` (MPR) | `log(0.401)` | -- | Table 2 |
+| `lratio_milk_plasma` (MPR) | `log(0.401)` | -- | Table 2 |
 | `lv_milk` (V3/F, L) | -- | `fixed(log(0.03))` | Table 3; Methods 2.6 (30 mL) |
 | `lk_central_milk` (K23, 1/h) | -- | `fixed(log(1))` | Table 3; Methods 2.6 |
 | `lk_milk_central` (K32, 1/h) | -- | `log(24800)` | Table 3 |
 | `etalcl` | 0.0249 | 0.029 | Table 2 / Table 3 omega^2 CL/F |
 | `etalvc` | 0.163 | 0.106 | Table 2 / Table 3 omega^2 V2/F |
-| `etalcmpr` | 0.153 | -- | Table 2 omega^2 MPR |
+| `etalratio_milk_plasma` | 0.153 | -- | Table 2 omega^2 MPR |
 | `etalk_milk_central` | -- | 0.328 | Table 3 omega^2 K32 |
 | `propSd` | `sqrt(0.0128)` = 0.11314 | `sqrt(0.0138)` = 0.11747 | Table 2 / Table 3 sigma^2 plasma |
 | `propSd_Cmilk` | `sqrt(0.0404)` = 0.20100 | `sqrt(0.0392)` = 0.19799 | Table 2 / Table 3 sigma^2 breast milk |
@@ -163,7 +163,7 @@ etas_a <- tibble(
   id = seq_len(n_sub),
   etalcl = draw_eta(n_sub, 0.0249),
   etalvc = draw_eta(n_sub, 0.163),
-  etalcmpr = draw_eta(n_sub, 0.153)
+  etalratio_milk_plasma = draw_eta(n_sub, 0.153)
 )
 etas_b <- tibble(
   id = seq_len(n_sub),

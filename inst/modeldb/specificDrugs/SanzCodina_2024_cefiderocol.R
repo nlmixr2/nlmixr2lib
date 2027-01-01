@@ -82,7 +82,7 @@ SanzCodina_2024_cefiderocol <- function() {
     # one combined error model'). nlmixr2 needs a parameter per endpoint, so
     # each shared estimate is carried on every endpoint it applies to.
     propSd <- 0.0585; label("Proportional residual error, total plasma cefiderocol (fraction)") # Table 2, row 'Propplasma (CV%)' = 5.85 (RSE 6.9%)
-    propSd_Cunbound <- 0.0585; label("Proportional residual error, unbound plasma cefiderocol (fraction)") # Table 2, row 'Propplasma (CV%)' = 5.85; same plasma estimate as propSd
+    propSd_Cc_unbound <- 0.0585; label("Proportional residual error, unbound plasma cefiderocol (fraction)") # Table 2, row 'Propplasma (CV%)' = 5.85; same plasma estimate as propSd
     propSd_Cadipose <- 0.303; label("Proportional residual error, subcutaneous adipose tissue (fraction)") # Table 2, row 'Proptissue (CV%)' = 30.3 (RSE 13.5%)
     addSd_Cadipose <- 2.3; label("Additive residual error, subcutaneous adipose tissue (mg/L)") # Table 2, row 'Addtissue (mg/L)' = 2.3 (RSE 5.6%)
     propSd_Cmuscle <- 0.303; label("Proportional residual error, skeletal muscle tissue (fraction)") # Table 2, row 'Proptissue (CV%)' = 30.3; same tissue estimate as propSd_Cadipose
@@ -116,13 +116,13 @@ SanzCodina_2024_cefiderocol <- function() {
     #    microdialysis. The paper fitted microdialysate as the integral of the
     #    tissue curve over each collection interval; these outputs are the
     #    instantaneous tissue concentrations.
-    Cunbound <- central / vc
-    Cc <- Cunbound / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
     Cadipose <- kp_adipose * peripheral1 / vp
     Cmuscle <- kp_muscle * peripheral1 / vp
 
     Cc ~ prop(propSd)
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
     Cadipose ~ add(addSd_Cadipose) + prop(propSd_Cadipose)
     Cmuscle ~ add(addSd_Cmuscle) + prop(propSd_Cmuscle)
   })

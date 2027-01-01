@@ -116,7 +116,7 @@ Huang_2024_pralurbactam_mouse <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

@@ -75,6 +75,8 @@ Lu_2015_dcds5017a_cyno <- function() {
     notes = "32 monkeys received DCDS5017A and 20 received unconjugated MMAE (Lu 2015 Methods 'Pharmacokinetic Data in Cynomolgus Monkeys' and Results). DCDS5017A is the cynomolgus-cross-reactive anti-CD79b surrogate ADC with an mc-vc-PABC-MMAE linker-drug and average DAR ~3.5. Fitted with the ITS-MCPEM algorithm in S-ADAPT 1.57 with below-LLOQ data handled as censored. The model has no covariates: volumes and clearances are absolute values for a monkey of about 2.5 kg, and doses in mg/kg must be converted to nmol with an assumed body weight."
   )
 
+  paper_specific_parameters <- c("fdar0", "fdar1", "fdar2", "fdar3", "fdar4", "fdar5", "fdar6", "fdar7", "fdar8")
+
   ini({
     # ADC (all DAR species share Vc, Vp, CLd and the proteolytic Vmax / Km)
     lvmax <- log(0.0407)

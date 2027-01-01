@@ -70,11 +70,11 @@ comment naming its source location. They are collected here for review.
 | `lq` (Q/F)               | 45.2 L/h   | Table 2, TVQ/F |
 | `lvp` (V3/F)             | 1460 L     | Table 2, TVV3/F |
 | `ltlag` (ALAG1)          | 0.265 h    | Table 2, TVALAG1 |
-| `e_dis_pv_cl`            | 1.54       | Table 2, PV on CL/F; footnote b |
-| `e_crcl_cl`              | 0.294      | Table 2, CLcr on CL/F; footnote b |
-| `e_dis_pv_vc`            | 1.87       | Table 2, PV on V2/F; footnote c |
-| `e_wt_vc`                | 0.727      | Table 2, Weight on V2/F; footnote c |
-| `e_dose_vc`              | -0.279     | Table 2, Dose on V2/F; footnote c |
+| `cov_dis_pv_cl`            | 1.54       | Table 2, PV on CL/F; footnote b |
+| `cov_crcl_cl`              | 0.294      | Table 2, CLcr on CL/F; footnote b |
+| `cov_dis_pv_vc`            | 1.87       | Table 2, PV on V2/F; footnote c |
+| `cov_wt_vc`                | 0.727      | Table 2, Weight on V2/F; footnote c |
+| `cov_dose_vc`              | -0.279     | Table 2, Dose on V2/F; footnote c |
 | `etalcl` variance        | 0.255      | Table 2, omega-squared CL/F |
 | `etalvc` variance        | 0.383      | Table 2, omega-squared V2/F |
 | `etalcl`-`etalvc` covariance | 0.197  | Table 2, COV CL/F-V2/F |
@@ -179,11 +179,11 @@ first/second body-weight tertile boundaries printed in the Figure 2 caption
 (64.6 and 77.0 kg) against the 70.1 kg reference.
 
 ```{r v2f-magnitudes}
-e_dose_vc <- -0.279
-e_wt_vc <- 0.727
+cov_dose_vc <- -0.279
+cov_wt_vc <- 0.727
 
-v2f_dose <- (c(200, 400, 500) / 400)^e_dose_vc
-v2f_wt <- (c(64.6, 70.1, 77.0) / 70.1)^e_wt_vc
+v2f_dose <- (c(200, 400, 500) / 400)^cov_dose_vc
+v2f_wt <- (c(64.6, 70.1, 77.0) / 70.1)^cov_wt_vc
 
 magnitudes <- dplyr::bind_rows(
   tibble::tibble(
@@ -215,7 +215,7 @@ CLcr ratio, and all three must be simultaneously satisfiable by one common
 normal-function reference.
 
 ```{r renal-consistency}
-e_crcl_cl <- 0.294
+cov_crcl_cl <- 0.294
 bands <- tibble::tribble(
   ~band, ~auc_ratio, ~lower, ~upper,
   "Mild (60 to 90)", 1.10, 60, 90,
@@ -224,7 +224,7 @@ bands <- tibble::tribble(
 ) |>
   dplyr::mutate(
     # AUC ratio = (CLcr_band / CLcr_normal)^(-0.294)
-    crcl_ratio = auc_ratio^(-1 / e_crcl_cl),
+    crcl_ratio = auc_ratio^(-1 / cov_crcl_cl),
     # The normal-function CLcr that would place this band's implied value
     # exactly at its lower / upper boundary.
     ref_min = lower / crcl_ratio,
@@ -617,7 +617,7 @@ stopifnot(
 Recovering both published clearances through a full solve is a strong check:
 it exercises the absorption rate, the lag time, both disposition compartments
 and the covariate model together, and it is sensitive to a transcription error
-in any of `lcl`, `e_dis_pv_cl`, `e_crcl_cl`, `lq` or `lvp`.
+in any of `lcl`, `cov_dis_pv_cl`, `cov_crcl_cl`, `lq` or `lvp`.
 
 ## Weight and dose: the two Discussion claims about Cmax and AUC
 

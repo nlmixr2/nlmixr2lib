@@ -72,13 +72,13 @@ is in `inst/modeldb/endogenous/Wang_2020_daidzein_equol_rat_pbpk.R`.
 | Cardiac output `QC`, flow fractions | 5.38 L/h; 0.151 / 0.099 / 0.51 / 0.17 / 0.07 | Table 1; SI1 Blood flow rates |
 | Daidzein partitions (`PIDAI`,`PLDAI`,`PRDAI`,`PSDAI`,`PFDAI`) | 1.62 / 1.62 / 1.62 / 0.58 / 44.75 | Table 1; SI1 Physicochemical (DeJongh 1997) |
 | S-equol partitions (`PLEQU`,`PREQU`,`PSEQU`,`PFEQU`) | 2.44 / 2.44 / 0.72 / 96.29 | Table 1; SI1 Physicochemical |
-| Absorption/transfer (`Ka`,`Kb`,`Ksl`,`Kll`) | 3.43 / 3.43 / 0.464 / 3.43 /h | SI1 absorption/transfer rates |
+| Absorption/transfer (`Ka`,`Kb`,`k_small_intestine_large_intestine`,`k_large_intestine_liver_equol`) | 3.43 / 3.43 / 0.464 / 3.43 /h | SI1 absorption/transfer rates |
 | Microbial DHD/S-equol/O-DMA `Vmax` | 0.35 / 0.28 / 0.04 umol/h/g feces | Table 2 |
 | Microbial DHD/S-equol/O-DMA `Km` | 1.69 / 1.08 / 2.42 uM | Table 2 |
 | S-equol glucuronidation `Vmax` (G1/G2) | 11.02 / 10.61 nmol/min/mg S9 | Table 3 |
 | S-equol glucuronidation `Km` (G1/G2) | 22.48 / 13.72 uM | Table 3 |
 | Daidzein SI/liver phase-II kinetics | SI1 values (Islam 2014) | SI1 Kinetic parameters |
-| S9 protein yields (`S9SI`, `VLS9`) | 38.6 / 143 mg/g | SI1 (Cubitt 2011; Punt 2008) |
+| S9 protein yields (`s9_protein_small_intestine`, `s9pgl`) | 38.6 / 143 mg/g | SI1 (Cubitt 2011; Punt 2008) |
 | `d/dt(li_lumen)` microbiota MM conversions | n/a | SI1 Main model dynamics |
 | S-equol sub-model ODEs | n/a | SI1 Sub-model dynamics: S-equol |
 

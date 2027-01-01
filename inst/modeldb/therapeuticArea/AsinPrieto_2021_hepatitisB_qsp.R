@@ -85,8 +85,37 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     "PC_LN"
   )
   paper_specific_parameters <- c(
-    "kinf",
-    "n_pb"
+    "k_infection_hepatocyte",
+    "n_transit_plasmablast",
+    "k_recruitment_ctl",
+    "hep_total",
+    "kprol_ctl",
+    "kexh_ctla",
+    "pdc_ratio",
+    "ctla_ratio",
+    "nk_ratio",
+    "ctla_max_lv",
+    "treg_max_lv",
+    "ctla_max_ln",
+    "kpl_lv_hbv",
+    "klv_pl_hbsag",
+    "kpl_lv_hbsag",
+    "klv_ln_dca",
+    "kpl_lv_ctla",
+    "klv_pl_alt",
+    "kln_pl_ctla",
+    "kln_pl_pc",
+    "klytic_ctl",
+    "ifna50_hbv",
+    "ifng50_hbv",
+    "hbv50_dc",
+    "hbsag50_ifna",
+    "slp_ifna_nk",
+    "hbv50_ctl_prol",
+    "treg50_ctl_exh",
+    "ctl50_treg_prol",
+    "dc50_ctl_prol",
+    "dc50_bcell_prol"
   )
 
   # What each ODE state holds, in what units, in what matrix. Transcribed
@@ -246,10 +275,10 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     v_lnode <- 730  ; label("Lymph nodes volume (mL)")                                             # Table S1 V_LN
 
     # ---- Inoculum (Table S2 HBV_LV initial condition) --------------------
-    hbv0 <- 0.67 ; label("Initial liver HBV inoculum; 0 = uninfected baseline (virion/mL)")    # Table S2 HBV_LV = 0.67 virions/mL
+    rbase_hbv <- 0.67 ; label("Initial liver HBV inoculum; 0 = uninfected baseline (virion/mL)")    # Table S2 HBV_LV = 0.67 virions/mL
 
     # ---- Synthesis, proliferation, recruitment & activation (Table S1) ---
-    kinf          <- 3e-10     ; label("Hepatocyte infection rate constant (mL/virion/day)")               # Table S1 k_inf
+    k_infection_hepatocyte          <- 3e-10     ; label("Hepatocyte infection rate constant (mL/virion/day)")               # Table S1 k_inf
     ksyn_HBV      <- 315       ; label("HBV synthesis rate constant by infected hepatocytes (virion/cell/day)") # Table S1 k_syn_HBV
     ksyn_HBsAg    <- 45165     ; label("HBsAg synthesis rate constant by infected hepatocytes (molecule/cell/day)") # Table S1 k_syn_HBsAg
     kact_DC       <- 0.2       ; label("Naive DC activation rate constant (1/day)")                         # Table S1 k_act_DC
@@ -267,7 +296,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     kprod_anti_hbs <- 1.2e9     ; label("Anti-HBs production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBs
     kprod_anti_hbc <- 1.2e9     ; label("Anti-HBc production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBc
     ksyn_CTL      <- 1000      ; label("CTL production in the lymph node (cell/mL/day)")                    # Table S1 k_syn_CTL
-    krec_ctl      <- 0.1       ; label("CTL recruitment by activated DC in the lymph node (cell/cell/day)") # Table S1 k_rec_CTL
+    k_recruitment_ctl      <- 0.1       ; label("CTL recruitment by activated DC in the lymph node (cell/cell/day)") # Table S1 k_rec_CTL
     kact_CTL      <- 1e-4      ; label("CTL activation by activated DC in the lymph node (mL/cell/day)")    # Table S1 k_act_CTL
     ksyn_Bcell    <- 200       ; label("Naive B-cell daily production (cell/mL/day)")                       # Table S1 k_syn_Bcell
     kact_Bcell    <- 1         ; label("Activation of B cells (1/day)")                                     # Table S1 k_act_Bcell
@@ -293,12 +322,12 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     kdeath_CTL    <- 0.102     ; label("Natural death of CTL precursors in the lymph node (1/day)")         # Table S1 k_death_CTL
     kdeath_Bcell  <- 0.2       ; label("Natural death of naive B cells (1/day)")                            # Table S1 k_death_Bcell
     mtt_pb        <- 50        ; label("Mean transit time of plasmablasts (day)")                           # Table S1 MTT_PB
-    n_pb          <- 5         ; label("Number of plasmablast transit compartments (unitless)")             # Table S1 N_PB
+    n_transit_plasmablast          <- 5         ; label("Number of plasmablast transit compartments (unitless)")             # Table S1 N_PB
     kdeath_PB     <- 0.1       ; label("Natural death of plasmablasts (1/day)")                             # Table S1 k_death_PB
     kdeath_PC     <- 0.1       ; label("Natural death of plasma cells in plasma and lymph node (1/day)")    # Table S1 k_death_PC
 
     # ---- Maximum concentrations and ratios (Table S1) --------------------
-    hep_tot       <- 1.33e8    ; label("Total liver hepatocytes (cell/mL)")                                 # Table S1 Hep_tot
+    hep_total       <- 1.33e8    ; label("Total liver hepatocytes (cell/mL)")                                 # Table S1 Hep_tot
     pdc_ratio     <- 0.36      ; label("Fraction of pDC among activated DC (unitless)")                     # Table S1 pDC_RATIO
     ctla_ratio    <- 0.65      ; label("Fraction of activated CTL that are IFN-gamma+ (unitless)")          # Table S1 CTL*_RATIO
     nk_ratio      <- 0.5       ; label("Fraction of activated NK that are TRAIL+ (unitless)")               # Table S1 NK_RATIO
@@ -330,7 +359,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     hbsag50_ifna    <- 2.2e11    ; label("Liver HBsAg inhibiting 50% of DC-induced IFN-alpha synthesis (molecule/mL)") # Table S1 HBsAg_LV_50_IFNa
     slp_ifna_nk     <- 5.25      ; label("Fractional change in NK activation per unit IFN-alpha (mL/pg)")   # Table S1 SLP_IFNa_NK
     hbv50_ctl_prol  <- 10        ; label("HBV triggering 50% of maximal CTL proliferation (virion/mL)")     # Table S1 HBV_50_CTL_prol
-    gamma_ctl       <- 4         ; label("Shape parameter of HBV effect on CTL proliferation (unitless)")   # Table S1 gamma_CTL
+    hill_ctl       <- 4         ; label("Shape parameter of HBV effect on CTL proliferation (unitless)")   # Table S1 gamma_CTL
     treg50_ctl_exh  <- 1e6       ; label("Treg triggering 50% of maximal CTL exhaustion (cell/mL)")         # Table S1 Treg_50_CTL_exh
     ctl50_treg_prol <- 1e6       ; label("Activated CTL triggering 50% of maximal Treg proliferation (cell/mL)") # Table S1 CTL_50_Treg_prol
     dc50_ctl_prol   <- 1         ; label("Activated DC triggering 50% of maximal CTL proliferation in lymph node (cell/mL)") # Table S1 DC_50_CTL_prol
@@ -339,7 +368,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
 
   model({
     # ---- Algebraic species (Appendix 1 eq 1, 11, 13) ---------------------
-    Hep_LV <- hep_tot - iHep_LV                                                   # eq 1
+    Hep_LV <- hep_total - iHep_LV                                                   # eq 1
     NKtrail_LV <- nk_ratio * NKa_LV                                               # eq 11
     CTLifng_LV <- ctla_ratio * CTLa_LV                                            # eq 13
 
@@ -358,21 +387,21 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
 
     # Hill enablers (exponent 4 as printed in eq 6, 7, 14, 17, 37, 40, 41)
     act_DC_HBV <- HBV_LV^4 / (HBV_LV^4 + hbv50_dc^4)                              # eq 6, 7
-    prol_CTL_HBV <- HBV_LV^gamma_ctl / (HBV_LV^gamma_ctl + hbv50_ctl_prol^gamma_ctl) # eq 14
+    prol_CTL_HBV <- HBV_LV^hill_ctl / (HBV_LV^hill_ctl + hbv50_ctl_prol^hill_ctl) # eq 14
     exh_Treg <- Treg_LV^4 / (Treg_LV^4 + treg50_ctl_exh^4)                        # eq 14, 15
     prol_Treg_CTL <- CTLa_LV^4 / (CTLa_LV^4 + ctl50_treg_prol^4)                  # eq 17
     prol_CTL_DC <- DCa_LN^4 / (DCa_LN^4 + dc50_ctl_prol^4)                        # eq 37
     act_Bcell_DC <- DCa_LN^4 / (DCa_LN^4 + dc50_bcell_prol^4)                     # eq 40, 41
-    ktr_PB <- n_pb / mtt_pb                                                       # eq 41-47
+    ktr_PB <- n_transit_plasmablast / mtt_pb                                                       # eq 41-47
 
     # ---- Liver (eq 2-18) ----------------------------------------------------
-    d/dt(iHep_LV) <- kinf * HBV_LV * Hep_LV - kdeath_Hep * iHep_LV -
+    d/dt(iHep_LV) <- k_infection_hepatocyte * HBV_LV * Hep_LV - kdeath_Hep * iHep_LV -
       klytic_ctl * CTLa_LV * iHep_LV - klytic_nk * NKtrail_LV * iHep_LV          # eq 2
     d/dt(dHep_LV) <- kdeath_Hep * (Hep_LV + iHep_LV) +
       klytic_ctl * CTLa_LV * iHep_LV + klytic_nk * NKtrail_LV * iHep_LV -
       kdeath_dHep * dHep_LV                                                       # eq 3
     d/dt(HBV_LV) <- ksyn_HBV * repl_HBV * iHep_LV * inh_IFN -
-      kinf * HBV_LV * Hep_LV - klv_pl_hbv * HBV_LV +
+      k_infection_hepatocyte * HBV_LV * Hep_LV - klv_pl_hbv * HBV_LV +
       kpl_lv_hbv * HBV_PL * v_plasma / v_liver - kdeg_HBV * HBV_LV                       # eq 4
     d/dt(HBsAg_LV) <- ksyn_HBsAg * iHep_LV * inh_IFN - klv_pl_hbsag * HBsAg_LV +
       kpl_lv_hbsag * HBsAg_PL * v_plasma / v_liver - kdeg_HBsAg * HBsAg_LV              # eq 5
@@ -427,7 +456,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
 
     # ---- Lymph node (eq 35-47) ---------------------------------------------
     d/dt(DCa_LN) <- klv_ln_dca * DCa_LV * v_liver / v_lnode - kdeath_DC * DCa_LN         # eq 35
-    d/dt(CTL_LN) <- ksyn_CTL + krec_ctl * DCa_LN - kdeath_CTL * CTL_LN -
+    d/dt(CTL_LN) <- ksyn_CTL + k_recruitment_ctl * DCa_LN - kdeath_CTL * CTL_LN -
       kact_CTL * CTL_LN * DCa_LN                                                  # eq 36
     # eq 37: lymph-node efflux acts on CTLa_LN (mass balance with eq 27).
     d/dt(CTLa_LN) <- kact_CTL * CTL_LN * DCa_LN +
@@ -454,7 +483,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     # ---- Initial conditions (Table S2) -------------------------------------
     iHep_LV(0) <- 0
     dHep_LV(0) <- 40000
-    HBV_LV(0) <- hbv0
+    HBV_LV(0) <- rbase_hbv
     HBsAg_LV(0) <- 0
     DC_LV(0) <- 19200
     DCa_LV(0) <- 0

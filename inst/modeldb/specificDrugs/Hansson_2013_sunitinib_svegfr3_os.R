@@ -1,5 +1,5 @@
 Hansson_2013_sunitinib_svegfr3_os <- function() {
-  description <- "Parametric overall-survival (Weibull TTE) model in adults with imatinib-resistant gastrointestinal stromal tumours (GIST) on sunitinib. The hazard for death is a Weibull baseline (lam_haz, alfa_haz) modulated log-linearly by the model-predicted relative change in soluble VEGFR-3 (sVEGFR-3) from individual baseline and by observed baseline tumour size (sum of longest diameters, SLD). The sVEGFR-3 time course is simulated in-model as a one-compartment indirect-response turnover with simple-Imax inhibition of Kin driven by the per-cycle exposure summary auc = DOSE / CLI. A parallel Weibull censoring hazard (lam_cens, alfa_cens) is included so the model can drive prospective Kaplan-Meier simulations with censoring per the paper's published procedure. The model has no PK ODE and consumes individual posthoc upstream-PD parameters (BAS_SVEGFR3, MRT_SVEGFR3, EC50_SVEGFR3) and posthoc upstream-PK clearance (CLI) plus observed baseline tumour size (TUMSZ, mm) as data covariates. No IIV reported in the source for the OS or censoring hazard parameters."
+  description <- "Parametric overall-survival (Weibull TTE) model in adults with imatinib-resistant gastrointestinal stromal tumours (GIST) on sunitinib. The hazard for death is a Weibull baseline (haz_rate, haz_shape) modulated log-linearly by the model-predicted relative change in soluble VEGFR-3 (sVEGFR-3) from individual baseline and by observed baseline tumour size (sum of longest diameters, SLD). The sVEGFR-3 time course is simulated in-model as a one-compartment indirect-response turnover with simple-Imax inhibition of Kin driven by the per-cycle exposure summary auc = DOSE / CLI. A parallel Weibull censoring hazard (lam_cens, alfa_cens) is included so the model can drive prospective Kaplan-Meier simulations with censoring per the paper's published procedure. The model has no PK ODE and consumes individual posthoc upstream-PD parameters (BAS_SVEGFR3, MRT_SVEGFR3, EC50_SVEGFR3) and posthoc upstream-PK clearance (CLI) plus observed baseline tumour size (TUMSZ, mm) as data covariates. No IIV reported in the source for the OS or censoring hazard parameters."
   reference <- paste(
     "Hansson EK, Amantea MA, Westwood P, Milligan PA, Houk BE,",
     "French J, Karlsson MO, Friberg LE.",
@@ -78,7 +78,7 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
       source_name = "EC53"
     ),
     TUMSZ = list(
-      description = "Observed baseline tumor size (sum of longest diameters of target lesions, SLD, mm) at study entry; per-subject, time-fixed. Enters the OS hazard via a log-linear multiplier exp(e_tumbase_haz * TUMSZ).",
+      description = "Observed baseline tumor size (sum of longest diameters of target lesions, SLD, mm) at study entry; per-subject, time-fixed. Enters the OS hazard via a log-linear multiplier exp(cov_tumbase_haz * TUMSZ).",
       units = "mm",
       type = "continuous",
       reference_category = NULL,
@@ -106,17 +106,17 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # ----------------------------------------------------------------------
     # Overall-survival Weibull model parameter estimates from Hansson 2013
     # CPT Pharmacometrics Syst Pharmacol 2013;2:e84 Table 3 (Survival model
-    # column). Parameter convention: lam_haz (lambda) reported in 1/week in
+    # column). Parameter convention: haz_rate (lambda) reported in 1/week in
     # the paper; converted to 1/h via /24/7 so all rates carry units of
     # units$time = "h", consistent with Hansson_2013a / Hansson_2013b.
     # ----------------------------------------------------------------------
 
     # Weibull baseline-hazard scale (paper Table 3: lambda = 0.00596/week).
     # 0.00596 / 24 / 7 = 3.5476e-5 / h.
-    llam_haz  <- log(0.00596 / 24 / 7); label("Weibull OS baseline-hazard scale lambda; paper Table 3 = 0.00596/week, RSE 49% (1/h)")  # Table 3 Survival "lambda (per week)" = 0.00596
+    lhaz_rate  <- log(0.00596 / 24 / 7); label("Weibull OS baseline-hazard scale lambda; paper Table 3 = 0.00596/week, RSE 49% (1/h)")  # Table 3 Survival "lambda (per week)" = 0.00596
 
     # Weibull baseline-hazard shape (paper Table 3: alpha = 1.23, unitless).
-    lalfa_haz <- log(1.23);             label("Weibull OS baseline-hazard shape alpha; paper Table 3 = 1.23, RSE 6.9% (unitless)")     # Table 3 Survival "alpha" = 1.23
+    lhaz_shape <- log(1.23);             label("Weibull OS baseline-hazard shape alpha; paper Table 3 = 1.23, RSE 6.9% (unitless)")     # Table 3 Survival "alpha" = 1.23
 
     # Hazard log-linear coefficient on the relative change in sVEGFR-3 from
     # individual baseline (paper Eq. 6: hazard ~ exp(beta1 * sVEGFR-3_REL +
@@ -125,14 +125,14 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # hazard, i.e., worse survival -- consistent with the paper's
     # observation that "smaller decreases in sVEGFR-3 ... were associated
     # with an increased risk of death".
-    e_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3; paper Table 3 = 3.77, RSE 16% (unitless)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
+    cov_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3; paper Table 3 = 3.77, RSE 16% (unitless)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
 
     # Hazard log-linear coefficient on baseline tumor size (paper units:
     # 1/mm). Positive sign means that larger baseline tumor size
     # corresponds to higher hazard / worse survival -- consistent with the
     # paper's observation that "... larger baseline tumor size were
     # associated with an increased risk of death".
-    e_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size; paper Table 3 = 0.00237, RSE 28% (1/mm)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
+    cov_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size; paper Table 3 = 0.00237, RSE 28% (1/mm)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
 
     # ----------------------------------------------------------------------
     # Censoring Weibull (paper Figure 4 caption: "Censoring was described
@@ -141,8 +141,8 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # reported in 1/week and converted to 1/h via /24/7. No covariate
     # effects on the censoring hazard.
     # ----------------------------------------------------------------------
-    llam_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens; paper Table 3 = 0.0017/week, RSE 46% (1/h)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
-    lalfa_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens; paper Table 3 = 1.27, RSE 6.6% (unitless)")   # Table 3 Survival "alpha_cens" = 1.27
+    lhaz_rate_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens; paper Table 3 = 0.0017/week, RSE 46% (1/h)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
+    lhaz_shape_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens; paper Table 3 = 1.27, RSE 6.6% (unitless)")   # Table 3 Survival "alpha_cens" = 1.27
 
     # No IIV reported in the source for any of the OS or censoring
     # parameters (Table 3 Survival column has no IIV cV(%) row entries).
@@ -178,21 +178,21 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     bm_svegfr3 <- (svegfr3 - BAS_SVEGFR3) / BAS_SVEGFR3
 
     # 4. Back-transformed Weibull parameters for OS and censoring.
-    lam_haz   <- exp(llam_haz)
-    alfa_haz  <- exp(lalfa_haz)
-    lam_cens  <- exp(llam_cens)
-    alfa_cens <- exp(lalfa_cens)
+    haz_rate   <- exp(lhaz_rate)
+    haz_shape  <- exp(lhaz_shape)
+    haz_rate_cens  <- exp(lhaz_rate_cens)
+    haz_shape_cens <- exp(lhaz_shape_cens)
 
     # 5. OS Weibull hazard with log-linear covariate effects (paper Eq. 6):
-    #      h(t) = lam_haz * alfa_haz * (lam_haz * t)^(alfa_haz - 1)
+    #      h(t) = haz_rate * haz_shape * (haz_rate * t)^(haz_shape - 1)
     #             * exp(beta1 * sVEGFR-3_REL(t) + beta2 * Tumor_base)
-    #    A small time offset del = 1e-6 keeps the (lam_haz * t)^(alfa-1)
-    #    term finite at t = 0 when alfa_haz < 1 without affecting the
+    #    A small time offset del = 1e-6 keeps the (haz_rate * t)^(alfa-1)
+    #    term finite at t = 0 when haz_shape < 1 without affecting the
     #    integrated cumulative hazard for typical sub-cycle event times
     #    (the same numerical device used in Zecchin_2016_survival).
     del <- 1e-6
-    hazard_os <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
-      exp(e_svegfr3_haz * bm_svegfr3 + e_tumbase_haz * TUMSZ)
+    hazard_os <- haz_rate * haz_shape * (haz_rate * (t + del))^(haz_shape - 1) *
+      exp(cov_svegfr3_haz * bm_svegfr3 + cov_tumbase_haz * TUMSZ)
     d/dt(cumhaz_os) <- hazard_os
     cumhaz_os(0) <- 0
     sur_os <- exp(-cumhaz_os)
@@ -201,7 +201,7 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     #    parameterisation as the OS hazard; integrate to cumhaz_cens for
     #    prospective Kaplan-Meier simulations that apply censoring per the
     #    paper's published procedure.
-    hazard_cens <- lam_cens * alfa_cens * (lam_cens * (t + del))^(alfa_cens - 1)
+    hazard_cens <- haz_rate_cens * haz_shape_cens * (haz_rate_cens * (t + del))^(haz_shape_cens - 1)
     d/dt(cumhaz_cens) <- hazard_cens
     cumhaz_cens(0) <- 0
     sur_cens <- exp(-cumhaz_cens)

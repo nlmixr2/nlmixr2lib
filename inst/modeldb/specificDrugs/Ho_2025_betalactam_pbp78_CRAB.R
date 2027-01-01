@@ -78,7 +78,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
       reference_category = 0,
       notes = paste(
         "0 = HUMC1 wild type (MIC meropenem 32 mg/L, MIC polymyxin B 2 mg/L); 1 = HUMC1 delta-PBP7/8, the isogenic low-molecular-weight PBP7/8 (pbpG) knockout.",
-        "The knockout enters each drug's effective KC50 multiplicatively as kc50_eff = kc50 * exp(e_bact_kc50_<drug> * BACT), so BACT must be coded 0/1 with 0 as the wild-type reference; the beta is negative for every drug, i.e. knockout lowers the KC50 (greater potency).",
+        "The knockout enters each drug's effective KC50 multiplicatively as kc50_eff = kc50 * exp(cov_bact_kc50_<drug> * BACT), so BACT must be coded 0/1 with 0 as the wild-type reference; the beta is negative for every drug, i.e. knockout lowers the KC50 (greater potency).",
         "The paper modelled both isolates simultaneously and tested the PBP7/8 knockout as a covariate effect on KC50 (Methods, 'Mechanism-Based Mathematical Model'; Results, 'Mechanism-Based Model of PBP7/8 Effects').",
         "The off-target effects of the knockout were excluded with the complemented derivative HUMC1 delta-pbpG/pNLAC1[pbpG] (reference 16 of the source paper, Russo 2023, doi:10.1128/aac.01033-22)."
       )
@@ -115,13 +115,15 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10mutr", "time_generation_susceptible", "time_generation_resistant", "lk_division")
+
   ini({
     # ---- Bacterial growth and subpopulation structure (Table 1) ------------
     log10_cfumax <- 8.20; label("Maximum carrying-capacity population size (log10 CFU/mL)")                 # Table 1: LOGCFUmax = 8.20 (0.91%)
     log10_cfu0 <- 6.71; label("Starting inoculum (log10 CFU/mL)")                                          # Table 1: LOGINOC = 6.71 (0.38%)
     log10mutr <- 5.03; label("Negative log10 population mutation frequency; MUTR = 10^-log10mutr (unitless)") # Table 1: LOGMUTR = 5.03 (0.21%); eq S5-5: MUTR = 10^(-1*LOGMUTR)
-    mgts <- 75.3; label("Mean generation time of the susceptible (S) subpopulation (min)")                # Table 1: MGTS = 75.3 (0.51%)
-    mgtr <- 46.4; label("Mean generation time of the resistant (R) subpopulation (min)")                  # Table 1: MGTR = 46.4 (1.06%)
+    time_generation_susceptible <- 75.3; label("Mean generation time of the susceptible (S) subpopulation (min)")                # Table 1: MGTS = 75.3 (0.51%)
+    time_generation_resistant <- 46.4; label("Mean generation time of the resistant (R) subpopulation (min)")                  # Table 1: MGTR = 46.4 (1.06%)
 
     # KDiv, the fast state-2 -> state-1 division rate, is used in equations
     # S5-14/16/18/20 but is not reported in Table 1. It is a fixed structural
@@ -130,7 +132,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     # convention is used by Bulitta_2009_ceftazidime.R and the Mahadevan_2026
     # siblings in this package. Dynamics are governed by the slow generation
     # step (60/MGT), so the model is insensitive to the exact KDiv value.
-    lkdiv <- fixed(log(50)); label("Log fast division (state 2 -> state 1) rate constant KDiv; not rate-limiting (1/h)") # Bulitta 2009 (ref 29), not reported in Ho 2025
+    lk_division <- fixed(log(50)); label("Log fast division (state 2 -> state 1) rate constant KDiv; not rate-limiting (1/h)") # Bulitta 2009 (ref 29), not reported in Ho 2025
 
     # ---- Maximal killing rate constants, susceptible subpopulation (Table 1) ----
     kkill_mer_s <- 2.09; label("Maximal killing rate of the S subpopulation by meropenem (1/h)")           # Table 1: Kmax,S,MER = 2.09 (2.96%)
@@ -157,11 +159,11 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
 
     # ---- Effect of PBP7/8 knockout (BACT) on each drug KC50 (Table 1) -------
     # kc50_eff = kc50 * exp(beta * BACT); all beta negative (knockout lowers KC50).
-    e_bact_kc50_mer <- -0.80; label("Log fractional change in meropenem KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,MER = -0.80 (13.0%); calc. KO KC50 = 21.4
-    e_bact_kc50_imi <- -1.10; label("Log fractional change in imipenem KC50 from PBP7/8 knockout (unitless)")            # Table 1: betaKC50,IMI = -1.10 (10.4%); calc. KO KC50 listed as 6.6 (see vignette errata)
-    e_bact_kc50_atm <- -1.02; label("Log fractional change in aztreonam KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,ATM = -1.02 (19.1%); calc. KO KC50 = 28.3
-    e_bact_kc50_cef <- -0.89; label("Log fractional change in ceftazidime/avibactam KC50 from PBP7/8 knockout (unitless)") # Table 1: betaKC50,CEF = -0.89 (17.2%); calc. KO KC50 = 31.2
-    e_bact_kc50_pmb <- -0.50; label("Log fractional change in polymyxin B KC50 from PBP7/8 knockout (unitless)")         # Table 1: betaKC50,PMB = -0.50 (5.25%); calc. KO KC50 = 0.61
+    cov_bact_kc50_mer <- -0.80; label("Log fractional change in meropenem KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,MER = -0.80 (13.0%); calc. KO KC50 = 21.4
+    cov_bact_kc50_imi <- -1.10; label("Log fractional change in imipenem KC50 from PBP7/8 knockout (unitless)")            # Table 1: betaKC50,IMI = -1.10 (10.4%); calc. KO KC50 listed as 6.6 (see vignette errata)
+    cov_bact_kc50_atm <- -1.02; label("Log fractional change in aztreonam KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,ATM = -1.02 (19.1%); calc. KO KC50 = 28.3
+    cov_bact_kc50_cef <- -0.89; label("Log fractional change in ceftazidime/avibactam KC50 from PBP7/8 knockout (unitless)") # Table 1: betaKC50,CEF = -0.89 (17.2%); calc. KO KC50 = 31.2
+    cov_bact_kc50_pmb <- -0.50; label("Log fractional change in polymyxin B KC50 from PBP7/8 knockout (unitless)")         # Table 1: betaKC50,PMB = -0.50 (5.25%); calc. KO KC50 = 0.61
 
     # ---- Hill shape coefficients (Table 1) ---------------------------------
     hill_mer <- 0.91; label("Hill coefficient of meropenem killing (unitless)")                           # Table 1: HillMER = 0.91 (1.46%)
@@ -178,23 +180,23 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
 
   model({
     # ---- 1. Back-transforms and derived rate constants (equations S5-1,2,5) ----
-    kdiv <- exp(lkdiv)
+    k_division <- exp(lk_division)
     cfumax <- 10^log10_cfumax
     inoc <- 10^log10_cfu0
     mutr <- 10^(-log10mutr)
-    kgr_s <- 60 / mgts
-    kgr_r <- 60 / mgtr
+    kgr_s <- 60 / time_generation_susceptible
+    kgr_r <- 60 / time_generation_resistant
 
     # ---- 2. Initial subpopulation sizes (equations S5-6,7) -----------------
     ic_r <- inoc * mutr
     ic_s <- inoc - ic_r
 
     # ---- 3. Effective KC50 under PBP7/8 knockout (covariate on KC50) --------
-    kc50_mer_eff <- kc50_mer * exp(e_bact_kc50_mer * BACT)
-    kc50_imi_eff <- kc50_imi * exp(e_bact_kc50_imi * BACT)
-    kc50_atm_eff <- kc50_atm * exp(e_bact_kc50_atm * BACT)
-    kc50_cef_eff <- kc50_cef * exp(e_bact_kc50_cef * BACT)
-    kc50_pmb_eff <- kc50_pmb * exp(e_bact_kc50_pmb * BACT)
+    kc50_mer_eff <- kc50_mer * exp(cov_bact_kc50_mer * BACT)
+    kc50_imi_eff <- kc50_imi * exp(cov_bact_kc50_imi * BACT)
+    kc50_atm_eff <- kc50_atm * exp(cov_bact_kc50_atm * BACT)
+    kc50_cef_eff <- kc50_cef * exp(cov_bact_kc50_cef * BACT)
+    kc50_pmb_eff <- kc50_pmb * exp(cov_bact_kc50_pmb * BACT)
 
     # ---- 4. Per-drug Hill killing of each subpopulation (equations S5-10,11) ----
     kill_s <- kkill_mer_s * cmem^hill_mer / (kc50_mer_eff^hill_mer + cmem^hill_mer) +
@@ -214,13 +216,13 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
 
     # ---- 6. Bacterial life-cycle system (equations S5-14,16,18,20) ----------
     d/dt(bact_susceptible1) <-
-      repf * (kdiv * bact_susceptible2) - kgr_s * bact_susceptible1 - kill_s * bact_susceptible1
+      repf * (k_division * bact_susceptible2) - kgr_s * bact_susceptible1 - kill_s * bact_susceptible1
     d/dt(bact_susceptible2) <-
-      kgr_s * bact_susceptible1 - kdiv * bact_susceptible2 - kill_s * bact_susceptible2
+      kgr_s * bact_susceptible1 - k_division * bact_susceptible2 - kill_s * bact_susceptible2
     d/dt(bact_resistant1) <-
-      repf * (kdiv * bact_resistant2) - kgr_r * bact_resistant1 - kill_r * bact_resistant1
+      repf * (k_division * bact_resistant2) - kgr_r * bact_resistant1 - kill_r * bact_resistant1
     d/dt(bact_resistant2) <-
-      kgr_r * bact_resistant1 - kdiv * bact_resistant2 - kill_r * bact_resistant2
+      kgr_r * bact_resistant1 - k_division * bact_resistant2 - kill_r * bact_resistant2
 
     # ---- 7. Static drug exposures ------------------------------------------
     d/dt(cmem) <- 0

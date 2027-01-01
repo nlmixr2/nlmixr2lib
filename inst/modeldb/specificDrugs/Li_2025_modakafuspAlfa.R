@@ -76,6 +76,8 @@ Li_2025_modakafuspAlfa <- function() {
     notes = "Demographics from Li 2025 Table 1, PK analysis population column. 100 patients were enrolled (56 in Part 1, 44 in Part 2); the 96 with at least one quantifiable concentration form the PK analysis population. Estimation used NONMEM 7.4.4 with Monte Carlo importance sampling and Laplacian conditional estimation with eta-epsilon interaction."
   )
 
+  paper_specific_parameters <- c("lada_total")
+
   ini({
     # ---- Structural PK disposition (Li 2025 Table 2).
     # The model time base here is DAYS. The source NONMEM stream works entirely
@@ -120,7 +122,7 @@ Li_2025_modakafuspAlfa <- function() {
     # See the vignette Errata.
     lcl     <- log(0.0553 * 24); label("Linear clearance of unbound drug from the central compartment (L/day)")      # Li 2025 Table 2: CL = 0.0553 (%RSE 8.97), tabulated as "L/day" but in fact L/h; x24 for the day time base
     lvc     <- log(5.08)     ; label("Central volume of distribution for a 80.8 kg patient (L)")                     # Li 2025 Table 2: Vc coefficient for a typical 80.8 kg patient = 5.08 L (%RSE 6.44)
-    e_wt_vc <- 0.509         ; label("Power exponent on (WT/80.8) for the central volume (unitless)")                # Li 2025 Table 2: Vc-weight exponent = 0.509 (%RSE 30.4); Table 2 footnote b: TVVc (L) = 5.08 * (Weight/80.8)^0.509
+    cov_wt_vc <- 0.509         ; label("Power exponent on (WT/80.8) for the central volume (unitless)")                # Li 2025 Table 2: Vc-weight exponent = 0.509 (%RSE 30.4); Table 2 footnote b: TVVc (L) = 5.08 * (Weight/80.8)^0.509
     lq      <- log(0.137 * 24); label("Intercompartmental clearance (L/day)")                                        # Li 2025 Table 2: Q = 0.137 (%RSE 16.4), tabulated as "L/day" but in fact L/h; x24 for the day time base
     lvp     <- log(4.01)     ; label("Peripheral volume of distribution (L)")                                        # Li 2025 Table 2: Vp = 4.01 L (%RSE 16.7)
 
@@ -131,8 +133,8 @@ Li_2025_modakafuspAlfa <- function() {
     # ---- Anti-drug-antibody binding (a TMDD binding model applied to ADA,
     # independent of the target-mediated disposition captured by the
     # Michaelis-Menten arm). Li 2025 Table 2 and its footnotes c and d.
-    lrtot_ada            <- log(1.35)  ; label("Total ADA target pool at a log3 ADA titer of 4, i.e. a reciprocal titer of 81 (nM)")  # Li 2025 Table 2: Rtot,ADA coefficient for ADA titer of 81 = 1.35 nM (%RSE 118)
-    e_ada_titer_rtot_ada <- 0.412      ; label("Power exponent on (titer/81) for the total ADA pool (unitless)")                      # Li 2025 Table 2: Rtot,ADA-Titer power = 0.412 (%RSE 4.29). Table 2 footnote c prints the exponent as 4.12, which is a decimal-point error: the typical-value line of Figure S5 runs from 1.35 nM at log3 titer 4 to about 79 nM at log3 titer 13, which is 1.35*(3^9)^0.412 = 79.3 and rules 4.12 out by many orders of magnitude. The source NONMEM stream also hardcodes 0.412.
+    lada_total            <- log(1.35)  ; label("Total ADA target pool at a log3 ADA titer of 4, i.e. a reciprocal titer of 81 (nM)")  # Li 2025 Table 2: Rtot,ADA coefficient for ADA titer of 81 = 1.35 nM (%RSE 118)
+    cov_ada_titer_ada_total <- 0.412      ; label("Power exponent on (titer/81) for the total ADA pool (unitless)")                      # Li 2025 Table 2: Rtot,ADA-Titer power = 0.412 (%RSE 4.29). Table 2 footnote c prints the exponent as 4.12, which is a decimal-point error: the typical-value line of Figure S5 runs from 1.35 nM at log3 titer 4 to about 79 nM at log3 titer 13, which is 1.35*(3^9)^0.412 = 79.3 and rules 4.12 out by many orders of magnitude. The source NONMEM stream also hardcodes 0.412.
     lkon_ada             <- fixed(log(3.6 * 24))    ; label("ADA association rate constant (1/(nM*day))")                            # Li 2025 Table 2: kon,ADA = 3.6 1/(nM*h), literature value from Chen 2016 (reference 14); x24 for the day time base
     lkoff_ada_max        <- fixed(log(3600 * 24))   ; label("ADA dissociation rate constant at the reference log3 titer of 4 (1/day)")  # Li 2025 Table 2: koff,ADA,max = 3600 1/h, literature value from Chen 2016 (reference 14); x24 for the day time base
     lkoff_ada_min        <- fixed(log(0.036 * 24))  ; label("ADA dissociation rate constant as the ADA titer approaches infinity (1/day)")  # Li 2025 Table 2: koff,ADA,min = 0.036 1/h, literature value from Chen 2016 (reference 14); x24 for the day time base
@@ -152,7 +154,7 @@ Li_2025_modakafuspAlfa <- function() {
     etalq        ~ 2.84   ; label("IIV variance on log Q")                 # Li 2025 Table 2: omega^2 for Q = 2.84 (402% CV, %RSE 33.0)
     etalvp       ~ 1.04   ; label("IIV variance on log Vp")                # Li 2025 Table 2: omega^2 for Vp = 1.04 (135% CV, %RSE 36.9)
     etalvmax     ~ 1.14   ; label("IIV variance on log Vmax")              # Li 2025 Table 2: omega^2 for Vmax = 1.14 (146% CV, %RSE 36.0)
-    etalrtot_ada ~ 1.63   ; label("IIV variance on log Rtot,ADA")          # Li 2025 Table 2: omega^2 for Rtot,ADA = 1.63 (203% CV, %RSE 50.4)
+    etalada_total ~ 1.63   ; label("IIV variance on log Rtot,ADA")          # Li 2025 Table 2: omega^2 for Rtot,ADA = 1.63 (203% CV, %RSE 50.4)
 
     # ---- Residual error. The source $ERROR is
     # Y = IPRED + IPRED*EPS(1) + EPS(2) with the additive $SIGMA slot fixed
@@ -169,7 +171,7 @@ Li_2025_modakafuspAlfa <- function() {
 
     # ---- Individual disposition parameters.
     cl      <- exp(lcl + etalcl)
-    vc      <- exp(lvc + etalvc) * (WT / 80.8)^e_wt_vc
+    vc      <- exp(lvc + etalvc) * (WT / 80.8)^cov_wt_vc
     q       <- exp(lq + etalq)
     vp      <- exp(lvp + etalvp)
     vmax    <- exp(lvmax + etalvmax)
@@ -192,7 +194,7 @@ Li_2025_modakafuspAlfa <- function() {
     #   TVRtot,ADA (nM) = 1.35 * (Titer/81)^0.412
     # written here on the log3 titer that the data actually carry, so that
     # (3^ADA_TITER)/81 is the reciprocal-titer ratio the footnote uses.
-    rtot_ada   <- adaOn * exp(lrtot_ada + etalrtot_ada) * (3^ADA_TITER / 81)^e_ada_titer_rtot_ada
+    ada_total   <- adaOn * exp(lada_total + etalada_total) * (3^ADA_TITER / 81)^cov_ada_titer_ada_total
 
     # Titer-dependent dissociation rate constant, Table 2 footnote d:
     #   koff,ADA (1/h) = 3.6 * exp(ln(0.01) - ln(0.01/1000) * exp(-kdec*(log3(Titer)-4)))
@@ -215,16 +217,16 @@ Li_2025_modakafuspAlfa <- function() {
     # concentrations in nM. Li 2025 Discussion: "Rtot,ADA was assumed to be
     # constant at a given time-varying titer level (i.e., no turnover of
     # ADA)", so the pool is replenished as complex is cleared.
-    adaFree    <- adaOn * (rtot_ada - complex)
+    ada_unbound    <- adaOn * (ada_total - complex)
 
     # ---- ODE system. central and peripheral1 hold AMOUNTS in nmol; complex
     # holds a CONCENTRATION in nM, exactly as A(3) does in the source $DES
     # (its DADT(3) is written in concentration units and the return flux into
     # the central compartment is multiplied back up by Vc).
     d/dt(central)     <- k21 * peripheral1 - (kel + k12) * central - mmElim -
-      kon_ada * central * adaFree + koff_ada * complex * vc
+      kon_ada * central * ada_unbound + koff_ada * complex * vc
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(complex)     <- kon_ada * cp * adaFree - koff_ada * complex - kel_ada * complex
+    d/dt(complex)     <- kon_ada * cp * ada_unbound - koff_ada * complex - kel_ada * complex
 
     # ---- Observation: unbound modakafusp alfa, the species the ELISA
     # measures, reported on the assay scale.

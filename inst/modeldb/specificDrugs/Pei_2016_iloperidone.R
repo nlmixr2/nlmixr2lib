@@ -201,13 +201,13 @@ Pei_2016_iloperidone <- function() {
     # typical-value parameter: log(theta) added to log(K23_typ) before
     # exponentiation. The covariate-effect names end in the metabolite
     # suffix `_p88` / `_p95` so they match the canonical
-    # `e_<cov>_<param>_<metab>` three-token covariate-effect form.
+    # `cov_<cov>_<param>_<metab>` three-token covariate-effect form.
     # ====================================================================
-    e_cyp2d6_star10_hom_kel_form_p88 <- log(1.34)
+    cov_cyp2d6_star10_hom_kel_form_p88 <- log(1.34)
     label("Log fold-change in K23 (iloperidone -> M1 formation) for CYP2D6*10 T/T (HOM) relative to C/C + C/T pooled reference (unitless)")  # Pei 2016 Table 3: CYP2D6*10 T/T on K23 = 1.34 (RSE 12.4%; bootstrap 95% CI 1.15-1.55)
-    e_cyp2d6_star10_het_kel_form_p95 <- log(0.693)
+    cov_cyp2d6_star10_het_kel_form_p95 <- log(0.693)
     label("Log fold-change in K24 (iloperidone -> M2 formation) for CYP2D6*10 C/T (HET) relative to C/C wild-type reference (unitless)")  # Pei 2016 Table 3: CYP2D6*10 C/T on K24 = 0.693 (RSE 18.9%; bootstrap 95% CI 0.518-0.919)
-    e_cyp2d6_star10_hom_kel_form_p95 <- log(0.492)
+    cov_cyp2d6_star10_hom_kel_form_p95 <- log(0.492)
     label("Log fold-change in K24 (iloperidone -> M2 formation) for CYP2D6*10 T/T (HOM) relative to C/C wild-type reference (unitless)")  # Pei 2016 Table 3: CYP2D6*10 T/T on K24 = 0.492 (RSE 24.2%; bootstrap 95% CI 0.362-0.652)
 
     # ====================================================================
@@ -250,12 +250,12 @@ Pei_2016_iloperidone <- function() {
     # for CYP2D6*10 T/T) times exp(eta). C/C and C/T are pooled in the
     # reference (the HOM shift gates on `CYP2D6_STAR10_HOM` alone).
     kel_form_p88    <- exp(lkel_form_p88 + etalkel_form_p88 +
-                           e_cyp2d6_star10_hom_kel_form_p88 * CYP2D6_STAR10_HOM)
+                           cov_cyp2d6_star10_hom_kel_form_p88 * CYP2D6_STAR10_HOM)
     # K24 (iloperidone -> M2 formation): typical-value with separate
     # log-shifts for C/T and T/T relative to the C/C wild-type reference.
     kel_form_p95    <- exp(lkel_form_p95 + etalkel_form_p95 +
-                           e_cyp2d6_star10_het_kel_form_p95 * CYP2D6_STAR10_HET +
-                           e_cyp2d6_star10_hom_kel_form_p95 * CYP2D6_STAR10_HOM)
+                           cov_cyp2d6_star10_het_kel_form_p95 * CYP2D6_STAR10_HET +
+                           cov_cyp2d6_star10_hom_kel_form_p95 * CYP2D6_STAR10_HOM)
     kel_p88         <- exp(lkel_p88)
     kel_p95         <- exp(lkel_p95)
     vc              <- exp(lvc + etalvc)

@@ -50,6 +50,8 @@ Ahmad_2021_pyridoxicAcid <- function() {
     notes = "Two-phase crossover (Willemin et al. 2021) with a 21-day washout: phase I a single dose of a Janssen victim compound alone (used as the PDA baseline), phase II the same compound co-administered with multiple-dose probenecid. 132 PDA plasma samples (66 per phase) and 108 PDA urine samples (54 per phase; intervals 0-6, 6-12, 12-24, then 24-h collections to 168 h), plus 36 probenecid plasma trough samples. The probenecid model was fit first; its individual empirical Bayes estimates were then fixed while PDA plasma and urine data from both phases were fit simultaneously in NONMEM (FOCE-I). Independently verified against the single-dose 1000 mg probenecid study of Shen et al. 2019 (n = 14)."
   )
 
+  paper_specific_parameters <- c("lki_oat13")
+
   ini({
     # ---------------------------------------------------------------
     # PDA biomarker -- Ahmad 2021 Table 1, PDA block. Turnover model

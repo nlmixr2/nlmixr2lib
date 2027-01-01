@@ -95,10 +95,10 @@ th <- mod$theta
 eff <- data.frame(
   covariate = c("nCD64 12.2", "Albumin 2.5 g/dL", "ESR 60 mm/h", "ATI 200 ng/mL"),
   cl_ratio = c(
-    (12.2 / 4.6)^th[["e_neutrophil_cd64_ratio_cl"]],
-    (2.5 / 3.5)^th[["e_alb_cl"]],
-    (60 / 9)^th[["e_erythrocyte_sedimentation_rate_cl"]],
-    (200 / 22)^th[["e_conc_ada_cl"]]
+    (12.2 / 4.6)^th[["cov_neutrophil_cd64_ratio_cl"]],
+    (2.5 / 3.5)^th[["cov_alb_cl"]],
+    (60 / 9)^th[["cov_erythrocyte_sedimentation_rate_cl"]],
+    (200 / 22)^th[["cov_conc_ada_cl"]]
   )
 )
 knitr::kable(

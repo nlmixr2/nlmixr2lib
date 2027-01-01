@@ -49,7 +49,31 @@ Decrane_2023_oxyfluorfen_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("nf1")
+  paper_specific_parameters <- c(
+    "pow_stimulation_t4_production",
+    "inhib_coef",
+    "inhib_exp",
+    "inhib_intercept",
+    "prod_t4",
+    "prod_t3",
+    "met_t4thy",
+    "met_t3thy",
+    "t4_bl_thy",
+    "t3_bl_thy",
+    "tsh_bl",
+    "t4_bl_srm",
+    "t3_bl_srm",
+    "k_tsh",
+    "f_t4srm",
+    "f_t3srm",
+    "met_t4srm",
+    "met_t3srm",
+    "loss_srm",
+    "f_vd_t4",
+    "f_vd_t3",
+    "f_vd_tsh",
+    "f_conversion_t4_t3"
+  )
 
   compartmentData <- list(
     # --- oxyfluorfen (chemical PBPK layer), amounts in mg ---
@@ -99,6 +123,8 @@ Decrane_2023_oxyfluorfen_human <- function() {
       sep = " "
     )
   )
+
+  paper_specific_compartments <- c("a_thyroid_blood", "a_thyroid_tissue", "t4_thyroid", "t3_thyroid")
 
   ini({
     # =====================================================================
@@ -170,7 +196,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     lka                <- fixed(log(0.00375)) ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka human = 0.00375 (footnote 6: assumed like the rat value)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
     gfr                <- fixed(107)       ; label("Glomerular filtration rate; as printed; see Errata (L/h)")   # Table 4, GFR human (footnote 4: Delanaye et al. 2012)
-    e_wt_cl            <- fixed(0.75)      ; label("Allometric exponent on cardiac output (unitless)")          # Table 2, Cardiac Output units L/hr/kg^.75
+    cov_wt_cl            <- fixed(0.75)      ; label("Allometric exponent on cardiac output (unitless)")          # Table 2, Cardiac Output units L/hr/kg^.75
 
     # =====================================================================
     # Empirical in-vitro NIS-inhibition function -- paper p. 5:
@@ -194,7 +220,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # the rat calibrated values. Those four are left un-fixed() to match the
     # rat file's encoding of the same numbers.
     # =====================================================================
-    fr_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
+    f_conversion_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
 
     # Thyroidal synthesis and interconversion. NB the human production rates
     # are ABSOLUTE (mg/h), not body-weight scaled as in the rat model.
@@ -212,9 +238,9 @@ Decrane_2023_oxyfluorfen_human <- function() {
 
     # TSH turnover and the HPT power-law feedback exponents (same as rat).
     k_tsh              <- fixed(5e-6)      ; label("First-order TSH loss rate constant (1/h)")                 # Table 5, k_TSH (footnote 3: Handa et al. 2021)
-    nf1                <- fixed(2.53)      ; label("Feedback exponent NF1 on serum T4 driving TSH production (unitless)")  # Table 5, NF1 (footnote 5: Ekerot et al. 2013)
-    nf2                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
-    nf3                <- fixed(0.11)      ; label("Stimulation exponent NF3 on serum TSH driving thyroidal T4 synthesis (unitless)")  # Table 5, NF3 (footnote 5)
+    pow_feedback_tsh_production                <- fixed(2.53)      ; label("Feedback exponent NF1 on serum T4 driving TSH production (unitless)")  # Table 5, NF1 (footnote 5: Ekerot et al. 2013)
+    pow_feedback_tsh_turnover                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
+    pow_stimulation_t4_production                <- fixed(0.11)      ; label("Stimulation exponent NF3 on serum TSH driving thyroidal T4 synthesis (unitless)")  # Table 5, NF3 (footnote 5)
 
     # Thyroid-to-serum transfer (absolute, not body-weight scaled) and
     # systemic hormone disposition.
@@ -247,7 +273,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
 
     qc_age_term        <- qc_age_slope * log10(AGE)
     qc_per_kg          <- qc_age_term + qc_intercept
-    qc                 <- qc_per_kg * WT^e_wt_cl
+    qc                 <- qc_per_kg * WT^cov_wt_cl
 
     q_thyroid          <- fq_thyroid          * qc
     q_fat              <- fq_fat              * qc
@@ -399,9 +425,9 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # T4BL in feed1/feed2 is the SERUM basal T4 (Table 5 T4_BL_srm), not the
     # thyroid-tissue T4_BL that shares the printed symbol -- see the rat file
     # and the vignette Errata.
-    stim  <- (c_tsh / tsh_bl)^nf3
-    feed1 <- (t4_srm_bl_amt / t4_serum)^nf1
-    feed2 <- (t4_serum / t4_srm_bl_amt)^nf2
+    stim  <- (c_tsh / tsh_bl)^pow_stimulation_t4_production
+    feed1 <- (t4_srm_bl_amt / t4_serum)^pow_feedback_tsh_production
+    feed2 <- (t4_serum / t4_srm_bl_amt)^pow_feedback_tsh_turnover
 
     # kin_TSH carries the VDTSH factor required because this file holds the
     # TSH state as an AMOUNT (mg) rather than the concentration that Table 5's
@@ -411,22 +437,22 @@ Decrane_2023_oxyfluorfen_human <- function() {
     kin_tsh <- tsh_bl * vd_tsh * k_tsh
 
     d/dt(t4_thyroid) <- prod_t4 * inhib * stim -
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         f_t4srm * t4_thyroid
 
     d/dt(t3_thyroid) <- prod_t3 * inhib +
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         met_t3thy * t3_thyroid -
                         f_t3srm * t3_thyroid
 
     d/dt(tsh_serum) <- kin_tsh * feed1 - k_tsh * feed2 * tsh_serum
 
     d/dt(t4_serum) <- f_t4srm * t4_thyroid -
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       loss_srm * t4_serum
 
     d/dt(t3_serum) <- f_t3srm * t3_thyroid +
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       met_t3srm * t3_serum
 
     # -------------------------------------------------------------------

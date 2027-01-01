@@ -85,7 +85,7 @@ tibble::tribble(
   "PLT0",         "Table 1",                    "1.009 x10^12 cells/L",
   "KE",           "Table 1",                    "52.94e-4 /h",
   "MCH",          "Table 1",                    "21.75 pg/cell",
-  "kill",         "Table 1",                    "0.06174 mL/ug",
+  "slope_kill_carboplatin",         "Table 1",                    "0.06174 mL/ug",
   "Ke0",          "Table 1",                    "0.01669 /h",
   "SmaxRM1 / SmaxRM2", "Table 1",               "0.07491 / 0.08929",
   "SmaxPLT1 / SmaxPLT2", "Table 1",             "1.963 / 2.768",
@@ -129,7 +129,7 @@ obs_rbc <- function(ev) {
   ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev
 }
-ev0 <- obs_rbc(rxode2::et(0, cmt = "rbc"))
+ev0 <- obs_rbc(rxode2::et(0, cmt = "erythrocytes"))
 s0 <- rxode2::rxSolve(mod, ev0, returnType = "data.frame", useLinCmt = FALSE)
 
 fig7c <- tibble::tibble(
@@ -162,10 +162,10 @@ trbc <- exp(theta[["lmtt_rbc"]])
 tibble::tibble(
   Quantity = c("RET0 = RBC0*T_RET/(T_RBC+T_RET)", "MRBC0 = RBC0*T_RBC/(T_RBC+T_RET)",
                "RET0 + MRBC0", "RBC0 (Table 1)"),
-  Value = c(s0$ret, s0$rbc, s0$ret + s0$rbc, rbc0)
+  Value = c(s0$ret, s0$erythrocytes, s0$ret + s0$erythrocytes, rbc0)
 ) |>
   knitr::kable(digits = 4)
-stopifnot(abs((s0$ret + s0$rbc) - rbc0) < 1e-8)
+stopifnot(abs((s0$ret + s0$erythrocytes) - rbc0) < 1e-8)
 ```
 
 # Steady-state check
@@ -174,7 +174,7 @@ With no drug given, every state must hold flat at its baseline forever: the
 production and loss fluxes cancel exactly at the reported baselines.
 
 ```{r steady-state}
-ev_ss <- obs_rbc(rxode2::et(seq(0, 60 * 24, by = 12), cmt = "rbc"))
+ev_ss <- obs_rbc(rxode2::et(seq(0, 60 * 24, by = 12), cmt = "erythrocytes"))
 ss <- rxode2::rxSolve(mod, ev_ss, returnType = "data.frame", useLinCmt = FALSE)
 
 drift <- tibble::tibble(
@@ -211,14 +211,14 @@ flux <- tibble::tibble(
               "MK chain: KM*HSPC vs (n/T_MP)*MK1",
               "Platelet chain: CF*(n/T_MP)*MK10 vs (n/T_PLT)*PLT1"),
   `In` = c(s0$kin1,
-           s0$ke * s0$prol,
+           s0$k_prol_bfue * s0$prol,
            s0$ret / s0$t_ret,
            s0$km * s0$prol,
-           s0$cf * (10 / s0$t_mp) * s0$mk10),
-  `Out` = c((s0$ke + s0$km) * s0$prol,
+           s0$yield_mk_plt * (10 / s0$mtt_megakaryocyte_precursor) * s0$mk10),
+  `Out` = c((s0$k_prol_bfue + s0$km) * s0$prol,
             s0$bfue / s0$t_ep,
-            s0$rbc / s0$mtt_rbc,
-            (10 / s0$t_mp) * s0$mk1,
+            s0$erythrocytes / s0$mtt_rbc,
+            (10 / s0$mtt_megakaryocyte_precursor) * s0$mk1,
             (10 / s0$t_plt) * s0$plt1)
 ) |>
   mutate(`Relative imbalance` = abs(`In` - `Out`) / `In`)
@@ -261,7 +261,7 @@ build_events <- function(epo_iu_kg = 0, give_romi = FALSE, tmax_day = 40, by = 6
   if (give_romi) {
     ev <- ev |> rxode2::et(amt = romi_amt, cmt = "depot_rom", time = romi_times)
   }
-  ev <- ev |> rxode2::et(seq(0, tmax_day * day, by = by), cmt = "rbc")
+  ev <- ev |> rxode2::et(seq(0, tmax_day * day, by = by), cmt = "erythrocytes")
   obs_rbc(ev)
 }
 

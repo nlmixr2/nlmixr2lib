@@ -124,7 +124,7 @@ source location. Collected here for review:
 | Liver ODE (equation 17) | n/a | Appendix I equation 17 |
 | Kidney ODE (equation 18) | n/a | Appendix I equation 18 |
 | Tissue volumes `v_*` | 18.2, 10.5, 1.45, 0.65, 0.33, 0.31, 1.8, 0.5, 29, 0.15, 5.6 L | Table 3 "Tissue volume (L)"; supplement "System Parameters" |
-| Cardiac output `q_co` | 390 L/h | Supplement `CA = 6.5 * 60` |
+| Cardiac output `q_cardiac_output` | 390 L/h | Supplement `CA = 6.5 * 60` |
 | Blood-flow fractions `fq_*` | 0.05, 0.05, 0.12, 0.15, 0.04, 0.19, 0.17, 0.03, 0.065 | Supplement `Qxx = <fraction> * CA`; resulting L/h in Table 3 |
 | Blood split `f_venous` / `f_arterial` | 0.705 / 0.295 | Supplement `Vve = 0.705*Vbl`, `Var = 0.295*Vbl` |
 | `wt_ref` | 73 kg | Supplement `Weight = 73` |
@@ -137,9 +137,9 @@ source location. Collected here for review:
 | `vmax_cyp2c19` / `cyp3a4` / `cyp2c9` | 40, 32.2, 0.056 pmol/min/pmol | Table 1 "Vmax (pmole/min/pmole)"; supplement `Vmax_2C19/3A4/2C9` |
 | `km_cyp2c19` / `cyp3a4` / `cyp2c9` | 9.3, 834.7, 20 uM | Table 1 "Km (um)"; Table 5 "Km value at baseline" |
 | `km_*_ind` (flucloxacillin-induced) | 3.72, 181.45, 13.33 uM | Table 5 "Km upregulation (t > 24)" |
-| `tind` | 24 h | Supplement `if (t < 24) ... else ...`; Table 5 header |
+| `tstart_induction` | 24 h | Supplement `if (t < 24) ... else ...`; Table 5 header |
 | `finf_cyp2c19` / `cyp3a4` / `cyp2c9` | 1.79, 4.6, 1.5 | Table 5 "Decrease in Vmax activity (fold)" |
-| `fumic` / `mppgl` | 0.711, 30.3 mg/g | Supplement `fumic`, `MPPGL` |
+| `fu_microsomes` / `mppgl` | 0.711, 30.3 mg/g | Supplement `fu_microsomes`, `MPPGL` |
 | `lcl_renal` (voriconazole renal) | 0.096 L/h | Supplement `CL_ki = 0.096` |
 | `lclpop` (posaconazole hepatic) | 8.02 L/h | Table 1 "CL (L/h)"; supplement `Pos_CL_pop = 8.02/FP` |
 | `propSd` | fixed 0 | Not reported -- Methods 2.4 single-patient deterministic simulation |
@@ -314,7 +314,7 @@ sim_vori |>
 ## Figure 4A -- the index case, showing the interaction onset
 
 The case patient started voriconazole and flucloxacillin together. PXR-mediated
-CYP induction is modelled as a step change at `tind` = 24 h, which is what
+CYP induction is modelled as a step change at `tstart_induction` = 24 h, which is what
 produces the collapse in trough concentrations below the 0.1 mg/L quantification
 limit at the time the patient's sample was actually drawn (~48 h).
 
@@ -677,7 +677,7 @@ recorded here.
   encodes each simulated patient as a separate script variant (`fup`, `fup_icu`,
   `fup_ddi`, and an `if (t < 24)` branch). The packaged models expose these as
   the covariates `FU`, `CONMED_FLUCLOXACILLIN` and `DIS_INFECT_ACTIVE`, plus the
-  parameter `tind`, so all six published patients run from one event table
+  parameter `tstart_induction`, so all six published patients run from one event table
   without editing the model.
 - **The infection effect is gated by a covariate, and is required to reproduce
   Table 6.** Setting `DIS_INFECT_ACTIVE = 0` reproduces the supplement's printed

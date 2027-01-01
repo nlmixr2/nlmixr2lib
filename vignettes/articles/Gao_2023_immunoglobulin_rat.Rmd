@@ -32,9 +32,9 @@ own (endogenous) IgG. A single mechanistic model describes both species:
   compartment (volume `v_endosome = A_Ve * FFM`, where `FFM` is the paper's
   "other body weight", total body weight minus fat mass);
 * uptake from plasma into the endosome (`kup`), competitive binding of human
-  and rat IgG to a constant total FcRn concentration (`rtot`) with explicit
+  and rat IgG to a constant total FcRn concentration (`fcrn_total`) with explicit
   association (`kon`, shared) and dissociation (`koff = kd * kon`) rates,
-  recycling of the FcRn-bound IgG to plasma (`krec`) and lysosomal
+  recycling of the FcRn-bound IgG to plasma (`k_recycling_fcrn`) and lysosomal
   degradation of the unbound IgG (`kdeg_endosome`);
 * SC absorption with first-order absorption (`ka`) competing with
   degradation at the injection site (`kdeg`), which sets the SC
@@ -43,7 +43,7 @@ own (endogenous) IgG. A single mechanistic model describes both species:
   (`kin_pna0`, `kin_matspan`, `pna50`, `hill`), plus an extra production term
   `kin_surg` in IV animals after the jugular-vein cannulation surgery;
 * body composition as time-varying covariates: `ka` scales with the fat-free
-  fraction `FFM / WT`, `krec` with `WT / (WT - FFM)` and `kdeg_endosome` with
+  fraction `FFM / WT`, `k_recycling_fcrn` with `WT / (WT - FFM)` and `kdeg_endosome` with
   the fat fraction `(WT - FFM) / WT`.
 
 ## Using the model
@@ -92,14 +92,14 @@ The same information is available programmatically via
 | `lkd_igg` (KDr) | 4.75e-3 umol/L | Table II |
 | `kd_ratio` (KDh / KDr) | 3.66 (fixed) | Methods, "Data Analysis and Mechanistic Population Pharmacokinetic Modeling" |
 | `lkon` (kon,h = kon,r) | 0.229 L/umol/day (fixed) | Table II |
-| `lrtot` (Rtot) | 60.5 umol/L | Table II |
+| `lfcrn_total` (Rtot) | 60.5 umol/L | Table II |
 | `lkin_pna0` (kin,base) | 1.79e-3 umol/day (fixed) | Table II |
 | `lkin_matspan` (kin,max) | 1.56e-2 umol/day (fixed) | Table II |
 | `lpna50` (T50) | 81.4 day | Table II |
 | `hill` (gamma) | 5 (fixed) | Table II |
 | `lkin_surg` (stkin) | 3.09e-2 umol/day | Table II (unit, see Assumptions) |
 | `lkdeg_endosome` (A_kdeg2) | 86.2 1/day | Table II |
-| `lkrec` (A_kret) | 6.81e-2 1/day | Table II |
+| `lk_recycling_fcrn` (A_kret) | 6.81e-2 1/day | Table II |
 | `lkup` (kup) | 0.429 1/day | Table II |
 | IIV on `lka`, `lkin_matspan`, `lpna50`, `lkin_surg`, `lkup` | 34.8, 59.1, 24.8, 123, 55.9 % | Table II, as `log(1 + CV^2)` |
 | `propSd`, `propSd_igg` | sqrt(0.103) = 0.321 | Table II, EPS(1) (see Assumptions) |
@@ -110,7 +110,7 @@ The same information is available programmatically via
 | `d/dt(complex_fcrn)`, `d/dt(complex_fcrn_igg)` | n/a | Eqs. 7-8 |
 | `kd_igg = koff_igg / kon`, `kd = koff / kon` | n/a | Eqs. 9-10 |
 | `vc`, `v_endosome` | n/a | Eqs. 13-14 |
-| `ka`, `krec`, `kdeg_endosome` | n/a | Eqs. 15-17 |
+| `ka`, `k_recycling_fcrn`, `kdeg_endosome` | n/a | Eqs. 15-17 |
 | endogenous IgG initial conditions | n/a | Eqs. 18-20 |
 
 # Body-composition inputs
@@ -197,12 +197,12 @@ ss_closed_form <- function(wt, ffm, kin) {
   vc <- exp(p[["lvc"]]) * wt
   ve <- exp(p[["lv_endosome"]]) * ffm
   kdeg2 <- exp(p[["lkdeg_endosome"]]) * (wt - ffm) / wt
-  kret <- exp(p[["lkrec"]]) * wt / (wt - ffm)
+  kret <- exp(p[["lk_recycling_fcrn"]]) * wt / (wt - ffm)
   kon <- exp(p[["lkon"]])
   koff <- exp(p[["lkd_igg"]]) * kon
   kup <- exp(p[["lkup"]])
-  rtot <- exp(p[["lrtot"]])
-  fr <- kon * kin * rtot / (kdeg2 * (koff + kret + kon * kin / (kdeg2 * ve)))
+  fcrn_total <- exp(p[["lfcrn_total"]])
+  fr <- kon * kin * fcrn_total / (kdeg2 * (koff + kret + kon * kin / (kdeg2 * ve)))
   (kin + kret * fr) / (vc * kup)
 }
 p <- setNames(mod_tv$iniDf$est, mod_tv$iniDf$name)
@@ -337,7 +337,7 @@ pre-dose rat IgG is
 umol/L against about 14 in Figure 8c.
 
 In lean animals the fat mass is a few percent of body weight, and the
-recycling rate (`krec`, proportional to `WT / fat mass`) and the lysosomal
+recycling rate (`k_recycling_fcrn`, proportional to `WT / fat mass`) and the lysosomal
 degradation rate (`kdeg_endosome`, proportional to `fat mass / WT`) both
 depend on it steeply. The paper computed the fat mass as the difference of two
 fitted logistic curves (total minus other body weight), which for a lean

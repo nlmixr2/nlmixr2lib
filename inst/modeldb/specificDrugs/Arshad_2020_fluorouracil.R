@@ -31,7 +31,7 @@ Arshad_2020_fluorouracil <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear centred effect (1 + e_bsa_cl * (BSA - 1.95)) on both the 5-FU and the 5FUH2 clearance; 1.95 m^2 is the cohort median (Table 1). Table 3 footnote a: 'Fractional change in CL per m^2 difference from median BSA value'. The BSA formula (DuBois / Mosteller) is not stated in the paper.",
+      notes = "Linear centred effect (1 + cov_bsa_cl * (BSA - 1.95)) on both the 5-FU and the 5FUH2 clearance; 1.95 m^2 is the cohort median (Table 1). Table 3 footnote a: 'Fractional change in CL per m^2 difference from median BSA value'. The BSA formula (DuBois / Mosteller) is not stated in the paper.",
       source_name = "BSA"
     ),
     CONMED_CISPLATIN = list(
@@ -69,7 +69,7 @@ Arshad_2020_fluorouracil <- function() {
     lvc <- log(5.56); label("5-FU central volume VC,5FU (L)") # Table 3 'VC,5FU (L)' bootstrap 5.56 (NONMEM 5.85)
     lvp <- log(28.5); label("5-FU peripheral volume VP,5FU (L)") # Table 3 'VP,5FU (L)' bootstrap 28.5 (NONMEM 24.0)
     lq <- log(14.8); label("5-FU intercompartmental clearance Q (L/h)") # Table 3 'Q (L/h)' bootstrap 14.8 (NONMEM 17.3)
-    e_bsa_cl <- 0.77; label("Linear BSA effect shared by CL5FU and CL5FUH2; fractional change per m^2 from 1.95 m^2 (1/m^2)") # Table 3 'BSA effect (m-2)' bootstrap 0.77 (NONMEM 0.71); Abstract '77%/m2'
+    cov_bsa_cl <- 0.77; label("Linear BSA effect shared by CL5FU and CL5FUH2; fractional change per m^2 from 1.95 m^2 (1/m^2)") # Table 3 'BSA effect (m-2)' bootstrap 0.77 (NONMEM 0.71); Abstract '77%/m2'
 
     fm <- fixed(0.85); label("Fraction of 5-FU clearance forming 5FUH2 (unitless)") # Table 3 'Fm (%)' 85, Fixed; Methods 'fixed a priori to 0.85'
     lcl_5fuh2 <- log(121); label("5FUH2 clearance CL5FUH2 at BSA 1.95 m^2 (L/h)") # Table 3 'CL5FUH2 (L/h)' bootstrap 121 (NONMEM 124)
@@ -79,7 +79,7 @@ Arshad_2020_fluorouracil <- function() {
     lmtt <- log(281); label("Mean transit time MTT = 4/ktr (h)") # Table 3 'MTT (h)' bootstrap 281 (NONMEM 261)
     lslope_mono <- log(1.17); label("Linear drug-effect slope, 5-FU monotherapy (L/mg)") # Table 3 'Slopemono (L/mg)' bootstrap 1.17 (NONMEM 1.31)
     lslope_comb <- log(2.82); label("Linear drug-effect slope, 5-FU plus cisplatin (L/mg)") # Table 3 'Slopecomb (L/mg)' bootstrap 2.82 (NONMEM 2.10)
-    gamma <- fixed(0.17); label("Feedback exponent on (CIRC0/circ) (unitless)") # Table 3 'gamma' 0.17 Fixed; Results 'fixed to a value of 0.17 according to the available literature'
+    pow_feedback <- fixed(0.17); label("Feedback exponent on (CIRC0/circ) (unitless)") # Table 3 'gamma' 0.17 Fixed; Results 'fixed to a value of 0.17 according to the available literature'
 
     # IIV: Table 3 reports %CV; converted as omega^2 = log(CV^2 + 1).
     etalcl ~ 0.05155 # Table 3 IIV 'CL5FU' bootstrap 23.0 %CV (NONMEM 24.9)
@@ -95,7 +95,7 @@ Arshad_2020_fluorouracil <- function() {
   })
   model({
     # Shared linear BSA effect centred on the cohort median (Table 3 footnote a)
-    bsa_eff <- 1 + e_bsa_cl * (BSA - 1.95)
+    bsa_eff <- 1 + cov_bsa_cl * (BSA - 1.95)
 
     cl <- exp(lcl + etalcl) * bsa_eff
     vc <- exp(lvc + etalvc)
@@ -127,7 +127,7 @@ Arshad_2020_fluorouracil <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(central_5fuh2) <- fm * kel * central - kel_5fuh2 * central_5fuh2
 
-    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr * precursor3 - ktr * precursor4

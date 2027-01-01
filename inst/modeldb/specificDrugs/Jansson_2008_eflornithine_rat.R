@@ -47,10 +47,10 @@ Jansson_2008_eflornithine_rat <- function() {
     # Per-enantiomer CL and Vc; Q and Vp shared between L and D.
     # Values for a typical 290 g rat: CL = paper_value_mL_per_min_per_kg * 60 / 1000 * 0.290 (L/h);
     # V = paper_value_L_per_kg * 0.290 (L); Q analogous to CL.
-    lcl_l <- log(0.2523); label("L-eflornithine clearance CL_L at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_L = 14.5 mL/min/kg; 14.5 * 60 / 1000 * 0.290 = 0.2523 L/h
-    lcl_d <- log(0.2192); label("D-eflornithine clearance CL_D at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_D = 12.6 mL/min/kg; 12.6 * 60 / 1000 * 0.290 = 0.2192 L/h
-    lvc_l <- log(0.1172); label("L-eflornithine central volume Vc_L at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_L = 0.404 L/kg; 0.404 * 0.290 = 0.1172 L
-    lvc_d <- log(0.1163); label("D-eflornithine central volume Vc_D at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_D = 0.401 L/kg; 0.401 * 0.290 = 0.1163 L
+    lcl_l_enantiomer <- log(0.2523); label("L-eflornithine clearance CL_L at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_L = 14.5 mL/min/kg; 14.5 * 60 / 1000 * 0.290 = 0.2523 L/h
+    lcl_d_enantiomer <- log(0.2192); label("D-eflornithine clearance CL_D at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_D = 12.6 mL/min/kg; 12.6 * 60 / 1000 * 0.290 = 0.2192 L/h
+    lvc_l_enantiomer <- log(0.1172); label("L-eflornithine central volume Vc_L at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_L = 0.404 L/kg; 0.404 * 0.290 = 0.1172 L
+    lvc_d_enantiomer <- log(0.1163); label("D-eflornithine central volume Vc_D at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_D = 0.401 L/kg; 0.401 * 0.290 = 0.1163 L
     lq    <- log(0.02088); label("Shared inter-compartmental clearance Q at 290 g rat (L/h)")  # Jansson 2008 Table 2: Q = 1.2 mL/min/kg (shared); 1.2 * 60 / 1000 * 0.290 = 0.02088 L/h
     lvp   <- log(0.1293); label("Shared peripheral volume Vp at 290 g rat (L)")            # Jansson 2008 Table 2: Vp = 0.446 L/kg (shared); 0.446 * 0.290 = 0.1293 L
 
@@ -74,8 +74,8 @@ Jansson_2008_eflornithine_rat <- function() {
     # adds a multiplicative bump on F for both enantiomers.
     lfdepot_l <- log(0.41);  label("L-eflornithine oral bioavailability F_L at 750-2000 mg/kg (fraction)")  # Jansson 2008 Table 3: F_L = 41% at 750-2000 mg/kg
     lfdepot_d <- log(0.623); label("D-eflornithine oral bioavailability F_D at 750-2000 mg/kg (fraction)")  # Jansson 2008 Table 3: F_D = 62.3% at 750-2000 mg/kg
-    e_dose_high_efl_fdepot_l <- 0.1463; label("Relative change in F_L at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_L (3000) = 47% vs 41%; (47/41) - 1 = 0.1463
-    e_dose_high_efl_fdepot_d <- 0.3275; label("Relative change in F_D at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_D (3000) = 82.7% vs 62.3%; (82.7/62.3) - 1 = 0.3275
+    cov_dose_high_efl_fdepot_l <- 0.1463; label("Relative change in F_L at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_L (3000) = 47% vs 41%; (47/41) - 1 = 0.1463
+    cov_dose_high_efl_fdepot_d <- 0.3275; label("Relative change in F_D at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_D (3000) = 82.7% vs 62.3%; (82.7/62.3) - 1 = 0.3275
 
     # Inter-individual variability (omega^2 = log(1 + CV^2) for log-normal).
     # Per-enantiomer eta on CL (paper reports separately for L and D).
@@ -83,20 +83,22 @@ Jansson_2008_eflornithine_rat <- function() {
     # for mean transit time and bioavailability could not be estimated
     # separately for D- and L-eflornithine and were therefore assumed
     # to be identical"; Discussion paragraph + Table 3 footnote).
-    etalcl_l   ~ log(1 + 0.149^2)  # Jansson 2008 Table 2: IIV CL_L = 14.9% CV
-    etalcl_d   ~ log(1 + 0.182^2)  # Jansson 2008 Table 2: IIV CL_D = 18.2% CV
+    etalcl_l_enantiomer   ~ log(1 + 0.149^2)  # Jansson 2008 Table 2: IIV CL_L = 14.9% CV
+    etalcl_d_enantiomer   ~ log(1 + 0.182^2)  # Jansson 2008 Table 2: IIV CL_D = 18.2% CV
     etalmtt    ~ 0.1349   # Jansson 2008 Table 3: IIV MTT = 38% CV (shared L/D); log(1 + 0.38^2) = 0.1349
     etalfdepot ~ 0.00995  # Jansson 2008 Table 3: IIV F = 10% CV (shared L/D); log(1 + 0.10^2) = 0.00995
 
-    # Residual error (proportional only, Jansson 2008 Methods + Tables 2-3).
-    # Paper reports separate proportional residuals for the IV fit (sigma =
+    # Residual error (Jansson 2008 Methods + Tables 2-3). Concentrations
+    # were log-transformed and the residual is described as proportional
+    # to the observed concentration, i.e. additive on the log scale.
+    # Separate residuals are reported for the IV fit (sigma =
     # 19.9% CV) and the oral fit (sigma = 27.7% CV). The multi-output
     # encoding here applies the larger oral residual to all three outputs
     # (L, D, racemic) for simulation simplicity; the IV residual is
     # documented in the vignette Assumptions section.
-    propSd_l   <- 0.277; label("Proportional residual error on L-eflornithine plasma Cc_l (fraction)")  # Jansson 2008 Table 3: oral sigma = 27.7% proportional
-    propSd_d   <- 0.277; label("Proportional residual error on D-eflornithine plasma Cc_d (fraction)")  # Jansson 2008 Table 3: oral sigma = 27.7% (applied to D)
-    propSd_rac <- 0.277; label("Proportional residual error on racemic plasma Cc_rac (fraction)")       # Jansson 2008 Table 3: oral sigma = 27.7% (applied to racemic sum)
+    expSd_l   <- 0.277; label("Residual SD on the log scale, L-eflornithine plasma Cc_l (unitless)")  # Jansson 2008 Table 3: oral sigma = 27.7% CV
+    expSd_d   <- 0.277; label("Residual SD on the log scale, D-eflornithine plasma Cc_d (unitless)")  # Jansson 2008 Table 3: oral sigma = 27.7% (applied to D)
+    expSd_rac <- 0.277; label("Residual SD on the log scale, racemic plasma Cc_rac (unitless)")       # Jansson 2008 Table 3: oral sigma = 27.7% (applied to racemic sum)
   })
 
   model({
@@ -106,10 +108,10 @@ Jansson_2008_eflornithine_rat <- function() {
 
     # Enantiomer-specific disposition (IV-derived) and saturable-absorption
     # (oral-derived) parameters.
-    cl_l <- exp(lcl_l + etalcl_l)
-    cl_d <- exp(lcl_d + etalcl_d)
-    vc_l <- exp(lvc_l)
-    vc_d <- exp(lvc_d)
+    cl_l_enantiomer <- exp(lcl_l_enantiomer + etalcl_l_enantiomer)
+    cl_d_enantiomer <- exp(lcl_d_enantiomer + etalcl_d_enantiomer)
+    vc_l_enantiomer <- exp(lvc_l_enantiomer)
+    vc_d_enantiomer <- exp(lvc_d_enantiomer)
     q    <- exp(lq)
     vp   <- exp(lvp)
     tmax_abs_l <- exp(ltmax_abs_l)
@@ -123,15 +125,15 @@ Jansson_2008_eflornithine_rat <- function() {
     # cmt = depot_d dose rows so each transit chain reads its own podo() /
     # tad() (rxode2 transit() requires that the dose target compartment be
     # the same compartment whose d/dt() carries the transit() call).
-    fdepot_l <- exp(lfdepot_l + etalfdepot) * (1 + e_dose_high_efl_fdepot_l * DOSE_HIGH_EFL)
-    fdepot_d <- exp(lfdepot_d + etalfdepot) * (1 + e_dose_high_efl_fdepot_d * DOSE_HIGH_EFL)
+    fdepot_l <- exp(lfdepot_l + etalfdepot) * (1 + cov_dose_high_efl_fdepot_l * DOSE_HIGH_EFL)
+    fdepot_d <- exp(lfdepot_d + etalfdepot) * (1 + cov_dose_high_efl_fdepot_d * DOSE_HIGH_EFL)
 
     # Micro-rate constants for the two-compartment disposition; Q and Vp
     # are shared between L and D so k21_l = k21_d = q / vp.
-    kel_l <- cl_l / vc_l
-    kel_d <- cl_d / vc_d
-    k12_l <- q / vc_l
-    k12_d <- q / vc_d
+    kel_l <- cl_l_enantiomer / vc_l_enantiomer
+    kel_d <- cl_d_enantiomer / vc_d_enantiomer
+    k12_l <- q / vc_l_enantiomer
+    k12_d <- q / vc_d_enantiomer
     k21_l <- q / vp
     k21_d <- q / vp
 
@@ -151,12 +153,12 @@ Jansson_2008_eflornithine_rat <- function() {
     f(depot_d) <- 0
 
     # Plasma concentrations (dose mg / volume L = mg/L = ug/mL).
-    Cc_l   <- central_l / vc_l
-    Cc_d   <- central_d / vc_d
+    Cc_l   <- central_l / vc_l_enantiomer
+    Cc_d   <- central_d / vc_d_enantiomer
     Cc_rac <- Cc_l + Cc_d
 
-    Cc_l   ~ prop(propSd_l)
-    Cc_d   ~ prop(propSd_d)
-    Cc_rac ~ prop(propSd_rac)
+    Cc_l   ~ lnorm(expSd_l)
+    Cc_d   ~ lnorm(expSd_d)
+    Cc_rac ~ lnorm(expSd_rac)
   })
 }

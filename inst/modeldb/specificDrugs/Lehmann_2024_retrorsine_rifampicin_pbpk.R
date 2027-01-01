@@ -52,7 +52,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
   paper_specific_parameters <- c(
     "c_cyp3a4_0_gut",
     "c_cyp3a4_0_liver",
-    "f_si",
+    "f_gut_small_intestine_intracellular",
     "fn_liver_c",
     "fn_liver_int",
     "ke_rif_gut",
@@ -185,7 +185,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     # Physicochemical and binding properties of retrorsine -- Table S1
     # ------------------------------------------------------------------
     bpr <- fixed(1.08); label("Blood-to-plasma ratio of retrorsine (unitless)") # Table S1 BP = 1.08 (Haas et al. 2019)
-    fu_p <- fixed(0.600); label("Fraction unbound of retrorsine in plasma (fraction)") # Table S1 fu,p = 0.600 (Haas et al. 2019)
+    fu_plasma <- fixed(0.600); label("Fraction unbound of retrorsine in plasma (fraction)") # Table S1 fu,p = 0.600 (Haas et al. 2019)
     fu_liver_c <- fixed(0.600); label("Fraction unbound of retrorsine in liver cellular space (fraction)") # Table S1 fu,liv,c = 0.600 (assumed equal to fu,p)
     fu_gut <- fixed(0.600); label("Fraction unbound of retrorsine in gut tissue (fraction)") # Table S1 fu,gut = 0.600 (assumed equal to fu,p)
     fn_liver_int <- fixed(0.7761546); label("Fraction neutral of retrorsine in liver interstitium (fraction)") # Table S1 fn,liv,int = 0.776; code fnpla = 0.7761546 (pH 7.4)
@@ -225,7 +225,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     # Intestinal metabolism and oral absorption of retrorsine -- Table S1
     # ------------------------------------------------------------------
-    f_si <- fixed(0.5619823); label("Volume fraction of gut tissue that is small intestine intracellular (fraction)") # Table S1 Fsi = 0.562; code 0.882*(0.72/(0.72+0.41)) = 0.5619823
+    f_gut_small_intestine_intracellular <- fixed(0.5619823); label("Volume fraction of gut tissue that is small intestine intracellular (fraction)") # Table S1 Fsi = 0.562; code 0.882*(0.72/(0.72+0.41)) = 0.5619823
     kcat_3a4_gut <- fixed(13.0); label("Intestinal CYP3A4 catalytic rate constant (1/min)") # Table S1 kcatCYP3A,gut = 13.0 1/min; converted to 1/h (* 60) in model()
     fa_ret <- fixed(0.7829829); label("Intestinal fraction of retrorsine absorbed (fraction)") # Table S1 Fa = 0.783 (Lehmann et al. 2023); code 0.7829829
     lka <- fixed(log(0.9097448)); label("Intestinal absorption rate constant of retrorsine (1/h)") # Table S1 ka = 0.910 1/h (Lehmann et al. 2023); code 0.9097448
@@ -297,7 +297,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     c_ven <- venous / v_venous
     c_liv_vi <- liver_vi / v_liver_vi
     c_liv_c <- liver_c / v_liver_intracellular
-    c_gut_tot <- gut / v_gut
+    c_gut_total <- gut / v_gut
     c_rif_liv <- central_rif_liver / v_liver_intracellular
     c_rif_gut <- central_rif_gut / v_gut
 
@@ -318,14 +318,14 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
       fu_liver_c * c_liv_c
 
     # Intestinal CYP3A4 and non-CYP3A4 metabolic fluxes (Eq. S8)
-    flux_met_gut_non3a4 <- f_si * (1 - fm_cyp3a4) *
-      (vmax_gut / (km_ret + fu_gut * c_gut_tot)) * fu_gut * c_gut_tot
-    flux_met_gut_3a4 <- f_si * fm_cyp3a4 *
-      (kcat_3a4_gut_h * enzyme_3a4_gut / (km_ret * (1 + c_rif_gut / ki_rif) + fu_gut * c_gut_tot)) *
-      fu_gut * c_gut_tot
+    flux_met_gut_non3a4 <- f_gut_small_intestine_intracellular * (1 - fm_cyp3a4) *
+      (vmax_gut / (km_ret + fu_gut * c_gut_total)) * fu_gut * c_gut_total
+    flux_met_gut_3a4 <- f_gut_small_intestine_intracellular * fm_cyp3a4 *
+      (kcat_3a4_gut_h * enzyme_3a4_gut / (km_ret * (1 + c_rif_gut / ki_rif) + fu_gut * c_gut_total)) *
+      fu_gut * c_gut_total
 
     # Renal filtration flux (Eqs. S6-S7)
-    flux_renal <- fu_p * gfr * (kidney / v_kidney)
+    flux_renal <- fu_plasma * gfr * (kidney / v_kidney)
 
     # ------------------------------------------------------------------
     # 3. Retrorsine whole-body PBTK ODEs (Supplementary Eqs. S1-S10)
@@ -409,7 +409,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     Cc <- (venous + arterial) / (v_blood * bpr)
     C_liver_c <- c_liv_c
-    C_gut <- c_gut_tot
+    C_gut <- c_gut_total
     C_rif_liver <- c_rif_liv
     C_rif_gut <- c_rif_gut
     cyp3a4_fold_liver <- enzyme_3a4_liver / cyp3a4_0_liver

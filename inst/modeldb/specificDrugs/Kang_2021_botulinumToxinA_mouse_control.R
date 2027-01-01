@@ -64,7 +64,7 @@ Kang_2021_botulinumToxinA_mouse_control <- function() {
     # Kang 2021 Table 3, 'Vehicle group' rows.
     ltumor_exp_growth <- log(0.013); label("Exponential tumor growth rate L0 (1/h)") # Table 3 vehicle: L0 = 0.013 h-1 (RSE 8.9%)
     ltumor_lin_growth <- log(16.7); label("Linear tumor growth rate L1; Table 3 prints the unit as h-1 (mm^3/h)") # Table 3 vehicle: L1 = 16.7 (RSE 15.6%)
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # not printed in Kang 2021; Simeoni 2004 fixes psi = 20
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # not printed in Kang 2021; Simeoni 2004 fixes psi = 20
     lkin <- log(0.0736); label("Zero-order tumor-volume input W0; Table 3 prints the unit as mm3 (mm^3/h)") # Table 3 vehicle: W0 = 0.0736 mm3 (RSE 14.9%); additive term of Eq. 7
 
     # IIV: Table 3 reports CV%; variance = log(1 + CV^2).
@@ -84,7 +84,7 @@ Kang_2021_botulinumToxinA_mouse_control <- function() {
     # (t = 0).
     d/dt(tumor_vol) <- kin +
       tumorExpGrowth * tumor_vol /
-        (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+        (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
     tumor_vol(0) <- 0
 
     tumor_vol ~ prop(propSd)

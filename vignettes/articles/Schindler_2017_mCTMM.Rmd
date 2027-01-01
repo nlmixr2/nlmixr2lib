@@ -79,7 +79,7 @@ Each of the three model files follows the same skeleton:
 - Steady-state cumulative logits Pss(Y >= k) = expit(alpha_k + linpred),
   where alpha_k = alpha_1 + b_2 + ... + b_k (paper Eq. 11) and `linpred`
   is the exposure driver (`theta_sVEGFR3 * sVEGFR3rel` for fatigue and HFS;
-  `theta_time * t_weeks + theta_ace * CONMED_PARA` for Likert; paper
+  `slope_time * t_weeks + cov_conmed_para_logit * CONMED_PARA` for Likert; paper
   Eqs. 12-13).
 - Steady-state score probabilities Pss,k via Eq. 11.
 - Transfer rate constants lambda_{k,k+1} and lambda_{k+1,k} via Eqs. 8-9.
@@ -290,9 +290,9 @@ ggplot(expected_score_df, aes(x = time / 24, y = expected_score, colour = scenar
 ```
 
 The placebo arm shows the paper's expected mild time-related pain reduction
-(negative `theta_time` = -0.141/week). Acetaminophen use shifts the expected
+(negative `slope_time` = -0.141/week). Acetaminophen use shifts the expected
 score upward -- as the paper's Discussion notes, acetaminophen is a rescue
-medication taken because of pain, so the positive `theta_ace = 1.84`
+medication taken because of pain, so the positive `cov_conmed_para_logit = 1.84`
 coefficient reflects reverse causality, not a pro-nociceptive drug effect.
 The `MET(t) = MET_0 * (1 + SlopeMET * t_weeks)` schedule increases score
 stability progressively over the 84-day follow-up.
@@ -315,7 +315,7 @@ stability progressively over the 84-day follow-up.
 - **Between-subject variability (BSV) -- declared but the parser rejects
   chained cumulative-logit expressions.** The Schindler 2017 fit reports
   additive BSV on `alpha_1` for all three models plus exponential BSV on
-  `theta_sVEGFR3` (fatigue / HFS) or on `MET_0`, `theta_time`, and
+  `theta_sVEGFR3` (fatigue / HFS) or on `MET_0`, `slope_time`, and
   `SlopeMET` (Likert). The paper's omega values (as standard deviations,
   per the Table II and Table III footnote text) are:
   - Fatigue: omega(alpha_1) = 0.770 (RSE 19%); omega(theta_sVEGFR3) = 1.07
@@ -329,7 +329,7 @@ stability progressively over the 84-day follow-up.
     (RSE 7.7%).
   These are declared as etas (`etaalpha1 ~ variance`, ...) in each model
   file and the individual parameters are constructed via mu-referenced
-  variables (`alpha1_ind`, `theta_sv`, `met0_ind`, `slopemet_ind`). To
+  variables (`logit_grade_ge1_ind`, `theta_sv`, `met0_ind`, `slopemet_ind`). To
   satisfy rxode2 5.1.3's mu-reference syntax parser -- which rejects
   bare `alpha_1 + b_2` combinations -- the subsequent cumulative-logit
   b_k terms are wrapped in parentheses (`alpha1_ind + (b2) + (b3) + ...`).

@@ -7,8 +7,6 @@ names:
 - basalil2
 - basalil6
 - basaltgfb
-- hat1
-- hat2
 - k_at1_at2
 - k_crp_blood_to_liver
 - k_crp_liver_to_blood
@@ -30,8 +28,6 @@ name_notes:
   basalil2: basal IL-2 production term.
   basalil6: basal IL-6 production term.
   basaltgfb: basal TGF-b production term.
-  hat1: homeostatic reference healthy AT1 cell number.
-  hat2: homeostatic reference healthy AT2 cell number.
   k_at1_at2: basal differentiation rate of AT2 to AT1 cells.
   k_crp_blood_to_liver: blood-to-liver transit rate of CRP.
   k_crp_liver_to_blood: liver-to-blood transit rate of CRP.

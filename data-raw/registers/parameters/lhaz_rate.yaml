@@ -1,0 +1,234 @@
+names:
+- lhaz_rate
+- haz_rate
+type: paper-named-param
+role: >-
+  Log-transformed scale parameter of a parametric time-to-event hazard written
+  as a RATE, in 1/time. For the Weibull form
+  `hazard <- haz_rate * haz_shape * (haz_rate * t)^(haz_shape - 1)`, with
+  cumulative hazard `(haz_rate * t)^haz_shape`, it pairs with the shape
+  `lhaz_shape`; with the shape fixed to 1 the same name carries a constant
+  (exponential) hazard. Inside `model()` the bare name is `haz_rate`. A scale
+  estimated per subgroup or per event takes a suffix (`lhaz_rate_os`,
+  `lhaz_rate_tbm_grade_ii`).
+source_aliases:
+- alias: lambda
+  note: '`lambda`, `LAMBDA`, `lambda_OS`, `Scale` -- Weibull scale notation.'
+  from: bullet
+example_models:
+- Panjasawatwong_2020_tbm_mortality.R
+- Ojara_2023_paclitaxel_os.R
+- Nassar_2023_paclitaxel_os.R
+- Hansson_2013_sunitinib_os.R
+- Hansson_2013_sunitinib_svegfr3_os.R
+- Zecchin_2016_survival.R
+- Krishnan_2021_docetaxel_os.R
+- Xu_2024_pyrazinamide_tbOutcome.R
+- Albitar_2021_clozapine.R
+- Bukkems_2023_lonoctocogAlfa_bleed.R
+- Wong_2025_efanesoctocog_bleed_adult.R
+- Wong_2025_efanesoctocog_bleed_pediatric.R
+- Koopman_2025_albutrepenonacogAlfa_bleed.R
+- Koomen_2020_dapagliflozin_uti.R
+- Koomen_2020_dapagliflozin_gti.R
+- Keutzer_2023_linezolid_anemia.R
+- Keutzer_2023_linezolid_neuropathy.R
+- Singh_2023_asthma_exacerbation.R
+- Solans_2023_TB_tscc.R
+- Ramesh_2025_adtkd_muc1_kf.R
+- Ramesh_2025_adtkd_umod_kf.R
+- Morales_2023_type1Diabetes.R
+- Husband_2021_radiation_dipg_mouse.R
+notes: >-
+  The scale of the hazard itself, distinct from `lhaz_base`, which is the
+  baseline hazard multiplied by `exp(...)` predictor terms. Distinct from
+  `lhaz_time`, the same quantity written as a characteristic TIME rather than a
+  rate: a model stores one or the other, never both. Distinct from
+  `lwlambda_placebo` / `lwlambda_drug`, which is the rate coefficient of a
+  Weibull DECLINE in an endpoint time course and not a hazard at all. Because
+  the rate multiplies `t` inside a power of the shape, its units are 1/time only
+  when read together with the shape, so values are not comparable across models
+  with different shapes. Papers write it `lambda` or `Scale`.
+  `Kasai_2021_zoledronicAcid_fracture_bmd.R` and
+  `Kasai_2021_zoledronicAcid_fracture_tracp5b.R` use the proportional-hazards
+  form `hazard <- haz_rate * haz_shape * t^(haz_shape - 1)`, where the scale has
+  units time^-shape rather than 1 / time.
+former_names:
+- name: lambda0
+  now: lhaz_rate_death
+  models: 1
+  step: one-meaning
+- name: llambda
+  now: lhaz_rate
+  models: 3
+  step: one-meaning
+- name: llambda12
+  now: lhaz_rate_dropout
+  models: 1
+  step: greek-letters
+- name: llambda13
+  now: lhaz_rate_death
+  models: 1
+  step: greek-letters
+- name: llambda_death
+  now: lhaz_rate_death
+  models: 1
+  step: greek-letters
+- name: llambda_drop_pr0
+  now: lhaz_rate_drop_pr0
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr1
+  now: lhaz_rate_drop_pr1
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr2
+  now: lhaz_rate_drop_pr2
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr3
+  now: lhaz_rate_drop_pr3
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr4
+  now: lhaz_rate_drop_pr4
+  models: 2
+  step: greek-letters
+- name: llambda_haz
+  now: lhaz_rate
+  models: 1
+  step: greek-letters
+- name: llambda_os
+  now: lhaz_rate_os
+  models: 1
+  step: greek-letters
+- name: theta_h
+  now: lhaz_rate_fracture
+  models: 1
+  step: greek-letters
+- name: gm_c
+  now: haz_rate_makeham
+  models: 4
+  step: short-names
+- name: lh0
+  now: lhaz_rate
+  models: 3
+  step: short-names
+- name: llam_1st
+  now: lhaz_rate_1st
+  models: 1
+  step: partners
+- name: llam_2nd
+  now: lhaz_rate_2nd
+  models: 1
+  step: partners
+- name: lam_haz_makeham
+  now: haz_rate_makeham
+  models: 4
+  step: hazard-family
+- name: llam05_haz
+  now: lhaz_rate_fviii05
+  models: 2
+  step: hazard-family
+- name: llam20_haz
+  now: lhaz_rate_fviii20
+  models: 2
+  step: hazard-family
+- name: llam_haz
+  now: lhaz_rate
+  models: 40
+  step: hazard-family
+- name: llam_haz_1st
+  now: lhaz_rate_1st
+  models: 1
+  step: hazard-family
+- name: llam_haz_2nd
+  now: lhaz_rate_2nd
+  models: 1
+  step: hazard-family
+- name: llam_haz_death
+  now: lhaz_rate_death
+  models: 2
+  step: hazard-family
+- name: llam_haz_dose100
+  now: lhaz_rate_dose100
+  models: 1
+  step: hazard-family
+- name: llam_haz_dose150
+  now: lhaz_rate_dose150
+  models: 1
+  step: hazard-family
+- name: llam_haz_dose50
+  now: lhaz_rate_dose50
+  models: 1
+  step: hazard-family
+- name: llam_haz_drop_pr0
+  now: lhaz_rate_drop_pr0
+  models: 2
+  step: hazard-family
+- name: llam_haz_drop_pr1
+  now: lhaz_rate_drop_pr1
+  models: 2
+  step: hazard-family
+- name: llam_haz_drop_pr2
+  now: lhaz_rate_drop_pr2
+  models: 2
+  step: hazard-family
+- name: llam_haz_drop_pr3
+  now: lhaz_rate_drop_pr3
+  models: 2
+  step: hazard-family
+- name: llam_haz_drop_pr4
+  now: lhaz_rate_drop_pr4
+  models: 2
+  step: hazard-family
+- name: llam_haz_dropout
+  now: lhaz_rate_dropout
+  models: 1
+  step: hazard-family
+- name: llam_haz_fracture
+  now: lhaz_rate_fracture
+  models: 1
+  step: hazard-family
+- name: llam_haz_os
+  now: lhaz_rate_os
+  models: 1
+  step: hazard-family
+- name: llam_haz_placebo
+  now: lhaz_rate_placebo
+  models: 1
+  step: hazard-family
+- name: llam_haz_tbm_grade_ii
+  now: lhaz_rate_tbm_grade_ii
+  models: 1
+  step: hazard-family
+- name: llam_haz_tbm_grade_iii
+  now: lhaz_rate_tbm_grade_iii
+  models: 1
+  step: hazard-family
+- name: llam_haz
+  now: lhaz_rate
+  models: 1
+  step: incoming-models
+- name: llam_cens
+  now: lhaz_rate_cens
+  models: 1
+  step: greek-abbreviations
+- name: llam_compev2
+  now: lhaz_rate_compev2
+  models: 1
+  step: greek-abbreviations
+- name: llambd
+  now: lhaz_rate_dropout
+  models: 1
+  step: greek-fused
+- name: llambh
+  now: lhaz_rate_os
+  models: 1
+  step: greek-fused
+- name: llamcens_haz
+  now: lhaz_rate_cens
+  models: 1
+  step: greek-fused
+gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
+section: Paper-named mechanistic parameters

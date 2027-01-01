@@ -20,5 +20,18 @@ notes: 'A well-formed member of the documented `lv_<compartment>` family (`lv_el
   L is several times a 4 kg macaque''s whole blood volume, because the fit absorbs
   the unknown red-cell partitioning. Distinct from `satovrbc`, which is an exchange
   area per unit red-cell volume.'
+former_names:
+- name: lvr_methb
+  now: lv_rbc_methb
+  models: 1
+  step: short-stems
+- name: lvr_no2
+  now: lv_rbc_no2
+  models: 1
+  step: short-stems
+- name: lvr_no3
+  now: lv_rbc_no3
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed apparent red-cell compartment volume
 section: Paper-named mechanistic parameters

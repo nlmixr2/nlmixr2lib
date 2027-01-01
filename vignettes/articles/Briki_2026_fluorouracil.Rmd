@@ -1,0 +1,685 @@
+---
+title: "Fluorouracil (Briki 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluorouracil (Briki 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Briki_2026_fluorouracil"))$reference`
+* Description (main model): `r rxode2::rxode(readModelDb("Briki_2026_fluorouracil"))$description`
+* Description (alternative LBM model): `r rxode2::rxode(readModelDb("Briki_2026_fluorouracil_lbm"))$description`
+* Article: <https://doi.org/10.1007/s00280-026-04885-x>
+
+Briki et al. pooled the raw concentration-time data of three intravenous
+5-fluorouracil (5-FU) datasets into one individual-patient-data model-based
+meta-analysis (IPD-MBMA) and fitted a single population PK model in NONMEM
+(FOCE-I, ADVAN13). The final model is two-compartment with parallel linear
+(CL) and Michaelis-Menten (Vmax, Km) elimination from the central
+compartment. Vmax depends on age and sex, CL on body-surface area (BSA) and
+the peripheral volume on body weight. The residual error is stratified by
+dataset. The supplement reports an alternative final model in which the sex
+effect on Vmax is replaced by a lean-body-mass (LBM) effect. Both are
+packaged:
+
+* `Briki_2026_fluorouracil`: the main model (Table 3).
+* `Briki_2026_fluorouracil_lbm`: the alternative LBM model (Supplementary
+  Material Table S3).
+
+# Population
+
+The analysis pooled 726 adults with cancer (2,332 plasma 5-FU concentrations)
+from three datasets (Table 2):
+
+* **SID1**, Terret et al.: 21 patients (14 men, 7 women), 159 samples, LV5FU2
+  regimen, HPLC-UV assay (LLOQ 0.05 mg/L); median age 65 years, weight 68 kg,
+  BSA 1.7 m^2.
+* **SID2**, Mueller et al. 2013: 30 patients (20 men, 10 women) after one
+  outlier was excluded, 323 samples, FOLFOX / FOLFIRI / 5-FU alone (some with
+  bevacizumab), LC-MS/MS assay (LLOQ 0.013 mg/L); median age 63 years,
+  weight 76 kg, BSA 1.9 m^2.
+* **SID3**, Dijon Clinical Cancer Center routine-care therapeutic drug
+  monitoring (TDM): 675 patients (388 men, 287 women), 1,850 samples, LC-UV
+  assay (LLOQ 0.03 mg/L); median age 69 years (24-90), weight 67 kg
+  (32-126), BSA 1.8 m^2 (1.2-2.5).
+
+Overall 41.9% of patients were women. 5-FU was given as a continuous infusion,
+alone or preceded by a bolus. The same information is available
+programmatically via `readModelDb("Briki_2026_fluorouracil")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+supplement prints the NONMEM control stream of the main model, and the final
+estimates in Table 3 agree with the `$THETA` / `$OMEGA` values printed there.
+
+| Equation / parameter | Main model | LBM model | Source location |
+|---|---|---|---|
+| `lvmax` (Vmax, mg/h) | log(429) | log(411) | Table 3 / Table S3 'Vmax'; NONMEM THETA(1) |
+| `cov_sex_vmax` (men vs women) | 0.183 | -- | Table 3 'thetaMale'; NONMEM THETA(13) |
+| `cov_lbm_vmax` (power of LBM / 55) | -- | 0.484 | Table S3 'thetaLBM'; NONMEM alternative code THETA(13) |
+| `cov_age_vmax` (on (AGE - 60) / 60) | -0.289 | -0.292 | Table 3 / Table S3 'thetaAGE'; NONMEM THETA(12) |
+| `lkm` (Km, mg/L) | log(2.34) | log(1.89) | Table 3 / Table S3 'Km'; NONMEM THETA(2) |
+| `lcl` (CL at BSA 1.7 m^2, L/h) | log(52.6) | log(59.2) | Table 3 / Table S3 'CL'; NONMEM THETA(3) |
+| `cov_bsa_cl` | 2.61 | 1.62 | Table 3 / Table S3 'thetaBSA'; NONMEM THETA(11) |
+| `lvc` (V1, L) | log(9.21) | log(9.58) | Table 3 / Table S3 'V1'; NONMEM THETA(4) |
+| `lq` (Q, L/h) | log(125) | log(112) | Table 3 / Table S3 'Q'; NONMEM THETA(5) |
+| `lvp` (V2 at 70 kg, L) | log(14.6) | log(13.6) | Table 3 / Table S3 'V2'; NONMEM THETA(6) |
+| `cov_wt_vp` | 1 (fixed) | 1 (fixed) | Table 3 / Table S3 'thetaBW 1, fixed'; NONMEM THETA(10) FIX |
+| `etalvmax` | 0.061 | 0.0654 | NONMEM $OMEGA; Table 3 / S3 CV 25% / 26% |
+| `etalcl` | 0.109 | 0.0918 | NONMEM $OMEGA; Table 3 / S3 CV 34% / 31% |
+| `etalvc` | 0.516 | 0.446 | NONMEM $OMEGA; Table 3 / S3 CV 82% / 75% |
+| `propSd_Cc_study12` | 0.24 | 0.238 | Table 3 / S3 'sigma prop SID1 and SID2'; NONMEM THETA(7) |
+| `propSd_Cc_study3` | 0.22 | 0.217 | Table 3 / S3 'sigma prop SID3'; NONMEM THETA(8) |
+| `addSd_Cc_study3` (mg/L) | 0.0407 | 0.0405 | Table 3 / S3 'sigma add SID3'; NONMEM THETA(9) |
+| Vmax covariate equation | | | Table 3 equation 1; Table S3 equation 1; NONMEM $PK `Vm` |
+| CL and V2 covariate equations | | | Table 3 equations 2-3; NONMEM $PK `CL`, `V2` |
+| `d/dt(central)`, `d/dt(peripheral1)` | | | Supplement NONMEM $DES |
+| Residual error `sqrt(prop^2 IPRED^2 + add^2)` per dataset | | | Supplement NONMEM $ERROR (W1, W2, W3; $SIGMA 1 FIX) |
+
+The IIV of the LBM model is reported only as CV%; the variances were
+recovered as omega^2 = log(1 + CV^2), the inverse of the transformation the
+Methods state.
+
+# Simulation set-up
+
+The simulations follow the paper's regimen: a 400 mg/m^2 bolus over 10 min,
+then a 46 h continuous infusion of 2,400 mg/m^2 starting 30 min after the
+start of the bolus. The clinical AUC is the concentration 24 h after the start
+of the continuous infusion (24.5 h) multiplied by 46 h.
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Briki_2026_fluorouracil"))
+mod_lbm <- rxode2::rxode2(readModelDb("Briki_2026_fluorouracil_lbm"))
+mod_typ <- rxode2::zeroRe(mod)
+mod_lbm_typ <- rxode2::zeroRe(mod_lbm)
+
+t_ci_start <- 0.5 # h, start of the continuous infusion
+t_tdm <- 24.5 # h, TDM sample: 24 h after the start of the infusion
+ci_dur <- 46 # h
+
+# Doses of one 5-FU cycle (mg), as an event data frame. `bolus` = FALSE
+# drops the bolus; `bolus_dur` is in hours.
+cycle_doses <- function(cov, factor = 1, bolus = TRUE, bolus_dur = 10 / 60,
+                        bolus_time = 0) {
+  ci <- cov |>
+    mutate(
+      time = t_ci_start, evid = 1L, cmt = "central",
+      amt = 2400 * BSA * factor, rate = amt / ci_dur
+    )
+  if (!bolus) {
+    return(ci)
+  }
+  bl <- cov |>
+    mutate(
+      time = bolus_time, evid = 1L, cmt = "central",
+      amt = 400 * BSA * factor, rate = amt / bolus_dur
+    )
+  bind_rows(bl, ci)
+}
+
+cycle_events <- function(cov, obs_times, ...) {
+  obs <- tidyr::expand_grid(cov, time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  bind_rows(cycle_doses(cov, ...), obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# Solve the typical-value model with per-subject etas supplied as event-data
+# columns (drawn in base R so the cohort is identical on every machine).
+solve_fixed <- function(model, events, keep = character()) {
+  out <- withCallingHandlers(
+    rxode2::rxSolve(model, events = events, omega = NA, keep = keep,
+                    returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega|sigma", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  out$id <- as.integer(as.character(out$id))
+  out
+}
+
+# Positive root of CL*C + Vmax*C/(Km + C) = R (steady-state concentration of
+# a constant-rate infusion, supplement section 5).
+css_closed_form <- function(rate, cl, vmax, km) {
+  b <- cl * km + vmax - rate
+  (-b + sqrt(b^2 + 4 * cl * rate * km)) / (2 * cl)
+}
+```
+
+# Typical-value profiles
+
+```{r typical}
+typ_cov <- tibble::tribble(
+  ~id, ~who,         ~SEXF, ~AGE, ~WT, ~BSA, ~STUDY_DIJON,
+  1L,  "Woman, 60 y", 1,    60,   64,  1.70, 1,
+  2L,  "Man, 60 y",   0,    60,   76,  1.90, 1
+) |>
+  mutate(etalvmax = 0, etalcl = 0, etalvc = 0)
+grid <- sort(unique(c(seq(0, 48, by = 0.25), 1 / 6, t_tdm)))
+
+typ_bolus <- solve_fixed(mod_typ, cycle_events(typ_cov, grid), keep = "who") |>
+  mutate(regimen = "Bolus + infusion")
+typ_nobolus <- solve_fixed(
+  mod_typ, cycle_events(typ_cov, grid, bolus = FALSE), keep = "who"
+) |>
+  mutate(regimen = "Infusion only")
+typ <- bind_rows(typ_bolus, typ_nobolus)
+stopifnot(!anyNA(typ$Cc), all(typ$Cc >= -1e-6 * max(typ$Cc)))
+
+ggplot(typ, aes(time, Cc, colour = who)) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of the bolus (h)", y = "5-FU concentration (mg/L)",
+    colour = NULL,
+    title = "Typical 5-FU profiles, 400 mg/m^2 bolus + 2400 mg/m^2 over 46 h",
+    caption = "Typical-value solve of Briki_2026_fluorouracil (SID3 residual stratum)."
+  )
+```
+
+## Steady state against its closed form
+
+5-FU equilibrates within about an hour, so the 24.5 h concentration is the
+steady state of the infusion. The supplement (section 5) gives the
+steady-state balance `Rate = CL*C + Vmax*C/(Km + C)`; its positive root must
+match the ODE solve. Both sides use the same parameters, so the difference is
+numerical error only and the bound is tight.
+
+```{r css-gate}
+ss_chk <- typ_nobolus |>
+  filter(time == t_tdm) |>
+  left_join(cycle_doses(typ_cov, bolus = FALSE) |> select(who, rate), by = "who") |>
+  mutate(
+    c_closed = css_closed_form(rate, cl, vmax, km),
+    rel_diff = (Cc - c_closed) / c_closed
+  )
+knitr::kable(
+  ss_chk |>
+    select(who, rate, vmax, km, cl, Cc, c_closed, rel_diff) |>
+    rename(
+      "Subject" = who, "Rate (mg/h)" = rate, "Vmax (mg/h)" = vmax,
+      "Km (mg/L)" = km, "CL (L/h)" = cl, "ODE C(24.5 h) (mg/L)" = Cc,
+      "Closed form (mg/L)" = c_closed, "Relative difference" = rel_diff
+    ),
+  digits = 4
+)
+stopifnot(all(abs(ss_chk$rel_diff) < 1e-3))
+```
+
+## Published covariate statements
+
+The Results translate the covariate effects into percentages. They follow
+directly from the packaged parameters.
+
+```{r covariate-claims}
+claim_cov <- tibble::tribble(
+  ~id, ~SEXF, ~AGE, ~BSA,
+  1L,  1,     40,   1.7,
+  2L,  0,     40,   1.7,
+  3L,  1,     80,   1.7,
+  4L,  0,     80,   1.7,
+  5L,  1,     60,   1.5,
+  6L,  1,     60,   2.0
+) |>
+  mutate(WT = 70, STUDY_DIJON = 1, etalvmax = 0, etalcl = 0, etalvc = 0)
+pars <- solve_fixed(mod_typ, cycle_events(claim_cov, 1)) |>
+  filter(time == 1) |>
+  select(id, vmax, cl)
+v <- setNames(pars$vmax, pars$id)
+cl_par <- setNames(pars$cl, pars$id)
+claims <- tibble::tibble(
+  Statement = c(
+    "Vmax 18% higher in men than in women of the same age",
+    "Vmax 15% lower in women (abstract)",
+    "Vmax 17% lower at 80 y than at 40 y, same sex",
+    "Vmax 30% lower in an 80-y woman than in a 40-y man",
+    "CL 53% lower at BSA 1.5 m^2 than at 2.0 m^2"
+  ),
+  Published = c(18, 15, 17, 30, 53),
+  Model = c(
+    100 * (v[["2"]] / v[["1"]] - 1),
+    100 * (1 - v[["1"]] / v[["2"]]),
+    100 * (1 - v[["3"]] / v[["1"]]),
+    100 * (1 - v[["3"]] / v[["2"]]),
+    100 * (1 - cl_par[["5"]] / cl_par[["6"]])
+  )
+)
+knitr::kable(claims, digits = 1)
+stopifnot(all(abs(claims$Model - claims$Published) < 1))
+```
+
+## Effect of the bolus (Supplementary Figure S7)
+
+The paper concludes that the bolus, and its schedule, do not change the
+clinical AUC. The TDM concentration at 24.5 h must be the same with no bolus,
+the 10-min bolus 30 min before the infusion, and a 2-min bolus given right
+before it (here at 0.4667 h, ending as the infusion starts).
+
+```{r bolus-gate}
+c_tdm <- function(...) {
+  solve_fixed(mod_typ, cycle_events(typ_cov, t_tdm, ...)) |>
+    filter(time == t_tdm) |>
+    pull(Cc)
+}
+bolus_tab <- tibble::tibble(
+  who = typ_cov$who,
+  no_bolus = c_tdm(bolus = FALSE),
+  bolus_10min = c_tdm(),
+  bolus_2min = c_tdm(bolus_dur = 2 / 60, bolus_time = t_ci_start - 2 / 60)
+) |>
+  mutate(across(no_bolus:bolus_2min, \(x) x * ci_dur, .names = "auc_{.col}"))
+knitr::kable(
+  bolus_tab |>
+    select(who, starts_with("auc_")) |>
+    rename(
+      "Subject" = who, "AUC, no bolus (mg h/L)" = auc_no_bolus,
+      "AUC, 10-min bolus (mg h/L)" = auc_bolus_10min,
+      "AUC, 2-min bolus (mg h/L)" = auc_bolus_2min
+    ),
+  digits = 3
+)
+stopifnot(
+  all(abs(bolus_tab$bolus_10min / bolus_tab$no_bolus - 1) < 1e-3),
+  all(abs(bolus_tab$bolus_2min / bolus_tab$no_bolus - 1) < 1e-3)
+)
+```
+
+# PKNCA validation
+
+The paper computes the clinical AUC as `C(24.5 h) x 46 h` and states that
+this matches numerical integration. PKNCA's linear-trapezoid AUC over the
+infusion window (0.5-46.5 h) of the dense typical profiles checks this. For
+the infusion-only regimen the two differ only by the few minutes the
+concentration takes to reach its plateau, so they must agree within 1%. With
+a bolus, the integrated AUC also contains the tail of the bolus that lies
+inside the window; the clinical AUC does not count the bolus (Discussion), so
+those rows show how much exposure the bolus adds rather than an error. The
+linear trapezoid is used because the log-down rule biases the AUC of a flat
+plateau.
+
+```{r pknca}
+sim_nca <- typ |>
+  mutate(id = paste(who, regimen)) |>
+  select(id, regimen, time, Cc)
+stopifnot(!anyNA(sim_nca$Cc), all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+stopifnot(all(tapply(sim_nca$time, sim_nca$id, min) == 0))
+
+dose_nca <- bind_rows(
+  cycle_doses(typ_cov) |> mutate(regimen = "Bolus + infusion"),
+  cycle_doses(typ_cov, bolus = FALSE) |> mutate(regimen = "Infusion only")
+) |>
+  mutate(id = paste(who, regimen)) |>
+  select(id, regimen, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | regimen + id)
+intervals <- data.frame(start = t_ci_start, end = t_ci_start + ci_dur, auclast = TRUE)
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals, options = list(auc.method = "linear")
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+auc_cmp <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, regimen, auc_pknca = PPORRES) |>
+  left_join(
+    sim_nca |> filter(time == t_tdm) |> transmute(id, auc_tdm = Cc * ci_dur),
+    by = "id"
+  ) |>
+  mutate(pct_diff = 100 * (auc_tdm - auc_pknca) / auc_pknca)
+knitr::kable(
+  auc_cmp |>
+    rename(
+      "Profile" = id, "Regimen" = regimen,
+      "PKNCA AUC 0.5-46.5 h (mg h/L)" = auc_pknca,
+      "C(24.5 h) x 46 h (mg h/L)" = auc_tdm, "Difference (%)" = pct_diff
+    ),
+  digits = 2
+)
+ci_only <- auc_cmp$regimen == "Infusion only"
+stopifnot(
+  sum(ci_only) == 2,
+  all(abs(auc_cmp$pct_diff[ci_only]) < 1),
+  # The bolus adds exposure the clinical AUC does not see: a few percent.
+  all(auc_cmp$pct_diff[!ci_only] < -1 & auc_cmp$pct_diff[!ci_only] > -15)
+)
+```
+
+# Replication of the TDM simulations (Figures 2 and 3)
+
+## Virtual cohort
+
+The paper simulated 5,000 women and 5,000 men per dataset stratum from the
+median anthropometrics of each sex with their observed standard deviations,
+keeping the height-weight correlation. Those per-sex summaries are not
+printed, so the maintainers chose values consistent with Table 2 (pooled
+median BSA 1.8 m^2, weight 67-76 kg, height 168-171 cm, age 63-69 years; see
+Assumptions). Each of the six sex x dataset strata has 200 virtual patients.
+Covariates, etas and residual errors are drawn in base R, so the cohort is
+the same on every machine.
+
+```{r cohort}
+set.seed(20261229)
+n_arm <- 200L
+
+draw_arm <- function(n, sexf, study) {
+  mu_ht <- if (sexf == 1) 161 else 174
+  sd_ht <- if (sexf == 1) 6.5 else 7
+  mu_wt <- if (sexf == 1) 63 else 76
+  sd_wt <- if (sexf == 1) 12 else 13
+  rho <- 0.45
+  out <- tibble::tibble()
+  # Reject-and-redraw inside the observed ranges (Table 2); a range limit is
+  # part of the population definition, so values are not clamped.
+  while (nrow(out) < n) {
+    z1 <- rnorm(n)
+    z2 <- rnorm(n)
+    cand <- tibble::tibble(
+      HT = mu_ht + sd_ht * z1,
+      WT = mu_wt + sd_wt * (rho * z1 + sqrt(1 - rho^2) * z2),
+      AGE = rnorm(n, 67, 11)
+    ) |>
+      filter(HT >= 144, HT <= 194, WT >= 32, WT <= 126, AGE >= 24, AGE <= 90)
+    out <- bind_rows(out, cand)
+  }
+  out[seq_len(n), ] |>
+    mutate(SEXF = sexf, STUDY_DIJON = as.numeric(study == 3), SID = study)
+}
+
+arms <- tidyr::expand_grid(SEXF = c(1, 0), SID = 1:3)
+cohort <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  draw_arm(n_arm, arms$SEXF[i], arms$SID[i])
+})) |>
+  mutate(
+    id = seq_len(n()),
+    sex = ifelse(SEXF == 1, "Women", "Men"),
+    BSA = sqrt(HT * WT / 3600),
+    # Janmahasatian lean body mass, HT in metres (Methods)
+    LBM = ifelse(
+      SEXF == 1,
+      9270 * WT / (8780 + 244 * WT / (HT / 100)^2),
+      9270 * WT / (6680 + 216 * WT / (HT / 100)^2)
+    ),
+    etalvmax = rnorm(n(), 0, sqrt(0.061)),
+    etalcl = rnorm(n(), 0, sqrt(0.109)),
+    etalvc = rnorm(n(), 0, sqrt(0.516))
+  )
+# One standard-normal residual draw per patient and cycle, shared by both
+# models so their comparison is not diluted by residual noise.
+for (k in 1:12) cohort[[paste0("eps", k)]] <- rnorm(nrow(cohort))
+
+cohort |>
+  group_by(sex) |>
+  summarise(
+    n = n(), age = median(AGE), weight = median(WT), height = median(HT),
+    BSA = median(BSA), LBM = median(LBM), .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort medians by sex.")
+```
+
+## Twelve cycles of grid-based dose adjustment
+
+Each cycle, the TDM concentration at 24.5 h is simulated with residual error
+(the dataset's own error model), turned into an AUC (`x 46 h`), and the next
+cycle's dose is adjusted with the grid of Table 1. Cycles are two weeks apart
+and 5-FU is cleared within hours, so each cycle is solved on its own with the
+patient's fixed individual parameters.
+
+The paper does not say whether the residual error was drawn afresh at every
+cycle. The two readings give very different trajectories, so both are run:
+
+* **Persistent residual**: each patient keeps one residual draw for all
+  cycles. This is what re-running the same simulation, with the same seed
+  and record layout, for every cycle produces, and it is the reading that
+  reproduces the paper's Figure 2.
+* **Fresh residual**: a new residual draw at every cycle. With a 22-24%
+  proportional error, a patient whose true AUC sits at the centre of the
+  20-29 mg h/L band still reads outside it about 40% of the time, so
+  attainment cannot pass roughly 60% and the ">95% from cycle 5" of the paper
+  is out of reach.
+
+```{r tdm-cycles}
+# Table 1 dose adaptation grid; the AUC is read on the integer scale the
+# grid is written in.
+grid_factor <- function(auc) {
+  a <- round(auc)
+  dplyr::case_when(
+    a >= 40 ~ 0.70,
+    a >= 37 ~ 0.75,
+    a >= 34 ~ 0.80,
+    a >= 30 ~ 0.90,
+    a >= 20 ~ 1.00,
+    a >= 17 ~ 1.10,
+    a >= 14 ~ 1.20,
+    a >= 8 ~ 1.25,
+    TRUE ~ 1.30
+  )
+}
+in_target <- function(auc) round(auc) >= 20 & round(auc) <= 29
+
+# `eps_cols` names the standard-normal residual draw used at each cycle.
+run_tdm <- function(model, cohort, prop12, prop3, add3, eps_cols) {
+  cov_cols <- c("id", "SEXF", "AGE", "WT", "BSA", "LBM", "STUDY_DIJON",
+                "etalvmax", "etalcl", "etalvc")
+  factor <- rep(1, nrow(cohort))
+  res <- vector("list", length(eps_cols))
+  for (k in seq_along(eps_cols)) {
+    ev <- cycle_events(cohort[, cov_cols], t_tdm, factor = factor)
+    ipred <- solve_fixed(model, ev) |>
+      filter(time == t_tdm) |>
+      arrange(id) |>
+      pull(Cc)
+    stopifnot(length(ipred) == nrow(cohort), !anyNA(ipred))
+    prop <- ifelse(cohort$STUDY_DIJON == 1, prop3, prop12)
+    add <- ifelse(cohort$STUDY_DIJON == 1, add3, 0)
+    y <- ipred + sqrt(prop^2 * ipred^2 + add^2) * cohort[[eps_cols[k]]]
+    auc <- y * ci_dur
+    res[[k]] <- tibble::tibble(
+      id = cohort$id, sex = cohort$sex, SID = cohort$SID, cycle = k,
+      ipred = ipred, auc = auc, target = in_target(auc), factor = factor
+    )
+    # Negative simulated DVs (additive error) are ignored, as in the paper.
+    factor <- factor * ifelse(y > 0, grid_factor(auc), 1)
+  }
+  bind_rows(res)
+}
+
+# The etas are event-data columns: confirm each patient's CL carries its own
+# eta, not the typical value.
+cl_chk <- solve_fixed(
+  mod_typ,
+  cycle_events(select(cohort, id, SEXF, AGE, WT, BSA, STUDY_DIJON,
+                      etalvmax, etalcl, etalvc), t_tdm)
+) |>
+  arrange(id)
+stopifnot(all(abs(cl_chk$cl / (52.6 * (cohort$BSA / 1.7)^2.61) /
+  exp(cohort$etalcl) - 1) < 1e-6))
+
+eps_persistent <- rep("eps1", 12)
+eps_fresh <- paste0("eps", 1:12)
+tdm <- run_tdm(mod_typ, cohort, 0.24, 0.22, 0.0407, eps_persistent)
+tdm_fresh <- run_tdm(mod_typ, cohort, 0.24, 0.22, 0.0407, eps_fresh)
+stopifnot(mean(tdm$auc < 0) < 0.005, mean(tdm_fresh$auc < 0) < 0.005)
+
+attain <- bind_rows(
+  tdm |> mutate(residual = "Persistent residual"),
+  tdm_fresh |> mutate(residual = "Fresh residual each cycle")
+) |>
+  group_by(residual, cycle, sex) |>
+  summarise(pct = 100 * mean(target), .groups = "drop")
+
+ggplot(attain, aes(factor(cycle), pct, fill = sex)) +
+  geom_col(position = "dodge") +
+  geom_hline(yintercept = 95, linetype = "dashed") +
+  facet_wrap(~residual, ncol = 1) +
+  labs(
+    x = "Cycle", y = "Patients with AUC 20-29 mg h/L (%)", fill = NULL,
+    title = "Target attainment with grid-based TDM",
+    caption = "Replicates Figure 2 of Briki 2026 (200 virtual patients per sex x dataset)."
+  )
+```
+
+```{r tdm-gate}
+attain_p <- attain |> filter(residual == "Persistent residual")
+attain_f <- attain |> filter(residual == "Fresh residual each cycle")
+paper_attain <- tibble::tribble(
+  ~cycle, ~sex,    ~published, ~source,
+  1,      "Women", 36,         "Discussion",
+  1,      "Men",   29,         "Discussion",
+  2,      "Women", 60,         "Results (Figure 2)",
+  2,      "Men",   51,         "Results (Figure 2)"
+) |>
+  left_join(attain_p |> select(cycle, sex, pct), by = c("cycle", "sex")) |>
+  mutate(diff = pct - published)
+knitr::kable(
+  paper_attain |>
+    rename(
+      "Cycle" = cycle, "Sex" = sex, "Published (%)" = published,
+      "Source" = source, "Simulated, persistent residual (%)" = pct,
+      "Difference (points)" = diff
+    ),
+  digits = 1
+)
+knitr::kable(
+  attain |>
+    filter(cycle %in% c(1, 2, 3, 4, 5, 8, 12)) |>
+    tidyr::pivot_wider(names_from = sex, values_from = pct) |>
+    rename("Residual" = residual, "Cycle" = cycle),
+  digits = 1,
+  caption = "Simulated attainment (%) under both readings (paper: > 95% from cycle 5)."
+)
+cycle5 <- attain_p |> filter(cycle == 5)
+cycle12_f <- attain_f |> filter(cycle == 12)
+stopifnot(
+  # 600 patients per sex give a binomial SE of about 2 points; the margin
+  # also covers the unpublished per-sex anthropometrics of the virtual
+  # population. A mis-transcribed Vmax, Km or CL moves cycle 1 by far more.
+  all(abs(paper_attain$diff) < 12),
+  all(cycle5$pct > 90),
+  # Fresh residual draws cap attainment well below the paper's 95%.
+  all(cycle12_f$pct < 75)
+)
+```
+
+With a persistent residual the simulation follows the paper: fewer than half
+of the patients are on target at cycle 1, one grid adjustment lifts this by
+about 20 points, and more than 95% are on target from cycle 5. Cycle 1 and 2
+attainments run about 5-7 points above the published ones in both sexes,
+which the maintainers attribute to the virtual population, whose per-sex
+anthropometrics the paper does not print.
+
+## Model-informed dose factor (Supplementary Figure S6B)
+
+The supplement derives a model-informed dose multiplier from the
+steady-state balance,
+`f = Rate(C_target) / Rate(C_pred)`, with `C_target = 24 / 46` mg/L. Its
+black curve uses the typical Vmax, CL and Km of the main model.
+
+```{r fig-s6}
+c_target <- 24 / 46
+rate_of <- function(cc, cl, vmax, km) cl * cc + vmax * cc / (km + cc)
+f_curve <- tibble::tibble(c_pred = seq(0.1, 1.2, by = 0.01)) |>
+  mutate(f = rate_of(c_target, 52.6, 429, 2.34) / rate_of(c_pred, 52.6, 429, 2.34))
+ggplot(f_curve, aes(c_pred, f)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "darkgreen") +
+  labs(
+    x = "Predicted concentration at 24.5 h (mg/L)", y = "Dose multiplier f",
+    caption = "Replicates the typical-value curve of Supplementary Figure S6B of Briki 2026."
+  )
+```
+
+The MIPD scenario of Figure 3 needs empirical Bayes estimates from one TDM
+sample per patient; that estimation step is not repeated here.
+
+# Alternative LBM model
+
+The LBM model was fitted to the same data, so it should predict similar
+exposure and target attainment for the same virtual patients. The two models
+are run on the same cohort with the same etas and residual draws.
+
+```{r lbm}
+tdm_lbm <- run_tdm(mod_lbm_typ, cohort, 0.238, 0.217, 0.0405, eps_persistent[1:2])
+cmp_models <- bind_rows(
+  tdm |> filter(cycle <= 2) |> mutate(model = "Main (sex)"),
+  tdm_lbm |> mutate(model = "Alternative (LBM)")
+) |>
+  group_by(model, cycle, sex) |>
+  summarise(
+    median_auc = median(ipred * ci_dur), pct_target = 100 * mean(target),
+    .groups = "drop"
+  )
+knitr::kable(
+  cmp_models |>
+    rename(
+      "Model" = model, "Cycle" = cycle, "Sex" = sex,
+      "Median AUC without residual error (mg h/L)" = median_auc,
+      "Target attainment (%)" = pct_target
+    ),
+  digits = 1
+)
+cmp_wide <- cmp_models |>
+  tidyr::pivot_wider(names_from = model, values_from = c(median_auc, pct_target))
+stopifnot(
+  all(abs(cmp_wide$`median_auc_Alternative (LBM)` /
+    cmp_wide$`median_auc_Main (sex)` - 1) < 0.15),
+  all(abs(cmp_wide$`pct_target_Alternative (LBM)` -
+    cmp_wide$`pct_target_Main (sex)`) < 12)
+)
+```
+
+# Assumptions and deviations
+
+- **Virtual population.** The paper simulated from per-sex medians and
+  standard deviations of the observed anthropometrics that it does not print.
+  The maintainers used height 161 (SD 6.5) cm and weight 63 (SD 12) kg for
+  women, 174 (SD 7) cm and 76 (SD 13) kg for men, a height-weight correlation
+  of 0.45 and age 67 (SD 11) years for both, redrawn inside the ranges of
+  Table 2. These choices give a pooled median BSA near the 1.8 m^2 of the
+  pooled data. Cohorts are 200 patients per sex x dataset stratum instead of
+  5,000.
+- **Dataset indicator.** The NONMEM residual model indexes three datasets
+  (`SID` 1-3); only SID3 has its own error, so the packaged models take the
+  binary `STUDY_DIJON` (1 = SID3). SID1 and SID2 share one proportional error.
+  The `$ERROR` comments in the supplement call every block "proportional and
+  additive", but the SID1 / SID2 weights (W1, W2) contain no additive term;
+  the code and Table 3 are followed.
+- **Fixed-zero IIV.** IIV on Km, Q and V2 is `0 FIX` in the NONMEM code and
+  is omitted from the packaged models rather than carried as zero-variance
+  etas.
+- **Residual error across cycles.** The paper does not state whether the
+  TDM simulation drew a new residual error at every cycle. Only a residual
+  draw that persists per patient across cycles reproduces its Figure 2 (more
+  than 95% on target from cycle 5); that reading is used for the
+  replication, and the fresh-draw reading is shown beside it.
+- **Grid reading.** Table 1 bins the AUC in integers (for example 37-39,
+  > 40); the simulated AUC is rounded to the integer before the grid is
+  applied, and an AUC of exactly 40 falls in the 30% reduction band. Negative
+  simulated concentrations, which the paper ignored, leave the dose
+  unchanged; they occur in fewer than 0.5% of samples.
+- **Not replicated.** The pcVPC of Figure 1 needs the observed data, and the
+  MIPD arm of Figure 3 needs empirical Bayes estimation from a single sample
+  per patient; neither is reproduced here.
+- **Citation of SID1.** The paper dates the Terret et al. study as 2000,
+  2001 and 2002 in different places (Results text, Table 2 footnote, Table 3
+  legend); this does not affect the model.
+- **Errata.** No correction notice for the article was found on EuropePMC as
+  of 2026-12-29.

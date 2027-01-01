@@ -41,7 +41,7 @@ enteropathy (CHAPLE disease). The structural model is a two-compartment
 TMDD with **two binding sites** based on the **quasi-equilibrium (QE)**
 approximation of Gibiansky and Gibiansky (2017, doi:10.1007/s10928-017-9533-1):
 each pozelimab molecule can bind one or two C5 molecules, yielding free
-drug `Cu`, pozelimab-C5 complex `RC` (internalized at rate `kint1`), and
+drug `c_unbound`, pozelimab-C5 complex `RC` (internalized at rate `kint1`), and
 pozelimab-C5-C5 complex `R2C` (internalized at rate `kint2`). Linear drug
 clearance acts on free drug only. Free C5 follows zero-order synthesis /
 first-order degradation turnover with a baseline correction factor
@@ -105,21 +105,21 @@ table below collects the equation and parameter provenance in one place.
 | `kint1` (pozelimab-C5 internalization)                     | 0.08086 1/day                                            | Table 2                          |
 | `kint2` (pozelimab-C5-C5 internalization)                  | 0.1149 1/day                                             | Table 2                          |
 | `theta_R0` (baseline-C5 correction)                        | -0.04824 µM (= -9.166 mg/L)                              | Table 2 + footnote (a) and Results "Base PopPK model" |
-| `e_wt_cl` (WT power on CL; ref 70 kg)                      | 0.9989                                                   | Table 2 ("Weight on CL")         |
-| `e_wt_vc_vp` (shared WT power on Vc and Vp; ref 70 kg)     | 0.7560                                                   | Table 2 ("Weight on Vc and Vp")  |
-| `e_pnh_vc` (PNH additive-fractional effect on Vc)          | 0.3407                                                   | Table 2 ("Patients with PNH on Vc") |
+| `cov_wt_cl` (WT power on CL; ref 70 kg)                      | 0.9989                                                   | Table 2 ("Weight on CL")         |
+| `cov_wt_vc_vp` (shared WT power on Vc and Vp; ref 70 kg)     | 0.7560                                                   | Table 2 ("Weight on Vc and Vp")  |
+| `cov_pnh_vc` (PNH additive-fractional effect on Vc)          | 0.3407                                                   | Table 2 ("Patients with PNH on Vc") |
 | IIV CL (31.90 % CV → ω² = 0.09691)                         | 31.90 %CV                                                | Table 2                          |
 | IIV Vc (16.10 % CV → ω² = 0.02559)                         | 16.10 %CV                                                | Table 2                          |
 | IIV Vp (80.37 % CV → ω² = 0.49831)                         | 80.37 %CV                                                | Table 2                          |
 | IIV ksyn (16.48 % CV → ω² = 0.02680)                       | 16.48 %CV                                                | Table 2                          |
 | IIV kint1 (21.10 % CV → ω² = 0.04356)                      | 21.10 %CV                                                | Table 2                          |
-| Residual variability — pozelimab (adults)                  | 37.22 %CV (proportional)                                 | Table 2                          |
+| Residual variability — pozelimab (adults)                  | 37.22 %CV (additive on log scale)                        | Table 2                          |
 | Residual variability — total C5 (adults)                   | 10.72 %CV (proportional)                                 | Table 2                          |
 | Drug depot ODE   `dA_d/dt = -ka·A_d`                       | (Eq. S1)                                                 | Supplemental Text 1              |
 | Drug central ODE `dC_tot/dt`                               | (Eq. S2)                                                 | Supplemental Text 1              |
 | Drug peripheral ODE `dA_3/dt`                              | (Eq. S3)                                                 | Supplemental Text 1              |
 | Total C5 ODE     `dR_tot/dt`                               | (Eq. S4)                                                 | Supplemental Text 1              |
-| QE algebraic relations (`Cu`, `RC`, `R2C`, `R`, `R0`)      | (Eq. S5-S9)                                              | Supplemental Text 1              |
+| QE algebraic relations (`c_unbound`, `RC`, `R2C`, `R`, `R0`)      | (Eq. S5-S9)                                              | Supplemental Text 1              |
 
 The QE quadratic for free C5,
 $R = \tfrac{1}{2}\bigl[-(2\,C_{tot}+k_D-R_{tot}) + \sqrt{(2\,C_{tot}+k_D-R_{tot})^2 + 4\,k_D\,R_{tot}}\bigr]$,
@@ -129,7 +129,7 @@ QE binding distribution $RC = C_{tot}\cdot 2 k_D R / (k_D+R)^2$ and $R2C = C_{to
 TMDD-QE derivation.
 
 The model file works in molar (µM) units internally to match Supplemental
-Text 1's equations; observation outputs `Cc` (total pozelimab) and `Rtot`
+Text 1's equations; observation outputs `Cc` (total pozelimab) and `Ctarget_total`
 (total C5) are converted to mg/L using the published molecular weights
 (150 kDa pozelimab IgG4, 190 kDa C5; the 190 kDa C5 MW reproduces the
 paper's own footnote conversions ksyn = 0.04922 µM/day = 9.352 mg/L/day
@@ -139,7 +139,7 @@ and kD = 0.000189 µM = 0.0359 mg/L).
 
 | Source column                                         | Canonical column used here                                                              |
 |-------------------------------------------------------|------------------------------------------------------------------------------------------|
-| `WT` (baseline body weight, kg)                       | `WT` (canonical, per `inst/references/covariate-columns.md`)                             |
+| `WT` (baseline body weight, kg)                       | `WT` (canonical, per `data-raw/registers/covariates/`)                             |
 | `PNH` (disease state, PNH versus healthy volunteer)   | `DIS_PNH` (1 = PNH patient, 0 = non-PNH; new entry registered when this model was added) |
 
 # Virtual cohort
@@ -179,7 +179,7 @@ obs_t <- sort(unique(c(
 with_dvid <- function(ev) {
   ev <- as.data.frame(ev)
   ev$dvid <- unname(ifelse(ev$evid == 0L,
-                           c(central = 1L, total_target = 2L)[ev$cmt],
+                           c(central = 1L, target_total = 2L)[ev$cmt],
                            NA_integer_))
   ev
 }
@@ -194,7 +194,7 @@ build_events <- function(wt, pnh, iv_dose_mg, sc_dose_mg,
     ev <- rxode2::et(ev, amt = sc_dose_mg, cmt = "depot", time = t, id = 1)
   }
   ev <- rxode2::et(ev, time = obs_t, cmt = "central",      id = 1)
-  ev <- rxode2::et(ev, time = obs_t, cmt = "total_target", id = 1)
+  ev <- rxode2::et(ev, time = obs_t, cmt = "target_total", id = 1)
   list(ev = with_dvid(ev), iCov = data.frame(id = 1, WT = wt, DIS_PNH = pnh))
 }
 
@@ -228,7 +228,7 @@ fig4_one <- function(mg_per_kg) {
   ev <- rxode2::et(id = 1) |>
     rxode2::et(amt = mg_per_kg * 70, cmt = "central", time = 0, id = 1) |>
     rxode2::et(time = obs_t, cmt = "central",      id = 1) |>
-    rxode2::et(time = obs_t, cmt = "total_target", id = 1) |>
+    rxode2::et(time = obs_t, cmt = "target_total", id = 1) |>
     with_dvid()
   s <- rxode2::rxSolve(mod_typical, ev,
                        iCov = data.frame(id = 1, WT = 70, DIS_PNH = 0),
@@ -242,12 +242,12 @@ fig4 <- bind_rows(lapply(fig4_doses, fig4_one)) |>
   mutate(dose = factor(dose, levels = paste0(fig4_doses, " mg/kg")))
 
 fig4_long <- fig4 |>
-  select(time, dose, Cc, free_drug, free_target) |>
-  pivot_longer(c(Cc, free_drug, free_target), names_to = "species", values_to = "conc") |>
+  select(time, dose, Cc, Cc_unbound, target_unbound) |>
+  pivot_longer(c(Cc, Cc_unbound, target_unbound), names_to = "species", values_to = "conc") |>
   mutate(species = recode(species,
                           Cc          = "Total pozelimab (mg/L)",
-                          free_drug   = "Free pozelimab (mg/L)",
-                          free_target = "Free C5 (mg/L)"),
+                          Cc_unbound   = "Free pozelimab (mg/L)",
+                          target_unbound = "Free C5 (mg/L)"),
          species = factor(species,
                           levels = c("Total pozelimab (mg/L)",
                                      "Free pozelimab (mg/L)",
@@ -281,9 +281,9 @@ dose.
 
 ```{r figures-2-3}
 hv_pnh_chaple <- bind_rows(
-  sim_hv     |> transmute(time, Cc, Rtot, scenario = "HV adult, 800 mg SC QW"),
-  sim_pnh    |> transmute(time, Cc, Rtot, scenario = "PNH adult, 800 mg SC QW"),
-  sim_chaple |> transmute(time, Cc, Rtot, scenario = "CHAPLE child (25 kg), 350 mg SC QW")
+  sim_hv     |> transmute(time, Cc, Ctarget_total, scenario = "HV adult, 800 mg SC QW"),
+  sim_pnh    |> transmute(time, Cc, Ctarget_total, scenario = "PNH adult, 800 mg SC QW"),
+  sim_chaple |> transmute(time, Cc, Ctarget_total, scenario = "CHAPLE child (25 kg), 350 mg SC QW")
 ) |>
   mutate(scenario = factor(scenario,
                            levels = c("HV adult, 800 mg SC QW",
@@ -302,7 +302,7 @@ ggplot(hv_pnh_chaple, aes(time, Cc, colour = scenario)) +
   ) +
   theme(legend.position = "bottom")
 
-ggplot(hv_pnh_chaple, aes(time, Rtot, colour = scenario)) +
+ggplot(hv_pnh_chaple, aes(time, Ctarget_total, colour = scenario)) +
   geom_line(linewidth = 0.7) +
   labs(
     x       = "Time (days)",
@@ -495,8 +495,8 @@ published comparator and is replicated graphically above.
 
 * **Categorical PNH-on-Vc effect form.** Supplemental Text 1 gives the
   full structural ODE system but does not spell out the categorical
-  covariate equation for `e_pnh_vc`. The model uses the
-  additive-fractional form `Vc = Vc_TV * (1 + e_pnh_vc * DIS_PNH)`,
+  covariate equation for `cov_pnh_vc`. The model uses the
+  additive-fractional form `Vc = Vc_TV * (1 + cov_pnh_vc * DIS_PNH)`,
   consistent with Table 2's reported estimate (0.3407, 95 % CI
   0.156-0.5254 — strictly above zero) and with standard NONMEM
   categorical-effect parameterizations. The alternative power form
@@ -504,7 +504,7 @@ published comparator and is replicated graphically above.
   which is biologically implausible.
 
 * **Adult residual variability used for all simulations.** Table 2
-  reports separate proportional residual error terms for adults vs.
+  reports separate residual error terms for adults vs.
   children with CHAPLE disease (pozelimab: 37.22 % vs 23.17 %; total C5:
   10.72 % vs 14.83 %). The model file applies the adult values as the
   canonical residual variability. Children-with-CHAPLE simulations using
@@ -522,6 +522,6 @@ published comparator and is replicated graphically above.
 * **Free pozelimab and free C5 are exported but not residual-fit.** The
   bioassays measure total drug and total target only (Methods); free
   pozelimab and free C5 are model-derived per the QE algebraic
-  relations, surfaced as `free_drug` and `free_target` outputs in the
+  relations, surfaced as `Cc_unbound` and `target_unbound` outputs in the
   model file for downstream simulation use, and not assigned residual
   error.

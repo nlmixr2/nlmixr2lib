@@ -36,7 +36,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
   paper_specific_compartments <- c("eclipse")
 
-  paper_specific_parameters <- c("eps", "fold_delta", "lI10", "lI20")
+  paper_specific_parameters <- c("fold_delta", "lk_eclipse_infected")
   units <- list(
     time = "day",
     dosing = "no dosing (simulation-only viral dynamics model; constant antiviral efficacy eps and infected-cell death multiplier fold_delta supplied as parameter overrides)",
@@ -108,29 +108,29 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     # and S1-S4.
     ltarget0 <- fixed(log(4e8))
     label("Initial uninfected nasopharyngeal target cells T(0) (cells)")  # Methods 'A Mathematical Model for Viral Dynamics': T = 4e8; Figs 1-2 headers: T=400000000.0
-    lI10 <- fixed(log(0.5))
+    lrbase_eclipse <- fixed(log(0.5))
     label("Initial eclipse-phase infected cells I1(0) (cells)")  # Figs 1, 2, S1-S4 subplot headers: I1=0.5 (not stated in prose)
-    lI20 <- fixed(log(2))
+    lrbase_infected <- fixed(log(2))
     label("Initial productively infected cells I2(0) (cells)")  # Figs 1, 2, S1-S4 subplot headers: I2=2 (not stated in prose)
     lvirus0 <- fixed(log(1))
     label("Initial viral inoculum V(0); paper also simulates 1e3 and 1e6 (copies/mL)")  # Methods: V0 at {1^1, 10^3, 10^6} copies/mL; Figs 1-2 headers: V=1, 1000, 1000000
 
     # Structural viral-dynamics rate constants (Methods + Figs 1-2 headers).
-    lbeta <- fixed(log(0.00824))
+    lkinfect <- fixed(log(0.00824))
     label("Virus-target-cell encounter infection rate constant beta; paper also simulates 0.55 ((copies/mL)^-1*day^-1)")  # Figs 1-2 headers: b=0.00824 (caption prints 8.24 x 10e-3); Figs S3-S4: b=0.55
-    lk <- fixed(log(1))
+    lk_eclipse_infected <- fixed(log(1))
     label("Eclipse-to-productive transition rate constant k (1/day)")  # Methods: k = 1/day; Figs 1-2 headers: k=1
-    ldelta <- fixed(log(0.55))
+    lkdeath_infected <- fixed(log(0.55))
     label("Baseline death rate constant of productively infected cells delta (1/day)")  # Methods: delta = 0.55/day (Goncalves 2020); Fig 1 headers: d=0.55 (Fig 1 caption misprints 1.65/day)
-    lp <- fixed(log(20000))
+    lprod_virus <- fixed(log(20000))
     label("Baseline viral production rate constant p per productively infected cell; paper also simulates 2000 (1/day)")  # Methods: p = 20,000/day; Figs 1-2 headers: p=20000; Figs S1-S2: p=2000
-    lc <- fixed(log(12))
+    lkel_virus <- fixed(log(12))
     label("Free-virion clearance rate constant c (1/day)")  # Methods: c = 12/day (Chang 2020); Figs 1-2 headers: c=12
 
     # Hydroxychloroquine intervention parameters. Defaults reproduce the
     # untreated baseline (Fig 1, row 1). Override eps in {0.33, 0.623, 0.70,
     # 0.78} and fold_delta = 3 (delta = 1.65 /day) to reproduce Figs 1 and 2.
-    eps <- fixed(0)
+    efficacy <- fixed(0)
     label("Constant antiviral efficacy of hydroxychloroquine; paper simulates 0, 0.33, 0.623, 0.70, 0.78 (fraction)")  # Methods 'Calculation of Antiviral Efficacy' and Figs 1-2 headers: eps=0.0, 0.33, 0.623, 0.7, 0.78
     fold_delta <- fixed(1)
     label("Immunomodulatory multiplier on infected-cell death rate delta; 1 baseline, 3 CD8+ T-cell enhancement (unitless)")  # Methods 'Modeling the Death Rate of Infected Cells': delta increased threefold (0.55 -> 1.65 /day in Fig 2)
@@ -139,27 +139,27 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
   model({
     # Back-transform structural parameters
     target0 <- exp(ltarget0)
-    I10 <- exp(lI10)
-    I20 <- exp(lI20)
+    rbase_eclipse <- exp(lrbase_eclipse)
+    rbase_infected <- exp(lrbase_infected)
     virus0 <- exp(lvirus0)
-    beta <- exp(lbeta)
-    k <- exp(lk)
-    delta <- exp(ldelta) * fold_delta
-    p <- exp(lp)
-    c <- exp(lc)
+    kinfect <- exp(lkinfect)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
+    kdeath_infected <- exp(lkdeath_infected) * fold_delta
+    prod_virus <- exp(lprod_virus)
+    kel_virus <- exp(lkel_virus)
 
     # Equations 1a-1c and Equation 3 (Methods): target-cell-limited viral
     # dynamics with eclipse phase and dual antiviral mechanism of action
     # (entry inhibition 1 - eps and post-entry production inhibition 1 - eps/2).
-    d/dt(target) <- -(1 - eps) * beta * virus * target
-    d/dt(eclipse) <- (1 - eps) * beta * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- (1 - eps / 2) * p * infected - c * virus
+    d/dt(target) <- -(1 - efficacy) * kinfect * virus * target
+    d/dt(eclipse) <- (1 - efficacy) * kinfect * virus * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected
+    d/dt(virus) <- (1 - efficacy / 2) * prod_virus * infected - kel_virus * virus
 
     # Initial conditions (Methods and Figs 1, 2, S1-S4 panel headers)
     target(0) <- target0
-    eclipse(0) <- I10
-    infected(0) <- I20
+    eclipse(0) <- rbase_eclipse
+    infected(0) <- rbase_infected
     virus(0) <- virus0
 
     # Derived observables: log10 viral load (with 1e-12 floor) and fraction of

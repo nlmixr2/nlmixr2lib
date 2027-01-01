@@ -105,6 +105,8 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
   # the paper propagates uncertainty by sampling the variance-covariance
   # matrix rather than through model-level variability.
   # ==========================================================================
+  paper_specific_parameters <- c("log10_viral_load_max", "vlmin", "sf_sn_titre_calibration")
+
   ini({
     log10_viral_load_max <- 4.86
     label("Maximum log10 post-challenge peak viral load from the RM MBMA; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86
@@ -112,13 +114,13 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     hill <- 4.14
     label("Hill coefficient of the RM SN-titre viral-load suppression curve (unitless)")  # Kandala 2022 Table 2, row 'g': 4.14
 
-    it50 <- 5.84
+    ic50_sn_lung <- 5.84
     label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue; IT50, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50': 5.84 (BAL/lung used for clinical translation)
 
     vlmin <- fixed(1.6)
     label("Minimum log10 post-challenge peak viral load; not a directly published value (back-solved) (log10 copies)")  # not from source as a single number -- back-solved to 1.6 from Figure 3 + Table 2 + Fc; see vignette Assumptions and deviations
 
-    fc <- 143.9
+    sf_sn_titre_calibration <- 143.9
     label("Calibration factor mapping the clinical SN/HCS ratio onto the RM SN-titre axis (unitless)")  # Kandala 2022 Figure 3 / Results: 143.9, 95% CI [90.9, 196.9]
 
     # Residual is a placeholder: the paper's calibration residual scale is not
@@ -137,13 +139,13 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     # ln2 is spelled out because rxode2 provides log() but not log2().
     # ======================================================================
     ln2 <- 0.693147180559945
-    sn_cal_log2 <- log(SN_HCS_RATIO * fc) / ln2
+    sn_cal_log2 <- log(SN_HCS_RATIO * sf_sn_titre_calibration) / ln2
 
     # ======================================================================
     # RM viral-load suppression curve at the calibrated titre (Kandala 2022
     # Equations 3 and 1, BAL/lung IT50).
     # ======================================================================
-    suppr <- sn_cal_log2^hill / (sn_cal_log2^hill + it50^hill)
+    suppr <- sn_cal_log2^hill / (sn_cal_log2^hill + ic50_sn_lung^hill)
     vl <- log10_viral_load_max * exp(log(vlmin / log10_viral_load_max) * suppr)
 
     # ======================================================================

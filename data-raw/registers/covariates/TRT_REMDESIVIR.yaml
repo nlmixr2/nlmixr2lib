@@ -13,6 +13,7 @@ example_models:
 - Neant_2023_covid19_news2.R
 - Neant_2023_covid19_news2_highvl.R
 - Neant_2023_covid19_news2_lowvl.R
+- Chhetri_2022_covid19_qsp.R
 notes: 'Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_EPHEDRINE`,
   `TRT_RIFAMPICIN`): the study treatment under investigation, as opposed to `CONMED_<INN>`
   background co-medication. Unlike the time-fixed arm indicators of that family it

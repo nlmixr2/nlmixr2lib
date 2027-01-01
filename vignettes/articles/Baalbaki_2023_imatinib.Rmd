@@ -1,0 +1,479 @@
+---
+title: "Imatinib in COVID-19 (Baalbaki 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imatinib in COVID-19 (Baalbaki 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis", message = FALSE}
+for (nm in c("Baalbaki_2023_imatinib", "Baalbaki_2023_imatinib_o2lib_ctrough",
+             "Baalbaki_2023_imatinib_o2lib_auc")) {
+  ui <- rxode2::rxode(readModelDb(nm))
+  cat("* `", nm, "`: ", ui$description, "\n", sep = "")
+}
+```
+
+* Article: <https://doi.org/10.1016/j.ejps.2023.106418> (open access, PMC9979628)
+* Predecessor analysis supplying the model code: Bartelink 2021,
+  <https://doi.org/10.1002/psp4.12718> (Supplements S2 and S3 are the NONMEM
+  control streams of the AAG-binding model and of the combined covariate model)
+
+Baalbaki 2023 is a post hoc PK/PD analysis of the imatinib arm of the
+CounterCOVID trial, in which adults hospitalised with COVID-19 received 800 mg
+oral imatinib on day 0 and 400 mg once daily on days 1-9. The authors
+re-estimated the alpha-1-acid glycoprotein (AAG) binding model of Bartelink
+2021 on all 168 COVID-19 patients with PK samples, pooled with 105 historical
+patients with chronic myeloid leukaemia or gastrointestinal stromal tumour
+(CML/GIST), and then related the individual post hoc exposures to clinical
+outcomes.
+
+The PK model is one-compartment with first-order absorption. The ODE carries
+the unbound-referenced amount: clearance and volume are the unbound apparent
+values `CL/Fu` and `Vd/Fu`, so `central / vc` is the unbound concentration
+`Cc_unbound`, and elimination is linear in `Cc_unbound`. Total concentration is derived
+algebraically through saturable binding to AAG:
+
+$$C_{tot} = C_u + \frac{C_u \cdot L \cdot AAG}{K_d + C_u}, \qquad L = 11700$$
+
+where `L` converts AAG in g/L to ug/L of imatinib-equivalent binding sites.
+Body weight, age and albumin act on `CL/Fu` as power functions, the random
+effect on `CL/Fu` is Box-Cox transformed, and doses given through a
+nasogastric tube during mechanical ventilation have a relative
+bioavailability of 0.656.
+
+Of the exposure-response analyses (Table 3), only the two crude
+single-predictor Cox models for liberation from oxygen supplementation (O2lib)
+are printed completely; they are packaged as
+`Baalbaki_2023_imatinib_o2lib_ctrough` and `Baalbaki_2023_imatinib_o2lib_auc`.
+
+# Population
+
+The PK model was fitted to 648 total and 48 unbound concentrations from 168
+COVID-19 patients and 475 total and 150 unbound concentrations from 105
+CML/GIST patients. The COVID-19 patients (Baalbaki 2023 Table 1) had a median
+age of 65 years (IQR 57-73), median weight 84.0 kg (IQR 75.0-95.3), median
+albumin 34.0 g/L (IQR 30.0-38.0) and median AAG 1.88 g/L (IQR 1.62-2.18); 129
+of 168 (77%) were male, 33 (20%) received imatinib through a nasogastric tube
+at some time and 33 (20%) were admitted to the ICU. The CML/GIST patients
+(Bartelink 2021 Table 1) had a median AAG of 0.80 g/L and were at steady state
+on 100-800 mg once daily.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| `lka` | log(0.682) | Baalbaki 2023 Table 2, `KA` 0.682 (unit printed `L/h`, read as 1/h) |
+| `lcl` | log(307.4) | Table 2, `CL/Fu` 307.4 L/h |
+| `lvc` | log(7785.3) | Table 2, `Vd/Fu` 7785.3 L |
+| `lkd` | log(290) | Table 2, `KD` 290 ug/L |
+| `cov_wt_cl` | log(1.38) | Table 2, `Bodyweight` 1.38 (= exp(theta)) |
+| `cov_age_cl` | log(0.594) | Table 2, `Age` 0.594 (= exp(theta)) |
+| `cov_alb_cl` | log(1.174) | Table 2, `Albumin` 1.174 (= exp(theta)) |
+| `cov_route_ngt_fdepot` | log(0.656) | Table 2, `Fnasogastric tube` 0.656 |
+| `boxcox_lcl` | 0.1755 | Table 2, `Box dis` 0.1755; target (CL) from Bartelink 2021 Supplement S3 |
+| `etalcl`, `etalvc` block | 0.083445, 0.054637, 0.118694 | Table 2, IIV CL 29.5%, IIV V 35.5%, correlation 0.549 |
+| `etalka` | 0.984706 | Table 2, IIV Ka 129.5% |
+| `propSd` | 0.162 | Table 2, `RUV on Ctotal` 16.2% |
+| `propSd_Cc_unbound` | 0.144 | Table 2, `RUV on Cunbound` 14.4% |
+| Reference values 75 kg, 50 years, 34 g/L | -- | Bartelink 2021 Supplement S3 (`MEANBW`, `MEANAG`, `MEANALB`) |
+| Covariate form `exp(theta + theta_cov * log(cov / ref))` | -- | Bartelink 2021 Supplement S1 Eq 2; Baalbaki 2023 Methods |
+| Box-Cox form `(exp(eta)^lambda - 1) / lambda` on CL | -- | Bartelink 2021 Supplement S3 `$PK` |
+| ODE, `Cu = A(2) / (V / 1000)`, `Ctot` equation, `L = 11700` | -- | Bartelink 2021 Supplement S2 `$PK`/`$DES`/`$ERROR`; Baalbaki 2023 Table 2 footnote |
+| `cov_ctrough_haz` | log(0.73) | Baalbaki 2023 Table 3A, `Cttrough` crude HR 0.73 (0.60-0.88) |
+| `cov_auc_imatinib_ave_haz` | log(0.93) | Table 3A, `AUCtave` crude HR 0.93 (0.86-1.01) |
+
+# Simulation helpers
+
+Both concentrations are outputs of one model, so observation records go on the
+ODE state (`cmt = "central"`) with `dvid = 1`; rxode2 returns `Cc` and `Cc_unbound` on
+every observation row. `useLinCmt = FALSE` keeps the model on its ODE so the
+`dvid`-to-compartment mapping is not disturbed by the linear-compartment
+conversion.
+
+```{r helpers}
+mod <- readModelDb("Baalbaki_2023_imatinib")
+mod_typ <- rxode2::zeroRe(mod)
+
+# CounterCOVID regimen: 800 mg on day 0, then 400 mg once daily on days 1-9.
+covid_doses <- data.frame(time = c(0, seq(24, 216, by = 24)), amt = c(800, rep(400, 9)))
+
+make_events <- function(id, doses, obs_times, covs) {
+  dose <- data.frame(id = id, time = doses$time, evid = 1L, amt = doses$amt,
+                     cmt = "depot", dvid = NA_integer_)
+  obs <- data.frame(id = id, time = obs_times, evid = 0L, amt = NA_real_,
+                    cmt = "central", dvid = 1L)
+  ev <- rbind(dose, obs)
+  ev <- ev[order(ev$time, -ev$evid), ]
+  for (nm in names(covs)) ev[[nm]] <- covs[[nm]]
+  ev
+}
+
+solve_typ <- function(ev) {
+  as.data.frame(rxode2::rxSolve(mod_typ, events = ev, useLinCmt = FALSE))
+}
+
+covid_typ <- list(WT = 84, AGE = 65, ALB = 34, AAG = 1.88, ROUTE_NGT = 0)
+```
+
+# Typical-value checks
+
+## Unbound mass balance
+
+Elimination is linear in the unbound concentration, so after a single oral
+dose the unbound AUC from zero to infinity must equal `F * Dose / CL` exactly
+(times 1000 for ug/L). PKNCA computes the AUC from a dense profile.
+
+```{r mass-balance}
+cl_typ <- 307.4 * (84 / 75)^log(1.38) * (65 / 50)^log(0.594) * (34 / 34)^log(1.174)
+sd_ev <- make_events(1L, data.frame(time = 0, amt = 400), c(seq(0, 24, 0.25), seq(25, 600, 1)),
+                     covid_typ)
+sd_sim <- solve_typ(sd_ev)
+sd_sim$id <- 1L # rxSolve drops the id column for a single subject
+stopifnot(!anyNA(sd_sim$Cc_unbound))
+
+mb_conc <- PKNCA::PKNCAconc(sd_sim, Cc_unbound ~ time | id)
+mb_dose <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = 400), amt ~ time | id)
+mb_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(mb_conc, mb_dose,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)))
+auc_u <- as.data.frame(mb_res$result) |> filter(PPTESTCD == "aucinf.obs") |> pull(PPORRES)
+auc_u_expected <- 1000 * 400 / cl_typ
+c(simulated = auc_u, closed_form = auc_u_expected)
+stopifnot(abs(auc_u / auc_u_expected - 1) < 0.01)
+```
+
+## Free fraction against AAG
+
+Appendix Figure 2A of Baalbaki 2023 plots the free fraction (percent) against
+AAG, with a mean curve falling from about 7% at 0.4 g/L through about 3.5% at
+1 g/L and 1.8% at 2 g/L to about 0.9% at 3.6 g/L (values read from the
+figure by the maintainers). The curve is a mean over individual predictions at
+the sampled concentrations, so the comparison below uses the typical patient
+at steady-state trough and peak on day 9.
+
+```{r fu-aag}
+fu_tab <- lapply(c(0.4, 1, 2, 3.6), function(aag) {
+  covs <- covid_typ
+  covs$AAG <- aag
+  s <- solve_typ(make_events(1L, covid_doses, c(216, 220), covs))
+  data.frame(AAG = aag, fu_trough = 100 * s$Cc_unbound[1] / s$Cc[1], fu_peak = 100 * s$Cc_unbound[2] / s$Cc[2])
+}) |> bind_rows()
+fu_tab$figure_2A <- c(7, 3.5, 1.8, 0.9)
+knitr::kable(fu_tab |> rename("AAG (g/L)" = AAG, "fu at trough (%)" = fu_trough,
+                              "fu at peak (%)" = fu_peak, "Appendix Fig 2A (%)" = figure_2A),
+             digits = 2, caption = "Typical-patient free fraction on day 9 vs Baalbaki 2023 Appendix Figure 2A.")
+# Read-off figure values; the model must reproduce the shape and level within
+# the figure-reading error plus the spread in sampled concentrations.
+stopifnot(all(abs(fu_tab$fu_peak / fu_tab$figure_2A - 1) < 0.25))
+```
+
+## Total concentration by AAG stratum
+
+Appendix Figure 4 of Baalbaki 2023 is a prediction-corrected VPC of total
+concentration against time after dose, stratified by AAG. The maintainers read
+the observed medians from it: about 1.8 mg/L near the peak and 0.8 mg/L near
+24 h for AAG < 1 g/L; about 4.3 and 2.0 mg/L for AAG 1-2 g/L; about 6.8 and
+3.1 mg/L for AAG > 2 g/L. The typical-value steady-state profiles below use
+AAG 0.8, 1.5 and 2.5 g/L.
+
+```{r aag-strata}
+strata <- data.frame(stratum = c("AAG < 1 g/L", "AAG 1-2 g/L", "AAG > 2 g/L"),
+                     AAG = c(0.8, 1.5, 2.5), peak_fig = c(1.8, 4.3, 6.8),
+                     trough_fig = c(0.8, 2.0, 3.1))
+ss_doses <- data.frame(time = seq(0, 24 * 14, by = 24), amt = 400)
+prof <- lapply(seq_len(nrow(strata)), function(i) {
+  covs <- covid_typ
+  covs$AAG <- strata$AAG[i]
+  s <- solve_typ(make_events(1L, ss_doses, seq(312, 336, by = 0.5), covs))
+  data.frame(stratum = strata$stratum[i], tad = s$time - 312, Cc = s$Cc / 1000)
+}) |> bind_rows()
+stopifnot(!anyNA(prof$Cc))
+
+ggplot(prof, aes(tad, Cc)) +
+  geom_line() +
+  geom_point(data = strata |> tidyr::pivot_longer(c(peak_fig, trough_fig)) |>
+               mutate(tad = ifelse(name == "peak_fig", 6, 22)),
+             aes(tad, value), colour = "red", size = 2) +
+  facet_wrap(~stratum) +
+  labs(x = "Time after dose (h)", y = "Total imatinib (mg/L)",
+       caption = "Line: typical patient, 400 mg once daily at steady state. Red: medians read from Appendix Figure 4.")
+
+chk <- prof |> group_by(stratum) |>
+  summarise(peak = max(Cc), c22 = Cc[which.min(abs(tad - 22))], .groups = "drop") |>
+  left_join(strata, by = "stratum")
+chk
+# The VPC pools steady-state CML/GIST and non-steady-state COVID-19 regimens,
+# so agreement within a factor of 1.6 is the most that can be asked of a
+# single typical profile.
+stopifnot(all(chk$peak / chk$peak_fig > 1 / 1.6 & chk$peak / chk$peak_fig < 1.6),
+          all(chk$c22 / chk$trough_fig > 1 / 1.6 & chk$c22 / chk$trough_fig < 1.6))
+```
+
+## Nasogastric tube
+
+Unbound exposure is linear in the dose reaching the circulation, so the
+unbound AUC ratio of a tube dose to a tablet dose is exactly the relative
+bioavailability. Total exposure is less than proportional because binding to
+AAG is saturable, so its ratio is slightly higher. Appendix Figure 2B shows a
+median dose-normalised total AUC of about 45 with a tube and about 70 without
+one (ratio about 0.64) in ICU patients.
+
+```{r ngt}
+ngt_auc <- sapply(c(0, 1), function(ngt) {
+  covs <- covid_typ
+  covs$ROUTE_NGT <- ngt
+  s <- solve_typ(make_events(1L, ss_doses, seq(312, 336, by = 0.25), covs))
+  c(Cc_unbound = sum(diff(s$time) * (head(s$Cc_unbound, -1) + tail(s$Cc_unbound, -1)) / 2),
+    Cc = sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2))
+})
+ratio <- ngt_auc[, 2] / ngt_auc[, 1]
+ratio
+stopifnot(abs(ratio[["Cc_unbound"]] - 0.656) < 1e-3, ratio[["Cc"]] > 0.656, ratio[["Cc"]] < 0.72)
+```
+
+# Virtual COVID-19 cohort
+
+Two hundred patients with covariates drawn to match Baalbaki 2023 Table 1
+(weight and AAG log-normal, age and albumin normal, matched to the median and
+interquartile range; values outside plausible bounds are redrawn), all dosed
+orally on the CounterCOVID regimen.
+
+```{r cohort}
+rxode2::rxSetSeed(20231)
+set.seed(20231)
+n_sub <- 200
+draw <- function(n, gen, lo, hi) {
+  x <- gen(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- gen(sum(bad))
+  x
+}
+covs_df <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw(n_sub, function(n) exp(rnorm(n, log(84), log(95.3 / 75) / 1.349)), 45, 160),
+  AGE = draw(n_sub, function(n) rnorm(n, 65, (73 - 57) / 1.349), 18, 95),
+  ALB = draw(n_sub, function(n) rnorm(n, 34, (38 - 30) / 1.349), 15, 55),
+  AAG = draw(n_sub, function(n) exp(rnorm(n, log(1.88), log(2.18 / 1.62) / 1.349)), 0.5, 4),
+  ROUTE_NGT = 0
+)
+obs_times <- sort(unique(c(seq(0, 240, by = 1))))
+events <- lapply(seq_len(n_sub), function(i) {
+  make_events(i, covid_doses, obs_times, as.list(covs_df[i, -1]))
+}) |> bind_rows()
+
+sim <- as.data.frame(rxode2::rxSolve(mod, events = events, useLinCmt = FALSE))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_unbound),
+          all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+sim |>
+  group_by(time) |>
+  summarise(med = median(Cc) / 1000, lo = quantile(Cc, 0.05) / 1000,
+            hi = quantile(Cc, 0.95) / 1000, .groups = "drop") |>
+  ggplot(aes(time / 24, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3) +
+  geom_line() +
+  labs(x = "Day", y = "Total imatinib (mg/L)",
+       caption = "Median and 90% interval of 200 simulated COVID-19 patients.")
+```
+
+# PKNCA
+
+The cohort is analysed per dosing interval on day 2 (the interval ending at
+the day-3 trough, t = 72 h) and day 9 (216-240 h), plus the whole treatment
+period (0-240 h) for the average concentration.
+
+```{r pknca}
+sim_nca <- sim |>
+  select(id, time, Cc) |>
+  mutate(Cc = Cc / 1000, treatment = "CounterCOVID 800/400 mg")
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "mg/L", timeu = "h")
+dose_df <- events |> filter(evid == 1) |> select(id, time, amt) |>
+  mutate(treatment = "CounterCOVID 800/400 mg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = c(48, 216, 0), end = c(72, 240, 240),
+  cmax = c(TRUE, TRUE, FALSE), cmin = c(TRUE, TRUE, FALSE),
+  auclast = c(TRUE, TRUE, TRUE), cav = c(FALSE, FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca_res$result) |>
+  group_by(start, end, PPTESTCD) |>
+  summarise(Median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = Median) |>
+  rename("Start (h)" = start, "End (h)" = end, "AUClast (mg*h/L)" = auclast,
+         "Cmax (mg/L)" = cmax, "Cmin (mg/L)" = cmin, "Cavg (mg/L)" = cav) |>
+  knitr::kable(digits = 2, caption = "Simulated NCA, cohort medians.")
+```
+
+## Comparison against published values
+
+Baalbaki 2023 reports two exposure summaries for the COVID-19 patients
+(Results, PK-parameters): the median total trough on day 3 (`Cttrough`,
+1.37 mg/L) and the median total average AUC over treatment (`AUCtave`,
+3.12 `mg*h/L`). The trough maps to `cmin` over the interval ending at 72 h.
+The `AUCtave` value is far too small to be a 24-hour AUC (a trough of
+1.37 mg/L alone implies more than 30 `mg*h/L` per day), and is of the size of an
+average concentration, so it is compared with `cav` over the treatment period.
+
+```{r nca-compare}
+nca_day3 <- nca_res
+nca_day3$result <- nca_day3$result |>
+  filter((start == 48 & PPTESTCD == "cmin") | (start == 0 & PPTESTCD == "cav")) |>
+  mutate(treatment = "CounterCOVID 800/400 mg")
+published <- data.frame(treatment = "CounterCOVID 800/400 mg", cmin = 1.37, cav = 3.12)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_day3,
+  reference = published,
+  by = "treatment",
+  units = c(cmin = "mg/L", cav = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated vs published COVID-19 exposure medians (Baalbaki 2023 Results).",
+  "* differs from reference by >20%."))
+```
+
+The simulated day-3 trough is about twice the published median. The model is
+not tuned to it, for three reasons. First, the published interquartile range
+(0.035-2.71 mg/L) reaches down to concentrations that only patients who had
+stopped taking imatinib can have, and 33% of patients had a
+treatment-observation period of less than 5 days (Results), so the published
+median likely includes patients who were no longer dosed by day 3, while the
+simulation doses everyone on the full regimen. Second, the same model's typical
+steady-state profiles agree within a factor of 1.6 with the observed
+AAG-stratified medians of Appendix Figure 4 (above). Third, the
+average-concentration summary agrees within 20%. The residual difference is
+recorded in the Assumptions and deviations below.
+
+# Exposure-response: liberation from oxygen supplementation
+
+The two Cox models return a relative hazard only. A hazard ratio below 1
+means a lower rate of liberation from oxygen, so higher imatinib exposure was
+associated with slower recovery in this cohort; the authors attribute this to
+confounding by disease severity, which raises AAG and therefore total
+concentration (Discussion).
+
+```{r cox}
+ctrough_mod <- readModelDb("Baalbaki_2023_imatinib_o2lib_ctrough")
+auc_mod <- readModelDb("Baalbaki_2023_imatinib_o2lib_auc")
+
+day3 <- sim |> filter(time == 72) |> transmute(id, CTROUGH = Cc / 1000)
+avg <- sim |> group_by(id) |>
+  summarise(AUC_IMATINIB_AVE = mean(Cc) / 1000, .groups = "drop")
+er <- left_join(day3, avg, by = "id") |> mutate(time = 0)
+
+hr_ct <- as.data.frame(rxode2::rxSolve(ctrough_mod, events = er |> select(id, time, CTROUGH)))
+hr_auc <- as.data.frame(rxode2::rxSolve(auc_mod, events = er |> select(id, time, AUC_IMATINIB_AVE)))
+
+# Known answers: one unit of exposure gives exactly the printed hazard ratio.
+one <- data.frame(id = 1L, time = 0, CTROUGH = 1, AUC_IMATINIB_AVE = 1)
+stopifnot(
+  abs(as.data.frame(rxode2::rxSolve(ctrough_mod, events = one))$hr - 0.73) < 1e-10,
+  abs(as.data.frame(rxode2::rxSolve(auc_mod, events = one))$hr - 0.93) < 1e-10
+)
+
+bind_rows(
+  data.frame(model = "Day-3 trough (crude HR 0.73 per mg/L)", hr = hr_ct$hr),
+  data.frame(model = "Average exposure (crude HR 0.93 per unit)", hr = hr_auc$hr)
+) |>
+  ggplot(aes(hr)) +
+  geom_histogram(bins = 30) +
+  facet_wrap(~model, ncol = 1, scales = "free_y") +
+  labs(x = "Relative hazard of O2lib vs zero exposure", y = "Simulated patients")
+```
+
+# Assumptions and deviations
+
+* **Model code from the predecessor analysis.** Baalbaki 2023 states that it
+  re-estimated the previously published Bartelink 2021 model and prints only
+  the final estimates. The ODE, the binding equation, the covariate form, the
+  covariate reference values, the Box-Cox target and the residual-error form
+  are therefore taken from the NONMEM control streams in Bartelink 2021
+  Supplements S2 (AAG-binding model) and S3 (combined covariate model).
+* **Binding equation typesetting error.** Baalbaki 2023 (and Bartelink 2021
+  Table S2) print `Ctot = Cu*L*AAGtot / (Kd + Cu) + Kd/Cu`. The control stream
+  computes `CTOT = Cu*L*AAGI/(KD + Cu) + Cu`, and only that form makes the
+  total concentration equal to unbound plus bound drug; `+ Cu` is used.
+* **Absorption rate unit.** Table 2 prints `KA (L/h)`; a first-order rate
+  constant is in 1/h.
+* **Covariate coefficients are exp(theta).** The analysis estimated every
+  population parameter on an exponential scale and reports exp(theta)
+  (Methods; Bartelink 2021 Supplement S1 Eq 2). The predecessor's own Table S2
+  confirms the convention: its body-weight value 1.4785 lies outside the
+  control stream's bounds (-1, 1) for that theta and can only be exp(theta).
+  The power exponents are therefore log(1.38) = 0.322 for weight,
+  log(0.594) = -0.521 for age and log(1.174) = 0.160 for albumin, whose signs
+  agree with the forest plot of Appendix Figure 1 (higher weight raises
+  clearance, higher age lowers it).
+* **Covariate reference values.** Baalbaki 2023 does not print them. The
+  control stream it re-estimated normalises weight to 75 kg, age to 50 years
+  and albumin to 34 g/L (`MEANBW`, `MEANAG`, `MEANALB` in Bartelink 2021
+  Supplement S3), although the text of both papers speaks of normalising to
+  population medians; the control stream's values are used.
+* **Box-Cox random effect on clearance.** The control stream applies the
+  Petersson Box-Cox transform to the clearance random effect, with the shape
+  parameter used as estimated (not exponentiated). The `Box dis` value
+  0.1755 (RSE 56.8%), the IIV correlation 0.549 (RSE 15.9%) and the IIV
+  shrinkages (28%, 38%, 58%) in Baalbaki 2023 Table 2 are identical to the
+  corresponding entries of the predecessor's combined-dataset final model
+  (Bartelink 2021 Table S2), so they may have been carried over rather than
+  re-estimated; they are used as printed.
+* **IIV scale.** Table 2 gives IIV as %CV, converted with
+  omega^2 = log(1 + CV^2), the convention that reproduces the control-stream
+  variances in the same group's later imatinib analysis (Said 2025).
+* **Residual error.** The control stream writes `CFREE*EXP(ERR)` and
+  `CTOT*EXP(ERR)` on untransformed concentrations, which is a proportional
+  error; the Table 2 values are used as proportional SDs. The control stream's
+  `$SIGMA` comments label the first variance as total and the second as
+  unbound while its `$ERROR` block attaches `ERR(1)` to unbound; the Table 2
+  labels (`RUV on Ctotal` 16.2%, `RUV on Cunbound` 14.4%) are followed.
+* **Residual correlation omitted.** Table 2 reports `Corr. Error` 0.0218
+  (RSE 0%) between the total and unbound residuals. Separate endpoint error
+  lines cannot express a cross-endpoint residual covariance, so it is omitted.
+  Read as a covariance it would be a correlation of 0.93; it affects only the
+  joint scatter of simultaneous total and unbound observations, not typical
+  profiles or the distribution of either endpoint on its own.
+* **Nasogastric tube.** The covariate is set per dose record. The forest plot
+  in Appendix Figure 1 shows a bioavailability change of only about -4.6% for
+  `Gastric.tube_yes`, which cannot be reconciled with the Table 2 estimate of
+  0.656 and with Appendix Figure 2B (a tube/no-tube AUC ratio of about 0.64);
+  the Table 2 estimate is used. The same forest plot shows a -100% change in
+  clearance at the first albumin quantile, which no power function with the
+  Table 2 exponent can produce and is taken to be an artefact of the figure.
+* **AAG is time-varying.** It was measured repeatedly and enters the binding
+  equation directly; supply it on every record. The simulations above hold it
+  constant per patient.
+* **Covariates not retained.** ICU admission and C-reactive protein, retained
+  on clearance in the predecessor model, were no longer significant once the
+  nasogastric-tube effect was included and are not part of the final model.
+* **Exposure-response models not packaged.** The adjusted Cox hazard ratios
+  (Table 3A, adjusted for eight confounders whose coefficients are not
+  printed), the tertile Cox models (the tertile cut-points are not printed),
+  the linear regression of WHO-score change (Table 3B) and the linear mixed
+  model of the P/F ratio (Table 3C) (no intercepts printed) cannot be
+  reproduced from what the paper prints. Only the crude single-predictor Cox
+  models are packaged.
+* **Exposure metrics of the Cox models.** The models use the paper's own
+  post hoc metrics. `AUC_IMATINIB_AVE` follows the paper's `AUCtave`, whose
+  printed unit (`mg*h/L`) and magnitude do not agree with a 24-hour AUC (see the
+  comparison above); the hazard ratio applies to the metric as the paper
+  computed it.
+* **Day-3 trough.** The simulated cohort's median day-3 trough exceeds the
+  published median by about a factor of two, discussed under "Comparison
+  against published values".
+* **Errata.** No erratum or corrigendum to Baalbaki 2023 was found
+  (checked 2026-12-29).

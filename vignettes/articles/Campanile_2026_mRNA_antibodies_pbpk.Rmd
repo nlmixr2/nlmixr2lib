@@ -121,15 +121,15 @@ alongside the rounded values printed in Tables 1--3 and Table S1).
 |---|---|---|---|---|---|---|
 | `lkup` (1/h) | 11.879 (11.88) | 10.455 (10.46) | 0.11067 (0.1107) | 0.21934 (0.2193) | 0.071035 (0.07104) | Table 3; deposit `Kup` |
 | `lkd` (mol/L) | -- | -- | -- | 6.9776e-6 (6.978e-6) | 4.771e-5 (4.771e-5) | Table 3; deposit `Kd_FcRn` |
-| `iadj` (unitless) | 1 (fixed) | 1 (fixed) | 0.5 | 1.0 | 0.5 | Table 3; deposit `I_adjust` |
+| `sf_v_interstitial` (unitless) | 1 (fixed) | 1 (fixed) | 0.5 | 1.0 | 0.5 | Table 3; deposit `I_adjust` |
 | `Nc` (compartments) | 6 | 2 | 4 | 4 | 6 | Table 3; deposit active chain |
 | `lkchain` (1/h) | 0.23047 (0.2305) | 0.039849 (0.03985) | 0.019371 (0.01937) | 0.028078 (0.02808) | 0.084455 (0.08446) | Table 3 & Table S1; deposit `kchain_LNP` |
 | `lktransfer` (1/h) | 0.12569 (0.1257) | 0.18763 (0.1876) | 0.013902 (0.01390) | 0.034214 (0.03421) | 0.094935 (0.09494) | Table 3 & Table S1; deposit `ktransfer_LNP` |
 | `lktranslate` (1/h) | 106.22 | 534.63 (534.6) | 61.30 | 52.381 (52.38) | 23.016 (23.02) | Table 3 & Table S1; deposit `keff_mRna` |
-| `fr_escape` (fraction) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | Table 1 `FRescape` (Liu et al.) |
+| `f_endosomal_escape` (fraction) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | 0.02 (fixed) | Table 1 `FRescape` (Liu et al.) |
 | `lkdeg_mrna` (1/h) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | 0.0693 (fixed) | Table 1 `kdegmRNA` (Yang et al.) |
 | `lkdeg` (1/h) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | 152.8 (fixed) | Deposit `kdeg` (Sepp et al. 2019) |
-| `lkrec` (1/h) | -- | -- | -- | 11.7 (fixed) | 11.7 (fixed) | Deposit `krec_IgG` (Sepp et al. 2019) |
+| `lk_recycling_fcrn` (1/h) | -- | -- | -- | 11.7 (fixed) | 11.7 (fixed) | Deposit `krec_IgG` (Sepp et al. 2019) |
 | `lfcrn` (mol/L) | -- | -- | -- | 9e-6 (fixed) | 9e-6 (fixed) | Deposit `C_FcRn` (Sepp et al. 2019) |
 | `lkon` (1/M/h) | -- | -- | -- | 1e9 (fixed) | 1e9 (fixed) | Deposit `kon_FcRn` (Sepp et al. 2019) |
 | `mw_kda` (kDa) | 55 | 100 | 150 | 146.195918 (Table 2: 150) | 150 | Table 2; deposit `MWkDa_Drug` |
@@ -391,8 +391,8 @@ stopifnot(max(abs(lin_ratio / lin_ratio[1] - 1)) < 1e-6)
 # 2. Endosomal FcRn conservation in pembrolizumab and trastuzumab
 check_fcrn_conservation <- function(mod, mw_kda) {
   s <- solve_single(mod, "plasma", dose_ug(10), c(0, 1, 24, 168))
-  fcrn_init_li <- s$fr_liver[s$time == 0]
-  fcrn_tot_li <- s$fr_liver + s$eb_liver * 1000.0 / mw_kda
+  fcrn_init_li <- s$liver_fcrn_unbound[s$time == 0]
+  fcrn_tot_li <- s$liver_fcrn_unbound + s$liver_endosome_bound * 1000.0 / mw_kda
   max(abs(fcrn_tot_li / fcrn_init_li - 1))
 }
 err_pembro <- check_fcrn_conservation(mods[["Campanile_2026_pembrolizumab_mouse_pbpk"]], 146.195918)

@@ -1,0 +1,562 @@
+---
+title: "Foot-and-mouth disease virus within-host kinetics in cattle (Stenfeldt 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Foot-and-mouth disease virus within-host kinetics in cattle (Stenfeldt 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Stenfeldt_2026_fmdv_cattle")()$reference`
+* Description: `r readModelDb("Stenfeldt_2026_fmdv_cattle")()$description`
+* Article: <https://doi.org/10.1038/s41598-025-34132-x>
+* Analysis code and calibrated configuration: <https://github.com/geoepi/fmdv-preclinical>
+  (archived at <https://doi.org/10.17605/OSF.IO/P6XKE>)
+* Simulation package: <https://github.com/geoepi/challengeABM>
+
+Stenfeldt, Humphreys and Arzt report an experimental foot-and-mouth disease
+virus (FMDV) transmission study in cattle together with a three-scale
+agent-based model (ABM) built on it: a room-to-room module reproducing the
+experiment, a within-herd module, and a between-farm network module. At the
+core of all three sits a **within-host viral-kinetic sub-model** that gives
+every animal its own nasal and serum FMDV RNA trajectory, and it is that
+sub-model that is packaged here. The interaction layers above it are discrete
+stochastic contact processes and have no ODE form.
+
+The paper prints the within-host equation and the dose-response equation but no
+parameter values; it directs the reader to the authors' deposited code and
+configuration file, which this extraction therefore uses as the implementation
+of record (Methods, "Agent-based models": "Full implementation details,
+including the source code, parameter definitions, and configuration files, are
+provided in the associated online material").
+
+No correction or erratum for this article was listed by the publisher or by
+PubMed as of 2026-12-30.
+
+# Population
+
+Eighteen Holstein heifers of approximately 400 lb were studied in the BSL3-Ag
+facility at the Plum Island Animal Disease Center (Methods, "Virus and
+animals"). Two were randomly selected as donors and infected with FMDV strain
+A24 Cruzeiro by intra-nasopharyngeal deposition of 10^6 TCID50 at hour 0. The
+donors were then moved at 24 h intervals through four isolation rooms, each
+holding four naive contact heifers, so that contact group 1 was exposed over
+24-48 h post infection, group 2 over 48-72 h, group 3 over 72-96 h and group 4
+over 96-120 h (Results, "Donor cattle"; Figure 1). Nasal swabs and serum were
+collected at 24 h intervals and assayed for FMDV RNA, and clinical signs were
+scored daily.
+
+Because the donors' own viral load rose across the experiment, each successive
+contact group met a higher effective exposure dose; this is the dose gradient
+the model is built to explain. Group 1 was not infected, the first donor
+clinical signs appeared at 96 h post infection, and the later groups progressed
+faster than the earlier ones.
+
+The same information is available programmatically via
+`readModelDb("Stenfeldt_2026_fmdv_cattle")()$population`.
+
+# Source trace
+
+The paper itself carries the two equations; every numeric value comes from the
+authors' deposited, calibrated configuration file `config/base_config_fmdv.yaml`
+and from the three `challengeABM` functions that implement the sub-model. The
+in-file comments beside each `ini()` entry record the same provenance.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(log10_viral_load_*)` logistic growth with clearance | n/a | Methods, "Within-host viral dynamics", Eq. 1; `ODD_Decription.md` section 7 submodel 1; `challengeABM::update_agent_virus_dynamics()` |
+| Dose-efficiency sigmoid | n/a | Methods, "Within-host viral dynamics", Eq. 2; `challengeABM::check_and_transmit_infection()` |
+| Viral load at infection = efficiency x dose | n/a | Methods, Eq. 3; `challengeABM::infect_agent()` |
+| `kgrow_nasal` | 3.1 /day | `base_config_fmdv.yaml` `growth_rate_nasal_mean` |
+| `kgrow_serum` | 2.6 /day | `base_config_fmdv.yaml` `growth_rate_serum_mean` |
+| `popmax_nasal` | 10 log10 copies/mL | `base_config_fmdv.yaml` `nasal_ccap_mean` |
+| `popmax_serum` | 9 log10 copies/mL | `base_config_fmdv.yaml` `serum_ccap_mean` |
+| `lkdeath` | log(0.6 /day) | `base_config_fmdv.yaml` `clearance_rate_mean` |
+| `tinflect_nasal` | 5.6 day | `base_config_fmdv.yaml` `inflection_point_mean` |
+| `tinflect_serum_offset` | 2 day, fixed | `challengeABM::infect_agent()`, serum inflection hard-coded 48 h earlier than nasal |
+| `ltwane` | log(1.1 day) | `base_config_fmdv.yaml` `exponential_factor_mean` |
+| `tcease` | 5 day | `base_config_fmdv.yaml` `growth_cease_mean` = 120 h |
+| `thresh_infectious_nasal` | 6.1 log10 copies/mL | `base_config_fmdv.yaml` `infect_threshold_mean` |
+| `thresh_clinical_nasal` | 7.8 log10 copies/mL | `base_config_fmdv.yaml` `nasal_threshold_mean` |
+| `thresh_clinical_serum` | 6.7 log10 copies/mL | `base_config_fmdv.yaml` `serum_threshold_mean` |
+| `doseeff_max` | 0.4 | `base_config_fmdv.yaml` `dose_max_efficiency` |
+| `doseeff_lambda` | 10 | `base_config_fmdv.yaml` `dose_scaling_factor` |
+| `doseeff_ratio_ref` | 0.8, fixed | `base_config_fmdv.yaml` `dose_threshold` |
+| `doseeff_at_ratio_ref` | 0.15, fixed | `base_config_fmdv.yaml` `dose_efficiency_at_threshold` |
+| All eleven IIV variances | SD 0.2, except growth cessation SD 2 h | the `*_sd` entries of `base_config_fmdv.yaml`, drawn per animal by `initialize_abm_agents()` and `infect_agent()` |
+
+## Units
+
+Time in the packaged model is **days since infection**. The deposited code
+steps in hours and divides each growth- and clearance-rate draw by 24, and
+multiplies each inflection-time draw by 24; the per-day values above are what
+those conversions start from, so no further conversion was applied.
+
+| Term | Units | Check |
+|------|-------|-------|
+| `log10_viral_load_nasal`, `log10_viral_load_serum` | log10 copies/mL | state |
+| `rEffNasal * V * (1 - V / capNasal)` | (1/day) x (log10 copies/mL) x (unitless) | = log10 copies/mL/day |
+| `kdeath * V` | (1/day) x (log10 copies/mL) | = log10 copies/mL/day |
+| `DOSE_FMDV_LOG10CPML / capNasal` | (log10 copies/mL) / (log10 copies/mL) | unitless, as the sigmoid argument requires |
+| `doseEff * DOSE_FMDV_LOG10CPML` | (unitless) x (log10 copies/mL) | = log10 copies/mL, the state's units |
+
+Note that the published model applies a logistic growth law to a quantity that
+is already on a log10 scale; the carrying capacities, thresholds and exposure
+doses are all expressed on that same log10 scale, so the system is internally
+consistent even though the growth law is not the usual linear-scale one.
+
+# Exposure doses used below
+
+The exposure dose that drives the model is the nasal FMDV RNA load of the
+infecting animals during the contact window. The donors' measured nasal loads
+are tabulated in the authors' deposited empirical data set, and the maintainers
+averaged the two donors over each group's 24 h exposure window to obtain one
+exposure dose per contact group. Non-detectable readings were taken as zero, as
+the deposited analysis does.
+
+```{r exposure}
+donor_nasal <- tibble::tribble(
+  ~day, ~BR23_17, ~BR23_18,
+  0, 0.000, 0.000, # 'ND' in both donors
+  1, 0.000, 5.807,
+  2, 3.707, 6.412,
+  3, 8.158, 6.803,
+  4, 9.514, 7.236,
+  5, 9.078, 9.425
+)
+
+group_window <- tibble::tribble(
+  ~grp, ~from, ~to,
+  "Group 1", 1, 2,
+  "Group 2", 2, 3,
+  "Group 3", 3, 4,
+  "Group 4", 4, 5
+)
+
+exposure <- group_window |>
+  rowwise() |>
+  mutate(
+    dose = mean(c(
+      donor_nasal$BR23_17[donor_nasal$day %in% c(from, to)],
+      donor_nasal$BR23_18[donor_nasal$day %in% c(from, to)]
+    ))
+  ) |>
+  ungroup() |>
+  mutate(dose = round(dose, 2))
+
+exposure |>
+  rename(
+    "Contact group" = grp,
+    "Exposure window start (days post donor infection)" = from,
+    "Exposure window end (days post donor infection)" = to,
+    "Exposure dose (log10 copies/mL)" = dose
+  ) |>
+  knitr::kable(caption = "Mean donor nasal FMDV RNA load over each contact group's exposure window.")
+```
+
+Group 1's exposure dose falls below the infectiousness threshold, so in the
+published simulation no donor was infectious while group 1 was in the room and
+no transmission could occur. That is exactly what the experiment found: group 1
+remained uninfected throughout (Results, "Contact group 1"). Groups 2 to 4 are
+carried forward.
+
+```{r group1-check}
+mod <- readModelDb("Stenfeldt_2026_fmdv_cattle")
+pars <- rxode2::rxode2(mod)$theta
+
+group1_dose <- exposure$dose[exposure$grp == "Group 1"]
+stopifnot(group1_dose < pars[["thresh_infectious_nasal"]])
+
+exposed <- exposure |> filter(grp != "Group 1")
+```
+
+# Deterministic replication
+
+With the between-animal variability zeroed, the model is a two-state
+deterministic system and each exposure dose gives one trajectory. This
+reproduces the shape of the simulated trajectories in Figure 8 of the paper:
+a dose-dependent delay, a steep rise, a plateau, and a decline once viral
+growth ceases at `tcease`.
+
+```{r figure-8-typical}
+mod_typical <- rxode2::zeroRe(mod)
+grid <- seq(0, 14, by = 1 / 24)
+
+sim_typical <- bind_rows(lapply(seq_len(nrow(exposed)), function(k) {
+  ev <- data.frame(
+    id = k,
+    time = grid,
+    evid = 0L,
+    DOSE_FMDV_LOG10CPML = exposed$dose[k]
+  )
+  rxode2::rxSolve(mod_typical, ev, returnType = "data.frame") |>
+    mutate(grp = exposed$grp[k])
+}))
+stopifnot(!anyNA(sim_typical$log10_viral_load_nasal))
+
+sim_typical |>
+  select(grp, time, Nasal = log10_viral_load_nasal, Serum = log10_viral_load_serum) |>
+  pivot_longer(c(Nasal, Serum), names_to = "matrix", values_to = "vl") |>
+  ggplot(aes(time, vl, colour = grp)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~matrix) +
+  labs(
+    x = "Days since infection", y = "FMDV RNA (log10 copies/mL)",
+    colour = "Contact group",
+    title = "Typical-animal within-host trajectories",
+    caption = "Replicates the trajectory shape of Figure 8 of Stenfeldt 2026."
+  ) +
+  theme_bw()
+```
+
+## Nasal plateau is the analytic quasi-steady state
+
+While the growth-rate constant is still at its typical value, the nasal state
+has the closed-form equilibrium `K * (1 - c / r)`. Both sides use the same
+parameter values, so the only difference is integrator error and the bound is
+tight.
+
+```{r analytic-plateau}
+plateau_nasal <- pars[["popmax_nasal"]] *
+  (1 - exp(pars[["lkdeath"]]) / pars[["kgrow_nasal"]])
+
+observed_plateau <- sim_typical |>
+  filter(abs(time - 4.9) < 1e-8) |>
+  pull(log10_viral_load_nasal)
+
+stopifnot(
+  all(abs(observed_plateau - plateau_nasal) < 1e-3)
+)
+plateau_nasal
+```
+
+The serum state never quite reaches its own equilibrium of
+`r round(9 * (1 - 0.6 / 2.6), 3)` log10 copies/mL, because its growth-rate
+constant starts waning two days earlier than the nasal one. Its peak sits just
+above the 6.7 log10 copies/mL clinical threshold, which is what makes clinical
+onset in this model sensitive to between-animal variability.
+
+## Dose dependence of the incubation period
+
+Figure 7 of the paper reports a non-linear, saturating, inverse relationship
+between the effective exposure dose and the incubation period. The
+deterministic model reproduces the direction and the saturation.
+
+```{r figure-7}
+phase_of <- function(s) {
+  tibble::tibble(
+    latent = if (any(s$isInfectious > 0)) s$time[which(s$isInfectious > 0)[1]] else NA_real_,
+    incubation = if (any(s$isClinical > 0)) s$time[which(s$isClinical > 0)[1]] else NA_real_
+  )
+}
+
+dose_grid <- seq(6.2, 10, by = 0.1)
+dose_response <- bind_rows(lapply(seq_along(dose_grid), function(k) {
+  ev <- data.frame(id = 1L, time = grid, evid = 0L, DOSE_FMDV_LOG10CPML = dose_grid[k])
+  s <- rxode2::rxSolve(mod_typical, ev, returnType = "data.frame")
+  phase_of(s) |> mutate(dose = dose_grid[k])
+})) |>
+  mutate(preclinical = incubation - latent)
+stopifnot(!anyNA(dose_response$incubation))
+
+ggplot(dose_response, aes(dose, incubation)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Exposure dose (log10 copies/mL)", y = "Incubation period (days)",
+    title = "Incubation period shortens with exposure dose and saturates",
+    caption = "Replicates the direction and curvature of Figure 7 of Stenfeldt 2026."
+  ) +
+  theme_bw()
+```
+
+```{r figure-7-gate}
+inc_low <- dose_response$incubation[which.min(dose_response$dose)]
+inc_high <- dose_response$incubation[which.max(dose_response$dose)]
+
+# Both sides are deterministic solves of the same model, so this is an
+# exact property of the equations, not a cohort statistic. Realised
+# difference 1.63 d over 6.2-10 log10 copies/mL.
+stopifnot(inc_low - inc_high > 0.5)
+
+# Saturation: the slope over the upper half of the dose range is shallower
+# than over the lower half (Figure 7's "diminishing effect of dose at higher
+# exposure levels"). Realised 0.36 vs 0.51 days per log10.
+mid <- stats::median(dose_response$dose)
+slope <- function(d) {
+  x <- dose_response[dose_response$dose >= d[1] & dose_response$dose <= d[2], ]
+  -stats::coef(stats::lm(incubation ~ dose, data = x))[["dose"]]
+}
+stopifnot(slope(c(mid, max(dose_grid))) < slope(c(min(dose_grid), mid)))
+```
+
+# Virtual cohort with between-animal variability
+
+Each animal draws its own growth rates, carrying capacities, clearance rate,
+inflection time, growth-cessation time and three thresholds, exactly as
+`initialize_abm_agents()` and `infect_agent()` do. Sixty animals per contact
+group are simulated, well inside the 200-per-arm budget.
+
+```{r cohort}
+set.seed(20260107)
+rxode2::rxSetSeed(20260107)
+
+n_per_group <- 60L
+
+events <- bind_rows(lapply(seq_len(nrow(exposed)), function(k) {
+  tibble::tibble(
+    id = (k - 1L) * n_per_group + rep(seq_len(n_per_group), each = length(grid)),
+    time = rep(grid, times = n_per_group),
+    evid = 0L,
+    DOSE_FMDV_LOG10CPML = exposed$dose[k],
+    grp = exposed$grp[k]
+  )
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = as.data.frame(events),
+  keep = "grp",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$log10_viral_load_nasal), !anyNA(sim$log10_viral_load_serum))
+```
+
+```{r figure-8-vpc}
+sim |>
+  select(grp, id, time, Nasal = log10_viral_load_nasal, Serum = log10_viral_load_serum) |>
+  pivot_longer(c(Nasal, Serum), names_to = "matrix", values_to = "vl") |>
+  group_by(grp, matrix, time) |>
+  summarise(
+    Q05 = quantile(vl, 0.05),
+    Q50 = quantile(vl, 0.50),
+    Q95 = quantile(vl, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(matrix ~ grp) +
+  labs(
+    x = "Days since infection", y = "FMDV RNA (log10 copies/mL)",
+    title = "Simulated within-host dynamics by contact group",
+    caption = "Median and 5th-95th percentile of 60 animals per group. Replicates Figure 8 of Stenfeldt 2026."
+  ) +
+  theme_bw()
+```
+
+## Infection-phase durations against the published survival estimates
+
+The paper's survival analysis of the experimental data (Figures 5 and 6)
+estimates the latent phase (infection to infectiousness), the preclinical
+infectious phase, and the incubation period that is their sum. The medians and
+95% intervals that the authors carried into their own between-farm module are
+in `base_config_fmdv.yaml`: a latent-phase median of 1.25 days (0.80-2.10) and
+a preclinical infectious median of 2.05 days (1.20-2.90). The paper states the
+latter interval in the text as well ("the median durations of this period fall
+between 1.20 and 2.90 days").
+
+```{r phases}
+phases <- sim |>
+  group_by(grp, id) |>
+  summarise(
+    peak_nasal = max(log10_viral_load_nasal),
+    peak_serum = max(log10_viral_load_serum),
+    latent = if (any(isInfectious > 0)) time[which(isInfectious > 0)[1]] else NA_real_,
+    incubation = if (any(isClinical > 0)) time[which(isClinical > 0)[1]] else NA_real_,
+    .groups = "drop"
+  ) |>
+  mutate(preclinical = incubation - latent)
+
+phase_summary <- phases |>
+  summarise(
+    `Latent phase (days)` = median(latent, na.rm = TRUE),
+    `Preclinical infectious phase (days)` = median(preclinical, na.rm = TRUE),
+    `Incubation period (days)` = median(incubation, na.rm = TRUE)
+  ) |>
+  pivot_longer(everything(), names_to = "Phase", values_to = "Simulated median") |>
+  mutate(
+    `Published median` = c(1.25, 2.05, 3.30),
+    `Published 95% interval` = c("0.80-2.10", "1.20-2.90", "not reported")
+  )
+
+phase_summary |>
+  mutate(`Simulated median` = round(`Simulated median`, 2)) |>
+  knitr::kable(caption = "Simulated infection-phase durations against the published survival-model estimates.")
+```
+
+```{r phase-gates}
+latent_median <- median(phases$latent, na.rm = TRUE)
+
+# The published 95% interval for the latent phase, asserted as an absolute
+# bound the paper itself states rather than as a bound read off one run.
+# Realised median 1.25 d, which is the published point estimate.
+stopifnot(latent_median > 0.80, latent_median < 2.10)
+
+# Essentially every infected animal reaches the infectiousness threshold;
+# a small minority draw a low carrying capacity with a high clearance rate
+# and never do. Realised 1.00.
+stopifnot(mean(!is.na(phases$latent)) > 0.90)
+
+# The nasal plateau is the dominant feature of every trajectory and the
+# paper's Figure 4 puts nasal peaks near 8 log10 copies/mL. Realised
+# median 8.06.
+stopifnot(
+  median(phases$peak_nasal) > 7.5,
+  median(phases$peak_nasal) < 8.5
+)
+
+# An animal is always infectious before it is clinical, by construction.
+stopifnot(with(phases[!is.na(phases$incubation), ], all(latent <= incubation)))
+```
+
+The simulated latent phase lands on the published median. The preclinical
+infectious phase is shorter than the published median, and the fraction of
+infected animals that go on to clinical signs
+(`r round(mean(!is.na(phases$incubation)), 2)`) is lower than in the
+experiment, where 11 of the 12 infected contact animals developed lesions
+(the twelfth shed virus but was never scored). The model is therefore right
+that an infected animal can stay subclinical, but it makes that outcome far
+too common. Both discrepancies have the same cause, which is set out under
+"Assumptions and deviations": the per-hour
+process-noise term of the published equation is not encoded here, and in the
+published simulation it is what carries the serum load across its clinical
+threshold. These two quantities are therefore reported rather than gated.
+
+```{r phase-distribution}
+phases |>
+  select(grp, Latent = latent, Preclinical = preclinical, Incubation = incubation) |>
+  pivot_longer(c(Latent, Preclinical, Incubation), names_to = "Phase", values_to = "days") |>
+  filter(!is.na(days)) |>
+  mutate(Phase = factor(Phase, levels = c("Latent", "Preclinical", "Incubation"))) |>
+  ggplot(aes(grp, days, fill = Phase)) +
+  geom_boxplot(outlier.size = 0.6) +
+  labs(
+    x = NULL, y = "Duration (days)",
+    title = "Infection-phase durations by contact group",
+    caption = "Compare with Figure 5 of Stenfeldt 2026."
+  ) +
+  theme_bw()
+```
+
+As in the paper's Figure 5, the groups exposed later, and therefore to a higher
+dose, have shorter latent phases and shorter incubation periods.
+
+# Dose-efficiency sigmoid
+
+Equation 2 of the paper anchors its adjusted threshold so that the efficiency
+equals `doseeff_at_ratio_ref` exactly at `doseeff_ratio_ref`. That anchoring is
+an identity in the parameters and is checked directly.
+
+```{r dose-efficiency}
+dose_efficiency <- function(ratio, p) {
+  ratio_adj <- p[["doseeff_ratio_ref"]] +
+    log(p[["doseeff_max"]] / p[["doseeff_at_ratio_ref"]] - 1) / p[["doseeff_lambda"]]
+  p[["doseeff_max"]] / (1 + exp(-p[["doseeff_lambda"]] * (ratio - ratio_adj)))
+}
+
+stopifnot(
+  isTRUE(all.equal(
+    dose_efficiency(pars[["doseeff_ratio_ref"]], pars),
+    pars[["doseeff_at_ratio_ref"]]
+  ))
+)
+
+tibble::tibble(ratio = seq(0.3, 1.2, by = 0.01)) |>
+  mutate(efficiency = dose_efficiency(ratio, pars)) |>
+  ggplot(aes(ratio, efficiency)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = tibble::tibble(
+      ratio = pars[["doseeff_ratio_ref"]],
+      efficiency = pars[["doseeff_at_ratio_ref"]]
+    ),
+    size = 2.5
+  ) +
+  labs(
+    x = "Infecting animal's nasal load / carrying capacity",
+    y = "Dose efficiency (fraction)",
+    title = "Dose-efficiency sigmoid (Equation 2)",
+    caption = "The marked point is the calibration anchor the authors chose."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Only the within-host layer is packaged.** The room-to-room, within-herd and
+  between-farm modules of the paper are discrete stochastic agent processes
+  (pairwise contact draws, network movement, quarantine triggers) and have no
+  ODE form, so they are out of scope for this library. The published
+  between-farm module does not use the within-host equations at all: it
+  replaces them with Weibull draws for the phase durations.
+- **The process-noise term is not encoded.** The published equation is
+  `dV/dt = rV(1 - V/K) - cV + e`, where `e` is a per-step normal draw whose
+  standard deviation is itself drawn per animal (median 0.5 log10 copies/mL per
+  hour). rxode2 integrates ordinary differential equations and has no
+  stochastic-differential form, so the packaged model is the deterministic
+  skeleton. This is load-bearing rather than cosmetic: with the deposited
+  parameter values the serum state settles just above its 6.7 log10 copies/mL
+  clinical threshold, so in the published simulation the noise is what carries
+  individual animals across it. Without the noise the preclinical infectious
+  phase comes out near 1.1 days rather than the published 2.05, and about half
+  of the infected animals never reach clinical signs where the experiment saw
+  one of twelve stay subclinical. Both quantities are reported above and
+  deliberately excluded from the vignette's assertions.
+- **The donors' own trajectories cannot be reproduced.** In the deposited code
+  an inoculated donor starts at a viral load of exactly zero, and logistic
+  growth from zero stays at zero; the donors' infections are seeded entirely by
+  the process noise. The packaged model therefore represents a contact-infected
+  animal, whose initial load is the effective dose. A user who wants a donor
+  trajectory should supply a positive starting load of their own choosing.
+- **Parameter values come from the authors' deposited code, not from the
+  paper.** The paper prints the two equations and names their symbols but
+  tabulates no values, directing the reader to the deposited material instead.
+  The values used here are those of the calibrated
+  `config/base_config_fmdv.yaml` that the authors' own `rooms.qmd` describes as
+  "calibrated to match the experimental study described in the analysis". Where
+  the code and the prose differ the code was followed, as the paper intends.
+- **Two structural details are in the code only.** The serum growth inflection
+  is hard-coded 48 h earlier than the nasal one in `infect_agent()`, and the
+  single per-animal clearance-rate draw is applied to both matrices in
+  `update_agent_virus_dynamics()`. Neither appears in the paper's text.
+- **The published model steps in hours with a one-hour Euler step; the
+  packaged model is integrated continuously.** The deposited code also skips
+  the first step after infection before applying any dynamics, which shifts
+  every trajectory by one hour relative to this continuous solve. No
+  compensating offset was introduced.
+- **The between-animal variances are draw distributions, not estimation
+  standard errors.** The configuration file reports a mean and a standard
+  deviation for each per-animal parameter, and the code draws from a normal
+  for most of them and from a log-normal for the clearance rate, the noise
+  scale and the waning time constant. The IIV block reproduces those draws:
+  additive on the natural scale for the normal draws, additive on the log scale
+  for the log-normal ones. No standard errors, confidence intervals or
+  shrinkage are reported anywhere in the sources, so none are encoded.
+- **The exposure doses used above were computed by the maintainers** from the
+  donors' measured nasal loads in the authors' deposited empirical data set
+  (`empirical/empirical_experiment_results_2025-08-06.csv`), averaging the two
+  donors over each contact group's 24 h exposure window and taking
+  non-detectable readings as zero. The paper reports these loads graphically
+  (Figures 2 and 3) rather than as a table.
+- **The published incubation-period regression is not reproduced
+  quantitatively.** Figure 7 reports a 4.74 day shortening per log10 increase
+  in dose, fitted to 180,000 agents of the full stochastic model. The
+  deterministic skeleton gives the same direction and the same saturation but a
+  shallower slope, because the spread that the regression is fitted through
+  comes largely from the omitted process noise. Only the direction and the
+  curvature are asserted here.
+- **No residual-error model is defined.** The published model carries its
+  randomness inside the state equation rather than as observation error, and no
+  assay error model is reported.

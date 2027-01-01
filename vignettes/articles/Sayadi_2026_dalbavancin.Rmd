@@ -65,9 +65,9 @@ The same information is available programmatically via
 | `lvc` (V1) | 4.74 L | Table 4, TV_V1 |
 | `lq` (Q) | 0.033 L/h | Table 4, TV_Q |
 | `lvp` (V2) | 8.74 L | Table 4, TV_V2 |
-| `e_crcl_cl` | 0.22 | Table 4, beta eGFR,CL |
-| `e_wt_cl` | 0.61 | Table 4, beta WT,CL |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table 4 and footnote; Results, Structural model and covariates |
+| `cov_crcl_cl` | 0.22 | Table 4, beta eGFR,CL |
+| `cov_wt_cl` | 0.61 | Table 4, beta WT,CL |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Table 4 and footnote; Results, Structural model and covariates |
 | Covariate form: power, centred on the population median | `(cov / median)^beta` | Methods, Covariate analysis, equation 1 (see Assumptions) |
 | Reference covariate values | WT 79 kg, eGFR 75 mL/min/1.73 m^2 | Table 2 medians |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | omega SD 0.17, 0.2, 0.49, 0.34 (variance = SD^2) | Table 4, Standard deviation of the random effects |
@@ -158,11 +158,11 @@ make_events <- function(cohort) {
 # as in the paper (pracma trapezoidal integration).
 daily_fauc <- function(sim) {
   sim |>
-    dplyr::select(id, time, Ccu) |>
+    dplyr::select(id, time, Cc_unbound) |>
     dplyr::arrange(id, time) |>
     dplyr::group_by(id) |>
     dplyr::mutate(
-      seg = (Ccu + dplyr::lead(Ccu)) / 2 * (dplyr::lead(time) - time),
+      seg = (Cc_unbound + dplyr::lead(Cc_unbound)) / 2 * (dplyr::lead(time) - time),
       day = floor(time / hours_per_day) + 1
     ) |>
     dplyr::filter(!is.na(seg), day <= 100) |>
@@ -198,7 +198,7 @@ two_dose <- cohort |>
 ev2 <- make_events(two_dose)
 
 sim2 <- rxode2::rxSolve(mod_sim, ev2, returnType = "data.frame")
-stopifnot(all(sim2$Ccu >= 0))
+stopifnot(all(sim2$Cc_unbound >= 0))
 
 pta2 <- pta_by_day(daily_fauc(sim2), cohort)
 from2 <- tidyr::expand_grid(
@@ -479,7 +479,7 @@ stopifnot(max(abs(auc_check$pct_error)) < 2)
   log-normal random effect (CV% 17.5 for omega 0.17, i.e. sqrt(exp(omega^2) - 1));
   the variances in `ini()` are the squared SDs. No correlations between random
   effects were reported, so the omega matrix is diagonal.
-* **Unbound fraction.** `fu = 0.07` and the unbound output `Ccu` are not part
+* **Unbound fraction.** `fu = 0.07` and the unbound output `Cc_unbound` are not part
   of the fitted model; they reproduce the paper's conversion for the PTA
   simulations.
 * **PTA simulation details not reported.** The within-stratum covariate

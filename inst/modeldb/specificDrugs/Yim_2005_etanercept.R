@@ -64,7 +64,7 @@ Yim_2005_etanercept <- function() {
         "for females (0.0576 L/h) and males (0.0772 L/h) at median BSA",
         "1.071 m^2 without publishing a 0/1 source indicator code. Using",
         "canonical SEXF (1 = female, 0 = male) with male as the reference",
-        "applies e_sexf_cl = 0.0576 / 0.0772 when SEXF = 1, recovering",
+        "applies cov_sexf_cl = 0.0576 / 0.0772 when SEXF = 1, recovering",
         "0.0576 L/h for females and 0.0772 L/h for males exactly."
       ),
       source_name = "SEX"
@@ -204,9 +204,9 @@ Yim_2005_etanercept <- function() {
     # ------------------------------------------------------------------
     # Covariate effects (Yim 2005 Abstract p. 246, Eqs. 3-4 p. 250, Table II p. 252).
     # ------------------------------------------------------------------
-    e_sexf_cl <- 0.0576 / 0.0772; label("Multiplicative female-to-male ratio on CL/F (unitless)") # Yim 2005 Table II & Eq. 3: Female CL/F = 0.0576 L/h (95% CI 0.0525-0.0657 L/h) / Male CL/F = 0.0772 L/h
-    e_bsa_cl  <- 1.41;            label("Power exponent of BSA on CL/F (unitless)")               # Yim 2005 Abstract (p. 246) & Eq. 3 (p. 250): (BSA / 1.071)^1.41
-    e_wt_vc   <- fixed(1);        label("Power exponent of WT on V/F (unitless)")                 # Yim 2005 Abstract (p. 246) & Eq. 4 (p. 250): proportional scaling V/F = 7.88 * (WT / 30.8)
+    cov_sexf_cl <- 0.0576 / 0.0772; label("Multiplicative female-to-male ratio on CL/F (unitless)") # Yim 2005 Table II & Eq. 3: Female CL/F = 0.0576 L/h (95% CI 0.0525-0.0657 L/h) / Male CL/F = 0.0772 L/h
+    cov_bsa_cl  <- 1.41;            label("Power exponent of BSA on CL/F (unitless)")               # Yim 2005 Abstract (p. 246) & Eq. 3 (p. 250): (BSA / 1.071)^1.41
+    cov_wt_vc   <- fixed(1);        label("Power exponent of WT on V/F (unitless)")                 # Yim 2005 Abstract (p. 246) & Eq. 4 (p. 250): proportional scaling V/F = 7.88 * (WT / 30.8)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Yim 2005 Table II p. 252).
@@ -233,8 +233,8 @@ Yim_2005_etanercept <- function() {
   model({
     # Individual PK parameters (Yim 2005 Eqs. 2, 3, and 4)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * e_sexf_cl^SEXF * (BSA / 1.071)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (WT / 30.8)^e_wt_vc
+    cl <- exp(lcl + etalcl) * cov_sexf_cl^SEXF * (BSA / 1.071)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (WT / 30.8)^cov_wt_vc
 
     # Elimination rate constant
     kel <- cl / vc

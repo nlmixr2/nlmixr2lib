@@ -1,0 +1,29 @@
+names:
+- pow_growth_switch
+type: paper-named-param
+role: 'Exponent of the switch between exponential and linear tumour growth in the Simeoni model, `kge * w / (1 + (kge / kgl * w)^pow_growth_switch)^(1 / pow_growth_switch)`. Unitless; 20 in the original publication, where it is fixed. Log form `lpow_growth_switch`.'
+example_models:
+- Ande_2018_paclitaxel_everolimus_dasatinib.R
+- Betts_2019_pf_06671008_qsp.R
+- Betts_2020_PF06804103_bt474_mouse_tgi.R
+- Betts_2020_PF06804103_ga3109_mouse_tgi.R
+- Betts_2020_PF06804103_jimt1_mouse_tgi.R
+- Betts_2020_PF06804103_n87_mouse_tgi.R
+- Betts_2020_PF06804103_pdx144580_mouse_tgi.R
+- Betts_2020_PF06804103_pdx24312_mouse_tgi.R
+notes: 'Papers write it `psi`.'
+former_names:
+- name: lpsi
+  now: lpow_growth_switch
+  models: 3
+  step: greek-letters
+- name: psi
+  now: pow_growth_switch
+  models: 56
+  step: greek-letters
+- name: psi_switch
+  now: pow_growth_switch
+  models: 2
+  step: greek-letters
+gloss: canonical exponent of the Simeoni exponential-to-linear growth switch
+section: Paper-named mechanistic parameters

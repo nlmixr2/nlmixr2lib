@@ -79,6 +79,8 @@ Fadini_2026_semaglutide_hba1c <- function() {
     notes = "Retrospective real-world cohort (Fadini 2026 Table 1). Plasma semaglutide was never measured; exposure was estimated from covariates. The model was fitted to all visits of all patients pooled, in SPSS version 28 or later."
   )
 
+  paper_specific_compartments <- c("hba1ccfb")
+
   ini({
     # Fadini 2026 Results, 'Exposure and Glycaemic Improvement': "we
     # modelled an Emax relationship between eCavg and dHbA1c with a

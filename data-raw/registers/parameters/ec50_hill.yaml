@@ -16,5 +16,66 @@ notes: Distinct from `ec50` / `lec50`, which are in concentration units. Changin
   `hill` with `ec50_hill` held fixed moves the half-maximal concentration; the two
   are not interchangeable unless the value is converted. Bare (natural-scale) because
   the founding source estimated it on the natural scale.
+former_names:
+- name: km11
+  now: ec50_hill_activation_pi3k_akt
+  models: 1
+  step: one-meaning
+- name: km2
+  now: ec50_hill_kdeg_lapatinib_egf_egfr_her2
+  models: 1
+  step: one-meaning
+- name: km6
+  now: ec50_hill_kdeg_lapatinib_her2_her3
+  models: 1
+  step: one-meaning
+- name: km8
+  now: ec50_hill_kdeg_lapatinib_nrg1_her3_her2
+  models: 1
+  step: one-meaning
+- name: km9
+  now: ec50_hill_activation_raf_erk
+  models: 1
+  step: one-meaning
+- name: km10
+  now: ec50_hill_death_fluorouracil
+  models: 1
+  step: numbered-series
+- name: km13
+  now: ec50_hill_growth
+  models: 1
+  step: numbered-series
+- name: km14
+  now: ec50_hill_death_payload
+  models: 1
+  step: numbered-series
+- name: km20
+  now: ec50_hill_kdeg_pyrotinib_nrg1_her4_her2
+  models: 1
+  step: numbered-series
+- name: km21
+  now: ec50_hill_activation_nrg1_btk
+  models: 1
+  step: numbered-series
+- name: km22
+  now: ec50_hill_kdeg_pyrotinib_egf_egfr_her2
+  models: 1
+  step: numbered-series
+- name: km23
+  now: ec50_hill_kdeg_pyrotinib_her2_her2
+  models: 1
+  step: numbered-series
+- name: km24
+  now: ec50_hill_kdeg_pyrotinib_her2_her3
+  models: 1
+  step: numbered-series
+- name: km25
+  now: ec50_hill_kdeg_pyrotinib_nrg1_her3_her2
+  models: 1
+  step: numbered-series
+- name: km4
+  now: ec50_hill_kdeg_lapatinib_her2_her2
+  models: 1
+  step: numbered-series
 gloss: canonical EC50 raised to the Hill coefficient
 section: Paper-named mechanistic parameters

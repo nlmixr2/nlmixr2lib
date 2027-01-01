@@ -44,10 +44,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     "rest",
     "feces"
   )
-  paper_specific_parameters <- c(
-    "lkefflux",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -120,7 +117,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.014)); label("Free fraction of PFOS in plasma (unitless)")  # Table 2 human before-pregnancy 'Free' = 0.014
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Table 2 'K0C' = 1
+    lk_stomach_liver     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Table 2 'K0C' = 1
     lka   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Table 2 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Table 2 'KunabsC' = 7.05e-5
     lkst     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # HMod.R PreGHumanPBPK 'GEC' = 3.510 (Yang et al. 2014)
@@ -141,8 +138,8 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     lkm_apical           <- fixed(log(64.4));  label("Michaelis constant, apical transporters (mg/L)")              # Table 2 human 'Km_apical' before-pregnancy = 64.4
     lrafbaso             <- fixed(log(1));      label("Relative activity factor, basolateral transporters (unitless)") # Table 2 human 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.001));  label("Relative activity factor, apical transporters (unitless)")      # Table 2 human 'RAFapi' before-pregnancy = 0.001
-    lkdif                <- fixed(log(0.001));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Table 2 human 'Kdif' = 0.001
-    lkefflux             <- fixed(log(0.150));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Table 2 human 'KeffluxC' before-pregnancy = 0.150
+    lps_dif_proximal_tubule                <- fixed(log(0.001));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Table 2 human 'Kdif' = 0.001
+    lk_ptc_plasma             <- fixed(log(0.150));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Table 2 human 'KeffluxC' before-pregnancy = 0.150
 
     # Residual error placeholder: the paper reports no residual-error
     # model for this deterministic PBPK. FIXED, carries no information from
@@ -155,7 +152,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu      <- exp(lfu)
-    K0C     <- exp(lk0)
+    K0C     <- exp(lk_stomach_liver)
     KabsC   <- exp(lka)
     KunabsC <- exp(lkunabs)
     GEC     <- exp(lkst)
@@ -173,8 +170,8 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    Kdif      <- exp(lps_dif_proximal_tubule)
+    KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================
     # 1. Fixed physiology, non-pregnant adult woman
@@ -238,8 +235,8 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     # =====================================================================
     # 4. Concentrations (mg/L)
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb

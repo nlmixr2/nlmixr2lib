@@ -1,0 +1,22 @@
+names:
+- SNP_UGT1A9_RS3832043_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the homozygous-variant stratum of the *UGT1A9*1b*
+  -118(dT)9>10 promoter polymorphism (rs3832043; a T9>T10 insertion in a polythymidine
+  repeat of the *UGT1A9* promoter that alters UDP-glucuronosyltransferase 1A9 expression).
+  1 = subject is homozygous for the T10 insertion allele (T10/T10); 0 = otherwise
+  (the union of T9/T9 wild-type homozygotes and T9/T10 heterozygotes). Time-fixed per
+  subject (germline genotype).
+reference_category: 0 (T9/T9 wild-type homozygotes and T9/T10 heterozygotes pooled;
+  the heterozygote indicator was not retained by the founding model).
+example_models:
+- Yamamoto_2018_axitinib.R
+notes: 'Auto-approved member of the `SNP_<GENE>_RS<rsid>` family. The *UGT1A9*1b*
+  allele is defined by the T10 insertion; Yamamoto 2018 (axitinib pharmacogenetics)
+  retained only the homozygous-variant (T10/T10) indicator in its least-squares AUC
+  regression, pooling heterozygotes with the wild type. Register a paired `SNP_UGT1A9_RS3832043_HET`
+  if a future source resolves a distinct heterozygote effect.'
+gloss: canonical for UGT1A9*1b -118 T9>T10 (rs3832043) homozygous-variant indicator
+section: Pharmacogenomic SNPs

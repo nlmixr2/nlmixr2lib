@@ -56,10 +56,10 @@ Popot_2018_tiludronate_horse <- function() {
         "period; pooled into a single active category in the final model due to",
         "near-zero parameter differences between training and competition);",
         "0 = resting horse (at rest for at least 10 days). Multiplies the",
-        "terminal elimination half-life by (1 + e_exercise_kel * EXERCISE),",
+        "terminal elimination half-life by (1 + cov_exercise_kel * EXERCISE),",
         "increasing T1/2 by 28.2% from 289 h to 370 h (Popot 2018 Eq. 4,",
         "Results, Table 2). Because the ODE uses kel = ln(2) / T1/2, kel is",
-        "divided by (1 + e_exercise_kel * EXERCISE)."
+        "divided by (1 + cov_exercise_kel * EXERCISE)."
       ),
       source_name = "level of training / activity (resting vs. nonresting; Table 1b, Results, Table 2)"
     )
@@ -126,18 +126,20 @@ Popot_2018_tiludronate_horse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lconc_intercept_terminal")
+
   ini({
     # Structural parameters (Popot 2018 Table 2, p. 490; Eq. 1, p. 489)
-    lc0 <- log(0.0207); label("Zero-time intercept of terminal plasma tiludronate phase after 1 mg/kg IV, Int (mg/L)") # Table 2: Intercept = 0.0207 mg/L (RSE 8.7%)
+    lconc_intercept_terminal <- log(0.0207); label("Zero-time intercept of terminal plasma tiludronate phase after 1 mg/kg IV, Int (mg/L)") # Table 2: Intercept = 0.0207 mg/L (RSE 8.7%)
     lkel <- log(log(2) / 289); label("First-order terminal elimination rate constant in resting horses; from T1/2 = 289 h (1/h)") # Table 2: T1/2 = 289 h in resting horses (RSE 12%); kel = ln(2) / T1/2
 
     # Covariate effect (Popot 2018 Eq. 4, p. 489; Table 2, p. 490)
-    e_exercise_kel <- 0.282; label("Fractional increase in terminal half-life in exercising horses, Beta (fraction)") # Table 2: Beta = 28.2% (RSE 29%, P < 0.001); increases T1/2 from 289 h to 370 h
+    cov_exercise_kel <- 0.282; label("Fractional increase in terminal half-life in exercising horses, Beta (fraction)") # Table 2: Beta = 28.2% (RSE 29%, P < 0.001); increases T1/2 from 289 h to 370 h
 
     # Interindividual variability (Popot 2018 Eq. 2, p. 489; Table 2, p. 490)
     # Exponential model: theta_i = theta_pop * exp(eta_i); omega^2 = log(1 + CV^2)
     # No IIV was reported on T1/2 or Beta (Table 2 shows '-' for both).
-    etalc0 ~ 0.0582925 # Table 2: IIV CV = 24.5% (RSE 14.5%) on Intercept; omega^2 = log(1 + 0.245^2)
+    etalconc_intercept_terminal ~ 0.0582925 # Table 2: IIV CV = 24.5% (RSE 14.5%) on Intercept; omega^2 = log(1 + 0.245^2)
 
     # Residual error (Popot 2018 Eq. 1, p. 489; Table 2, p. 490)
     propSd <- 0.22; label("Proportional residual error on plasma tiludronate concentration (fraction)") # Table 2: Proportional residual error = 22% (RSE 10.7%)
@@ -147,17 +149,17 @@ Popot_2018_tiludronate_horse <- function() {
     # 1. Derived covariate term (Popot 2018 Eq. 4)
     # Exercising horses (training or competition, EXERCISE = 1) have a 28.2%
     # longer terminal half-life: T1/2,i = 289 * (1 + 0.282 * EXERCISE) = 370.5 h.
-    thalf_scale <- 1 + e_exercise_kel * EXERCISE
+    thalf_scale <- 1 + cov_exercise_kel * EXERCISE
 
     # 2. Individual PK parameters (Popot 2018 Eq. 1-2, Table 2)
-    c0 <- exp(lc0 + etalc0)
+    conc_intercept_terminal <- exp(lconc_intercept_terminal + etalconc_intercept_terminal)
     kel <- exp(lkel) / thalf_scale
 
     # 3. ODE system (Popot 2018 Eq. 1)
     # State central holds plasma tiludronate concentration (mg/L) during the
     # terminal monoexponential phase after a single 1 mg/kg IV dose; the dose
     # is encoded via the initial condition central(0) <- c0.
-    central(0) <- c0
+    central(0) <- conc_intercept_terminal
     d/dt(central) <- -kel * central
 
     # 4. Observation and residual error (Popot 2018 Eq. 1, Table 2)

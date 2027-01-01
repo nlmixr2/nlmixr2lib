@@ -351,9 +351,9 @@ sim_pd <- solve_typical(mod, events = ev_pd, returnType = "data.frame") |>
 ec50_true <- exp(mod_ui$theta[["lec50_salmeterol"]])
 ec50_est <- sim_pd |>
   group_by(time) |>
-  arrange(Cu_salmeterol, .by_group = TRUE) |>
+  arrange(Cc_salmeterol_unbound, .by_group = TRUE) |>
   summarise(
-    ec50_plasma = exp(approx(bronchoprotection_salmeterol, log(Cu_salmeterol), xout = 50)$y),
+    ec50_plasma = exp(approx(bronchoprotection_salmeterol, log(Cc_salmeterol_unbound), xout = 50)$y),
     .groups = "drop"
   ) |>
   mutate(

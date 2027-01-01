@@ -47,7 +47,7 @@ Inauen_2025_monomolecularGrowth_layingHen <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Laying hen / Monopool': A (kg) = 1.94 +/- 0.01
     bw0 <- -0.67
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Laying hen / Monopool': W0 (kg) = -0.67 +/- 0.04
-    lku <- log(0.0136)
+    lkgrow_max_relative <- log(0.0136)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Laying hen / Monopool': kU (10^-3 day^-1) = 13.6 +/- 0.2
 
     # gnls varPower(): residual SD = sigma * |W(t)|^theta (Methods, Fitting; Additional file 1, Pooled model)
@@ -61,10 +61,10 @@ Inauen_2025_monomolecularGrowth_layingHen <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, Monomolecular curve, weight W(t)
-    bw <- bwmax + (bw0 - bwmax) * exp(-ku * age)
+    bw <- bwmax + (bw0 - bwmax) * exp(-kgrow_max_relative * age)
 
     bw ~ pow(propSd, powExp)
   })

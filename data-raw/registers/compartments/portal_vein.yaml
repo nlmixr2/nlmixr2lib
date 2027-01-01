@@ -1,0 +1,9 @@
+names:
+- portal_vein
+role: The portal vein, carrying blood from the gut and spleen to the liver.
+example_models:
+- Ashraf_2018_s_ketamine_ticlopidine.R
+- CherkaouiRbati_2017_midazolam_qsp.R
+- Decrane_2023_oxyfluorfen_human.R
+gloss: 'place word: portal vein'
+section: Whole-organ and tissue places

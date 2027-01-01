@@ -67,13 +67,13 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL/F, \*1/\*1) | 0.391 L/h | Table 2 |
-| `e_cyp2c9s2_cl`, `e_cyp2c9s3_cl` | -0.147, -0.400 per allele | Table 2; Eq. 5; Table 2 footnote equation |
+| `cov_cyp2c9s2_cl`, `cov_cyp2c9s3_cl` | -0.147, -0.400 per allele | Table 2; Eq. 5; Table 2 footnote equation |
 | `lvc` (Vc/F at LBM 55.0 kg) | 7.79 L | Table 2 |
-| `e_lbm_vc` | 1.05 | Table 2; footnote `Vcpop = 7.79 * (LBM/55.0)^1.05`; control stream `COV1 = LBM/55` |
+| `cov_lbm_vc` | 1.05 | Table 2; footnote `Vcpop = 7.79 * (LBM/55.0)^1.05`; control stream `COV1 = LBM/55` |
 | `lq`, `lvp` | 1.24 L/h, 2.73 L | Table 2 |
 | `lka` | 2.00 1/h | Table 2 |
 | `ld1` (DT, = tlag) | 1.91 h | Table 2; footnote "DT and tlag were set to the same value" |
-| `logitffo` | logit(1 - 0.425) | Table 2 'F' (zero-order fraction); Eqs. 1-2 |
+| `logitf_first_order` | logit(1 - 0.425) | Table 2 'F' (zero-order fraction); Eqs. 1-2 |
 | `etalcl`, `etalvc` | log(1 + 0.213^2), log(1 + 0.172^2) | Table 2 omega CL, omega Vd (CV%) |
 | `etalka + etalogitffo` | 0.999203, -0.346081, 2.03 | Table 2 omega Ka 131%, omega^2 F 2.03, correlation 0.243 |
 | `propSd` | 0.123 | Table 2 sigma 12.3%; control stream `Y = IPRED*(1+EPS(1))` |
@@ -106,7 +106,7 @@ geno <- tibble::tribble(
 cl_tab <- geno |>
   mutate(
     cl = exp(ini_pk[["lcl"]]) *
-      (1 + ini_pk[["e_cyp2c9s2_cl"]] * CYP2C9_S2_COUNT + ini_pk[["e_cyp2c9s3_cl"]] * CYP2C9_S3_COUNT),
+      (1 + ini_pk[["cov_cyp2c9s2_cl"]] * CYP2C9_S2_COUNT + ini_pk[["cov_cyp2c9s3_cl"]] * CYP2C9_S3_COUNT),
     model_pct_reduction = 100 * (1 - cl / exp(ini_pk[["lcl"]]))
   )
 stopifnot(

@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_sae_adc_cmax <- function() {
 
   ini({
     logit_ref <- -0.408; label("Logit of the probability of any SAE at CMAX = 0 ug/mL (unitless)") # back-solved by the maintainers (not a printed value): mean fitted probability = 117/272 over the Figure S1 exposure quantiles
-    e_cmax_logit <- 0.003; label("Log-odds of any SAE per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'any SAE' base model: coefficient 0.003 (SE 0.015, p = 0.824); full covariate model 0.009 (SE 0.019, p = 0.635) not packaged
+    cov_cmax_logit <- 0.003; label("Log-odds of any SAE per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'any SAE' base model: coefficient 0.003 (SE 0.015, p = 0.824); full covariate model 0.009 (SE 0.019, p = 0.635) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_sae_adc_cmax <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_sae <- logit_ref + e_cmax_logit * CMAX
+    logit_sae <- logit_ref + cov_cmax_logit * CMAX
     prob_sae <- expit(logit_sae)
     prob_sae ~ add(addSd_prob_sae)
   })

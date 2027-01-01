@@ -113,6 +113,21 @@ Kir_2025_atenolol_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "dose_po",
+    "t_abs1",
+    "t_abs2",
+    "t_abs3_control",
+    "t_abs3_malnourished",
+    "fd_rapidly_perfused",
+    "k01_control",
+    "k01_malnourished",
+    "k02_control",
+    "k02_malnourished",
+    "k03_control",
+    "k03_malnourished"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # Rat physiological system parameters, per kg body weight.
@@ -126,7 +141,7 @@ Kir_2025_atenolol_rat_pbpk <- function() {
     v_rapidly_perfused <- fixed(37.08)  ; label("Tissue 1 volume, rapidly perfused = liver + lung (mL/kg)")      # Supp Table S2 liver 33.81 + lung 3.27; Monolix/ADAPT V1 = 37.08
     v_slowly_perfused  <- fixed(897.94) ; label("Tissue 2 volume, slowly perfused remainder (mL/kg)")            # Equation 9 closure; Monolix/ADAPT V2 = 897.94
     v_kidney           <- fixed(6.16)   ; label("Kidney volume (mL/kg)")                                         # Supp Table S2; Monolix/ADAPT Vkid = 6.16
-    q_co               <- fixed(179.91) ; label("Cardiac output (mL/min/kg)")                                    # Supp Table S2; Monolix/ADAPT Qco = 179.91 (beta-blocker-reduced, Methods 2.2.3)
+    q_cardiac_output               <- fixed(179.91) ; label("Cardiac output (mL/min/kg)")                                    # Supp Table S2; Monolix/ADAPT Qco = 179.91 (beta-blocker-reduced, Methods 2.2.3)
     q_kidney           <- fixed(29.00)  ; label("Renal blood flow (mL/min/kg)")                                  # Supp Table S2; Monolix/ADAPT Qkid = 29.00
 
     # Kidney partition coefficient was PREDICTED with GastroPlus 9.9, not
@@ -255,7 +270,7 @@ Kir_2025_atenolol_rat_pbpk <- function() {
     c_slowly_perfused  <- a_slowly_perfused  / v_slowly_perfused
     c_kidney           <- a_kidney           / v_kidney
 
-    q_tissue <- q_co - q_kidney
+    q_tissue <- q_cardiac_output - q_kidney
 
     # ================================================================
     # 5. mPBPK mass balance -- Article Equations 1-5, transcribed from the

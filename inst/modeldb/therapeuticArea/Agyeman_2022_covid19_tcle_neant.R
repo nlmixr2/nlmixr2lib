@@ -31,11 +31,7 @@ Agyeman_2022_covid19_tcle_neant <- function() {
   vignette <- "Agyeman_2022_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c(
-    "li10",
-    "lt0",
-    "lv0"
-  )
+  paper_specific_parameters <- c("leclipse0", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -95,31 +91,31 @@ Agyeman_2022_covid19_tcle_neant <- function() {
   )
 
   ini({
-    lbeta <- log(9.79e-5)
+    lkinfect <- log(9.79e-5)
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, TCLE column: beta = 9.79 x 10^-5 (RSE 7.8%)
-    ldelta <- log(0.81)
+    lkdeath_infected <- log(0.81)
     label("Death rate of productively infected cells delta (1/day)") # Table S3, TCLE column: delta = 0.81 1/day (RSE 12.4%)
-    lrho <- log(2.84e3)
+    lk_production_virus <- log(2.84e3)
     label("Viral production rate rho (copies/cell/day)") # Table S3, TCLE column: rho = 2.84 x 10^3 copies/ml.day^-1 (RSE 3.5%)
     lkel_virus <- log(2.62)
     label("Viral clearance rate c (1/day)") # Table S3, TCLE column: c = 2.62 1/day (RSE 10%)
     lktr_eclipse <- log(8.87)
     label("Conversion rate from eclipse-phase to productively infected cells k (1/day)") # Table S3, TCLE column: k = 8.87 1/day (RSE 9.9%)
 
-    lt0 <- fixed(log(1.3e5))
+    ltarget0 <- fixed(log(1.3e5))
     label("Target cells at infection T(0) (cells/mL)") # Table S3 footnote: T(0) = 1.3 x 10^5 cells/ml (for TCLE)
-    li10 <- fixed(log(1 / 30))
+    leclipse0 <- fixed(log(1 / 30))
     label("Eclipse-phase cells at infection I1(0) (cells/mL)") # Table S3 footnote: I1(0) = 1/30 cells/ml (for TCLE)
-    lv0 <- fixed(log(0.1))
+    lvirus0 <- fixed(log(0.1))
     label("Free virus at infection V(0) (copies/mL)") # Table S3 footnote: V(0) = 0.1 copies/ml (for TCLE)
-    tinc <- fixed(1.5)
+    tdelay_symptom_onset <- fixed(1.5)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S2: 1.5 day gave the lowest BIC for TCLE with dataset B
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
     # reported in the paper or Supporting Information, so held at zero.
-    etalbeta ~ fixed(0)
-    etaldelta ~ fixed(0)
-    etalrho ~ fixed(0)
+    etalkinfect ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
+    etalk_production_virus ~ fixed(0)
     etalkel_virus ~ fixed(0)
     etalktr_eclipse ~ fixed(0)
 
@@ -130,28 +126,28 @@ Agyeman_2022_covid19_tcle_neant <- function() {
   })
 
   model({
-    beta <- exp(lbeta + etalbeta)
-    delta <- exp(ldelta + etaldelta)
-    rho <- exp(lrho + etalrho)
+    kinfect <- exp(lkinfect + etalkinfect)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
     ktr_eclipse <- exp(lktr_eclipse + etalktr_eclipse)
-    T0 <- exp(lt0)
-    I10 <- exp(li10)
-    V0 <- exp(lv0)
+    T0 <- exp(ltarget0)
+    I10 <- exp(leclipse0)
+    V0 <- exp(lvirus0)
 
     # Equation 4. The printed dI1/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I1 (Figure 1D, and Equation 7 reproduces the
     # tabulated R0 only with this sign).
-    d/dt(target) <- -beta * target * virus
-    d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - kel_virus * virus - beta * target * virus
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(eclipse) <- kinfect * target * virus - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - kinfect * target * virus
     target(0) <- T0
     eclipse(0) <- I10
     infected(0) <- 0
     virus(0) <- V0
 
-    tsymptom <- t - tinc
+    tsymptom <- t - tdelay_symptom_onset
 
     log10_viral_load <- log10(virus)
     log10_viral_load ~ add(addSd)

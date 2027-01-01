@@ -69,6 +69,15 @@ Svensson_2016_rifampicin <- function() {
     notes = "Baseline demographics from Svensson 2016 Methods 'Patients and study design'. Sputum CFU sampled every 2 days during the 12-hour overnight window 8 PM-8 AM, including two baseline measurements before the first rifampicin dose. The original trial pre-dated formal IRB review; data reuse was approved by the UK National Research Ethics Service via the PreDiCT-TB consortium. The PD model also performs external validation against three retrospective rifampicin-monotherapy trials (Sirgel 2005 n=14-16 per arm at 300 / 600 mg / 20 mg/kg in South Africa; Diacon 2007 n=13 at 20 mg/kg in South Africa; Rustomjee 2008 n=15 at 600 mg in South Africa; Svensson 2016 Table 1)."
   )
 
+  paper_specific_parameters <- c(
+    "fg_on_off",
+    "lk_fast_nonm",
+    "lk_slow_nonm",
+    "lk_slow_fast",
+    "lk_nonm_slow",
+    "lk_fast_slow_time_slope"
+  )
+
   ini({
     # =========================================================================
     # Rifampicin PK-enzyme turnover model (structure: Smythe 2012 model 3,
@@ -91,8 +100,8 @@ Svensson_2016_rifampicin <- function() {
     lec50   <- fixed(log(0.0705))        ; label("Rifampicin plasma concentration producing half Emax (mg/L)")                            # Svensson 2016 Table 2 EC50 = 0.0705 mg/L; carried from Smythe 2012 Table 3
     lkenz   <- fixed(log(0.00369 * 24))  ; label("Rate constant for first-order degradation of the enzyme pool (1/day)")                  # Svensson 2016 Table 2 kENZ = 0.00369/h * 24 = 0.0886/day; carried from Smythe 2012 Table 3
     lfdepot <- fixed(log(1))             ; label("Oral bioavailability; 1 because CL and V are reported apparent F-relative (fraction)")   # Svensson 2016 Table 2 F = 1.00 FIX
-    e_fat_cl <- fixed(0.311)             ; label("Ffat on CL/F: fractional contribution of fat mass to NFM in the CL allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)CL/F = 0.311 FIX; carried from Smythe 2012 Table 3 model 3
-    e_fat_vc <- fixed(0.188)             ; label("Ffat on V/F:  fractional contribution of fat mass to NFM in the V  allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)V/F  = 0.188 FIX; carried from Smythe 2012 Table 3 model 3
+    cov_fat_cl <- fixed(0.311)             ; label("Ffat on CL/F: fractional contribution of fat mass to NFM in the CL allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)CL/F = 0.311 FIX; carried from Smythe 2012 Table 3 model 3
+    cov_fat_vc <- fixed(0.188)             ; label("Ffat on V/F:  fractional contribution of fat mass to NFM in the V  allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)V/F  = 0.188 FIX; carried from Smythe 2012 Table 3 model 3
 
     # =========================================================================
     # MTP disease model (Clewe 2016 / Svensson 2016 Table 2 'Multistate
@@ -106,12 +115,12 @@ Svensson_2016_rifampicin <- function() {
     # re-estimated. Time unit is DAYS throughout.
     # =========================================================================
     lkgrow     <- fixed(log(0.206))        ; label("Fast-multiplying bacterial growth rate kG (1/day)")                                    # Svensson 2016 Table 2 kG = 0.206/day FIX; carried from Clewe 2016
-    lkfn    <- fixed(log(8.97e-7))      ; label("Transfer rate from fast- to nonmultiplying state kFN (1/day)")                          # Svensson 2016 Table 2 kFN = 8.97e-7/day FIX
-    lksn    <- fixed(log(0.186))        ; label("Transfer rate from slow- to nonmultiplying state kSN (1/day)")                          # Svensson 2016 Table 2 kSN = 0.186/day FIX
-    lksf    <- fixed(log(0.0145))       ; label("Transfer rate from slow- to fast-multiplying state kSF (1/day)")                        # Svensson 2016 Table 2 kSF = 0.0145/day FIX
-    lkns    <- fixed(log(0.00123))      ; label("Transfer rate from non- to slow-multiplying state kNS (1/day)")                         # Svensson 2016 Table 2 kNS = 0.00123/day FIX
-    lkfslin <- fixed(log(0.00166))      ; label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)")               # Svensson 2016 Table 2 kFSlin = 0.00166/day^2 FIX
-    lf0     <- fixed(log(4.10))         ; label("Initial bacterial number of fast-multiplying state at infection F0 (1/mL)")             # Svensson 2016 Table 2 F0 = 4.10/mL FIX
+    lk_fast_nonm    <- fixed(log(8.97e-7))      ; label("Transfer rate from fast- to nonmultiplying state kFN (1/day)")                          # Svensson 2016 Table 2 kFN = 8.97e-7/day FIX
+    lk_slow_nonm    <- fixed(log(0.186))        ; label("Transfer rate from slow- to nonmultiplying state kSN (1/day)")                          # Svensson 2016 Table 2 kSN = 0.186/day FIX
+    lk_slow_fast    <- fixed(log(0.0145))       ; label("Transfer rate from slow- to fast-multiplying state kSF (1/day)")                        # Svensson 2016 Table 2 kSF = 0.0145/day FIX
+    lk_nonm_slow    <- fixed(log(0.00123))      ; label("Transfer rate from non- to slow-multiplying state kNS (1/day)")                         # Svensson 2016 Table 2 kNS = 0.00123/day FIX
+    lk_fast_slow_time_slope <- fixed(log(0.00166))      ; label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)")               # Svensson 2016 Table 2 kFSlin = 0.00166/day^2 FIX
+    lrbase_fast     <- fixed(log(4.10))         ; label("Initial bacterial number of fast-multiplying state at infection F0 (1/mL)")             # Svensson 2016 Table 2 F0 = 4.10/mL FIX
     lrbase     <- fixed(log(9770))         ; label("Initial bacterial number of slow-multiplying state at infection S0 (1/mL)")             # Svensson 2016 Table 2 S0 = 9770/mL FIX
     lbmax   <- log(2.61e9)              ; label("System carrying capacity Bmax; estimated typical value (1/mL)")                         # Svensson 2016 Table 2 Bmax = 2.61e9/mL (RSE 30.5%, 95% CI 1.51e9-4.52e9); only MTP parameter re-estimated in the clinical fit
 
@@ -121,8 +130,8 @@ Svensson_2016_rifampicin <- function() {
     # plasma concentration Cc = central / vc (in mg/L).
     # =========================================================================
     fg_on_off <- fixed(1.00)            ; label("Fractional inhibition of fast-multiplying growth when rifampicin Cc > 0; on/off (unitless)") # Svensson 2016 Table 2 FGon/off = 1.00 FIX (estimated close to 1 and then fixed)
-    lsdk      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk; estimated typical value (L/mg/day)")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
-    lndk      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk; estimated typical value (L/mg/day)")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
+    lkkill_slow_multiplying      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk; estimated typical value (L/mg/day)")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
+    lkkill_nonmultiplying      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk; estimated typical value (L/mg/day)")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
 
     # =========================================================================
     # IIV (Svensson 2016 Table 2 IIV row). Only Bmax carries IIV; the other
@@ -150,8 +159,8 @@ Svensson_2016_rifampicin <- function() {
     #        model 3). NFM contains an estimated fractional contribution of
     #        fat mass (Ffat) on each disposition parameter, then the standard
     #        allometric exponents 0.75 on clearance and 1.0 on volume.
-    nfm_cl <- FFM + e_fat_cl * (WT - FFM)
-    nfm_vc <- FFM + e_fat_vc * (WT - FFM)
+    nfm_cl <- FFM + cov_fat_cl * (WT - FFM)
+    nfm_vc <- FFM + cov_fat_vc * (WT - FFM)
 
     # --- 2. Individual PK parameters (no IIV; PK fixed in the
     #        population-PK-parameter approach). cl_base is the preinduced
@@ -169,14 +178,14 @@ Svensson_2016_rifampicin <- function() {
 
     # --- 3. Disease-model individual parameters.
     kgrow     <- exp(lkgrow)
-    kfn    <- exp(lkfn)
-    ksn    <- exp(lksn)
-    ksf    <- exp(lksf)
-    kns    <- exp(lkns)
-    kfslin <- exp(lkfslin)
+    k_fast_nonm    <- exp(lk_fast_nonm)
+    k_slow_nonm    <- exp(lk_slow_nonm)
+    k_slow_fast    <- exp(lk_slow_fast)
+    k_nonm_slow    <- exp(lk_nonm_slow)
+    k_fast_slow_time_slope <- exp(lk_fast_slow_time_slope)
     bmax   <- exp(lbmax + etalbmax)
-    sdk    <- exp(lsdk)
-    ndk    <- exp(lndk)
+    kkill_slow_multiplying    <- exp(lkkill_slow_multiplying)
+    kkill_nonmultiplying    <- exp(lkkill_nonmultiplying)
 
     # --- 4. Time-dependent fast-to-slow transfer kFS(t) = kFSlin * t. The
     #        variable `t` is rxode2's elapsed simulation time in the model's
@@ -184,7 +193,7 @@ Svensson_2016_rifampicin <- function() {
     #        t = 0 is infection and treatment begins at t = 150 days, the
     #        time point at which the in vitro MTP model predicts stationary
     #        phase (Svensson 2016 Results paragraph 2).
-    kfs <- kfslin * t
+    k_fast_slow <- k_fast_slow_time_slope * t
 
     # --- 5. Rifampicin plasma concentration (mg/L) and the on/off drug
     #        indicator. Once dosing has begun, Cc stays above zero
@@ -201,7 +210,7 @@ Svensson_2016_rifampicin <- function() {
     # --- 6. Total live bacteria (used in the Gompertz growth term). The
     #        small additive epsilon avoids log(0) when all states have been
     #        eradicated; it is negligible at biological scales (CFU/mL).
-    total_bact <- fast + slow + nonm + 1e-6
+    bact_total <- fast + slow + nonm + 1e-6
 
     # --- 7. PK ODE system (single transit absorption + central + ENZ pool).
     d/dt(depot)     <- -ktr * depot
@@ -215,18 +224,18 @@ Svensson_2016_rifampicin <- function() {
     enz_pool(0) <- 1.0
 
     # --- 8. MTP disease ODE system.
-    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) * fg_inhib -
-                  kfs * fast - kfn * fast + ksf * slow
-    d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -
-                  sdk * Cc * slow
-    d/dt(nonm) <- kfn * fast + ksn * slow - kns * nonm -
-                  ndk * Cc * nonm
+    d/dt(fast) <- kgrow * fast * log(bmax / bact_total) * fg_inhib -
+                  k_fast_slow * fast - k_fast_nonm * fast + k_slow_fast * slow
+    d/dt(slow) <- k_fast_slow * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm -
+                  kkill_slow_multiplying * Cc * slow
+    d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - k_nonm_slow * nonm -
+                  kkill_nonmultiplying * Cc * nonm
 
     # Initial bacterial loads at infection (t = 0). N0 = 0 is the standard
     # MTP initial condition (no nonmultiplying bacteria at the moment of
     # infection; the nonmultiplying pool fills up over time via the kFN
     # and kSN transfers).
-    fast(0) <- exp(lf0)
+    fast(0) <- exp(lrbase_fast)
     slow(0) <- exp(lrbase)
     nonm(0) <- 0.0
 

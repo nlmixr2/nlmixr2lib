@@ -96,7 +96,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("tind")
+  paper_specific_parameters <- c("tstart_induction", "finf_cyp2c19", "finf_cyp3a4", "finf_cyp2c9")
 
   compartmentData <- list(
     depot = list(analyte = "voriconazole", units = "mg", specimen = "administration site", verified = TRUE),
@@ -176,7 +176,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # Cardiac output and the tissue blood-flow fractions of cardiac output.
     # Supplement gives CA = 6.5 L/min * 60 = 390 L/h and each Q as a
     # fraction of CA; the resulting L/h values appear in Table 3.
-    q_co        <- fixed(390);   label("Cardiac output (L/h)")                             # supplement `CA = 6.5 * 60`
+    q_cardiac_output        <- fixed(390);   label("Cardiac output (L/h)")                             # supplement `CA = 6.5 * 60`
     fq_adipose  <- fixed(0.05);  label("Fraction of cardiac output to adipose (unitless)") # supplement `Qad = 0.05 * CA` -> 19.5 L/h (Table 3)
     fq_bone     <- fixed(0.05);  label("Fraction of cardiac output to bone (unitless)")    # supplement `Qbo = 0.05 * CA` -> 19.5 L/h (Table 3)
     fq_brain    <- fixed(0.12);  label("Fraction of cardiac output to brain (unitless)")   # supplement `Qbr = 0.12 * CA` -> 46.8 L/h (Table 3)
@@ -220,7 +220,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # ---- Hepatic metabolism ---------------------------------------------
     # Saturable CYP metabolism of unbound drug in the liver, scaled to a
     # whole-organ clearance (Appendix I equations 15-16).
-    fumic <- fixed(0.711); label("Fraction unbound in liver microsomes (unitless)")             # supplement `fumic = 0.711`
+    fu_microsomes <- fixed(0.711); label("Fraction unbound in liver microsomes (unitless)")             # supplement `fumic = 0.711`
     mppgl <- fixed(30.3);  label("Microsomal protein per gram of liver (mg/g)")                 # supplement `MPPGL = 30.3`
 
     vmax_cyp2c19 <- fixed(40);    label("CYP2C19 Vmax; enzyme (pmol/min/pmol)")   # Table 1 'Vmax (pmole/min/pmole) CYP2C19'; supplement Vmax_2C19
@@ -236,7 +236,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     km_cyp3a4_ind  <- fixed(181.45); label("CYP3A4 Michaelis constant under flucloxacillin induction (uM)")   # Table 5; supplement Km_3A4_mRNA
     km_cyp2c9_ind  <- fixed(13.33);  label("CYP2C9 Michaelis constant under flucloxacillin induction (uM)")   # Table 5; supplement Km_2C9_mRNA
 
-    tind <- fixed(24); label("Time after simulation start at which flucloxacillin CYP induction begins (h)")  # supplement `if (t < 24) ... else ...`; Table 5 header 't > 24'
+    tstart_induction <- fixed(24); label("Time after simulation start at which flucloxacillin CYP induction begins (h)")  # supplement `if (t < 24) ... else ...`; Table 5 header 't > 24'
 
     # Fold decrease in CYP Vmax during a severe infectious-disease episode.
     finf_cyp2c19 <- fixed(1.79); label("Fold decrease in CYP2C19 Vmax during severe infection (unitless)")  # Table 5 'Decrease in Vmax activity (fold)'
@@ -265,16 +265,16 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # Tissue blood flows as fractions of cardiac output. Total hepatic flow
     # is portal (gut + spleen) plus hepatic artery, and the rest-of-body
     # flow is the residual that closes the balance against cardiac output.
-    q_adipose <- fq_adipose * q_co
-    q_bone    <- fq_bone    * q_co
-    q_brain   <- fq_brain   * q_co
-    q_gut     <- fq_gut     * q_co
-    q_heart   <- fq_heart   * q_co
-    q_kidney  <- fq_kidney  * q_co
-    q_muscle  <- fq_muscle  * q_co
-    q_spleen  <- fq_spleen  * q_co
-    q_ha      <- fq_ha      * q_co
-    q_lung    <- q_co
+    q_adipose <- fq_adipose * q_cardiac_output
+    q_bone    <- fq_bone    * q_cardiac_output
+    q_brain   <- fq_brain   * q_cardiac_output
+    q_gut     <- fq_gut     * q_cardiac_output
+    q_heart   <- fq_heart   * q_cardiac_output
+    q_kidney  <- fq_kidney  * q_cardiac_output
+    q_muscle  <- fq_muscle  * q_cardiac_output
+    q_spleen  <- fq_spleen  * q_cardiac_output
+    q_ha      <- fq_ha      * q_cardiac_output
+    q_lung    <- q_cardiac_output
     q_liver   <- q_gut + q_spleen + q_ha
     q_other   <- q_lung - (q_liver + q_kidney + q_bone + q_heart +
                            q_muscle + q_adipose + q_brain)
@@ -302,7 +302,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # Flucloxacillin binds PXR, which upregulates CYP3A4 / CYP2C9 /
     # CYP2C19; the source implements the induction as a step change of the
     # Michaelis constants once time exceeds tind.
-    induced <- CONMED_FLUCLOXACILLIN * (t >= tind)
+    induced <- CONMED_FLUCLOXACILLIN * (t >= tstart_induction)
     km_cyp2c19_eff <- km_cyp2c19 + induced * (km_cyp2c19_ind - km_cyp2c19)
     km_cyp3a4_eff  <- km_cyp3a4  + induced * (km_cyp3a4_ind  - km_cyp3a4)
     km_cyp2c9_eff  <- km_cyp2c9  + induced * (km_cyp2c9_ind  - km_cyp2c9)
@@ -324,11 +324,11 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # (Appendix I equation 15), summed without contribution weighting
     # exactly as the supplement source does, then scaled to a whole-liver
     # clearance in L/h through MPPGL and fumic (equation 16).
-    cu_liver <- c_liver * FU
-    clint <- vmax_cyp2c19_eff / (km_cyp2c19_eff + cu_liver) +
-             vmax_cyp3a4_eff  / (km_cyp3a4_eff  + cu_liver) +
-             vmax_cyp2c9_eff  / (km_cyp2c9_eff  + cu_liver)
-    clh <- clint * mppgl * v_liver * 1000 * 60 * 1e-6 / fumic
+    c_liver_unbound <- c_liver * FU
+    clint <- vmax_cyp2c19_eff / (km_cyp2c19_eff + c_liver_unbound) +
+             vmax_cyp3a4_eff  / (km_cyp3a4_eff  + c_liver_unbound) +
+             vmax_cyp2c9_eff  / (km_cyp2c9_eff  + c_liver_unbound)
+    clh <- clint * mppgl * v_liver * 1000 * 60 * 1e-6 / fu_microsomes
 
     # ================= ODEs (Appendix I equations 8-18) ==================
     # Oral dose enters the gut lumen and is delivered to the gut wall.

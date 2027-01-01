@@ -89,10 +89,10 @@ Cosson_2025_crovalimab <- function() {
     logitfdepot <- log(0.830 / (1 - 0.830)); label("Logit of SC bioavailability F; F = 0.830 (unitless)") # Table S3 'F' = 0.830 (RSE 7.72%); control stream F1 = expit(logit(TVF1) + ETA(4))
 
     # Covariate effects (Supplemental Results covariate equations; Table S3)
-    e_wt_cl <- fixed(0.75); label("Power exponent of body weight on CL, CLs and Q; reference 75 kg (unitless)") # Table S3 'WT on CL and Q' = 0.750 (FIX); control stream THETA(10) 0.75 FIX, CLS = CLSP*CLWT
-    e_wt_vc <- 0.683824; label("Power exponent of body weight on V2 and V3; reference 75 kg (unitless)") # Supplemental Results equations exponent 0.683824; Table S3 'WT on V2 and V3' = 0.684 (RSE 8.07%)
-    e_ada_cl_exp_inf <- 0.247352; label("Fractional increase in CL with ADA titre >= 10^4 (unitless)") # Supplemental Results equation (1 + 0.247352); Table S3 'ADA on CL' = 0.247 (RSE 33.5%)
-    e_age_ka <- -0.459; label("Power exponent of age on Ka; reference 36 years (unitless)") # Table S3 'Age on Ka' = -0.459 (RSE 26.5%); Supplemental Results equation (age/36)^-0.459
+    cov_wt_cl <- fixed(0.75); label("Power exponent of body weight on CL, CLs and Q; reference 75 kg (unitless)") # Table S3 'WT on CL and Q' = 0.750 (FIX); control stream THETA(10) 0.75 FIX, CLS = CLSP*CLWT
+    cov_wt_vc <- 0.683824; label("Power exponent of body weight on V2 and V3; reference 75 kg (unitless)") # Supplemental Results equations exponent 0.683824; Table S3 'WT on V2 and V3' = 0.684 (RSE 8.07%)
+    cov_ada_cl_exp_inf <- 0.247352; label("Fractional increase in CL with ADA titre >= 10^4 (unitless)") # Supplemental Results equation (1 + 0.247352); Table S3 'ADA on CL' = 0.247 (RSE 33.5%)
+    cov_age_ka <- -0.459; label("Power exponent of age on Ka; reference 36 years (unitless)") # Table S3 'Age on Ka' = -0.459 (RSE 26.5%); Supplemental Results equation (age/36)^-0.459
 
     # IIV. Table S3 reports IIV on the SD scale (labelled CV; RSE 'on the
     # approximate SD scale'); variance = value^2. The supplement $OMEGA block
@@ -117,17 +117,17 @@ Cosson_2025_crovalimab <- function() {
     switch_c5i <- max(CONMED_ECULIZUMAB_BL, CONMED_RAVULIZUMAB_BL)
     ada_high <- 0
     if (ADA_TITER >= 10000) ada_high <- 1
-    wt_cl <- (WT / 75)^e_wt_cl
-    wt_v <- (WT / 75)^e_wt_vc
+    wt_cl <- (WT / 75)^cov_wt_cl
+    wt_v <- (WT / 75)^cov_wt_vc
 
     # 2. Individual parameters
-    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * wt_cl * (1 + e_ada_cl_exp_inf * ada_high)
+    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * wt_cl * (1 + cov_ada_cl_exp_inf * ada_high)
     cl_exp_component <- exp(lcl_exp_component) * wt_cl * switch_c5i
     cl_exp_kdes <- exp(lcl_exp_kdes)
     vc <- exp(lvc + etalvc) * wt_v
     vp <- exp(lvp + etalvp) * wt_v
     q <- exp(lq + etalq) * wt_cl
-    ka <- exp(lka + etalka) * (AGE / 36)^e_age_ka
+    ka <- exp(lka + etalka) * (AGE / 36)^cov_age_ka
     fdepot <- expit(logitfdepot + etalogitfdepot)
 
     # Total clearance: switch patients carry an extra clearance from transient

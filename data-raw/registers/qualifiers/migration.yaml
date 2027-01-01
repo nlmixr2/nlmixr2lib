@@ -1,0 +1,10 @@
+names:
+- migration
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: migration.'
+example_models:
+- Benguigui_2018_paclitaxel_mouse.R
+- Gall_2023_doxorubicin_human.R
+- Zeigler_2021_cardiacFibroblast_invitro_qsp.R
+gloss: process word
+section: Processes

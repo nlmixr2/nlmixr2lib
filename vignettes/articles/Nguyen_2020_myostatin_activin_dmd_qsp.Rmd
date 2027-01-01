@@ -95,7 +95,7 @@ table below groups them.
 | `mw_myo`, `mw_ppmyo`, `mw_act`, `mw_ppact` | 25000, 80000, 25000, 80000 g/mol | Table 1 |
 | `ksyn_ppmyo`, `kcleave_ppmyo_muscle`, `kcleave_ppmyo_plasma` | 0.809821, 0.069768, 0.01 | Table 1 (0.809, 0.0698, 0.01); deposited code |
 | `kdeg_ppmyo`, `kdeg_myo` | 0.346574 1/h | Table 1 (0.346); deposited code |
-| `sigma_v_myo`, `sigma_is_myo`, `sigma_v_act`, `sigma_is_act` | 0.7, 0.2, 0.7, 0.2 | Table 1 with footnotes a-b |
+| `reflection_vascular_myostatin`, `reflection_lymph_myostatin`, `reflection_vascular_activin`, `reflection_lymph_activin` | 0.7, 0.2, 0.7, 0.2 | Table 1 with footnotes a-b |
 | `kon_myo_actriib`, `koff_myo_actriib` | 1.328, 0.124 | Table 1 (Sako 2010) |
 | `ksyn_ppact_pituitary`, `ksyn_ppact_plasma`, `ksyn_ppact_muscle` | 9.1e-6, 0.120279, 0.069841 | Table 1 (9.1e-6, 0.12, 0.0698); deposited code |
 | `kcleave_ppact`, `kdeg_ppact`, `kdeg_act` | 3113.17, 1.38629, 2.07944 1/h | Table 1 (3,113, 1.386, 2.08); deposited code |
@@ -104,7 +104,7 @@ table below groups them.
 | `mw_drug`, `lka`, `lfdepot`, `v_other`, `kdeg_drug` | per compound | Table 2 (one column per compound) |
 | `kdeg_md`, `kdeg_ad` | per compound | Table 2 |
 | `kon_drug_myo`, `koff_drug_myo`, `kon_drug_act`, `koff_drug_act` | per compound | Table 2 with footnotes d, e, g, i |
-| `sigma_v_drug`, `sigma_is_drug` | per compound | Table 2 with footnotes f, h |
+| `reflection_vascular_drug`, `reflection_lymph_drug` | per compound | Table 2 with footnotes f, h |
 | `vmax_muscle`, `h_muscle`, `ro50_muscle`, `kdeg_muscle` | 0.005, 6, 23.36, 0.0002 | Table 2 (adnectin / ACE-031 columns) |
 | `vmax_fsh`, `h_fsh`, `ro50_fsh`, `kdeg_fsh` | 25.75, 1.80, 21.78, 1.00 | Table 2 (adnectin / ACE-031 columns) |
 | Preclinical system parameters | per species | Table S3 |
@@ -119,7 +119,7 @@ reference body weight. Every other state is a concentration in nM, exactly as
 in the deposited code, where each balance is written as a flux in nmol/h
 divided by the volume of its space. `Cc` is **total** drug in plasma (free
 plus bound to myostatin or activin, ng/mL), the quantity the serum assays
-measured and Figure 4c plots. `Cfree` is ligand-free drug, the deposited
+measured and Figure 4c plots. `Cc_unbound` is ligand-free drug, the deposited
 code's `Drug_p_ngml`. The two differ only when drug concentrations fall to
 the nM range of the ligands, as at the tail of the low-dose preclinical
 profiles.
@@ -161,9 +161,9 @@ ss_tab <- bind_rows(lapply(names(mods), function(k) {
     ro_myo_0 = s$ro_muscle_myo[1],
     ro_act_0 = s$ro_muscle_act[1],
     ro_total_2000 = s$ro_muscle[2],
-    myo_total_plasma = s$myo_total_plasma[1],
-    myo_free_plasma = s$myo_free_plasma[1],
-    act_free_plasma = s$act_free_plasma[1],
+    myo_plasma_total = s$myo_plasma_total[1],
+    myo_plasma_unbound = s$myo_plasma_unbound[1],
+    act_plasma_unbound = s$act_plasma_unbound[1],
     myo_muscle = s$myo_muscle[1] * 25,
     act_pituitary = s$act_pituitary[1] * 25,
     drift = max(abs(unlist(s[2, c("myo_plasma", "act_plasma", "ppmyo_muscle", "actriib_muscle")]) /
@@ -217,9 +217,9 @@ table_s1 <- data.frame(
 inner_join(table_s1, ss_tab, by = "model") |>
   transmute(
     model,
-    myo_total = sprintf("%.3g / %.3g", pub_myo_total, myo_total_plasma),
-    myo_free = sprintf("%.3g / %.3g", pub_myo_free, myo_free_plasma),
-    act = sprintf("%.3g / %.3g", pub_act, act_free_plasma),
+    myo_total = sprintf("%.3g / %.3g", pub_myo_total, myo_plasma_total),
+    myo_free = sprintf("%.3g / %.3g", pub_myo_free, myo_plasma_unbound),
+    act = sprintf("%.3g / %.3g", pub_act, act_plasma_unbound),
     myo_muscle = sprintf("%.3g / %.3g", pub_myo_muscle, myo_muscle),
     act_pit = sprintf("%.3g / %.3g", pub_act_pit, act_pituitary)
   ) |>
@@ -248,7 +248,7 @@ solve_df <- function(mod, ev, params = NULL) {
 ```{r fig2, fig.height = 7}
 adn_pk <- bind_rows(lapply(c(5, 15, 45, 90, 180), function(d) {
   solve_df(mods$adnectin, et(amt = d, cmt = "depot") |> et(seq(0, 800, by = 4))) |>
-    mutate(dose = paste(d, "mg"), conc_nM = Cc / 76, free_myo_pct = 100 * myo_free_plasma / myo_free_plasma[1])
+    mutate(dose = paste(d, "mg"), conc_nM = Cc / 76, free_myo_pct = 100 * myo_plasma_unbound / myo_plasma_unbound[1])
 }))
 adn_mus <- bind_rows(lapply(c(0, 15, 45, 90, 180), function(d) {
   ev <- if (d > 0) et(amt = d, cmt = "depot", ii = 168, addl = 11) |> et(seq(0, 1400, by = 10)) else et(seq(0, 1400, by = 10))
@@ -406,8 +406,8 @@ pk_read <- data.frame(
 )
 bind_rows(mouse_pk, rat_pk, monkey_pk) |>
   inner_join(pk_read, by = c("study", "time")) |>
-  transmute(study, time, fig, Cc = signif(Cc, 3), Cfree = signif(Cfree, 3)) |>
-  rename("Study" = study, "Time (h)" = time, "Published line (ng/mL)" = fig, "Simulated total, Cc" = Cc, "Simulated free, Cfree" = Cfree) |>
+  transmute(study, time, fig, Cc = signif(Cc, 3), Cc_unbound = signif(Cc_unbound, 3)) |>
+  rename("Study" = study, "Time (h)" = time, "Published line (ng/mL)" = fig, "Simulated total, Cc" = Cc, "Simulated free, Cfree" = Cc_unbound) |>
   knitr::kable(caption = "FS-EEE-Fc preclinical PK, published fitted lines vs simulation.")
 ```
 
@@ -608,7 +608,7 @@ knitr::kable(data.frame(
   2000 h. The deposited code's mass-balance bookkeeping states and its
   `Percent_Free_Myo` output (normalised by a hard-coded `Dummy1 = 0.01945`)
   are not reproduced. They do not feed back on any other state. Free
-  myostatin is available as `myo_free_plasma`.
+  myostatin is available as `myo_plasma_unbound`.
 * **Muscle-growth start.** As in the code, `muscle_growth` starts at 0 at the
   first dose and includes a slow drug-free drift toward the baseline-occupancy
   steady state: about 0.24% over years in humans, but about 4.7% within days

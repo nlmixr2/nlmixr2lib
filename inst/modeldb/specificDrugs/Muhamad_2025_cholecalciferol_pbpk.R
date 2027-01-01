@@ -269,7 +269,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     label("25(OH)D3 liver:venous-blood partition coefficient Kp25l (unitless)")  # Muhamad 2025 Table S4: Kp25l = 1
     lpc_other_25d3 <- fixed(log(4))
     label("25(OH)D3 lean-mass:venous-blood partition coefficient Kp25lm (unitless)")  # Muhamad 2025 Section 3.1 and Table S6 model 9d: Kp25lm FIXED = 4, the optimum of the Figure S7 objective-function scan over 1, 2, 3, 4, 6, 8
-    lc50 <- fixed(log(86.3))
+    lec50_cl <- fixed(log(86.3))
     label("25(OH)D3 concentration at half-maximum clearance rate C50 (nmol/L)")  # Muhamad 2025 Table S4: C50 = 86.3 nmol/L; Table S6 model 9d lists C50 as FIXED
     lhill <- fixed(log(5.64))
     label("Hill exponent of the sigmoidal 25(OH)D3 clearance (unitless)")  # Muhamad 2025 Table S4: gamma = 5.64; Table S6 model 9d lists gamma as FIXED
@@ -281,7 +281,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     # serum 25(OH)D (CLMAX) was proportional to WT^0.75"; the exponent
     # carries no standard error anywhere in the paper.
     # ---------------------------------------------------------------
-    e_wt_clmax <- fixed(0.75)
+    cov_wt_clmax <- fixed(0.75)
     label("Allometric exponent of body weight on CLmax (unitless)")  # Muhamad 2025 Section 2.3 and Table S5 (models 3-11): CLmax x (WTcur/30)^0.75
 
     # ---------------------------------------------------------------
@@ -341,7 +341,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     pc_liver_25d3   <- exp(lpc_liver_25d3)
     pc_adipose_25d3 <- exp(lpc_adipose_25d3)
     pc_other_25d3   <- exp(lpc_other_25d3)
-    c50             <- exp(lc50)
+    ec50_cl             <- exp(lec50_cl)
     hill            <- exp(lhill)
 
     # Table S5 (models 2-10): every lumped volume is directly proportional
@@ -351,7 +351,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     v_arterial <- v_arterial_ref * WT / 30
 
     # Table S5 (models 3-10): CLmax = exp(TCLmax + etaCLmax) * (WTcur/30)^0.75.
-    clmax <- exp(lclmax + etalclmax) * (WT / 30)^e_wt_clmax
+    clmax <- exp(lclmax + etalclmax) * (WT / 30)^cov_wt_clmax
 
     # =================================================================
     # 3. BODY COMPOSITION from the BMI-for-age Z-score
@@ -389,7 +389,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     #    exactly balances 25(OH)D3 formation at the measured baseline.
     #    The published factor 3 is 1/Fm.
     # =================================================================
-    endog <- clmax * D25OH_BL^hill / (c50^hill + D25OH_BL^hill) *
+    endog <- clmax * D25OH_BL^hill / (ec50_cl^hill + D25OH_BL^hill) *
       D25OH_BL / fm_25d3
 
     # =================================================================
@@ -427,7 +427,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     c25_venous   <- venous_25d3   / v_venous
     c25_arterial <- arterial_25d3 / v_arterial
 
-    clr_25d3 <- clmax * c25_liver^hill / (c50^hill + c25_liver^hill) * c25_liver
+    clr_25d3 <- clmax * c25_liver^hill / (ec50_cl^hill + c25_liver^hill) * c25_liver
 
     d/dt(venous_25d3) <- q_liver * c25_liver + q_adipose * c25_adipose +
       q_lean * c25_lean - q_co * c25_venous

@@ -175,10 +175,9 @@ Iulini_2024_pfos_pbpk <- function() {
     "milkconsumption",
     "oralexpo",
     "pfasmaternal",
-    "pt",
+    "ratio_cord_maternal_serum",
     "skinarea",
-    "skinthickness",
-    "tmc"
+    "skinthickness"
   )
 
   ini({
@@ -224,7 +223,7 @@ Iulini_2024_pfos_pbpk <- function() {
     # the PFOS values below are taken from Table 1 of the paper, which match
     # the EFSA CONTAM 2018 / Loccisano et al. 2011 sources.
     # =====================================================================
-    tmc <- fixed(3500)
+    vmax_renal_reabsorption <- fixed(3500)
     label("Maximum renal resorption rate, Tmc (ug/h/kg^0.75)") # Table 1, PFOS Tmc (EFSA CONTAM 2018); fitted to a ~5-6 year human half-life
     km_renal_reabsorption <- fixed(23)
     label("Renal resorption affinity, Kt (ug/L)") # Table 1, PFOS Kt (EFSA CONTAM 2018)
@@ -251,7 +250,7 @@ Iulini_2024_pfos_pbpk <- function() {
     # =====================================================================
     pfasmaternal <- fixed(2.0)
     label("Maternal serum PFOS concentration at delivery (ug/L)") # supplement, maternal serum at delivery (EFSA code default placeholder)
-    pt <- fixed(0.74)
+    ratio_cord_maternal_serum <- fixed(0.74)
     label("Placental transfer ratio, cord/maternal serum (unitless)") # supplement, PT
     kp_milk <- fixed(0.015)
     label("Breast-milk / maternal-serum concentration ratio (unitless)") # text, 0.015 for PFOS and PFHxS
@@ -311,16 +310,16 @@ Iulini_2024_pfos_pbpk <- function() {
     QR <- QCP - QL - QF - QK - QG - QSk
 
     # ---- renal transporter capacity and urinary rate constant -----------
-    Tm <- tmc * BW^0.75
+    Tm <- vmax_renal_reabsorption * BW^0.75
     kurine <- kurine_scaled * BW^(-0.25)
 
     # ---- free fractions in tissues (Free / partition) -------------------
-    FreeL <- fu / kp_liver
-    FreeF <- fu / kp_fat
-    FreeK <- fu / kp_kidney
-    FreeSk <- fu / kp_skin
-    FreeR <- fu / kp_rest
-    FreeG <- fu / kp_gut
+    fu_liver <- fu / kp_liver
+    fu_fat <- fu / kp_fat
+    fu_kidney <- fu / kp_kidney
+    fu_skin <- fu / kp_skin
+    fu_rest <- fu / kp_rest
+    fu_gut <- fu / kp_gut
 
     # ---- time-varying oral intake rate into the gut (ug/h) --------------
     # Year 1: breast milk, with the milk concentration declining each month.
@@ -344,8 +343,8 @@ Iulini_2024_pfos_pbpk <- function() {
     drinkInput <- Drinkdose / dur_intake * doseOn # ug/h
 
     # ---- concentrations (ug/L) ------------------------------------------
-    CAFree <- plasma / VPlas # free plasma concentration
-    CA <- CAFree / fu # total plasma concentration (observation)
+    CA_unbound <- plasma / VPlas # free plasma concentration
+    CA <- CA_unbound / fu # total plasma concentration (observation)
     CG <- gut / VG
     CL <- liver / VL
     CF <- fat / VF
@@ -357,25 +356,25 @@ Iulini_2024_pfos_pbpk <- function() {
     # ---- model equations (supplement 'Model equations') -----------------
     # Only the free fraction partitions; tissues return free venous flux
     # Qx * Cx * Freex to plasma. Gut drains to liver via the portal flow.
-    d/dt(plasma) <- QF * CF * FreeF + (QL + QG) * CL * FreeL +
-      QR * CR * FreeR + QSk * CSk * FreeSk + QK * CK * FreeK -
-      QCP * CAFree - Qfil * CAFree
-    d/dt(gut) <- QG * (CAFree - CG * FreeG) + oralInput + drinkInput
-    d/dt(liver) <- QL * CAFree + QG * CG * FreeG - (QL + QG) * CL * FreeL
-    d/dt(fat) <- QF * (CAFree - CF * FreeF)
-    d/dt(kidney) <- QK * (CAFree - CK * FreeK) + (Tm * Cfil) / (km_renal_reabsorption + Cfil)
-    d/dt(filtrate) <- Qfil * (CAFree - Cfil) - (Tm * Cfil) / (km_renal_reabsorption + Cfil)
+    d/dt(plasma) <- QF * CF * fu_fat + (QL + QG) * CL * fu_liver +
+      QR * CR * fu_rest + QSk * CSk * fu_skin + QK * CK * fu_kidney -
+      QCP * CA_unbound - Qfil * CA_unbound
+    d/dt(gut) <- QG * (CA_unbound - CG * fu_gut) + oralInput + drinkInput
+    d/dt(liver) <- QL * CA_unbound + QG * CG * fu_gut - (QL + QG) * CL * fu_liver
+    d/dt(fat) <- QF * (CA_unbound - CF * fu_fat)
+    d/dt(kidney) <- QK * (CA_unbound - CK * fu_kidney) + (Tm * Cfil) / (km_renal_reabsorption + Cfil)
+    d/dt(filtrate) <- Qfil * (CA_unbound - Cfil) - (Tm * Cfil) / (km_renal_reabsorption + Cfil)
     d/dt(storage) <- Qfil * Cfil - kurine * storage
     d/dt(urine) <- kurine * storage
-    d/dt(skin) <- QSk * (CAFree - CSk * FreeSk)
-    d/dt(rest) <- QR * (CAFree - CR * FreeR)
+    d/dt(skin) <- QSk * (CA_unbound - CSk * fu_skin)
+    d/dt(rest) <- QR * (CA_unbound - CR * fu_rest)
 
     # ---- birth body burden (tissue:plasma partition equilibrium with the
     # birth plasma concentration CONCbirth = maternal * placental transfer).
     # Flow-limited equilibrium: amount_x = CONCbirth * Px * Vx_birth. The
     # supplement hard-codes these multipliers for PFOA/PFNA only; the
     # equilibrium form reproduces them and generalises to every PFAS.
-    CONCbirth <- pfasmaternal * pt
+    CONCbirth <- pfasmaternal * ratio_cord_maternal_serum
     VRbirth <- bwbirth * (0.84 - fvol_liver - fvol_fat - fvol_kidney - fvol_filtrate - fvol_gut - fvol_plasma) -
       (skinarea * skinthickness) / 1000
     plasma(0) <- CONCbirth * fu * fvol_plasma * bwbirth

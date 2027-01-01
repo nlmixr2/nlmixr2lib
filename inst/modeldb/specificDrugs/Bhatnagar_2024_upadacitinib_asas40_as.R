@@ -66,6 +66,8 @@ Bhatnagar_2024_upadacitinib_asas40_as <- function() {
     notes = "ASAS40 response is defined in Bhatnagar 2024 Methods as at least 40% improvement and an absolute improvement of at least two units on a 0-10 numerical rating scale from baseline in at least three of four domains (patient global assessment of disease activity, patient assessment of back pain, Bath Ankylosing Spondylitis Functional Index, and inflammation taken as the mean of the two Bath Ankylosing Spondylitis Disease Activity Index morning-stiffness questions), with no worsening in the remaining domain. It was the primary end point of all three studies and was assessed at week 14. The exposure-response analysis population is larger than the population PK analysis population (339 versus 173 patients with AS) because PK samples were collected in only about 30% of SELECT-AXIS 2 patients. Fitted with the glm function in R 4.2.0; model selection by Akaike Information Criterion plus visual checks."
   )
 
+  paper_specific_parameters <- c("logitasas40")
+
   ini({
     # ======================================================================
     # Bhatnagar 2024 Table S4, "ASAS40 Response in AS" block. The model form
@@ -92,7 +94,7 @@ Bhatnagar_2024_upadacitinib_asas40_as <- function() {
     label("Logit of the probability of an ASAS40 response at week 14 on placebo (unitless)")
     # Table S4, ASAS40 Response in AS, "Intercept": -1.31 (95% CI -1.69, -0.939). expit(-1.31) = 0.212.
 
-    e_on_treatment_logitasas40 <- 1.06
+    cov_on_treatment_logitasas40 <- 1.06
     label("Increase in the ASAS40 log-odds for upadacitinib 15 mg once daily versus placebo (unitless)")
     # Table S4, ASAS40 Response in AS, "Active treatment": 1.06 (95% CI 0.579, 1.54), p = 0.0000147. Odds ratio exp(1.06) = 2.89.
 
@@ -109,7 +111,7 @@ Bhatnagar_2024_upadacitinib_asas40_as <- function() {
 
   model({
     # Treatment-effect logistic regression, Bhatnagar 2024 Equation 3.
-    lpasas40    <- logitasas40 + e_on_treatment_logitasas40 * ON_TREATMENT
+    lpasas40    <- logitasas40 + cov_on_treatment_logitasas40 * ON_TREATMENT
     prob_asas40 <- expit(lpasas40)
 
     prob_asas40 ~ add(addSd)

@@ -160,18 +160,18 @@ GandaraMireles_2026_sertraline <- function() {
     # Table 1 weight), which supports both the power form and the symmetric-endpoint
     # reading. BMI on CL/F gives x = 0.1804 (22.0 +/- 3.97 kg/m^2). The vignette
     # reproduces the arithmetic.
-    e_wt_cl <- 0.635
+    cov_wt_cl <- 0.635
     label("Power exponent of (WT/47.8) on CL/F (unitless)") # Back-solved from Supplementary Figure S1 'Weight -> CL/F' -20.85% / +18.60% (digitised)
-    e_bmi_cl <- 0.303
+    cov_bmi_cl <- 0.303
     label("Power exponent of (BMI/22) on CL/F (unitless)") # Back-solved from Supplementary Figure S1 'BMI -> CL/F' -5.85% / +5.15% (digitised)
-    e_wt_vc <- 0.847
+    cov_wt_vc <- 0.847
     label("Power exponent of (WT/47.8) on V1/F (unitless)") # Back-solved from Supplementary Figure S1 'Weight -> V1/F' -26.78% / +25.53% (digitised)
     # BMI on V1/F (-6.79% / +8.81%) has a larger upward than downward change, which
     # no power or exponential model reproduces at symmetric endpoints. The exponent
     # is the log-scale least-squares fit of both points at the BMI endpoints found
     # for CL/F (22.0 +/- 3.97); the single-point values are 0.353 (low) and 0.509
     # (high). The least certain of the four exponents.
-    e_bmi_vc <- 0.417
+    cov_bmi_vc <- 0.417
     label("Power exponent of (BMI/22) on V1/F (unitless)") # Least-squares back-solve from Supplementary Figure S1 'BMI -> V1/F' -6.79% / +8.81% (digitised)
 
     # IIV: Table 2 'Interindividual variability (CV, %)' column, log-normal (Methods
@@ -195,8 +195,8 @@ GandaraMireles_2026_sertraline <- function() {
   model({
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (WT / 47.8)^e_wt_cl * (BMI / 22)^e_bmi_cl
-    vc <- exp(lvc + etalvc) * (WT / 47.8)^e_wt_vc * (BMI / 22)^e_bmi_vc
+    cl <- exp(lcl + etalcl) * (WT / 47.8)^cov_wt_cl * (BMI / 22)^cov_bmi_cl
+    vc <- exp(lvc + etalvc) * (WT / 47.8)^cov_wt_vc * (BMI / 22)^cov_bmi_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

@@ -371,35 +371,35 @@ Willmann_2018a_rivaroxaban <- function() {
 
     # Covariate effects on CL/F -- Willmann 2018a Table 3, applied in the power
     # / proportional forms of Supplementary Eq. 1.
-    e_crcl_cl <- 0.406
+    cov_crcl_cl <- 0.406
     label("Power exponent on (Tietz-truncated CRCL / 93 mL/min) for CL/F (unitless)")
-    e_wt_cl <- -0.278
+    cov_wt_cl <- -0.278
     label("Power exponent on (WT / 81 kg) for CL/F (unitless)")
-    e_pgp_inh_cl <- 0.966
+    cov_pgp_inh_cl <- 0.966
     label("Multiplicative CL/F factor for concomitant P-glycoprotein inhibitor (fraction)")
-    e_cyp3a4_inh_strong_cl <- 0.978
+    cov_cyp3a4_inh_strong_cl <- 0.978
     label("Multiplicative CL/F factor for concomitant strong CYP3A4 inhibitor (fraction)")
-    e_cyp3a4_inh_mod_cl <- 0.863
+    cov_cyp3a4_inh_mod_cl <- 0.863
     label("Multiplicative CL/F factor for concomitant moderate CYP3A4 inhibitor (fraction)")
-    e_cyp3a4_inh_weak_cl <- 0.939
+    cov_cyp3a4_inh_weak_cl <- 0.939
     label("Multiplicative CL/F factor for concomitant weak CYP3A4 inhibitor (fraction)")
-    e_cyp3a4_ind_cl <- 1.30
+    cov_cyp3a4_ind_cl <- 1.30
     label("Multiplicative CL/F factor for concomitant CYP3A4 inducer (fraction)")
-    e_af_cl <- 0.849
+    cov_af_cl <- 0.849
     label("Multiplicative CL/F factor for the atrial fibrillation cohort vs VTE treatment (fraction)")
-    e_acs_cl <- 1.14
+    cov_acs_cl <- 1.14
     label("Multiplicative CL/F factor for the acute coronary syndrome cohort vs VTE treatment (fraction)")
-    e_vte_p_le72_cl <- 1.04
+    cov_vte_p_le72_cl <- 1.04
     label("Multiplicative CL/F factor for VTE prevention at or before 72 h after first dose, vs VTE treatment (fraction)")
-    e_vte_p_gt72_cl <- 1.29
+    cov_vte_p_gt72_cl <- 1.29
     label("Multiplicative CL/F factor for VTE prevention after 72 h from first dose, vs VTE treatment (fraction)")
 
     # Covariate effects on V/F -- Willmann 2018a Table 3.
-    e_wt_vc <- 0.216
+    cov_wt_vc <- 0.216
     label("Power exponent on (WT / 81 kg) for V/F (unitless)")
-    e_age_vc <- -0.189
+    cov_age_vc <- -0.189
     label("Power exponent on (AGE / 61 years) for V/F (unitless)")
-    e_sexf_vc <- 0.889
+    cov_sexf_vc <- 0.889
     label("Multiplicative V/F factor for female sex vs male (fraction)")
 
     # Interindividual variability -- Willmann 2018a Table 3. All three etas are
@@ -431,35 +431,35 @@ Willmann_2018a_rivaroxaban <- function() {
     # COMM = COMM_PGPINH4 * COMM_SCYP3A4INH3 * COMM_MCYP3A4INH2 *
     #        COMM_WCYP3A4INH1 * COMM_CYP3A4IND5
     # in the run12 $PK block. Each term is 1 when its indicator is 0.
-    comed <- e_pgp_inh_cl^CONMED_PGP_INH *
-      e_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
-      e_cyp3a4_inh_weak_cl^CONMED_CYP3A4_INH_WEAK *
-      e_cyp3a4_ind_cl^CONMED_CYP3A4_IND
+    comed <- cov_pgp_inh_cl^CONMED_PGP_INH *
+      cov_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
+      cov_cyp3a4_inh_weak_cl^CONMED_CYP3A4_INH_WEAK *
+      cov_cyp3a4_ind_cl^CONMED_CYP3A4_IND
 
     # Study / indication factor (INDEFF in the run12 $PK block). VTE treatment
     # is the reference at 1; the VTE-prevention arm switches at 72 h after the
     # first dose, which the control stream keys on NONMEM TIME, so t here must
     # be referenced to the first dose. Written additively so that exactly one
     # active indicator selects its own factor and all-zero gives 1.
-    vteFactor <- e_vte_p_le72_cl +
-      (e_vte_p_gt72_cl - e_vte_p_le72_cl) * (t > 72)
+    vteFactor <- cov_vte_p_le72_cl +
+      (cov_vte_p_gt72_cl - cov_vte_p_le72_cl) * (t > 72)
     study <- 1 +
-      DIS_AF * (e_af_cl - 1) +
-      DIS_ACS * (e_acs_cl - 1) +
+      DIS_AF * (cov_af_cl - 1) +
+      DIS_ACS * (cov_acs_cl - 1) +
       DIS_VTE_P * (vteFactor - 1)
 
     ka <- exp(lka + etalka)
     ed50 <- exp(led50)
     cl <- exp(lcl + etalcl) *
-      (crclTrunc / 93)^e_crcl_cl *
-      (WT / 81)^e_wt_cl *
+      (crclTrunc / 93)^cov_crcl_cl *
+      (WT / 81)^cov_wt_cl *
       comed *
       study
     vc <- exp(lvc + etalvc) *
-      (WT / 81)^e_wt_vc *
-      (AGE / 61)^e_age_vc *
-      e_sexf_vc^SEXF
+      (WT / 81)^cov_wt_vc *
+      (AGE / 61)^cov_age_vc *
+      cov_sexf_vc^SEXF
 
     kel <- cl / vc
 

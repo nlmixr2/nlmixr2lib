@@ -41,7 +41,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
   # model lumps); its extravascular space uses the registered is_gut form.
   # Same choice as Tsai_2022_cart_liver_tumor_mouse.R.
   paper_specific_compartments <- c("vp_gut")
-  paper_specific_parameters <- c("l_lymph")
+  paper_specific_parameters <- c("l_lymph", "vi_gi", "vi_other", "tumor_cell_density", "k_transmigration_gut")
 
   units <- list(
     time = "h",
@@ -206,7 +206,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Vascular-to-extravascular transmigration rate, other tissues; J_Others (1/h)") # Table 2 JCAR-T Others = 86.8 (Fixed), from Khot 2019
     j_brain <- fixed(1.4)
     label("Vascular-to-extravascular transmigration rate, brain; J_Brain (1/h)") # Table 2 JCAR-T Brain = 1.4 (Fixed), from Khot 2019
-    j_gi <- fixed(9.05)
+    k_transmigration_gut <- fixed(9.05)
     label("Vascular-to-extravascular transmigration rate, GI tract; J_GI (1/h)") # Table 2 JCAR-T GI = 9.05 (Fixed), from Khot 2019
     lkel <- fixed(log(0.0288))
     label("First-order CAR T-cell elimination rate from the liver extravascular space; Kel_Liver (1/h)") # code Kdep_Liver = 0.0288; Table 2 KelLiver = 0.029 (15.1%) is the rounded value
@@ -232,15 +232,15 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Maximum first-order tumour-cell killing rate; Kkillmax (1/h)") # Table 2 KkillmaxCAR-T BCMA = 0.0486 (5.63%); code Kkill_max_pop = 0.0486
     lkc50_kill <- log(9.94)
     label("CAR-target complexes per tumour cell giving half-maximal killing; KC50 (complexes/cell)") # Table 2 KC50CAR-T BCMA = 9.94 (5.93%); code IC50_pop = 9.94
-    gam_kill <- fixed(1)
+    hill_kill <- fixed(1)
     label("Hill coefficient of the killing function (unitless)") # Table 2 gamma TGI CAR-T BCMA = 1 (fixed); code gamma_kill_pop = 1
-    ltau_kill <- log(21.6)
+    lmtt_kill_compartment <- log(21.6)
     label("Transit time of each killing-signal transit compartment; tau (h)") # Table 2 tau BCMA = 21.6 (5.24%); code tau_kill_pop = 21.6
     lkexp_max <- log(0.0906)
     label("Maximum first-order in vivo CAR T-cell expansion rate; TMaxAct (1/h)") # Table 2 TMaxAct BCMA = 0.0906 (2.98%); code Kexp_CART_max_pop = 0.0906
     lec50_exp <- log(5.18)
     label("CAR-target complexes per tumour cell giving half-maximal expansion; EC50Act (complexes/cell)") # Table 2 EC50Act BCMA = 5.18 (6.01%); code EC50_pop = 5.18
-    gam_exp <- fixed(1)
+    hill_expansion <- fixed(1)
     label("Hill coefficient of the expansion function (unitless)") # code gamma_act_pop = 1 (omega 0); Eq. 26 prints the hyperbolic form
   })
 
@@ -250,7 +250,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     kgrow <- exp(lkgrow)
     kkill_max <- exp(lkkill_max)
     kc50_kill <- exp(lkc50_kill)
-    tau_kill <- exp(ltau_kill)
+    mtt_kill_compartment <- exp(lmtt_kill_compartment)
     kexp_max <- exp(lkexp_max)
     ec50_exp <- exp(lec50_exp)
 
@@ -261,12 +261,12 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     # Complexes per tumour cell: complex is per mL of tumour extravascular
     # space, which holds tumor_cell_density tumour cells per mL.
     cplx_per_tumor <- complex / tumor_cell_density
-    kexp <- kexp_max * cplx_per_tumor^gam_exp / (cplx_per_tumor^gam_exp + ec50_exp^gam_exp)
-    kkill <- kkill_max * cplx_per_tumor^gam_kill / (cplx_per_tumor^gam_kill + kc50_kill^gam_kill)
+    kexp <- kexp_max * cplx_per_tumor^hill_expansion / (cplx_per_tumor^hill_expansion + ec50_exp^hill_expansion)
+    kkill <- kkill_max * cplx_per_tumor^hill_kill / (cplx_per_tumor^hill_kill + kc50_kill^hill_kill)
 
     # Unbound CAR T-cell concentration in the tumour extravascular space; only
     # unbound cells leave the tumour by lymph.
-    c_tumor_free <- is_tumor / vi_tumor - complex / ag_car
+    c_tumor_unbound <- is_tumor / vi_tumor - complex / ag_car
 
     d/dt(blood) <- (-(q_lung + q_lymph_lung) * blood +
       (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen + q_liver - q_lymph_liver) * vp_liver +
@@ -283,24 +283,24 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     d/dt(is_brain) <- (j_brain * vp_brain * v_brain_vascular - q_lymph_brain * is_brain) / v_brain_extravascular
     d/dt(vp_other) <- (q_other * vp_lung - j_other * vp_other * v_other_vascular - (q_other - q_lymph_other) * vp_other) / v_other_vascular
     d/dt(is_other) <- (j_other * vp_other * v_other_vascular - q_lymph_other * is_other) / vi_other
-    d/dt(vp_gut) <- (q_gut * vp_lung - j_gi * vp_gut * v_gut_vascular - (q_gut - q_lymph_gut) * vp_gut) / v_gut_vascular
-    d/dt(is_gut) <- (j_gi * vp_gut * v_gut_vascular - q_lymph_gut * is_gut) / vi_gi
+    d/dt(vp_gut) <- (q_gut * vp_lung - k_transmigration_gut * vp_gut * v_gut_vascular - (q_gut - q_lymph_gut) * vp_gut) / v_gut_vascular
+    d/dt(is_gut) <- (k_transmigration_gut * vp_gut * v_gut_vascular - q_lymph_gut * is_gut) / vi_gi
     d/dt(vp_liver) <- (q_liver * vp_lung - j_liver * vp_liver * v_liver_vascular -
       (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen + q_liver - q_lymph_liver) * vp_liver +
       (q_gut - q_lymph_gut) * vp_gut + (q_spleen - q_lymph_spleen) * vp_spleen) / v_liver_vascular
     d/dt(is_liver) <- (j_liver * vp_liver * v_liver_vascular - q_lymph_liver * is_liver) / v_liver_extravascular - kel * is_liver
-    d/dt(lnode) <- (q_lymph_liver * is_liver + q_lymph_gut * is_gut + q_lymph_tumor * c_tumor_free +
+    d/dt(lnode) <- (q_lymph_liver * is_liver + q_lymph_gut * is_gut + q_lymph_tumor * c_tumor_unbound +
       q_lymph_other * is_other + q_lymph_brain * is_brain + q_lymph_kidney * is_kidney +
       q_lymph_spleen * is_spleen + q_lymph_lung * is_lung - l_lymph * lnode) / v_lnode
     d/dt(vp_tumor) <- (q_tumor * vp_lung - j_tumor * vp_tumor * vv_tumor - (q_tumor - q_lymph_tumor) * vp_tumor) / vv_tumor
-    d/dt(is_tumor) <- j_tumor * vp_tumor * vv_tumor - q_lymph_tumor * c_tumor_free + kexp * is_tumor
+    d/dt(is_tumor) <- j_tumor * vp_tumor * vv_tumor - q_lymph_tumor * c_tumor_unbound + kexp * is_tumor
     d/dt(complex) <- kon * ((is_tumor / vi_tumor) * ag_car - complex) *
       (tumor_cell_density * ag_tumor - complex) - koff * complex
     d/dt(tumor) <- kgrow * tumor - effect4 * tumor
-    d/dt(effect1) <- (kkill - effect1) / tau_kill
-    d/dt(effect2) <- (effect1 - effect2) / tau_kill
-    d/dt(effect3) <- (effect2 - effect3) / tau_kill
-    d/dt(effect4) <- (effect3 - effect4) / tau_kill
+    d/dt(effect1) <- (kkill - effect1) / mtt_kill_compartment
+    d/dt(effect2) <- (effect1 - effect2) / mtt_kill_compartment
+    d/dt(effect3) <- (effect2 - effect3) / mtt_kill_compartment
+    d/dt(effect4) <- (effect3 - effect4) / mtt_kill_compartment
 
     tumor(0) <- v_tumor_initial
     # An intravenous dose in cells becomes a blood concentration (cells/mL).

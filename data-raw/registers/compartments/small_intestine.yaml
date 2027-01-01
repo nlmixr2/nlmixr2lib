@@ -1,0 +1,13 @@
+names:
+- small_intestine
+role: The small intestine as one tissue or lumen space, where a model does not resolve duodenum,
+  jejunum and ileum.
+source_aliases:
+- alias: si
+  note: '`si` -- abbreviated or fused spelling; write `small_intestine`.'
+example_models:
+- Aborig_2019_goldNanoparticle_mouse_pbpk.R
+- Borsos_2026_alternariol_child_pbpk.R
+- Cazer_2017_chlortetracycline_cattle_qsp.R
+gloss: 'place word: small intestine'
+section: Whole-organ and tissue places

@@ -77,13 +77,13 @@ stimulation of production"). Every parameter is reported as `exp(theta)`, so the
 | `etalvmax`, `etalkm` | 0.010 each, fixed | Table 2 (asterisk = fixed); control stream `$OMEGA` 13-14 `FIX` |
 | `propSd`, `addSd` (drug) | sqrt(0.040) = 0.2; sqrt(0.559) = 0.7477 nmol/L | Table 2, Sigma(1,1), Sigma(2,2) (variances) |
 | `propSd_Ctarget`, `addSd_Ctarget` (free IP-10) | 0.433; 0 | Table 2, theta15, theta16 (SDs; see Assumptions) |
-| `propSd_Ctotal_target`, `addSd_Ctotal_target` (total IP-10) | 0.369; 0.007 nmol/L | Table 2, theta17, theta18 (SDs) |
-| Free drug `cfree` (QSS root) | n/a | Control stream `$DES` `CONC2` |
+| `propSd_Ctarget_total`, `addSd_Ctarget_total` (total IP-10) | 0.369; 0.007 nmol/L | Table 2, theta17, theta18 (SDs) |
+| Free drug `Cc_unbound` (QSS root) | n/a | Control stream `$DES` `CONC2` |
 | `d/dt(central)` | n/a | Control stream `DADT(2)` |
 | `d/dt(peripheral1)` | n/a | Control stream `DADT(3)` |
 | `d/dt(total_target)`, `total_target(0) = Kin/Kdeg` | n/a | Control stream `DADT(4)`, `A_0(4)=BASE`; Figure 1 |
 | `f(depot)` | F1 | Control stream `F1` (SC doses into the depot) |
-| `Cc`, `Ctarget`, `Ctotal_target` | n/a | Control stream `$ERROR`: `A(2)/VC`, `A(4)*KSS/(KSS+CONC)`, `A(4)` |
+| `Cc`, `Ctarget`, `Ctarget_total` | n/a | Control stream `$ERROR`: `A(2)/VC`, `A(4)*KSS/(KSS+CONC)`, `A(4)` |
 
 # Dose units
 
@@ -177,11 +177,11 @@ sim_panels <- suppressWarnings(rxode2::rxSolve(
 
 sim_panels |>
   filter(time > 0) |>
-  select(time, panel, Cc, Ctarget, Ctotal_target) |>
-  pivot_longer(c(Cc, Ctarget, Ctotal_target), names_to = "analyte", values_to = "conc") |>
+  select(time, panel, Cc, Ctarget, Ctarget_total) |>
+  pivot_longer(c(Cc, Ctarget, Ctarget_total), names_to = "analyte", values_to = "conc") |>
   mutate(analyte = factor(
     analyte,
-    levels = c("Cc", "Ctarget", "Ctotal_target"),
+    levels = c("Cc", "Ctarget", "Ctarget_total"),
     labels = c("Total BMS-986184", "Free IP-10", "Total IP-10")
   )) |>
   ggplot(aes(time / 24, conc, colour = panel)) +
@@ -458,9 +458,9 @@ are integrated over the 25th dosing interval for every simulated participant.
 elim <- sim_ss |>
   filter(time >= t_ss) |>
   mutate(
-    lin = kel * cfree * vc,
-    ip10 = kint * total_target * cfree / (kss + cfree) * vc,
-    mm = vmax * central / (cfree + km)
+    lin = kel * Cc_unbound * vc,
+    ip10 = kint * target_total * Cc_unbound / (kss + Cc_unbound) * vc,
+    mm = vmax * central / (Cc_unbound + km)
   ) |>
   group_by(treatment, id) |>
   summarise(

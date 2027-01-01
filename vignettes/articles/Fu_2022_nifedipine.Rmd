@@ -59,10 +59,10 @@ The same information is available programmatically via
 | `lcl` (CL/F) | log(49.61 L/h) | Table 3, tvCL |
 | `lvc` (V/F) | log(2300.26 L) | Table 3, tvV |
 | `lr_central` (K0) | log(4.21 mg/h) | Table 3, tvK0 |
-| `e_age_cl` | -0.22 | Table 3, dCLdAge |
-| `e_hgb_cl` | -0.35 | Table 3, dCLdHb |
-| `e_parathyroid_hormone_cl` | -0.22 | Table 3, dCLdPTH |
-| `e_alt_vc` | 0.48 | Table 3, dVdALT |
+| `cov_age_cl` | -0.22 | Table 3, dCLdAge |
+| `cov_hgb_cl` | -0.35 | Table 3, dCLdHb |
+| `cov_parathyroid_hormone_cl` | -0.22 | Table 3, dCLdPTH |
+| `cov_alt_vc` | 0.48 | Table 3, dVdALT |
 | `etalcl` | log(0.5832^2 + 1) = 0.29276 | Table 3, IIV CL 58.32% |
 | `etalvc` | log(0.45644^2 + 1) = 0.18925 | Table 3, IIV V 45.644% |
 | `etalr_central` | log(0.558^2 + 1) = 0.27107 | Table 3, IIV K0 55.80% |
@@ -329,9 +329,9 @@ scenarios <- tibble::tribble(
 ini_vals <- rxode2::rxode(mod)$theta
 cl_ratio <- with(
   scenarios,
-  (AGE / 54)^ini_vals[["e_age_cl"]] *
-    (HGB / 94)^ini_vals[["e_hgb_cl"]] *
-    (PARATHYROID_HORMONE / 156.84)^ini_vals[["e_parathyroid_hormone_cl"]]
+  (AGE / 54)^ini_vals[["cov_age_cl"]] *
+    (HGB / 94)^ini_vals[["cov_hgb_cl"]] *
+    (PARATHYROID_HORMONE / 156.84)^ini_vals[["cov_parathyroid_hormone_cl"]]
 )
 table4 <- scenarios |>
   mutate(
@@ -412,7 +412,7 @@ ggplot(fig5, aes(scenario, auc)) +
 
 ```{r figure-6}
 pth_grid <- tibble(PTH = exp(seq(log(9.34), log(687.27), length.out = 100))) |>
-  mutate(cl = exp(ini_vals[["lcl"]]) * (PTH / 156.84)^ini_vals[["e_parathyroid_hormone_cl"]])
+  mutate(cl = exp(ini_vals[["lcl"]]) * (PTH / 156.84)^ini_vals[["cov_parathyroid_hormone_cl"]])
 ggplot(pth_grid, aes(PTH, cl)) +
   geom_line() +
   labs(

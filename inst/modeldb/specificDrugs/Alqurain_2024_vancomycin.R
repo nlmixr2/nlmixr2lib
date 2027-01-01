@@ -26,8 +26,8 @@ Alqurain_2024_vancomycin <- function() {
         "UNITS CAVEAT: the source labels this column 'mg/dL' in Table 1 and in the Figure 6 caption, but the numeric range",
         "(10-180, mean 80.6) is two orders of magnitude above any plausible mg/dL CRP and is exactly the range routinely",
         "reported in mg/L for a serious-infection cohort. The canonical CRP register unit mg/L is therefore used here and the",
-        "source numbers are carried across unchanged, so e_crp_cl applies per mg/L. Enters CL uncentered and untransformed:",
-        "CL = exp(lcl) * exp(e_crp_cl * CRP + e_crcl_cl * CRCL). The uncentered form is not an inference -- it is the only",
+        "source numbers are carried across unchanged, so cov_crp_cl applies per mg/L. Enters CL uncentered and untransformed:",
+        "CL = exp(lcl) * exp(cov_crp_cl * CRP + cov_crcl_cl * CRCL). The uncentered form is not an inference -- it is the only",
         "form that reproduces Supplementary Table 9 (median simulated CL falls from 3 L/h at CRP 20 to 0.001 L/h at CRP 180,",
         "a ~6000-fold span that a log-transformed or mean-centered covariate cannot generate) and Figure 6.",
         sep = " "
@@ -92,8 +92,8 @@ Alqurain_2024_vancomycin <- function() {
 
     # Covariate effects (Alqurain 2024 Table 2, Final Model column). Both are
     # slopes on the natural-log scale of CL, per raw unit of the covariate.
-    e_crp_cl  <- -0.05;  label("Exponential effect of CRP on CL (1/(mg/L))")        # Alqurain 2024 Table 2, Final Model column, "CRP effect on CL" = -0.05 (RSE 28%)
-    e_crcl_cl <- 0.0088; label("Exponential effect of CRCL on CL (1/(mL/min))")     # Alqurain 2024 Table 2, Final Model column, "CrCl effect on CL" = 0.0088 (RSE 48.4%)
+    cov_crp_cl  <- -0.05;  label("Exponential effect of CRP on CL (1/(mg/L))")        # Alqurain 2024 Table 2, Final Model column, "CRP effect on CL" = -0.05 (RSE 28%)
+    cov_crcl_cl <- 0.0088; label("Exponential effect of CRCL on CL (1/(mL/min))")     # Alqurain 2024 Table 2, Final Model column, "CrCl effect on CL" = 0.0088 (RSE 48.4%)
 
     # Inter-individual variability. Table 2's footnote states "Omega,
     # Inter-individual variability presented as standard deviation", and
@@ -127,7 +127,7 @@ Alqurain_2024_vancomycin <- function() {
     # 1 g dose and the high-CRP panels plateau near 4 x 5.2 = 20.7 mg/L
     # because clearance is then effectively zero over 48 h). A
     # median-centered or log-transformed covariate form reproduces neither.
-    cl <- exp(lcl + etalcl) * exp(e_crp_cl * CRP + e_crcl_cl * CRCL)
+    cl <- exp(lcl + etalcl) * exp(cov_crp_cl * CRP + cov_crcl_cl * CRCL)
     vc <- exp(lvc + etalvc)
 
     # One-compartment IV disposition with linear elimination (Results,

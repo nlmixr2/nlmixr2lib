@@ -53,9 +53,9 @@ th <- lapply(ui, \(u) u$theta)
 tab1 <- tibble::tribble(
   ~Parameter, ~balbc_paper, ~nude_paper,
   "kgrow_bacteria",     1.22,   1.14,
-  "kd",     0.41,   0.41,
+  "kdeath_bacteria",     0.41,   0.41,
   "imax_b", 0.203,  0.0901,   # KB 20.3% / 9.01%
-  "b50",    7.86,   4.65,
+  "log10_cfu50_immune",    7.86,   4.65,
   "hill_b", 3.11,   1.00,     # nude gammaB not tabulated; set to Hill initial 1
   "imax_t", 0.702,  0.462,    # KT 70.2% / 46.2%
   "kgrow_t50",    17.4,   19.2,
@@ -86,7 +86,7 @@ Every structural value is the final FOCEI estimate of Table 1. `Kd` is fixed to
 the literature value 0.41 day$^{-1}$ (reference 29); the other values are
 estimated. `B50` is reported in log$_{10}$ CFU (7.86 for BALB/c, 4.65 for nude):
 Figure 5 (top left) plots the CFU-dependent immune effect against log$_{10}$ CFU
-with a half-maximum at `b50` and a steep (about 0.6 log$_{10}$ wide) rise, i.e. a Hill
+with a half-maximum at `log10_cfu50_immune` and a steep (about 0.6 log$_{10}$ wide) rise, i.e. a Hill
 function of the **linear** count whose half-maximum is $10^{b50}$ CFU. The model
 therefore forms `cfu50 <- 10^b50` and evaluates the sigmoid on `bact`.
 
@@ -157,14 +157,14 @@ stopifnot(
 
 The two inhibitory factors are reconstructed from each file's parameters. The
 CFU-dependent effect saturates at `imax_b` (20.3% BALB/c, 9.01% nude) with a
-half-maximum at `b50`; the time-dependent effect saturates at `imax_t` (70.2%
+half-maximum at `log10_cfu50_immune`; the time-dependent effect saturates at `imax_t` (70.2%
 vs 46.2%) with a half-maximum at `t50`. BALB/c mounts the stronger, sharper
 response on both axes.
 
 ```{r immune}
 imm_cfu <- function(t, logb) {
   b <- 10^logb
-  cfu50 <- 10^t[["b50"]]
+  cfu50 <- 10^t[["log10_cfu50_immune"]]
   t[["imax_b"]] * b^t[["hill_b"]] / (cfu50^t[["hill_b"]] + b^t[["hill_b"]])
 }
 imm_time <- function(t, days) {
@@ -191,7 +191,7 @@ for (s in c("balbc", "nude")) {
   t <- th[[s]]
   stopifnot(
     # Half-maximum at b50 and t50.
-    isTRUE(all.equal(imm_cfu(t, t[["b50"]]),  t[["imax_b"]] / 2, tolerance = 1e-8)),
+    isTRUE(all.equal(imm_cfu(t, t[["log10_cfu50_immune"]]),  t[["imax_b"]] / 2, tolerance = 1e-8)),
     isTRUE(all.equal(imm_time(t, t[["kgrow_t50"]]), t[["imax_t"]] / 2, tolerance = 1e-8)),
     # Saturation at the reported maxima.
     isTRUE(all.equal(imm_cfu(t, 12),  t[["imax_b"]], tolerance = 1e-3)),
@@ -219,9 +219,9 @@ ev <- rxode2::et(seq(0, 98, by = 0.1))
 s <- rxode2::rxSolve(u, ev, params = c(binoc = 2), returnType = "data.frame")
 i_peak <- which.max(s$log_cfu)
 Bp <- 10^s$log_cfu[i_peak]; tp <- s$time[i_peak]
-fcfu <- t[["imax_b"]] * Bp^t[["hill_b"]] / ((10^t[["b50"]])^t[["hill_b"]] + Bp^t[["hill_b"]])
+fcfu <- t[["imax_b"]] * Bp^t[["hill_b"]] / ((10^t[["log10_cfu50_immune"]])^t[["hill_b"]] + Bp^t[["hill_b"]])
 ftime <- t[["imax_t"]] * tp^t[["hill_t"]] / (t[["kgrow_t50"]]^t[["hill_t"]] + tp^t[["hill_t"]])
-net <- t[["kgrow_bacteria"]] * (1 - fcfu) * (1 - ftime) - t[["kd"]]
+net <- t[["kgrow_bacteria"]] * (1 - fcfu) * (1 - ftime) - t[["kdeath_bacteria"]]
 cat(sprintf("peak at %.1f d, burden %.2f log10 CFU; f_CFU %.3f, f_time %.3f; net %.4f /day\n",
             tp, log10(Bp), fcfu, ftime, net))
 stopifnot(

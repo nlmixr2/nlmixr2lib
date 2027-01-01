@@ -72,7 +72,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     "logit_tr_light_rescue",
     "logit_tr_moderate_awake",
     "logit_tr_moderate_deep",
-    "logit_tr_moderate_light"
+    "logit_tr_moderate_light",
+    "prob_transition_moderate_rescue",
+    "prob_transition_deep_rescue"
   )
 
   compartmentData <- list(
@@ -177,6 +179,8 @@ Zhou_2021_remimazolam_moaas <- function() {
     notes = "Studies ONO-2745-01, -02, -IVU007, CNS7056-001, -017 (healthy volunteers), CNS7056-002, -004 (phase II) and CNS7056-006, -008, -015 (phase III) (Table S1). The text counts 1071 subjects; Table S3 summarises covariates for 918 (sex 488:430, race White/Black/Asian/Other 671:161:71:15). Remimazolam Cp came from post hoc PK parameters for 319 subjects and from parameters simulated from the PopPK model for the rest. Fitted with NONMEM 7.3, Laplacian with the LIKELIHOOD option (Figure S1). Final estimates from Table 1."
   )
 
+  paper_specific_compartments <- c("rcmoaa")
+
   ini({
     # ---------------------------------------------------------------------
     # Remimazolam PK layer, carried fixed from modellib('Zhou_2021_remimazolam')
@@ -198,15 +202,15 @@ Zhou_2021_remimazolam_moaas <- function() {
     label("Remimazolam intercompartmental clearance Q3 for 70 kg (L/min)") # Zhou_2021_remimazolam Table 2: 1.92 L/min/70 kg
     lvp2 <- fixed(log(18))
     label("Remimazolam peripheral2 volume V3 for 70 kg (L)") # Zhou_2021_remimazolam Table 2: 18 L/70 kg
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on remimazolam CL, Q2 and Q3 (unitless)") # Zhou_2021_remimazolam Methods Eq. 1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on remimazolam V1, V2 and V3 (unitless)") # Zhou_2021_remimazolam Methods Eq. 1
-    e_sexf_cl <- fixed(log(1.1))
+    cov_sexf_cl <- fixed(log(1.1))
     label("Log female:male ratio of remimazolam CL (unitless)") # Zhou_2021_remimazolam Table 2: 1.1
-    e_race_black_cl <- fixed(log(0.87))
+    cov_race_black_cl <- fixed(log(0.87))
     label("Log African-American:other ratio of remimazolam CL (unitless)") # Zhou_2021_remimazolam Table 2: 0.87
-    e_race_black_vc_vp <- fixed(log(0.839))
+    cov_race_black_vc_vp <- fixed(log(0.839))
     label("Log African-American:other ratio of remimazolam V1, V2 and V3 (unitless)") # Zhou_2021_remimazolam Table 2: 0.839
 
     # ---------------------------------------------------------------------
@@ -235,11 +239,11 @@ Zhou_2021_remimazolam_moaas <- function() {
     # ---------------------------------------------------------------------
     lke0 <- log(0.619)
     label("Remimazolam effect-site equilibration rate constant keo, healthy volunteer with BMI <= 25 (1/min)") # Table 1 'keo for remimazolam' = 0.619 (11.9%); THETA(1)
-    e_bmi_gt25_ke0 <- log(1.29)
+    cov_bmi_gt25_ke0 <- log(1.29)
     label("Log ratio of remimazolam keo for BMI > 25 kg/m^2 (unitless)") # Table 1 'Effect of BMI >25 kg/m2 on keo' = 1.29 (8.5%); THETA(24)
-    e_procedure_colonoscopy_ke0 <- log(1.78)
+    cov_procedure_colonoscopy_ke0 <- log(1.78)
     label("Log ratio of remimazolam keo, colonoscopy patient vs healthy volunteer (unitless)") # Table 1 'Effect of colonoscopy relative to HV on keo' = 1.78 (13.0%); THETA(25)
-    e_procedure_bronchoscopy_ke0 <- log(1.25)
+    cov_procedure_bronchoscopy_ke0 <- log(1.25)
     label("Log ratio of remimazolam keo, bronchoscopy patient vs healthy volunteer (unitless)") # Table 1 'Effect of bronchoscopy relative to HV on keo' = 1.25 (13.5%); THETA(26)
     lec50 <- log(0.258)
     label("Remimazolam effect-site EC50 (ug/mL)") # Table 1 'EC50 for remimazolam' = 0.258 ug/mL (8.7%); THETA(3)
@@ -247,7 +251,7 @@ Zhou_2021_remimazolam_moaas <- function() {
     label("Fentanyl effect-site equilibration rate constant keof (1/min)") # Table 1 'keo for fentanyl' = 0.569 (14.6%); THETA(18)
     lec50_fentanyl <- log(2.30)
     label("Fentanyl effect-site EC50 (ng/mL)") # Table 1 'EC50 for fentanyl' = 2.30 ng/mL (10.3%); THETA(19)
-    beta2_u50 <- -2.20
+    interaction_remimazolam_fentanyl <- -2.20
     label("Minto interaction coefficient on the normalised potency U50 (unitless)") # Table 1 'Beta U parameter' = -2.20 (10.4%); THETA(20)
 
     # ---------------------------------------------------------------------
@@ -297,15 +301,15 @@ Zhou_2021_remimazolam_moaas <- function() {
     # Rescue from moderate and deep sedation: fixed empirical probabilities
     # outside the multinomial logit (Figure S1 'P26 = 9/7823 ;fixed
     # probability based on the observations', 'P16 = 1/2438').
-    p_tr_moderate_rescue <- fixed(9 / 7823)
+    prob_transition_moderate_rescue <- fixed(9 / 7823)
     label("Probability of moving from moderate sedation to rescue per scoring (fraction)") # Figure S1 'P26 = 9/7823'
-    p_tr_deep_rescue <- fixed(1 / 2438)
+    prob_transition_deep_rescue <- fixed(1 / 2438)
     label("Probability of moving from deep sedation to rescue per scoring (fraction)") # Figure S1 'P16 = 1/2438'
 
     # Covariate effects on the transition logits.
-    e_age_logit_trup <- -1.19
+    cov_age_logit_trup <- -1.19
     label("Slope of (AGE - 54)/54 on every upward-transition logit (unitless)") # Table 1 'Slope of age effect on upward transitions' = -1.19 (8%); THETA(23); Figure S1 'AGEEFF = SLOPE*(AGE-54)/54'
-    e_placebo_logit_trrescue <- 2.81
+    cov_placebo_logit_trrescue <- 2.81
     label("Placebo shift on the rescue logits from not sedated and light sedation (unitless)") # Table 1 'Placebo dropout' = 2.81 (7.1%); THETA(22)
 
     # ---------------------------------------------------------------------
@@ -336,9 +340,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     # volumes in L, so central / vc is mg/L = ug/mL, the unit of the EC50.
     # The PopPK switch that withholds the V1 eta in studies without early
     # sampling is an estimation device and is not carried.
-    cov_cl <- exp(e_sexf_cl * SEXF + e_race_black_cl * RACE_BLACK)
-    as_cl <- (WT / 70)^e_wt_cl_q
-    as_v <- (WT / 70)^e_wt_vc_vp * exp(e_race_black_vc_vp * RACE_BLACK)
+    cov_cl <- exp(cov_sexf_cl * SEXF + cov_race_black_cl * RACE_BLACK)
+    as_cl <- (WT / 70)^cov_wt_cl_q
+    as_v <- (WT / 70)^cov_wt_vc_vp * exp(cov_race_black_vc_vp * RACE_BLACK)
     cl <- exp(lcl + etalcl) * as_cl * cov_cl
     vc <- exp(lvc + etalvc) * as_v
     q <- exp(lq) * as_cl
@@ -368,9 +372,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     # keo with the BMI and procedure-type ratios (Figure S1 KEO).
     bmi_gt25 <- 0
     if (BMI > 25) bmi_gt25 <- 1
-    ke0 <- exp(lke0 + etalke0 + e_bmi_gt25_ke0 * bmi_gt25 +
-      e_procedure_colonoscopy_ke0 * PROCEDURE_COLONOSCOPY +
-      e_procedure_bronchoscopy_ke0 * PROCEDURE_BRONCHOSCOPY)
+    ke0 <- exp(lke0 + etalke0 + cov_bmi_gt25_ke0 * bmi_gt25 +
+      cov_procedure_colonoscopy_ke0 * PROCEDURE_COLONOSCOPY +
+      cov_procedure_bronchoscopy_ke0 * PROCEDURE_BRONCHOSCOPY)
     ke0_fentanyl <- exp(lke0_fentanyl)
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 -
@@ -400,7 +404,7 @@ Zhou_2021_remimazolam_moaas <- function() {
     u_fentanyl <- effect_fentanyl / ec50_fentanyl
     q_remimazolam <- 0
     if (u_remimazolam > 0) q_remimazolam <- u_remimazolam / (u_remimazolam + u_fentanyl)
-    u50 <- 1 - beta2_u50 * q_remimazolam + beta2_u50 * q_remimazolam^2
+    u50 <- 1 - interaction_remimazolam_fentanyl * q_remimazolam + interaction_remimazolam_fentanyl * q_remimazolam^2
     u_combined <- (u_remimazolam + u_fentanyl) / u50
 
     # Emax drug terms with Hill = 1 (Figure S1 PD1, PD2).
@@ -408,7 +412,7 @@ Zhou_2021_remimazolam_moaas <- function() {
     eff_up <- emax_trup * u_combined / (1 + u_combined)
 
     # Age on upward transitions (Figure S1 AGEEFF).
-    age_up <- e_age_logit_trup * (AGE - 54) / 54
+    age_up <- cov_age_logit_trup * (AGE - 54) / 54
 
     # Transition logits (Figure S1 G41 ... G14). The source gates each
     # transition eta by a per-subject flag for whether that transition was
@@ -417,11 +421,11 @@ Zhou_2021_remimazolam_moaas <- function() {
     g_awake_deep <- logit_tr_awake_deep + eff_down
     g_awake_moderate <- logit_tr_awake_moderate + eff_down
     g_awake_light <- logit_tr_awake_light + etalogit_trdown + eff_down
-    g_awake_rescue <- logit_tr_awake_rescue + e_placebo_logit_trrescue * PLACEBO
+    g_awake_rescue <- logit_tr_awake_rescue + cov_placebo_logit_trrescue * PLACEBO
     g_light_deep <- logit_tr_light_deep + eff_down
     g_light_moderate <- logit_tr_light_moderate + etalogit_trdown + eff_down
     g_light_awake <- logit_tr_light_awake + etalogit_trup - eff_up + age_up
-    g_light_rescue <- logit_tr_light_rescue + e_placebo_logit_trrescue * PLACEBO
+    g_light_rescue <- logit_tr_light_rescue + cov_placebo_logit_trrescue * PLACEBO
     g_moderate_deep <- logit_tr_moderate_deep + etalogit_trdown + eff_down
     g_moderate_light <- logit_tr_moderate_light + etalogit_trup - eff_up + age_up
     g_moderate_awake <- logit_tr_moderate_awake + etalogit_trup - eff_up + age_up
@@ -460,8 +464,8 @@ Zhou_2021_remimazolam_moaas <- function() {
     # Rows 2 and 1 of the source sum to 1 plus the fixed rescue probability
     # (P26 and P16 sit outside the softmax); they are normalised so that the
     # five categories sum to 1.
-    norm_moderate <- 1 + p_tr_moderate_rescue
-    norm_deep <- 1 + p_tr_deep_rescue
+    norm_moderate <- 1 + prob_transition_moderate_rescue
+    norm_deep <- 1 + prob_transition_deep_rescue
     prob_rcmoaa_deep <- p_tr_awake_deep
     prob_rcmoaa_moderate <- p_tr_awake_moderate
     prob_rcmoaa_light <- p_tr_awake_light
@@ -479,14 +483,14 @@ Zhou_2021_remimazolam_moaas <- function() {
       prob_rcmoaa_moderate <- p_tr_moderate_moderate / norm_moderate
       prob_rcmoaa_light <- p_tr_moderate_light / norm_moderate
       prob_rcmoaa_awake <- p_tr_moderate_awake / norm_moderate
-      prob_rcmoaa_rescue <- p_tr_moderate_rescue / norm_moderate
+      prob_rcmoaa_rescue <- prob_transition_moderate_rescue / norm_moderate
     }
     if (PDV == 1) {
       prob_rcmoaa_deep <- p_tr_deep_deep / norm_deep
       prob_rcmoaa_moderate <- p_tr_deep_moderate / norm_deep
       prob_rcmoaa_light <- p_tr_deep_light / norm_deep
       prob_rcmoaa_awake <- p_tr_deep_awake / norm_deep
-      prob_rcmoaa_rescue <- p_tr_deep_rescue / norm_deep
+      prob_rcmoaa_rescue <- prob_transition_deep_rescue / norm_deep
     }
 
     # Ordinal endpoint: category k = 1..4 is RCMOAA k (deep, moderate,

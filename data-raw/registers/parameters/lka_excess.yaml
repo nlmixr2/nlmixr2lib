@@ -9,7 +9,9 @@ role: The fixed excess of the first-order absorption rate constant over the elim
   the flip-flop solution; the offset is load-bearing and cannot be flattened to a
   single `ka` when `kel` is itself stratified (by time, dose, or covariate), because
   then `ka` takes several values none of which is printed.
-example_models: Chen_2017_TB_MTP_rifampicin_mouse.R
+example_models:
+- Chen_2017_TB_MTP_rifampicin_mouse.R
+- Hu_2015_peginterferon_beta_1a.R
 notes: 'Ratified by the maintainers on 2026-09-21 alongside the Chen 2017 rifampicin
   mouse extraction (PMC5376397). A fifth registered absorption shape, distinct from
   the others: `lka` is a free constant; `lkamax` / `lra` / `lgam1` are the Weibull

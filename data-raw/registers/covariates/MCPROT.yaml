@@ -26,6 +26,9 @@ example_models:
 - Clements_2026_belantamab.R
 - Carreno_2026_belantamab_mprotein_bvd.R
 - Carreno_2026_belantamab_mprotein_bpd.R
+- Cheng_2022_pomalidomide_mm003_mprotein.R
+- Cheng_2022_pomalidomide_mm007_mprotein.R
+- Cheng_2022_lenalidomide_mm009_mprotein.R
 notes: 'Reference: used as a continuous, log-linear effect on the Vmax of target-mediated
   elimination via `exp(theta * MCPROT)` (i.e., MCPROT enters un-log-transformed).
   Reference values observed: 0 g/dL (Ide 2020 Vmax,REF reference) and 2.0 g/dL (Ide

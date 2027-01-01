@@ -83,7 +83,7 @@ knitr::kable(
       "lcl", "lvc", "lk12", "lk21",
       "etalcl / etalvc / etalk12 / etalk21",
       "addSd", "propSd",
-      "Two-compartment ODE structure", "q, vp", "Cc", "Cfree", "FU",
+      "Two-compartment ODE structure", "q, vp", "Cc", "Cc_unbound", "FU",
       "WT, RRT_CRRT_EFFLUENT_FLOW, QEFF (excluded)"
     ),
     Value = c(
@@ -201,7 +201,7 @@ sim_tv %>%
     tad = time - (TEND - tau),
     regimen = factor(regimen, levels = regimens$regimen)
   ) %>%
-  tidyr::pivot_longer(c(Cc, Cfree), names_to = "measure", values_to = "conc") %>%
+  tidyr::pivot_longer(c(Cc, Cc_unbound), names_to = "measure", values_to = "conc") %>%
   ggplot(aes(tad, conc, colour = regimen, linetype = measure)) +
   geom_line() +
   scale_y_log10() +
@@ -444,7 +444,7 @@ mics <- c(0.5, 1, 2, 4, 8, 16, 32)
 sim_last <- dplyr::filter(sim, time > TEND - tau)
 ft_mat <- vapply(
   mics,
-  function(m) 100 * tapply(sim_last$Cfree > m, sim_last$id, mean),
+  function(m) 100 * tapply(sim_last$Cc_unbound > m, sim_last$id, mean),
   numeric(length(unique(sim_last$id)))
 )
 

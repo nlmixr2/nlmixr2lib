@@ -17,7 +17,7 @@ Sahota_2015_miridesap <- function() {
     depot = list(analyte = "miridesap", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "miridesap", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "miridesap", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "serum amyloid P (SAP)", units = "mg", specimen = "plasma", verified = FALSE),
+    target_total = list(analyte = "serum amyloid P (SAP)", units = "mg", specimen = "plasma", verified = FALSE),
     target_peripheral = list(analyte = "serum amyloid P (SAP)", units = "mg", specimen = "plasma", verified = FALSE),
     complex = list(analyte = "miridesap-SAP complex", units = "mg", specimen = "plasma", verified = FALSE)
   )
@@ -28,7 +28,7 @@ Sahota_2015_miridesap <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Sahota 2015 Eq. 1: cl_effect = 1 + e_crcl_cl * (min(CRCL, 80) - 80); the covariate saturates at CRCL >= 80 mL/min (multiplier = 1) and linearly reduces CL with declining renal function below the 80 mL/min threshold. Reported clearance of 6.85 L/h applies at CRCL >= 80 (Sahota 2015 Table 2 footnote a). Baseline-only; not time-varying.",
+      notes = "Sahota 2015 Eq. 1: cl_effect = 1 + cov_crcl_cl * (min(CRCL, 80) - 80); the covariate saturates at CRCL >= 80 mL/min (multiplier = 1) and linearly reduces CL with declining renal function below the 80 mL/min threshold. Reported clearance of 6.85 L/h applies at CRCL >= 80 (Sahota 2015 Table 2 footnote a). Baseline-only; not time-varying.",
       source_name = "CRCL"
     ),
     DIS_AMYLOID_LIVER = list(
@@ -36,7 +36,7 @@ Sahota_2015_miridesap <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Sahota 2015 Eq. 2: Q4_amliver = 1 + e_amliver_q4 * DIS_AMYLOID_LIVER multiplies the typical SAP intercompartmental clearance. Patients with hepatic amyloid have a roughly 5-fold higher Q4 (1 + 4.01). Baseline-only; not time-varying. Renamed from canonical AMLIVER to DIS_AMYLOID_LIVER on 2026-06-19 per the canonical-register standardization audit.",
+      notes = "Sahota 2015 Eq. 2: Q4_amliver = 1 + cov_amliver_q4 * DIS_AMYLOID_LIVER multiplies the typical SAP intercompartmental clearance. Patients with hepatic amyloid have a roughly 5-fold higher Q4 (1 + 4.01). Baseline-only; not time-varying. Renamed from canonical AMLIVER to DIS_AMYLOID_LIVER on 2026-06-19 per the canonical-register standardization audit.",
       source_name = "AMLIVER"
     ),
     DIS_AMYLOID_LOAD = list(
@@ -44,7 +44,7 @@ Sahota_2015_miridesap <- function() {
       units = "(categorical)",
       type = "categorical",
       reference_category = 0,
-      notes = "Sahota 2015 Methods (Dataset production) defines the score; Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1), then adds e_amload2_vp_sap once at DIS_AMYLOID_LOAD>=2 and adds e_amload3_vp_sap again at DIS_AMYLOID_LOAD=3 to enforce monotonicity. Final model yields V4 multipliers of 1, 1, 7.39, and 33.78 for DIS_AMYLOID_LOAD 0, 1, 2, and 3 respectively (Sahota 2015 Results: V4 increased 7.4-fold and 33.78-fold in moderate and large amyloid loads relative to small/none). Baseline-only; not time-varying. Renamed from canonical AMLOAD to DIS_AMYLOID_LOAD on 2026-06-19 per the canonical-register standardization audit. Units: 0-3.",
+      notes = "Sahota 2015 Methods (Dataset production) defines the score; Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1), then adds cov_amload2_vp_sap once at DIS_AMYLOID_LOAD>=2 and adds cov_amload3_vp_sap again at DIS_AMYLOID_LOAD=3 to enforce monotonicity. Final model yields V4 multipliers of 1, 1, 7.39, and 33.78 for DIS_AMYLOID_LOAD 0, 1, 2, and 3 respectively (Sahota 2015 Results: V4 increased 7.4-fold and 33.78-fold in moderate and large amyloid loads relative to small/none). Baseline-only; not time-varying. Renamed from canonical AMLOAD to DIS_AMYLOID_LOAD on 2026-06-19 per the canonical-register standardization audit. Units: 0-3.",
       source_name = "AMLOAD"
     ),
     SEXF = list(
@@ -52,7 +52,7 @@ Sahota_2015_miridesap <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Sahota 2015 Eq. 2: SAP_BASE_sex = 1 + e_sexf_sap0 * SEXF, with e_sexf_sap0 = -0.30 giving ~30% lower baseline SAP in females (Sahota 2015 Results, consistent with Nelson et al. 1991 reference range of 21 mg/L in women vs 32 mg/L in men). Paper encoded SEX as 1 = male and 2 = female; convert to canonical SEXF = as.integer(SEX == 2) when ingesting paper-formatted data.",
+      notes = "Sahota 2015 Eq. 2: SAP_BASE_sex = 1 + cov_sexf_sap0 * SEXF, with cov_sexf_sap0 = -0.30 giving ~30% lower baseline SAP in females (Sahota 2015 Results, consistent with Nelson et al. 1991 reference range of 21 mg/L in women vs 32 mg/L in men). Paper encoded SEX as 1 = male and 2 = female; convert to canonical SEXF = as.integer(SEX == 2) when ingesting paper-formatted data.",
       source_name = "SEX"
     )
   )
@@ -86,7 +86,7 @@ Sahota_2015_miridesap <- function() {
     lvp  <- log(17.57) ; label("Log CPHPC peripheral volume; V2 = 17.57 L (L)")                   # Sahota 2015 Table 2 (peripheral volume V2)
 
     # ---- CRCL effect on CPHPC CL (Sahota 2015 Eq. 1) ---------------------
-    e_crcl_cl <- 0.015 ; label("Linear slope of CRCL effect on CPHPC CL below the 80 mL/min threshold (1/(mL/min))")  # Sahota 2015 Table 2 (CRCL x clearance) and Eq. 1
+    cov_crcl_cl <- 0.015 ; label("Linear slope of CRCL effect on CPHPC CL below the 80 mL/min threshold (1/(mL/min))")  # Sahota 2015 Table 2 (CRCL x clearance) and Eq. 1
 
     # ---- Subcutaneous depot (KSC and F fixed at prior estimates) ---------
     lka     <- fixed(log(1.5)) ; label("Log SC absorption rate constant; KSC = 1.5 1/h (1/h)")                  # Sahota 2015 Table 2 (KSC: 1.5 FIX); Methods
@@ -104,10 +104,10 @@ Sahota_2015_miridesap <- function() {
     lq_sap  <- log(2.84)  ; label("Log SAP inter-compartmental clearance at DIS_AMYLOID_LIVER = 0; Q4 reference = 2.84 L/h (L/h)")  # Sahota 2015 Table 2 (intercompartmental clearance Q4)
 
     # ---- SAP covariate effects (Sahota 2015 Eq. 2) -----------------------
-    e_amliver_q4     <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5-fold increase when liver amyloid present (unitless)")  # Sahota 2015 Table 2 (Amyloid liver x Q4); Eq. 2
-    e_sexf_c0_sap      <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)")    # Sahota 2015 Table 2 (Gender x SAP baseline); Eq. 2
-    e_amload2_vp_sap <- 6.39  ; label("DIS_AMYLOID_LOAD step at DIS_AMYLOID_LOAD >= 2: V4 multiplier increment; V4 = V4_ref * (1 + e_amload2_vp_sap * I(DIS_AMYLOID_LOAD>=2) + e_amload3_vp_sap * I(DIS_AMYLOID_LOAD>=3)) (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, moderate); Eq. 2
-    e_amload3_vp_sap <- 26.39 ; label("DIS_AMYLOID_LOAD additional step at DIS_AMYLOID_LOAD = 3: V4 multiplier increment; large amyloid load adds on top of the DIS_AMYLOID_LOAD>=2 step (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, large); Eq. 2
+    cov_amliver_q4     <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + cov_amliver_q4 * DIS_AMYLOID_LIVER)); ~5-fold increase when liver amyloid present (unitless)")  # Sahota 2015 Table 2 (Amyloid liver x Q4); Eq. 2
+    cov_sexf_c0_sap      <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + cov_sexf_sap0 * SEXF)); ~30% lower in females (unitless)")    # Sahota 2015 Table 2 (Gender x SAP baseline); Eq. 2
+    cov_amload2_vp_sap <- 6.39  ; label("DIS_AMYLOID_LOAD step at DIS_AMYLOID_LOAD >= 2: V4 multiplier increment; V4 = V4_ref * (1 + cov_amload2_vp_sap * I(DIS_AMYLOID_LOAD>=2) + cov_amload3_vp_sap * I(DIS_AMYLOID_LOAD>=3)) (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, moderate); Eq. 2
+    cov_amload3_vp_sap <- 26.39 ; label("DIS_AMYLOID_LOAD additional step at DIS_AMYLOID_LOAD = 3: V4 multiplier increment; large amyloid load adds on top of the DIS_AMYLOID_LOAD>=2 step (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, large); Eq. 2
 
     # ---- CPHPC + free SAP <-> complex binding ----------------------------
     lkon  <- log(1.94e6) ; label("Log SAP-CPHPC binding on-rate; KON = 1.94e6 L/(mol h) (L/(mol*h))")  # Sahota 2015 Table 2 (association rate KON)
@@ -154,21 +154,21 @@ Sahota_2015_miridesap <- function() {
     # when CRCL > 80, so the multiplier is exactly 1 in subjects with
     # normal renal function.
     crcl_capped <- (CRCL < 80) * CRCL + (CRCL >= 80) * 80
-    crcl_effect <- 1 + e_crcl_cl * (crcl_capped - 80)
+    crcl_effect <- 1 + cov_crcl_cl * (crcl_capped - 80)
 
     # DIS_AMYLOID_LIVER effect on SAP Q4 (Eq. 2; binary indicator)
-    q4_amliver_factor <- 1 + e_amliver_q4 * DIS_AMYLOID_LIVER
+    q4_amliver_factor <- 1 + cov_amliver_q4 * DIS_AMYLOID_LIVER
 
     # DIS_AMYLOID_LOAD effect on SAP V4 (Eq. 2; cumulative indicators enforce
     # monotonicity. Categories 0 and 1 share the reference (multiplier = 1);
-    # category 2 adds e_amload2_vp_sap; category 3 adds it again plus the
-    # additional step e_amload3_vp_sap.)
+    # category 2 adds cov_amload2_vp_sap; category 3 adds it again plus the
+    # additional step cov_amload3_vp_sap.)
     amload_ge_2 <- (DIS_AMYLOID_LOAD >= 2) * 1.0
     amload_ge_3 <- (DIS_AMYLOID_LOAD >= 3) * 1.0
-    v4_amload_factor <- 1 + e_amload2_vp_sap * amload_ge_2 + e_amload3_vp_sap * amload_ge_3
+    v4_amload_factor <- 1 + cov_amload2_vp_sap * amload_ge_2 + cov_amload3_vp_sap * amload_ge_3
 
     # SEXF effect on SAP baseline (Eq. 2)
-    sap0_sexf_factor <- 1 + e_sexf_c0_sap * SEXF
+    sap0_sexf_factor <- 1 + cov_sexf_c0_sap * SEXF
 
     # ------------------------------------------------------------------
     # Individual parameters
@@ -202,10 +202,10 @@ Sahota_2015_miridesap <- function() {
     # the bound SAP-CPHPC complex concentration in mol/L. Free quantities
     # are obtained by subtraction.
     # ------------------------------------------------------------------
-    central_bound_mass <- complex * vc * MW_CPHPC      # mg
-    central_free       <- central - central_bound_mass # mg
-    central_free_conc  <- central_free / (vc * MW_CPHPC) # mol/L
-    sap_free           <- total_target - complex       # mol/L
+    central_mass_bound <- complex * vc * MW_CPHPC      # mg
+    central_unbound       <- central - central_mass_bound # mg
+    Cc_unbound  <- central_unbound / (vc * MW_CPHPC) # mol/L
+    sap_unbound           <- target_total - complex       # mol/L
 
     # ------------------------------------------------------------------
     # Endogenous SAP production rate (mol/L/h). At baseline the central
@@ -222,7 +222,7 @@ Sahota_2015_miridesap <- function() {
     # baseline so the two-compartment system begins at equilibrium; the
     # complex compartment defaults to zero before dosing.
     # ------------------------------------------------------------------
-    total_target(0)      <- c0_sap / MW_SAP
+    target_total(0)      <- c0_sap / MW_SAP
     target_peripheral(0) <- c0_sap / MW_SAP
 
     # ------------------------------------------------------------------
@@ -238,11 +238,11 @@ Sahota_2015_miridesap <- function() {
     # internalisation rate is much faster than dissociation.
     # ------------------------------------------------------------------
     d/dt(depot)             <- -ka * depot
-    d/dt(central)           <-  ka * depot - kel * central_free - k12 * central_free + k21 * peripheral1 - kint * vc * MW_CPHPC * complex
-    d/dt(peripheral1)       <-  k12 * central_free - k21 * peripheral1
-    d/dt(total_target)      <-  sap_production - kout * sap_free - kint * complex + k43 * target_peripheral * vp_sap / vc - k34 * sap_free
-    d/dt(target_peripheral) <- -k43 * target_peripheral + k34 * sap_free * vc / vp_sap
-    d/dt(complex)           <-  kon * sap_free * central_free_conc - kint * complex
+    d/dt(central)           <-  ka * depot - kel * central_unbound - k12 * central_unbound + k21 * peripheral1 - kint * vc * MW_CPHPC * complex
+    d/dt(peripheral1)       <-  k12 * central_unbound - k21 * peripheral1
+    d/dt(target_total)      <-  sap_production - kout * sap_unbound - kint * complex + k43 * target_peripheral * vp_sap / vc - k34 * sap_unbound
+    d/dt(target_peripheral) <- -k43 * target_peripheral + k34 * sap_unbound * vc / vp_sap
+    d/dt(complex)           <-  kon * sap_unbound * Cc_unbound - kint * complex
 
     f(depot) <- exp(lfdepot)
 
@@ -254,7 +254,7 @@ Sahota_2015_miridesap <- function() {
     # 1000 to convert to ng/mL).
     # ------------------------------------------------------------------
     Cc  <- central      / vc * 1000           # ng/mL (total CPHPC plasma)
-    sap <- total_target * MW_SAP * 1000       # ng/mL (total SAP plasma)
+    sap <- target_total * MW_SAP * 1000       # ng/mL (total SAP plasma)
 
     Cc  ~ prop(propSd)
     sap ~ prop(propSd_sap)

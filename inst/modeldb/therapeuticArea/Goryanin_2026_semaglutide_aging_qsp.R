@@ -127,6 +127,8 @@ Goryanin_2026_semaglutide_aging_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ksuppress_frailty_repair")
+
   ini({
     # Layer 1 -- semaglutide exposure, weight, HbA1c and nausea. Values are
     # the paper's Table 2 and the SBML listOfParameters (identical).
@@ -144,9 +146,9 @@ Goryanin_2026_semaglutide_aging_qsp <- function() {
     krep_clear <- 0.80; label("Repair-mediated damage clearance rate constant; a.u. (1/week)") # Table 2 'k_rep' 0.80 wk-1; SBML k_repair_clear = 0.8
     krep_deg <- 0.25; label("Repair-capacity decay rate constant (1/week)") # Table 2 'k_Rdeg' 0.25 wk-1; SBML k_repair_decay = 0.25
     krapa <- 0.45; label("Repair-capacity induction rate per unit drug_r; a.u. (1/week)") # Table 2 'k_Rap' 0.45 wk-1; SBML k_rapamycin = 0.45
-    kfra <- 0.30; label("Frailty induction rate constant by damage (1/week)") # S6 aging-layer RSE table 'k_F' 0.3000; S7 R5 'k_F' 0.30 wk-1; SBML k_frailty = 0.3
-    kfra_rep <- 0.50; label("Frailty suppression rate constant by repair capacity (1/week)") # S6 aging-layer RSE table 'k_Frep' 0.5000; SBML k_frailty_rep = 0.5
-    kbag <- 0.40; label("Biological-age-gap rate constant (1/week)") # S6 aging-layer RSE table 'k_B' 0.4000; SBML k_BioAgeGap = 0.4
+    kprod_frailty <- 0.30; label("Frailty induction rate constant by damage (1/week)") # S6 aging-layer RSE table 'k_F' 0.3000; S7 R5 'k_F' 0.30 wk-1; SBML k_frailty = 0.3
+    ksuppress_frailty_repair <- 0.50; label("Frailty suppression rate constant by repair capacity (1/week)") # S6 aging-layer RSE table 'k_Frep' 0.5000; SBML k_frailty_rep = 0.5
+    kprod_bioagegap <- 0.40; label("Biological-age-gap rate constant (1/week)") # S6 aging-layer RSE table 'k_B' 0.4000; SBML k_BioAgeGap = 0.4
 
     # Scenario scalars for the drug combination (time-averaged). Defaults are
     # the SBML's, which wires drug_D_ageing / drug_R_ageing into R05 / R06.
@@ -177,8 +179,8 @@ Goryanin_2026_semaglutide_aging_qsp <- function() {
     # prints k_B * DAM - 0.5 * REP. The deposited code is followed.
     d/dt(damage) <- kdam * (1 - drug_d) - krep_clear * repair * damage
     d/dt(repair) <- krapa * drug_r - krep_deg * repair
-    d/dt(frailty) <- kfra * damage - kfra_rep * repair
-    d/dt(bioagegap) <- kbag * (damage - 0.5 * repair)
+    d/dt(frailty) <- kprod_frailty * damage - ksuppress_frailty_repair * repair
+    d/dt(bioagegap) <- kprod_bioagegap * (damage - 0.5 * repair)
 
     # Layer 3 biomarkers, SBML reactions R09_CysC and R09_LEP verbatim:
     # k_prod * pot_semaglutide * (-11) - k_deg * B with pot_semaglutide = 1.

@@ -1,0 +1,13 @@
+names:
+- degradation
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: degradation.'
+source_aliases:
+- alias: deg
+  note: '`deg` -- short spelling; write `degradation`.'
+example_models:
+- Augustin_2023_warfarin_qsp.R
+- Hallow_2017_renal_bp_qsp.R
+- Ming_2017_alirocumab_qsp.R
+gloss: process word
+section: Processes

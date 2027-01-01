@@ -1,0 +1,277 @@
+---
+title: "Within-host CMV infection dynamics after allogeneic transplantation (Duke 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Within-host CMV infection dynamics after allogeneic transplantation (Duke 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Duke_2021_cmv_dynamics"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Duke_2021_cmv_dynamics"))$description`
+* Article: <https://doi.org/10.3390/v13112292> (open access; Table 1 holds the
+  population parameters of the preferred VE model 9.2).
+
+Duke and colleagues re-assayed frozen serum from the placebo arm of the historic
+randomised controlled trial of ganciclovir for the early treatment of
+cytomegalovirus (CMV) after allogeneic haematopoietic cell transplantation
+(HCT). Because placebo recipients were untreated until they reached the trial
+endpoint, the quantitative CMV DNA PCR viral loads capture the natural history
+of untreated CMV viraemia. Four mechanistic ODE model families (38 versions)
+were compared by AIC, identifiability and biological plausibility. Two "best"
+models emerged: an explicit-immune-system, no-target-cell-limitation model
+(EIS, no TC; model 6.7) with the lowest AIC, and a semi-mechanistic
+virus--effector model (VE; model 9.2) that the authors validated against trial
+risk factors and outcomes.
+
+**This article packages the VE model 9.2**, the authors' preferred model and the
+only one for which population parameter estimates are reported (Table 1). Under
+the quasi-stationary-state assumption for free virus, the model tracks only the
+viral load $V$ and a CMV-specific effector-cell pool $\hat E$ (Equation 9):
+
+$$
+\frac{dV}{dt} = r_v V - \hat E\,V, \qquad
+\frac{d\hat E}{dt} = \hat\omega\,V - \delta_E \hat E,
+$$
+
+with $\hat E(0) = 0$ fixed (model 9.2) and $V(0) = V_0$. Here $r_v$ is the net
+CMV turnover (growth) rate, $\hat\omega$ is a composite effector-response rate
+(effector proliferation times infected-cell killing, after the paper's
+rescaling $\hat E = \kappa E$, $\hat\omega = \kappa\omega$), and $\delta_E$ is
+the effector-cell death rate. Model time is **days since the last negative
+viral load after HCT** (or the first positive measurement if none was
+negative). The output `log10_viral_load` is $\log_{10} V$ in IU/mL.
+
+The initial viral load $V_0$ is bimodal: a per-subject binary covariate
+`CMV_VIREMIC_BL` (1 if CMV viraemia was already detectable at transplant /
+episode start) shifts $\log V_0$ by the covariate coefficient
+`cov_cmv_viremic_bl_virus0`, so viraemic-at-baseline subjects start higher (Methods
+2.8).
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Duke_2021_cmv_dynamics"))$meta$population
+str(pop)
+```
+
+Viral loads came from 35 placebo-arm HCT recipients; two with only undetectable
+loads were excluded, leaving 33 modelled episodes (median 7 viral loads per
+recipient, range 3--14). The CMV DNA assay had a limit of quantification of
+71.4 IU/mL and a limit of detection of 35.7 IU/mL. Observed peak viral loads
+ranged from $10^{2}$ to $10^{7.9}$ IU/mL (median $10^{4.5}$, IQR $10^{3.3}$ to
+$10^{5.7}$), and modelled episodes lasted 4.5--75 days (median 29 days). Ten of
+the 33 recipients cleared virus spontaneously.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: $dV/dt = r_v V - \hat E V$, $d\hat E/dt = \hat\omega V - \delta_E \hat E$ | VE model 9.2, quasi-steady-state free virus | Methods 2.7, Equation 9 |
+| `lkgrow_virus` | log(0.39) 1/day | Table 1, $r_v^{pop}$ = 0.39 (RSE 6.7%) |
+| `lkact_effector_virus` | log(1.1e-6) | Table 1, $\omega^{pop}$ = 1.1e-6 (RSE 40.9%) |
+| `lkdeath_effector` | log(0.014) 1/day | Table 1, $\delta_E^{pop}$ = 0.014 (RSE 39.4%) |
+| `lvirus0` | log(14.7) IU/mL | Table 1, $V_0^{pop}$ = 14.7 (RSE 23.5%) |
+| `cov_cmv_viremic_bl_virus0` | 2.3 | Table 1, $\chi_{viremic}$ = 2.3 (RSE 28.1%) |
+| `etalkgrow_virus` | 0.33^2 = 0.1089 | Table 1, $\sigma_{rv}$ = 0.33 (SD of random effects) |
+| `etalkact_effector_virus` | 4.0^2 = 16 | Table 1, $\sigma_{\omega}$ = 4.0 |
+| `etalkdeath_effector` | 1.3^2 = 1.69 | Table 1, $\sigma_{\delta_E}$ = 1.3 |
+| `etalvirus0` | 0.88^2 = 0.7744 | Table 1, $\sigma_{V_0}$ = 0.88 |
+| `addSd` | 0.43 | Table 1, measurement error $\sigma_v$ = 0.43 (RSE 4.1%) |
+| Initial conditions | $V(0) = V_0$, $\hat E(0) = 0$ | Methods 2.7 and Results 3.4 (model 9.2 fixes $\hat E_0 = 0$) |
+| Covariate on $V_0$ | $V_{i,0} = V_0^{pop} e^{\eta_i + \chi_{viremic}}$ | Methods 2.8 |
+
+# Typical-value dynamics and reported quantities
+
+The typical (median) subject who is **not** viraemic at baseline. Viral loads
+decline below the assay limit late in the episode, where solver error on a
+tiny $V$ can turn `log10_viral_load` into `NaN`; a tight tolerance avoids this.
+
+```{r typical}
+mod <- rxode2::rxode(readModelDb("Duke_2021_cmv_dynamics"))
+
+solve_typical <- function(cmv_viremic_bl) {
+  ev <- rxode2::et(seq(0, 100, by = 0.25)) |>
+    as.data.frame() |>
+    mutate(evid = 0L, amt = 0, cmt = "virus", CMV_VIREMIC_BL = cmv_viremic_bl)
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame",
+                    atol = 1e-14, rtol = 1e-12),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+typ0 <- solve_typical(0)
+typ1 <- solve_typical(1)
+
+peak_log10 <- max(typ0$log10_viral_load, na.rm = TRUE)
+peak_day <- typ0$time[which.max(typ0$log10_viral_load)]
+th <- mod$theta
+doubling_time <- log(2) / exp(th[["lkgrow_virus"]])          # ln2 / rv
+effector_halflife <- log(2) / exp(th[["lkdeath_effector"]])  # ln2 / deltaE
+v0_ratio <- typ1$virus[1] / typ0$virus[1]           # exp(chi_viremic)
+
+c(peak_log10 = peak_log10, peak_day = peak_day,
+  doubling_time_days = doubling_time,
+  effector_halflife_days = effector_halflife,
+  v0_viremic_ratio = v0_ratio)
+```
+
+These reproduce the paper's reported quantities: a viral doubling time of
+**1.77 days** (Results 3.4, from $r_v = 0.39$), an effector-cell half-life of
+**50 days** ($\ln 2 / \delta_E$, Results 3.4), a typical peak viral load within
+the observed median of $10^{4.5}$ IU/mL, and a bimodal $V_0$ in which viraemic-
+at-baseline subjects start $e^{2.3} \approx 10$-fold higher (Methods 2.8).
+
+```{r typical-check}
+stopifnot(
+  # Deterministic algebraic identities (tight): doubling time and effector
+  # half-life are exact functions of the Table 1 typical values.
+  abs(doubling_time - log(2) / 0.39) < 1e-6,
+  abs(effector_halflife - log(2) / 0.014) < 1e-6,
+  abs(v0_ratio - exp(2.3)) < 1e-6,
+  # Typical peak lands inside the observed peak-load envelope (10^3.3-10^5.7).
+  peak_log10 > 3.3, peak_log10 < 5.7,
+  # The peak occurs within the modelled-episode window and the episode then
+  # declines (slow clearance), not a monotone climb.
+  peak_day > 5, peak_day < 75,
+  tail(typ0$log10_viral_load, 1) < peak_log10
+)
+```
+
+```{r typical-fig, fig.cap = "Typical-subject CMV viral-load trajectories (VE model 9.2): a subject undetectable at transplant (CMV_VIREMIC_BL = 0) and one already viraemic (= 1). Grow-then-clear natural history, reproducing the shape in Duke 2021 Figure 10."}
+bind_rows(
+  typ0 |> transmute(time, log10_viral_load, baseline = "Undetectable at transplant"),
+  typ1 |> transmute(time, log10_viral_load, baseline = "Viraemic at transplant")
+) |>
+  ggplot(aes(time, log10_viral_load, colour = baseline)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = log10(35.7), linetype = "dashed") +
+  labs(x = "Days since episode start", y = "log10 CMV viral load (IU/mL)",
+       colour = NULL, caption = "Dashed line: assay limit of detection (35.7 IU/mL)") +
+  theme_bw()
+```
+
+# Virtual cohort: heterogeneity and the peak-load distribution
+
+The between-subject variability is large (notably $\sigma_\omega = 4.0$ on the
+log scale), which is what lets the model recapitulate the four observed kinetic
+patterns -- rapid growth, slowed growth, partial clearance and complete
+clearance (Duke 2021 Figures 2--3). A 200-subject virtual cohort (not viraemic
+at baseline) is simulated with common random numbers.
+
+```{r cohort}
+rxode2::rxSetSeed(20211101)
+n_sub <- 200L
+
+ev_cohort <- rxode2::et(seq(0, 100, by = 0.5)) |>
+  rxode2::et(id = 1:n_sub) |>
+  as.data.frame() |>
+  mutate(evid = 0L, amt = 0, cmt = "virus", CMV_VIREMIC_BL = 0)
+
+sim <- withCallingHandlers(
+  rxode2::rxSolve(mod, ev_cohort, returnType = "data.frame",
+                  atol = 1e-14, rtol = 1e-12),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE) ||
+        grepl("number of", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
+
+peaks <- sim |>
+  group_by(id) |>
+  summarise(peak_log10 = max(log10_viral_load, na.rm = TRUE), .groups = "drop") |>
+  filter(is.finite(peak_log10))
+
+peak_q <- quantile(peaks$peak_log10, c(0.25, 0.5, 0.75))
+peak_q
+```
+
+The simulated peak-viral-load distribution is compared against the values Duke
+2021 reports for the 33 observed episodes (median $10^{4.5}$, IQR $10^{3.3}$ to
+$10^{5.7}$). Per this library's convention, the comparison is on the **centre
+and robust quantiles**, not the extremes of a random cohort:
+
+```{r cohort-check}
+stopifnot(
+  # Median simulated peak near the observed median of 4.5 log10 IU/mL.
+  abs(peak_q[["50%"]] - 4.5) < 1.2,
+  # Interquartile spread overlaps the observed IQR (3.3-5.7); the simulated
+  # cohort is at least as heterogeneous as the data.
+  peak_q[["25%"]] > 2.5, peak_q[["75%"]] < 8.0,
+  (peak_q[["75%"]] - peak_q[["25%"]]) > 0.8
+)
+```
+
+```{r cohort-fig, fig.cap = "Fifteen representative simulated CMV viral-load trajectories, showing the rapid-growth, slowed-growth, partial-clearance and complete-clearance patterns of Duke 2021 Figures 2-3."}
+show_ids <- sort(sample(unique(sim$id), 15))
+sim |>
+  filter(id %in% show_ids) |>
+  ggplot(aes(time, log10_viral_load, group = id)) +
+  geom_line(alpha = 0.6, colour = "steelblue") +
+  geom_hline(yintercept = log10(35.7), linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 9)) +
+  labs(x = "Days since episode start", y = "log10 CMV viral load (IU/mL)",
+       caption = "Dashed line: assay limit of detection (35.7 IU/mL)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Only the VE model 9.2 is packaged.** The paper also identifies the EIS,
+  no-TC model 6.7 (Equation 10) as a low-AIC "best" model, but reports only
+  individual empirical Bayes estimates for it (Table A6), with no population
+  typical values, and its narrative is that several of its parameters
+  ($\hat\beta$, $\hat\kappa$) are non-identifiable (RSE% well above 50). A
+  population model for 6.7 cannot be reconstructed from what the paper prints
+  without inventing values, so it is not packaged. The VE model 9.2 is the
+  authors' preferred, clinically validated model and has full population
+  estimates (Table 1).
+* **IIV convention.** Table 1's "Standard deviation of the random effects
+  $\sigma_\theta$" is the log-scale $\omega$ (an SD); each `eta*` variance is
+  its square. The spread is corroborated by the Table A8 individual estimates
+  (e.g. $V_0$ 5.3--411, $\omega$ 3.7e-9 to 1.6e-3).
+* **Composite parameter.** `lkact_effector_virus` is the rescaled composite
+  $\hat\omega = \kappa\omega$ (effector proliferation times infected-cell
+  killing); its value 1.1e-6 (`log(1.1e-6) = -13.72`) comes from Table 1 and is
+  a legitimate derived value that the automated source-trace cannot match
+  because of the scientific-notation formatting.
+* **Residual error** is additive on $\log_{10}$ viral load ($\sigma_v = 0.43$,
+  Table 1), matching the paper's observation model
+  $\log_{10} y = \log_{10} V + \varepsilon_V$, $\varepsilon_V \sim N(0,
+  \sigma_v^2)$.
+* **Covariate `CMV_VIREMIC_BL`** was ratified by the maintainers as a new
+  canonical for a detectable-vs-undetectable baseline-viraemia binary (distinct
+  from the high/low-threshold `CMVDNA_HIGH` on the same kind of assay). The
+  effect parameter uses the library's covariate-effect grammar
+  `cov_<cov>_<param>` (`cov_cmv_viremic_bl_virus0`); a review directive to prefix it
+  `cov_` instead could not be adopted here because the current
+  `checkModelConventions()` classifies covariate-effect parameters by the `cov_`
+  prefix and a `cov_`-prefixed theta is an unregistered-parameter build error.
+  The name should be revisited if that convention changes.
+* **`lkgrow_virus`** reuses an established (if unregistered) library parameter name for a
+  net viral growth rate; `checkModelConventions()` emits a grandfathered
+  "collision" warning against the unrelated `vmax_exp_finf`, which is a known
+  limitation of the loose near-miss matcher, not a real conflict.
+* **Species / population.** Human allogeneic HCT recipients (adult and
+  paediatric; demographics not tabulated in this analysis).
+* **Left-censoring.** The authors fitted below-detection loads with Monolix's
+  left-censored likelihood; this packaged model carries the structural and
+  variability parameters, not the censoring mechanism, which is a fitting-time
+  concern.

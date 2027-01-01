@@ -102,9 +102,9 @@ Romano_2021_chloroquine <- function() {
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability (unitless)") # Table S11 $THETA(12) (1) FIX
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on all clearances (unitless)") # Table S11 $PK (WT/70)**0.75 on Q2, CL, Q, Q1
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on all volumes (unitless)") # Table S11 $PK (WT/70)**1 on V2, V3, V4, V5
 
     lkp_lung <- fixed(log(50))
@@ -124,8 +124,8 @@ Romano_2021_chloroquine <- function() {
   })
   model({
     # Table S11 $PK: fixed allometry, reference weight 70 kg
-    wtcl <- (WT / 70)^e_wt_cl
-    wtv <- (WT / 70)^e_wt_vc
+    wtcl <- (WT / 70)^cov_wt_cl
+    wtv <- (WT / 70)^cov_wt_vc
 
     mtt <- exp(lmtt)
     cl <- exp(lcl) * wtcl

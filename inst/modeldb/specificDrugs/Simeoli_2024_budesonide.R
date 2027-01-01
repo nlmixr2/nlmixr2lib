@@ -70,12 +70,12 @@ Simeoli_2024_budesonide <- function() {
     ld2 <- log(7.95); label("Duration of the zero-order absorption D2 (h)") # Table S1: D2 = theta5 = 7.95 (11.2%)
     lka <- log(11.7); label("First-order absorption rate constant Ka (1/h)") # Table S1: Ka = theta6 = 11.7 (37.0%); unit printed '(h)'
     ltlag <- log(0.91); label("Lag time of the zero-order absorption ALAG2 (h)") # Table S1: ALAG2 = theta9 = 0.91 (3.8%); on the zero-order arm per Methods/Fig 2
-    logitffo_mix1 <- qlogis(1 - 0.50); label("Logit of the first-order fraction F1 = 1 - F2, prevalent first-order class (unitless)") # Table S1: F2 (group with prevalent first-order absorption) = theta8 = 0.50 (32.6%)
-    logitffo_mix2 <- qlogis(1 - 0.94); label("Logit of the first-order fraction F1 = 1 - F2, prevalent zero-order class (unitless)") # Table S1: F2 (group with prevalent zero-order absorption) = theta7 = 0.94 (1.2%)
+    logitf_first_order_prevalent_first <- qlogis(1 - 0.50); label("Logit of the first-order fraction F1 = 1 - F2, prevalent first-order class (unitless)") # Table S1: F2 (group with prevalent first-order absorption) = theta8 = 0.50 (32.6%)
+    logitf_first_order_prevalent_zero <- qlogis(1 - 0.94); label("Logit of the first-order fraction F1 = 1 - F2, prevalent zero-order class (unitless)") # Table S1: F2 (group with prevalent zero-order absorption) = theta7 = 0.94 (1.2%)
 
     # Allometric exponents fixed in the Table S1 equations
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/73) on CL/F and Q/F (unitless)") # Table S1 equations: (Weight/73)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/73) on V2/F and V3/F (unitless)") # Table S1 equations: (Weight/73)^1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/73) on CL/F and Q/F (unitless)") # Table S1 equations: (Weight/73)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/73) on V2/F and V3/F (unitless)") # Table S1 equations: (Weight/73)^1
 
     # IIV: omega^2 values from Table S1 (CV% in brackets = sqrt(exp(omega^2) - 1))
     etalcl ~ 0.878 # Table S1: IIV CL/F omega^2 = 0.878 (17.1%) [118.6%]
@@ -90,17 +90,17 @@ Simeoli_2024_budesonide <- function() {
 
   model({
     # Individual parameters; allometric scaling to 73 kg (Table S1 equations)
-    cl <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 73)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 73)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 73)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 73)^cov_wt_vc_vp
     ka <- exp(lka)
     d2 <- exp(ld2)
     tlag <- exp(ltlag)
 
     # First-order fraction F1 = 1 - F2 for the dose's absorption class
-    ffo <- expit(logitffo_mix1) * (1 - MIX_ZERO_ORDER_ABS) +
-      expit(logitffo_mix2) * MIX_ZERO_ORDER_ABS
+    ffo <- expit(logitf_first_order_prevalent_first) * (1 - MIX_ZERO_ORDER_ABS) +
+      expit(logitf_first_order_prevalent_zero) * MIX_ZERO_ORDER_ABS
 
     kel <- cl / vc
     k12 <- q / vc

@@ -13,7 +13,7 @@ Salem_2014_efavirenz <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("age50_cl", "ltvf_liq", "tm50_f")
 
   compartmentData <- list(
     depot = list(analyte = "efavirenz", units = "mg", specimen = "administration site", verified = FALSE),
@@ -91,19 +91,19 @@ Salem_2014_efavirenz <- function() {
     # Maturation form: cl_mat = PNA^hill_cl / (PNA^hill_cl + tm50_cl^hill_cl)
     # Salem 2014 Results paragraph 2 + equation following Results paragraph 3:
     # "CL/F = 11.2 * (WT/70)^0.75 * [AGE^3.4 / (AGE^3.4 + 4.6^3.4)] * 0.49^GTflag"
-    tm50_cl  <- 4.6;        label("Maturation half-life for CL/F; age at 50% mature CL/F (month)")   # Salem 2014 Table 2 final TM50,CL = 4.6 months (RSE 8.6%; 90% CI 3.9-5.3)
+    age50_cl  <- 4.6;        label("Maturation half-life for CL/F; age at 50% mature CL/F (month)")   # Salem 2014 Table 2 final TM50,CL = 4.6 months (RSE 8.6%; 90% CI 3.9-5.3)
     lhill_cl <- log(3.4);   label("Hill coefficient for the sigmoid Emax maturation of CL/F (unitless)") # Salem 2014 Table 2 final H = 3.4 (RSE 8.1%; 90% CI 2.9-3.9)
 
     # ---- CYP2B6-516 T/T genotype effect on CL/F ----
     # CL/F is multiplied by 0.49 when the subject is CYP2B6-516 T/T (51% reduction).
     # Encoded as a log-shift on lcl that is gated by the binary T/T indicator
     # derived inline from SNP_CYP2B6_RS3745274_T_COUNT >= 2.
-    e_cyp2b6_tt_cl <- log(0.49); label("Log-ratio of T/T CL/F vs non-T/T; 51% reduction (unitless)") # Salem 2014 Table 2 final CYP2B6 T/T GT = 0.49 (RSE 11.5%; 90% CI 0.40-0.58); log(0.49) = -0.7133
+    cov_cyp2b6_tt_cl <- log(0.49); label("Log-ratio of T/T CL/F vs non-T/T; 51% reduction (unitless)") # Salem 2014 Table 2 final CYP2B6 T/T GT = 0.49 (RSE 11.5%; 90% CI 0.40-0.58); log(0.49) = -0.7133
 
     # ---- Fixed allometric exponents on body weight (Salem 2014 Methods 'Development of the covariate model' paragraph 3) ----
     # "The exponents in the allometric model were fixed to 0.75 and 1 for CL/F and V/F, respectively."
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)")        # Salem 2014 Methods 'Development of the covariate model' paragraph 3
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent of (WT/70) on V/F (unitless)")         # Salem 2014 Methods 'Development of the covariate model' paragraph 3
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)")        # Salem 2014 Methods 'Development of the covariate model' paragraph 3
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent of (WT/70) on V/F (unitless)")         # Salem 2014 Methods 'Development of the covariate model' paragraph 3
 
     # ---- Bioavailability: oral liquid (suspension or solution) vs capsule (reference) ----
     # Salem 2014 Results paragraph 4 + equation following: "F_solution_and_suspension = 0.79 * [AGE/(AGE+10.6)]"
@@ -159,13 +159,13 @@ Salem_2014_efavirenz <- function() {
     # 2. Maturation of CL/F: sigmoid Emax in postnatal age (months).
     #    Maturation = PNA^hill_cl / (PNA^hill_cl + tm50_cl^hill_cl)
     hill_cl       <- exp(lhill_cl)
-    maturation_cl <- PNA^hill_cl / (PNA^hill_cl + tm50_cl^hill_cl)
+    maturation_cl <- PNA^hill_cl / (PNA^hill_cl + age50_cl^hill_cl)
 
     # 3. Individual PK parameters with fixed-exponent allometric weight scaling
     #    (reference WT = 70 kg), maturation, and CYP2B6 T/T genotype effect.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + e_cyp2b6_tt_cl * is_tt) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc)                          * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_cyp2b6_tt_cl * is_tt) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc)                          * (WT / 70)^cov_wt_vc
 
     # 4. Micro-constants
     kel <- cl / vc

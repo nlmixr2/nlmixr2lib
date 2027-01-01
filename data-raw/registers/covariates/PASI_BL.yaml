@@ -24,6 +24,7 @@ source_aliases:
 example_models:
 - RodriguezFernandez_2024_secukinumab.R
 - Sun_2005_efalizumab.R
+- Shmarov_2022_psoriasis_uvb_qsp.R
 notes: 'Reference: in the founding model it is not centred; it sets the individual
   baseline directly (`rbase <- PASI_BL + etarbase`, the Dansirikul 2008 B2 method).
   Reference values observed: 11.6 +/- 5.8 (range 2-27.5) in Rodriguez-Fernandez 2024.

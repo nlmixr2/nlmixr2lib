@@ -152,9 +152,9 @@ Moein_2024_apitolisib_human <- function() {
     # time base of this file (168 h per week, the same factor Online
     # Resource 2 part II uses in the opposite direction).
     # ------------------------------------------------------------------
-    lp      <- log(0.0097 / 168); label("Net tumor growth rate constant p; Kg in the paper; = 0.0097 1/week (1/h)")                  # Table 4: Kg = 0.0097 1/week (RSE 20.7%)
+    lkgrow      <- log(0.0097 / 168); label("Net tumor growth rate constant p; Kg in the paper; = 0.0097 1/week (1/h)")                  # Table 4: Kg = 0.0097 1/week (RSE 20.7%)
     lkkill    <- log(0.0142 / 168); label("Maximum tumor shrinkage rate constant kmax; = 0.0142 1/week (1/h)")         # Table 4: Kmax = 0.0142 1/week (RSE 43.9%)
-    lki50    <- log(58.0);         label("Percent pAkt inhibition giving 50% of kmax, ki50; % pAkt inhibition (%)")      # Table 4: KI50 = 58.0 %pAkt inhibition (RSE 34.3%)
+    lec50_pakt_inhibition    <- log(58.0);         label("Percent pAkt inhibition giving 50% of kmax, ki50; % pAkt inhibition (%)")      # Table 4: KI50 = 58.0 %pAkt inhibition (RSE 34.3%)
     lhill_ks <- log(6.52);         label("Sigmoidicity factor of the pAkt-inhibition/shrinkage curve, gamma2 (unitless)") # Table 4: gamma2 = 6.52 (RSE 101.4%)
 
     # Baseline tumor size. The authors used each patient's OWN observed
@@ -187,9 +187,9 @@ Moein_2024_apitolisib_human <- function() {
     etalka   ~ fixed(2.09);    # Results Sect. 3.1.2: IIV ka variance = 2.09 (RSE 16.4%, shrinkage 13.2%)
     etalic50 ~ fixed(0.296);   # Table 2: IIV IC50 variance = 0.296 (RSE 44.3%, shrinkage 15.5%)
 
-    etalp      ~ 0.668;          # Table 4: IIV Kg variance = 0.668 (RSE 34.9%, Variability 81.7%, shrinkage 37.9%)
+    etalkgrow      ~ 0.668;          # Table 4: IIV Kg variance = 0.668 (RSE 34.9%, Variability 81.7%, shrinkage 37.9%)
     etalkkill    ~ 0.377;          # Table 4: IIV Kmax variance = 0.377 (RSE 44.6%, Variability 61.4%, shrinkage 55.8%)
-    etalki50    ~ fixed(0.0225);  # Table 4: IIV KI50 variance = 0.0225 -- Online Resource 1 Sect. II held it at a small value (0.0225) to enhance the numerical estimation capability
+    etalec50_pakt_inhibition    ~ fixed(0.0225);  # Table 4: IIV KI50 variance = 0.0225 -- Online Resource 1 Sect. II held it at a small value (0.0225) to enhance the numerical estimation capability
     etalhill_ks ~ fixed(0.0225);  # Table 4: IIV gamma2 variance = 0.0225 -- same rationale as etalki50
 
     # ------------------------------------------------------------------
@@ -218,9 +218,9 @@ Moein_2024_apitolisib_human <- function() {
     ic50         <- exp(lic50 + etalic50)
     kin          <- exp(lkin)
     hill_pakt    <- exp(lhill_pakt)
-    p            <- exp(lp + etalp)
+    kgrow            <- exp(lkgrow + etalkgrow)
     kmax         <- exp(lkkill + etalkkill)
-    ki50         <- exp(lki50 + etalki50)
+    ec50_pakt_inhibition         <- exp(lec50_pakt_inhibition + etalec50_pakt_inhibition)
     hill_ks      <- exp(lhill_ks + etalhill_ks)
     rbase_tumor  <- exp(lrbase_tumor)
 
@@ -259,8 +259,8 @@ Moein_2024_apitolisib_human <- function() {
     # IF (R.LT.0) R = 0") so a transient overshoot of %pAkt above baseline
     # cannot produce a negative base for the non-integer power below.
     inhib_pakt_pct <- max(0, 100 - pakt)
-    ks <- kmax * inhib_pakt_pct^hill_ks / (ki50^hill_ks + inhib_pakt_pct^hill_ks)
-    d/dt(tumor_size) <- p * tumor_size - ks * tumor_size
+    ks <- kmax * inhib_pakt_pct^hill_ks / (ec50_pakt_inhibition^hill_ks + inhib_pakt_pct^hill_ks)
+    d/dt(tumor_size) <- kgrow * tumor_size - ks * tumor_size
     tumor_size(0)    <- rbase_tumor                                 # mm (RECIST SLD)
 
     # ----- 5. Observations (three independent endpoints) ----------------

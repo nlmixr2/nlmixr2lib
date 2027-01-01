@@ -136,9 +136,9 @@ bl_btk <- mod$theta[["bl_btk"]]
 mass_balance <- tibble::tibble(
   Tissue = c("PBMC", "Lymph node", "Bone marrow"),
   `Max abs. deviation from baseline (nmol/L)` = c(
-    max(abs(mb$btk_total_pbmc - bl_btk)),
-    max(abs(mb$btk_total_ln - bl_btk)),
-    max(abs(mb$btk_total_bm - bl_btk))
+    max(abs(mb$btk_pbmc_total - bl_btk)),
+    max(abs(mb$btk_ln_total - bl_btk)),
+    max(abs(mb$btk_bm_total - bl_btk))
   )
 )
 knitr::kable(mass_balance, digits = 10)

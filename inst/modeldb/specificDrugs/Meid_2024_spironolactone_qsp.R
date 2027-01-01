@@ -232,6 +232,51 @@ Meid_2024_spironolactone_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lintake_sodium",
+    "lsf_mr_abundance",
+    "hyperaldo",
+    "tkelvin",
+    "kinfusion",
+    "norm_na_intake",
+    "norm_aldo",
+    "norm_plasma_k",
+    "nom_intracellular_k_conc",
+    "principal_cell_intracellular_na",
+    "nephrons_ref",
+    "cnt_diameter",
+    "cnt_length",
+    "dct_diameter",
+    "dct_length",
+    "ccd_diameter",
+    "ccd_length",
+    "sv_cnt",
+    "sv_dct",
+    "sv_ccd",
+    "principal_fraction_cnt",
+    "principal_fraction_ccd",
+    "dct_volume",
+    "cnt_volume",
+    "ccd_volume",
+    "cnt_water_reabs_fraction",
+    "ccd_water_reabs_fraction",
+    "norm_na_reabsorption_mcd",
+    "k_reabsorption_mcd_rate0",
+    "baseline_k_luminal_permeability",
+    "k_basolateral_permeability",
+    "j_na_active_max",
+    "luminal_potential_difference",
+    "basolateral_potential_difference",
+    "m_k_aldo",
+    "m_na_aldo",
+    "aldo_ksec_scale",
+    "m_plasmak_mcd",
+    "m_na_mcd",
+    "v1_spiro",
+    "v2_canrenone",
+    "spiro_fmetabolized"
+  )
+
   ini({
     # ===================================================================
     # ESTIMATED / INDIVIDUALISED PARAMETERS
@@ -276,7 +321,7 @@ Meid_2024_spironolactone_qsp <- function() {
     # sodium reabsorption N * (Na_out_LoH * 0.5 - Nain / N) = 0.625 =
     # norm_Na_reabsorption_MCD. Inside the Section 4.3.2 range
     # [0.01; 0.17] mEq/min.
-    lnain <- log(0.0694444444444444); label("Dietary sodium intake Nain (mEq/min)") # derived from Meid 2024 Appendix C norm_Na_intake / Na_out_loH0 / norm_Na_reabsorption_MCD; inside the Section 4.3.2 range [0.01; 0.17]
+    lintake_sodium <- log(0.0694444444444444); label("Dietary sodium intake Nain (mEq/min)") # derived from Meid 2024 Appendix C norm_Na_intake / Na_out_loH0 / norm_Na_reabsorption_MCD; inside the Section 4.3.2 range [0.01; 0.17]
 
     # Derivation: Appendix C prints K_init = 63 mEq and norm_plasma_K =
     # 0.0042 mEq/mL, and defines plasma_K = K / V_ecf. The printed
@@ -289,7 +334,7 @@ Meid_2024_spironolactone_qsp <- function() {
     # Appendix C prints MR_value_init = 1 and Section 4.3.2 gives the
     # global-SA range as "factors for mineral corticoid receptor
     # abundance [0.8; 1.2]" -- a multiplicative factor centred on 1.
-    lmr <- log(1); label("Mineralocorticoid-receptor abundance factor MR; 1 = normal (unitless)") # Meid 2024 Appendix C MR_value_init = 1; Section 4.3.2 range [0.8; 1.2] confirms the factor is centred on 1
+    lsf_mr_abundance <- log(1); label("Mineralocorticoid-receptor abundance factor MR; 1 = normal (unitless)") # Meid 2024 Appendix C MR_value_init = 1; Section 4.3.2 range [0.8; 1.2] confirms the factor is centred on 1
 
     # Figure A4 caption: "The nominal (starting) value of the latter is
     # set to zero in case of no hyperaldosteronism (A) or set to 0.1 in
@@ -326,7 +371,7 @@ Meid_2024_spironolactone_qsp <- function() {
     norm_aldo                <- fixed(0.49); label("Reference plasma aldosterone concentration; units not stated in the source; the value is 0.49 (not stated)")                            # Meid 2024 Appendix C `norm_Aldo = 0.49`
     norm_plasma_k            <- fixed(0.0042); label("Reference plasma potassium concentration; 4.2 mmol/L (mEq/mL)")                # Meid 2024 Appendix C `norm_plasma_K = 0.0042`; Section 2 states this was FIXED to the population-typical value to reduce model complexity
     nom_intracellular_k_conc <- fixed(150); label("Reference intracellular potassium concentration (mEq/L)")                         # Meid 2024 Appendix C `nom_intracellular_K_conc = 150`
-    v_ic                     <- fixed(25000); label("Intracellular fluid volume (mL)")                                               # Meid 2024 Appendix C `V_ic = 25000`
+    v_intracellular                     <- fixed(25000); label("Intracellular fluid volume (mL)")                                               # Meid 2024 Appendix C `V_ic = 25000`
     principal_cell_intracellular_na <- fixed(0.008); label("Principal-cell intracellular sodium concentration (mEq/mL)")             # Meid 2024 Appendix C `principal_cell_intracellular_Na = 0.008`
 
     # Derivation: Appendix C prints no nephron count, but three printed
@@ -418,9 +463,9 @@ Meid_2024_spironolactone_qsp <- function() {
     # and the uncapped 131% estimate is recorded in the comment.
     # ===================================================================
     etalkin  ~ 0.49469624    # Meid 2024 Section 2: Kin CV = 131%, capped to 80% in the application -> log(1 + 0.80^2) = 0.49469624
-    etalnain ~ 0.00270035    # Meid 2024 Section 2: Nain CV = 5.2% -> log(1 + 0.052^2) = 0.00270035
+    etalintake_sodium ~ 0.00270035    # Meid 2024 Section 2: Nain CV = 5.2% -> log(1 + 0.052^2) = 0.00270035
     etalv_ecf ~ log(1 + 0.18^2)  # Meid 2024 Section 2: V_ecf CV = 18%
-    etalmr   ~ 0.49469624    # Meid 2024 Section 2: MR CV = 131%, capped to 80% in the application -> log(1 + 0.80^2) = 0.49469624
+    etalsf_mr_abundance   ~ 0.49469624    # Meid 2024 Section 2: MR CV = 131%, capped to 80% in the application -> log(1 + 0.80^2) = 0.49469624
     etahyperaldo ~ log(1 + 0.36^2)  # Meid 2024 Section 2: hyperaldo_effect CV = 36%; inert while the typical value is 0 (see the hyperaldo note above)
 
     # ===================================================================
@@ -443,9 +488,9 @@ Meid_2024_spironolactone_qsp <- function() {
     #    exp(eta.hyperaldo_effect)` (multiplicative IIV on the fifth).
     # -------------------------------------------------------------------
     kin   <- exp(lkin + etalkin)
-    nain  <- exp(lnain + etalnain)
+    intake_sodium  <- exp(lintake_sodium + etalintake_sodium)
     v_ecf <- exp(lv_ecf + etalv_ecf)
-    mr    <- exp(lmr + etalmr)
+    sf_mr_abundance    <- exp(lsf_mr_abundance + etalsf_mr_abundance)
     hyperaldo_effect <- hyperaldo * exp(etahyperaldo)
 
     # -------------------------------------------------------------------
@@ -491,7 +536,7 @@ Meid_2024_spironolactone_qsp <- function() {
     # 4. Potassium pools and intracellular shift.
     # -------------------------------------------------------------------
     plasma_k              <- k_ecf / v_ecf
-    intracellular_k_conc  <- intracellular_k / v_ic
+    intracellular_k_conc  <- intracellular_k / v_intracellular
     intracellular_potassium_flux <-
       q_k_intracellular *
       (plasma_k - norm_plasma_k - (intracellular_k_conc - nom_intracellular_k_conc))
@@ -506,10 +551,10 @@ Meid_2024_spironolactone_qsp <- function() {
     aldo <- max(
       0,
       norm_aldo * exp(m_k_aldo * (plasma_k - norm_plasma_k)) +
-        max(0, exp(-m_na_aldo * (nain - norm_na_intake)) - 1) +
+        max(0, exp(-m_na_aldo * (intake_sodium - norm_na_intake)) - 1) +
         hyperaldo_effect
     )
-    aldo_effect_on_k_secretion <- mra_effect * mr * max(0, 1 + aldo_ksec_scale * (aldo - norm_aldo))
+    aldo_effect_on_k_secretion <- mra_effect * sf_mr_abundance * max(0, 1 + aldo_ksec_scale * (aldo - norm_aldo))
 
     # -------------------------------------------------------------------
     # 6. Glomerulus and proximal tubule / loop of Henle. Potassium is
@@ -519,7 +564,7 @@ Meid_2024_spironolactone_qsp <- function() {
     filtered_k              <- max(0, sngfr * plasma_k)
     filtered_na             <- sngfr * (norm_plasma_na / 1000)
     max_pt_loh_reabsorption <- filtered_na * 0.96
-    na_out_loh              <- max(nain / (1 - 0.95) / number_of_nephrons, filtered_na - max_pt_loh_reabsorption)
+    na_out_loh              <- max(intake_sodium / (1 - 0.95) / number_of_nephrons, filtered_na - max_pt_loh_reabsorption)
     eta_pt_loh              <- (filtered_na - na_out_loh) / filtered_na
     k_reabsorption_pt_loh   <- eta_pt_loh * filtered_k
     pt_loh_k_out            <- filtered_k - k_reabsorption_pt_loh
@@ -613,7 +658,7 @@ Meid_2024_spironolactone_qsp <- function() {
     #     whole-body urinary potassium excretion rate.
     # -------------------------------------------------------------------
     k_mcd_effect       <- max(0, exp(m_plasmak_mcd * ((norm_plasma_k - plasma_k) / norm_plasma_k)) - 1)
-    na_reabsorption_mcd <- max(0, na_out_loh * 0.5 - nain / number_of_nephrons)
+    na_reabsorption_mcd <- max(0, na_out_loh * 0.5 - intake_sodium / number_of_nephrons)
     k_secretion_mcd    <- max(0, (norm_na_reabsorption_mcd / number_of_nephrons - na_reabsorption_mcd) * m_na_mcd)
     k_reabsorption_mcd_rate <- k_reabsorption_mcd_rate0 + k_mcd_effect + k_secretion_mcd
     k_reabsorption_cd  <- min(k_reabsorption_mcd_rate, ccd_k_out)
@@ -667,7 +712,7 @@ Meid_2024_spironolactone_qsp <- function() {
     #     All spironolactone / canrenone states start at zero.
     # -------------------------------------------------------------------
     k_ecf(0)                <- v_ecf * norm_plasma_k
-    intracellular_k(0)      <- v_ic * nom_intracellular_k_conc
+    intracellular_k(0)      <- v_intracellular * nom_intracellular_k_conc
     dct_luminal_k_amount(0) <- 0.000000005836802
     cnt_luminal_k_amount(0) <- 0.00000001527986
     ccd_luminal_k_amount(0) <- 0.00000003744125

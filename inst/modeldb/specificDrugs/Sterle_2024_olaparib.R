@@ -72,7 +72,7 @@ Sterle_2024_olaparib <- function() {
     lka_depot2 <- log(0.598); label("First-order absorption rate constant, capsule formulation (1/h)") # Table 2: Ka capsule pop = 0.598 /h (RSE 17%)
     lcl <- log(5.95); label("Apparent clearance CL/F at age 64.5 years (L/h)") # Table 2: Cl/Fpop = 5.95 L/h (RSE 5.63%)
     lvc <- log(49.8); label("Apparent volume of distribution V/F (L)") # Table 2: V/Fpop = 49.8 L (RSE 11.3%)
-    e_age_cl <- -0.957; label("Exponent of the (AGE / 64.5 years) power effect on CL/F (unitless)") # Table 2: 'beta Cl-logt(Age)' = -0.957 (RSE 26.3%)
+    cov_age_cl <- -0.957; label("Exponent of the (AGE / 64.5 years) power effect on CL/F (unitless)") # Table 2: 'beta Cl-logt(Age)' = -0.957 (RSE 26.3%)
 
     # Log-normal IIV (Methods: Param_i = Param_pop * exp(eta)); Table 2 gives
     # CV% = sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2).
@@ -85,7 +85,7 @@ Sterle_2024_olaparib <- function() {
   model({
     ka <- exp(lka)
     ka_depot2 <- exp(lka_depot2)
-    cl <- exp(lcl + etalcl) * (AGE / 64.5)^e_age_cl
+    cl <- exp(lcl + etalcl) * (AGE / 64.5)^cov_age_cl
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

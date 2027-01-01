@@ -88,9 +88,9 @@ nonobese patients only through lean body weight and fat mass.
 | Parameterisation on unbound concentration | -- | Methods, 'Pharmacokinetic model development' |
 | `lcl` | log(17.9) L/h | Table 2, CL |
 | `lvc` | log(22.9) L at LBW 64.3 kg | Table 2, V1 |
-| `e_ffm_vc` | 1 (fixed) | Table 2, Exponent V1 |
+| `cov_ffm_vc` | 1 (fixed) | Table 2, Exponent V1 |
 | `lq` | log(56.8) L/h at LBW 64.3 kg | Table 2, Q |
-| `e_ffm_q` | 0.75 (fixed) | Table 2, Exponent Q |
+| `cov_ffm_q` | 0.75 (fixed) | Table 2, Exponent Q |
 | `lvp` | log(34.3) L at LBW 64.3 kg, FM 41.5 kg | Table 2, V2 |
 | `f_ffm_vp` | 0.764 | Table 2, R; Results ('23.6% ... depend on FM') |
 | LBW/FM equation for V2 | -- | Table 2 footnote; authors' mrgsolve code `V2=TVV2*((LBW/64.3)*R+(FM/41.5)*(1-R))` |
@@ -105,7 +105,7 @@ nonobese patients only through lean body weight and fat mass.
 | `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalbmax_pb` | 21.9, 40.1, 54.8, 12.4, 9.20% CV | Table 2, interindividual variability |
 | `etalrr_md` | 43.3% CV | Table 2, RR |
 | `etaiov_lrr_md` (per catheter) | 58.6% CV | Table 2, Intercatheter |
-| `propSd`, `propSd_Cu` | 0.357 | Table 2, plasma proportional error (total and unbound) |
+| `propSd`, `propSd_Cc_unbound` | 0.357 | Table 2, plasma proportional error (total and unbound) |
 | `propSd_Cmd` | 0.521 | Table 2, microdialysis proportional error |
 | `propSd_Crd_ratio` | 0.289 | Table 2, retrodialysis proportional error |
 
@@ -226,7 +226,7 @@ sim_reg <- sim_reg_all |>
 
 ```{r figure-2, fig.height = 9}
 fig2 <- sim_reg |>
-  select(id, time, patient, regimen, Plasma = Cu, ISF = Cisf) |>
+  select(id, time, patient, regimen, Plasma = Cc_unbound, ISF = Cisf) |>
   tidyr::pivot_longer(c(Plasma, ISF), names_to = "matrix", values_to = "conc") |>
   mutate(matrix = factor(matrix, levels = c("Plasma", "ISF"))) |>
   group_by(patient, regimen, matrix, time) |>
@@ -302,7 +302,7 @@ mics <- c(0.25, 0.5, 1, 2, 4)
 min_conc <- sim_reg |>
   filter(time >= 0.5) |>
   group_by(patient, regimen, id) |>
-  summarise(Plasma = min(Cu), ISF = min(Cisf), .groups = "drop") |>
+  summarise(Plasma = min(Cc_unbound), ISF = min(Cisf), .groups = "drop") |>
   tidyr::pivot_longer(c(Plasma, ISF), names_to = "matrix", values_to = "cmin")
 
 pta <- tidyr::crossing(min_conc, MIC = mics) |>
@@ -407,7 +407,7 @@ sim_typ <- rxode2::rxSolve(
   atol = 1e-10, rtol = 1e-10
 )
 
-fu_low <- with(tail(sim_typ, 1), Cu / Cc)
+fu_low <- with(tail(sim_typ, 1), Cc_unbound / Cc)
 fu_expected <- 65.3 / (65.3 + 247)
 stopifnot(abs(fu_low - fu_expected) / fu_expected < 1e-3)
 ```
@@ -419,16 +419,16 @@ on unbound and total plasma concentration.
 
 ```{r pknca}
 nca_conc <- sim_typ |>
-  filter(!is.na(Cu)) |>
-  select(id, time, patient, Cu, Cc) |>
-  tidyr::pivot_longer(c(Cu, Cc), names_to = "analyte", values_to = "conc") |>
+  filter(!is.na(Cc_unbound)) |>
+  select(id, time, patient, Cc_unbound, Cc) |>
+  tidyr::pivot_longer(c(Cc_unbound, Cc), names_to = "analyte", values_to = "conc") |>
   mutate(treatment = paste(patient, analyte)) |>
   distinct(id, treatment, time, .keep_all = TRUE)
 
 nca_dose <- ev_typ |>
   filter(evid == 1) |>
   select(id, time, amt, patient) |>
-  tidyr::crossing(analyte = c("Cu", "Cc")) |>
+  tidyr::crossing(analyte = c("Cc_unbound", "Cc")) |>
   mutate(treatment = paste(patient, analyte))
 
 conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id)
@@ -454,20 +454,20 @@ nca_tbl |>
   ) |>
   knitr::kable(digits = 2)
 
-auc_u <- nca_tbl$aucinf.obs[grepl(" Cu$", nca_tbl$treatment)]
+auc_u <- nca_tbl$aucinf.obs[grepl(" Cc_unbound$", nca_tbl$treatment)]
 stopifnot(all(abs(auc_u - 2000 / 17.9) / (2000 / 17.9) < 0.01))
 
 # Terminal half-life of the two-compartment unbound disposition, from the
 # micro-constants of each typical patient.
 hl_check <- sim_typ |>
-  filter(!is.na(Cu)) |>
+  filter(!is.na(Cc_unbound)) |>
   group_by(patient) |>
   slice(1) |>
   ungroup() |>
   mutate(
     beta = 0.5 * ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)),
     t_half_closed = log(2) / beta,
-    treatment = paste(patient, "Cu")
+    treatment = paste(patient, "Cc_unbound")
   ) |>
   select(treatment, t_half_closed) |>
   left_join(nca_tbl |> select(treatment, half.life), by = "treatment")
@@ -530,7 +530,7 @@ ev_md <- bind_rows(
 ) |>
   mutate(
     cmt = "central",
-    endpoint = c("Cc", "Cu", "Cmd", "Crd_ratio")[dvid],
+    endpoint = c("Cc", "Cc_unbound", "Cmd", "Crd_ratio")[dvid],
     catheter = MD_CATHETER
   ) |>
   left_join(md_subj, by = "id") |>
@@ -643,7 +643,7 @@ stopifnot(
   error applies unchanged to the ratio because the perfusate concentration is a
   known constant.
 * **One plasma residual error.** Table 2 gives a single plasma proportional
-  error for total and unbound plasma data; `propSd` and `propSd_Cu` carry the
+  error for total and unbound plasma data; `propSd` and `propSd_Cc_unbound` carry the
   same 0.357.
 * **Obesity indicator.** `DIS_OBESE` marks the bariatric cohort (BMI >= 35
   kg/m^2 in this study). It acts only on RR, so plasma and ISF simulations do

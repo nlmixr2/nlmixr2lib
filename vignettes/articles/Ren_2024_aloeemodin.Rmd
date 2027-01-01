@@ -74,7 +74,7 @@ collects the principal entries; the full parameter set is in
 | Flow fractions (`QFc`,`QLc`,`QKc`,`QRc`,`QSc`) | 0.090/0.250/0.200/0.316/0.144 | 0.052/0.227/0.175/0.255/0.291 | Table S1 / SI code |
 | Aloe-emodin partitions (`PFAE`,`PLAE`,`PKAE`,`PRAE`,`PSAE`); `BPRAE` | 6.42/1.89/1.85/2.44/2.77; 0.55 | same; 0.55 | Table S2 |
 | Rhein partitions (`PFRH`,`PLRH`,`PKRH`,`PRRH`,`PSRH`); `BPRRH` | 0.14/0.33/0.41/0.39/0.34; 0.95 | 0.14/0.32/0.41/0.39/0.34; 0.96 | Table S2 |
-| Absorption `ka`, `Fa`; biliary `kb`; `GF` (mL/min/kg) | 0.21/0.26; 1; 5.2 | 0.14/0.36; 1; 1.8 | SI code |
+| Absorption `ka`, `Fa`; biliary `kbile`; `GF` (mL/min/kg) | 0.21/0.26; 1; 5.2 | 0.14/0.36; 1; 1.8 | SI code |
 | Scaling `MPL`, `VLS9` (mg/g liver) | 46/165 | 40/120.7 | SI code |
 | Aloe-emodin to rhein `VmaxRHc` (nmol/min/mg), `KmRH` (uM) | 0.4716/4.314 | 0.07859/16.88 | Table 1 / SI code |
 | Glucuronidation `VmaxAG1c`/`AG2c`/`AG3c` (nmol/min/mg) | 0.7993/0.2135/0.1259 | 0.1291/0.1307/0.09611 | Tables 2, 3 |

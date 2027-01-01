@@ -55,10 +55,10 @@ Per-parameter origins are recorded inline in
 | Structure: one compartment, zero-order input, first-order elimination | -- | Methods 2.2 |
 | `cl = theta1 + theta2 * CRCL` | -- | Results 3.2, Equation 1 |
 | `lcl` (theta1, CL at CRCL = 0) | 0.27 L/h | Table 2, Mean column (SD 0.13, median 0.20) |
-| `e_crcl_cl` (theta2, slope on CRCL) | 0.12 L/h per mL/min/1.73 m^2 | Table 2, Mean column (SD 0.03, median 0.13) |
+| `cov_crcl_cl` (theta2, slope on CRCL) | 0.12 L/h per mL/min/1.73 m^2 | Table 2, Mean column (SD 0.03, median 0.13) |
 | `lvc` (V) | 21.88 L | Table 2, Mean column (SD 5.85, median 20.00) |
 | `etalcl` | log(0.4853^2 + 1) = 0.2115 | Table 2, theta1 CV 48.53% |
-| `etae_crcl_cl` | log(0.2744^2 + 1) = 0.0726 | Table 2, theta2 CV 27.44% |
+| `etacov_crcl_cl` | log(0.2744^2 + 1) = 0.0726 | Table 2, theta2 CV 27.44% |
 | `etalvc` | log(0.2671^2 + 1) = 0.0689 | Table 2, V CV 26.71% |
 | `addSd` | 5 x 0.224 = 1.12 mg/L | Methods 2.2, assay C0 = 0.224 times gamma G = 5 |
 | `propSd` | 5 x 0.060 = 0.30 | Methods 2.2, assay C1 = 0.060 times gamma G = 5 |
@@ -76,7 +76,7 @@ Figure 4 replication below).
 mod <- readModelDb("Cojutti_2020_meropenem")
 ini_df <- rxode2::rxode(mod)$iniDf
 theta <- setNames(ini_df$est, ini_df$name)
-cl_median_crcl <- exp(theta[["lcl"]]) + theta[["e_crcl_cl"]] * 107.3
+cl_median_crcl <- exp(theta[["lcl"]]) + theta[["cov_crcl_cl"]] * 107.3
 cl_median_crcl
 stopifnot(abs(cl_median_crcl / 13.04 - 1) < 0.02)
 ```

@@ -66,6 +66,8 @@ Chang_2021_natalizumab_relapse <- function() {
     notes = "Relapse: new or recurrent neurologic symptoms not associated with fever or infection, lasting at least 24 hours, with specified increases in Expanded Disability Status Scale score (RESTORE protocol, Chang 2021 Methods). External validation against REFINE (NCT01405820) every-4-week (n = 51) and every-12-week (n = 45) arms through week 24 (Chang 2021 Table 1)."
   )
 
+  paper_specific_parameters <- c("logit_relapse_ro0")
+
   ini({
     # Chang 2021 Results, Modeling Results: 'For the model of relapse
     # probability, the estimates (+/- SE) for the model parameter were
@@ -77,7 +79,7 @@ Chang_2021_natalizumab_relapse <- function() {
     # expit(-2.18 - 0.02 * x) (0.096 and 0.015).
     logit_relapse_ro0 <- -2.18
     label("Logit of the probability of a relapse within a 4-week period at zero alpha-4 integrin saturation (unitless)")
-    e_ro_relapse <- -0.02
+    cov_ro_relapse <- -0.02
     label("Change in the 4-week relapse logit per percentage point of trough alpha-4 integrin saturation (1/%)")
 
     # Bernoulli likelihood, no random effect or residual error in the
@@ -87,7 +89,7 @@ Chang_2021_natalizumab_relapse <- function() {
   })
 
   model({
-    logit_relapse <- logit_relapse_ro0 + e_ro_relapse * ROTROUGH
+    logit_relapse <- logit_relapse_ro0 + cov_ro_relapse * ROTROUGH
     prob_relapse <- expit(logit_relapse)
 
     # Marginal probability of at least one relapse within the 4-week

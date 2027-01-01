@@ -70,106 +70,43 @@ Fang_2013_methylprednisolone_qsp <- function() {
 
   paper_specific_parameters <- c(
     "camp0",
-
     "food0",
-
     "foodmax",
-
-    "g0",
-
     "grm0_adi",
-
     "grm0_liv",
-
     "grm0_mus",
-
-    "i0",
-
     "ic50c",
-
     "ic50rm_adi",
-
     "ic50rm_liv",
-
     "ic50rm_mus",
-
     "kdr_adi",
-
     "kdr_liv",
-
     "kdr_mus",
-
     "kdrm_adi",
-
     "kdrm_mus",
-
     "ke_il6",
-
-    "kfb",
-
-    "kfi",
-
     "kre_adi",
-
     "kre_liv",
-
     "kre_mus",
-
     "ksrm_liv",
-
     "kt_adipose",
-
     "kt_liver",
-
     "kt_muscle",
-
-    "lambda_amp",
-
-    "lep0",
-
-    "lepm0",
-
+    "pow_pepckm",
     "pepck0",
-
     "pepckm0",
-
     "r0_adi",
-
     "r0_liv",
-
     "r0_mus",
-
     "rf_adi",
-
     "rf_liv",
-
     "rf_mus",
-
     "s_lepm",
-
-    "sc50_camp_g",
-
-    "sc50_f",
-
-    "sc50_il6",
-
-    "sc50_p",
-
     "sd_pm",
-
-    "sfi",
-
     "sfood",
-
-    "sgi",
-
-    "sif",
-
-    "sig",
-
     "spepck",
-
-    "ss_pm"
+    "ss_pm",
+    "pow_irs1_glucose_disposition"
   )
   units <- list(
     time = "h",
@@ -409,13 +346,13 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kd_lepm <- fixed(0.0427) ; label("Leptin mRNA loss rate constant (1/h)")  # Table 4 = 0.0427 /h
     s_lepm <- fixed(0.0989) ; label("DRn stimulation of leptin mRNA production, per fmol/mg protein (mg/fmol)")  # Table 4 = 0.0989 (adipose DRn drives leptin mRNA)
     kd_lep <- fixed(4.952) ; label("Plasma leptin loss rate constant (1/h)")  # Table 4 = 4.952 /h
-    lepm0 <- fixed(170000) ; label("Baseline leptin mRNA (mol/ng)")  # Table 4 Lepm(0) = 170000 (infusion / IV)
-    lep0 <- fixed(5170) ; label("Baseline plasma leptin (pg/mL)")  # Table 4 Lep(0) = 5170 (infusion / IV)
+    rbase_leptin_mrna <- fixed(170000) ; label("Baseline leptin mRNA (mol/ng)")  # Table 4 Lepm(0) = 170000 (infusion / IV)
+    rbase_leptin <- fixed(5170) ; label("Baseline plasma leptin (pg/mL)")  # Table 4 Lep(0) = 5170 (infusion / IV)
     kin_food0 <- fixed(171) ; label("Initial food input rate, kcal/day per day (kcal/day/day)")  # Table 4 kin_Food0 = 171
     kin_foodss <- fixed(147) ; label("Steady-state food input rate, kcal/day per day (kcal/day/day)")  # Table 4 kin_FoodSS = 147
     foodmax <- fixed(57.9) ; label("Hypothetical maximal food intake (kcal/day)")  # Table 4 Foodmax = 57.9 (kout_Food = kin_Food0/Foodmax)
     ic50_food <- fixed(11550) ; label("Plasma leptin for 50% inhibition of food input (pg/mL)")  # Table 4 = 11550 pg/mL
-    kfb <- fixed(0.0426) ; label("Food-intake feedback transduction rate constant (1/day)")  # Table 4 kFB = 0.0426 /day
+    ktr_food_intake_feedback <- fixed(0.0426) ; label("Food-intake feedback transduction rate constant (1/day)")  # Table 4 kFB = 0.0426 /day
     kd_food <- fixed(1.21) ; label("Food input tolerance decay rate constant (1/day)")  # Table 4 kd = 1.21 /day
     food0 <- fixed(91.7) ; label("Food intake at study start (kcal/day)")  # Table 4 Food0 = 91.7 (saline infusion)
 
@@ -423,15 +360,15 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kd_camp <- fixed(0.27) ; label("cAMP loss rate constant (1/h)")  # Table 5 = 0.27 /h
     ic50c <- fixed(433) ; label("Liver DRn for 50% inhibition of cAMP degradation, fmol/mg protein (fmol/mg)")  # Table 5 = 433 (infusion groups)
     camp0 <- fixed(806) ; label("Baseline hepatic cAMP, pmol/g liver (pmol/g)")  # Table 5 cAMP0 = 806 (infusion groups)
-    k1 <- fixed(0.75) ; label("Biosignal (TC) transduction rate constant (1/h)")  # Table 5 k1 = 0.75 /h
+    ktr_tc <- fixed(0.75) ; label("Biosignal (TC) transduction rate constant (1/h)")  # Table 5 k1 = 0.75 /h
     kd_pepckm <- fixed(0.017) ; label("PEPCK mRNA loss rate constant (1/h)")  # Table 5 = 0.017 /h
     ss_pm <- fixed(2.11) ; label("DRn stimulation of PEPCK mRNA production, per fmol/mg protein (mg/fmol)")  # Table 5 SsPm = 2.11
     sd_pm <- fixed(2.90) ; label("TC stimulation of PEPCK mRNA degradation (unitless)")  # Table 5 SdPm = 2.90
     pepckm0 <- fixed(430) ; label("Baseline PEPCK mRNA, fmol/g liver (fmol/g)")  # Table 5 PEPCKm(0) = 430 (infusion groups)
-    lambda_amp <- fixed(0.004) ; label("PEPCK mRNA-to-protein amplification exponent (unitless)")  # Table 5 lambda = 0.004
+    pow_pepckm <- fixed(0.004) ; label("PEPCK mRNA-to-protein amplification exponent (unitless)")  # Table 5 lambda = 0.004
     smax_p <- fixed(2.11) ; label("Maximum cAMP stimulation of PEPCK synthesis (unitless)")  # Table 5 SmaxP = 2.11
     sc50_p <- fixed(0.0055) ; label("cAMP change for half-maximal PEPCK synthesis, pmol/g liver (pmol/g)")  # Table 5 SC50_P = 0.0055
-    kd_p <- fixed(0.017) ; label("PEPCK protein loss rate constant (1/h)")  # Table 5 (PEPCK dynamics) = 0.017 /h
+    kout_pepck <- fixed(0.017) ; label("PEPCK protein loss rate constant (1/h)")  # Table 5 (PEPCK dynamics) = 0.017 /h
     pepck0 <- fixed(1.83) ; label("Baseline PEPCK activity, umol ATP/min/g liver (umol/min/g)")  # Table 5 PEPCK(0) = 1.83 (infusion groups)
 
     # --- Skeletal-muscle IL6R1 / IRS1 (Eq 14-17), fixed from Yao et al. (Table 5).
@@ -444,24 +381,24 @@ Fang_2013_methylprednisolone_qsp <- function() {
     ic50_il6_irs <- fixed(0.196) ; label("Transit IL-6R1 signal for 50% inhibition of IRS-1 mRNA (unitless)")  # Table 5 IC50_IL6R1 = 0.196
 
     # --- Plasma glucose / insulin / FFA system (Eq 18-24), Table 6. ---------
-    kd_g <- fixed(0.00521) ; label("Glucose utilisation rate constant (1/h)")  # Table 6 = 0.00521 /h
+    kout_glucose <- fixed(0.00521) ; label("Glucose utilisation rate constant (1/h)")  # Table 6 = 0.00521 /h
     spepck <- fixed(0.013) ; label("PEPCK stimulation of glucose production, per umol ATP/min/g liver (min*g/umol)")  # Table 6 SPEPCK = 0.013
     smax_camp_g <- fixed(3.45) ; label("Maximum cAMP stimulation of glucose production (unitless)")  # Table 6 Smax = 3.45
     sc50_camp_g <- fixed(1.82) ; label("cAMP change for half-maximal glucose-production stimulation, pmol/g liver (pmol/g)")  # Table 6 SC50 = 1.82
     sfood <- fixed(0.000346) ; label("Food-intake stimulation of glucose production (1/(kcal/h))")  # Table 6 SFood = 0.000346 (kcal/h)^-1
-    sig <- fixed(2.87) ; label("Insulin stimulation of glucose disposition (mL/ng)")  # Table 6 SIG = 2.87 (ng/mL)^-1
-    lambda1 <- fixed(1.55) ; label("IRS-1 power coefficient on insulin-stimulated glucose disposition (unitless)")  # Table 6 lambda1 = 1.55
-    g0 <- fixed(197) ; label("Baseline plasma glucose (mg/dL)")  # Table 6 G0 = 197 (saline infusion)
-    kd_i <- fixed(0.224) ; label("Insulin degradation rate constant (1/h)")  # Table 6 = 0.224 /h
-    sgi <- fixed(0.0305) ; label("Glucose stimulation of insulin secretion (dL/mg)")  # Table 6 SGI = 0.0305 (mg/dL)^-1
-    sfi <- fixed(13.3) ; label("FFA stimulation of insulin secretion (1/mM)")  # Table 6 SFI = 13.3 (infusion groups)
-    kfi <- fixed(0.183) ; label("Decay of FFA effect on insulin secretion (1/h)")  # Table 6 kFI = 0.183 /h
-    i0 <- fixed(3.73) ; label("Baseline plasma insulin (ng/mL)")  # Table 6 I0 = 3.73 (saline infusion)
-    kd_f <- fixed(0.096) ; label("FFA utilisation rate constant (1/h)")  # Table 6 = 0.096 /h
+    slope_insulin_glucose_disposition <- fixed(2.87) ; label("Insulin stimulation of glucose disposition (mL/ng)")  # Table 6 SIG = 2.87 (ng/mL)^-1
+    pow_irs1_glucose_disposition <- fixed(1.55) ; label("IRS-1 power coefficient on insulin-stimulated glucose disposition (unitless)")  # Table 6 lambda1 = 1.55
+    rbase_glucose <- fixed(197) ; label("Baseline plasma glucose (mg/dL)")  # Table 6 G0 = 197 (saline infusion)
+    kout_insulin <- fixed(0.224) ; label("Insulin degradation rate constant (1/h)")  # Table 6 = 0.224 /h
+    slope_glucose_insulin_secretion <- fixed(0.0305) ; label("Glucose stimulation of insulin secretion (dL/mg)")  # Table 6 SGI = 0.0305 (mg/dL)^-1
+    slope_ffa_insulin_secretion <- fixed(13.3) ; label("FFA stimulation of insulin secretion (1/mM)")  # Table 6 SFI = 13.3 (infusion groups)
+    kdecay_ffa_stimulation <- fixed(0.183) ; label("Decay of FFA effect on insulin secretion (1/h)")  # Table 6 kFI = 0.183 /h
+    rbase_insulin <- fixed(3.73) ; label("Baseline plasma insulin (ng/mL)")  # Table 6 I0 = 3.73 (saline infusion)
+    kout_ffa <- fixed(0.096) ; label("FFA utilisation rate constant (1/h)")  # Table 6 = 0.096 /h
     smax_f <- fixed(15.0) ; label("Maximum adipose-DRn stimulation of FFA production (unitless)")  # Table 6 Smax = 15.0
     sc50_f <- fixed(2.23) ; label("Adipose DRn for half-maximal FFA-production stimulation, fmol/mg protein (fmol/mg)")  # Table 6 SC50 = 2.23
-    sif <- fixed(0.315) ; label("Insulin stimulation of FFA disposition (mL/ng)")  # Table 6 SIF = 0.315 (ng/mL)^-1
-    f0 <- fixed(0.053) ; label("Baseline plasma FFA (mM)")  # Table 6 F0 = 0.053 (saline infusion)
+    slope_insulin_ffa_disposition <- fixed(0.315) ; label("Insulin stimulation of FFA disposition (mL/ng)")  # Table 6 SIF = 0.315 (ng/mL)^-1
+    rbase_ffa <- fixed(0.053) ; label("Baseline plasma FFA (mM)")  # Table 6 F0 = 0.053 (saline infusion)
   })
 
   model({
@@ -499,17 +436,17 @@ Fang_2013_methylprednisolone_qsp <- function() {
     ksr_adi <- kdr_adi * r0_adi / grm0_adi
 
     # Downstream zero-order synthesis constants from baseline balance.
-    ks_lepm <- kd_lepm * lepm0
-    ks_lep <- kd_lep * lep0 / lepm0
+    ks_lepm <- kd_lepm * rbase_leptin_mrna
+    ks_lep <- kd_lep * rbase_leptin / rbase_leptin_mrna
     ks_camp <- kd_camp * camp0
     ks_pepckm <- kd_pepckm * pepckm0
-    ks_pepck <- kd_p * pepck0 / pepckm0^lambda_amp
+    ks_pepck <- kout_pepck * pepck0 / pepckm0^pow_pepckm
     ks_il6r1m <- kd_il6r1m  # IL6R1m(0) = 1
     ks_irs1m <- kd_irs1m / (1 - 1 / (ic50_il6_irs + 1))  # IRS1m(0) = 1, tc_il5(0) = 1, DRn = 0
 
     # Food submodel converted to hours (reported constants are per day) and a
     # declining input rate (Eq 7-9). kout_Food = kin_Food0 / Foodmax.
-    kfb_h <- kfb / 24
+    kfb_h <- ktr_food_intake_feedback / 24
     kdfood_h <- kd_food / 24
     kinfood0_h <- kin_food0 / 24
     kinfoodss_h <- kin_foodss / 24
@@ -517,9 +454,9 @@ Fang_2013_methylprednisolone_qsp <- function() {
     kin_food <- kinfoodss_h + (kinfood0_h - kinfoodss_h) * exp(-kdfood_h * t)
 
     # Glucose zero-order production (Eq 22); food enters as kcal/h (food / 24).
-    ks_g <- kd_g * g0 / (1 + sfood * food0 / 24)
-    ks_i <- kd_i * i0
-    ks_f <- kd_f * f0
+    ks_g <- kout_glucose * rbase_glucose / (1 + sfood * food0 / 24)
+    ks_i <- kout_insulin * rbase_insulin
+    ks_f <- kout_ffa * rbase_ffa
 
     # ===================================================================
     # MPL two-compartment PK (IV / infusion into central).
@@ -553,9 +490,9 @@ Fang_2013_methylprednisolone_qsp <- function() {
     # stimulates PEPCK protein synthesis.
     # ===================================================================
     d/dt(camp) <- ks_camp - kd_camp * (1 - drn_liv / (ic50c + drn_liv)) * camp
-    d/dt(tc) <- k1 * (drn_liv - tc)
+    d/dt(tc) <- ktr_tc * (drn_liv - tc)
     d/dt(pepckm) <- ks_pepckm * (1 + ss_pm * drn_liv) - kd_pepckm * (1 + sd_pm * tc) * pepckm
-    d/dt(pepck) <- ks_pepck * (1 + smax_p * (camp - camp0) / (sc50_p + (camp - camp0))) * pepckm^lambda_amp - kd_p * pepck
+    d/dt(pepck) <- ks_pepck * (1 + smax_p * (camp - camp0) / (sc50_p + (camp - camp0))) * pepckm^pow_pepckm - kout_pepck * pepck
 
     # ===================================================================
     # Skeletal muscle: IL-6R1 mRNA, a five-compartment transit chain and
@@ -591,9 +528,9 @@ Fang_2013_methylprednisolone_qsp <- function() {
     # ===================================================================
     spc <- 1 + spepck * (pepck - pepck0) + smax_camp_g * (camp - camp0) / (sc50_camp_g + (camp - camp0))
     d/dt(glucose) <- ks_g * (1 + sfood * food / 24) * spc -
-      kd_g * (1 + sig * (irs1m / 1)^lambda1 * (insulin - i0)) * glucose
-    d/dt(insulin) <- ks_i * (1 + sgi * (glucose - g0) + sfi * (ffa - f0) * exp(-kfi * t)) - kd_i * insulin
-    d/dt(ffa) <- ks_f * (1 + smax_f * drn_adi / (sc50_f + drn_adi)) - kd_f * (1 + sif * (insulin - i0)) * ffa
+      kout_glucose * (1 + slope_insulin_glucose_disposition * (irs1m / 1)^pow_irs1_glucose_disposition * (insulin - rbase_insulin)) * glucose
+    d/dt(insulin) <- ks_i * (1 + slope_glucose_insulin_secretion * (glucose - rbase_glucose) + slope_ffa_insulin_secretion * (ffa - rbase_ffa) * exp(-kdecay_ffa_stimulation * t)) - kout_insulin * insulin
+    d/dt(ffa) <- ks_f * (1 + smax_f * drn_adi / (sc50_f + drn_adi)) - kout_ffa * (1 + slope_insulin_ffa_disposition * (insulin - rbase_insulin)) * ffa
 
     # ===================================================================
     # Initial conditions (drug-free baselines; Tables 3-6). Nuclear and
@@ -616,13 +553,13 @@ Fang_2013_methylprednisolone_qsp <- function() {
     tc_il4(0) <- 1
     tc_il5(0) <- 1
     irs1m(0) <- 1
-    lepm(0) <- lepm0
-    lep(0) <- lep0
+    lepm(0) <- rbase_leptin_mrna
+    lep(0) <- rbase_leptin
     fb(0) <- 1
     food(0) <- food0
-    glucose(0) <- g0
-    insulin(0) <- i0
-    ffa(0) <- f0
+    glucose(0) <- rbase_glucose
+    insulin(0) <- rbase_insulin
+    ffa(0) <- rbase_ffa
 
     # ===================================================================
     # Reported outputs.

@@ -42,7 +42,14 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     "complex_gprc5d",
     "complex_bcma_gprc5d"
   )
-  paper_specific_parameters <- c("mv")
+  paper_specific_parameters <- c(
+    "lkmax_kill",
+    "ldt_cart",
+    "dens_bcma_car",
+    "dens_gprc5d_car",
+    "dens_bcma_tumor",
+    "dens_gprc5d_tumor"
+  )
 
   units <- list(
     time = "day",
@@ -97,7 +104,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     label("Maximum first-order tumour-cell killing rate constant, KMaxKill (1/day)") # Table 1 MM G4B4: KMaxKill = 4.39 (4.78% RSE)
     lkc50_kill <- log(11.8)
     label("CAR-target complexes per tumour cell giving half-maximal killing, KC50 (complexes/cell)") # Table 1 MM G4B4: KC50CAR-T = 11.8 (30.5% RSE)
-    lgamma_kill <- log(0.69)
+    lhill_kill <- log(0.69)
     label("Sigmoidicity factor for tumour killing, gamma (unitless)") # Table 1 MM G4B4: gammaKillTumor = 0.69 (2.04% RSE)
 
     # ---- Fixed structural / system parameters (Table 1, cell-level MM) ----
@@ -121,7 +128,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     label("Anti-GPRC5D CAR equilibrium dissociation constant, KdGPRC5DCAR (nM)") # Table 1 MM: KdGPRC5DCAR = 6.15
     tumor0 <- fixed(2e4)
     label("Initial tumour cells seeded in the well (cells)") # Table 1 MM: Tumor0 = 20,000
-    mv <- fixed(1e-4)
+    v_well <- fixed(1e-4)
     label("Reaction-well volume (L)") # Table 1 MM: Vwell = 100 uL = 1e-4 L
 
     # ---- Between-replicate variability (Monolix log-normal SD; variance omega^2) ----
@@ -138,7 +145,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     # ---- Individual parameters ----
     kmax_kill <- exp(lkmax_kill)
     kc50_kill <- exp(lkc50_kill + etalkc50_kill)
-    gamma <- exp(lgamma_kill)
+    hill_kill <- exp(lhill_kill)
     dt_cart <- exp(ldt_cart)
 
     # ---- Unit conversion; kon derived from koff and KD (Monolix MM code) ----
@@ -150,10 +157,10 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     koff_gprc5d <- koff_orig_gprc5d * (60 * 60 * 24)
 
     # ---- Overall and free antigen / CAR (Supplement Eqs. 1-6) ----
-    ag_car_bcma <- dens_bcma_car * n_cart / mv
-    ag_car_gprc5d <- dens_gprc5d_car * n_cart / mv
-    ag_tum_bcma <- dens_bcma_tumor * n_tumor / mv
-    ag_tum_gprc5d <- dens_gprc5d_tumor * n_tumor / mv
+    ag_car_bcma <- dens_bcma_car * n_cart / v_well
+    ag_car_gprc5d <- dens_gprc5d_car * n_cart / v_well
+    ag_tum_bcma <- dens_bcma_tumor * n_tumor / v_well
+    ag_tum_gprc5d <- dens_gprc5d_tumor * n_tumor / v_well
     fcar_bcma <- ag_car_bcma - complex_bcma - complex_bcma_gprc5d
     fcar_gprc5d <- ag_car_gprc5d - complex_gprc5d - complex_bcma_gprc5d
     ftum_bcma <- ag_tum_bcma - complex_bcma - complex_bcma_gprc5d
@@ -168,8 +175,8 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
       kon_bcma * complex_gprc5d * ftum_bcma - koff_bcma * complex_bcma_gprc5d
 
     # ---- Tumour killing and CAR-T growth (Supplement Eqs. 10-13) ----
-    cplxcell <- (complex_bcma + complex_gprc5d + complex_bcma_gprc5d) * mv / n_tumor
-    kkill <- kmax_kill * cplxcell^gamma / (kc50_kill^gamma + cplxcell^gamma)
+    cplxcell <- (complex_bcma + complex_gprc5d + complex_bcma_gprc5d) * v_well / n_tumor
+    kkill <- kmax_kill * cplxcell^hill_kill / (kc50_kill^hill_kill + cplxcell^hill_kill)
     d/dt(n_tumor) <- -kkill * n_tumor # tumour growth rate Kg = 0 (viability is relative to control)
     d/dt(n_cart) <- log(2) / dt_cart * n_cart
 

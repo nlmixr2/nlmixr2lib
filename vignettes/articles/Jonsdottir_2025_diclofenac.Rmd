@@ -81,17 +81,17 @@ their units.
 
 | Model element | Value | Units | Source location |
 |---|---|---|---|
-| `ld_sc` (`D_SC`) | `log(1.49e-4)` (`1.49e-4`) | `cm^2/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `1.03e-4` |
-| `lp1` (`P_1`) | `log(4.84)` (`4.84`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `4.97` |
-| `lp2` (`P_2`) | `log(0.96)` (`0.96`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 fixes `1.00` |
-| `lp3` (`P_3`) | `log(0.111)` (`0.111`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.102` |
-| `lk3` (`K_3`) | `log(0.043)` (`0.043`) | `cm/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.054` |
-| `d_rs` (`D_RS`) | `fixed(1.80e-3)` | `cm^2/h` | Tables 2 and 3 (measured in ref 9) |
+| `ldiffusion_coefficient_stratum_corneum` (`D_SC`) | `log(1.49e-4)` (`1.49e-4`) | `cm^2/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `1.03e-4` |
+| `lkp_stratum_corneum_donor` (`P_1`) | `log(4.84)` (`4.84`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `4.97` |
+| `lpartition_rs_sc` (`P_2`) | `log(0.96)` (`0.96`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 fixes `1.00` |
+| `lkp_viable_skin_receptor` (`P_3`) | `log(0.111)` (`0.111`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.102` |
+| `lperm_rs_rc` (`K_3`) | `log(0.043)` (`0.043`) | `cm/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.054` |
+| `diffusion_coefficient_viable_skin` (`D_RS`) | `fixed(1.80e-3)` | `cm^2/h` | Tables 2 and 3 (measured in ref 9) |
 | `area_exp` (`A`) | `fixed(0.64)` | `cm^2` | Section 2.1 (orifice diameter 0.9 cm, area 0.64 cm^2) |
 | `v_donor` (`V_DC`) | `fixed(1.0)` | `cm^3` | Section 2.1 (1 mL donor chamber) |
 | `v_receptor` (`V_RC`) | `fixed(12.0)` | `cm^3` | Section 2.1 (12 mL receptor chamber) |
-| `h_sc` (`h_SC`) | `fixed(0.0035)` | `cm` | Reconstructed from Figs 3b-c & 4b-c and ref 9 (70 strips x 0.5 um = 35 um) |
-| `h_rs` (`h_RS`) | `fixed(0.0965)` | `cm` | Section 2.1 total thickness 1 mm (0.10 cm, Figs 3b & 4b) minus `h_sc` |
+| `thickness_stratum_corneum` (`h_SC`) | `fixed(0.0035)` | `cm` | Reconstructed from Figs 3b-c & 4b-c and ref 9 (70 strips x 0.5 um = 35 um) |
+| `thickness_viable_skin` (`h_RS`) | `fixed(0.0965)` | `cm` | Section 2.1 total thickness 1 mm (0.10 cm, Figs 3b & 4b) minus `thickness_stratum_corneum` |
 | `d/dt(sc_slab1..5)`, `d/dt(rs_slab1..20)` | 1-D MOL discretization | `mg/h` | Section 2.2 Eq 1 (Fick's second law) |
 | DC-SC and SC-RS interface fluxes | Quasi-equilibrium (`K_1, K_2 -> inf`) | `mg/h` | Section 2.2 Eqs 3-5 (`C_{i+1} = P_i C_i`) |
 | RS-RC interface flux (`f_rs_rc`) | Finite resistance (`K_3`, `P_3`) | `mg/h` | Section 2.2 Eq 3 (`K_3 (C_RS - C_RC / P_3)`) |
@@ -104,7 +104,7 @@ right-hand side has units `mg/h`:
 
 | Quantity | Formula | Units check |
 |---|---|---|
-| Slab thickness `dx_sc`, `dx_rs` | `h_sc / 5`, `h_rs / 20` | `cm` |
+| Slab thickness `dx_sc`, `dx_rs` | `thickness_stratum_corneum / 5`, `thickness_viable_skin / 20` | `cm` |
 | Slab volume `v_sc_slab`, `v_rs_slab` | `area_exp * dx` | `cm^2 * cm = cm^3` |
 | Concentration `C_donor`, `c_sc*`, `c_rs*`, `C_receptor` | `mass / volume` | `mg / cm^3` (= `mg/mL`) |
 | Half-slab resistance `r_sc_half`, `r_rs_half` | `dx / (2 * D)` | `cm / (cm^2/h) = h/cm` |
@@ -125,11 +125,11 @@ convergence.
 mod_case2 <- readModelDb("Jonsdottir_2025_diclofenac")
 mod_case1 <- mod_case2 |>
   ini(
-    ld_sc = log(1.03e-4),
-    lp1 = log(4.97),
-    lp2 = fixed(log(1.00)),
-    lp3 = log(0.102),
-    lk3 = log(0.054)
+    ldiffusion_coefficient_stratum_corneum = log(1.03e-4),
+    lkp_stratum_corneum_donor = log(4.97),
+    lpartition_rs_sc = fixed(log(1.00)),
+    lkp_viable_skin_receptor = log(0.102),
+    lperm_rs_rc = log(0.054)
   )
 
 t_grid <- sort(unique(c(seq(0, 51.5, by = 0.25), 51.5)))
@@ -172,13 +172,13 @@ ggplot(sim_case2, aes(x = time, y = C_receptor)) +
 ```{r figure-4b, fig.width = 7, fig.height = 4.2}
 # Replicates Figure 4b of Jonsdottir 2025: spatial concentration profiles across
 # donor and skin layers at 15 min, 1 h, 5 h, 10 h, 25 h, and 51.5 h.
-build_spatial_profiles <- function(sim_df, h_sc = 0.0035, h_rs = 0.0965) {
+build_spatial_profiles <- function(sim_df, thickness_stratum_corneum = 0.0035, thickness_viable_skin = 0.0965) {
   snap_times <- c(0.25, 1, 5, 10, 25, 51.5)
   snap_labels <- c("15 min", "1 h", "5 h", "10 h", "25 h", "51.5 h")
-  dx_sc <- h_sc / 5
-  dx_rs <- h_rs / 20
+  dx_sc <- thickness_stratum_corneum / 5
+  dx_rs <- thickness_viable_skin / 20
   x_sc <- (seq_len(5) - 0.5) * dx_sc
-  x_rs <- h_sc + (seq_len(20) - 0.5) * dx_rs
+  x_rs <- thickness_stratum_corneum + (seq_len(20) - 0.5) * dx_rs
 
   rows <- lapply(seq_along(snap_times), function(idx) {
     r <- sim_df[abs(sim_df$time - snap_times[idx]) < 1e-8, , drop = FALSE]
@@ -189,7 +189,7 @@ build_spatial_profiles <- function(sim_df, h_sc = 0.0035, h_rs = 0.0965) {
     # SC entry/exit faces, slab centers, and RS entry/exit faces.
     tibble::tibble(
       time_label = factor(snap_labels[idx], levels = snap_labels),
-      x_cm = c(-0.02, 0, 0, x_sc, h_sc, h_sc, x_rs, h_sc + h_rs),
+      x_cm = c(-0.02, 0, 0, x_sc, thickness_stratum_corneum, thickness_stratum_corneum, x_rs, thickness_stratum_corneum + thickness_viable_skin),
       conc = c(
         r$C_donor, r$C_donor,
         r$C_sc_left, sc_vals, r$C_sc_right,
@@ -403,8 +403,8 @@ the linear method-of-lines Jacobian.
 solve_mol_matrix <- function(N_sc, N_rs) {
   D_sc <- 1.49e-4; D_rs <- 1.80e-3
   P1 <- 4.84; P2 <- 0.96; P3 <- 0.111; K3 <- 0.043
-  h_sc <- 0.0035; h_rs <- 0.0965; A <- 0.64; V_dc <- 1.0; V_rc <- 12.0
-  dx_sc <- h_sc / N_sc; dx_rs <- h_rs / N_rs
+  thickness_stratum_corneum <- 0.0035; thickness_viable_skin <- 0.0965; A <- 0.64; V_dc <- 1.0; V_rc <- 12.0
+  dx_sc <- thickness_stratum_corneum / N_sc; dx_rs <- thickness_viable_skin / N_rs
   r_sc <- dx_sc / (2 * D_sc); r_rs <- dx_rs / (2 * D_rs)
   g_dc_sc <- 1 / r_sc; g_sc <- D_sc / dx_sc
   g_sc_rs <- 1 / (r_sc + r_rs / P2); g_rs <- D_rs / dx_rs
@@ -485,11 +485,11 @@ conv_tbl |>
 
 # Assumptions and deviations
 
-- **Stratum corneum thickness (`h_sc = 0.0035 cm`, `h_rs = 0.0965 cm`).**
+- **Stratum corneum thickness (`thickness_stratum_corneum = 0.0035 cm`, `thickness_viable_skin = 0.0965 cm`).**
   Jonsdottir et al. (2025) state the nominal total porcine skin thickness
   (1 mm = 0.10 cm, Section 2.1 and x-axis of Figures 3b and 4b) and that 70
-  tape strips were removed, but do not print the numerical value of `h_sc` in
-  the main text or tables. The maintainers reconstructed `h_sc = 0.0035 cm`
+  tape strips were removed, but do not print the numerical value of `thickness_stratum_corneum` in
+  the main text or tables. The maintainers reconstructed `thickness_stratum_corneum = 0.0035 cm`
   (35 um) from the paper's own printed endpoint masses and boundary
   concentrations in Figures 3c and 4c (`M_SC = 0.014 mg`, mean SC concentration
   `6.29 mg/cm^3`, exposure area `0.64 cm^2`, yielding `0.00348 cm`), verified

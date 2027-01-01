@@ -95,15 +95,15 @@ the physiologic volumes and flows are Table 1, fixed numeric constants in
 | `Vmax` 2,4-TDA metabolism (mol/hr) | 0.12 | 5.43 | Table 3 (human = rat x 45.27; see Errata) |
 | `km` (mol/mL) | 7e-7 | 7e-7 | Table 3 |
 | `Vmmax` 4-AAT metabolism (mol/hr) | 0.01 | 0.46 | Table 3 |
-| `kmm` (mol/mL) | 3e-7 | 3e-7 | Table 3 |
+| `km_aat` (mol/mL) | 3e-7 | 3e-7 | Table 3 |
 | `fu` free fraction | 0.097 | 0.097 | Methods (9.7% free) |
-| `sel` 4-AAT selectivity | 0.32 | 0.32 | Appendix |
+| `fm_aat` 4-AAT selectivity | 0.32 | 0.32 | Appendix |
 | 2,4-TDA `Ds/Dr/Dl/Dk/Dg` | 1/1/5/3/5 | 1/1/5/3/5 | Table 3 |
 | 4-AAT `Dms/Dmr/Dml/Dmk/Dmg` | 1/0.4/1/10/10 | 1/0.4/1/10/10 | Table 3 |
 | urine flow / `Durine` / `Dmurine` | 0.75 / 0.5 / 10 | 90 / 0.5 / 10 | Table 3 |
 | feces flow (mL/hr) | 0.60 | 18 | Table 3 |
-| `k0` implant degradation | 3.0e-11 mol/hr/g | same | 88 ng/g/day (Methods) |
-| `mi` implant mass (g) | 0.021 | 4.872 | Table 2 |
+| `rate_foam_degradation` implant degradation | 3.0e-11 mol/hr/g | same | 88 ng/g/day (Methods) |
+| `mass_implant_foam` implant mass (g) | 0.021 | 4.872 | Table 2 |
 | `d/dt` material balances | n/a | n/a | Appendix equations 1-15 |
 
 # Mass balance: elimination is almost entirely metabolic
@@ -142,8 +142,8 @@ mk <- function(pars) {
   solve1(rat, tg, pars) |>
     transmute(time, TDA = Cc, AAT = Caat)
 }
-iv <- mk(c(iv_dose = dose, oral_dose = 0, mi = 0))
-oral <- mk(c(iv_dose = 0, oral_dose = dose, mi = 0))
+iv <- mk(c(iv_dose = dose, oral_dose = 0, mass_implant_foam = 0))
+oral <- mk(c(iv_dose = 0, oral_dose = dose, mass_implant_foam = 0))
 routes <- bind_rows(
   mutate(iv, Route = "iv bolus"),
   mutate(oral, Route = "oral feeding")
@@ -196,7 +196,7 @@ ss <- function(mod, pars) {
   s <- solve1(mod, seq(0, 20000, 20), pars)
   s[nrow(s), ]
 }
-rat_im <- ss(rat, c(iv_dose = 0, oral_dose = 0, mi = 0.021))
+rat_im <- ss(rat, c(iv_dose = 0, oral_dose = 0, mass_implant_foam = 0.021))
 hum_im <- ss(hum, NULL) # human default scenario is the 4.872 g implant
 
 tbl <- tibble::tibble(

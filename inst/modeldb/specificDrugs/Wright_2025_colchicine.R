@@ -30,7 +30,7 @@ Wright_2025_colchicine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Time-fixed. Multiplies both V1 and V2 by e_sexf_vc_vp = 0.53, i.e. a ~50% lower apparent volume in women. The source column SEX is coded 1 = male, 0 = female (ESI control stream: IF(SEX.EQ.0) FSEX=THETA(13)); the canonical SEXF column reverses that orientation, so SEXF = 1 - SEX. Only 6 of 78 NZ Gout Study participants (7.7%) were women, so this effect rests on a small subgroup (RSE 25.8%, SIR 95% CI 0.29-0.86).",
+      notes = "Time-fixed. Multiplies both V1 and V2 by cov_sexf_vc_vp = 0.53, i.e. a ~50% lower apparent volume in women. The source column SEX is coded 1 = male, 0 = female (ESI control stream: IF(SEX.EQ.0) FSEX=THETA(13)); the canonical SEXF column reverses that orientation, so SEXF = 1 - SEX. Only 6 of 78 NZ Gout Study participants (7.7%) were women, so this effect rests on a small subgroup (RSE 25.8%, SIR 95% CI 0.29-0.86).",
       source_name = "SEX (1 = male, 0 = female)"
     ),
     CONMED_STATIN = list(
@@ -38,7 +38,7 @@ Wright_2025_colchicine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant statin)",
-      notes = "Time-fixed. Multiplies CL by e_conmed_statin_cl = 0.66, i.e. a ~30% lower clearance in statin users. Wright 2025 codes CONMED_STATIN = 1 for any concomitant statin at any dose; the retained cohort comprised atorvastatin (n = 12) and simvastatin (n = 4) (Table 2 footnote c), and rosuvastatin was named as an eligible statin in the Table 1 footnote. The effect is on clearance only -- Q carries the allometric term but no statin term (ESI control stream: TVCL = THETA(1)*STATINCL*SIZECL, TVQ = THETA(3)*SIZECL). 17 of 78 NZ Gout Study participants (22%) were taking a statin.",
+      notes = "Time-fixed. Multiplies CL by cov_conmed_statin_cl = 0.66, i.e. a ~30% lower clearance in statin users. Wright 2025 codes CONMED_STATIN = 1 for any concomitant statin at any dose; the retained cohort comprised atorvastatin (n = 12) and simvastatin (n = 4) (Table 2 footnote c), and rosuvastatin was named as an eligible statin in the Table 1 footnote. The effect is on clearance only -- Q carries the allometric term but no statin term (ESI control stream: TVCL = THETA(1)*STATINCL*SIZECL, TVQ = THETA(3)*SIZECL). 17 of 78 NZ Gout Study participants (22%) were taking a statin.",
       source_name = "STATIN"
     ),
     MIX_LAGGED_ABS = list(
@@ -54,7 +54,7 @@ Wright_2025_colchicine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (the colchicine tablets used in the NZ Gout Study)",
-      notes = "Per-dose-occasion in principle, per-study in the source data. 1 = the dose was one of the colchicine tablet products used in the three published studies from which concentration-time data were digitised (Thomas 1989, Ferron 1996, Rochdi 1994); 0 = the NZ Gout Study tablets. Multiplies bioavailability as F1 = 0.469 * (1 + e_form_col_lit_fcentral), i.e. F1 = 0.727 for the literature formulations versus 0.469 for the NZ Gout Study. Derived from the source STUDY column (ESI control stream: IF(STUDY.EQ.1) FORM=1; IF(STUDY.GT.1) FORM=1+THETA(11)), so FORM_COL_LIT = as.integer(STUDY > 1). Imprecisely estimated (RSE 54.8%, SIR 95% CI 0.14-1.17). Set to 0 to simulate the gout-patient population the model was built to describe.",
+      notes = "Per-dose-occasion in principle, per-study in the source data. 1 = the dose was one of the colchicine tablet products used in the three published studies from which concentration-time data were digitised (Thomas 1989, Ferron 1996, Rochdi 1994); 0 = the NZ Gout Study tablets. Multiplies bioavailability as F1 = 0.469 * (1 + cov_form_col_lit_fcentral), i.e. F1 = 0.727 for the literature formulations versus 0.469 for the NZ Gout Study. Derived from the source STUDY column (ESI control stream: IF(STUDY.EQ.1) FORM=1; IF(STUDY.GT.1) FORM=1+THETA(11)), so FORM_COL_LIT = as.integer(STUDY > 1). Imprecisely estimated (RSE 54.8%, SIR 95% CI 0.14-1.17). Set to 0 to simulate the gout-patient population the model was built to describe.",
       source_name = "STUDY (1 = NZ Gout Study, > 1 = extracted literature studies)"
     )
   )
@@ -175,17 +175,17 @@ Wright_2025_colchicine <- function() {
     # ======================================================================
     # Allometric size model -- fixed exponents, standardised to 70 kg.
     # ======================================================================
-    e_wt_cl_q  <- fixed(0.75); label("Body-weight allometric exponent shared by CL and Q (unitless)")        # Wright 2025 Table 2 footnote a: "allometrically scaled to an exponent of 3/4, modelled as CL or Q = THETA*(weight/70)^3/4"; ESI $PK SIZECL = (WTKG/70)**0.75
-    e_wt_vc_vp <- fixed(1);    label("Body-weight allometric exponent shared by V1 and V2 (unitless)")       # Wright 2025 Table 2 footnote b: "Volume expressed per 70 kg total body weight, modelled as V1 or V2 = THETA*(weight/70)"; ESI $PK SIZEV = WTKG/70
+    cov_wt_cl_q  <- fixed(0.75); label("Body-weight allometric exponent shared by CL and Q (unitless)")        # Wright 2025 Table 2 footnote a: "allometrically scaled to an exponent of 3/4, modelled as CL or Q = THETA*(weight/70)^3/4"; ESI $PK SIZECL = (WTKG/70)**0.75
+    cov_wt_vc_vp <- fixed(1);    label("Body-weight allometric exponent shared by V1 and V2 (unitless)")       # Wright 2025 Table 2 footnote b: "Volume expressed per 70 kg total body weight, modelled as V1 or V2 = THETA*(weight/70)"; ESI $PK SIZEV = WTKG/70
 
     # ======================================================================
     # Covariate effects -- all coded as multiplicative fractional effects,
     # i.e. the parameter is multiplied by theta when the indicator is 1 and
     # left unchanged when it is 0 (ESI $PK IF-blocks).
     # ======================================================================
-    e_conmed_statin_cl      <- 0.66; label("Multiplicative fractional effect of concomitant statin use on CL (unitless)")               # Wright 2025 Table 2: theta_statin = 0.66 (RSE 12.4%; SIR 0.66 [0.50-0.82]) -- a ~30% reduction in clearance
-    e_sexf_vc_vp            <- 0.53; label("Multiplicative fractional effect of female sex on V1 and V2 (unitless)")                    # Wright 2025 Table 2: theta_SEX = 0.53 (RSE 25.8%; SIR 0.57 [0.29-0.86]) -- a ~50% reduction in both volumes
-    e_form_col_lit_fcentral <- 0.55; label("Fractional increment in F1 for the literature-extracted tablet formulations (unitless)")    # Wright 2025 Table 2: theta_FORM = 0.55 (RSE 54.8%; SIR 0.65 [0.14-1.17]); Table 2 footnote d: "FORM = 1 for the NZ Gout Study and FORM = 1 + THETA for the extracted data"
+    cov_conmed_statin_cl      <- 0.66; label("Multiplicative fractional effect of concomitant statin use on CL (unitless)")               # Wright 2025 Table 2: theta_statin = 0.66 (RSE 12.4%; SIR 0.66 [0.50-0.82]) -- a ~30% reduction in clearance
+    cov_sexf_vc_vp            <- 0.53; label("Multiplicative fractional effect of female sex on V1 and V2 (unitless)")                    # Wright 2025 Table 2: theta_SEX = 0.53 (RSE 25.8%; SIR 0.57 [0.29-0.86]) -- a ~50% reduction in both volumes
+    cov_form_col_lit_fcentral <- 0.55; label("Fractional increment in F1 for the literature-extracted tablet formulations (unitless)")    # Wright 2025 Table 2: theta_FORM = 0.55 (RSE 54.8%; SIR 0.65 [0.14-1.17]); Table 2 footnote d: "FORM = 1 for the NZ Gout Study and FORM = 1 + THETA for the extracted data"
 
     # ======================================================================
     # Between-subject variability. Wright 2025 reports omega as a CV% that
@@ -220,13 +220,13 @@ Wright_2025_colchicine <- function() {
     # multiplier is exactly 1 in the reference category (male, no statin)
     # and exactly theta in the covariate-positive category, matching the
     # ESI $PK IF-blocks.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
-      (1 - (1 - e_conmed_statin_cl) * CONMED_STATIN)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp *
-      (1 - (1 - e_sexf_vc_vp) * SEXF)
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp *
-      (1 - (1 - e_sexf_vc_vp) * SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
+      (1 - (1 - cov_conmed_statin_cl) * CONMED_STATIN)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp *
+      (1 - (1 - cov_sexf_vc_vp) * SEXF)
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp *
+      (1 - (1 - cov_sexf_vc_vp) * SEXF)
 
     d1 <- exp(ld1)
 
@@ -237,7 +237,7 @@ Wright_2025_colchicine <- function() {
 
     # F1 = 0.469 for the NZ Gout Study tablets and 0.469 * 1.55 = 0.727 for
     # the literature-extracted formulations (ESI $PK: TVF1 = THETA(9)*FORM).
-    f1 <- exp(lfcentral) * (1 + e_form_col_lit_fcentral * FORM_COL_LIT)
+    f1 <- exp(lfcentral) * (1 + cov_form_col_lit_fcentral * FORM_COL_LIT)
 
     # ---- Micro-constants ---------------------------------------------------
     kel <- cl / vc

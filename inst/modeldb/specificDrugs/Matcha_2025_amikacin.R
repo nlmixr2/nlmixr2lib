@@ -69,7 +69,7 @@ Matcha_2025_amikacin <- function() {
         "Time-varying. The canonical PNA column is in MONTHS, but the",
         "published equation takes PNA in DAYS, so model() converts with",
         "PNA_days = PNA * 30.4375 (the same reparameterisation precedent",
-        "recorded for Zhao 2018 in covariate-columns.md). PNA is not a",
+        "recorded for Zhao 2018 in data-raw/registers/covariates/). PNA is not a",
         "direct covariate on any PK parameter: it drives the age-typical",
         "reference creatinine SCrmean (Matcha 2025 Eq. 8, from Wang 2019),",
         "which is the numerator of the renal-function ratio on CL. This is",
@@ -126,8 +126,8 @@ Matcha_2025_amikacin <- function() {
     lvp <- log(0.618); label("Volume of the peripheral compartment (L)")                                                         # Matcha 2025 Table 2 TVVP; Eq. 6
 
     # Covariate effects on CL
-    e_wt_cl    <- 0.308; label("Exponential body-weight coefficient on CL, as Exp^(e_wt_cl * WT) (1/kg)")            # Matcha 2025 Table 2 Wt_cl; Eq. 4
-    e_creat_cl <- 0.397; label("Exponent on the age-typical-to-measured serum creatinine ratio for CL (unitless)")   # Matcha 2025 Table 2 SCr_cl; Eq. 4
+    cov_wt_cl    <- 0.308; label("Exponential body-weight coefficient on CL, as Exp^(cov_wt_cl * WT) (1/kg)")            # Matcha 2025 Table 2 Wt_cl; Eq. 4
+    cov_creat_cl <- 0.397; label("Exponent on the age-typical-to-measured serum creatinine ratio for CL (unitless)")   # Matcha 2025 Table 2 SCr_cl; Eq. 4
 
     # Between-subject variability. The paper reports BSV as %CV on
     # log-normally distributed parameters, converted here with
@@ -151,10 +151,10 @@ Matcha_2025_amikacin <- function() {
     creatRef <- -0.02324 - 0.14545 * log(pnaDays) + 0.26964 * pnaDays^0.5
 
     #    Renal function: age-typical creatinine over measured creatinine.
-    scrFactor <- (creatRef / CREAT)^e_creat_cl
+    scrFactor <- (creatRef / CREAT)^cov_creat_cl
 
     # 2. Individual PK parameters (Matcha 2025 Eqs. 4-7)
-    cl <- exp(lcl + etalcl) * exp(e_wt_cl * WT) * scrFactor
+    cl <- exp(lcl + etalcl) * exp(cov_wt_cl * WT) * scrFactor
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)

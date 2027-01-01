@@ -92,7 +92,7 @@ an in-file comment naming its origin. They are collected here for review.
 | `lq2` (Q3) | 1.75 L/min | Table 3; Abstract agrees (1.75 +/- 0.10 L/min) |
 | `lcl` (CLe) | 0.72 L/min, `fixed()` | Table 3, footnote "*Parameters fixed to values from Sempio et al." |
 | `lfdepot` (Fi) | 0.12 | Table 3; the occasional-user reference level, per the Table 3 footnote "the default is Covariate_occasional user = 0" |
-| `e_cannabis_daily_fdepot` | 1.79 | Table 3, row "Covariate (daily user)" |
+| `cov_cannabis_daily_fdepot` | 1.79 | Table 3, row "Covariate (daily user)" |
 | `etalvc` | 0.044 | Table 3, omega^2 column, VC row |
 | `etalvp` | 0.16 | Table 3, omega^2 column, V2 row |
 | `etalq` | 0.13 | Table 3, omega^2 column, Q2 row |

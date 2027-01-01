@@ -52,7 +52,7 @@ Per-parameter origin is recorded as in-file comments next to each `ini()` entry.
 | `lvc` (Vc/F) | 657.4 mL/kg | Table 2 |
 | `lq` (Q/F) | 14.32 mL/kg/h | Table 2 |
 | `lvp` (Vp/F) | 263.2 mL/kg | Table 2 |
-| `ldur` (T0) | 10.47 h | Table 2 |
+| `ldur_absorption` (T0) | 10.47 h | Table 2 |
 | `etalq` (BSV Q/F variance) | 0.655 | Table 2 |
 | Eq 3 fractional occupancy FO = Cp^gamma / (SC50^gamma + Cp^gamma) | n/a | Page 130 (Eq 3) |
 | Eq 4 stimulation signal S_i,0 = Smax * FO | n/a | Page 130 (Eq 4) |
@@ -79,8 +79,8 @@ Per-parameter origin is recorded as in-file comments next to each `ini()` entry.
 | `lksyn_cyp3a2` | 0.486 pmol/h/mg / (attomol/ug)^m2 | Table 4 |
 | `lkdeg_cyp3a1` | 0.0268 1/h | Table 4 |
 | `lkdeg_cyp3a2` | 0.0567 1/h | Table 4 |
-| `lgamma_cyp3a1` (m_1) | 0.911 unitless | Table 4 |
-| `lgamma_cyp3a2` (m_2) | 0.287 unitless | Table 4 |
+| `lpow_cyp3a1` (m_1) | 0.911 unitless | Table 4 |
+| `lpow_cyp3a2` (m_2) | 0.287 unitless | Table 4 |
 | Eq 11 EA = alpha * prot_cyp3a1 + beta * prot_cyp3a2 | n/a | Page 131 (Eq 11) |
 | `lkcat_cyp3a1` (alpha) | 0.463 pmol/min/pmol CYP3A1 | Table 5 |
 | `lkcat_cyp3a2` (beta) | 7.49 pmol/min/pmol CYP3A2 | Table 5 |

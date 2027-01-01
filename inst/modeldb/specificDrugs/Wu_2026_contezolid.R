@@ -155,11 +155,11 @@ Wu_2026_contezolid <- function() {
     ltlag <- log(0.083); label("Absorption lag time (h)") # Table S1 'TLAG (h)' = 0.083 (bootstrap 0.081, RSE 145.0%)
     lcl <- log(9.42); label("Clearance before bioavailability correction (L/h)") # Table S1 'CL' = 9.42 (bootstrap 9.43, RSE 12.6%); equation 'CL (L/h) = 9.42'
     lvc <- log(13.11); label("Central volume before bioavailability correction (L)") # Table S1 'Vc (L)' = 13.11 (bootstrap 12.53, RSE 27.0%)
-    lvelf <- log(12.82); label("ELF volume before bioavailability correction (L)") # Table S1 'VELF (L)' = 12.82 (bootstrap 21.21, RSE 32.5%)
+    lv_elf <- log(12.82); label("ELF volume before bioavailability correction (L)") # Table S1 'VELF (L)' = 12.82 (bootstrap 21.21, RSE 32.5%)
     lk_central_elf <- log(0.99); label("Central-to-ELF transfer rate constant (1/h)") # Table S1 'KCELF (1/h)' = 0.99 (bootstrap 1.00, RSE 2.5%)
     lk_elf_central <- log(2.99); label("ELF-to-central transfer rate constant (1/h)") # Table S1 'KELFC (1/h)' = 2.99 (bootstrap 2.98, RSE 4.7%)
     lfdepot <- log(0.557); label("Oral bioavailability, fasted (fraction)") # supplement Results equation 'BIO = 0.557 x 1.83^FASTING x exp(eta3 + kappa)'; no Table S1 row
-    e_fed_fdepot <- 1.83; label("Multiplicative food effect on bioavailability, base of the FED power (unitless)") # Table S1 'BIO(FASTING)' = 1.83 (bootstrap 1.90, RSE 19.6%)
+    cov_fed_fdepot <- 1.83; label("Multiplicative food effect on bioavailability, base of the FED power (unitless)") # Table S1 'BIO(FASTING)' = 1.83 (bootstrap 1.90, RSE 19.6%)
 
     # Between-subject variability (variances; Table S1 omega2 rows).
     etalka ~ 0.839 # Table S1 'omega2 Ka' = 0.839 (shrinkage 14.8%)
@@ -188,12 +188,12 @@ Wu_2026_contezolid <- function() {
     tlag <- exp(ltlag)
     cl <- exp(lcl)
     vc <- exp(lvc)
-    velf <- exp(lvelf)
+    v_elf <- exp(lv_elf)
     k_central_elf <- exp(lk_central_elf + etalk_central_elf)
     k_elf_central <- exp(lk_elf_central)
 
     # BIO = 0.557 x 1.83^FASTING x exp(eta3 + kappa).
-    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * e_fed_fdepot^FED
+    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * cov_fed_fdepot^FED
 
     # The supplement divides CL, Vc and VELF by BIO and also sets the
     # initial depot amount to Dose x BIO. Bioavailability is applied once
@@ -210,7 +210,7 @@ Wu_2026_contezolid <- function() {
     alag(depot) <- tlag
 
     Cc <- central / vc
-    Celf <- elf / velf
+    Celf <- elf / v_elf
 
     propSd_i <- propSd_zhongshan * (1 - STUDY_SHANGHAI_FIRST) + propSd_firsthosp * STUDY_SHANGHAI_FIRST
     Cc ~ prop(propSd_i)

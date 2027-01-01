@@ -29,16 +29,16 @@ are both packaged:
 
 * `Jeong_2026_sarscov2_antiviral_viral_qsp` -- a mechanistic target cell -
   infected cell - virus (T-I-V) viral-dynamics model; drug effects enter through
-  the infection rate `beta` and the production rate `p`, and combination efficacy
+  the infection rate `kinfect` and the production rate `p`, and combination efficacy
   is the treated-versus-control reduction in the viral-load AUC.
 * `Jeong_2026_sarscov2_antiviral_bliss_pd` -- the empirical Bliss pharmacodynamic
   (Bliss PD) benchmark; combination efficacy is a static algebraic function of
   the three applied concentrations.
 
 Both share the same single-drug Hill (Emax/IC50) parameters and both introduce a
-fitted interaction exponent `alpha_syn` that bends the combined response away from
-Bliss independence (`alpha_syn = 1` is the Bliss-independent reference,
-`alpha_syn > 1` synergistic).
+fitted interaction exponent `pow_interaction_bliss` that bends the combined response away from
+Bliss independence (`pow_interaction_bliss = 1` is the Bliss-independent reference,
+`pow_interaction_bliss > 1` synergistic).
 
 * Citation: `r rxode2::rxode(readModelDb("Jeong_2026_sarscov2_antiviral_viral_qsp"))$reference`
 * Article: <https://doi.org/10.3389/fphar.2026.1834793> (open access)
@@ -69,16 +69,16 @@ are from Table 2; the interaction exponents are from Table 1.
 
 | Parameter / equation | Value | Source |
 |---|---|---|
-| `lbeta` (infection rate beta) | log(2e-7 / 24) 1/h | Table 1 (fixed, Wang 2020) |
-| `lp_virus` (production rate p) | log(5e3 / 24) | Table 1 (fixed, Wang 2020) |
-| `ldelta` (infected-cell death delta) | log(0.5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
+| `lkinfect` (infection rate beta) | log(2e-7 / 24) 1/h | Table 1 (fixed, Wang 2020) |
+| `lprod_virus` (production rate p) | log(5e3 / 24) | Table 1 (fixed, Wang 2020) |
+| `lkdeath_infected` (infected-cell death delta) | log(0.5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
 | `lkel_virus` (virus clearance c) | log(5 / 24) 1/h | Table 1 (fixed, Wang 2020) |
 | `target0` / `virus0` (T0 / V0) | 50000 / 5000 (MOI 0.1) | Methods; Table 1 |
 | `ic50_camostat` / `hill_camostat` | 2.7579 uM / 2.4835 | Table 2 |
 | `ic50_brequinar` / `hill_brequinar` | 193.3473 uM / 0.9165 | Table 2 |
 | `ic50_eidd1931` / `hill_eidd1931` | 3.2756 uM / 1.2862 | Table 2 |
-| `alpha_syn` viral: C+E, B+E, C+B, C+B+E | 2.43, 2.36, 2.77, 4.37 | Table 1 (Viral) |
-| `alpha_syn` Bliss: C+E, B+E, C+B, C+B+E | 4.36, 4.72, 5.72, 8.31 | Table 1 (Bliss PD) |
+| `pow_interaction_bliss` viral: C+E, B+E, C+B, C+B+E | 2.43, 2.36, 2.77, 4.37 | Table 1 (Viral) |
+| `pow_interaction_bliss` Bliss: C+E, B+E, C+B, C+B+E | 4.36, 4.72, 5.72, 8.31 | Table 1 (Bliss PD) |
 | `fu_D = 1 - D^n / (IC50^n + D^n)` | -- | Methods |
 | Viral: `beta_eff = beta * fu_C^alpha`, `p_eff = p * (fu_B * fu_E)^alpha` | -- | Methods |
 | Viral: T-I-V ODEs; `Eviral = Emax * (1 - AUCtreated / AUCctrl)` | Emax = 110 | Methods; Wang 2020 |
@@ -97,7 +97,7 @@ knitr::kable(alpha_tab)
 
 The single-drug efficacy is the sigmoid Emax/Hill curve
 `E = Emax * D^n / (IC50^n + D^n)`, equal to `Emax * (1 - fu_D)`. Evaluating the
-Bliss PD model with a single drug present and `alpha_syn = 1` reproduces exactly
+Bliss PD model with a single drug present and `pow_interaction_bliss = 1` reproduces exactly
 this curve (the other two concentrations are 0, so their unaffected fractions are
 1 and drop out).
 
@@ -107,7 +107,7 @@ bliss_eff <- function(C, B, E, alpha) {
     mod_bliss, rxode2::et(0),
     params = c(
       CONC_CAMOSTAT_UM = C, CONC_BREQUINAR_UM = B,
-      CONC_EIDD1931_UM = E, alpha_syn = alpha
+      CONC_EIDD1931_UM = E, pow_interaction_bliss = alpha
     ),
     returnType = "data.frame"
   )
@@ -201,7 +201,7 @@ viral_auc <- function(C, B, E, alpha) {
     mod_viral, viral_grid,
     params = c(
       CONC_CAMOSTAT_UM = C, CONC_BREQUINAR_UM = B,
-      CONC_EIDD1931_UM = E, alpha_syn = alpha
+      CONC_EIDD1931_UM = E, pow_interaction_bliss = alpha
     ),
     returnType = "data.frame"
   )
@@ -282,7 +282,7 @@ stopifnot(
 Synergy is the deviation of a model's predicted efficacy from the Bliss-expected
 efficacy, `S = Emodel - Ecombo`, where `Ecombo = Emax * (1 - prod(fu_D))` is the
 Bliss-independent expectation from the single-drug fits -- exactly the Bliss PD
-model evaluated at `alpha_syn = 1`.
+model evaluated at `pow_interaction_bliss = 1`.
 
 ```{r synergy}
 ecombo <- function(C, B, E) bliss_eff(C, B, E, 1)
@@ -325,10 +325,10 @@ stopifnot(
   dose each single drug sits near or below its IC50, so `prod(fu_D)` is about 0.5
   and `(1 - prod(fu_D))^alpha` would instead give near-zero efficacy).
 * **Interaction exponent is combination-specific.** Table 1 reports a separate
-  `alpha_syn` per combination. Each packaged model carries the triple-combination
+  `pow_interaction_bliss` per combination. Each packaged model carries the triple-combination
   (C+B+E) value as its default; the pairwise values are set explicitly above and
-  are recorded in the `ini()` comment. The viral-model `alpha_syn` values match
-  Figure 3e exactly; the Bliss PD `alpha_syn` values of Table 1 differ from the
+  are recorded in the `ini()` comment. The viral-model `pow_interaction_bliss` values match
+  Figure 3e exactly; the Bliss PD `pow_interaction_bliss` values of Table 1 differ from the
   single partial-partition fit drawn in Figure 3d (which used 1.43, 4.67, 3.72,
   8.53), because Figure 3 shows one of the 120 seven-point diagonal partitions
   while Table 1 reports the paper's headline fit. The authoritative Table 1
@@ -338,7 +338,7 @@ stopifnot(
   only the treated-to-control AUC ratio, which is dimensionless, enters efficacy.
 * **Interaction exponent not re-fitted.** The 120-partition reconstruction
   analysis of Figure 6 and the RMSE/MAE comparisons are not reproduced; they
-  require refitting `alpha_syn` to each held-out partition, which is outside the
+  require refitting `pow_interaction_bliss` to each held-out partition, which is outside the
   scope of a packaged typical-value model.
 ```
 

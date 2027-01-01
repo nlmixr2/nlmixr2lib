@@ -52,7 +52,7 @@ Admiraal_2023_iminobiotin <- function() {
     # reported in the paper; set to 90 mL/min/1.73 m^2 in model() per the
     # registry's adult-MDRD/CKD-EPI convention (Bajaj 2017, Li 2019). See
     # covariateData[[CRCL]]$notes and the vignette Assumptions section.
-    e_crcl_cl <- 1.03;        label("Power exponent of CRCL (MDRD eGFR) on CL (unitless)")  # Supplementary Table S3: eGFR0 on Clearance = 1.03 (SE 0.43)
+    cov_crcl_cl <- 1.03;        label("Power exponent of CRCL (MDRD eGFR) on CL (unitless)")  # Supplementary Table S3: eGFR0 on Clearance = 1.03 (SE 0.43)
 
     # Inter-individual variability (variances on the log scale, NONMEM $OMEGA).
     # Admiraal 2023 Supplementary Table S3 reports omega^2 = 0.225 on CL and
@@ -60,17 +60,16 @@ Admiraal_2023_iminobiotin <- function() {
     etalcl ~ 0.225                                                                    # Supplementary Table S3: IIV (CL) variance = 0.225 (SE 0.09)
     etalvc ~ 0.27                                                                     # Supplementary Table S3: IIV Vcentral variance = 0.27 (SE 0.10)
 
-    # Residual error. Admiraal 2023 Supplementary Table S3 reports a single
-    # residual variance term of 0.06 (SE 0.02), interpreted as the NONMEM
-    # $SIGMA variance of the proportional (log-scale additive) error. The
-    # nlmixr2 proportional SD is therefore sqrt(0.06) ~ 0.245 (~24.5% CV).
+    # Residual error. Supplementary Table S3 reports 'Residual Error' 0.06 (SE 0.02)
+    # and states neither the error form nor whether concentrations were
+    # log-transformed. Read as a variance of a proportional error: SD = sqrt(0.06).
     propSd <- sqrt(0.06); label("Proportional residual error (fraction)")             # Supplementary Table S3: Residual Error variance = 0.06 (SE 0.02)
   })
 
   model({
     # Individual PK parameters with eGFR-on-CL power-model covariate effect
     # (reference eGFR = 90 mL/min/1.73 m^2; see covariateData[[CRCL]]$notes).
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)

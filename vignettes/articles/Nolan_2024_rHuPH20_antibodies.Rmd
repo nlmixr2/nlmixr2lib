@@ -47,8 +47,8 @@ vapply(uis, function(ui) ui$description, character(1)) |>
 
 Units throughout are day, nmol (dose) and nM (concentration). The observation
 `Cc` is the **total** (free plus target-bound) antibody concentration in
-plasma, which is what Figure 2 of the paper plots; `Cfree` (free antibody) and
-`freeTarget` are also returned.
+plasma, which is what Figure 2 of the paper plots; `Cc_unbound` (free antibody) and
+`target_unbound` are also returned.
 
 # Population
 
@@ -98,7 +98,7 @@ param_rows <- c(
   lka = "kaPH20 (1/day)", lka_hyaluronidase = "kaPH20 (1/day)",
   lfdepot = "FPH20", lfdepot_hyaluronidase = "FPH20",
   lrbase_target = "Tss (nM)", lkdeg = "kdeg (1/day)", lkd = "Kd (nM)",
-  lk1 = "kon (1/(nM*day))"
+  lkon = "kon (1/(nM*day))"
 )
 packaged <- bind_rows(lapply(names(uis), function(d) {
   ini <- uis[[d]]$iniDf
@@ -187,7 +187,7 @@ Without drug the target must stay at its steady state Tss for every antibody.
 ss_check <- bind_rows(lapply(drugs, function(d) {
   ev <- data.frame(id = 1, time = seq(0, 30, by = 5), evid = 0, cmt = "central", CONMED_HYALURONIDASE = 0)
   s <- as.data.frame(rxSolve(uis[[d]], events = ev, returnType = "data.frame"))
-  tibble(antibody = d, max_rel_dev = max(abs(s$freeTarget / s$rbase_target - 1)))
+  tibble(antibody = d, max_rel_dev = max(abs(s$target_unbound / s$rbase_target - 1)))
 }))
 stopifnot(all(ss_check$max_rel_dev < 1e-6))
 knitr::kable(ss_check, digits = 10)

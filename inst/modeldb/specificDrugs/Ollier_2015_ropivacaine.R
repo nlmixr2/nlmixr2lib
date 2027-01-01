@@ -44,7 +44,7 @@ Ollier_2015_ropivacaine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkdiss")
+  paper_specific_parameters <- c("lkd", "lkbind")
 
   compartmentData <- list(
     depot = list(analyte = "ropivacaine", units = "umol", specimen = "administration site", verified = FALSE),
@@ -117,7 +117,7 @@ Ollier_2015_ropivacaine <- function() {
     # without %RSE, indicating a prior-pinned quantity. Encoded as fixed()
     # per the parameter-names 'Fixed parameters' rule.
     lkbind <- fixed(log(100));    label("Free-to-bound ropivacaine binding rate constant kbind (1/(h*uM))")  # Methods 'Base model' (paper-authorised kb range 100 - 10^15 uM^-1 h^-1)
-    lkdiss <- fixed(log(0.557));  label("Ropivacaine-AAG dissociation constant Kd; (prior-pinned) (uM)")     # Table 2 Kd = 0.557 uM (no RSE, prior-informed)
+    lkd <- fixed(log(0.557));  label("Ropivacaine-AAG dissociation constant Kd; (prior-pinned) (uM)")     # Table 2 Kd = 0.557 uM (no RSE, prior-informed)
 
     # Binding-site pool (latent variable BS approximating unbound AAG).
     # kin is the zero-order production rate of unbinding sites in uM/h.
@@ -142,7 +142,7 @@ Ollier_2015_ropivacaine <- function() {
     # Table 2 Weight on V = 1.28 (%RSE 37). Paper equation: `ln(theta_ij) =
     # ln(theta_pop_j) + beta_W * (ln(W_i) - ln(70)) + eta_ij`, which is
     # algebraically `theta_i = theta_pop * (W_i / 70)^beta_W * exp(eta)`.
-    e_wt_vc <- 1.28;                          label("Allometric exponent of WT on Vc; reference 70 kg (unitless)")  # Table 2 Weight on V = 1.28 (%RSE 37)
+    cov_wt_vc <- 1.28;                          label("Allometric exponent of WT on Vc; reference 70 kg (unitless)")  # Table 2 Weight on V = 1.28 (%RSE 37)
 
     # LIVER_RESECT_MAJOR on Cl: multiplicative exponential form. Paper
     # equation: `ln(theta_ij) = ln(theta_pop_j) + beta_NSH * NSH_i +
@@ -150,7 +150,7 @@ Ollier_2015_ropivacaine <- function() {
     # = 1310 L/h, Cl(NSH=1) = 620 L/h) rather than the beta coefficient;
     # beta = log(620/1310) = -0.7480 exactly reproduces the two reported
     # values.
-    e_liverresectmajor_cl <- log(620 / 1310); label("Effect of LIVER_RESECT_MAJOR on log-Cl (unitless)")           # Table 2 Cl NSH=0 = 1310, Cl NSH=1 = 620 -> log(620/1310) = -0.7480
+    cov_liverresectmajor_cl <- log(620 / 1310); label("Effect of LIVER_RESECT_MAJOR on log-Cl (unitless)")           # Table 2 Cl NSH=0 = 1310, Cl NSH=1 = 620 -> log(620/1310) = -0.7480
 
     # Inter-subject variability. Values in Table 2 are 'Intersubject SD'
     # (log-scale SD of the individual random effect eta), per the MONOLIX
@@ -171,8 +171,8 @@ Ollier_2015_ropivacaine <- function() {
     # the concentration units of the observations).
     propSd        <- 0.159;   label("Proportional residual error on free ropivacaine (fraction)")                  # Table 2 sigma_Free,proportional = 0.159 (%RSE 16)
     addSd         <- 0.00169; label("Additive residual error on free ropivacaine (uM)")                            # Table 2 sigma_Free,additive   = 0.00169 (%RSE 45)
-    propSd_Rtotal <- 0.0966;  label("Proportional residual error on total ropivacaine (fraction)")                 # Table 2 sigma_Total,proportional = 0.0966 (%RSE 22)
-    addSd_Rtotal  <- 0.318;   label("Additive residual error on total ropivacaine (uM)")                           # Table 2 sigma_Total,additive     = 0.318 (%RSE 36)
+    propSd_Cc_total <- 0.0966;  label("Proportional residual error on total ropivacaine (fraction)")                 # Table 2 sigma_Total,proportional = 0.0966 (%RSE 22)
+    addSd_Cc_total  <- 0.318;   label("Additive residual error on total ropivacaine (uM)")                           # Table 2 sigma_Total,additive     = 0.318 (%RSE 36)
   })
 
   model({
@@ -183,13 +183,13 @@ Ollier_2015_ropivacaine <- function() {
     # exponential form.
     # ------------------------------------------------------------------
     ka     <- exp(lka + etalka)
-    vc     <- exp(lvc + etalvc) * (WT / 70) ^ e_wt_vc
-    cl     <- exp(lcl + etalcl) * exp(e_liverresectmajor_cl * LIVER_RESECT_MAJOR)
+    vc     <- exp(lvc + etalvc) * (WT / 70) ^ cov_wt_vc
+    cl     <- exp(lcl + etalcl) * exp(cov_liverresectmajor_cl * LIVER_RESECT_MAJOR)
     kin    <- exp(lkin + etalkin)
     rbase_target  <- exp(lrbase_target + etalrbase_target)
     kbind  <- exp(lkbind)
-    kdiss  <- exp(lkdiss)
-    kunbind <- kbind * kdiss
+    kd  <- exp(lkd)
+    kunbind <- kbind * kd
 
     # ------------------------------------------------------------------
     # Postoperative onset of AAG acute-phase production. The paper models
@@ -210,16 +210,16 @@ Ollier_2015_ropivacaine <- function() {
     # Species concentrations. All three species (free ropivacaine, bound
     # ropivacaine, unbound binding sites) share the apparent volume V.
     # ------------------------------------------------------------------
-    Rfree  <- central / vc
-    Rbound <- complex / vc
+    Cc_unbound  <- central / vc
+    Cc_bound <- complex / vc
     BS     <- target  / vc
 
     # ------------------------------------------------------------------
     # Binding fluxes (concentration/time, uM/h). Multiplied by vc inside
     # each amount-space d/dt(...) below.
     # ------------------------------------------------------------------
-    rate_bind_conc   <- kbind   * Rfree  * BS
-    rate_unbind_conc <- kunbind * Rbound
+    rate_bind_conc   <- kbind   * Cc_unbound  * BS
+    rate_unbind_conc <- kunbind * Cc_bound
 
     # ------------------------------------------------------------------
     # ODE system in amount space (rxode2 convention). State variables and
@@ -254,10 +254,10 @@ Ollier_2015_ropivacaine <- function() {
     # ropivacaine = Rfree + Rbound (uM), the sum used for the total-drug
     # residual-error model.
     # ------------------------------------------------------------------
-    Cc     <- Rfree
-    Rtotal <- Rfree + Rbound
+    Cc     <- Cc_unbound
+    Cc_total <- Cc_unbound + Cc_bound
 
     Cc     ~ add(addSd)        + prop(propSd)
-    Rtotal ~ add(addSd_Rtotal) + prop(propSd_Rtotal)
+    Cc_total ~ add(addSd_Cc_total) + prop(propSd_Cc_total)
   })
 }

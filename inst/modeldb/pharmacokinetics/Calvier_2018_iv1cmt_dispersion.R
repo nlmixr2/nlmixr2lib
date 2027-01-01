@@ -40,7 +40,7 @@ Calvier_2018_iv1cmt_dispersion <- function() {
   # Both drugs are hypothetical, so the analyte names carry the paper's
   # A / B labels. PFIM simulates and observes total plasma concentrations
   # (CLp is "the total (bound and unbound) plasma clearance", equation 1).
-  paper_specific_parameters <- c("dn")
+  paper_specific_parameters <- c("dispersion_number")
 
   compartmentData <- list(
     central = list(
@@ -95,7 +95,7 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     lq_liver <- fixed(log(20.30106)); label("Hepatic blood flow Qh (L/h)") # Supp. material 3 beta QH = 0.338351 L/min * 60 = 20.30 L/h; Table I 'Theta Qh 20.3 L/h'; Table III 1 year 20.3
     lclint <- fixed(log(80.31137)); label("Whole-liver unbound intrinsic clearance of drug A, CLint,u,WL (L/h)") # Supp. table 1 row ER 0.940000027: clint 1.338522914 L/min * 60; within Table I range 0.10-156 L/h
     clint_ratio <- fixed(0.05818729); label("CLintratio = CLint,u,WL of drug B / CLint,u,WL of drug A (unitless)") # eq 7; Supp. table 1 clint 0.077884914 (ER 0.199999899) / 1.338522914 (ER 0.940000027); within Table I range 0.00065-0.97
-    dn <- fixed(0.17); label("Dispersion number DN of the hepatic dispersion model (unitless)") # Methods text after eq 6 'taken to be 0.17'; Table I Theta DN 0.17 Fixed; Supp. material 2 Dn <- 0.17
+    dispersion_number <- fixed(0.17); label("Dispersion number DN of the hepatic dispersion model (unitless)") # Methods text after eq 6 'taken to be 0.17'; Table I Theta DN 0.17 Fixed; Supp. material 2 Dn <- 0.17
     fu <- fixed(1); label("Fraction unbound in plasma of drug A (unitless)") # Table I Theta fu 1 Fixed; Supp. material 2 FuA <- 1
     fu_drugb <- fixed(1); label("Fraction unbound in plasma of drug B (unitless)") # Table I Theta fu 1 Fixed; Supp. material 2 FuB <- 1
     bpr <- fixed(1); label("Blood-to-plasma ratio B:P of drug A (unitless)") # Table I Theta B:P 1 Fixed; Supp. material 2 BPA <- 1
@@ -126,14 +126,14 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     # availability fh, extraction ratio eh, total plasma clearance
     # CLp = Qh * ER * B:P. Written exactly as the deposited PFIM model.
     rn <- (fu / bpr) * clint / q_liver
-    a_disp <- sqrt(1 + 4 * rn * dn)
-    fh <- 4 * a_disp / ((1 + a_disp)^2 * exp((a_disp - 1) / (2 * dn)) - (1 - a_disp)^2 * exp(-(a_disp + 1) / (2 * dn)))
+    a_disp <- sqrt(1 + 4 * rn * dispersion_number)
+    fh <- 4 * a_disp / ((1 + a_disp)^2 * exp((a_disp - 1) / (2 * dispersion_number)) - (1 - a_disp)^2 * exp(-(a_disp + 1) / (2 * dispersion_number)))
     eh <- 1 - fh
     cl <- q_liver * eh * bpr
 
     rn_drugb <- (fu_drugb / bpr_drugb) * clint_drugb / q_liver
-    a_disp_drugb <- sqrt(1 + 4 * rn_drugb * dn)
-    fh_drugb <- 4 * a_disp_drugb / ((1 + a_disp_drugb)^2 * exp((a_disp_drugb - 1) / (2 * dn)) - (1 - a_disp_drugb)^2 * exp(-(a_disp_drugb + 1) / (2 * dn)))
+    a_disp_drugb <- sqrt(1 + 4 * rn_drugb * dispersion_number)
+    fh_drugb <- 4 * a_disp_drugb / ((1 + a_disp_drugb)^2 * exp((a_disp_drugb - 1) / (2 * dispersion_number)) - (1 - a_disp_drugb)^2 * exp(-(a_disp_drugb + 1) / (2 * dispersion_number)))
     eh_drugb <- 1 - fh_drugb
     cl_drugb <- q_liver * eh_drugb * bpr_drugb
 

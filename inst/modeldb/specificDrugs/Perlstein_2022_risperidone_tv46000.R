@@ -159,10 +159,10 @@ Perlstein_2022_risperidone_tv46000 <- function() {
     # so ra = 1/td and ra2 = 1/td1. The paper's 'ss' cannot be used as a name
     # here in any case: ss is the rxode2 steady-state event flag.
     # ---------------------------------------------------------------------
-    lra <- log(1 / 2.69); label("Weibull rate-scaling parameter of the first release process; ra = 1/td (1/week)") # Table 2: td = 2.69 week (RSE 16.2%); ra = 1/2.69 = 0.372 1/week
-    lgam1 <- log(0.616); label("Weibull shape (sigmoidicity) of the first release process (unitless)") # Table 2: ss = 0.616 (RSE 3.3%)
-    lra2 <- log(1 / 3.32); label("Weibull rate-scaling parameter of the second release process; ra2 = 1/td1 (1/week)") # Table 2: td1 = 3.32 week (RSE 9.5%); ra2 = 1/3.32 = 0.301 1/week
-    lgam2 <- log(3.66); label("Weibull shape (sigmoidicity) of the second release process (unitless)") # Table 2: ss1 = 3.66 (RSE 8%)
+    lrate_weibull <- log(1 / 2.69); label("Weibull rate-scaling parameter of the first release process; ra = 1/td (1/week)") # Table 2: td = 2.69 week (RSE 16.2%); ra = 1/2.69 = 0.372 1/week
+    lshape_weibull <- log(0.616); label("Weibull shape (sigmoidicity) of the first release process (unitless)") # Table 2: ss = 0.616 (RSE 3.3%)
+    lrate_weibull_depot2 <- log(1 / 3.32); label("Weibull rate-scaling parameter of the second release process; ra2 = 1/td1 (1/week)") # Table 2: td1 = 3.32 week (RSE 9.5%); ra2 = 1/3.32 = 0.301 1/week
+    lshape_weibull_depot2 <- log(3.66); label("Weibull shape (sigmoidicity) of the second release process (unitless)") # Table 2: ss1 = 3.66 (RSE 8%)
 
     # Fraction of the dose released by the first process, held on the logit
     # scale so it stays inside (0, 1) for every eta draw. Table 2 prints it as
@@ -177,8 +177,8 @@ Perlstein_2022_risperidone_tv46000 <- function() {
     lk21 <- log(2.34); label("First-order transfer rate constant peripheral1 to central (1/week)") # Table 2: k32 = 2.34 1/week (RSE 32.2%)
 
     # Allometric exponents fixed per Methods Equation 5 (Anderson and Holford).
-    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on CL/F (unitless)") # Methods Eq. 5: 0.75 fixed
-    e_wt_vc <- fixed(1); label("Body-weight allometric exponent on V/F (unitless)") # Methods Eq. 5: 1 fixed
+    cov_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on CL/F (unitless)") # Methods Eq. 5: 0.75 fixed
+    cov_wt_vc <- fixed(1); label("Body-weight allometric exponent on V/F (unitless)") # Methods Eq. 5: 1 fixed
 
     # Published Emax D2 receptor occupancy layer (Methods, PK/D2RO Model,
     # Equation 7: RO = ROmax * Cp / (Kd + Cp)). Neither value was estimated
@@ -194,10 +194,10 @@ Perlstein_2022_risperidone_tv46000 <- function() {
     # var(log ra) = var(-log td) = var(log td), so the omega carries onto the
     # reciprocal parameterisation unchanged.
     # ---------------------------------------------------------------------
-    etalra ~ 0.163 # Table 2 Random effect td = 0.163 (RSE 45.3%, shrinkage 54.6%)
-    etalra2 ~ 0.733 # Table 2 Random effect td1 = 0.733 (RSE 14.1%, shrinkage 6.49%)
-    etalgam1 ~ 0.0247 # Table 2 Random effect ss = 0.0247 (RSE 59.9%, shrinkage 24.7%)
-    etalgam2 ~ 0.185 # Table 2 Random effect ss1 = 0.185 (RSE 30.4%, shrinkage 20.5%)
+    etalrate_weibull ~ 0.163 # Table 2 Random effect td = 0.163 (RSE 45.3%, shrinkage 54.6%)
+    etalrate_weibull_depot2 ~ 0.733 # Table 2 Random effect td1 = 0.733 (RSE 14.1%, shrinkage 6.49%)
+    etalshape_weibull ~ 0.0247 # Table 2 Random effect ss = 0.0247 (RSE 59.9%, shrinkage 24.7%)
+    etalshape_weibull_depot2 ~ 0.185 # Table 2 Random effect ss1 = 0.185 (RSE 30.4%, shrinkage 20.5%)
     # The paper puts a log-normal eta on ff itself: 0.511*exp(eta) with
     # variance 0.115 exceeds 1 for about 2.4% of subjects, which would make the
     # second fraction negative. Re-expressed on the logit scale by the delta
@@ -218,10 +218,10 @@ Perlstein_2022_risperidone_tv46000 <- function() {
 
   model({
     # 1. Release input function parameters.
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1 + etalgam1)
-    ra2 <- exp(lra2 + etalra2)
-    gam2 <- exp(lgam2 + etalgam2)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
+    rate_weibull_depot2 <- exp(lrate_weibull_depot2 + etalrate_weibull_depot2)
+    shape_weibull_depot2 <- exp(lshape_weibull_depot2 + etalshape_weibull_depot2)
     # The fixed effect and the eta are collected on their own line so the
     # term stays mu-referenced.
     logitfrel_ind <- logitfrel + etalogitfrel
@@ -229,8 +229,8 @@ Perlstein_2022_risperidone_tv46000 <- function() {
 
     # 2. Disposition, allometrically scaled to the 70 kg reference weight
     #    (Methods Equation 5).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     kel <- cl / vc
@@ -254,10 +254,10 @@ Perlstein_2022_risperidone_tv46000 <- function() {
     #    shape near 15, the hazard reaches ~1e10 per week within one dosing
     #    interval and the solver fails. Freezing the hazard there changes no
     #    released amount by more than exp(-40) of the dose.
-    tr1 <- min(max(tad0(depot), 1e-6), 40^(1 / gam1) / ra)
-    tr2 <- min(max(tad0(depot2), 1e-6), 40^(1 / gam2) / ra2)
-    h1 <- gam1 * ra * (ra * tr1)^(gam1 - 1)
-    h2 <- gam2 * ra2 * (ra2 * tr2)^(gam2 - 1)
+    tr1 <- min(max(tad0(depot), 1e-6), 40^(1 / shape_weibull) / rate_weibull)
+    tr2 <- min(max(tad0(depot2), 1e-6), 40^(1 / shape_weibull_depot2) / rate_weibull_depot2)
+    h1 <- shape_weibull * rate_weibull * (rate_weibull * tr1)^(shape_weibull - 1)
+    h2 <- shape_weibull_depot2 * rate_weibull_depot2 * (rate_weibull_depot2 * tr2)^(shape_weibull_depot2 - 1)
 
     # 4. ODE system (Methods Equation 4: A1 = depot, A2 = central,
     #    A3 = peripheral1; the paper's k23 / k32 are k12 / k21 here).

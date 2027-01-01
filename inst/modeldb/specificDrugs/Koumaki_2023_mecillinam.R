@@ -180,7 +180,7 @@ Koumaki_2023_mecillinam <- function() {
     #    %fT>MIC PK/PD target; it is a deterministic transform of Cc and is
     #    not separately measured, so it carries no residual error.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd)
   })

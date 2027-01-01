@@ -151,23 +151,23 @@ Wojciechowski_2023_ritlecitinib_base <- function() {
     lic50 <- log(11.8);  label("Peripheral concentration giving half the maximum non-stationary effect IC50,P (ng/mL)")  # Table 2 base: 11.8 (95% CI 9.02-14.6)
 
     # ----- Allometric exponents (fixed, Table 2 footnote) -----
-    e_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)")               # Table 2 footnote: exponent 0.75 on clearance parameters, reference 70 kg
-    e_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)")              # Table 2 footnote: exponent 1 on volume parameters, reference 70 kg
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)")               # Table 2 footnote: exponent 0.75 on clearance parameters, reference 70 kg
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)")              # Table 2 footnote: exponent 1 on volume parameters, reference 70 kg
 
     # ----- Categorical covariate effects on CL/F -----
-    e_ra_cl               <- -0.439; label("Fractional effect of rheumatoid arthritis on CL/F (unitless)")     # Table 2 base: -0.439 (95% CI -0.554 to -0.324); ESM updated-model $PK THETA(12) PTSTCL1
-    e_alopecia_areata_cl  <- -0.258; label("Fractional effect of alopecia areata on CL/F (unitless)")          # Table 2 base: -0.258 (95% CI -0.398 to -0.118); ESM updated-model $PK THETA(14) PTSTCL3
+    cov_ra_cl               <- -0.439; label("Fractional effect of rheumatoid arthritis on CL/F (unitless)")     # Table 2 base: -0.439 (95% CI -0.554 to -0.324); ESM updated-model $PK THETA(12) PTSTCL1
+    cov_alopecia_areata_cl  <- -0.258; label("Fractional effect of alopecia areata on CL/F (unitless)")          # Table 2 base: -0.258 (95% CI -0.398 to -0.118); ESM updated-model $PK THETA(14) PTSTCL3
 
     # ----- Categorical covariate effects on ka -----
-    e_fed_highfat_ka <- -0.718; label("Fractional effect of a high-fat meal on ka (unitless)")                 # Table 2 base: -0.718 (95% CI -0.781 to -0.655); ESM updated-model $PK THETA(18) FOODKA1
-    e_dose800_ka     <- -0.815; label("Fractional effect of the 800 mg dose level on ka (unitless)")           # Table 2 base: -0.815 (95% CI -0.868 to -0.762); ESM updated-model $PK THETA(19) DOSEKA800
+    cov_fed_highfat_ka <- -0.718; label("Fractional effect of a high-fat meal on ka (unitless)")                 # Table 2 base: -0.718 (95% CI -0.781 to -0.655); ESM updated-model $PK THETA(18) FOODKA1
+    cov_dose800_ka     <- -0.815; label("Fractional effect of the 800 mg dose level on ka (unitless)")           # Table 2 base: -0.815 (95% CI -0.868 to -0.762); ESM updated-model $PK THETA(19) DOSEKA800
 
     # ----- Inflammatory-disease scaling of the variability magnitudes -----
     # These multiply the SD (eta and residual SD), not the variance; see the
     # implementation notes above and the ESM $PK / $ERROR blocks.
-    e_inflam_iiv_cl <- 1.53;  label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)")  # Table 2 base: 1.53 (95% CI 0.801-2.26); ESM $PK THETA(10) VARCLPTST
-    e_inflam_iiv_vc <- 4.24;  label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)")  # Table 2 base row 2 of the duplicated omega^2 label: 4.24 (95% CI 1.93-6.55); ESM $PK THETA(11) VARV2PTST
-    e_inflam_propsd <- 0.522; label("Fractional effect of inflammatory disease on the proportional residual SD (unitless)")  # Table 2 base: 0.522 (95% CI 0.446-0.598); ESM $ERROR THETA(9) RUVPROPTST
+    cov_inflam_iiv_cl <- 1.53;  label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)")  # Table 2 base: 1.53 (95% CI 0.801-2.26); ESM $PK THETA(10) VARCLPTST
+    cov_inflam_iiv_vc <- 4.24;  label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)")  # Table 2 base row 2 of the duplicated omega^2 label: 4.24 (95% CI 1.93-6.55); ESM $PK THETA(11) VARV2PTST
+    cov_inflam_propsd <- 0.522; label("Fractional effect of inflammatory disease on the proportional residual SD (unitless)")  # Table 2 base: 0.522 (95% CI 0.446-0.598); ESM $ERROR THETA(9) RUVPROPTST
 
     # ----- Between-subject variability (diagonal; Table S2 run 332 removed the covariance) -----
     etalcl ~ 0.040401  # Table 2 base: 20.1 percent-CV column (= 100*omega) per the Table 2 footnote, so omega^2 = 0.201^2
@@ -184,17 +184,17 @@ Wojciechowski_2023_ritlecitinib_base <- function() {
     # alopecia areata are present in the base-model analysis dataset.
     inflam <- DIS_RA + DIS_ALOPECIA_AREATA
 
-    covptstcl  <- 1 + e_ra_cl * DIS_RA + e_alopecia_areata_cl * DIS_ALOPECIA_AREATA
-    covvarcl   <- 1 + e_inflam_iiv_cl * inflam
-    covvarvc   <- 1 + e_inflam_iiv_vc * inflam
-    covfoodka  <- 1 + e_fed_highfat_ka * FED_HIGHFAT
-    covdoseka  <- 1 + e_dose800_ka * (DOSE == 800)
+    covptstcl  <- 1 + cov_ra_cl * DIS_RA + cov_alopecia_areata_cl * DIS_ALOPECIA_AREATA
+    covvarcl   <- 1 + cov_inflam_iiv_cl * inflam
+    covvarvc   <- 1 + cov_inflam_iiv_vc * inflam
+    covfoodka  <- 1 + cov_fed_highfat_ka * FED_HIGHFAT
+    covdoseka  <- 1 + cov_dose800_ka * (DOSE == 800)
 
     # ----- Individual parameters -----
-    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^e_wt_cl_q * covptstcl
-    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / ref_wt)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^cov_wt_cl_q * covptstcl
+    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / ref_wt)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vc_vp
 
     # Absorption rate after the record-level covariate step functions.
     kad <- exp(lka) * covfoodka * covdoseka
@@ -221,7 +221,7 @@ Wojciechowski_2023_ritlecitinib_base <- function() {
     # ----- Observation and residual error -----
     # central is mg and vc is L, so central/vc is mg/L = 1000 ng/mL.
     Cc <- central / vc * 1000
-    propSdEff <- propSd * (1 + e_inflam_propsd * inflam)
+    propSdEff <- propSd * (1 + cov_inflam_propsd * inflam)
     Cc ~ prop(propSdEff)
   })
 }

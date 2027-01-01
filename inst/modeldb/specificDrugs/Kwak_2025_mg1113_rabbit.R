@@ -7,9 +7,14 @@ Kwak_2025_mg1113_rabbit <- function() {
   paper_specific_parameters <- c(
     "kdegm",
     "kdegs",
-    "kloss",
+    "k_loss_depot",
     "mtfpi_b",
-    "stfpi_b"
+    "stfpi_b",
+    "k_depot_transit1",
+    "k_depot_central",
+    "k_transit1_central",
+    "kints",
+    "kintm"
   )
 
   units <- list(time = "day", dosing = "nmol", concentration = "nM")
@@ -78,7 +83,7 @@ Kwak_2025_mg1113_rabbit <- function() {
     k_depot_transit1   <- fixed(22.10);      label("Depot-to-transit transfer rate constant (1/day)")               # Kwak 2025 Table 3, Rabbit column; monkey 20.32 scaled by (2.5/3.5)^-0.25; paper symbol k01
     k_depot_central    <- fixed(9.637e-8);   label("Depot-to-central direct absorption rate constant (1/day)")      # Kwak 2025 Table 3, Rabbit column; scaled from a monkey value judged non-identifiable; paper symbol k02
     k_transit1_central <- fixed(0.4387);     label("Transit-to-central transfer rate constant (1/day)")             # Kwak 2025 Table 3, Rabbit column; monkey 0.4033 scaled by (2.5/3.5)^-0.25; paper symbol k12
-    kloss              <- fixed(3.425e-7);   label("Loss rate constant of MG1113 at the depot compartment (1/day)")      # Kwak 2025 Table 3, Rabbit column; scaled from a monkey value judged non-identifiable
+    k_loss_depot              <- fixed(3.425e-7);   label("Loss rate constant of MG1113 at the depot compartment (1/day)")      # Kwak 2025 Table 3, Rabbit column; scaled from a monkey value judged non-identifiable
 
     # -- MG1113 elimination (Kwak 2025 Table 3, Rabbit column) --
     lkel   <- fixed(log(0.4942)); label("First-order elimination rate constant of MG1113 from the central compartment (1/day)")  # Kwak 2025 Table 3, Rabbit column; monkey 0.4543 scaled by (2.5/3.5)^-0.25
@@ -112,27 +117,27 @@ Kwak_2025_mg1113_rabbit <- function() {
     #    the two drug states are carried as amounts rather than as the
     #    paper's concentrations; the ODEs below are the paper's equations
     #    multiplied through by their compartment volumes.
-    cfree <- central / vc
+    Cc_unbound <- central / vc
     cper  <- peripheral1 / vp
 
     # 4. ODE system
-    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + kloss) * depot
+    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + k_loss_depot) * depot
     d/dt(transit1)    <- k_depot_transit1 * depot - k_transit1_central * transit1
 
     d/dt(central)     <- k_depot_central * depot +
                          k_transit1_central * transit1 +
-                         q * (cper - cfree) +
+                         q * (cper - Cc_unbound) +
                          vc * koff * (amtfpi + astfpi) -
-                         vc * kon * cfree * (mtfpi + stfpi) -
+                         vc * kon * Cc_unbound * (mtfpi + stfpi) -
                          kel * central
 
-    d/dt(peripheral1) <- q * (cfree - cper)
+    d/dt(peripheral1) <- q * (Cc_unbound - cper)
 
-    d/dt(mtfpi)       <- ksynm - kdegm * mtfpi + koff * amtfpi - kon * mtfpi * cfree
-    d/dt(stfpi)       <- ksyns - kdegs * stfpi + koff * astfpi - kon * stfpi * cfree
+    d/dt(mtfpi)       <- ksynm - kdegm * mtfpi + koff * amtfpi - kon * mtfpi * Cc_unbound
+    d/dt(stfpi)       <- ksyns - kdegs * stfpi + koff * astfpi - kon * stfpi * Cc_unbound
 
-    d/dt(amtfpi)      <- kon * mtfpi * cfree - (koff + kintm) * amtfpi
-    d/dt(astfpi)      <- kon * stfpi * cfree - (koff + kints) * astfpi
+    d/dt(amtfpi)      <- kon * mtfpi * Cc_unbound - (koff + kintm) * amtfpi
+    d/dt(astfpi)      <- kon * stfpi * Cc_unbound - (koff + kints) * astfpi
 
     # 5. Endogenous initial conditions (Supplementary Material section 4)
     mtfpi(0) <- mtfpi_b
@@ -140,7 +145,7 @@ Kwak_2025_mg1113_rabbit <- function() {
 
     # 6. Outputs (nM). Both assays detect the FREE form (Kwak 2025 section
     #    2.1). The paper reports no residual-error model, so none is applied.
-    Cc    <- cfree
+    Cc    <- Cc_unbound
     sTFPI <- stfpi
   })
 }

@@ -110,7 +110,7 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
         "on day 1, then 1,200 mg q12h from day 2). Static dose-ranging",
         "studies used continuous infusion at 31.25-500 uM. Set to 0 for",
         "the no-treatment growth control. Paper-specific covariate not in",
-        "inst/references/covariate-columns.md because the canonical",
+        "data-raw/registers/covariates/ because the canonical",
         "concentration concept in nlmixr2lib is a state-derived plasma",
         "concentration (log10_viral_load), not an exogenous-drug-concentration covariate",
         "used to drive an in vitro PD model."
@@ -173,6 +173,8 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10kinfect", "lmstvirus", "log10_u0", "log10hostmax", "ltrepl", "lvirusload")
+
   ini({
     # ---------------------------------------------------------------------
     # Host-cell dynamics (Pires de Mello 2018 Table 1 HFIM column, Eq 1).
@@ -188,7 +190,7 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
     label("ksyn -- virus synthesis rate constant in infected cells (1/h)")
     # Table 1 row 2 (HFIM): k_syn = 39.7 1/h (RSE 31.4 percent).
 
-    ltdelay       <- fixed(log(94.0))
+    lmtt_infected       <- fixed(log(94.0))
     label("T_delay = 5/ktr -- mean delay to virus release / infected-cell survival (h)")
     # Table 1 row 3 (HFIM): T_delay = 5/k_tr = 94.0 h (RSE 18.8 percent);
     # five-transit chain so k_tr = 5/T_delay = 5/94 ~ 0.0532 1/h.
@@ -261,8 +263,8 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
     # ================================================================
     kinfect    <- 10^log10kinfect
     ksyn       <- exp(lksyn)
-    tdelay     <- exp(ltdelay)
-    ktr        <- 5 / tdelay                # five-transit chain: T_delay = 5/k_tr
+    mtt_infected     <- exp(lmtt_infected)
+    ktr        <- 5 / mtt_infected                # five-transit chain: T_delay = 5/k_tr
     mstvirus   <- exp(lmstvirus)
     klossvirus <- 1 / mstvirus
     trepl      <- exp(ltrepl)

@@ -6,7 +6,7 @@ Wong_2026_ginisortamab <- function() {
     time = "day",
     dosing = "mg",
     concentration = "ug/mL",
-    Ctotal_target = "ng/mL"
+    Ctarget_total = "ng/mL"
   )
 
   compartmentData <- list(
@@ -17,7 +17,7 @@ Wong_2026_ginisortamab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "ginisortamab (free)", units = "mg", specimen = "not applicable", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "gremlin-1 (total: free + ginisortamab-bound)",
       units = "nmol/L",
       specimen = "serum",
@@ -63,8 +63,8 @@ Wong_2026_ginisortamab <- function() {
     lvp <- log(3.23); label("Peripheral volume of distribution Vp at BSA 2 m^2 (L)") # Table 1, Vp 3.23 L (RSE 7.8%)
 
     # ---- Covariate effects (power on BSA/2; control stream THETA(9), THETA(10)) ----
-    e_bsa_vc <- 1.31; label("Power exponent of BSA/2 on Vc (unitless)") # Table 1, covariate effect of BSA on Vc 1.31 (RSE 14.2%)
-    e_bsa_vp <- 2.18; label("Power exponent of BSA/2 on Vp (unitless)") # Table 1, covariate effect of BSA on Vp 2.18 (RSE 21.3%)
+    cov_bsa_vc <- 1.31; label("Power exponent of BSA/2 on Vc (unitless)") # Table 1, covariate effect of BSA on Vc 1.31 (RSE 14.2%)
+    cov_bsa_vp <- 2.18; label("Power exponent of BSA/2 on Vp (unitless)") # Table 1, covariate effect of BSA on Vp 2.18 (RSE 21.3%)
 
     # ---- Gremlin-1 turnover and QSS binding (Table 1; Supporting Information $PK / $DES) ----
     lksyn <- log(0.378); label("Zero-order gremlin-1 synthesis rate Ksyn (nmol/L/day)") # Table 1, Ksyn 0.378 nmol/L/day (RSE 22.2%)
@@ -86,7 +86,7 @@ Wong_2026_ginisortamab <- function() {
 
     # ---- Residual error (proportional; Table 1 note: CV% = 100 * THETA) ----
     propSd <- 0.108; label("Proportional residual error for free ginisortamab (fraction)") # Table 1, RUV ginisortamab 10.8%
-    propSd_Ctotal_target <- 0.356; label("Proportional residual error for total gremlin-1 (fraction)") # Table 1, RUV total gremlin-1 35.6%
+    propSd_Ctarget_total <- 0.356; label("Proportional residual error for total gremlin-1 (fraction)") # Table 1, RUV total gremlin-1 35.6%
   })
 
   model({
@@ -99,9 +99,9 @@ Wong_2026_ginisortamab <- function() {
 
     # ---- Individual parameters (Figure 2 equations; Supporting Information $PK) ----
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (BSA / 2)^e_bsa_vc
+    vc <- exp(lvc + etalvc) * (BSA / 2)^cov_bsa_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (BSA / 2)^e_bsa_vp
+    vp <- exp(lvp + etalvp) * (BSA / 2)^cov_bsa_vp
     ksyn <- exp(lksyn)
     kdeg <- exp(lkdeg + etalkdeg)
     kss <- exp(lkss)
@@ -118,33 +118,33 @@ Wong_2026_ginisortamab <- function() {
     # central holds the TOTAL ginisortamab amount (free + bound) in mg; ctot is
     # its concentration in nmol/L. total_target is the total gremlin-1
     # concentration in nmol/L. cfree is the control stream's CONC.
-    ctot <- central * nmol_per_mg / vc
-    cfree <- 0.5 * (ctot - total_target - kss) +
-      0.5 * sqrt((ctot - total_target - kss)^2 + 4 * kss * ctot)
+    Cc_total <- central * nmol_per_mg / vc
+    c_central_unbound <- 0.5 * (Cc_total - target_total - kss) +
+      0.5 * sqrt((Cc_total - target_total - kss)^2 + 4 * kss * Cc_total)
 
     # Control stream $DES, with DADT(1) and DADT(2) divided by nmol_per_mg so the
     # drug states carry mg:
     #   DADT(1) = -(K10+K12)*CONC*VC + K21*A(2) - KINT*A(3)*CONC*VC/(KSS+CONC)
     #   DADT(2) = K12*CONC*VC - K21*A(2)
     #   DADT(3) = KSYN - KDEG*A(3) - (KINT-KDEG)*CONC*A(3)/(KSS+CONC)
-    d/dt(central) <- -(kel + k12) * cfree * vc / nmol_per_mg + k21 * peripheral1 -
-      kint * total_target * cfree * vc / (kss + cfree) / nmol_per_mg
-    d/dt(peripheral1) <- k12 * cfree * vc / nmol_per_mg - k21 * peripheral1
-    d/dt(total_target) <- ksyn - kdeg * total_target -
-      (kint - kdeg) * cfree * total_target / (kss + cfree)
-    total_target(0) <- rbase
+    d/dt(central) <- -(kel + k12) * c_central_unbound * vc / nmol_per_mg + k21 * peripheral1 -
+      kint * target_total * c_central_unbound * vc / (kss + c_central_unbound) / nmol_per_mg
+    d/dt(peripheral1) <- k12 * c_central_unbound * vc / nmol_per_mg - k21 * peripheral1
+    d/dt(target_total) <- ksyn - kdeg * target_total -
+      (kint - kdeg) * c_central_unbound * target_total / (kss + c_central_unbound)
+    target_total(0) <- rbase
 
     # ---- Outputs ----
     # Free ginisortamab (the bridging assay measures free drug): nmol/L -> ug/mL
-    Cc <- cfree / nmol_per_mg
+    Cc <- c_central_unbound / nmol_per_mg
     # Total gremlin-1, nmol/L -> ng/mL with the control stream's factor MW/1000
-    Ctotal_target <- total_target * mw / 1000
+    Ctarget_total <- target_total * mw / 1000
     # Free gremlin-1 (control stream TFREE) and percent suppression relative to
     # the model baseline (Methods: change from the baseline free gremlin-1, BLR)
-    tfree <- total_target * kss / (kss + cfree)
-    target_suppression <- 100 * (1 - tfree / rbase)
+    target_unbound <- target_total * kss / (kss + c_central_unbound)
+    target_suppression <- 100 * (1 - target_unbound / rbase)
 
     Cc ~ prop(propSd)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

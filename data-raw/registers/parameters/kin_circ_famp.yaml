@@ -1,0 +1,24 @@
+names:
+- kin_circ_famp
+type: paper-named-param
+role: 'Dimensionless fractional amplitude of a single circadian rhythm imposed on
+  the zero-order production rate `kin` of an indirect-response model. The
+  single-harmonic, unnumbered sibling of `kin_circ_famp1` / `kin_circ_famp2`: where
+  those number the harmonics of a multi-harmonic cosine, `kin_circ_famp` carries the
+  one amplitude of a single waveform. In the founding model the waveform is an
+  asymmetric dual-cosine ACTH rhythm, `acth = 1 + kin_circ_famp * cos(...)`
+  normalised to its maximum `1 + kin_circ_famp`, whose falling and rising limbs use
+  the trough time `tcirc_min` and the peak time `tacro`.'
+source_aliases:
+- alias: ACTH_AMP
+  note: '`ACTH_AMP` -- Al-Kofahi 2021 control streams (`ACTH_AMP = 0.46`), the
+    distance from the ACTH mesor to its maximum and minimum.'
+  from: bullet
+example_models: AlKofahi_2021_hydrocortisone.R
+notes: 'Drops the harmonic number of [[kin_circ_famp1]] for a single-waveform
+  rhythm, as that entry''s note anticipates (''A single-harmonic rhythm on `kin`
+  drops the number (`kin_circ_famp`, `tacro`)''). Linear (never log-transformed)
+  because it is a fraction estimated on the natural scale. The peak time is `tacro`
+  and the trough time `tcirc_min`.'
+gloss: canonical fractional amplitude of a single-waveform circadian rhythm on a synthesis rate
+section: Paper-named mechanistic parameters

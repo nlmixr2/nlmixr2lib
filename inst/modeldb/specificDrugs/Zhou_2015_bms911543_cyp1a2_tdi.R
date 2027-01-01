@@ -108,6 +108,8 @@ Zhou_2015_bms911543_cyp1a2_tdi <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ki_1a2")
+
   ini({
     # =====================================================================
     # Time-dependent inactivation constants for CYP1A2, from the nonlinear

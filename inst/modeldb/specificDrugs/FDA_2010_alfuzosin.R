@@ -115,8 +115,8 @@ FDA_2010_alfuzosin <- function() {
     lka <- log(0.0990);        label("First-order absorption rate constant for ER tablet (1/h)")       # Table 5, theta(5) 'Ka, h-1' = 0.0990 (RSE 11.5%, 95% CI [0.0761, 0.122]); 'Ka for tablet = theta(5)'
 
     # Covariate effects (FDA review p. 50 / PDF p. 47 equations; Table 5, p. 51 / PDF p. 48)
-    e_form_solution_ka <- 0.194; label("Additive shift in absorption rate constant for oral solution vs tablet (1/h)") # Table 5, theta(6) 'formulation effect on Ka' = 0.194 (RSE 11.9%, 95% CI [0.147, 0.240]); 'Ka for solution = theta(5) + theta(6)'
-    e_wt_cl            <- 0.535; label("Linear body-weight slope on apparent clearance (L/h/kg)")                     # Table 5, theta(7) 'body weight effect on CL/F' = 0.535 (RSE 14.1%, 95% CI [0.383, 0.686]); CL/F = 7.88 + 0.535 * WT
+    cov_form_solution_ka <- 0.194; label("Additive shift in absorption rate constant for oral solution vs tablet (1/h)") # Table 5, theta(6) 'formulation effect on Ka' = 0.194 (RSE 11.9%, 95% CI [0.147, 0.240]); 'Ka for solution = theta(5) + theta(6)'
+    cov_wt_cl            <- 0.535; label("Linear body-weight slope on apparent clearance (L/h/kg)")                     # Table 5, theta(7) 'body weight effect on CL/F' = 0.535 (RSE 14.1%, 95% CI [0.383, 0.686]); CL/F = 7.88 + 0.535 * WT
 
     # Inter-individual variability (diagonal OMEGA; Table 5 reports CV% = 100 * sqrt(omega^2),
     # confirmed by all four 95% CIs matching 100 * sqrt(omega^2 * (1 +/- 2 * RSE)), e.g.
@@ -132,12 +132,12 @@ FDA_2010_alfuzosin <- function() {
 
   model({
     # Typical and individual PK parameters (FDA review p. 50 / PDF p. 47; Table 5)
-    tvcl <- exp(lcl) + e_wt_cl * WT
+    tvcl <- exp(lcl) + cov_wt_cl * WT
     cl   <- tvcl * exp(etalcl)
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq)
     vp   <- exp(lvp + etalvp)
-    tvka <- exp(lka) + e_form_solution_ka * FORM_SOLUTION
+    tvka <- exp(lka) + cov_form_solution_ka * FORM_SOLUTION
     ka   <- tvka * exp(etalka)
 
     # Micro-constants (1/h)

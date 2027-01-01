@@ -134,6 +134,29 @@ Mohamed_2016_colistin_meropenem <- function() {
     notes = "In vitro pharmacodynamic model fit to time-kill experiments against Pseudomonas aeruginosa wild-type ATCC 27853 (BACT=2) and meropenem-resistant clinical isolate ARU552 (BACT=1). Static and dynamic cultures, with replicate-specific residual error. Final estimates from Output_real_ColistinMeropenem_interaction.lst (NONMEM7 LAPLACIAN evaluation, OBJV = 1997.721)."
   )
 
+  paper_specific_parameters <- c(
+    "slop1_col_aru",
+    "ec51_col_atcc",
+    "slopam_mero_atcc",
+    "ec53_mero_aru",
+    "kon51_col_atcc",
+    "kon52_col_aru",
+    "koffc_col",
+    "konca_col_atcc",
+    "koncp_col_aru",
+    "koffm_mero",
+    "konma_mero_atcc",
+    "konmp_mero_aru",
+    "inter_atcc",
+    "inter_aru",
+    "neg_log10_mutf_atcc",
+    "concshift_mut",
+    "kg_decrease_atcc",
+    "kg_decrease_aru",
+    "kg_dyn_increase",
+    "pow_resistance_col"
+  )
+
   ini({
     # Final estimates from Output_real_ColistinMeropenem_interaction.lst
     # FINAL PARAMETER ESTIMATE block (lines 855-857). All values match the
@@ -146,14 +169,14 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Bacterial growth rates (1/h)
     kgrow_atcc      <- c(0, 1.08, 10);     label("ATCC growth rate KGA (1/h)")          # TH1, .mod L485
-    kgp      <- c(0, 0.814, 10);    label("ARU552 growth rate KGP (1/h)")        # TH2, .mod L486
+    kgrow_aru      <- c(0, 0.814, 10);    label("ARU552 growth rate KGP (1/h)")        # TH2, .mod L486
     kdeath       <- fixed(0.179);       label("Natural bacterial death rate (1/h)")  # TH3 FIX, .mod L487
 
     # Colistin drug-effect parameters
     emax_col_atcc  <- fixed(282);   label("Emax colistin ATCC (1/h)")            # TH4 FIX, .mod L488
     slop1_col_aru  <- c(0, 17.2, 50); label("Slope colistin ARU; linear, 1/h per (mg/L)^GAMC (not stated)") # TH5, .mod L489
     ec51_col_atcc  <- c(0, 1.84, 20); label("EC50 colistin ATCC (mg/L)")        # TH8, .mod L492
-    gamc_col       <- fixed(1);     label("Hill coefficient colistin GAMC (unitless)")      # TH11 FIX, .mod L495
+    hill_col       <- fixed(1);     label("Hill coefficient colistin GAMC (unitless)")      # TH11 FIX, .mod L495
 
     # Meropenem drug-effect parameters
     # NOTE: THETA(6) (.mod L490, "EMAX ATCC MERO") is FIX 0 in the source and
@@ -163,8 +186,8 @@ Mohamed_2016_colistin_meropenem <- function() {
     emax_mero_aru  <- c(0, 1.74, 100); label("Emax meropenem ARU (1/h)")        # TH7, .mod L491
     slopam_mero_atcc <- c(0, 2.16, 100); label("Slope (power) meropenem ATCC; 1/h per (mg/L)^GAMA (not stated)") # TH9, .mod L493
     ec53_mero_aru  <- c(0, 17.7, 50); label("EC50 meropenem ARU (mg/L)")         # TH10, .mod L494
-    gama_mero_atcc <- c(0, 0.376, 100); label("Hill/power exponent meropenem ATCC GAMA (unitless)") # TH12, .mod L496
-    gamp_mero_aru  <- c(0, 2.79, 10); label("Hill exponent meropenem ARU GAMP (unitless)")   # TH26, .mod L510
+    pow_drug_effect_mero_atcc <- c(0, 0.376, 100); label("Hill/power exponent meropenem ATCC GAMA (unitless)") # TH12, .mod L496
+    hill_mero_aru  <- c(0, 2.79, 10); label("Hill exponent meropenem ARU GAMP (unitless)")   # TH26, .mod L510
 
     # Bmax (carrying capacity), parameterized as log10(BMAX)
     bmax_log10     <- c(8, 9.11, 10); label("log10 of maximum bacterial count BMAX; BMAX = 10^bmax_log10 (log10 CFU/mL)") # TH13, .mod L497
@@ -175,8 +198,8 @@ Mohamed_2016_colistin_meropenem <- function() {
     koffc_col      <- c(0, 0.103, 5); label("KOFFC return-to-susceptibility rate colistin (1/h)") # TH16, .mod L500
     konca_col_atcc <- c(0, 0.779, 100); label("KONCA Emax of colistin-resistance development for ATCC (1/h)") # TH18, .mod L502
     koncp_col_aru  <- c(0, 2.68, 100); label("KONCP Emax of colistin-resistance development for ARU (1/h)") # TH19, .mod L503
-    gam3c_col      <- c(0, 1.08, 10); label("GAM3C Hill exponent of colistin-resistance development (unitless)") # TH22, .mod L506
-    gam1_col       <- c(0, 0.0245, 10); label("GAM1 inhibition exponent of colistin drug effect by adaptive resistance (unitless)") # TH23, .mod L507
+    hill_resistance_col      <- c(0, 1.08, 10); label("GAM3C Hill exponent of colistin-resistance development (unitless)") # TH22, .mod L506
+    pow_resistance_col       <- c(0, 0.0245, 10); label("GAM1 inhibition exponent of colistin drug effect by adaptive resistance (unitless)") # TH23, .mod L507
 
     # Meropenem adaptive-resistance parameters (declared but not used in this version of the model)
     koffm_mero     <- fixed(0);     label("KOFFM return-to-susceptibility rate meropenem; FIX 0; meropenem adaptive-resistance branch unused (1/h)") # TH17 FIX, .mod L501
@@ -244,13 +267,13 @@ Mohamed_2016_colistin_meropenem <- function() {
     KGA  <- 0
     if (BACT == 2) KGA <- KGDxS * kgrow_atcc              # .mod L62, L169 (ETA dropped)
     KGP  <- 0
-    if (BACT == 1) KGP <- KGDxS * kgp              # .mod L65, L170
+    if (BACT == 1) KGP <- KGDxS * kgrow_aru              # .mod L65, L170
 
     # Mutant-subpopulation growth rates (KGAM / KGPM)
     KGAFM <- kg_decrease_atcc
     KGPFM <- kg_decrease_aru
     KGAM <- KGDxS * kgrow_atcc * (1 - KGAFM)              # .mod L141
-    KGPM <- KGDxS * kgp * (1 - KGPFM)              # .mod L142
+    KGPM <- KGDxS * kgrow_aru * (1 - KGPFM)              # .mod L142
 
     # Mutant fraction (MUTA = MUTP per .mod L148)
     MUTA <- 10^(-neg_log10_mutf_atcc)
@@ -282,20 +305,20 @@ Mohamed_2016_colistin_meropenem <- function() {
       if (BACT == 1) EC53 <- ec53_mero_aru         # .mod L88
     }
     GAMC <- 0
-    if (COL == 1) GAMC <- gamc_col                 # .mod L90
+    if (COL == 1) GAMC <- hill_col                 # .mod L90
     GAMA <- 0
     if (MERO == 1) {
-      if (BACT == 2) GAMA <- gama_mero_atcc        # .mod L92
+      if (BACT == 2) GAMA <- pow_drug_effect_mero_atcc        # .mod L92
     }
     GAMP <- 0
     if (MERO == 1) {
-      if (BACT == 1) GAMP <- gamp_mero_aru         # .mod L94 (NB: .mod uses TVGAMP = THETA(26))
+      if (BACT == 1) GAMP <- hill_mero_aru         # .mod L94 (NB: .mod uses TVGAMP = THETA(26))
     }
 
     # Mutant susceptibility shift (.mod L133-134)
     MSLOPAM <- 0
     if (MERO == 1) {
-      if (BACT == 2) MSLOPAM <- slopam_mero_atcc / ((1 + concshift_mut)^gama_mero_atcc)
+      if (BACT == 2) MSLOPAM <- slopam_mero_atcc / ((1 + concshift_mut)^pow_drug_effect_mero_atcc)
     }
     EC53M <- 0
     if (MERO == 1) {
@@ -322,9 +345,9 @@ Mohamed_2016_colistin_meropenem <- function() {
       if (BACT == 1) KONCP <- koncp_col_aru        # .mod L113
     }
     GAM3C <- 0
-    if (COL == 1) GAM3C <- gam3c_col               # .mod L121
+    if (COL == 1) GAM3C <- hill_resistance_col               # .mod L121
     GAM1  <- 0
-    if (COL == 1) GAM1 <- gam1_col                 # .mod L123
+    if (COL == 1) GAM1 <- pow_resistance_col                 # .mod L123
 
     # Meropenem adaptive-resistance branch (declared but unused; .mod $DES leaves DADT(4)=DADT(5)=0)
     KOFFM <- 0

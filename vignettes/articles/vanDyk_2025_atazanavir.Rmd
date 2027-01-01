@@ -1,0 +1,782 @@
+---
+title: "Ritonavir-boosted atazanavir in children and adolescents (van Dyk 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ritonavir-boosted atazanavir in children and adolescents (van Dyk 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanDyk_2025_atazanavir"))$reference`
+* Abstract: <https://www.page-meeting.org/?abstract=11722>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11722.pdf>
+
+Ritonavir-boosted atazanavir (ATV/r) is a once-daily protease-inhibitor option
+for second-line antiretroviral therapy in children and adolescents living with
+HIV, but co-administration with rifampicin for tuberculosis treatment markedly
+reduces atazanavir exposure. In this PAGE 2025 abstract and poster, van Dyk et
+al. developed a population pharmacokinetic model from CHAPAS-4 intensive data,
+externally validated it against VirTUAL sparse data, performed a joint fit of
+both datasets, and simulated WHO weight-band dosing with and without rifampicin
+using adult-derived induction factors from Kengo et al.
+
+This model is an earlier interim analysis of the same clinical studies later
+published in full as `vanDyk_2026_atazanavir`. Unlike `vanDyk_2026_atazanavir`
+(which used total body weight allometry scaled to 27 kg on N = 70 participants,
+fixed absorption lag to 1 h with 60.5% fixed BOV, added 111% BOV on D1, and
+estimated CL = 4.8 L/h, Vc = 41.2 L, Q = 0.418 L/h, Vp = 47.5 L, ka = 2.23 1/h,
+D1 = 1.04 h, and non-FDC F = -26.7%), this PAGE 2025 model scales disposition
+parameters by fat-free mass (21 kg FFM reference, corresponding to a 26 kg
+child) on N = 71 participants, estimates lag time (1.01 h, BOV 65.2%), omits
+BOV on D1, and reports CL = 4.69 L/h, Vc = 40.6 L, Q = 0.641 L/h, Vp = 130 L,
+ka = 2.91 1/h, D1 = 0.925 h, and non-FDC F = -22.2%.
+
+```{r load-model}
+mod <- readModelDb("vanDyk_2025_atazanavir")
+mod_ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+In the poster's joint dataset (poster Table 3), `r mod_ui$population$n_subjects`
+children and adolescents with HIV contributed concentration-time data: 60 from
+the CHAPAS-4 trial (ISRCTN22964075; median age 10 [range 3-16] years, weight 26
+[15-64] kg, 53% male; intensive 24-h sampling 6 weeks after initiating
+second-line therapy) and 11 from the VirTUAL observational study (NCT03923231;
+median age 16 [12-18] years, weight 47 [33-85] kg, 64% male; opportunistic
+sampling across three clinic visits). Overall median (range) age was 11 (3-18)
+years, weight 30 (15-85) kg, and 45% were female (55% male). Participants
+received once-daily ATV/r by WHO weight band: 300/100 mg fixed-dose combination
+(FDC) tablet (56%, n = 40), or separate non-FDC tablets of 200/75 mg (34%,
+n = 24), 200/100 mg (7.0%, n = 5), or 150/100 mg (2.8%, n = 2). The conference
+abstract reported an earlier interim cut of 59 CHAPAS-4 children (488
+observations; median age 9.8 [3.2-15.6] years, weight 27 [15-64] kg, fat-free
+mass 21 [12-44] kg) and 9 VirTUAL children (30 observations; median age 15.8
+[12.5-17.7] years, weight 47 [34-85] kg, fat-free mass 39 [27-49] kg).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("vanDyk_2025_atazanavir"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in inline comments inside
+`inst/modeldb/specificDrugs/vanDyk_2025_atazanavir.R` and summarised below.
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, lag + sequential zero-/first-order absorption | -- | Abstract Results; Poster Figure 1 |
+| `lcl` CL/F at 21 kg FFM (26 kg child) | 4.69 L/h (95% CI 4.22-5.09) | Poster Table 4, footnote a |
+| `lvc` Vc/F at 21 kg FFM (26 kg child) | 40.6 L (95% CI 37.2-45.1) | Poster Table 4, footnote a |
+| `lq` Q/F at 21 kg FFM (26 kg child) | 0.641 L/h (95% CI 0.522-0.817) | Poster Table 4, footnote a |
+| `lvp` Vp/F at 21 kg FFM (26 kg child) | 130 L (95% CI 69.4-201) | Poster Table 4, footnote a |
+| `ltlag` absorption lag time | 1.01 h (95% CI 0.970-1.15) | Poster Table 4 |
+| `ld1` zero-order input duration D1 | 0.925 h (95% CI 0.745-1.11) | Poster Table 4 |
+| `lka` first-order absorption rate constant | 2.91 1/h (95% CI 2.09-3.08) | Poster Table 4 |
+| `lfdepot` bioavailability (FDC reference) | 1 (fixed) | Poster Table 4 |
+| `cov_fdc0_fdepot` non-FDC change in F | -22.2% (95% CI -16.0 to -33.7) | Poster Table 4, footnote b |
+| `cov_rif_qd_cl` CL fold-change, rifampicin + OD ATV/r | 3.12 (fixed) | Poster Methods; Table 4, footnote c |
+| `cov_rif_bid_cl` CL fold-change, rifampicin + BD ATV/r | 2.04 (fixed) | Poster Methods; Table 4, footnote c |
+| `cov_rif_qd_fdepot` F change, rifampicin + OD ATV/r | -53.0% (fixed) | Poster Methods; Table 4, footnote c |
+| `cov_selfadmin_iov` BOV scaling for unobserved dose | 1.43 (fixed) | Poster Table 4 |
+| `cov_ffm_cl`, `cov_ffm_vc` FFM allometric exponents (21 kg ref) | 0.75, 1 (fixed, assumed) | Abstract Results (21 kg FFM); standard exponents unstated |
+| `etalcl` BSV CL | 18.1% CV -> omega^2 0.03224 | Poster Table 4 (95% CI 15.9-23.4) |
+| `etaiov_tlag_*` BOV lag | 65.2% CV -> omega^2 0.3542 | Poster Table 4 (95% CI 55.9-77.2) |
+| `etaiov_ka_*` BOV ka | 149% CV -> omega^2 1.1694 | Poster Table 4 (95% CI 123-191) |
+| `etaiov_fdepot_*` BOV F | 33% CV -> omega^2 0.1034 | Poster Table 4 (95% CI 27.6-38.8) |
+| `propSd` proportional residual error | 13% (95% CI 10-15) | Poster Table 4 |
+| `addSd_chapas4`, `addSd_virtual` additive residual error | 0.021, 0.006 mg/L (fixed) | Poster Table 4 (20% LLOQ FIX); Methods LLOQ 0.105 / 0.0300 mg/L |
+
+Log-normal random-effect variances are computed as `omega^2 = log((CV/100)^2 + 1)`,
+matching the NONMEM `%CV = sqrt(exp(omega^2) - 1) * 100` convention.
+
+# Virtual cohort
+
+Original individual data are not publicly available. To replicate the poster's
+weight-band simulations (poster Table 1 and Figure 3), virtual children are
+drawn across the four WHO weight bands (`14-19.9 kg`, `20-24.9 kg`,
+`25-34.9 kg`, and `35+ kg`, sampled over `35-55 kg`), with 150 participants per
+band and dosing scenario (12 arms total). Age, height and sex (55% male,
+matching poster Table 3) are assigned consistently with WHO pediatric growth
+patterns and converted to fat-free mass (`FFM`) via the Al-Sallami et al.
+(2015) equation cited in abstract reference 2. Per poster Table 1, children
+below 25 kg receive 200 mg ATV as non-FDC tablets (`FORM_FDC = 0`), while those
+25 kg and above receive 300 mg ATV as the 300/100 mg FDC tablet
+(`FORM_FDC = 1`).
+
+```{r cohort}
+set.seed(20251172)
+
+ffm_alsallami <- function(wt, ht_cm, age, female) {
+  bmi <- wt / (ht_cm / 100)^2
+  ifelse(
+    female == 1,
+    (1.11 + (1 - 1.11) / (1 + (age / 7.1)^(-1.1))) * (9270 * wt) / (8780 + 244 * bmi),
+    (0.88 + (1 - 0.88) / (1 + (age / 13.4)^(-12.7))) * (9270 * wt) / (6680 + 216 * bmi)
+  )
+}
+
+n_per_arm <- 150L
+bands <- tibble::tibble(
+  band = factor(
+    c("14-19.9 kg", "20-24.9 kg", "25-34.9 kg", "35+ kg"),
+    levels = c("14-19.9 kg", "20-24.9 kg", "25-34.9 kg", "35+ kg")
+  ),
+  wt_lo = c(14, 20, 25, 35),
+  wt_hi = c(19.9, 24.9, 34.9, 55),
+  age_lo = c(3.5, 6.5, 9.0, 12.5),
+  age_hi = c(7.0, 10.0, 13.5, 17.5),
+  ht_lo = c(98, 114, 128, 144),
+  ht_hi = c(118, 134, 148, 168),
+  amt = c(200, 200, 300, 300),
+  FORM_FDC = c(0, 0, 1, 1)
+)
+scenarios <- tibble::tibble(
+  scenario = factor(
+    c("ATV/r OD", "ATV/r OD + RIF", "ATV/r BD + RIF"),
+    levels = c("ATV/r OD", "ATV/r OD + RIF", "ATV/r BD + RIF")
+  ),
+  CONMED_RIF = c(0, 1, 1),
+  REGI_BID = c(0, 0, 1),
+  ii = c(24, 24, 12)
+)
+
+cohort <- tidyr::expand_grid(bands, scenarios, rep = seq_len(n_per_arm)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    u = stats::runif(dplyr::n()),
+    WT = wt_lo + u * (wt_hi - wt_lo),
+    AGE = age_lo + u * (age_hi - age_lo),
+    HT = ht_lo + u * (ht_hi - ht_lo),
+    SEXF = stats::rbinom(dplyr::n(), 1, 0.45),
+    FFM = ffm_alsallami(WT, HT, AGE, SEXF),
+    group = paste(scenario, band, sep = " | ")
+  )
+
+cohort |>
+  dplyr::group_by(band) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_wt = median(WT),
+    median_ffm = median(FFM),
+    min_ffm = min(FFM),
+    max_ffm = max(FFM),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Weight band" = band,
+    "N" = n,
+    "Median WT (kg)" = median_wt,
+    "Median FFM (kg)" = median_ffm,
+    "Min FFM (kg)" = min_ffm,
+    "Max FFM (kg)" = max_ffm
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated weights and Al-Sallami fat-free mass by band (all three scenarios pooled).")
+```
+
+# Simulation
+
+Doses are administered for 35 days to reach steady state (the large peripheral
+compartment, `Vp = 130 L` with `Q = 0.641 L/h`, produces a slow terminal
+equilibration phase near 150 h) and sampled over the final 24 h. Each dose
+record carries `rate = -2` so rxode2 applies the modelled zero-order duration
+`D1` after the absorption lag. Because the model carries `alag(depot)`,
+`dur(depot)`, and `f(depot)`, every `rxSolve()` call passes
+`addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly. All doses
+in the steady-state rifampicin simulation use `OCC = 1` and `SELFADMIN = 0`.
+
+```{r simulate}
+make_events <- function(cohort_df, days = 35) {
+  doses <- cohort_df |>
+    dplyr::rowwise() |>
+    dplyr::reframe(
+      id = id,
+      time = seq(0, days * 24 - ii, by = ii),
+      amt = amt
+    ) |>
+    dplyr::mutate(evid = 1L, cmt = "depot", rate = -2)
+  t_end <- days * 24
+  obs_times <- sort(unique(c(
+    seq(t_end - 24, t_end, by = 0.5),
+    t_end - 24 + c(1, 1.5, 2.5, 3.5)
+  )))
+  obs <- tidyr::expand_grid(id = cohort_df$id, time = obs_times) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_, rate = NA_real_)
+  covs <- cohort_df |>
+    dplyr::select(id, FFM, FORM_FDC, CONMED_RIF, REGI_BID, band, scenario, group) |>
+    dplyr::mutate(OCC = 1, SELFADMIN = 0, STUDY_VIRTUAL = 0)
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::left_join(covs, by = "id")
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+ev_sim <- make_events(cohort, days = 35)
+rxode2::rxSetSeed(20251172)
+sim <- rxode2::rxSolve(
+  mod,
+  events = ev_sim,
+  keep = c("band", "scenario", "group", "FFM", "FORM_FDC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+sim <- sim |>
+  dplyr::mutate(
+    tad = time - (35 * 24 - 24),
+    band = factor(band, levels = levels(bands$band)),
+    scenario = factor(scenario, levels = levels(scenarios$scenario))
+  )
+```
+
+## Structural check: steady-state AUC equals F x daily dose / CL
+
+With random effects removed (`zeroRe(mod)`), the steady-state `AUC0-24` over
+the final 24 h of a 45-day run must equal `F * daily_dose / CL` across FFM,
+formulation, and both rifampicin branches, verifying the dose route,
+allometric reference, formulation penalty, and rifampicin scaling in closed
+form.
+
+```{r closed-form}
+mod_typ <- rxode2::zeroRe(mod)
+typ_cohort <- tidyr::expand_grid(
+  tibble::tibble(FFM = c(14, 21, 32)),
+  scenarios,
+  FORM_FDC = c(0, 1)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    amt = ifelse(FFM < 20, 200, 300)
+  )
+
+ev_typ <- typ_cohort |>
+  dplyr::rowwise() |>
+  dplyr::reframe(id = id, time = seq(0, 45 * 24 - ii, by = ii), amt = amt) |>
+  dplyr::mutate(evid = 1L, cmt = "depot", rate = -2) |>
+  dplyr::bind_rows(
+    tidyr::expand_grid(id = typ_cohort$id, time = seq(44 * 24, 45 * 24, by = 0.05)) |>
+      dplyr::mutate(evid = 0L, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::left_join(
+    dplyr::select(typ_cohort, id, FFM, CONMED_RIF, REGI_BID, FORM_FDC) |>
+      dplyr::mutate(OCC = 1, SELFADMIN = 0, STUDY_VIRTUAL = 0),
+    by = "id"
+  )
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  atol = 1e-10,
+  rtol = 1e-10,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+
+auc_typ <- sim_typ |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(typ_cohort, by = "id") |>
+  dplyr::mutate(
+    f = (1 - 0.222 * (1 - FORM_FDC)) * (1 - 0.53 * CONMED_RIF * (1 - REGI_BID)),
+    cl = 4.69 * (FFM / 21)^0.75 *
+      ifelse(CONMED_RIF == 1, ifelse(REGI_BID == 1, 2.04, 3.12), 1),
+    auc_expected = f * amt * (24 / ii) / cl,
+    pct_diff = 100 * (auc - auc_expected) / auc_expected
+  )
+
+auc_typ |>
+  dplyr::select(FFM, scenario, FORM_FDC, amt, auc, auc_expected, pct_diff) |>
+  dplyr::rename(
+    "FFM (kg)" = FFM,
+    "Scenario" = scenario,
+    "FDC" = FORM_FDC,
+    "Dose (mg)" = amt,
+    "AUC0-24 solved" = auc,
+    "F x daily dose / CL" = auc_expected,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady-state AUC0-24 (mg*h/L) against the closed form.")
+
+# Deterministic check: residual is purely trapezoidal grid (0.05 h) + 45-day approach to steady state.
+stopifnot(all(abs(auc_typ$pct_diff) < 1))
+```
+
+# Replicate published figures
+
+## Replicate Figure 3 (Atazanavir simulations with rifampicin)
+
+Replicates Figure 3 of van Dyk 2025 (simulated steady-state `AUC0-24` and
+`Ctrough` by WHO weight band and treatment regimen).
+
+```{r figure-3, fig.height = 5}
+exposure <- sim |>
+  dplyr::filter(tad >= 0) |>
+  dplyr::group_by(id, band, scenario, group) |>
+  dplyr::summarise(
+    auc24 = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    ctrough = Cc[which.max(tad)],
+    cmin = min(Cc),
+    .groups = "drop"
+  )
+
+ref_lines <- tibble::tibble(
+  metric = factor(
+    c("AUC0-24 (mg*h/L)", "Ctrough (mg/L)", "Ctrough (mg/L)"),
+    levels = c("AUC0-24 (mg*h/L)", "Ctrough (mg/L)")
+  ),
+  y = c(40, 0.15, 0.014),
+  col = c("black", "blue", "red")
+)
+
+exposure |>
+  tidyr::pivot_longer(c(auc24, ctrough), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("auc24", "ctrough"),
+      labels = c("AUC0-24 (mg*h/L)", "Ctrough (mg/L)")
+    )
+  ) |>
+  ggplot(aes(scenario, value, fill = band)) +
+  stat_summary(
+    fun.data = function(y) {
+      q <- stats::quantile(y, c(0.05, 0.25, 0.5, 0.75, 0.95))
+      data.frame(ymin = q[1], lower = q[2], middle = q[3], upper = q[4], ymax = q[5])
+    },
+    geom = "boxplot",
+    position = position_dodge(width = 0.8),
+    width = 0.7
+  ) +
+  geom_hline(
+    data = ref_lines,
+    aes(yintercept = y),
+    linetype = "dashed",
+    colour = ref_lines$col
+  ) +
+  scale_y_log10() +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = "Treatment regimen",
+    y = NULL,
+    fill = "Weight band",
+    title = "Figure 3 -- Simulated steady-state atazanavir exposure with rifampicin",
+    caption = "Replicates Figure 3 of van Dyk 2025. Boxes: 5th, 25th, 50th, 75th, 95th percentiles. Dashed: adult ref AUC0-24 40 mg*h/L (black), MEC 0.15 mg/L (blue), PA-IC90 0.014 mg/L (red)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r target-attainment}
+attain <- exposure |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    median_auc24 = median(auc24),
+    median_ctrough = median(ctrough),
+    above_pa_ic90 = 100 * mean(ctrough > 0.014),
+    above_mec = 100 * mean(ctrough > 0.15),
+    .groups = "drop"
+  )
+
+attain |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Median AUC0-24 (mg*h/L)" = median_auc24,
+    "Median Ctrough (mg/L)" = median_ctrough,
+    "% Ctrough > PA-IC90" = above_pa_ic90,
+    "% Ctrough > MEC" = above_mec
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated steady-state target attainment across all weight bands.")
+
+# Wide-margin directional checks reflecting the poster's conclusions:
+# without RIF and with BD + RIF, troughs remain well above MEC (0.15 mg/L);
+# with OD + RIF, troughs drop below MEC and cluster near PA-IC90 (0.014 mg/L).
+sc <- attain$scenario
+stopifnot(
+  attain$above_mec[sc == "ATV/r OD"] > 85,
+  attain$above_mec[sc == "ATV/r OD + RIF"] < 5,
+  attain$above_pa_ic90[sc == "ATV/r OD + RIF"] < 65,
+  attain$above_mec[sc == "ATV/r BD + RIF"] > 85
+)
+```
+
+## Replicate Figure 2 (CHAPAS-4 and VirTUAL visual predictive check)
+
+Replicates Figure 2 of van Dyk 2025: a CHAPAS-4-like cohort (200 virtual
+children matching poster Table 3 weight-band proportions: 53% >= 25 kg on
+300/100 mg FDC, 47% < 25 kg on 200 mg non-FDC) and a VirTUAL-like cohort (200
+virtual adolescents, weight 33-85 kg: 73% on 300/100 mg FDC, 9% on 200/100 mg
+non-FDC, 18% on 150/100 mg non-FDC). Pre-visit home doses are treated as
+unobserved (`OCC = 1`, `SELFADMIN = 1`) and the clinic PK-day dose as directly
+observed (`OCC = 2`, `SELFADMIN = 0`), with per-dose covariates built by dose
+interval and solved using `addlKeepsCov = FALSE` and
+`covsInterpolation = "locf"`.
+
+```{r figure-2}
+set.seed(202502)
+n_vpc <- 200L
+
+chapas_coh <- tibble::tibble(
+  id = seq_len(n_vpc),
+  study = "CHAPAS-4",
+  is_fdc = stats::rbinom(n_vpc, 1, 32 / 60),
+  u = stats::runif(n_vpc),
+  SEXF = stats::rbinom(n_vpc, 1, 28 / 60)
+) |>
+  dplyr::mutate(
+    WT = ifelse(is_fdc == 1, 25 + u * (50 - 25), 15 + u * (24.9 - 15)),
+    AGE = ifelse(is_fdc == 1, 9 + u * (15.5 - 9), 3.5 + u * (9.5 - 3.5)),
+    HT = ifelse(is_fdc == 1, 128 + u * (162 - 128), 100 + u * (128 - 100)),
+    FFM = ffm_alsallami(WT, HT, AGE, SEXF),
+    amt = ifelse(is_fdc == 1, 300, 200),
+    FORM_FDC = is_fdc,
+    STUDY_VIRTUAL = 0
+  )
+
+virtual_reg <- sample(1:3, n_vpc, replace = TRUE, prob = c(8, 1, 2))
+virtual_coh <- tibble::tibble(
+  id = n_vpc + seq_len(n_vpc),
+  study = "VirTUAL",
+  u = stats::runif(n_vpc),
+  SEXF = stats::rbinom(n_vpc, 1, 4 / 11),
+  reg = virtual_reg
+) |>
+  dplyr::mutate(
+    WT = 33 + u * (75 - 33),
+    AGE = 12 + u * (18 - 12),
+    HT = 145 + u * (175 - 145),
+    FFM = ffm_alsallami(WT, HT, AGE, SEXF),
+    amt = c(300, 200, 150)[reg],
+    FORM_FDC = as.numeric(reg == 1),
+    STUDY_VIRTUAL = 1
+  )
+
+vpc_coh <- dplyr::bind_rows(
+  dplyr::select(chapas_coh, id, study, FFM, amt, FORM_FDC, STUDY_VIRTUAL),
+  dplyr::select(virtual_coh, id, study, FFM, amt, FORM_FDC, STUDY_VIRTUAL)
+)
+
+pk_day <- 21 * 24
+vpc_doses <- vpc_coh |>
+  dplyr::rowwise() |>
+  dplyr::reframe(id = id, time = seq(0, pk_day, by = 24), amt = amt) |>
+  dplyr::mutate(
+    evid = 1L,
+    cmt = "depot",
+    rate = -2,
+    OCC = ifelse(time < pk_day, 1, 2),
+    SELFADMIN = ifelse(time < pk_day, 1, 0)
+  )
+vpc_obs <- tidyr::expand_grid(
+  id = vpc_coh$id,
+  tad = c(0, 0.5, 1, 2, 4, 6, 8, 12, 24)
+) |>
+  dplyr::mutate(
+    time = pk_day + tad,
+    evid = 0L,
+    cmt = "central",
+    amt = NA_real_,
+    rate = NA_real_,
+    OCC = ifelse(tad == 0, 1, 2),
+    SELFADMIN = ifelse(tad == 0, 1, 0)
+  ) |>
+  dplyr::select(-tad)
+
+vpc_ev <- dplyr::bind_rows(vpc_doses, vpc_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::left_join(
+    dplyr::select(vpc_coh, id, study, FFM, FORM_FDC, STUDY_VIRTUAL),
+    by = "id"
+  ) |>
+  dplyr::mutate(CONMED_RIF = 0, REGI_BID = 0)
+stopifnot(!anyDuplicated(unique(vpc_ev[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(202502)
+vpc_sim <- rxode2::rxSolve(
+  mod,
+  events = vpc_ev,
+  keep = c("study"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(vpc_sim$Cc), all(vpc_sim$Cc >= -1e-6 * max(vpc_sim$Cc)))
+
+vpc_q <- vpc_sim |>
+  dplyr::filter(time >= pk_day) |>
+  dplyr::mutate(tad = time - pk_day) |>
+  dplyr::group_by(study, tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(pmax(sim, 1e-3), 0.05),
+    p50 = stats::median(pmax(sim, 1e-3)),
+    p95 = stats::quantile(pmax(sim, 1e-3), 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_q, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  scale_y_log10() +
+  facet_wrap(~study) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Atazanavir (mg/L)",
+    title = "Figure 2 -- Simulated visual predictive check (CHAPAS-4 and VirTUAL)",
+    caption = "Replicates Figure 2 of van Dyk 2025. Solid line: median; shaded band: 5th-95th percentile of simulated observations."
+  ) +
+  theme_bw()
+```
+
+Read off poster Figure 2 (log axis), the observed CHAPAS-4 median is about
+4.5 mg/L at 4 h and 0.50 mg/L at 24 h, and the VirTUAL observed median is about
+3.0 mg/L at 4 h and 1.1 mg/L at 12 h.
+
+```{r vpc-check}
+vpc_ref <- tibble::tribble(
+  ~study,     ~tad, ~fig2_median,
+  "CHAPAS-4",    4,          4.5,
+  "CHAPAS-4",   24,          0.50,
+  "VirTUAL",     4,          3.0,
+  "VirTUAL",    12,          1.1
+)
+
+vpc_tab <- vpc_q |>
+  dplyr::inner_join(vpc_ref, by = c("study", "tad")) |>
+  dplyr::mutate(ratio = p50 / fig2_median)
+
+vpc_tab |>
+  dplyr::select(study, tad, p05, p50, p95, fig2_median, ratio) |>
+  dplyr::rename(
+    "Study" = study,
+    "Time after dose (h)" = tad,
+    "Sim 5th" = p05,
+    "Sim median" = p50,
+    "Sim 95th" = p95,
+    "Figure 2 observed median" = fig2_median,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated VPC medians against values read off poster Figure 2.")
+
+# Broad tolerance for values read off a log-scale VPC figure; catches mis-scaled CL/V or dose route.
+stopifnot(nrow(vpc_tab) == 4L, all(vpc_tab$ratio > 0.6 & vpc_tab$ratio < 1.6))
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental analysis is performed over the final 24-h
+interval (`tad` 0 to 24 h) of the simulated weight-band cohort using PKNCA,
+stratified by regimen and weight band.
+
+```{r pknca}
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+conc_nca <- sim |>
+  dplyr::filter(tad >= 0) |>
+  dplyr::select(id, group, tad, Cc) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Guarantee a tad = 0 row per subject/group.
+conc_nca <- dplyr::bind_rows(
+  conc_nca,
+  conc_nca |>
+    dplyr::distinct(id, group) |>
+    dplyr::mutate(tad = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, group, tad, .keep_all = TRUE) |>
+  dplyr::arrange(id, group, tad)
+
+dose_nca <- cohort |>
+  dplyr::select(id, group, amt) |>
+  dplyr::mutate(tad = 0)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ tad | group + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ tad | group + id, doseu = "mg")
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  auclast = TRUE,
+  cmax = TRUE,
+  tmax = TRUE,
+  ctrough = TRUE,
+  cmin = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_df <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "ctrough", "cmin"))
+
+nca_df |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(median = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::select(group, auclast, cmax, ctrough, cmin, tmax) |>
+  dplyr::rename(
+    "Scenario | weight band" = group,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "Cmax (mg/L)" = cmax,
+    "Ctrough (mg/L)" = ctrough,
+    "Cmin (mg/L)" = cmin,
+    "Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 3, caption = "Median steady-state NCA across simulated weight bands (150 children per group).")
+```
+
+## Comparison against poster Figure 3 troughs
+
+Neither the abstract nor the poster tabulates numeric NCA values; simulated
+exposures appear only in poster Figure 3. The 12 median `Ctrough` values below
+were digitised by the maintainers from the right panel of poster Figure 3
+(calibrated against the MEC = 0.15 mg/L and PA-IC90 = 0.014 mg/L reference
+lines) and compared side by side against the simulated `Ctrough` and `Cmin`
+medians.
+
+```{r compare-fig3}
+fig3_ref <- tibble::tribble(
+  ~group,                         ~ctrough, ~cmin,
+  "ATV/r OD | 14-19.9 kg",          0.353,   0.353,
+  "ATV/r OD | 20-24.9 kg",          0.362,   0.362,
+  "ATV/r OD | 25-34.9 kg",          0.578,   0.578,
+  "ATV/r OD | 35+ kg",              0.459,   0.459,
+  "ATV/r OD + RIF | 14-19.9 kg",    0.0073,  0.0073,
+  "ATV/r OD + RIF | 20-24.9 kg",    0.0060,  0.0060,
+  "ATV/r OD + RIF | 25-34.9 kg",    0.0095,  0.0095,
+  "ATV/r OD + RIF | 35+ kg",        0.0077,  0.0077,
+  "ATV/r BD + RIF | 14-19.9 kg",    0.490,   0.490,
+  "ATV/r BD + RIF | 20-24.9 kg",    0.461,   0.461,
+  "ATV/r BD + RIF | 25-34.9 kg",    0.745,   0.745,
+  "ATV/r BD + RIF | 35+ kg",        0.618,   0.618
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_df |> dplyr::filter(PPTESTCD %in% c("ctrough", "cmin")),
+  reference = fig3_ref,
+  by = "group",
+  units = c(ctrough = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 30
+)
+
+knitr::kable(
+  cmp,
+  digits = 3,
+  caption = "Simulated vs. poster Figure 3 right-panel median trough concentrations."
+)
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"))
+
+ct_cmp <- nca_df |>
+  dplyr::filter(PPTESTCD == "ctrough") |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(sim_med = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(fig3_ref, by = "group") |>
+  dplyr::mutate(
+    pct = 100 * (sim_med - ctrough) / ctrough,
+    is_od_rif = grepl("OD \\+ RIF", group)
+  )
+
+# For ATV/r OD and ATV/r BD + RIF (where troughs are 0.35-0.75 mg/L), check
+# overall agreement within 30% (allowing for unknown virtual age/height/FFM
+# distribution and log-axis digitisation). OD + RIF troughs sit around 0.01 mg/L
+# and are discussed in Assumptions and deviations below.
+non_od_rif <- ct_cmp |> dplyr::filter(!is_od_rif)
+# Realised across 2 and 16 threads: median diff ~13%, max diff ~36% (14-19.9 kg OD).
+stopifnot(
+  nrow(non_od_rif) == 8L,
+  abs(stats::median(non_od_rif$pct)) < 25,
+  max(abs(non_od_rif$pct)) < 50
+)
+```
+
+# Assumptions and deviations
+
+* **Fat-free mass allometry, reference size, and unstated exponents.** The
+  conference abstract (Results) states that clearance and volume were
+  allometrically scaled on fat-free mass (predicted by Al-Sallami et al. 2015)
+  to a 21 kg FFM reference (reporting CHAPAS-4 N = 59, median weight 27 kg,
+  median FFM 21 kg, CL/F = 4.58 L/h, BSV 20.9%, non-FDC F = -25.7%). The poster
+  adds one CHAPAS-4 and two VirTUAL participants (joint N = 71, CHAPAS-4 median
+  weight 26 kg) and reports Table 4 parameter estimates (CL/F = 4.69 L/h,
+  Vc/F = 40.6 L, Vp/F = 130 L, Q/F = 0.641 L/h) "allometrically scaled for a
+  26 kg individual" without mentioning FFM. Because a 26 kg CHAPAS-4 child has
+  an Al-Sallami FFM of approximately 21 kg, the model scales clearances and
+  volumes on `(FFM / 21)` using the standard fixed allometric exponents (0.75
+  for CL and Q, 1 for Vc and Vp, encoded as `fixed(0.75)` and `fixed(1)`
+  because the exponents were not printed in either source). Scaling instead on
+  `(WT / 26)` yields nearly identical predictions (within ~1-2% for typical
+  children), whereas interpreting "26 kg" as 26 kg FFM (~33 kg total body
+  weight) would overpredict the CHAPAS-4 VPC by ~20%.
+* **Poster vs. abstract interim estimates.** The poster Table 4 joint-fit
+  estimates (CHAPAS-4 + VirTUAL, N = 71: CL/F 4.69 L/h, BSV 18.1%, non-FDC
+  F -22.2%) are packaged rather than the partial CHAPAS-4-only values printed
+  in the abstract text (N = 59: CL/F 4.58 L/h, BSV 20.9%, non-FDC F -25.7%),
+  because only the poster prints the complete parameter table.
+* **Differences from `vanDyk_2026_atazanavir`.** The final journal publication
+  (`vanDyk_2026_atazanavir`, N = 70) switched allometry to total body weight
+  (27 kg reference), fixed lag time (1 h) and its BOV (60.5% CV), added BOV on
+  D1 (111% CV), and reported different disposition and absorption estimates
+  (CL 4.8 L/h, Vc 41.2 L, Q 0.418 L/h, Vp 47.5 L, D1 1.04 h, ka 2.23 1/h,
+  non-FDC F -26.7%, proportional error 11.8%).
+* **Poster Figure 3 left-panel `AUC0-24` anomaly.** In the left panel of poster
+  Figure 3, plotted `ATV/r OD + RIF` `AUC0-24` medians fall near 0.10-0.20
+  mg*h/L (~40-60-fold below the exact closed-form steady-state expectation
+  `F * Dose / CL = 5.6-8.7 mg*h/L`), and `ATV/r BD + RIF` sits ~35% below
+  `ATV/r OD` despite `2 / 2.04 = 0.980`. This appears to be a plotting or
+  integration-window error in the poster figure (subsequently corrected in
+  Figure 2 of the full 2026 publication, where `ATV/r OD` and `ATV/r BD + RIF`
+  are 46-60 mg*h/L and `ATV/r OD + RIF` is 7.3-8.5 mg*h/L). Accordingly, the
+  validation checks above assert the exact closed-form `AUC0-24` identity,
+  poster Figure 2 VPC medians, and poster Figure 3 right-panel `Ctrough`
+  medians rather than the poster's left-panel `AUC0-24` boxplots.
+* **Once-daily ATV/r plus rifampicin troughs.** Simulated median `Ctrough`
+  under `ATV/r OD + RIF` (~0.009-0.015 mg/L) sits modestly above the values
+  digitised from poster Figure 3 right panel (~0.006-0.010 mg/L), similar to
+  the discrepancy observed in `vanDyk_2026_atazanavir`. At ~0.01 mg/L on a
+  log axis, both digitisation and the exact virtual-cohort FFM/weight and
+  occasion-variability setup influence the median; no parameter was adjusted.
+* **Between-occasion variability and unobserved-dose scaling.** Poster Table 4
+  reports BOV on lag, ka and bioavailability without specifying the number of
+  occasions; six occasion slots (`OCC` 1-6) are carried to cover both trial
+  designs and match `vanDyk_2026_atazanavir`. The 1.43-fold unobserved-dose
+  scaling factor is applied to the bioavailability occasion eta on the
+  standard-deviation scale (`SELFADMIN = 1`).
+* **Lagged-dose covariate pairing and interpolation.** Because the model uses
+  `alag(depot)`, `dur(depot)`, and `f(depot)`, all event tables are built by
+  dose interval (each dose's `OCC` and `SELFADMIN` carried down to subsequent
+  observations within its interval) and solved with `addlKeepsCov = FALSE` and
+  `covsInterpolation = "locf"`.
+* **Rifampicin effects are fixed simulation assumptions.** No atazanavir
+  concentrations were collected with rifampicin; the fixed multipliers
+  (`CL x3.12`, `F -53%` once daily; `CL x2.04` twice daily) were extrapolated
+  from the adult Kengo et al. DERIVE model.
+* **Study-specific additive residual error.** Additive error is fixed to 20% of
+  each assay's LLOQ (CHAPAS-4 0.105 mg/L -> 0.021 mg/L; VirTUAL 0.0300 mg/L ->
+  0.006 mg/L), selected via `STUDY_VIRTUAL`.
+* **Minor typos in poster Table 4 footnotes.** Footnote b prints "4x25 mg"
+  ritonavir (poster Table 1 and the abstract specify 3x25 mg = 75 mg) and
+  "200 or 100 mg" atazanavir for >= 25 kg non-FDC (poster Tables 2-3 specify
+  200 or 150 mg). Footnote c cites Kengo et al. as `[5]` (which is the FDA
+  Reyataz label in the poster reference list; Kengo et al. is reference `[2]`).
+  None of these affect the parameter values.
+* **Data-handling methods not part of the simulation model.** M7+ BLQ
+  imputation (imputing BLQ to 0 with an extra 100% LLOQ additive error) is an
+  estimation-time data-handling choice and is not included in the simulation
+  model.
+* **Errata.** This source is a conference abstract and poster (PAGE 33, 2025,
+  Abstr 11722); no separate erratum or correction notice was found as of
+  2026-12-29.

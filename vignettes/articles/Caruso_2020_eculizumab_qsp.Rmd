@@ -96,7 +96,7 @@ the equations and the 14 parameters estimated in Caruso et al. (2020).
 | Eculizumab binding and clearance (`r_224`-`r_226`) | 3 reactions | S1 Appendix, p. 16; Eq 9 |
 | MAC-mediated hemolysis (`H_pct`) | `100 / (1 + (MAC50 / MAC_per_cell)^hill)` | Methods Eq 1; Fig 2 (`MAC50 = 1.15`, `hill = 1.60`) |
 | Surface elimination (`k_el_S`, `k_H`) | `k_S - log(1 - H_pct/100) / tau` | Methods Eqs 2-3; S2 Appendix (`k_S = 1.34e-7 1/s`, `tau = 1.3306e6 s`) |
-| Hematocrit (`Hct`), Hemoglobin (`Ch`), LDH (`CLDH`) | `ce*Ve*100`; `ce*N_h_e*MW_h/NA/10`; `LDHmax/(1+exp(Ch-H_LDH50))+LDH0` | Methods Eqs 4-6; S2 Appendix rows 2-9 |
+| Hematocrit (`Hct`), Hemoglobin (`Ch`), LDH (`CLDH`) | `ce*Ve*100`; `ce*N_h_e*mw_hemoglobin/NA/10`; `LDHmax/(1+exp(Ch-H_LDH50))+LDH0` | Methods Eqs 4-6; S2 Appendix rows 2-9 |
 | In vivo scaling (`invivo_c3_scale`, `invivo_surf_scale`) | `1e-2` on `k_p_C3_H20`; `1e-5` on `k_p_C3b_surface` | Methods (Module 4 and 5) |
 | Baseline species concentrations (17 species) | 100% human serum / `5e12 cells/L` | S2 Table (`supplement6.pdf`) |
 | Eculizumab PK (`lvc`, `MW_ecu`, `k_el_ecu`) | `Vd = 6.5 L`, `MW = 148 kDa`, `k_el_ecu = 5.94e-7 1/s` | Methods (Eculizumab PK); S2 Appendix row 121 |
@@ -133,8 +133,8 @@ must carry units of `M/s`:
 | Eculizumab association (`r_224`) | `(kon_ecu [1/(nM*s)] * 1e9 [nM/M]) * C5 [M] * ecu [M]` | `(1/(M*s)) * M * M` | `M/s` |
 | IV eculizumab dose (`f(eculizumab)`) | `amt [mg] * 1e-6 / (MW_ecu [kDa] * vc [L])` | `(mg * 1e-3 g/mg) / ((kDa * 1e3 g/mol/kDa) * L)` | `mol/L = M` |
 | MAC per cell (`MAC_per_cell`) | `MAC_host [mol/L] * Avogadro [1/mol] / ce_curr [cells/L]` | `(mol/L) * (1/mol) / (cells/L)` | `1/cell` |
-| Hematocrit (`Hct`, Eq 4) | `ce_curr [cells/L] * V_e [L/cell] * 100 [%]` | `(cells/L) * (L/cell) * %` | `%` |
-| Hemoglobin (`Ch`, Eq 5) | `ce_curr [cells/L] * N_h_e [1/cell] * MW_h [g/mol] / Avogadro [1/mol] / 10 [dL/L]` | `(g/L) / (10 dL/L)` | `g/dL` |
+| Hematocrit (`Hct`, Eq 4) | `ce_curr [cells/L] * vcell_rbc [L/cell] * 100 [%]` | `(cells/L) * (L/cell) * %` | `%` |
+| Hemoglobin (`Ch`, Eq 5) | `ce_curr [cells/L] * N_h_e [1/cell] * mw_hemoglobin [g/mol] / Avogadro [1/mol] / 10 [dL/L]` | `(g/L) / (10 dL/L)` | `g/dL` |
 | LDH (`CLDH`, Eq 6) | `LDHmax [U/L] / (1 + exp(Ch - H_LDH50)) + LDH0 [U/L]` | `U/L` | `U/L` |
 
 # Endogenous validation

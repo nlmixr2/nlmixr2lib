@@ -1,0 +1,16 @@
+names:
+- lpow_tumor_growth
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lpow_tumor_growth: Log of the exponent on tumour size in a power-law growth term, `kge * tumor_size^pow_tumor_growth` (power-law and generalized von Bertalanffy growth); between 0 and 1 it is read as the proliferating fraction of the tumour.
+example_models:
+- tgi_no_sat_powerLaw.R
+- tgi_sat_genVonBertalanffy.R
+former_names:
+- name: lgamma
+  now: lpow_tumor_growth
+  models: 2
+  step: lgamma
+gloss: tumour-size exponent of power-law growth
+section: Parameters shared within one model lineage

@@ -13,11 +13,7 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "kds",
-    "pl",
-    "ps"
-  )
+  paper_specific_parameters <- c("bmaxl", "bmaxs")
 
   compartmentData <- list(
     blood_np = list(
@@ -92,11 +88,11 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
     q_liver_blood    <- fixed(9.12)          ; label("Liver to blood flow rate QBL,o (L/h/kg)")                 # S3 QPLO_mouse; Table 4 = 9.1 (physiological)
     q_blood_spleen      <- fixed(0.744)         ; label("Blood/spleen flow rate QBS (L/h/kg)")                     # S3 QPS_mouse = 14.88/1000/0.02; Table 4 = 0.74
     bmaxl    <- fixed(49.649)        ; label("Max binding capacity in liver BmaxL (ng/mL)")             # S3 BMAXL_mouse; Table 4 = 49.6
-    kdl      <- fixed(0.59915)       ; label("Dissociation constant in liver KDL (ng/mL)")              # S3 KDL; Table 4 = 0.6
-    pl       <- fixed(0.75973)       ; label("Non-specific binding in liver PL (unitless)")             # S3 PTL_mouse; Table 4 = 0.76
+    kd_liver      <- fixed(0.59915)       ; label("Dissociation constant in liver KDL (ng/mL)")              # S3 KDL; Table 4 = 0.6
+    kns_liver       <- fixed(0.75973)       ; label("Non-specific binding in liver PL (unitless)")             # S3 PTL_mouse; Table 4 = 0.76
     bmaxs    <- fixed(125.91)        ; label("Max binding capacity in spleen BmaxS (ng/mL)")            # S3 BMAXS_mouse; Table 4 = 125.9
-    kds      <- fixed(0.63238)       ; label("Dissociation constant in spleen KDS (ng/mL)")             # S3 KDS; Table 4 = 0.63
-    ps       <- fixed(0.16919)       ; label("Non-specific binding in spleen PS (unitless)")            # S3 PTS_mouse; Table 4 = 0.17
+    kd_spleen      <- fixed(0.63238)       ; label("Dissociation constant in spleen KDS (ng/mL)")             # S3 KDS; Table 4 = 0.63
+    kns_spleen       <- fixed(0.16919)       ; label("Non-specific binding in spleen PS (unitless)")            # S3 PTS_mouse; Table 4 = 0.17
     bpr      <- fixed(0.84)          ; label("Blood-to-plasma ratio of API BPR (unitless)")             # S3 BPR_mouse; Table 4 = 0.84
     # Hematocrit appears ONLY in the authors' S3 File, never in the paper
     # text or tables. It converts conjugated-API blood to plasma (Eq 19).
@@ -105,13 +101,13 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
     # ======================================================================
     # Nanoparticle-CONJUGATED API disposition -- source paper Table 5.
     # ======================================================================
-    vnb          <- fixed(0.085)      ; label("Blood volume for conjugated API VNb (L/kg)")             # S3 V1_mouse; Table 5 = 0.085 (physiological blood volume)
-    nbl          <- fixed(0.00029801) ; label("Blood/liver extravasation rate NBL (L/h/kg)")            # S3 NPL_mouse; Table 5 = 0.0003
-    nbs          <- fixed(1.9732e-5)  ; label("Blood/spleen extravasation rate NBS (L/h/kg)")           # S3 NPS_mouse; Table 5 = 2e-5
+    v_blood_nanoparticle          <- fixed(0.085)      ; label("Blood volume for conjugated API VNb (L/kg)")             # S3 V1_mouse; Table 5 = 0.085 (physiological blood volume)
+    ps_liver_nanoparticle          <- fixed(0.00029801) ; label("Blood/liver extravasation rate NBL (L/h/kg)")            # S3 NPL_mouse; Table 5 = 0.0003
+    ps_spleen_nanoparticle          <- fixed(1.9732e-5)  ; label("Blood/spleen extravasation rate NBS (L/h/kg)")           # S3 NPS_mouse; Table 5 = 2e-5
     # NBR fixed at exactly zero: Table 5 footnote "+ NBR was set to zero
     # based on previous assessments [12], since if it was allowed to float,
     # obtained value approximately equal to zero."
-    nbr          <- fixed(0)          ; label("Blood/rest distribution rate NBR (L/h/kg)")              # S3 NPR_mouse = 0.0; Table 5 = 0
+    ps_other_nanoparticle          <- fixed(0)          ; label("Blood/rest distribution rate NBR (L/h/kg)")              # S3 NPR_mouse = 0.0; Table 5 = 0
     pc_liver         <- fixed(0.89999)    ; label("Liver/blood partition coefficient KNBL (unitless)")      # S3 KNPL_mouse; Table 5 = 0.9
     # KNBS fixed at 1000: Table 5 footnote "++ KNBS was set to 1000 based on
     # previous model fits [12] ... Any distribution rate from spleen back to
@@ -149,7 +145,7 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
 
     # Rest volume for the conjugated API. Table 5: VNR = 1 - sum(Vtissues).
     # S3 File: parameters(25) = 1 - V1 - V3 - V5 = 1 - VNb - VL - VS.
-    vnr <- 1 - vnb - v_liver - v_spleen
+    vnr <- 1 - v_blood_nanoparticle - v_liver - v_spleen
 
     # Released API blood concentration in ng/mL (paper Eq 8, scaled by 1000
     # because amounts are mg/kg and volumes L/kg so amount/volume is ug/mL).
@@ -159,23 +155,23 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
 
     # Saturable tissue/blood partition coefficients of the released API
     # (paper Eqs 12 and 13; S3 File KPL / KPS).
-    kbl <- bmaxl / (cb_rel + kdl) + pl
-    kbs <- bmaxs / (cb_rel + kds) + ps
+    kbl <- bmaxl / (cb_rel + kd_liver) + kns_liver
+    kbs <- bmaxs / (cb_rel + kd_spleen) + kns_spleen
 
     # ==================================================================
     # Nanoparticle-CONJUGATED API amounts (paper Eqs 14-17)
     # The dose is administered into blood_np: only the conjugate is dosed.
     # krelR = krelb per Table 5 ("krelR = krel b").
     # ==================================================================
-    d/dt(blood_np) <- -nbl * (blood_np / vnb - liver_np / (v_liver * pc_liver)) -
-                       nbs * (blood_np / vnb - spleen_np / (v_spleen * pc_spleen)) -
-                       nbr * (blood_np / vnb - other_np / vnr) -
+    d/dt(blood_np) <- -ps_liver_nanoparticle * (blood_np / v_blood_nanoparticle - liver_np / (v_liver * pc_liver)) -
+                       ps_spleen_nanoparticle * (blood_np / v_blood_nanoparticle - spleen_np / (v_spleen * pc_spleen)) -
+                       ps_other_nanoparticle * (blood_np / v_blood_nanoparticle - other_np / vnr) -
                        krel_b * blood_np
-    d/dt(liver_np)  <-  nbl * (blood_np / vnb - liver_np / (v_liver * pc_liver)) -
+    d/dt(liver_np)  <-  ps_liver_nanoparticle * (blood_np / v_blood_nanoparticle - liver_np / (v_liver * pc_liver)) -
                         krel_l * liver_np
-    d/dt(spleen_np) <-  nbs * (blood_np / vnb - spleen_np / (v_spleen * pc_spleen)) -
+    d/dt(spleen_np) <-  ps_spleen_nanoparticle * (blood_np / v_blood_nanoparticle - spleen_np / (v_spleen * pc_spleen)) -
                         krel_s * spleen_np
-    d/dt(other_np)  <-  nbr * (blood_np / vnb - other_np / vnr) -
+    d/dt(other_np)  <-  ps_other_nanoparticle * (blood_np / v_blood_nanoparticle - other_np / vnr) -
                         krel_b * other_np
 
     # ==================================================================
@@ -211,16 +207,16 @@ Vasalou_2023_dendriticNanoparticle_mouse <- function() {
 
     # Nanoparticle-conjugated API. The conjugate is confined to plasma, so
     # the blood-to-plasma conversion is 1/(1 - H) rather than 1/BPR.
-    Cc_np            <- blood_np / (vnb * (1 - hct)) * 1000  # Eq 19, conjugated term
-    Cblood_np        <- blood_np / vnb * 1000                # Eq 18, conjugated term
+    Cc_np            <- blood_np / (v_blood_nanoparticle * (1 - hct)) * 1000  # Eq 19, conjugated term
+    Cblood_np        <- blood_np / v_blood_nanoparticle * 1000                # Eq 18, conjugated term
     Cliver_np        <- liver_np / v_liver * 1000
     Cspleen_np       <- spleen_np / v_spleen * 1000
 
     # TOTAL API = released + conjugated (paper Eqs 18-21). Tissue totals add
     # residual blood via the vascular volume fractions.
-    CbloodTotal      <- CbloodReleased + Cblood_np                                  # Eq 18
-    CplasmaTotal     <- Cc + Cc_np                                                  # Eq 19
-    CliverTotal      <- CliverReleased + Cliver_np + fvasc_liver * CbloodTotal      # Eq 20
-    CspleenTotal     <- CspleenReleased + Cspleen_np + fvasc_spleen * CbloodTotal   # Eq 21
+    Cblood_total      <- CbloodReleased + Cblood_np                                  # Eq 18
+    Cc_total     <- Cc + Cc_np                                                  # Eq 19
+    Cliver_total      <- CliverReleased + Cliver_np + fvasc_liver * Cblood_total      # Eq 20
+    Cspleen_total     <- CspleenReleased + Cspleen_np + fvasc_spleen * Cblood_total   # Eq 21
   })
 }

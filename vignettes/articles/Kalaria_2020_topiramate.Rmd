@@ -75,13 +75,13 @@ table collects them.
 | `etalkplacebo` (IIV kp) | 112% CV -> 0.8129 | 65% CV -> 0.3524 | Table 1 |
 | `etaled50` (IIV ID50) | 143% CV -> 1.1135 | 81% CV -> 0.5045 | Table 1 |
 | `addSd_binge_episodes` / `addSd_binge_days` | 1.55 | 1.10 | Table 1, RUV (additive) |
-| Dropout hazard, `exp(lhaz_base + e_wtpctchg_haz * %CFB weight)` | -- | -- | Eq. 4 |
+| Dropout hazard, `exp(lhaz_base + cov_wtpctchg_haz * %CFB weight)` | -- | -- | Eq. 4 |
 | `lhaz_base` (lambda0, 1/week) | log(0.042) | log(0.044) | Table 1 |
-| `e_wtpctchg_haz` (beta1, 1/%) | 0.16 | 0.17 | Table 1 |
+| `cov_wtpctchg_haz` (beta1, 1/%) | 0.16 | 0.17 | Table 1 |
 | Weight, `rbase_weight - slope * (1 + beta * ON_TREATMENT) * t` | -- | -- | Eq. 5 |
 | `lrbase_weight` (WTBSL, kg) | log(119) | log(119) | Table S3 |
 | `slope_weight` (kg/week) | 0.0401 | 0.0401 | Table S3 |
-| `e_on_treatment_slope_weight` (beta) | 7.99 | 7.99 | Table S3 |
+| `cov_on_treatment_slope_weight` (beta) | 7.99 | 7.99 | Table S3 |
 | `etalrbase_weight` | 18% CV -> 0.03189 | same | Table S3 |
 | `etaslope_weight` | SD 0.28 -> 0.0784 | same | Table S3 (see Assumptions) |
 | `expSd_weight` | 0.010 | 0.010 | Table S3 (see Assumptions) |

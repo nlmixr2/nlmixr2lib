@@ -55,7 +55,13 @@ Duwal_2019_efavirenz <- function() {
     "tcell_early_g190s",
     "tcell_infected_g190s"
   )
-  paper_specific_parameters <- c("delta_t")
+  paper_specific_parameters <- c(
+    "k_tcell_early_tcell_infected",
+    "fitness_y181c",
+    "fitness_k103n",
+    "fitness_g190s",
+    "prod_virus_tcell"
+  )
 
   covariateData <- list(
     WT = list(
@@ -283,8 +289,8 @@ Duwal_2019_efavirenz <- function() {
     lka <- fixed(log(0.6)); label("Absorption rate constant ka (1/h)") # Section 3.1.1, ka fixed to 0.6 h-1 (Arab-Alameddine 2009)
     lcl <- log(11.9); label("Steady-state (post-autoinduction) apparent clearance CLss/F (L/h)") # Table 1, CLss/Fbio = 11.9 L/h (RSE 2.4%)
     lvc <- log(282); label("Apparent volume of distribution V/F (L)") # Table 1, V/Fbio = 282 L (RSE 5.2%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Table 1 legend, (weight/70)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Table 1 legend, V(i)/Fbio = V/Fbio * (weight(i)/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Table 1 legend, (weight/70)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Table 1 legend, V(i)/Fbio = V/Fbio * (weight(i)/70)
 
     # ---- Metabolic autoinduction (Section 3.1.2, Eq. 4; Zhu 2009) ----------
     # alpha = E(CL day 1) / E(CL steady state) = 5.76 / 9.86; the deficit
@@ -297,22 +303,22 @@ Duwal_2019_efavirenz <- function() {
     # 1 GT, 2 TT); b = CYP2B6 983 C carrier (TC or CC); c = CYP2A6*9B
     # carrier (CA or AA); d = CYP2A6*17 carrier (CT or TT). The reference
     # (516GG / 983TT, any CYP2A6) is 1.
-    e_geno0100_cl <- 0.73; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.73 (RSE 18.4%)
-    e_geno0101_cl <- 0.30; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.30 (RSE 20.6%)
-    e_geno0110_cl <- 0.75; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 32.8%)
-    e_geno0111_cl <- 0.96; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.96 (RSE 2.4%)
-    e_geno1000_cl <- 0.75; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 3.7%)
-    e_geno1001_cl <- 0.68; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.68 (RSE 8.8%)
-    e_geno1010_cl <- 0.69; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.69 (RSE 5.7%)
-    e_geno1011_cl <- 0.71; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.71 (RSE 5.5%)
-    e_geno1100_cl <- 0.42; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.42 (RSE 24.5%)
-    e_geno1101_cl <- 0.39; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.39 (RSE 30.1%)
-    e_geno1110_cl <- 0.18; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.18 (RSE 18.1%)
-    e_geno2000_cl <- 0.33; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.33 (RSE 6.6%)
-    e_geno2001_cl <- 0.34; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.34 (RSE 19.6%)
-    e_geno2010_cl <- 0.44; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.44 (RSE 25.0%)
-    e_geno2011_cl <- 0.75; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.75 (RSE 74.1%)
-    e_genomiss_cl <- 0.73; label("CL/F multiplier, missing genotype (unitless)") # Supplementary Table 2, 'Missing genotype' 0.73 (RSE 8.3%)
+    cov_geno0100_cl <- 0.73; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.73 (RSE 18.4%)
+    cov_geno0101_cl <- 0.30; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.30 (RSE 20.6%)
+    cov_geno0110_cl <- 0.75; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 32.8%)
+    cov_geno0111_cl <- 0.96; label("CL/F multiplier, CYP2B6 GG/TC-CC, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.96 (RSE 2.4%)
+    cov_geno1000_cl <- 0.75; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.75 (RSE 3.7%)
+    cov_geno1001_cl <- 0.68; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.68 (RSE 8.8%)
+    cov_geno1010_cl <- 0.69; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.69 (RSE 5.7%)
+    cov_geno1011_cl <- 0.71; label("CL/F multiplier, CYP2B6 GT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.71 (RSE 5.5%)
+    cov_geno1100_cl <- 0.42; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.42 (RSE 24.5%)
+    cov_geno1101_cl <- 0.39; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.39 (RSE 30.1%)
+    cov_geno1110_cl <- 0.18; label("CL/F multiplier, CYP2B6 GT/TC-CC, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.18 (RSE 18.1%)
+    cov_geno2000_cl <- 0.33; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CC (unitless)") # Supplementary Table 2, 0.33 (RSE 6.6%)
+    cov_geno2001_cl <- 0.34; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CC/CT-TT (unitless)") # Supplementary Table 2, 0.34 (RSE 19.6%)
+    cov_geno2010_cl <- 0.44; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CC (unitless)") # Supplementary Table 2, 0.44 (RSE 25.0%)
+    cov_geno2011_cl <- 0.75; label("CL/F multiplier, CYP2B6 TT/TT, CYP2A6 CA-AA/CT (unitless)") # Supplementary Table 2, 0.75 (RSE 74.1%)
+    cov_genomiss_cl <- 0.73; label("CL/F multiplier, missing genotype (unitless)") # Supplementary Table 2, 'Missing genotype' 0.73 (RSE 8.3%)
 
     # ---- Direct effect (Section 3.2, Eq. 5, Table 2, Text S1) --------------
     lic50 <- fixed(log(5.4)); label("Ex vivo IC50 of wild-type HIV-1 in 50% human serum, before protein-binding correction (nM)") # Table 2, IC50 wild type = 5.4 (sd 0.9) nmol/L (Shen 2008)
@@ -329,16 +335,16 @@ Duwal_2019_efavirenz <- function() {
     fitness_g190s <- fixed(0.24); label("Relative fitness f of the G190S mutant (unitless)") # Table 2, f = 0.24
 
     # ---- Viral dynamics (Section 3.3, Table 3; rates in 1/day) -------------
-    lambda_t <- fixed(2e9); label("Production of uninfected T cells lambdaT (cells/day)") # Table 3, lambdaT = 2e9 (Wei 1995)
-    delta_t <- fixed(0.02); label("Death rate of uninfected T cells deltaT (1/day)") # Table 3, deltaT = 0.02 (Sedaghat 2009)
-    delta_t1 <- fixed(0.02); label("Death rate of early infected T cells deltaT1 (1/day)") # Table 3, deltaT1 = 0.02 (Sedaghat 2009)
-    delta_t2 <- fixed(1); label("Death rate of productively infected T cells deltaT2 (1/day)") # Table 3, deltaT2 = 1 (Markowitz 2003)
-    delta_pic_t <- fixed(0.35); label("Intracellular destruction of the pre-integration complex deltaPIC (1/day)") # Table 3, deltaPIC = 0.35 (Zhou 2005)
-    k_t <- fixed(0.35); label("Proviral integration (early to productive) rate k (1/day)") # Table 3, k = 0.35 (Zhou 2005)
-    beta_t <- fixed(8e-12); label("Infection rate of T cells beta (1/(day*virion))") # Table 3, beta = 8e-12 (Sedaghat 2008)
-    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 3, NT = 670 (Sedaghat 2009)
+    kprod_tcell_uninfected <- fixed(2e9); label("Production of uninfected T cells lambdaT (cells/day)") # Table 3, lambdaT = 2e9 (Wei 1995)
+    kdeath_tcell_uninfected <- fixed(0.02); label("Death rate of uninfected T cells deltaT (1/day)") # Table 3, deltaT = 0.02 (Sedaghat 2009)
+    kdeath_tcell_early <- fixed(0.02); label("Death rate of early infected T cells deltaT1 (1/day)") # Table 3, deltaT1 = 0.02 (Sedaghat 2009)
+    kdeath_tcell_infected <- fixed(1); label("Death rate of productively infected T cells deltaT2 (1/day)") # Table 3, deltaT2 = 1 (Markowitz 2003)
+    kdeg_pic_tcell <- fixed(0.35); label("Intracellular destruction of the pre-integration complex deltaPIC (1/day)") # Table 3, deltaPIC = 0.35 (Zhou 2005)
+    k_tcell_early_tcell_infected <- fixed(0.35); label("Proviral integration (early to productive) rate k (1/day)") # Table 3, k = 0.35 (Zhou 2005)
+    kinfect_tcell <- fixed(8e-12); label("Infection rate of T cells beta (1/(day*virion))") # Table 3, beta = 8e-12 (Sedaghat 2008)
+    prod_virus_tcell <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 3, NT = 670 (Sedaghat 2009)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in a virus-naive individual CLV (1/day)") # Table 3, CLV = 2.3 (Tan and Wu 1998)
-    rho_rev <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Section 3.3, rho_rev = 0.5 (Pierson 2002)
+    prob_reverse_transcription <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Section 3.3, rho_rev = 0.5 (Pierson 2002)
 
     # ---- Between-subject and inter-occasion variability --------------------
     # Log-normal, CV = 100 * sqrt(exp(omega^2) - 1) (Table 1 legend), so
@@ -374,23 +380,23 @@ Duwal_2019_efavirenz <- function() {
     a10 <- c9b * (1 - c17)
     a11 <- c9b * c17
     geno_fac <- b0 +
-      b1 * (a00 * e_geno0100_cl + a01 * e_geno0101_cl + a10 * e_geno0110_cl + a11 * e_geno0111_cl) +
-      b2 * (a00 * e_geno1000_cl + a01 * e_geno1001_cl + a10 * e_geno1010_cl + a11 * e_geno1011_cl) +
-      b3 * (a00 * e_geno1100_cl + a01 * e_geno1101_cl + a10 * e_geno1110_cl) +
-      b4 * (a00 * e_geno2000_cl + a01 * e_geno2001_cl + a10 * e_geno2010_cl + a11 * e_geno2011_cl)
+      b1 * (a00 * cov_geno0100_cl + a01 * cov_geno0101_cl + a10 * cov_geno0110_cl + a11 * cov_geno0111_cl) +
+      b2 * (a00 * cov_geno1000_cl + a01 * cov_geno1001_cl + a10 * cov_geno1010_cl + a11 * cov_geno1011_cl) +
+      b3 * (a00 * cov_geno1100_cl + a01 * cov_geno1101_cl + a10 * cov_geno1110_cl) +
+      b4 * (a00 * cov_geno2000_cl + a01 * cov_geno2001_cl + a10 * cov_geno2010_cl + a11 * cov_geno2011_cl)
     # Combinations absent from Supplementary Table 2 (516TT with a 983 C
     # allele; 516GT / 983 C carrier / CYP2A6 *9B and *17 carrier) have no
     # estimate, so they return NA rather than borrowing another group's.
     geno_listed <- b0 + b1 + b2 + b4 + b3 * (1 - a11)
     if (geno_listed == 0) geno_fac <- NA
-    if (CYP2B6_MISSING == 1) geno_fac <- e_genomiss_cl
+    if (CYP2B6_MISSING == 1) geno_fac <- cov_genomiss_cl
 
     # ---- 2. Individual PK parameters ----------------------------------------
     iov_cl <- (OCC == 1) * etaiov_lcl_1 + (OCC == 2) * etaiov_lcl_2 +
       (OCC == 3) * etaiov_lcl_3
     ka <- exp(lka)
-    cl_ss <- exp(lcl + etalcl + iov_cl) * geno_fac * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl_ss <- exp(lcl + etalcl + iov_cl) * geno_fac * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # Eq. 4: CL(t) = CL_t0 + (CL_ss - CL_t0) * t / (t + T50), with
     # CL_t0 = alpha * CL_ss and t the time since the first efavirenz dose;
@@ -431,32 +437,32 @@ Duwal_2019_efavirenz <- function() {
     # deltaT. a1 clears free virus at CLV + CLT * Tu with
     # CLT = (1/rho_rev - (1 - eta_D)) * beta * f; a4 infects at
     # (1 - eta_D) * beta * f * Tu; a6 produces NT virions per T2 cell.
-    tu <- lambda_t / delta_t
-    a_t1 <- delta_pic_t + delta_t1 + k_t
+    tu <- kprod_tcell_uninfected / kdeath_tcell_uninfected
+    a_t1 <- kdeg_pic_tcell + kdeath_tcell_early + k_tcell_early_tcell_infected
 
-    inf_wt <- (1 - eta_d_wt) * beta_t * tu
-    clr_wt <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_wt)) * beta_t * tu
-    d/dt(virus) <- (n_t * tcell_infected - (clr_wt + inf_wt) * virus) / 24
+    inf_wt <- (1 - eta_d_wt) * kinfect_tcell * tu
+    clr_wt <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_wt)) * kinfect_tcell * tu
+    d/dt(virus) <- (prod_virus_tcell * tcell_infected - (clr_wt + inf_wt) * virus) / 24
     d/dt(tcell_early) <- (inf_wt * virus - a_t1 * tcell_early) / 24
-    d/dt(tcell_infected) <- (k_t * tcell_early - delta_t2 * tcell_infected) / 24
+    d/dt(tcell_infected) <- (k_tcell_early_tcell_infected * tcell_early - kdeath_tcell_infected * tcell_infected) / 24
 
-    inf_y181c <- (1 - eta_d_y181c) * beta_t * fitness_y181c * tu
-    clr_y181c <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_y181c)) * beta_t * fitness_y181c * tu
-    d/dt(virus_y181c) <- (n_t * tcell_infected_y181c - (clr_y181c + inf_y181c) * virus_y181c) / 24
+    inf_y181c <- (1 - eta_d_y181c) * kinfect_tcell * fitness_y181c * tu
+    clr_y181c <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_y181c)) * kinfect_tcell * fitness_y181c * tu
+    d/dt(virus_y181c) <- (prod_virus_tcell * tcell_infected_y181c - (clr_y181c + inf_y181c) * virus_y181c) / 24
     d/dt(tcell_early_y181c) <- (inf_y181c * virus_y181c - a_t1 * tcell_early_y181c) / 24
-    d/dt(tcell_infected_y181c) <- (k_t * tcell_early_y181c - delta_t2 * tcell_infected_y181c) / 24
+    d/dt(tcell_infected_y181c) <- (k_tcell_early_tcell_infected * tcell_early_y181c - kdeath_tcell_infected * tcell_infected_y181c) / 24
 
-    inf_k103n <- (1 - eta_d_k103n) * beta_t * fitness_k103n * tu
-    clr_k103n <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_k103n)) * beta_t * fitness_k103n * tu
-    d/dt(virus_k103n) <- (n_t * tcell_infected_k103n - (clr_k103n + inf_k103n) * virus_k103n) / 24
+    inf_k103n <- (1 - eta_d_k103n) * kinfect_tcell * fitness_k103n * tu
+    clr_k103n <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_k103n)) * kinfect_tcell * fitness_k103n * tu
+    d/dt(virus_k103n) <- (prod_virus_tcell * tcell_infected_k103n - (clr_k103n + inf_k103n) * virus_k103n) / 24
     d/dt(tcell_early_k103n) <- (inf_k103n * virus_k103n - a_t1 * tcell_early_k103n) / 24
-    d/dt(tcell_infected_k103n) <- (k_t * tcell_early_k103n - delta_t2 * tcell_infected_k103n) / 24
+    d/dt(tcell_infected_k103n) <- (k_tcell_early_tcell_infected * tcell_early_k103n - kdeath_tcell_infected * tcell_infected_k103n) / 24
 
-    inf_g190s <- (1 - eta_d_g190s) * beta_t * fitness_g190s * tu
-    clr_g190s <- cl_virus_naive + (1 / rho_rev - (1 - eta_d_g190s)) * beta_t * fitness_g190s * tu
-    d/dt(virus_g190s) <- (n_t * tcell_infected_g190s - (clr_g190s + inf_g190s) * virus_g190s) / 24
+    inf_g190s <- (1 - eta_d_g190s) * kinfect_tcell * fitness_g190s * tu
+    clr_g190s <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_g190s)) * kinfect_tcell * fitness_g190s * tu
+    d/dt(virus_g190s) <- (prod_virus_tcell * tcell_infected_g190s - (clr_g190s + inf_g190s) * virus_g190s) / 24
     d/dt(tcell_early_g190s) <- (inf_g190s * virus_g190s - a_t1 * tcell_early_g190s) / 24
-    d/dt(tcell_infected_g190s) <- (k_t * tcell_early_g190s - delta_t2 * tcell_infected_g190s) / 24
+    d/dt(tcell_infected_g190s) <- (k_tcell_early_tcell_infected * tcell_early_g190s - kdeath_tcell_infected * tcell_infected_g190s) / 24
 
     # ---- 6. Prophylactic efficacy at a constant concentration (Eq. 13) ------
     # Extinction probabilities of the branching process defined by
@@ -468,12 +474,12 @@ Duwal_2019_efavirenz <- function() {
     # g = NT / (deltaT2 + NT). The root is written in the form that stays
     # finite as A -> 0. phi = 1 - (1 - P_V(drug)) / (1 - P_V(no drug)) for a
     # single transmitted virion (Y0 = [1, 0, 0], as in Figure 2A).
-    pe_b3 <- k_t / a_t1
-    pe_g <- n_t / (delta_t2 + n_t)
+    pe_b3 <- k_tcell_early_tcell_infected / a_t1
+    pe_g <- prod_virus_tcell / (kdeath_tcell_infected + prod_virus_tcell)
     pe_ec <- 1 - pe_g
 
     # Drug-free infection chance per virion: a4 / (a1 + a4) at eta_D = 0.
-    pa_wt0 <- beta_t * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * tu)
+    pa_wt0 <- kinfect_tcell * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * kinfect_tcell * tu)
     pe_ea <- pe_g * pa_wt0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_wt0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
@@ -484,7 +490,7 @@ Duwal_2019_efavirenz <- function() {
     pt2_wt <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
     phi_wt <- 1 - pa_wt * pe_b3 * (1 - pt2_wt) / pinf_wt0
 
-    pa_y181c0 <- beta_t * fitness_y181c * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * fitness_y181c * tu)
+    pa_y181c0 <- kinfect_tcell * fitness_y181c * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * kinfect_tcell * fitness_y181c * tu)
     pe_ea <- pe_g * pa_y181c0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_y181c0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
@@ -495,7 +501,7 @@ Duwal_2019_efavirenz <- function() {
     pt2_y181c <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
     phi_y181c <- 1 - pa_y181c * pe_b3 * (1 - pt2_y181c) / pinf_y181c0
 
-    pa_k103n0 <- beta_t * fitness_k103n * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * fitness_k103n * tu)
+    pa_k103n0 <- kinfect_tcell * fitness_k103n * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * kinfect_tcell * fitness_k103n * tu)
     pe_ea <- pe_g * pa_k103n0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_k103n0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
@@ -506,7 +512,7 @@ Duwal_2019_efavirenz <- function() {
     pt2_k103n <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))
     phi_k103n <- 1 - pa_k103n * pe_b3 * (1 - pt2_k103n) / pinf_k103n0
 
-    pa_g190s0 <- beta_t * fitness_g190s * tu / (cl_virus_naive + (1 / rho_rev) * beta_t * fitness_g190s * tu)
+    pa_g190s0 <- kinfect_tcell * fitness_g190s * tu / (cl_virus_naive + (1 / prob_reverse_transcription) * kinfect_tcell * fitness_g190s * tu)
     pe_ea <- pe_g * pa_g190s0 * pe_b3
     pe_eb <- pe_g - 1 - pe_ea
     pt2_g190s0 <- 2 * pe_ec / (-pe_eb + sqrt(pe_eb^2 - 4 * pe_ea * pe_ec))

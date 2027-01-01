@@ -140,7 +140,7 @@ mod_case1 <- rxode2::ini(mod2,
   lvp    = log(13),
   lthalf = log(16.5 * 24),  # 16.5 d in hours
   ltdist = log(49),
-  lpdist = log(0.267)
+  lkp_peripheral1 = log(0.267)
 )
 ```
 

@@ -75,6 +75,18 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP76 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "mgt_iii",
+    "mgt_rrr",
+    "log10mf_rrr",
+    "kc50_pmb_i",
+    "kc50_pmb_r",
+    "kc50_mem_i",
+    "kc50_mem_r",
+    "kc50_fof_i",
+    "kc50_fof_r"
+  )
+
   ini({
     # ---- Bacterial growth and subpopulations (Table 2, column BRKP76) -------
     log10_cfu0 <- 6.18; label("Bacterial initial inoculum (log10 CFU/mL)")                                 # Table 2: LogCFU0 = 6.18 (%CV 2.20)

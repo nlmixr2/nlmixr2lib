@@ -13,8 +13,8 @@
   lka = log(1),
   lkel = log(0.2),
   lvc = log(10),
-  lrm = log(10),
-  lra = log(3),
+  lrbase_mesor = log(10),
+  lamp = log(3),
   ltacro = log(8),
   lic50 = log(1),
   lec50 = log(1),
@@ -46,7 +46,7 @@
 
 # R(t) for the log-scale parameters `p`.
 .circBaseline <- function(t, p) {
-  exp(p[["lrm"]]) + exp(p[["lra"]]) * cos(.circW * (t - exp(p[["ltacro"]])))
+  exp(p[["lrbase_mesor"]]) + exp(p[["lamp"]]) * cos(.circW * (t - exp(p[["ltacro"]])))
 }
 
 # The template's ini() values, with `override` replacing those it shares.
@@ -79,7 +79,7 @@ test_that("each circadian template's drug-free response stays on its circadian b
   for (nm in .circTemplates) {
     p <- .circThetas(nm, .circParams)
     free <- .circSolve(nm, p, dose = FALSE)
-    deviation <- max(abs(free$effect - .circBaseline(free$time, p))) / exp(p[["lrm"]])
+    deviation <- max(abs(free$effect - .circBaseline(free$time, p))) / exp(p[["lrbase_mesor"]])
     expect_lt(deviation, 1e-7, label = paste(nm, "relative deviation"))
   }
 })
@@ -106,9 +106,9 @@ test_that("each circadian template's own ini() values give a positive baseline i
   skip_on_cran()
   for (nm in .circTemplates) {
     p <- .circThetas(nm, numeric())
-    expect_lt(exp(p[["lra"]]), exp(p[["lrm"]]), label = paste(nm, "amplitude"))
+    expect_lt(exp(p[["lamp"]]), exp(p[["lrbase_mesor"]]), label = paste(nm, "amplitude"))
     free <- .circSolve(nm, p, dose = FALSE)
-    deviation <- max(abs(free$effect - .circBaseline(free$time, p))) / exp(p[["lrm"]])
+    deviation <- max(abs(free$effect - .circBaseline(free$time, p))) / exp(p[["lrbase_mesor"]])
     expect_lt(deviation, 1e-7, label = paste(nm, "relative deviation at the template's values"))
   }
 })

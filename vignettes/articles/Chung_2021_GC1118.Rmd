@@ -76,13 +76,13 @@ observed free serum concentration is $0.15 \, A_C / V_C$ in ug/mL.
 |---|---|---|
 | `d/dt(central)` | n/a | Eq. 1; control stream `DADT(1)` |
 | `d/dt(peripheral1)` | n/a | Eq. 2; control stream `DADT(2)` |
-| `free_p`, `complex` | n/a | Eqs. 3-4; control stream `FAP`, `CPLXP` |
-| `rtot` | `vp * ksyn / cl_complex` | Eq. 5; control stream `TBP` |
+| `peripheral1_unbound`, `complex` | n/a | Eqs. 3-4; control stream `FAP`, `CPLXP` |
+| `target_total` | `vp * ksyn / cl_complex` | Eq. 5; control stream `TBP` |
 | `RO` | `100 * complex / rtot` | Eq. 9; control stream `SAT` |
 | `mw`, `f(central)` | 0.15 ug/pmol; `1000 / mw` | control stream `MWT = 0.15`, `F1 = 1/MWT` (stream doses in ug; the library doses in mg) |
 | `dur(central)` | `d1` | control stream `D1`; Table 2 |
 | `lcl` (CLA) | 16.2 mL/h | Table 2 |
-| `e_wt_cl` | 0.8, reference 70 kg | Table 2; Methods Eq. 8; control stream `(WT/70)**THETA(11)` |
+| `cov_wt_cl` | 0.8, reference 70 kg | Table 2; Methods Eq. 8; control stream `(WT/70)**THETA(11)` |
 | `lvc` (VC) | 3660 mL | Table 2 |
 | `lq` (Q) | 627 mL/h | Table 2 |
 | `lvp` (VP) | 1180 mL | Table 2 |
@@ -438,7 +438,7 @@ print(c(Cc_15min = c_15min, expected_no_distribution = expected_15min,
 stopifnot(
   abs(c_15min / expected_15min - 1) < 0.05,
   abs(tmax_typ - 2.2) < 0.15,
-  all(typ$complex <= typ$rtot * (1 + 1e-8)),
+  all(typ$complex <= typ$target_total * (1 + 1e-8)),
   all(typ$RO >= 0 & typ$RO <= 100 + 1e-6),
   max(typ$RO) > 99
 )

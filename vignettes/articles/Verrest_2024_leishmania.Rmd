@@ -105,7 +105,7 @@ Every value below is also carried as an in-file comment beside its
 | `lslope_amphotericinb` (lambda_Amb) | 0.0245 kg/(mg*h) | Table 2, row `lambda Amb (mg -1 * kg * h -1)` (RSE 8%) |
 | `lslope_ssg` (lambda_SSG) | 0.0112 kg/(mg*h) | Table 2, row `lambda SSG (mg -1 * kg * h -1)` (RSE 5%) |
 | `limax` (Imax) | 0.037 /h, FIXED | Table 2, row `I max (h -1)`; footnote b "Fixed to ten times kGR" |
-| `lt50` (IT50) | 33.7 days = 808.8 h | Table 2, row `IT 50 (days)` (RSE 0.1%); converted to the model's hour timescale |
+| `lt50_immune` (IT50) | 33.7 days = 808.8 h | Table 2, row `IT 50 (days)` (RSE 0.1%); converted to the model's hour timescale |
 | `lhill` (gamma) | 5, FIXED | Fig 2 legend, "the steepness of the time-effect relationship, which was empirically fixed to 5"; Results 3.2.2 |
 | `lkel_amphotericinb` | log(2)/6 = 0.1155 /h, FIXED | Methods 2.4.2, "previously reported elimination half-lives of 6 hours for liposomal amphotericin B [32]" (Bekersky 2002) |
 | `lkel_ssg` | log(2)/2 = 0.3466 /h, FIXED | Methods 2.4.2, "and 2 hours for SSG [33,34]" |
@@ -113,7 +113,7 @@ Every value below is also carried as an in-file comment beside its
 | `etalslope_fexinidazole` | 44 CV% | Table 2, BSV column for `lambda fexi` (RSE 59%, shrinkage 3%) |
 | `etalslope_miltefosine` | 42 CV% | Table 2, BSV column for `lambda MF` (RSE 21%, shrinkage 5%) |
 | `etalimax` | 298 CV% | Table 2, BSV column for `I max` (RSE 16%, shrinkage 52%) |
-| `etalt50` | 230 CV% | Table 2, BSV column for `IT 50` (RSE 12%, shrinkage 40%) |
+| `etalt50_immune` | 230 CV% | Table 2, BSV column for `IT 50` (RSE 12%, shrinkage 40%) |
 | `propSd` | 101% | Table 2, row `Proportional residual error (%)` (RSE 0.7%, shrinkage 18%) |
 | `addSd` | 0.5 parasites/mL, FIXED | Table 2, row `Additive residual error`; footnote c "Fixed to half the lower limit of quantification"; Methods 2.4 |
 | Exponential growth of `parasites` | n/a | Results 3.2.1, "Parasite proliferation was best described by an exponential growth model"; Fig 2 schematic (`kGR`) |
@@ -141,7 +141,7 @@ doubling_days <- log(2) / exp(pars[["lkgrow"]]) / 24
 imax_over_kgr <- exp(pars[["limax"]]) / exp(pars[["lkgrow"]])
 
 # 3. IT50 on the paper's day scale (Table 2 reports 33.7 days).
-it50_days <- exp(pars[["lt50"]]) / 24
+it50_days <- exp(pars[["lt50_immune"]]) / 24
 
 tibble::tibble(
   Check = c("Parasite doubling time (days)",
@@ -418,7 +418,7 @@ ev_5b <- make_regimen(1, "MF 150 mg/day x 28 days", mil_profile = mil_150)
 
 sim_5b <- bind_rows(lapply(c(1000, 5000, 100000), function(it50) {
   out <- rxode2::rxSolve(
-    mod_typ, ev_5b, params = c(lt50 = log(it50)),
+    mod_typ, ev_5b, params = c(lt50_immune = log(it50)),
     omega = NA, returnType = "data.frame", covsInterpolation = "linear"
   )
   out$it50_h <- it50
@@ -451,7 +451,7 @@ magnitude of the immune response" (Discussion).
 
 ```{r floor-and-halfmax}
 # kimm must equal Imax / 2 exactly at Time = IT50.
-it50_h <- exp(pars[["lt50"]])
+it50_h <- exp(pars[["lt50_immune"]])
 imax   <- exp(pars[["limax"]])
 gamma  <- exp(pars[["lhill"]])
 kimm_at_it50 <- imax * it50_h^gamma / (it50_h^gamma + it50_h^gamma)

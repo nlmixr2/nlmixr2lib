@@ -134,7 +134,7 @@ deWitte_2018_morphine_rat_ececf1 <- function() {
     # dataset, same ECF structure, which S1 calls 'the original one
     # compartment ECF model'), converted with the morphine free-base molar
     # mass 285.34 g/mol: 9.92 * 1000 / 285.34 = 34.77 nM.
-    lc50 <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
+    lkm_influx_bbb <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
 
     # ------------------------------------------------------------------
     # EEG PD -- Table 7, column 'ECECF1 effect compartment' (OFV 26255.1,
@@ -143,7 +143,7 @@ deWitte_2018_morphine_rat_ececf1 <- function() {
     lke0 <- log(0.161); label("Effect-compartment equilibration rate constant, keo (1/min)") # Table 7: keo = 0.161 /min (CV 40%)
     le0 <- log(49.1); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 7: E0 = 49.1 uV (CV 6%)
     lemax <- log(24.9); label("Maximal morphine-induced increase in EEG amplitude, Emax (uV)") # Table 7: Emax = 24.9 uV (CV 19%)
-    e_conmed_elacridar_emax <- log(43.2 / 24.9); label("Log-ratio of Emax with GF120918 to Emax without (unitless)") # Table 7: Emax-Pgp = 43.2 uV (CV 15%)
+    cov_conmed_elacridar_emax <- log(43.2 / 24.9); label("Log-ratio of Emax with GF120918 to Emax without (unitless)") # Table 7: Emax-Pgp = 43.2 uV (CV 15%)
     lec50 <- log(182); label("Effect-compartment concentration giving half-maximal effect, EC50 (nM)") # Table 7: EC50 = 182 nM (CV 26%)
     lhill <- log(2.02); label("Hill coefficient, NH (unitless)") # Table 7: NH = 2.02 (CV 43%)
     slope_time <- -0.0373; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0373 uV/min (CV 19%)
@@ -201,10 +201,10 @@ deWitte_2018_morphine_rat_ececf1 <- function() {
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
     NstarMax <- exp(lnstar_max + etalnstar_max)
-    c50 <- exp(lc50)
+    km_influx_bbb <- exp(lkm_influx_bbb)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
-      NstarMax * Cc / (c50 + Cc) -
+      NstarMax * Cc / (km_influx_bbb + Cc) -
       kefflux_bbb * brain_ecf
 
     Cbrain_ecf <- brain_ecf
@@ -215,7 +215,7 @@ deWitte_2018_morphine_rat_ececf1 <- function() {
 
     # ---- EEG amplitude, sigmoidal Emax (Figure 4b) ----
     e0 <- exp(le0 + etale0)
-    emax <- exp(lemax + e_conmed_elacridar_emax * CONMED_ELACRIDAR)
+    emax <- exp(lemax + cov_conmed_elacridar_emax * CONMED_ELACRIDAR)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     cdrv <- max(effect, 0)

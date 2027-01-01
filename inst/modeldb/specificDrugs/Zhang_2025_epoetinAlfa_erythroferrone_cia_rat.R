@@ -74,10 +74,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     "peripheral1_carb",
     "peripheral2_carb"
   )
-  paper_specific_parameters <- c(
-    "lmch",
-    "lrm"
-  )
+  paper_specific_parameters <- c("lmch")
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),
@@ -171,15 +168,15 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     lmtt       <- log(200);     label("Mean transit time of erythroid precursor maturation MTT (h)")       # Table 2: MTT 200 h (RSE 3.1%)
     lrbase_rbc <- log(6.46);    label("Baseline red blood cell count RBC0 (1e12 cells/L)")                 # Table 2: RBC0 6.46 (RSE 1.1%)
     lmch       <- log(21.1);    label("Mean corpuscular hemoglobin MCH (pg/cell)")                          # Table 2: MCH 21.1 pg cell-1 (RSE 1.1%)
-    lgamma     <- log(0.189);   label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")             # Table 2: gamma 0.189 (RSE 8%)
+    lpow_feedback     <- log(0.189);   label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")             # Table 2: gamma 0.189 (RSE 8%)
     lslope     <- log(0.172);   label("Linear carboplatin killing effect Kcarb on the precursor pool (mL/ug)")  # Table 2: K carb 0.172 (RSE 4.6%)
 
     # =================================================================
     # ERYTHROFERRONE -- estimated (Zhang 2025 Table 2)
     # =================================================================
     lkout  <- log(1.16);   label("First-order elimination rate constant of circadian ERFE Kout (1/h)")     # Table 2: K out 1.16 h-1 (RSE 19.9%)
-    lrm    <- log(9.03);   label("Mesor (mean baseline) of the ERFE circadian rhythm RM (ng/mL)")          # Table 2: RM 9.03 ng mL-1 (RSE 18.2%)
-    lra    <- log(3.69);   label("Amplitude of the ERFE circadian rhythm RA (ng/mL)")                      # Table 2: RA 3.69 ng mL-1 (RSE 16.5%)
+    lrbase_erfe    <- log(9.03);   label("Mesor (mean baseline) of the ERFE circadian rhythm RM (ng/mL)")          # Table 2: RM 9.03 ng mL-1 (RSE 18.2%)
+    lamp_erfe    <- log(3.69);   label("Amplitude of the ERFE circadian rhythm RA (ng/mL)")                      # Table 2: RA 3.69 ng mL-1 (RSE 16.5%)
     ltacro <- log(15.1);   label("Acrophase (peak time) of the ERFE circadian rhythm tpeak (h)")           # Table 2: t peak 15.1 h (RSE 7.4%)
     lemax  <- log(1.16);   label("Maximum ERFE induction by rHuEPO per erythroblast Emax ((ng/mL)/(1e12 cells/L))")  # Table 2: E max 1.16 (RSE 14.5%)
     lec50  <- log(126);    label("rHuEPO concentration giving 50% of maximum ERFE induction EC50 (mIU/mL)")  # Table 2: EC 50 126 mIU mL-1 (RSE 31.2%)
@@ -224,12 +221,12 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     mtt   <- exp(lmtt)
     rbc0  <- exp(lrbase_rbc)
     mch   <- exp(lmch)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope)
 
     kout  <- exp(lkout)
-    rm    <- exp(lrm)
-    ra    <- exp(lra)
+    rbase_erfe    <- exp(lrbase_erfe)
+    amp_erfe    <- exp(lamp_erfe)
     tacro <- exp(ltacro)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
@@ -287,7 +284,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     #    (compare Figure 1B with Figure 1A).
     # ---------------------------------------------------------------
     d/dt(precursor1)   <- kprol * precursor1 * (1 - slope * Cc_carb) *
-                          (rbc0 / erythrocytes)^gamma - ktr_rbc * precursor1
+                          (rbc0 / erythrocytes)^pow_feedback - ktr_rbc * precursor1
     d/dt(precursor2)   <- ktr_rbc * (precursor1 - precursor2)
     d/dt(precursor3)   <- ktr_rbc * (precursor2 - precursor3)
     d/dt(precursor4)   <- ktr_rbc * (precursor3 - precursor4)
@@ -310,8 +307,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     #    kout is reported, and setting kout,ERFE = kout is what makes the
     #    cosinor an exact solution of eq 18.
     # ---------------------------------------------------------------
-    kcine <- kout * rm + kout * ra * cos(wcirc * (t - tacro)) -
-             wcirc * ra * sin(wcirc * (t - tacro))
+    kcine <- kout * rbase_erfe + kout * amp_erfe * cos(wcirc * (t - tacro)) -
+             wcirc * amp_erfe * sin(wcirc * (t - tacro))
     d/dt(erfe_base) <- kcine - kout * erfe_base
 
     # ---------------------------------------------------------------
@@ -344,8 +341,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     precursor4(0)   <- rbc0
     erythrocytes(0) <- rbc0
 
-    erfe_base(0)    <- rm + ra * cos(wcirc * (0 - tacro))
-    erfe(0)         <- rm + ra * cos(wcirc * (0 - tacro))
+    erfe_base(0)    <- rbase_erfe + amp_erfe * cos(wcirc * (0 - tacro))
+    erfe(0)         <- rbase_erfe + amp_erfe * cos(wcirc * (0 - tacro))
 
     # ---------------------------------------------------------------
     # 9. Observations and residual error (Zhang 2025 Methods,

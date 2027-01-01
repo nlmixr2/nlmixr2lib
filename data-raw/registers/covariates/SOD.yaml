@@ -10,7 +10,7 @@ description: 'Serum (or plasma) sodium concentration. Most commonly captured at 
   while hypernatraemia accompanies dehydration and excessive sodium intake. Units:
   equivalent to mEq/L for sodium.'
 example_models: Thuo_2011_ciprofloxacin.R
-notes: 'Reference: used with a centered-linear-deviation form `(1 + e_sod_<param>
+notes: 'Reference: used with a centered-linear-deviation form `(1 + cov_sod_<param>
   * (SOD - ref))`. Reference values observed: 136 mmol/L (Thuo 2011 ciprofloxacin;
   cohort median in Kenyan children with severe malnutrition, normal-range lower bound).
   General scope because serum sodium is a universally applicable serum-electrolyte

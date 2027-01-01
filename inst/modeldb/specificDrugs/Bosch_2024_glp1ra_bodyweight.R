@@ -191,15 +191,30 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ltvglp50",
+    "lssec50",
+    "lemaxact",
+    "ewc50act",
+    "lkdiet",
+    "lec50lira",
+    "lec50sema",
+    "lkalira",
+    "lvclira_ref",
+    "lkasema",
+    "lvcsema_ref",
+    "lclsema_ref"
+  )
+
   ini({
     # ===== GLP-1R agonist drug effect (Bosch 2024 Table 3 Model D) =====
     ltvglp50  <- log(48.1)
     label("Log of TVGLP50 = in-vivo / in-vitro EC50 fold; time-invariant component of the in-vivo EC50 (unitless)")  # Bosch 2024 Table 3 Model D (48.1, 25.2% RSE)
-    lt50      <- log(1439)
+    lec50_t50      <- log(1439)
     label("Log of T50 = time at which the in-vivo EC50 has shifted halfway to its steady-state plateau (day)")     # Bosch 2024 Table 3 Model D (1439 d, 40.3% RSE)
     lssec50   <- log(3798)
     label("Log of SSEC50 = steady-state additive shift in in-vivo EC50; in the same normalised units as TVGLP50 (unitless)") # Bosch 2024 Table 3 Model D (3798, 32.2% RSE)
-    lfulira   <- log(0.00243)
+    lfu_lira   <- log(0.00243)
     label("Log of free fraction of liraglutide (unitless)")                                                         # Bosch 2024 Table 3 Model D (0.00243, 4.19% RSE); ~99.76 percent plasma protein binding
 
     # ===== Activity effect on physical activity energy expenditure =====
@@ -211,7 +226,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     # ===== Lifestyle-change effect =====
     lkdiet    <- fixed(log(10))
     label("Log of Kdiet = inverse-Bateman onset rate constant for the LSC effect; a large value so the LSC effect onset is rapid (1/day)") # Bosch 2024 supplement S10 (THETA5 = 10, FIX)
-    lkred     <- log(0.00195)
+    lkdecay_lifestyle     <- log(0.00195)
     label("Log of Kred = inverse-Bateman reduction rate constant for the LSC effect; default non-STEP-study value (1/day)") # Bosch 2024 Table 3 Model D (Kred = 0.00195 / d for non-STEP studies; STEP 1/5/8 = 0.00541 / d, STEP 3 = 0.00924 / d - user may override per study)
 
     # ===== Compound in-vitro potency and free fraction (Bosch 2024 Table 2, FIXED) =====
@@ -219,7 +234,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     label("Log of in-vitro liraglutide EC50; GLP-1R activation assay (pM)")                                 # Bosch 2024 Table 2 (1.2 pM, in absence of serum protein)
     lec50sema <- fixed(log(0.9))
     label("Log of in-vitro semaglutide EC50; GLP-1R activation assay (pM)")                                 # Bosch 2024 Table 2 (0.9 pM, in absence of serum protein)
-    lfusema   <- fixed(log(0.0025))
+    lfu_sema   <- fixed(log(0.0025))
     label("Log of semaglutide free fraction (unitless)")                                                     # Bosch 2024 Table 2 (0.25%)
 
     # ===== Liraglutide PK (Bosch 2024 supplement S10; values from FDA Clinical Pharmacology Review, 17 Dec 2018) =====
@@ -229,13 +244,13 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     label("Log of liraglutide clearance at reference covariates; reference 90 kg male (L/day)")                 # supplement S10 (CLlira = 1.11 * 24 = 26.64 L/d at WT = 90 kg, male)
     lvclira_ref <- fixed(log(0.16))
     label("Log of liraglutide central volume of distribution at reference covariates; reference 90 kg male (L)") # supplement S10 (VClira = 0.16 L at WT = 90 kg, male)
-    e_wt_cl_lira   <- fixed(0.703)
+    cov_wt_cl_lira   <- fixed(0.703)
     label("Allometric exponent on WT for liraglutide CL (unitless)")                                          # supplement S10 ((BW0 / 90)^0.703)
-    e_wt_vc_lira   <- fixed(1.24)
+    cov_wt_vc_lira   <- fixed(1.24)
     label("Allometric exponent on WT for liraglutide Vc (unitless)")                                          # supplement S10 ((BW0 / 90)^1.24)
-    e_male_cl_lira <- fixed(log(1.32))
+    cov_male_cl_lira <- fixed(log(1.32))
     label("Log multiplier on liraglutide CL for males; applied as multiplier 1.32 if SEXF = 0 (unitless)")    # supplement S10 (1.32^MALE)
-    e_male_vc_lira <- fixed(log(1.4))
+    cov_male_vc_lira <- fixed(log(1.4))
     label("Log multiplier on liraglutide Vc for males; applied as multiplier 1.4 if SEXF = 0 (unitless)")     # supplement S10 (1.4^MALE)
 
     # ===== Semaglutide PK (Bosch 2024 supplement S10; values from Carlsson Petri et al. 2018) =====
@@ -245,7 +260,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     label("Log of semaglutide central volume of distribution at reference covariates; not WT-scaled in supplement (L)") # supplement S10 (VCsema = 12.2 L)
     lclsema_ref <- fixed(log(0.0478 * 24))
     label("Log of semaglutide clearance at reference covariates; reference 85 kg (L/day)")                       # supplement S10 (CLsema = 0.0478 * 24 = 1.1472 L/d at WT = 85 kg)
-    e_wt_cl_sema <- fixed(0.774)
+    cov_wt_cl_sema <- fixed(0.774)
     label("Allometric exponent on WT for semaglutide CL (unitless)")                                          # supplement S10 ((BW0 / 85)^0.774)
 
     # ===== Residual error =====
@@ -256,30 +271,30 @@ Bosch_2024_glp1ra_bodyweight <- function() {
   model({
     # -- Drug effect ini-block back-transforms --
     tvglp50  <- exp(ltvglp50)
-    t50      <- exp(lt50)
+    ec50_t50      <- exp(lec50_t50)
     ssec50   <- exp(lssec50)
-    fulira   <- exp(lfulira)
-    fusema   <- exp(lfusema)
+    fu_lira   <- exp(lfu_lira)
+    fu_sema   <- exp(lfu_sema)
     ec50lira <- exp(lec50lira)
     ec50sema <- exp(lec50sema)
     emaxact  <- exp(lemaxact)
 
     # -- Lifestyle change rate constants --
     kdiet <- exp(lkdiet)
-    kred  <- exp(lkred)
+    kdecay_lifestyle  <- exp(lkdecay_lifestyle)
 
     # -- PK back-transforms with covariate adjustments --
     # Liraglutide: MALE = 1 - SEXF; supplement multiplier 1.32^MALE on CL, 1.4^MALE on Vc.
     male_indicator <- 1 - SEXF
     kalira <- exp(lkalira)
-    cl_lira <- exp(lcl_lira_ref + e_wt_cl_lira * log(WT / 90) + e_male_cl_lira * male_indicator)
-    vc_lira <- exp(lvclira_ref + e_wt_vc_lira * log(WT / 90) + e_male_vc_lira * male_indicator)
+    cl_lira <- exp(lcl_lira_ref + cov_wt_cl_lira * log(WT / 90) + cov_male_cl_lira * male_indicator)
+    vc_lira <- exp(lvclira_ref + cov_wt_vc_lira * log(WT / 90) + cov_male_vc_lira * male_indicator)
     kel_lira <- cl_lira / vc_lira
 
     # Semaglutide: WT scaling on CL only (Vc not scaled per supplement).
     kasema <- exp(lkasema)
     vcsema <- exp(lvcsema_ref)
-    clsema <- exp(lclsema_ref + e_wt_cl_sema * log(WT / 85))
+    clsema <- exp(lclsema_ref + cov_wt_cl_sema * log(WT / 85))
     kelsema <- clsema / vcsema
 
     # ===== Initial-condition derivations (Bosch 2024 supplement S10) =====
@@ -488,16 +503,16 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     # only the dosed drug has non-zero state in single-drug simulations).
     Cc_lira    <- central_lira / vc_lira
     c_sema    <- central_sema / vcsema
-    cdrugf_norm <- Cc_lira * fulira / ec50lira + c_sema * fusema / ec50sema
+    cdrugf_norm <- Cc_lira * fu_lira / ec50lira + c_sema * fu_sema / ec50sema
 
     # GLP-1R drug effect with time-dependent tolerance (Bosch 2024 Equations 7a-b)
-    glp50     <- tvglp50 + (ssec50 * t) / (t50 + t)
+    glp50     <- tvglp50 + (ssec50 * t) / (ec50_t50 + t)
     glpeff    <- 1 - cdrugf_norm / (glp50 + cdrugf_norm)
 
     # Lifestyle change effect on EI (Bosch 2024 Equation 5).
     # The inverse-Bateman equals 1 at t = 0 (exp(0) - exp(0) = 0), so
     # no special-case for t = 0 is required.
-    lsceff    <- 1 - (LSCI * kdiet * (exp(-kdiet * t) - exp(-kred * t))) / (kred - kdiet)
+    lsceff    <- 1 - (LSCI * kdiet * (exp(-kdiet * t) - exp(-kdecay_lifestyle * t))) / (kdecay_lifestyle - kdiet)
 
     # Modified intakes
     cin <- digest_c * (ci0 * lsceff * glpeff)

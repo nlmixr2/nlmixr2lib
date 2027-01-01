@@ -49,20 +49,20 @@ Hussein_2005_levocetirizine <- function() {
     #   CL/F (L/h) = q_CL + q_CL,WT * WT  (intercept 0.244 + slope 0.0442 / kg)
     #   V/F  (L)   = q_V,WT * WT          (no intercept; slope 0.639 / kg)
     # CL/F is therefore a linear-additive form with the intercept exp(lcl)
-    # at WT = 0 and the per-kg slope e_wt_cl; V/F is a multiplicative form
+    # at WT = 0 and the per-kg slope cov_wt_cl; V/F is a multiplicative form
     # where exp(lvc) is V/F per kg of body weight and the per-subject volume
     # is exp(lvc) * WT.
     lcl <- log(0.244); label("Intercept of CL/F at WT = 0 (L/h)")            # Hussein 2005 Table 3 final-model q_CL
     lvc <- log(0.639); label("V/F per kg of body weight; theta_V/F per WT (L/kg)")     # Hussein 2005 Table 3 final-model q_V (no intercept)
 
     # Per-kg slope for the linear CL/F covariate effect (units: L/h/kg).
-    e_wt_cl <- 0.0442; label("Slope of CL/F on body weight (L/h/kg)")     # Hussein 2005 Table 3 final-model q_CL,WT
+    cov_wt_cl <- 0.0442; label("Slope of CL/F on body weight (L/h/kg)")     # Hussein 2005 Table 3 final-model q_CL,WT
 
     # ka was modelled as ka = theta_ka + CL/V to guard against flip-flop;
     # theta_ka is the additive offset reported in Table 3 with %CV(IIV) =
     # 105.4. CL/V contributes on average less than 5% to ka (Hussein 2005
     # Table 3 footnote a).
-    lka <- log(1.140); label("Additive offset on ka in ka = theta_ka + CL/V (1/h)") # Hussein 2005 Table 3 final-model q_ka
+    lka_minus_kel <- log(1.140); label("Additive offset on ka in ka = theta_ka + CL/V (1/h)") # Hussein 2005 Table 3 final-model q_ka
 
     # Bioavailability fixed at 1.0 for the compliant population. Hussein 2005
     # additionally estimated F_noncomp = 0.281 (Table 3, q_F1) for 12% of
@@ -78,7 +78,7 @@ Hussein_2005_levocetirizine <- function() {
     # therefore (CV/100)^2 directly.
     etalcl ~ 0.05954    # Hussein 2005 Table 3 IIV(CL/F) = 24.4% CV -> 0.244^2
     etalvc ~ 0.02161    # Hussein 2005 Table 3 IIV(V/F)  = 14.7% CV -> 0.147^2
-    etalka ~ 1.11092    # Hussein 2005 Table 3 IIV(ka)   = 105.4% CV -> 1.054^2
+    etalka_minus_kel ~ 1.11092    # Hussein 2005 Table 3 IIV(ka)   = 105.4% CV -> 1.054^2
 
     # Residual variability is additive with two concentration-dependent
     # magnitudes (Hussein 2005 Table 3): 53.5 ng/mL for Cc <= 400 ng/mL and
@@ -98,14 +98,14 @@ Hussein_2005_levocetirizine <- function() {
     # an intercept (the per-kg slope is exp(lvc)). IIV is applied
     # multiplicatively on each per-subject parameter following the paper's
     # exponential error model.
-    cl <- (exp(lcl) + e_wt_cl * WT) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * WT) * exp(etalcl)
     vc <- exp(lvc + etalvc) * WT
 
     # ka = theta_ka + CL/V (Hussein 2005 Table 3 footnote a); theta_ka
     # carries the log-normal IIV with 105.4% CV. The CL/V additive
     # contribution uses the same per-subject cl and vc above so the
     # flip-flop guard tracks each subject's disposition.
-    theta_ka <- exp(lka + etalka)
+    theta_ka <- exp(lka_minus_kel + etalka_minus_kel)
     ka       <- theta_ka + cl / vc
 
     # First-order elimination rate constant.

@@ -300,7 +300,7 @@ identical factor is the signature of a pure scalar multiplier applied to the
 whole concentration-time curve, which happens only when the multiplier scales
 **both** arms and leaves their ratio untouched.
 
-The model file therefore separates the two jobs: `logitffo` carries the
+The model file therefore separates the two jobs: `logitf_first_order` carries the
 estimated 74.4% / 25.6% split, and `lfdepot` carries the relative
 bioavailability that the covariates act on. The check below confirms that the
 split is genuinely untouched by the prandial covariates while total exposure
@@ -564,7 +564,7 @@ coefficient difference: `exp(3.324)` is 27.8 exactly.
 1. **FK0 re-parameterised into a split plus a relative bioavailability.**
    Hu 2025 gives the single parameter FK0 two jobs -- the 74.4% / 25.6%
    absorption-arm split and the carrier of the prandial and disease
-   bioavailability effects. The model file separates them into `logitffo` and
+   bioavailability effects. The model file separates them into `logitf_first_order` and
    `lfdepot`. This is not a modelling choice but the only reading consistent
    with the paper's own Table 3, as shown above: covariates that moved only the
    split could not change exposure at all. All eleven published ratios are

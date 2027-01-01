@@ -12,5 +12,14 @@ example_models: Chen_2023_posaconazole.R
 notes: Ratified 2026-12-19 alongside `Chen_2023_posaconazole.R`. Distinct from `lktr_slow`
   / `lktr_fast`, which name speed-ordered parallel release fractions of a single formulation
   rather than two distinct dosing compartments (`depot` and `depot2`).
+former_names:
+- name: lka2
+  now: lktr_depot2
+  models: 5
+  step: one-meaning
+- name: lktr1
+  now: lktr_depot2
+  models: 1
+  step: short-names
 gloss: canonical transit rate constant of a second parallel depot
 section: Paper-named mechanistic parameters

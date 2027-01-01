@@ -78,7 +78,7 @@ Every `ini()` value carries an in-file comment naming its source. In summary:
 | H1: `lrbase` (Baseline) | 137 x 10^6 p/s, IIV 245% | Table 2, Hypothesis 1 |
 | H1: `logitfsens` (S) | logit(0.987), IIV 48.4% | Table 2, Hypothesis 1 |
 | H1: `expSd` | 0.190 | Table 2, Hypothesis 1 |
-| H1+2: `lkgrow_sens`, `lkgrow_res`, `lkr`, `lkkill`, `lrbase`, `logitfsens`, `expSd` | 0.0992, 0.0708, 1.54e-6, 0.0132, 177, logit(0.996), 0.165 | Table 2, Hypothesis 1 + 2 |
+| H1+2: `lkgrow_sens`, `lkgrow_res`, `lk_tumor_sensitive_tumor_resistant`, `lkkill`, `lrbase`, `logitfsens`, `expSd` | 0.0992, 0.0708, 1.54e-6, 0.0132, 177, logit(0.996), 0.165 | Table 2, Hypothesis 1 + 2 |
 | H1+2 IIV on lambda_S, kD, Baseline, S | 48.9%, 9.08%, 248%, 135% | Table 2, Hypothesis 1 + 2 |
 
 # Typical-value checks against closed forms

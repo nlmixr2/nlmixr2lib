@@ -83,8 +83,8 @@ Ivaturi_2017_RBP_7000 <- function() {
         "and Inconclusive = reference, Poor Metabolizers (PM), Intermediate",
         "Metabolizers (IM)'. Both indicators 0 maps to the pooled EM +",
         "Inconclusive reference. Multiplicative effect on the metabolite",
-        "formation rate kr9: kr9_PM = kr9_typical * (1 + e_cyp2d6_pm_kmet)",
-        "with e_cyp2d6_pm_kmet = -0.94 (Table 2; 94% lower metabolite",
+        "formation rate kr9: kr9_PM = kr9_typical * (1 + cov_cyp2d6_pm_kmet)",
+        "with cov_cyp2d6_pm_kmet = -0.94 (Table 2; 94% lower metabolite",
         "formation than EM / Inconclusive). Phenotype distribution in this",
         "Phase 3 cohort: 82-88% EM, 3.6-7.1% IM, 0.9-2.6% PM, 5.2-7.1%",
         "Inconclusive (Table 1)."
@@ -101,7 +101,7 @@ Ivaturi_2017_RBP_7000 <- function() {
         "reduced enzyme activity), 0 otherwise. Paired with CYP2D6_PM with",
         "the pooled EM + Inconclusive reference (both indicators 0).",
         "Multiplicative effect on the metabolite formation rate kr9: kr9_IM =",
-        "kr9_typical * (1 + e_cyp2d6_im_kmet) with e_cyp2d6_im_kmet = -0.76",
+        "kr9_typical * (1 + cov_cyp2d6_im_kmet) with cov_cyp2d6_im_kmet = -0.76",
         "(Table 2; 76% lower metabolite formation than EM / Inconclusive)."
       ),
       source_name = "CYP2D6 phenotype (Table 1; from CYP2D6 genotyping in pharmacogenetic sub-study)"
@@ -215,14 +215,16 @@ Ivaturi_2017_RBP_7000 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("shape_placebo", "t63_placebo")
+
   ini({
     # ------------------- Pharmacokinetic structural parameters --------------
     # Rate constants on the log scale. Source values come from Table A2 of
     # the Appendix (Phase-3 column) which reports the same final-model
     # estimates as Table 2 but to three significant figures; Table 2 rounds
     # to two figures. Time unit is the hour throughout this section.
-    lka1     <- log(0.005); label("Log fast first-order absorption rate ka1 (1/h)")                       # Table 2 / A2: ka1 = 0.005 1/h (95% CI 0.004-0.007; rapid release from SC injection site)
-    lka2     <- log(0.016); label("Log slow absorption rate ka2 from terminal transit to central (1/h)")  # Table 2 / A2: ka2 = 0.016 1/h (95% CI 0.010-0.022; ATRIGEL sustained release path)
+    lka     <- log(0.005); label("Log fast first-order absorption rate ka1 (1/h)")                       # Table 2 / A2: ka1 = 0.005 1/h (95% CI 0.004-0.007; rapid release from SC injection site)
+    lka_transit5     <- log(0.016); label("Log slow absorption rate ka2 from terminal transit to central (1/h)")  # Table 2 / A2: ka2 = 0.016 1/h (95% CI 0.010-0.022; ATRIGEL sustained release path)
     lktr     <- log(0.023); label("Log transit rate constant ktr (1/h)")                                  # Table 2 / A2: ktr = 0.023 1/h (95% CI 0.021-0.025; 5-compartment transit chain)
     lkel     <- log(0.043); label("Log risperidone elimination rate krel via non-metabolite routes (1/h)") # Table A2 (Phase-3): krel = 0.043 1/h; Table 2 rounded value 0.04 1/h
     lkmet    <- log(0.221); label("Log metabolite formation rate kr9 from risperidone to 9-OH-risperidone (1/h)") # Table A2 (Phase-3): kr9 = 0.221 1/h
@@ -236,8 +238,8 @@ Ivaturi_2017_RBP_7000 <- function() {
     # kr9 relative to the pooled extensive-metabolizer + inconclusive
     # reference (Methods 'Covariate model' for categorical covariates:
     # P_TV = P_TV * (1 + prop_factor) if Cov = 1).
-    e_cyp2d6_im_kmet <- -0.76; label("Proportional CYP2D6 intermediate-metabolizer shift on kr9 (unitless)") # Table 2: CYP2D6 Intermediate effect on metabolite formation = -0.76 (95% CI -0.85, -0.56)
-    e_cyp2d6_pm_kmet <- -0.94; label("Proportional CYP2D6 poor-metabolizer shift on kr9 (unitless)")          # Table 2: CYP2D6 Poor effect on metabolite formation = -0.94 (95% CI -0.96, -0.88)
+    cov_cyp2d6_im_kmet <- -0.76; label("Proportional CYP2D6 intermediate-metabolizer shift on kr9 (unitless)") # Table 2: CYP2D6 Intermediate effect on metabolite formation = -0.76 (95% CI -0.85, -0.56)
+    cov_cyp2d6_pm_kmet <- -0.94; label("Proportional CYP2D6 poor-metabolizer shift on kr9 (unitless)")          # Table 2: CYP2D6 Poor effect on metabolite formation = -0.94 (95% CI -0.96, -0.88)
 
     # ------------------- Inter-individual variability on PK -----------------
     # IIV on the log-transformed parameter; omega^2 = log(CV^2 + 1) using
@@ -245,8 +247,8 @@ Ivaturi_2017_RBP_7000 <- function() {
     # parameter as the percent-CV calculated as sqrt(exp(omega^2) - 1)
     # (Methods, Equation for exponential models). No IIV is reported on
     # krel.
-    etalka1     ~ 0.161  # Table 2: BSV(ka1)   = 41.8% CV; omega^2 = log(1 + 0.418^2) = 0.161
-    etalka2     ~ 0.098  # Table 2: BSV(ka2)   = 32.1% CV; omega^2 = log(1 + 0.321^2) = 0.098
+    etalka     ~ 0.161  # Table 2: BSV(ka1)   = 41.8% CV; omega^2 = log(1 + 0.418^2) = 0.161
+    etalka_transit5     ~ 0.098  # Table 2: BSV(ka2)   = 32.1% CV; omega^2 = log(1 + 0.321^2) = 0.098
     etalktr     ~ 0.165  # Table 2: BSV(ktr)   = 42.3% CV; omega^2 = log(1 + 0.423^2) = 0.165
     etalkmet    ~ 0.218  # Table 2: BSV(kr9)   = 49.3% CV; omega^2 = log(1 + 0.493^2) = 0.218
     etalkel_9oh ~ 0.035  # Table 2: BSV(k9el)  = 18.8% CV; omega^2 = log(1 + 0.188^2) = 0.035
@@ -277,7 +279,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     rbase   <- 94.9;  label("Baseline PANSS total score (unitless)")                                          # Table 3 exposure-response: BSL = 94.9 (95% CI 93.9-95.8)
     pmax  <- 0.06;  label("Maximum relative placebo decrease in PANSS from baseline (fraction)")                # Table 3 exposure-response: PMAX = 0.06 (95% CI 0.04-0.09)
     t63_placebo <- 1.7;   label("Time to 63.2% of the maximum placebo effect (week)")                                # Table 3 exposure-response: TPROG = 1.7 weeks (95% CI 1.06-2.0)
-    pow   <- 2.1;   label("Weibull shape parameter on the placebo time course (unitless)")                      # Table 3 exposure-response: POW = 2.1 (95% CI 1.1-10.1)
+    shape_placebo   <- 2.1;   label("Weibull shape parameter on the placebo time course (unitless)")                      # Table 3 exposure-response: POW = 2.1 (95% CI 1.1-10.1)
     slope_time <- -1.2;  label("Linear drift in PANSS over time; PANSS units per week (1/week)")                             # Table 3 exposure-response: DRIFT = -1.2 (95% CI -1.5, -1.0)
     emax  <- 0.054; label("Maximum drug-effect relative decrease in PANSS from baseline (fraction)")            # Table 3 exposure-response: Emax = 0.054 (95% CI 0.02-0.09)
     ec50  <- 4.6;   label("Total active moiety concentration eliciting half-maximum drug effect (ng/mL)")       # Table 3 exposure-response: EC50 = 4.6 ng/mL (95% CI 0.18-33.4)
@@ -304,8 +306,8 @@ Ivaturi_2017_RBP_7000 <- function() {
     t_weeks <- t / 168
 
     # ------------------- Individual PK parameters ---------------------------
-    ka1     <- exp(lka1     + etalka1)
-    ka2     <- exp(lka2     + etalka2)
+    ka     <- exp(lka     + etalka)
+    ka_transit5     <- exp(lka_transit5     + etalka_transit5)
     ktr     <- exp(lktr     + etalktr)
     kel     <- exp(lkel)                       # no IIV reported on krel
     kel_9oh <- exp(lkel_9oh + etalkel_9oh)
@@ -317,7 +319,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     # Pooled EM + Inconclusive reference: both CYP2D6_PM = 0 and
     # CYP2D6_IM = 0 -> phenotype_factor = 1; PM -> 1 + (-0.94) = 0.06;
     # IM -> 1 + (-0.76) = 0.24.
-    cyp2d6_factor <- 1 + e_cyp2d6_im_kmet * CYP2D6_IM + e_cyp2d6_pm_kmet * CYP2D6_PM
+    cyp2d6_factor <- 1 + cov_cyp2d6_im_kmet * CYP2D6_IM + cov_cyp2d6_pm_kmet * CYP2D6_PM
     kmet          <- exp(lkmet + etalkmet) * cyp2d6_factor
 
     # ------------------- Individual PANSS PD parameters ---------------------
@@ -352,13 +354,13 @@ Ivaturi_2017_RBP_7000 <- function() {
     #   9. central_9oh - 9-OH-risperidone central compartment (apparent
     #                    volume of distribution constrained equal to V per
     #                    the paper's identifiability note).
-    d/dt(depot)       <- -(ka1 + ktr) * depot
+    d/dt(depot)       <- -(ka + ktr) * depot
     d/dt(transit1)    <-  ktr * depot    - ktr * transit1
     d/dt(transit2)    <-  ktr * transit1 - ktr * transit2
     d/dt(transit3)    <-  ktr * transit2 - ktr * transit3
     d/dt(transit4)    <-  ktr * transit3 - ktr * transit4
-    d/dt(transit5)    <-  ktr * transit4 - ka2 * transit5
-    d/dt(central)     <-  ka1 * depot + ka2 * transit5 - (kel + kmet + k12) * central + k21 * peripheral1
+    d/dt(transit5)    <-  ktr * transit4 - ka_transit5 * transit5
+    d/dt(central)     <-  ka * depot + ka_transit5 * transit5 - (kel + kmet + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
     d/dt(central_9oh) <-  kmet * central - kel_9oh * central_9oh
 
@@ -382,7 +384,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     # TPROG)^POW)) - DrugEff) + DRIFT * T, where DrugEff = Emax * AM /
     # (EC50 + AM). T is in weeks.
     DrugEff <- emax * AM / (ec50 + AM)
-    PANSS   <- bsl_i * (1 - pmax_i * (1 - exp(-(t_weeks / t63_placebo)^pow)) - DrugEff) + drift_i * t_weeks
+    PANSS   <- bsl_i * (1 - pmax_i * (1 - exp(-(t_weeks / t63_placebo)^shape_placebo)) - DrugEff) + drift_i * t_weeks
 
     # ------------------- Residual error -------------------------------------
     # Plasma concentrations: combined additive + proportional error common

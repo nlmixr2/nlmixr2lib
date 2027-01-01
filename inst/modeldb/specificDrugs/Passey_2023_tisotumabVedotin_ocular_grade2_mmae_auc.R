@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_ocular_grade2_mmae_auc <- function() {
 
   ini({
     logit_ref <- 0.882; label("Logit of the probability of grade 2+ ocular TEAE at AUC_TISOTUMAB_MMAE = 0 ng*day/mL (unitless)") # back-solved by the maintainers (not a printed value): mean fitted probability = 109/272 over the Figure S1 exposure quantiles
-    e_auc_tisotumab_mmae_logit <- -0.026; label("Log-odds of grade 2+ ocular TEAE per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'grade 2+ ocular TEAE' base model: coefficient -0.026 (SE 0.006, p <0.0005); full covariate model -0.024 (SE 0.006, p <0.0005) not packaged
+    cov_auc_tisotumab_mmae_logit <- -0.026; label("Log-odds of grade 2+ ocular TEAE per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'grade 2+ ocular TEAE' base model: coefficient -0.026 (SE 0.006, p <0.0005); full covariate model -0.024 (SE 0.006, p <0.0005) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_ocular_grade2_mmae_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_ocular_ae_grade2 <- logit_ref + e_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
+    logit_ocular_ae_grade2 <- logit_ref + cov_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
     prob_ocular_ae_grade2 <- expit(logit_ocular_ae_grade2)
     prob_ocular_ae_grade2 ~ add(addSd_prob_ocular_ae_grade2)
   })

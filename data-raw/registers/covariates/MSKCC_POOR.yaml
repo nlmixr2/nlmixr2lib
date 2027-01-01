@@ -1,0 +1,22 @@
+names:
+- MSKCC_POOR
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of Memorial Sloan-Kettering Cancer Center (MSKCC, Motzer)
+  poor prognostic risk group at baseline in advanced renal cell carcinoma, 1 = poor
+  risk (3 or more risk factors), 0 = otherwise. Time-fixed.
+reference_category: 0 (favorable risk when `MSKCC_INTERMEDIATE` is also 0).
+source_aliases:
+- alias: 'MSKCC: Poor'
+  note: '`MSKCC: Poor` -- FDA BLA 125554/S-048 review Table 11 (Cox OS model for RCC,
+    FDA reviewer analysis); `CMSKCC: Poor` in the dose-response Table 5 of the same
+    review.'
+  from: bullet
+example_models:
+- FDA_2018_nivolumab_os_rcc_cmin.R
+- FDA_2018_nivolumab_os_rcc_cavg.R
+notes: Sibling of `MSKCC_INTERMEDIATE`; see that entry for the decomposition and why
+  the scoring-system prefix is kept.
+gloss: canonical for MSKCC poor risk-group indicator (renal cell carcinoma)
+section: Oncology

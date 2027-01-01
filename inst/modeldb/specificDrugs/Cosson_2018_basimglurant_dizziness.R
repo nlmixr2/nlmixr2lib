@@ -79,7 +79,7 @@ Cosson_2018_basimglurant_dizziness <- function() {
   ini({
     # Cosson 2018 Table 2: logit(p) = intercept + slope * Cmax,Day1.
     logit_ref <- -2.970; label("Logit of the probability of dizziness at zero exposure (placebo) (unitless)") # Table 2 'Intercept' -2.970 (SE 0.301)
-    e_cmax_logit <- 0.412; label("Log-odds of dizziness per 1 ng/mL increase in Cmax,Day1 (1/(ng/mL))") # Table 2 'Slope' 0.412 (SE 0.087); odds ratio exp(0.412) = 1.51 matches the Table 2 / Discussion odds ratio 1.510
+    cov_cmax_logit <- 0.412; label("Log-odds of dizziness per 1 ng/mL increase in Cmax,Day1 (1/(ng/mL))") # Table 2 'Slope' 0.412 (SE 0.087); odds ratio exp(0.412) = 1.51 matches the Table 2 / Discussion odds ratio 1.510
 
     # Bernoulli likelihood: no residual error in the source. This tiny fixed
     # additive residual exists only so rxode2 has an error model to attach to
@@ -88,7 +88,7 @@ Cosson_2018_basimglurant_dizziness <- function() {
   })
 
   model({
-    logit_dizziness <- logit_ref + e_cmax_logit * CMAX
+    logit_dizziness <- logit_ref + cov_cmax_logit * CMAX
     prob_dizziness <- expit(logit_dizziness)
 
     prob_dizziness ~ add(addSd_prob_dizziness)

@@ -15,5 +15,10 @@ example_models:
 notes: 'Follows `lv_elf` / `lv_lung`: the bare volume canonicals `lvc` / `lvp` / `lvp2`
   belong to classical central and peripheral compartments, so a named physiological
   space takes the `lv_<compartment>` form.'
+former_names:
+- name: lvvit
+  now: lv_vitreous
+  models: 1
+  step: short-names
 gloss: canonical log-transformed vitreous volume
 section: Paper-named mechanistic parameters

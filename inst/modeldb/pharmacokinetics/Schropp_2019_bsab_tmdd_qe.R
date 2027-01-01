@@ -20,8 +20,15 @@ Schropp_2019_bsab_tmdd_qe <- function() {
   units <- list(time = "day", dosing = "nmol", concentration = "nM")
 
   paper_specific_parameters <- c(
-    "lkd1",
-    "lkd2"
+    "lksyna",
+    "lkdega",
+    "lksynb",
+    "lkdegb",
+    "lkinta",
+    "lkintb",
+    "lkintab",
+    "k_depot_iv_central",
+    "lcoop_crosslinking"
   )
 
   compartmentData <- list(
@@ -69,6 +76,8 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     )
   )
 
+  paper_specific_compartments <- c("target_a", "target_b")
+
   ini({
     lvc <- fixed(log(3)); label("Central volume of distribution (L)")                    # Table 2 simulation block, V = 3 L
     lka <- fixed(log(0.2)); label("First-order s.c. absorption rate constant (1/day)")   # Table 2 simulation block, k_a = 0.2 1/day
@@ -81,12 +90,12 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     # K_DZ = k_offZ / k_onZ. From the Table 2 simulation block: K_D1 = 0.01 / 10
     # and K_D2 = 0.01 / 1. Confirmed by the authors' NONMEM stream S5, which
     # fixes THETA(2) = 1E-3 and THETA(3) = 0.01.
-    lkd1 <- fixed(log(0.001)); label("Equilibrium dissociation constant of the BsAb for receptor A (nM)")   # derived from Table 2, k_off1 / k_on1 = 0.01 / 10; S5 THETA(2) = 1E-3
-    lkd2 <- fixed(log(0.01)); label("Equilibrium dissociation constant of the BsAb for receptor B (nM)")    # derived from Table 2, k_off2 / k_on2 = 0.01 / 1; S5 THETA(3) = 0.01
+    lkd_target_a <- fixed(log(0.001)); label("Equilibrium dissociation constant of the BsAb for receptor A (nM)")   # derived from Table 2, k_off1 / k_on1 = 0.01 / 10; S5 THETA(2) = 1E-3
+    lkd_target_b <- fixed(log(0.01)); label("Equilibrium dissociation constant of the BsAb for receptor B (nM)")    # derived from Table 2, k_off2 / k_on2 = 0.01 / 1; S5 THETA(3) = 0.01
     # alpha is the cross-linking cooperativity: the affinity of C for RC_B
     # relative to R_A (and of C for RC_A relative to R_B). Microscopic
     # reversibility (Eq 14b) gives K_D3 = alpha*K_D2 and K_D4 = alpha*K_D1.
-    lalpha <- fixed(log(1)); label("Cross-linking cooperativity factor alpha (unitless)")  # Table 2, alpha = 1 (fixed by the authors); equivalent to the Table 2 footnote simplification
+    lcoop_crosslinking <- fixed(log(1)); label("Cross-linking cooperativity factor alpha (unitless)")  # Table 2, alpha = 1 (fixed by the authors); equivalent to the Table 2 footnote simplification
 
     # ---- Target turnover ------------------------------------------------------
     lksyna <- fixed(log(1)); label("Zero-order synthesis rate of receptor A (nM/day)")   # Table 2 simulation block, k_synA = 1 nM/day
@@ -111,7 +120,7 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     # kdum = 1 / 0.0001 = 1e4 1/day. It is mass-conserving (the time integral of
     # the input equals the dose exactly) and, being smooth, is kinder to the
     # solver than a discontinuous rate.
-    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day, the authors' own short-infusion duration (S5, S9, S10)
+    k_depot_iv_central <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day, the authors' own short-infusion duration (S5, S9, S10)
 
     propSd <- fixed(0); label("Proportional residual error; ZERO - not reported for this model in the source (fraction)")
   })
@@ -124,9 +133,9 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     k21 <- exp(lk21)
     fdepot <- exp(lfdepot)
 
-    kd1 <- exp(lkd1)
-    kd2 <- exp(lkd2)
-    alpha <- exp(lalpha)
+    kd_target_a <- exp(lkd_target_a)
+    kd_target_b <- exp(lkd_target_b)
+    coop_crosslinking <- exp(lcoop_crosslinking)
 
     ksyna <- exp(lksyna)
     kdega <- exp(lkdega)
@@ -141,8 +150,8 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     target_b(0) <- ksynb / kdegb
 
     # Eq 42: the dummy i.v. input compartment. `in_iv` is the paper's In_IV(t).
-    d/dt(depot_iv) <- -kdum * depot_iv
-    in_iv <- kdum * depot_iv
+    d/dt(depot_iv) <- -k_depot_iv_central * depot_iv
+    in_iv <- k_depot_iv_central * depot_iv
 
     # Eq 15: s.c. depot, which needs no special treatment - the paper notes that
     # 'in case of an absorption compartment, the internal dosing mechanisms from
@@ -152,57 +161,57 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     # Table 1: entries of the matrix M_BsAb(C, R_A, R_B) and its determinant.
     # Transcribed from the authors' NONMEM stream S5, which is Table 1 written
     # out in FORTRAN and therefore the least ambiguous form of it.
-    det1 <- central * kd2 * target_a^2 + central^2 * kd2 * target_a +
-      central * kd1 * target_b^2 + central^2 * kd1 * target_b +
+    det1 <- central * kd_target_b * target_a^2 + central^2 * kd_target_b * target_a +
+      central * kd_target_a * target_b^2 + central^2 * kd_target_a * target_b +
       central^2 * target_a * target_b
-    det2 <- alpha * kd1^2 * kd2^2 + central * kd1 * kd2 * target_a +
-      central * kd1 * kd2 * target_b + kd1 * kd2 * target_a * target_b
-    det3 <- alpha * central * kd1 * kd2^2 + alpha * central * kd1^2 * kd2 +
-      alpha * central^2 * kd1 * kd2
-    det4 <- alpha * kd1 * kd2^2 * target_a + alpha * kd1^2 * kd2 * target_b +
-      alpha * central * kd1 * kd2 * target_a + alpha * central * kd1 * kd2 * target_b
-    det <- (det1 + det2 + det3 + det4) / (alpha * kd1^2 * kd2^2)
+    det2 <- coop_crosslinking * kd_target_a^2 * kd_target_b^2 + central * kd_target_a * kd_target_b * target_a +
+      central * kd_target_a * kd_target_b * target_b + kd_target_a * kd_target_b * target_a * target_b
+    det3 <- coop_crosslinking * central * kd_target_a * kd_target_b^2 + coop_crosslinking * central * kd_target_a^2 * kd_target_b +
+      coop_crosslinking * central^2 * kd_target_a * kd_target_b
+    det4 <- coop_crosslinking * kd_target_a * kd_target_b^2 * target_a + coop_crosslinking * kd_target_a^2 * kd_target_b * target_b +
+      coop_crosslinking * central * kd_target_a * kd_target_b * target_a + coop_crosslinking * central * kd_target_a * kd_target_b * target_b
+    det <- (det1 + det2 + det3 + det4) / (coop_crosslinking * kd_target_a^2 * kd_target_b^2)
 
-    m111 <- central^2 * kd2 * target_a + central^2 * kd1 * target_b +
-      alpha * kd1^2 * kd2^2 + central * kd1 * kd2 * target_a
-    m112 <- central * kd1 * kd2 * target_b + alpha * central * kd1 * kd2^2 +
-      alpha * central * kd1^2 * kd2 + alpha * central^2 * kd1 * kd2
-    m11 <- (m111 + m112) / (alpha * kd1^2 * kd2^2)
-    m12 <- -(central^2 * target_a + central * kd1 * target_b +
-      alpha * central^2 * kd1 + alpha * central * kd1 * kd2) / (alpha * kd1^2 * kd2)
-    m13 <- -(central^2 * target_b + central * kd2 * target_a +
-      alpha * central^2 * kd2 + alpha * central * kd1 * kd2) / (alpha * kd1 * kd2^2)
+    m111 <- central^2 * kd_target_b * target_a + central^2 * kd_target_a * target_b +
+      coop_crosslinking * kd_target_a^2 * kd_target_b^2 + central * kd_target_a * kd_target_b * target_a
+    m112 <- central * kd_target_a * kd_target_b * target_b + coop_crosslinking * central * kd_target_a * kd_target_b^2 +
+      coop_crosslinking * central * kd_target_a^2 * kd_target_b + coop_crosslinking * central^2 * kd_target_a * kd_target_b
+    m11 <- (m111 + m112) / (coop_crosslinking * kd_target_a^2 * kd_target_b^2)
+    m12 <- -(central^2 * target_a + central * kd_target_a * target_b +
+      coop_crosslinking * central^2 * kd_target_a + coop_crosslinking * central * kd_target_a * kd_target_b) / (coop_crosslinking * kd_target_a^2 * kd_target_b)
+    m13 <- -(central^2 * target_b + central * kd_target_b * target_a +
+      coop_crosslinking * central^2 * kd_target_b + coop_crosslinking * central * kd_target_a * kd_target_b) / (coop_crosslinking * kd_target_a * kd_target_b^2)
 
-    m21 <- -(central * target_a^2 + kd1 * target_a * target_b +
-      alpha * central * kd1 * target_a + alpha * kd1 * kd2 * target_a) / (alpha * kd1^2 * kd2)
-    m221 <- central * target_a^2 + central * kd1 * target_a +
-      kd1 * target_a * target_b + alpha * central * kd1^2 + alpha * kd1^2 * kd2
-    m222 <- alpha * kd1^2 * target_b + alpha * central * kd1 * target_a +
-      alpha * kd1 * kd2 * target_a
-    m22 <- (m221 + m222) / (alpha * kd1^2 * kd2)
-    m23 <- -(central * target_a - alpha * central * target_a) / (alpha * kd1 * kd2)
+    m21 <- -(central * target_a^2 + kd_target_a * target_a * target_b +
+      coop_crosslinking * central * kd_target_a * target_a + coop_crosslinking * kd_target_a * kd_target_b * target_a) / (coop_crosslinking * kd_target_a^2 * kd_target_b)
+    m221 <- central * target_a^2 + central * kd_target_a * target_a +
+      kd_target_a * target_a * target_b + coop_crosslinking * central * kd_target_a^2 + coop_crosslinking * kd_target_a^2 * kd_target_b
+    m222 <- coop_crosslinking * kd_target_a^2 * target_b + coop_crosslinking * central * kd_target_a * target_a +
+      coop_crosslinking * kd_target_a * kd_target_b * target_a
+    m22 <- (m221 + m222) / (coop_crosslinking * kd_target_a^2 * kd_target_b)
+    m23 <- -(central * target_a - coop_crosslinking * central * target_a) / (coop_crosslinking * kd_target_a * kd_target_b)
 
-    m31 <- -(central * target_b^2 + kd2 * target_a * target_b +
-      alpha * central * kd2 * target_b + alpha * kd1 * kd2 * target_b) / (alpha * kd1 * kd2^2)
-    m32 <- -(central * target_b - alpha * central * target_b) / (alpha * kd1 * kd2)
-    m331 <- central * target_b^2 + central * kd2 * target_b +
-      kd2 * target_a * target_b + alpha * central * kd2^2 + alpha * kd1 * kd2^2
-    m332 <- alpha * kd2^2 * target_a + alpha * central * kd2 * target_b +
-      alpha * kd1 * kd2 * target_b
-    m33 <- (m331 + m332) / (alpha * kd1 * kd2^2)
+    m31 <- -(central * target_b^2 + kd_target_b * target_a * target_b +
+      coop_crosslinking * central * kd_target_b * target_b + coop_crosslinking * kd_target_a * kd_target_b * target_b) / (coop_crosslinking * kd_target_a * kd_target_b^2)
+    m32 <- -(central * target_b - coop_crosslinking * central * target_b) / (coop_crosslinking * kd_target_a * kd_target_b)
+    m331 <- central * target_b^2 + central * kd_target_b * target_b +
+      kd_target_b * target_a * target_b + coop_crosslinking * central * kd_target_b^2 + coop_crosslinking * kd_target_a * kd_target_b^2
+    m332 <- coop_crosslinking * kd_target_b^2 * target_a + coop_crosslinking * central * kd_target_b * target_b +
+      coop_crosslinking * kd_target_a * kd_target_b * target_b
+    m33 <- (m331 + m332) / (coop_crosslinking * kd_target_a * kd_target_b^2)
 
     # Eq 19: the vector g_BsAb(AD, C, R_A, R_B, AP).
     g1 <- in_iv / vc + ka * depot_sc / vc - kel * central -
-      kinta * (target_a * central) / kd1 -
-      kintb * (target_b * central) / kd2 -
-      kintab * (target_a * target_b * central) / (alpha * kd1 * kd2) -
+      kinta * (target_a * central) / kd_target_a -
+      kintb * (target_b * central) / kd_target_b -
+      kintab * (target_a * target_b * central) / (coop_crosslinking * kd_target_a * kd_target_b) -
       k12 * central + k21 * peripheral1 / vc
     g2 <- ksyna - kdega * target_a -
-      kinta * (target_a * central) / kd1 -
-      kintab * (target_a * target_b * central) / (alpha * kd1 * kd2)
+      kinta * (target_a * central) / kd_target_a -
+      kintab * (target_a * target_b * central) / (coop_crosslinking * kd_target_a * kd_target_b)
     g3 <- ksynb - kdegb * target_b -
-      kintb * (target_b * central) / kd2 -
-      kintab * (target_a * target_b * central) / (alpha * kd1 * kd2)
+      kintb * (target_b * central) / kd_target_b -
+      kintab * (target_a * target_b * central) / (coop_crosslinking * kd_target_a * kd_target_b)
 
     # Eq 16: the matrix-vector product that replaces the three free-species ODEs.
     d/dt(central) <- (m11 / det) * g1 + (m12 / det) * g2 + (m13 / det) * g3
@@ -215,15 +224,15 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     f(depot_sc) <- fdepot
 
     # Eqs 20-22: the complexes are ALGEBRAIC under rapid binding, not states.
-    complexA <- central * target_a / kd1
-    complexB <- central * target_b / kd2
-    trimerAB <- central * target_a * target_b / (alpha * kd1 * kd2)
+    complexA <- central * target_a / kd_target_a
+    complexB <- central * target_b / kd_target_b
+    trimerAB <- central * target_a * target_b / (coop_crosslinking * kd_target_a * kd_target_b)
 
     # Eqs 11-13.
     Cc <- central
-    CcTotal <- central + complexA + complexB + trimerAB
-    RtotA <- target_a + complexA + trimerAB
-    RtotB <- target_b + complexB + trimerAB
+    Cc_total <- central + complexA + complexB + trimerAB
+    target_a_total <- target_a + complexA + trimerAB
+    target_b_total <- target_b + complexB + trimerAB
 
     Cc ~ prop(propSd)
   })

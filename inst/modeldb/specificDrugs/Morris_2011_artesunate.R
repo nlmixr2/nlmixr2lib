@@ -26,7 +26,7 @@ Morris_2011_artesunate <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ldur")
+  paper_specific_parameters <- c("ldur_zero_order")
 
   compartmentData <- list(
     depot = list(analyte = "artesunate", units = "nmol", specimen = "administration site", verified = FALSE),
@@ -44,7 +44,7 @@ Morris_2011_artesunate <- function() {
         "1 = pregnant (second trimester 22-26 weeks gestation or third trimester",
         "32-36 weeks); 0 = non-pregnant control. Time-fixed per subject. Acts as",
         "a proportional effect on DHA apparent clearance via cl_dihydroart = cl_dihydroart_typ",
-        "* (1 + e_preg_cl_dihydroart * PREG); the structural CLM/F = 64.0 L/h is the",
+        "* (1 + cov_preg_cl_dihydroart * PREG); the structural CLM/F = 64.0 L/h is the",
         "non-pregnant reference and pregnant women have approximately 42.3%",
         "higher CLM (Morris 2011 Table 2). Postpartum data could not be",
         "characterised by any tested structural model (Results, p.123 of the",
@@ -91,10 +91,10 @@ Morris_2011_artesunate <- function() {
     lka     <- log(4.28)
     label("First-order absorption rate constant K12 for the lagged first-order arm of AS absorption (1/h)")  # Morris 2011 Table 2: K12 = 4.28 1/h (%RSE 23.6)
 
-    ldur    <- log(4.04)
+    ldur_zero_order    <- log(4.04)
     label("Duration D2 of the zero-order arm of AS absorption (h)")  # Morris 2011 Table 2: D2 = 4.04 h (%RSE 19.5)
 
-    llagt   <- log(0.627)
+    ltlag   <- log(0.627)
     label("Lag time ALAG1 for the lagged first-order arm of AS absorption (h)")  # Morris 2011 Table 2: ALAG1 = 0.627 h (%RSE 10.9)
 
     lfdepot <- log(0.864)
@@ -107,7 +107,7 @@ Morris_2011_artesunate <- function() {
     label("Apparent AS central volume of distribution V2/F (L)")  # Morris 2011 Table 2: V2/F = 195 L (%RSE 16.4)
 
     lcl_dihydroart <- log(64.0)
-    label("Apparent DHA elimination clearance CLM/F in non-pregnant women; pregnant women have CLM scaled by (1 + e_preg_cl_dihydroart) (L/h)")  # Morris 2011 Table 2: CLM/F = 64.0 L/h (%RSE 6.53), non-pregnant reference
+    label("Apparent DHA elimination clearance CLM/F in non-pregnant women; pregnant women have CLM scaled by (1 + cov_preg_cl_dihydroart) (L/h)")  # Morris 2011 Table 2: CLM/F = 64.0 L/h (%RSE 6.53), non-pregnant reference
 
     lvc_dihydroart <- log(91.4)
     label("Apparent DHA central volume of distribution V3/F (L)")  # Morris 2011 Table 2: V3/F = 91.4 L (%RSE 6.15)
@@ -115,8 +115,8 @@ Morris_2011_artesunate <- function() {
     # Covariate effect: pregnancy on DHA apparent clearance. Encoded as a
     # proportional effect so the structural CLM/F at the reference category
     # PREG = 0 (non-pregnant) is preserved verbatim from Table 2.
-    e_preg_cl_dihydroart <- 0.423
-    label("Proportional effect of pregnancy on DHA apparent clearance; cl_dihydroart = cl_dihydroart_typ * (1 + e_preg_cl_dihydroart * PREG), so pregnant women have approximately 42.3% higher DHA CL/F than non-pregnant controls (unitless)")  # Morris 2011 Table 2: PREG on CLM/F = 0.423 (%RSE 30.3)
+    cov_preg_cl_dihydroart <- 0.423
+    label("Proportional effect of pregnancy on DHA apparent clearance; cl_dihydroart = cl_dihydroart_typ * (1 + cov_preg_cl_dihydroart * PREG), so pregnant women have approximately 42.3% higher DHA CL/F than non-pregnant controls (unitless)")  # Morris 2011 Table 2: PREG on CLM/F = 0.423 (%RSE 30.3)
 
     # Inter-individual variability (log-normal). Morris 2011 Table 2 reports
     # variances on the log scale; the listed "%CV" is sqrt(variance) * 100,
@@ -130,8 +130,8 @@ Morris_2011_artesunate <- function() {
     # (interpreted here as fixed at zero, the standard NONMEM action for an
     # omega with poor precision).
     etalka     ~ 1.84    # Morris 2011 Table 2: var(eta_K12) = 1.84 (%RSE 25.3; reported as 136 %CV = 100*sqrt(1.84))
-    etaldur    ~ 1.33    # Morris 2011 Table 2: var(eta_D2) = 1.33 (%RSE 22.9; reported as 115 %CV)
-    etallagt   ~ 0.573   # Morris 2011 Table 2: var(eta_ALAG) = 0.573 (%RSE 20.8; reported as 75.7 %CV)
+    etaldur_zero_order    ~ 1.33    # Morris 2011 Table 2: var(eta_D2) = 1.33 (%RSE 22.9; reported as 115 %CV)
+    etaltlag   ~ 0.573   # Morris 2011 Table 2: var(eta_ALAG) = 0.573 (%RSE 20.8; reported as 75.7 %CV)
     etalvc     ~ 0.604   # Morris 2011 Table 2: var(eta_V2/F) = 0.604 (%RSE 30.1; reported as 77.7 %CV)
     etalcl_dihydroart ~ 0.0802  # Morris 2011 Table 2: var(eta_CLM/F) = 0.0802 (%RSE 24.9; reported as 28.3 %CV)
     etalvc_dihydroart ~ 0.0790  # Morris 2011 Table 2: var(eta_V3/F) = 0.0790 (%RSE 34.7; reported as 28.1 %CV)
@@ -139,15 +139,13 @@ Morris_2011_artesunate <- function() {
     # Residual error. Morris 2011 modelled the natural-log-transformed AS
     # and DHA plasma concentrations with additive residual error on the
     # log scale (Methods: "Residual variability (RV) was modelled with an
-    # additive model for log-transformed data"). NONMEM additive-on-log-
-    # scale residual error maps to proportional residual error in
-    # nlmixr2's linear space (per the sibling Hendriksen_2013_artesunate
-    # and Birgersson_2019_artesunate models); the propSd values here are the SD on the log scale
+    # additive model for log-transformed data"). The values here are the SDs
+    # on the log scale.
     # (sqrt of the variance reported in Table 2).
-    propSd     <- sqrt(0.696)
-    label("Proportional residual SD for artesunate plasma concentration; SD on the log scale (unitless)")  # Morris 2011 Table 2: var_RV(AS) = 0.696 (%RSE 11.6); SD = sqrt(0.696) ~= 0.834
-    propSd_dihydroart <- sqrt(0.174)
-    label("Proportional residual SD for DHA plasma concentration; SD on the log scale (unitless)")  # Morris 2011 Table 2: var_RV(DHA) = 0.174 (%RSE 9.94); SD = sqrt(0.174) ~= 0.417
+    expSd     <- sqrt(0.696)
+    label("Residual SD on the log scale, artesunate (unitless)")  # Morris 2011 Table 2: var_RV(AS) = 0.696 (%RSE 11.6); SD = sqrt(0.696) ~= 0.834
+    expSd_dihydroart <- sqrt(0.174)
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")  # Morris 2011 Table 2: var_RV(DHA) = 0.174 (%RSE 9.94); SD = sqrt(0.174) ~= 0.417
   })
 
   model({
@@ -157,12 +155,12 @@ Morris_2011_artesunate <- function() {
     # elimination threshold. The only covariate retained in the final
     # model is pregnancy status on DHA apparent clearance.
     ka     <- exp(lka     + etalka)
-    dur_zo <- exp(ldur    + etaldur)
-    lagt   <- exp(llagt   + etallagt)
+    dur_zo <- exp(ldur_zero_order    + etaldur_zero_order)
+    tlag   <- exp(ltlag   + etaltlag)
     fr_fo  <- exp(lfdepot)
     cl     <- exp(lcl)
     vc     <- exp(lvc     + etalvc)
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (1 + e_preg_cl_dihydroart * PREG)
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (1 + cov_preg_cl_dihydroart * PREG)
     vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart)
 
     # Micro-constants. Under the source paper's assumption of complete,
@@ -196,7 +194,7 @@ Morris_2011_artesunate <- function() {
     # arm) carrying the same full molar dose amount, and f() splits the
     # absorbed fraction between the two arms.
     f(depot)     <- fr_fo
-    alag(depot)  <- lagt
+    alag(depot)  <- tlag
     f(central)   <- 1 - fr_fo
     dur(central) <- dur_zo
 
@@ -204,7 +202,7 @@ Morris_2011_artesunate <- function() {
     Cc     <- central     / vc
     Cc_dihydroart <- central_dihydroart / vc_dihydroart
 
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

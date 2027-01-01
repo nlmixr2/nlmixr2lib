@@ -36,9 +36,20 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
   # necrotic caseous core into 300-micrometre rings measured outward-to-inward
   # from the outer caseum edge (Supporting Information, "PBPK models for the
   # infected lung"). `caseum<n>` is a canonical chain prefix -- see
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/.
 
-  paper_specific_parameters <- c("ph_ew")
+  paper_specific_parameters <- c(
+    "ph_ew",
+    "ph_lysosome",
+    "ph_lesion_iw",
+    "lrate_macrophage",
+    "lrate_foamy",
+    "lkdiffusion_caseum",
+    "fni_iw_macrophage",
+    "flys_cell",
+    "ratio_cas1",
+    "ratio_inner"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),
@@ -69,8 +80,8 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Allometric power on the plasma-layer clearances and volumes around a 70 kg reference:",
-        "`cl = cl_typ * (WT/70)^e_wt_cl` (estimated exponent 0.181) and",
-        "`vc = vc_typ * (WT/70)^e_wt_vc` (exponent fixed to 1.0). Inherited unchanged from",
+        "`cl = cl_typ * (WT/70)^cov_wt_cl` (estimated exponent 0.181) and",
+        "`vc = vc_typ * (WT/70)^cov_wt_vc` (exponent fixed to 1.0). Inherited unchanged from",
         "Svensson 2016 Table 3; see modellib('Svensson_2016_bedaquiline') for the full",
         "parent-plus-metabolite model and its time-varying weight trajectory. The LUNG layer",
         "does NOT scale with WT: the Table S3 human lung blood flow, sub-volumes and cell",
@@ -86,8 +97,8 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Power effect around the typical population steady-state value Ass = 4.04 g/dL:",
-        "`cl = cl_typ * (ALB/4.04)^e_alb_cl` with estimated exponent 1.64, and an additional",
-        "fixed-coefficient unbound-fraction adjustment `(4.04/ALB)^e_alb_vc` applied to the",
+        "`cl = cl_typ * (ALB/4.04)^cov_alb_cl` with estimated exponent 1.64, and an additional",
+        "fixed-coefficient unbound-fraction adjustment `(4.04/ALB)^cov_alb_vc` applied to the",
         "apparent volumes in the observation equation only. Inherited unchanged from",
         "Svensson 2016 Table 3.",
         sep = " "
@@ -101,7 +112,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear deviation around the cohort median of 32 years applied to clearance:",
-        "`cl = cl_typ * (1 + e_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year.",
+        "`cl = cl_typ * (1 + cov_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year.",
         "Inherited unchanged from Svensson 2016 Table 3.",
         sep = " "
       ),
@@ -113,7 +124,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       type = "binary",
       reference_category = "0 (non-Black; the reference category includes White, Asian, Hispanic and Other in the Svensson 2016 cohort).",
       notes = paste(
-        "Multiplicative effect on clearance: `cl = cl_typ * (1 + e_race_black_cl * RACE_BLACK)`",
+        "Multiplicative effect on clearance: `cl = cl_typ * (1 + cov_race_black_cl * RACE_BLACK)`",
         "with estimated coefficient 0.84, i.e. about 84% higher clearance in Black patients.",
         "Inherited unchanged from Svensson 2016 Table 3.",
         sep = " "
@@ -167,7 +178,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     #    (F-relative) values, so F is fixed to 1.
     # =====================================================================
     lmat      <- log(0.6620 * 6)               ; label("Mean absorption time MAT (h)")             # inherited from Svensson 2016 Table 3: MAT = 0.66 as a fraction of 6 h
-    logitfmat <- log(0.4664 / (1 - 0.4664))    ; label("Fraction of MAT in the transit delay FR; logit scale (unitless)")     # inherited from Svensson 2016 Table 3: FR = 0.47
+    logitf_mat_transit <- log(0.4664 / (1 - 0.4664))    ; label("Fraction of MAT in the transit delay FR; logit scale (unitless)")     # inherited from Svensson 2016 Table 3: FR = 0.47
     lcl       <- log(2.616)                    ; label("Apparent clearance CL/F (L/h)")            # inherited from Svensson 2016 Table 3: CL/F = 2.62 L/h
     lvc       <- log(198.34)                   ; label("Apparent central volume Vc/F (L)")         # inherited from Svensson 2016 Table 3: V/F = 198 L per 70 kg
     lq        <- log(3.658)                    ; label("Apparent inter-compartmental clearance Q1/F (L/h)")   # inherited from Svensson 2016 Table 3: Q1/F = 3.66 L/h
@@ -176,12 +187,12 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     lvp2      <- log(2690.91)                  ; label("Apparent second peripheral volume Vp2/F (L)")         # inherited from Svensson 2016 Table 3: VP2/F = 2690 L per 70 kg
     lfdepot   <- fixed(log(1))                 ; label("Bioavailability F; CL and V are apparent, F-relative values (fraction)")
 
-    e_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
-    e_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
-    e_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes; Ass 4.04 (unitless)")  # inherited from Svensson 2016 Table 3, fixed
-    e_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance; Ass = 4.04 g/dL (unitless)")             # inherited from Svensson 2016 Table 3
-    e_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance (unitless)")                     # inherited from Svensson 2016 Table 3
-    e_age_cl        <- 0.008808    ; label("Linear age effect on clearance; around 32 years (1/year)")          # inherited from Svensson 2016 Table 3
+    cov_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
+    cov_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
+    cov_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes; Ass 4.04 (unitless)")  # inherited from Svensson 2016 Table 3, fixed
+    cov_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance; Ass = 4.04 g/dL (unitless)")             # inherited from Svensson 2016 Table 3
+    cov_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance (unitless)")                     # inherited from Svensson 2016 Table 3
+    cov_age_cl        <- 0.008808    ; label("Linear age effect on clearance; around 32 years (1/year)")          # inherited from Svensson 2016 Table 3
 
     # =====================================================================
     # 2. Drug-related parameters, independent of species (Table S2).
@@ -194,10 +205,10 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # =====================================================================
     q_lung        <- fixed(356000) ; label("Lung blood flow rate Qlung (mL/h)")                   # Table S3 human blood flow rate = 356000 mL/h
     sa_cells     <- fixed(960000) ; label("Surface area of lung cells SAcells (cm^2)")           # Table S3 human surface area lung cells = 960000 cm^2 (Stone 1992)
-    v_pb         <- fixed(101.2)  ; label("Volume of pulmonary blood VPB (mL)")                  # Table S3 human volume of pulmonary blood = 101.2 mL (Gill 2016; 80.7 kg human)
-    v_ew         <- fixed(89.2)   ; label("Volume of lung extracellular water VEW (mL)")         # Table S3 human volume of EW = 89.2 mL
+    v_pulmonary_blood         <- fixed(101.2)  ; label("Volume of pulmonary blood VPB (mL)")                  # Table S3 human volume of pulmonary blood = 101.2 mL (Gill 2016; 80.7 kg human)
+    v_lung_extracellular_water         <- fixed(89.2)   ; label("Volume of lung extracellular water VEW (mL)")         # Table S3 human volume of EW = 89.2 mL
     v_lysosome   <- fixed(5.47)   ; label("Volume of lung lysosomes VLYS (mL)")                  # Table S3 human volume of lysosomes = 5.47 mL (1% of a 547 mL total lung volume)
-    v_iw         <- fixed(351)    ; label("Volume of lung intracellular water VIW (mL)")         # Table S3 human volume of IW = 351 mL
+    v_lung_intracellular_water         <- fixed(351)    ; label("Volume of lung intracellular water VIW (mL)")         # Table S3 human volume of IW = 351 mL
     ph_plasma    <- fixed(7.4)    ; label("Plasma pH (unitless)")                                # Table S3 human pH_plasma = 7.4
     ph_ew        <- fixed(7.4)    ; label("Lung extracellular-water pH (unitless)")              # Table S3 human pH_EW = 7.4
     ph_iw        <- fixed(6.69)   ; label("Lung intracellular-water pH (unitless)")              # Table S3 human pH_IW = 6.69 (Simcyp 2023)
@@ -219,13 +230,13 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     #    in model(), giving about 7.86e5 versus 3.48e6 in rodents.
     # =====================================================================
     lperm_cells      <- fixed(log(55.7))      ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 Permcells = 5.57E+1 cm/h, estimated in mice and held constant across species
-    lfulys_fnilys    <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9); "assumed to be equal in all" species
+    lfu_lysosome_fni_lysosome    <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9); "assumed to be equal in all" species
     lrate_macrophage <- fixed(log(143e3))     ; label("Macrophage permeation rate constant rate_mphi; log (1/h)") # Table S11 rate_mphi = 143E+3 1/h, fitted in BALB/c mice and kept constant across species
     lkp_macrophage   <- fixed(log(568e4))     ; label("Lysosome:cytosol partition in macrophages Kpmphi (unitless)")   # Table S11 Kpmphi/(fuIW*fniIW) = 568E+4, with fuIW = fniIW = 1
     lrate_foamy      <- fixed(log(5.78e3))    ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)") # Table S13 rate_fmphi = 5.78E+3 1/h, fitted in Kramnik mice and kept constant across species
     lkp_foamy        <- fixed(log(1.44e6))    ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi (unitless)")   # Table S13 Kpfmphi/(fuIW*fniIW) = 1.44E+6, with fuIW = fniIW = 1
     lkp_caseum       <- fixed(log(0.71))      ; label("Caseum-1 : outer-caseum partition KpCaseum; log (unitless)")      # Table S13 KpCaseum = 0.71
-    lkcas            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")     # Table S13 kcas = 0.25
+    lkdiffusion_caseum            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")     # Table S13 kcas = 0.25
     h_caseum         <- fixed(0.75)           ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)")        # Table S13 h = 0.75; equation (S15) requires 0 <= h <= 1
 
     fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi) (fraction)")     # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
@@ -233,7 +244,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
 
     # Equation (S15) tau: "fixed to a very small positive constant to avoid
     # infinities for t = 0"; the value is not reported. See vignette Errata.
-    tau_caseum  <- fixed(1e-3)  ; label("Onset-time regulariser tau of equation (S15) (h)")
+    tdelay_caseum_onset  <- fixed(1e-3)  ; label("Onset-time regulariser tau of equation (S15) (h)")
     flys_cell   <- fixed(0.078) ; label("Lysosomal contribution to cellular volume fLys(AM) (unitless)")  # Supporting Information: 7.8% in rat alveolar macrophages (Ufuk 2017), "assumed that the lysosomal contribution to the cellular volume in humans is the same as in rats"
     ratio_cas1  <- fixed(1.67)  ; label("Volume ratio outer caseum : caseum-1 (unitless)")        # Supporting Information: "The same value of 1.67 was used for ratio1 in humans as well"
     ratio_inner <- fixed(1.0)   ; label("Volume ratio caseum(n-1) : caseum(n) for n = 2..6 (unitless)")   # Supporting Information: "a value equal to 1 was used for all other ratios, namely ratio2 to ratio6"
@@ -253,25 +264,25 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # 7. Residual error. Only the plasma layer has one; the lung layer was
     #    never fitted to human data.
     # =====================================================================
-    propSd <- sqrt(0.05182) ; label("Plasma proportional residual error (fraction)")  # inherited from Svensson 2016: proportional residual error BDQ = 23.1 %CV
+    expSd <- sqrt(0.05182) ; label("Residual SD on the log scale, plasma (unitless)")  # inherited from Svensson 2016: additive on log-transformed concentrations, reported as 23.1 %CV
   })
 
   model({
     # -------------------------------------------------------------------
     # 1. Covariate factors on the inherited plasma layer.
     # -------------------------------------------------------------------
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl   <- 1 + e_age_cl * (32 - AGE)
-    allcl   <- (WT / 70)^e_wt_cl
-    allv    <- (WT / 70)^e_wt_vc
-    albcl   <- (ALB / 4.04)^e_alb_cl
-    albvfu  <- (4.04 / ALB)^e_alb_vc
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl   <- 1 + cov_age_cl * (32 - AGE)
+    allcl   <- (WT / 70)^cov_wt_cl
+    allv    <- (WT / 70)^cov_wt_vc
+    albcl   <- (ALB / 4.04)^cov_alb_cl
+    albvfu  <- (4.04 / ALB)^cov_alb_vc
 
     # -------------------------------------------------------------------
     # 2. Individual plasma parameters.
     # -------------------------------------------------------------------
     mat <- exp(lmat + etalmat)
-    fr  <- expit(logitfmat)
+    fr  <- expit(logitf_mat_transit)
     mtt <- mat * fr
     ka  <- log(2) / (mat * (1 - fr) / 3.3)
     ktr <- 2 / mtt
@@ -293,7 +304,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     rate_foamy      <- exp(lrate_foamy)
     kp_foamy        <- exp(lkp_foamy)
     kp_caseum       <- exp(lkp_caseum)
-    kcas            <- exp(lkcas)
+    kdiffusion_caseum            <- exp(lkdiffusion_caseum)
 
     # -------------------------------------------------------------------
     # 3. Ionisation. Bedaquiline is a diprotic BASE (Table S2, Figure S8),
@@ -309,16 +320,16 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     fi_ew     <- 1 / x_ew
     fi_iw     <- 1 / x_iw
 
-    kp_lysosome <- fi_iw / exp(lfulys_fnilys)   # equation (S9)
+    kp_lysosome <- fi_iw / exp(lfu_lysosome_fni_lysosome)   # equation (S9)
 
     # -------------------------------------------------------------------
     # 4. Derived lung constants.
     # -------------------------------------------------------------------
     kewb     <- (fu_plasma / fu_ew) * (x_ew / x_plasma)
     ps       <- perm_cells * sa_cells
-    v_ew_eff <- (v_ew + v_pb / kewb) / fu_ew
-    v_iw_eff <- v_iw + kp_lysosome * v_lysosome
-    f_iw     <- v_iw / (v_pb + v_ew + v_iw + v_lysosome)
+    v_ew_eff <- (v_lung_extracellular_water + v_pulmonary_blood / kewb) / fu_ew
+    v_iw_eff <- v_lung_intracellular_water + kp_lysosome * v_lysosome
+    f_iw     <- v_lung_intracellular_water / (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
     r_lys    <- flys_cell / f_iw
 
     cblood <- (central / vc_obs) * bpr
@@ -344,24 +355,24 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     d/dt(lung_ew) <- (q_lung * cblood - (q_lung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
     d/dt(lung_iw) <- jperm / v_iw_eff
 
-    cu_ew_ni <- lung_ew * fi_ew
+    c_lung_ew_ni_unbound <- lung_ew * fi_ew
 
     # -------------------------------------------------------------------
     # 7. Infected lung -- cellular lesion, equation (S11).
     # -------------------------------------------------------------------
     denom_macrophage <- 1 / (r_lys + 1) + kp_macrophage * r_lys / (r_lys + 1)
     d/dt(lesion) <- rate_macrophage *
-      (cu_ew_ni - fu_iw_macrophage * fni_iw_macrophage / denom_macrophage * lesion)
+      (c_lung_ew_ni_unbound - fu_iw_macrophage * fni_iw_macrophage / denom_macrophage * lesion)
 
     # -------------------------------------------------------------------
     # 8. Infected lung -- caseous granuloma, equations (S12)-(S15).
     # -------------------------------------------------------------------
-    kcaseum   <- kcas / (t + tau_caseum)^h_caseum
+    kcaseum   <- kdiffusion_caseum / (t + tdelay_caseum_onset)^h_caseum
     x_foamy   <- (r_lys + 1) / (1 + kp_foamy * r_lys)
     vfac_cas1 <- 1 + ratio_cas1 / kp_caseum
 
     d/dt(caseum1) <- (rate_foamy * ratio_cas1 *
-                        (cu_ew_ni - x_foamy * caseum1 / kp_caseum) -
+                        (c_lung_ew_ni_unbound - x_foamy * caseum1 / kp_caseum) -
                       kcaseum * caseum1 + kcaseum * caseum2 / ratio_inner) / vfac_cas1
     d/dt(caseum2) <- kcaseum * caseum1 * ratio_inner - 2 * kcaseum * caseum2 +
                      kcaseum * caseum3 / ratio_inner
@@ -381,9 +392,9 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     c_lung_ew  <- lung_ew / fu_ew
     c_lung_pb  <- c_lung_ew / kewb
     c_lysosome <- kp_lysosome * lung_iw
-    c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew +
-               lung_iw * v_iw + c_lysosome * v_lysosome) /
-              (v_pb + v_ew + v_iw + v_lysosome)
+    c_lung <- (c_lung_pb * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water +
+               lung_iw * v_lung_intracellular_water + c_lysosome * v_lysosome) /
+              (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
 
     c_lesion       <- lesion
     c_outer_caseum <- caseum1 / kp_caseum
@@ -410,15 +421,15 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     kp_foamy_true      <- kp_foamy      * fu_iw_macrophage * fni_lesion_iw
 
     c_lesion_lys  <- c_lesion * (r_lys + 1) / (1 / kp_macrophage_true + r_lys)   # (S17)
-    cu_lesion_iw  <- fu_iw_macrophage * c_lesion_lys / kp_macrophage_true        # (S18)
-    cu_lesion_lys <- cu_lesion_iw * (fni_lesion_iw / fni_lysosome)               # (S19)
+    c_lesion_iw_unbound  <- fu_iw_macrophage * c_lesion_lys / kp_macrophage_true        # (S18)
+    c_lesion_lys_unbound <- c_lesion_iw_unbound * (fni_lesion_iw / fni_lysosome)               # (S19)
 
     c_caseum_lys  <- c_outer_caseum * (r_lys + 1) / (1 / kp_foamy_true + r_lys)  # (S17)
-    cu_caseum_iw  <- fu_iw_macrophage * c_caseum_lys / kp_foamy_true             # (S18)
-    cu_caseum_lys <- cu_caseum_iw * (fni_lesion_iw / fni_lysosome)               # (S19)
+    c_caseum_iw_unbound  <- fu_iw_macrophage * c_caseum_lys / kp_foamy_true             # (S18)
+    c_caseum_lys_unbound <- c_caseum_iw_unbound * (fni_lesion_iw / fni_lysosome)               # (S19)
 
-    cu_plasma <- Cc * fu_plasma
+    Cc_unbound <- Cc * fu_plasma
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

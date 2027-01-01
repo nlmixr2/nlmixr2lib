@@ -148,7 +148,7 @@ Luo_2024_enalapril_pbpk <- function() {
     kp_gut               <- fixed(2.29);              label("enalapril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(1.79);              label("enalapril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(0.74);              label("enalapril blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 0.74 [ref 32]
-    fu_p                 <- fixed(0.55);              label("enalapril fraction unbound in plasma (unitless)")  # Section 3.1.1 free fraction in plasma 0.55 [ref 33]; Table 2 fu,b 0.74 = 0.55/0.74 via Eq S8
+    fu_plasma                 <- fixed(0.55);              label("enalapril fraction unbound in plasma (unitless)")  # Section 3.1.1 free fraction in plasma 0.55 [ref 33]; Table 2 fu,b 0.74 = 0.55/0.74 via Eq S8
 
     # ================= ENALAPRILAT (active metabolite) =================
     # Luo 2024 Table 2, enalaprilat row.
@@ -160,7 +160,7 @@ Luo_2024_enalapril_pbpk <- function() {
     kp_gut_enaat         <- fixed(1.04);              label("enalaprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_enaat      <- fixed(1.25);              label("enalaprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr_enaat            <- fixed(0.73);              label("enalaprilat blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 0.73 [ref 32]
-    fu_p_enaat           <- fixed(0.5);               label("enalaprilat fraction unbound in plasma (unitless)")  # Section 3.1.1 free fraction in plasma 0.50 [ref 33]; Table 2 fu,b 0.68 = 0.50/0.73 via Eq S8
+    fu_plasma_enaat           <- fixed(0.5);               label("enalaprilat fraction unbound in plasma (unitless)")  # Section 3.1.1 free fraction in plasma 0.50 [ref 33]; Table 2 fu,b 0.68 = 0.50/0.73 via Eq S8
 
     # ================= Residual error =================
     # Luo 2024 report no residual-error model: the semi-PBPK model is a
@@ -231,9 +231,9 @@ Luo_2024_enalapril_pbpk <- function() {
     #    Eq 6: Peff,CI = Peff,HT * LR ratio
     #    enalapril binds mainly to albumin (Section 2.3).
     # ============================================================
-    fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
-    fu_b_i   <- fu_p_i / bpr
-    v_sys    <- exp(lvc) * (fu_p_i / fu_p)
+    fu_plasma_i   <- 1 / (1 + (1 - fu_plasma) * r_alb / fu_plasma)
+    fu_blood_i   <- fu_plasma_i / bpr
+    v_sys    <- exp(lvc) * (fu_plasma_i / fu_plasma)
     clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
 
@@ -243,9 +243,9 @@ Luo_2024_enalapril_pbpk <- function() {
     ka_jej <- 2 * peff * 60 / r_jej
     ka_ile <- 2 * peff * 60 / r_ile
 
-    fu_p_i_enaat  <- 1 / (1 + (1 - fu_p_enaat) * r_alb / fu_p_enaat)
-    fu_b_i_enaat  <- fu_p_i_enaat / bpr_enaat
-    v_sys_enaat   <- exp(lvc_enaat) * (fu_p_i_enaat / fu_p_enaat)
+    fu_plasma_i_enaat  <- 1 / (1 + (1 - fu_plasma_enaat) * r_alb / fu_plasma_enaat)
+    fu_blood_i_enaat  <- fu_plasma_i_enaat / bpr_enaat
+    v_sys_enaat   <- exp(lvc_enaat) * (fu_plasma_i_enaat / fu_plasma_enaat)
     clint_renal_enaat <- exp(lclint_renal_enaat) * r_gfr
     k12_enaat <- exp(lk12_enaat)
     k21_enaat <- exp(lk21_enaat)
@@ -282,7 +282,7 @@ Luo_2024_enalapril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_blood_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -304,7 +304,7 @@ Luo_2024_enalapril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_blood_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys
@@ -321,7 +321,7 @@ Luo_2024_enalapril_pbpk <- function() {
                       q_liver * eff_liver_enaat
 
     d/dt(kidney_enaat) <- q_kid * c_sys_enaat -
-                       (q_kid + fu_b_i_enaat * clint_renal_enaat) * eff_kid_enaat
+                       (q_kid + fu_blood_i_enaat * clint_renal_enaat) * eff_kid_enaat
 
     d/dt(central_enaat) <- q_liver * eff_liver_enaat + q_kid * eff_kid_enaat -
                         (q_ha + q_kid) * c_sys_enaat - q_gut * c_sys_enaat +

@@ -153,10 +153,10 @@ Zhang_2023_aztreonam <- function() {
     # Section 2.4 and Suppl. Materials: Q = 9.26 L/h, no variability reported
 
     # Covariate exponents
-    e_crcl_cl <- fixed(0.43); label("Exponent of CRCL/100 on clearance (unitless)")
+    cov_crcl_cl <- fixed(0.43); label("Exponent of CRCL/100 on clearance (unitless)")
     # Section 2.4 and Suppl. Materials: (CrCL/100)^0.43
 
-    e_wt_vc   <- fixed(1.99); label("Exponent of WT/70 on central volume (unitless)")
+    cov_wt_vc   <- fixed(1.99); label("Exponent of WT/70 on central volume (unitless)")
     # Section 2.4 and Suppl. Materials: (WT/70)^1.99
 
     # Protein binding and lung penetration, used to build the free-drug and
@@ -165,7 +165,7 @@ Zhang_2023_aztreonam <- function() {
     # Section 2.4: plasma protein binding of aztreonam is 56%, so fu = 1 - 0.56.
     # Suppl. Materials script: res$free <- res$value*(1-0.56)
 
-    relf <- fixed(0.40); label("Epithelial lining fluid to TOTAL plasma concentration ratio (unitless)")
+    ratio_elf_plasma <- fixed(0.40); label("Epithelial lining fluid to TOTAL plasma concentration ratio (unitless)")
     # Section 3.4: a 40% penetration into the ELF was assumed for aztreonam.
     # Section 2.4 says 55%; 40% is the value that reproduces Table 5, and the
     # ratio is applied to TOTAL (not unbound) plasma concentration. See the
@@ -191,8 +191,8 @@ Zhang_2023_aztreonam <- function() {
 
   model({
     # Individual parameters
-    cl <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)
 
@@ -207,8 +207,8 @@ Zhang_2023_aztreonam <- function() {
     # TOTAL plasma concentration and is itself treated as entirely unbound,
     # because Section 2.4 assumed no mucin binding in the ELF.
     Cc     <- central / vc
-    Ccfree <- Cc * fu
-    Celf   <- Cc * relf
+    Cc_unbound <- Cc * fu
+    Celf   <- Cc * ratio_elf_plasma
 
     Cc ~ prop(propSd)
   })

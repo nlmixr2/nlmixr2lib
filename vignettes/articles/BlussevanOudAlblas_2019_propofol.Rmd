@@ -104,7 +104,7 @@ tibble::tribble(
   "lq", "log(1.15) L/min", "Table 2, Q = 1.15 (CV 29.4%)",
   "lvp", "log(76.8) L", "Table 2, V2 = 76.8 (CV 5.0%)",
   "etalcl", "0.0476857", "Table 2, 'omega^2 of CL in %' = 22.1; log(1 + 0.221^2)",
-  "propSd", "0.19", "Table 2, sigma^2 = 19.0%; Eq. 2 is additive on the log scale",
+  "expSd", "0.19", "Table 2, sigma^2 = 19.0%; Eq. 2 is additive on the log scale",
   "d/dt(central), d/dt(peripheral1)", "CL / V1 / Q / V2 micro-constants", "Pharmacokinetic model section (NONMEM ADVAN3 TRANS4)",
   "Cc <- central / vc", "whole-blood concentration (mg/L)", "Blood sampling and analysis section"
 ) |>
@@ -120,8 +120,8 @@ tibble::tribble(
   "lec50", "log(3.51)", "log(2.14)", "Table 3, EC50 (mg/l)",
   "lhill", "log(1.43)", "log(6.85)", "Table 3, gamma",
   "lke0", "log(0.102)", "log(0.067)", "Table 3, k_eo (min^-1)",
-  "lke12", "log(0.121)", "not in the cAAI model", "Table 3, k_e12",
-  "lke21", "log(0.172)", "not in the cAAI model", "Table 3, k_e21",
+  "lk_effect1_effect2", "log(0.121)", "not in the cAAI model", "Table 3, k_e12",
+  "lk_effect2_effect1", "log(0.172)", "not in the cAAI model", "Table 3, k_e21",
   "etalec50", "0.059", "0.159", "Table 3, omega_EC50^2",
   "etalhill", "0.117", "0.952", "Table 3, omega_gamma^2",
   "etalke0", "0.192", "0.498", "Table 3, omega_keo^2",
@@ -221,7 +221,7 @@ effect compartment.
 # compartment biophase to Eq. 3 exactly.
 tp_bis_1cmt <- rxode2::rxSolve(
   mod_bis, tp_ev,
-  params = c(lke12 = log(1e-12), lke21 = log(1e-12)),
+  params = c(lk_effect1_effect2 = log(1e-12), lk_effect2_effect1 = log(1e-12)),
   returnType = "data.frame", useLinCmt = FALSE, omega = NA, sigma = NA
 )
 
@@ -840,7 +840,7 @@ against 1.72 L/min for a 70 kg standardised (morbidly) obese adolescent and
   Pharmacodynamic model section, which state that `ke0` is both the rate
   constant from the central pharmacokinetic compartment into the central
   effect-site compartment and the rate constant for drug loss from it, and that
-  `ke12` / `ke21` connect the central and peripheral effect-site compartments.
+  `k_effect1_effect2` / `k_effect2_effect1` connect the central and peripheral effect-site compartments.
   The reconstruction is confirmed by the paper's own reported Tmax of 2.63 min,
   which it reproduces to the printed precision (see the structural check above).
 
@@ -865,12 +865,10 @@ against 1.72 L/min for a 70 kg standardised (morbidly) obese adolescent and
   differ accordingly. The reading used here is confirmed by the Results text
   for three of the Table 3 terms (see the omega cross-check above).
 
-* **`propSd = 0.19` from an additive-on-log-scale error model.** Eq. 2 is
+* **`expSd = 0.19` from an additive-on-log-scale error model.** Eq. 2 is
   `Y_ij = log(cpred_ij) + eps_ij`, which the Methods call a proportional error
-  model; Table 2 prints the term as "19.0%". Additive error on the log scale is
-  proportional error in nlmixr2's linear space, and for a term this size the
-  two readings coincide to three decimal places
-  (`sqrt(exp(0.19^2) - 1) = 0.1918`).
+  model; Table 2 prints the term as "19.0%". The model file encodes it as
+  `Cc ~ lnorm(expSd)`.
 
 * **cAAI Emax is stored as a fraction of E0.** Table 3 reports the cAAI maximum
   effect as "Emax (fraction of E0) = 0.786" rather than as an absolute value, so
@@ -923,8 +921,8 @@ against 1.72 L/min for a 70 kg standardised (morbidly) obese adolescent and
   closed-form identities of the published compartmental model (`D / CL`,
   `V1 + V2`, and the terminal eigenvalue) rather than against a published table.
 
-* **New canonical parameter names.** `ke12` / `ke21` (with the `lke12` /
-  `lke21` log forms) are registered in `inst/references/parameter-names.md` by
+* **New canonical parameter names.** `k_effect1_effect2` / `k_effect2_effect1` (with the `lk_effect1_effect2` /
+  `lk_effect2_effect1` log forms) are registered in `data-raw/registers/parameters/` by
   this extraction as the inter-compartmental rate constants of a
   two-compartment biophase. They are deliberately distinct from the
   pharmacokinetic `k12` / `k21`, which this same model also uses for

@@ -59,11 +59,11 @@ tibble::tibble(Field = names(pop), Value = vapply(pop, as.character, character(1
 The lung is divided into (Figure 2 of the paper):
 
 * **distal** (`D`) -- the distal lung (small/intermediate airways and alveoli),
-  cleared only by absorption into blood at rate `kdb`.
+  cleared only by absorption into blood at rate `ka_distal_lung`.
 * **largeFunc** (`LF`) and **largeNonfunc** (`LN`) -- the functional-MCC and
   non-functional-MCC sub-compartments of the large airway, split by the fraction
-  `ffca`. Both absorb into blood at rate `klb`; only `LF` additionally clears to
-  the trachea by MCC at rate `klt`.
+  `f_large_airway_functional`. Both absorb into blood at rate `ka_large_airway`; only `LF` additionally clears to
+  the trachea by MCC at rate `k_largeFunc_trachea`.
 * **trachea** (`T`) -- receives the MCC flux from `LF`.
 * **blood** (`B`) -- receives all absorbed probe.
 
@@ -79,7 +79,7 @@ d/dt(trachea)      =  klt*largeFunc
 d/dt(blood)        =  kdb*distal + klb*(largeNonfunc + largeFunc)
 ```
 
-The two probes share deposition, `klt`, and `ffca`; the particle probe (Tc-SC)
+The two probes share deposition, `k_largeFunc_trachea`, and `f_large_airway_functional`; the particle probe (Tc-SC)
 is obtained by setting `klb = kdb = 0`, so it clears only by MCC. Amounts are
 normalised radioactivity counts (fraction of the deposited dose), and the two
 observables are percentages of the initial lung counts:
@@ -92,27 +92,27 @@ observables are percentages of the initial lung counts:
 | Quantity | Symbol | Source |
 | --- | --- | --- |
 | ODE system | Eqs. 1-5 (`D`, `LN`, `LF`, `T`, `B`) | Model Equations; Figure 2 schematic |
-| MCC rate constant | `klt` | Table 3, column 1 (per group) |
-| Distal absorption rate | `kdb` | Table 3, column 2 (per group) |
-| Large-airway absorption rate | `klb` | Figure 7D (per group; graphical only) |
-| Functional-cilia fraction | `ffca` | Figure 7B (per group; graphical only) |
+| MCC rate constant | `k_largeFunc_trachea` | Table 3, column 1 (per group) |
+| Distal absorption rate | `ka_distal_lung` | Table 3, column 2 (per group) |
+| Large-airway absorption rate | `ka_large_airway` | Figure 7D (per group; graphical only) |
+| Functional-cilia fraction | `f_large_airway_functional` | Figure 7B (per group; graphical only) |
 | Trachea deposition | `dep_trachea` | 10% of inhaled dose (Sakagami, ref [15]) |
 | Central/peripheral deposition split | `dep_central`, `dep_peripheral` | Table S1 first-frame central/whole count ratio (~0.48) |
 
-Units: `klt`, `klb`, `kdb` are first-order rate constants in 1/min; `ffca` and
+Units: `k_largeFunc_trachea`, `ka_large_airway`, `ka_distal_lung` are first-order rate constants in 1/min; `f_large_airway_functional` and
 the deposition fractions are dimensionless; the state amounts are normalised
 counts; time is minutes. Every ODE term therefore has units of
 (normalised counts)/min, consistent with `d/dt(state)`.
 
 # Group parameter sets
 
-`klt` and `kdb` are the exact Table 3 point estimates; `klb` and `ffca` are
+`k_largeFunc_trachea` and `ka_distal_lung` are the exact Table 3 point estimates; `ka_large_airway` and `f_large_airway_functional` are
 digitised from Figure 7 (reported graphically only). The model defaults are the
 non-CF group.
 
 ```{r groups}
 groups <- tibble::tribble(
-  ~Group,                 ~klt,    ~kdb,    ~klb,    ~ffca,
+  ~Group,                 ~k_largeFunc_trachea,    ~ka_distal_lung,    ~ka_large_airway,    ~f_large_airway_functional,
   "Non-CF (NCF)",         0.0450,  0.0071,  0.0024,  0.75,
   "CF isotonic (CF IS)",  0.0349,  0.0181,  0.0187,  0.53,
   "CF hypertonic (CF HS)",0.0393,  0.0105,  0.0182,  1.00,
@@ -134,8 +134,8 @@ ev <- rxode2::et(tgrid)
 # Helper: solve one group for one probe. probe = "tcsc" zeroes absorption.
 solve_group <- function(g, probe = c("dtpa", "tcsc")) {
   probe <- match.arg(probe)
-  p <- c(klt = g$klt, klb = g$klb, kdb = g$kdb, ffca = g$ffca)
-  if (probe == "tcsc") p[c("klb", "kdb")] <- 0
+  p <- c(k_largeFunc_trachea = g$k_largeFunc_trachea, ka_large_airway = g$ka_large_airway, ka_distal_lung = g$ka_distal_lung, f_large_airway_functional = g$f_large_airway_functional)
+  if (probe == "tcsc") p[c("ka_large_airway", "ka_distal_lung")] <- 0
   rxode2::rxSolve(mod, ev, params = p, returnType = "data.frame")
 }
 ```
@@ -171,8 +171,8 @@ for (i in seq_len(nrow(groups))) {
   g <- groups[i, ]
   s <- solve_group(g, "tcsc")
   lung0 <- dep_central + dep_peripheral
-  analytic <- 100 * (dep_peripheral + (1 - g$ffca) * dep_central +
-                       g$ffca * dep_central * exp(-g$klt * tgrid)) / lung0
+  analytic <- 100 * (dep_peripheral + (1 - g$f_large_airway_functional) * dep_central +
+                       g$f_large_airway_functional * dep_central * exp(-g$k_largeFunc_trachea * tgrid)) / lung0
   max_err <- max(max_err, max(abs(s$lungRetention - analytic)))
 }
 # Pure solver error on a 0-100 scale (rtol ~1e-6 gives ~1e-4 absolute here).
@@ -184,7 +184,7 @@ cat("Max |ODE - closed form| Tc-SC retention =", signif(max_err, 3), "%\n")
 
 The particle-probe retention curves reproduce the whole-lung Tc-SC retention of
 Figure 3. The 80-minute retention is compared against the values read from the
-published figure. This check exercises `klt`, `ffca`, and the deposition split.
+published figure. This check exercises `k_largeFunc_trachea`, `f_large_airway_functional`, and the deposition split.
 
 ```{r fig3, fig.cap = "Replicates Figure 3 of Markovetz 2014: whole-lung Tc-SC retention (MCC only)."}
 fig3_t80 <- c("Non-CF (NCF)" = 68, "CF isotonic (CF IS)" = 77,
@@ -213,7 +213,7 @@ ggplot(ret, aes(time, retention, colour = Group)) +
 
 With the small-molecule probe, probe reaches the bloodstream. The absorption
 *ordering* the paper reports is reproduced: the CF groups absorb more than non-CF,
-and hypertonic saline lowers peripheral (`kdb`) absorption relative to isotonic
+and hypertonic saline lowers peripheral (`ka_distal_lung`) absorption relative to isotonic
 saline.
 
 ```{r fig4, fig.cap = "DTPA absorption dynamics (cf. Figure 4 of Markovetz 2014). Absolute magnitudes depend on the per-subject deposition split; the group ordering is the reproducible structural prediction."}
@@ -229,8 +229,8 @@ abs_t80 <- vapply(groups$Group, function(gr)
 # Structural ordering: both CF arms absorb more than non-CF; HS kdb < IS kdb.
 stopifnot(abs_t80[["CF isotonic (CF IS)"]] > abs_t80[["Non-CF (NCF)"]])
 stopifnot(abs_t80[["Pediatric CF (CFP)"]] > abs_t80[["Non-CF (NCF)"]])
-stopifnot(groups$kdb[groups$Group == "CF hypertonic (CF HS)"] <
-          groups$kdb[groups$Group == "CF isotonic (CF IS)"])
+stopifnot(groups$ka_distal_lung[groups$Group == "CF hypertonic (CF HS)"] <
+          groups$ka_distal_lung[groups$Group == "CF isotonic (CF IS)"])
 
 ggplot(abs_df, aes(time, absorption, colour = Group)) +
   geom_line(linewidth = 0.9) +
@@ -248,13 +248,13 @@ ggplot(abs_df, aes(time, absorption, colour = Group)) +
   first-frame central-to-whole-lung count ratio in Table S1. Users with
   subject-level deposition can override `dep_central`, `dep_peripheral`, and
   `dep_trachea`.
-* **`klb` and `ffca` are digitised from Figure 7** (panels D and B); they are
-  reported graphically only, with no numeric table. `klt` and `kdb` are the
+* **`ka_large_airway` and `f_large_airway_functional` are digitised from Figure 7** (panels D and B); they are
+  reported graphically only, with no numeric table. `k_largeFunc_trachea` and `ka_distal_lung` are the
   exact Table 3 point estimates.
 * **DTPA absorption magnitude is reproduced only qualitatively.** The Tc-SC
   retention curves are reproduced quantitatively (Validation 3), which fixes
-  `klt`, `ffca`, and the deposition split. Under that same deposition split the
-  absorbed fraction predicted by the reported `klb`/`kdb` is larger than the
+  `k_largeFunc_trachea`, `f_large_airway_functional`, and the deposition split. Under that same deposition split the
+  absorbed fraction predicted by the reported `ka_large_airway`/`ka_distal_lung` is larger than the
   absorption shown in Figure 4; the two published curves cannot be reconciled
   under a single deposition split, and the figure's "absorption" (the Tc-SC
   minus In-DTPA clearance difference) carries imaging-normalisation details that

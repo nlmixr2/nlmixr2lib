@@ -100,8 +100,8 @@ the corresponding `mrgsolve` blocks of the Maizaud 2025 S1 File.
 | `lvc` | log(25) L | S1 `[PARAM]` `TVVC`; Table 1 `V1/F=25 L` |
 | `lq` | log(36.7) L/h | S1 `[PARAM]` `TVQ`; Table 1 `Q/F=36.7 L/h` |
 | `lvp` | log(607) L | S1 `[PARAM]` `TVVP`; Table 1 `V2/F=607 L` |
-| `e_acmpag_cc_cl` | -0.09 | S1 `[PARAM]` `B1` |
-| `e_auc_mpag_mpa_cl` | 0.68 | S1 `[PARAM]` `B2` |
+| `cov_acmpag_cc_cl` | -0.09 | S1 `[PARAM]` `B1` |
+| `cov_auc_mpag_mpa_cl` | 0.68 | S1 `[PARAM]` `B2` |
 | `etaltlag` / `etalka` / `etalcl` | 1.16 / 0.98 / 0.05 | S1 `[OMEGA]` (variances); Table 1 omega 1.08 / 0.99 / 0.23 (SDs) |
 | `etalvc` / `etalq` / `etalvp` | 0.03 / 0.07 / 1.16 | S1 `[OMEGA]` (variances); Table 1 omega 0.18 / 0.27 / 1.08 (SDs) |
 | `propSd` / `addSd` | 0.32 / 0.08 mg/L | Table 1 `Original proportional error`, `Original additive error` |
@@ -118,10 +118,10 @@ the corresponding `mrgsolve` blocks of the Maizaud 2025 S1 File.
 | `lvc` | log(91) L | van Hest **equation 6** `V1 = 91 * ...`; Table II `V1 91 (7.2)` |
 | `lq` | log(35) L/h | van Hest Table II `Q 35 (5.3)`; S1 `[PARAM]` `TVQ` |
 | `lvp` | log(237) L | van Hest Table II `V2 237 (10)`; S1 `[PARAM]` `TVVP` |
-| `e_crcl_cl` / `e_alb_cl` | -0.12 / -1.07 | van Hest Table II `CL theta CLCR`, `CL theta Alb`; equation 7 |
-| `e_conmed_csa_dose_cl` | 0.31 | van Hest Table II `CL theta ciclosporin dose`; equation 7 |
-| `e_sexf_cl` | 1.11, applied as `^(1 - SEXF)` | van Hest Table II `CL theta gender`; equation 7's `1.11^gender` with **gender = 1 in males** (equation 4) |
-| `e_crcl_vc` / `e_alb_vc` | -0.62 / -1.13 | van Hest Table II `V1 theta CLCR`, `V1 theta Alb`; equation 6 |
+| `cov_crcl_cl` / `cov_alb_cl` | -0.12 / -1.07 | van Hest Table II `CL theta CLCR`, `CL theta Alb`; equation 7 |
+| `cov_conmed_csa_dose_cl` | 0.31 | van Hest Table II `CL theta ciclosporin dose`; equation 7 |
+| `cov_sexf_cl` | 1.11, applied as `^(1 - SEXF)` | van Hest Table II `CL theta gender`; equation 7's `1.11^gender` with **gender = 1 in males** (equation 4) |
+| `cov_crcl_vc` / `cov_alb_vc` | -0.62 / -1.13 | van Hest Table II `V1 theta CLCR`, `V1 theta Alb`; equation 6 |
 | `etalka` / `etalcl` / `etalvc` / `etalvp` | 0.802 / 0.091 / 0.602 / 0.712 | S1 `[OMEGA]` (variances); Table 1 omega 0.89 / 0.30 / 0.77 / 0.84 (SDs) |
 | `etaiov_ka_*` / `etaiov_vc_*` / `etaiov_cl_*` | 0.8525 / 0.2476 / 0.0392 | van Hest Table II **final** model `kappa Ka 116`, `kappa V1 53`, `kappa CL 20` as `log(1 + CV^2)`; S1 `[OMEGA]` and Table 1 instead carry the structural column, 0.86 / 0.384 / 0.084 (see below and [Errata](#errata)) |
 | `expSd` | 0.45 (log scale) | van Hest Table II `Additive error (sigma) 0.45 (2.3)` on the **log-transformed** data of equation 3 |
@@ -842,7 +842,7 @@ equation 7, it appears that males have an 11% higher MPA clearance than
 females." Table II's `CL theta gender` is 1.11 (CV 4.3%). The S1 File codes its
 column the other way round ("Gender: 0 = male, 1 = female") and applies
 `pow(thetaGender, Gender)`, which gave the 11% to women. The model now applies
-`e_sexf_cl^(1 - SEXF)`, so `lcl = log(32.5)` is the reference **woman**'s CL/F
+`cov_sexf_cl^(1 - SEXF)`, so `lcl = log(32.5)` is the reference **woman**'s CL/F
 and men clear 11% faster.
 
 **2. MMF doses are converted to MPA before they enter the model.** "Because
@@ -1017,9 +1017,60 @@ stopifnot(abs(auc_1000 / auc_equiv - MMF_TO_MPA) < 1e-6)
   value at `ACMPAG_CC = 1` and a unit AUC ratio. At the S1 covariate defaults the
   realised typical CL/F is
   `2.87 * 0.54^-0.09 * (588.8/53)^0.68 = 15.60 L/h`, which is what reproduces
-  Table 2 (`750 / 15.60 = 48.1` vs. the published 47.6). A *centered* reading
-  would give 2.87 L/h and an AUC of about 261 mg*h/L at 750 mg -- wrong by 5.5x --
-  so the uncentered reading is independently confirmed by the paper's own numbers.
+  Table 2 (`750 / 15.60 = 48.1` vs. the published 47.6, and Table 2's three Rong
+  steady-state AUCs are exactly linear in dose at `1 / 15.75 L/h`). A *centered*
+  reading would give 2.87 L/h and an AUC of about 261 mg*h/L at 750 mg -- wrong
+  by 5.5x. **The Rong 2019 abstract settles this in favour of the uncentered
+  reading**, which is the one point of the four vanHest defect classes that the
+  abstract does resolve. It reports apparent oral clearance as **16.5 L/h in the
+  base model** and **2.87 L/h (RSE 42.3%) in the final model**, and states that
+  the two covariates "reduced mycophenolic acid apparent oral clearance from 16.5
+  (base model) to 2.87 L/h". A covariate term centred on a cohort reference value
+  equals 1 at that reference, so it cannot move a typical value from 16.5 to
+  2.87; an uncentered power term can, because it re-anchors the intercept to
+  `ACMPAG_CC = 1` and a unit ratio. The realised 15.60 L/h matches the base
+  model's 16.5 L/h to 6% and sits inside the 11.9-26.3 L/h the abstract cites for
+  comparable corticosteroid-based patients. Read instead as a clearance, 2.87 L/h
+  would put this cohort's own 1.4 g/day of MMF at an AUC(0-12h) near
+  240 mg*h/L, several times the 30-60 mg*h/L therapeutic band -- yet the abstract
+  does present 2.87 L/h as a population mean and rests its dose-reduction
+  conclusion on it being below the literature range.
+- **Rong 2019 swept for the four defect classes found in van Hest.** Correcting
+  `vanHest_2005_mycophenolic_acid` against its primary turned up four classes of
+  transcription defect, none of which the S1-versus-Table-1 cross-check could
+  see. `Rong_2019_mycophenolic_acid` rests on the same two Maizaud sources, so
+  each class was re-checked against everything obtainable -- the S1 `mrgsolve`
+  code, Maizaud 2025 Table 1 and Table 2, and the Rong 2019 abstract. Two are
+  settled and two are not:
+    - *Inverted or mis-anchored covariate indicator* -- **correct**. Rong's model
+      has no binary or categorical covariate, so there is no indicator to invert,
+      and the anchoring of the two continuous power terms is confirmed uncentered
+      by the abstract's base-to-final clearance shift (bullet above).
+    - *Residual error on the wrong scale* -- **correct**. The S1 `[TABLE]` block
+      computes `DV = (CENT/VC) * (1 + EPS(1)) + EPS(2)`, a proportional term on
+      the prediction plus an additive term in mg/L, both on the untransformed
+      concentration scale. A proportional term of that form cannot sit on
+      log-transformed data, which is exactly what went wrong for van Hest, and
+      Table 1's footnote defines its `sigma` and `omega` entries as SDs. The
+      magnitudes 0.32 and 0.08 mg/L nonetheless have only one source, Table 1,
+      because the S1 `[SIGMA]` block carries Maizaud's decreased 0.0001 variances.
+    - *Missing dose or unit conversion factor* -- **not verifiable without the
+      full text**, and the highest remaining risk, since this is the class that
+      cost van Hest a factor of 0.739. The S1 doses `amt = 1000` straight into its
+      `GUT` compartment with no conversion, and the abstract gives the cohort's
+      dose "as mycophenolate mofetil" (1.4 +/- 0.5 g/day), which against the
+      realised CL/F of 15.60 L/h implies an AUC(0-12h) of 44.9 mg*h/L -- inside the
+      therapeutic band, so consistent with nominal MMF dosing. But no available
+      source says whether Rong converted MMF doses to their MPA content before
+      estimating, as van Hest did; if it did, this model needs
+      `f(depot) <- 0.739`.
+    - *Variability taken from the wrong model column* -- **not verifiable without
+      the full text**. The abstract confirms Rong 2019 reports a base model and a
+      final model, so it has the same two-column layout that put van Hest's
+      *structural*-model inter-occasion variances into this package. Both of the
+      available sources for the six IIV variances are Maizaud's and agree with
+      each other on scale, which fixes nothing about provenance. Tlag and V2/F
+      also carry the identical variance 1.16 in both.
 - **The MPAG:MPA AUC ratio is formed inside `model()`.** Rong 2019 prints one
   covariate (the dose-normalised MPAG:MPA AUC ratio). It is registered here as the
   two component canonicals `AUC_MPAG` and `AUC_MPA` -- joining the existing 17-member

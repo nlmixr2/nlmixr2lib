@@ -77,6 +77,8 @@ Cao_2017_dha_ring_early <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_stress_accumulation", "cstar", "kdrug_pulse", "kreset", "tend_pulse")
+
   ini({
     # =====================================================================
     # Stage-specific NLME estimates -- EARLY RING stage (Cao 2017 Table 1).
@@ -91,14 +93,14 @@ Cao_2017_dha_ring_early <- function() {
     # unstressed state ln(2)/lambda = 0.11 h is the parenthetical column 2
     # entry in Table 1.
 
-    alpha <- fixed(1.6915)
+    kkill_max_stress <- fixed(1.6915)
     label("Maximum achievable killing rate alpha (1/h)")
     # Cao 2017 Table 1, Early ring stage: alpha = 1.6915 /h
     # (SE 0.1378; model-based 95% CI 1.4215-1.9616). alpha is the maximum
     # killing rate achieved at S = 1 and saturating drug concentration
     # (paper eq 7: kmax(S) = alpha * S).
 
-    beta1 <- fixed(990.84)
+    slope_kc_stress <- fixed(990.84)
     label("Stress-dependent Kc slope beta1 (nM)")
     # Cao 2017 Table 1, Early ring stage: beta1 = 990.84 nM
     # (SE 373.49; model-based 95% CI 258.81-1722.9). beta1 governs the
@@ -107,7 +109,7 @@ Cao_2017_dha_ring_early <- function() {
     # bootstrap CI for early ring (-20377, 1876.5) includes negative values
     # but the asymptotic point estimate is positive and is used here.
 
-    beta2 <- fixed(12.519)
+    kc50_stationary <- fixed(12.519)
     label("Stationary half-maximal killing concentration beta2 (nM)")
     # Cao 2017 Table 1, Early ring stage: beta2 = 12.519 nM
     # (SE 1.0631; model-based 95% CI 10.435-14.602). beta2 = Kc(S=1)
@@ -203,8 +205,8 @@ Cao_2017_dha_ring_early <- function() {
     # =====================================================================
     # 3. Stress-modulated kmax and Kc (paper eq 7 and 8).
     # =====================================================================
-    kmax <- alpha * stress
-    Kc   <- beta1 * (1 - stress) + beta2
+    kmax <- kkill_max_stress * stress
+    Kc   <- slope_kc_stress * (1 - stress) + kc50_stationary
 
     # =====================================================================
     # 4. Killing rate (paper eq 5). Small epsilon terms keep the Hill

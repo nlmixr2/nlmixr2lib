@@ -65,9 +65,9 @@ table below collects them for review.
 | `lka` (Ka at 70 kg) | `log(0.070)` 1/h | Table 1: Ka = 0.070 1/h (95% CI 0.067, 0.073) |
 | `ld1` (zero-order absorption duration D1) | `log(1.9)` h | Table 1: D1 = 1.9 h (95% CI 1.8, 2.1) |
 | `lfdepot` (F, fixed) | `fixed(log(1))` | Methods: "Inter-occasion variability was estimated for D1 and bioavailability (F)"; typical F not separately reported -- anchored at 1 per the apparent-parameter convention (see Errata) |
-| `e_wt_cl` (WT power exponent on CL/F) | `0.47` | Table 1: weight effect on CL/F = 0.47 (95% CI 0.36, 0.58) |
-| `e_wt_vc` (WT power exponent on V/F) | `0.53` | Table 1: weight effect on V/F = 0.53 (95% CI 0.31, 0.75) |
-| `e_wt_ka` (WT power exponent on Ka) | `-0.29` | Table 1: weight effect on Ka = -0.29 (95% CI -0.43, -0.15) |
+| `cov_wt_cl` (WT power exponent on CL/F) | `0.47` | Table 1: weight effect on CL/F = 0.47 (95% CI 0.36, 0.58) |
+| `cov_wt_vc` (WT power exponent on V/F) | `0.53` | Table 1: weight effect on V/F = 0.53 (95% CI 0.31, 0.75) |
+| `cov_wt_ka` (WT power exponent on Ka) | `-0.29` | Table 1: weight effect on Ka = -0.29 (95% CI -0.43, -0.15) |
 | IIV CL/F (omega^2 = log(1 + 0.201^2) = 0.0396) | 20.1% CV | Table 1: IIV CL/F 20.1% CV (95% CI 16.6, 23.1) |
 | IIV V/F (omega^2 = log(1 + 0.374^2) = 0.1309) | 37.4% CV | Table 1: IIV V/F 37.4% CV (95% CI 30.3, 43.7) |
 | IIV Ka (omega^2 = log(1 + 0.203^2) = 0.0404) | 20.3% CV | Table 1: IIV Ka 20.3% CV (95% CI 15.7, 24.1) |

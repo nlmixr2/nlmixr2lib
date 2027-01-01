@@ -45,7 +45,7 @@ piperacillin model: a renal arm scaled by Cockcroft-Gault creatinine clearance
 and a non-renal arm are summed, that sum is switched **off** whenever either
 renal-replacement modality is running, and an effluent-flow-scaled CRRT arm and
 a literature-fixed intermittent-hemodialysis arm are added on top. The model
-also carries the paper's fixed 70% unbound fraction as the output `Cu`.
+also carries the paper's fixed 70% unbound fraction as the output `Cc_unbound`.
 
 # Population
 
@@ -191,7 +191,7 @@ sim <- rxode2::rxSolve(mod, events = events, keep = "k") |>
 
 # `Cc` and `Cu` are model predictions without residual error, which is what the
 # paper's target-attainment analysis evaluates.
-stopifnot(!anyNA(sim$Cu), all(sim$Cu >= 0))
+stopifnot(!anyNA(sim$Cc_unbound), all(sim$Cc_unbound >= 0))
 ```
 
 # Structural checks
@@ -277,7 +277,7 @@ ss <- solve_typical(mod_typ, events = ss_events, keep = "k",
   dplyr::filter(time == 480) |>
   dplyr::left_join(ci |> dplyr::select(k, stratum, type, dose), by = "k") |>
   dplyr::mutate(Cu_closed_form = 0.7 * (dose / 24) / cl,
-                pct_diff = 100 * (Cu - Cu_closed_form) / Cu_closed_form)
+                pct_diff = 100 * (Cc_unbound - Cu_closed_form) / Cu_closed_form)
 
 stopifnot(nrow(ss) == nrow(ci), max(abs(ss$pct_diff)) < 1e-6)
 ```
@@ -289,8 +289,8 @@ sim |>
   dplyr::filter(grepl("CI", type)) |>
   dplyr::mutate(regimen = sprintf("%s mg/24h; %s", dose, stratum)) |>
   dplyr::group_by(time, regimen) |>
-  dplyr::summarise(Q05 = quantile(Cu, 0.05), Q50 = median(Cu),
-                   Q95 = quantile(Cu, 0.95), .groups = "drop") |>
+  dplyr::summarise(Q05 = quantile(Cc_unbound, 0.05), Q50 = median(Cc_unbound),
+                   Q95 = quantile(Cc_unbound, 0.95), .groups = "drop") |>
   ggplot(aes(time, Q50)) +
   geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.3) +
   geom_line() +
@@ -327,7 +327,7 @@ fig_s2 <- tibble::tribble(
 s2 <- sim |>
   dplyr::filter(time == 48) |>
   dplyr::group_by(type, stratum, dose) |>
-  dplyr::summarise(sim_median_48h = median(Cu), .groups = "drop") |>
+  dplyr::summarise(sim_median_48h = median(Cc_unbound), .groups = "drop") |>
   dplyr::inner_join(fig_s2, by = c("type", "stratum")) |>
   dplyr::mutate(pct_diff = 100 * (sim_median_48h - pub_median_48h) / pub_median_48h)
 stopifnot(nrow(s2) == nrow(fig_s2))
@@ -361,7 +361,7 @@ stays above the threshold at every time point from 24 to 48 h.
 pta <- sim |>
   dplyr::filter(time >= 24) |>
   dplyr::group_by(k, panel, stratum, type, id) |>
-  dplyr::summarise(cmin = min(Cu), .groups = "drop") |>
+  dplyr::summarise(cmin = min(Cc_unbound), .groups = "drop") |>
   dplyr::group_by(k, panel, stratum, type) |>
   dplyr::summarise(`1` = 100 * mean(cmin > 1), `2` = 100 * mean(cmin > 2),
                    `4` = 100 * mean(cmin > 4), .groups = "drop") |>
@@ -495,7 +495,7 @@ sim_sd <- rxode2::rxSolve(mod_sd, events = events |> dplyr::filter(k %in% ci_off
 pta_sd <- sim_sd |>
   dplyr::filter(time >= 24) |>
   dplyr::group_by(k, id) |>
-  dplyr::summarise(cmin = min(Cu), .groups = "drop") |>
+  dplyr::summarise(cmin = min(Cc_unbound), .groups = "drop") |>
   dplyr::group_by(k) |>
   dplyr::summarise(`1` = 100 * mean(cmin > 1), `2` = 100 * mean(cmin > 2),
                    `4` = 100 * mean(cmin > 4), .groups = "drop") |>
@@ -625,7 +625,7 @@ stopifnot(
 * **Unbound fraction.** The model was fitted to total tazobactam. The 70%
   unbound fraction is a literature value (Zosyn label, reference 12) that the
   authors applied only in the simulations; it is carried as the fixed
-  parameter `fu` and the output `Cu`, which are not part of the fitted model.
+  parameter `fu` and the output `Cc_unbound`, which are not part of the fitted model.
 * **The intermittent and extended infusion arms do not reproduce Figures 3 and
   4.** Simulated attainment for II and EI regimens is lower than published,
   by up to about 45 percentage points (CRRT, 126 kg, 4 mg/L). The continuous

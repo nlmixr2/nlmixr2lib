@@ -68,7 +68,7 @@ them, together with the units of each ODE term.
 | `bl_ii` baseline Factor II | 1.40e-6 | mol/L | Table 1B |
 | `bl_vii` baseline Factor VII | 1.00e-8 | mol/L | Table 1B |
 | `bl_ix` baseline Factor IX | 9.00e-8 | mol/L | Table 1B |
-| `bl_x` baseline Factor X | 1.60e-7 | mol/L | Table 1B |
+| `rbase_factor_x` baseline Factor X | 1.60e-7 | mol/L | Table 1B |
 | `bl_pc` baseline protein C | 6.00e-8 | mol/L | Table 1B |
 | `bl_ps` baseline protein S (free) | 1.40e-7 | mol/L | Table 1B |
 | `lkdeg_ii` (t-half 57 h) | log(ln(2)/57) | 1/h | Table 1C |

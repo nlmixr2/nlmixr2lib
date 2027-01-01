@@ -186,8 +186,10 @@ ggplot(sim_fel, aes(time, Cc, group = id, colour = treatment)) +
 ## PKNCA validation of the felodipine simulation
 
 ```{r felodipine_pknca}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca_fel <- sim_fel |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 
 sim_nca_fel <- dplyr::bind_rows(
@@ -297,8 +299,10 @@ ggplot(sim_dic, aes(time, Cc, group = id)) +
 ## PKNCA validation of the diclofenac simulation
 
 ```{r diclofenac_pknca}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca_dic <- sim_dic |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 
 sim_nca_dic <- dplyr::bind_rows(

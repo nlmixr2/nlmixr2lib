@@ -139,9 +139,9 @@ Kastrissios_2012_managlinatDialanetil_activeMoiety <- function() {
     lvp <- log(313)
     label("R-125338 apparent peripheral volume (L)")  # Table III Single Moiety Vp/F = 313 (RSE 6%)
 
-    e_crcl_cl <- 0.37
+    cov_crcl_cl <- 0.37
     label("Power exponent on (CRCL/70) for R-125338 CL/F (unitless)")  # Table III Effect, CLCR on CL/F = 0.37 (RSE 23%)
-    e_fed_ka <- -1.07
+    cov_fed_ka <- -1.07
     label("Exponential coefficient on FED for R-125338 ka (unitless)")  # Table III Effect, food on ka = -1.07 (RSE 25%); exp(-1.07) = 0.343
 
     # IIV. Kastrissios 2012 Eq. (1) is theta_i = theta_typical*exp(eta_i)
@@ -183,9 +183,9 @@ Kastrissios_2012_managlinatDialanetil_activeMoiety <- function() {
     # Individual parameters. Continuous covariates enter as a power of
     # the median-normalized value (Kastrissios 2012 Eq. 3) and
     # categorical covariates as exp(indicator * coefficient) (Eq. 4).
-    ka   <- exp(lka + etalka) * exp(e_fed_ka * FED)
+    ka   <- exp(lka + etalka) * exp(cov_fed_ka * FED)
     tlag <- exp(ltlag)
-    cl   <- exp(lcl + etalcl) * (CRCL / crclRef)^e_crcl_cl
+    cl   <- exp(lcl + etalcl) * (CRCL / crclRef)^cov_crcl_cl
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)

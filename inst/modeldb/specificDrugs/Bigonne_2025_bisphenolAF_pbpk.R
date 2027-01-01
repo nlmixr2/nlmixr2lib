@@ -69,13 +69,11 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "ehcr",
-    "gest",
-    "gfrc",
+    "f_enterohepatic",
     "height_m",
-    "sali",
-    "sasi",
-    "sfg",
+    "sa_large_intestine",
+    "sa_small_intestine",
+    "sf_ontogeny_ugt2b15",
     "ttransi"
   )
 
@@ -126,6 +124,8 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("a_thyroid", "a_breast")
+
   ini({
     # =====================================================================
     # Reference physiology -- adult man, 73 kg (Table S2 / deposited
@@ -136,12 +136,12 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
     # =====================================================================
     qc <- fixed(6.5); label("Table S2, man cardiac output (L/min)")
     height_m <- fixed(1.76); label("Table S2, man body height (m)")
-    sasi <- fixed(2917.5); label("Table S2, man small-intestine surface area (dm^2)")
-    sali <- fixed(107.8); label("Table S2, man large-intestine surface area (dm^2)")
+    sa_small_intestine <- fixed(2917.5); label("Table S2, man small-intestine surface area (dm^2)")
+    sa_large_intestine <- fixed(107.8); label("Table S2, man large-intestine surface area (dm^2)")
     ttransi <- fixed(40); label("Table S2, man intestinal transit time (h)")
-    gest <- fixed(11.8); label("Table S2, gastric emptying half-time, all human models (min)")
-    gfrc <- fixed(125); label("Table S2, glomerular filtration rate normalised to 1.73 m2, all human models (mL/min)")
-    sfg <- fixed(1); label("Table S2, UGT2B15 ontogeny scaling factor for glucuronidation; man = 1 (unitless)")
+    thalf_gastric_emptying <- fixed(11.8); label("Table S2, gastric emptying half-time, all human models (min)")
+    gfr_bsa_normalized <- fixed(125); label("Table S2, glomerular filtration rate normalised to 1.73 m2, all human models (mL/min)")
+    sf_ontogeny_ugt2b15 <- fixed(1); label("Table S2, UGT2B15 ontogeny scaling factor for glucuronidation; man = 1 (unitless)")
 
     fvol_liver <- fixed(0.032); label("physiology_parameters.csv, man liver volume; fraction of body weight (fraction)")
     fvol_rapidly_perfused <- fixed(0.027); label("man rapidly-perfused volume; fraction of body weight (fraction)")
@@ -204,7 +204,7 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
     # glucuronide routed to bile (and of renal secretion); child and toddler
     # reuse the man value, the woman value differs (see population notes).
     # =====================================================================
-    ehcr <- fixed(0.81); label("Table S10, BPAF enterohepatic circulation rate, man (fraction)")
+    f_enterohepatic <- fixed(0.81); label("Table S10, BPAF enterohepatic circulation rate, man (fraction)")
   })
 
   model({
@@ -248,22 +248,22 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
     #    body-size adjusted). GFR enters urinary filtration of unbound drug.
     # -------------------------------------------------------------------
     bsa <- sqrt(height_m * 100 * WT / 3600)
-    gfr <- gfrc * (60 / 1000) * (bsa / 1.73)
+    gfr <- gfr_bsa_normalized * (60 / 1000) * (bsa / 1.73)
 
     # -------------------------------------------------------------------
     # 4. Gastric emptying (1/h, allometric), intestinal transit (1/h), and
     #    intestinal uptake clearance ka (L/h) from the permeability QSAR.
     # -------------------------------------------------------------------
-    kst <- -log(0.5) / (gest / 60) / WT^0.25
+    kst <- -log(0.5) / (thalf_gastric_emptying / 60) / WT^0.25
     fecflow <- 1 / ttransi
     peff <- 10^(0.4926 * log10(papp) - 0.1454) * 1e-4
     peff_dmh <- peff / 10 * 3600
-    ka <- peff_dmh * (sasi + sali)
+    ka <- peff_dmh * (sa_small_intestine + sa_large_intestine)
 
     # Hepatic glucuronidation Vmax scaled to nmol/h. Microsome condition: the
     # deposited Vmax is already per gram liver, so it is multiplied by liver
     # mass (g) and the ontogeny factor sfg only.
-    vmax_tot <- vmax_liver_gluc * (v_liver * 1000) * sfg
+    vmax_total <- vmax_liver_gluc * (v_liver * 1000) * sf_ontogeny_ugt2b15
 
     # -------------------------------------------------------------------
     # 5. Concentrations (nmol/L). c_art arterial; cv_* venous-outflow
@@ -319,11 +319,11 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
     ven_breast <- q_breast * cv_breast * SEXF
 
     ur_parent <- gfr * (c_art * fu_parent)
-    r_liver_gluc <- vmax_tot * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh))
-    ven_liver_gluc <- (1 - ehcr) * q_liver * cv_liver_gluc
-    biliary <- ehcr * q_liver * cv_liver_gluc
+    r_liver_gluc <- vmax_total * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh))
+    ven_liver_gluc <- (1 - f_enterohepatic) * q_liver * cv_liver_gluc
+    biliary <- f_enterohepatic * q_liver * cv_liver_gluc
     ur_gluc_fil <- gfr * (c_blood_gluc * fu_gluc)
-    ur_gluc_sec <- c_blood_gluc * q_kidney * ehcr * (v_kidney / v_liver)
+    ur_gluc_sec <- c_blood_gluc * q_kidney * f_enterohepatic * (v_kidney / v_liver)
 
     # -------------------------------------------------------------------
     # 7. Parent mass balance (nmol). Oral bolus enters the stomach; the

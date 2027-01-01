@@ -100,7 +100,7 @@ the Japanese and Western studies. The same information is stored in the
 | `e0` | -1.3 / -2.3 / -3.2 | Table 4 |
 | `emax` (Western study) | 3.2 / 3.7 / 3.2 | Table 4 |
 | `led50` | log(4.2) / log(6.1) / log(5.6) mg | Table 4 |
-| `e_study_nct00687193_emax` | 1.4 / 1.3 / 1.5 | Table 4 |
+| `cov_study_nct00687193_emax` | 1.4 / 1.3 / 1.5 | Table 4 |
 | Fraction of maximum placebo-adjusted response | `(p(D) - p(0)) / (p(max) - p(0))` | Methods, Comparison of Dose-Response Profiles |
 | Per-study base fits (used for Figure 3 and Table 5 below) | see the next section | Table 3 |
 | Placeholder residual `addSd_prob_acr*` | 0.001, fixed | not from source (Bernoulli likelihood) |
@@ -133,7 +133,7 @@ closed <- typ |>
     e0 = vapply(endpoint, function(e) pars[[e]][["e0"]], numeric(1)),
     emax = vapply(endpoint, function(e) pars[[e]][["emax"]], numeric(1)),
     ed50 = vapply(endpoint, function(e) exp(pars[[e]][["led50"]]), numeric(1)),
-    ratio = vapply(endpoint, function(e) pars[[e]][["e_study_nct00687193_emax"]], numeric(1)),
+    ratio = vapply(endpoint, function(e) pars[[e]][["cov_study_nct00687193_emax"]], numeric(1)),
     p_closed = stats::plogis(e0 + emax * ratio^(study == "Japanese study") * dose / (dose + ed50))
   )
 stopifnot(max(abs(closed$p - closed$p_closed)) < 1e-8)
@@ -325,7 +325,7 @@ For contrast, the final (pooled) model gives these typical fractions:
 fr_final <- tidyr::expand_grid(endpoint = names(mods), study = c("Japanese study", "Western study")) |>
   rowwise() |>
   mutate(
-    ratio = pars[[endpoint]][["e_study_nct00687193_emax"]]^(study == "Japanese study"),
+    ratio = pars[[endpoint]][["cov_study_nct00687193_emax"]]^(study == "Japanese study"),
     e0 = pars[[endpoint]][["e0"]],
     emax = pars[[endpoint]][["emax"]] * ratio,
     ed50 = exp(pars[[endpoint]][["led50"]]),

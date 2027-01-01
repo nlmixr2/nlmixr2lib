@@ -104,7 +104,7 @@ Chen_2025_hemoporfin_patient_rating <- function() {
     logit_ref <- -12.9 ; label("Logit of the probability of a high patient rating at AUC_HEMO = 0 h*ug/mL (unitless)")  # Table S1, beta0 = -12.9 (95% CI -25.6 to -4.31, p = 0.0130)
 
     # ----- Exposure effect on the logit -----
-    e_auc_hemo_logit <- 0.981 ; label("Log-odds of a high patient rating per 1 h*ug/mL increase in hemoporfin AUC(0-30min) (mL/(ug*h))")  # Table S1, beta1 = 0.981 mL*ug^-1*h^-1 (95% CI 0.308 to 1.95, p = 0.0148). Results 3.5 states the corresponding odds ratio as exp(0.981) = 2.67.
+    cov_auc_hemo_logit <- 0.981 ; label("Log-odds of a high patient rating per 1 h*ug/mL increase in hemoporfin AUC(0-30min) (mL/(ug*h))")  # Table S1, beta1 = 0.981 mL*ug^-1*h^-1 (95% CI 0.308 to 1.95, p = 0.0148). Results 3.5 states the corresponding odds ratio as exp(0.981) = 2.67.
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -117,7 +117,7 @@ Chen_2025_hemoporfin_patient_rating <- function() {
 
   model({
     # ----- Linear predictor (Chen 2025 Equation 3, Table S1) -----
-    logit_patient_rating <- logit_ref + e_auc_hemo_logit * AUC_HEMO
+    logit_patient_rating <- logit_ref + cov_auc_hemo_logit * AUC_HEMO
 
     prob_patient_rating <- expit(logit_patient_rating)
 

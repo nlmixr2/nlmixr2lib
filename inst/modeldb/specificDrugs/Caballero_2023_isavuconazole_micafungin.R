@@ -13,8 +13,7 @@ Caballero_2023_isavuconazole_micafungin <- function() {
   # `ctob`); they are not registered canonicals, so they are declared here.
   paper_specific_compartments <- c("cisv", "cmcf")
   paper_specific_parameters <- c(
-    "inter",
-    "lklag"
+    "inter"
   )
 
   compartmentData <- list(
@@ -53,7 +52,7 @@ Caballero_2023_isavuconazole_micafungin <- function() {
   ini({
     # ---- Fungal growth (Table 1, column ISV + MCF) --------------------------
     lkgrow <- fixed(log(0.145)); label("Fungal growth rate constant (1/h)") # Table 1: k growth = 0.145 h-1 (fixed); Data S3 $THETA (0.145) FIX
-    lklag <- log(0.158); label("Rate constant of the delay in fungal growth, alpha (1/h)") # Table 1: alpha = 0.158 (RSE 4%, 95% CI 0.145-0.171)
+    lkgrow_lag <- log(0.158); label("Rate constant of the delay in fungal growth, alpha (1/h)") # Table 1: alpha = 0.158 (RSE 4%, 95% CI 0.145-0.171)
     log10_cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S3 $THETA (8.00) FIX
     log10_cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S3 enters it per well through AMT)
 
@@ -77,7 +76,7 @@ Caballero_2023_isavuconazole_micafungin <- function() {
   model({
     # ---- 1. Back-transforms --------------------------------------------------
     kgrow <- exp(lkgrow)
-    klag <- exp(lklag)
+    kgrow_lag <- exp(lkgrow_lag)
     emax_isv <- exp(lemax_isv)
     ec50_isv <- exp(lec50_isv)
     emax_mcf <- exp(lemax_mcf)
@@ -96,11 +95,11 @@ Caballero_2023_isavuconazole_micafungin <- function() {
     # to the single drug's kill rate in monotherapy. The guard replaces the
     # 0/0 of the drug-free control with zero kill; Data S3 reaches the same
     # result by switching the ODE on the TYPE data column.
-    eff_tot <- eff_isv + eff_mcf
+    eff_total <- eff_isv + eff_mcf
     ekill <- 0
-    if (eff_tot > 0) {
-      ekill <- eff_mcf * (1 + eff_isv / eff_tot)^inter +
-        eff_isv * (1 + eff_mcf / eff_tot)^inter
+    if (eff_total > 0) {
+      ekill <- eff_mcf * (1 + eff_isv / eff_total)^inter +
+        eff_isv * (1 + eff_mcf / eff_total)^inter
     }
 
     # ---- 5. Log10 fungal count (Equations 1-2) -------------------------------
@@ -108,7 +107,7 @@ Caballero_2023_isavuconazole_micafungin <- function() {
     # Data S3 prediction IPRED = A(1) is compared directly with log CFU/mL).
     # t is the time since the start of the experiment.
     log_cfu(0) <- log10_cfu0
-    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
+    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) * (1 - exp(-kgrow_lag * t)) - ekill) * log_cfu
 
     log_cfu ~ add(addSd)
   })

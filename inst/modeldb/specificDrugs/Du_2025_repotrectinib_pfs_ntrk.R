@@ -140,16 +140,16 @@ Du_2025_repotrectinib_pfs_ntrk <- function() {
     # Log-hazard coefficients as printed. No baseline hazard (Cox model;
     # relative hazard only), no IIV, no residual error.
     # ==================================================================
-    e_cav_haz           <- -0.4988   ; label("Log hazard ratio per natural-log unit of Cavgc (unitless)")             # Du 2025 Table S10 NTRK 'Repo Log Cavgc [ng/mL]' -0.4988, SE 0.3829; HR 0.6073 (0.2867, 1.286)
-    e_age_haz           <- 0.01592   ; label("Log hazard ratio per year of age (1/year)")                              # Du 2025 Table S10 NTRK 'Age [yr]' 0.01592, SE 0.01126; HR 1.016
-    e_wt_haz            <- -0.001836 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")                 # Du 2025 Table S10 NTRK 'Body Weight [kg]' -0.001836, SE 0.01077; HR 0.9982
-    e_tumsz_haz         <- 0.05532   ; label("Log hazard ratio per cm of baseline tumor size (1/cm)")                  # Du 2025 Table S10 NTRK 'Baseline Tumor Size (cm)' 0.05532, SE 0.02353; HR 1.057 (1.009, 1.107)
-    e_sexf_haz          <- -0.02179  ; label("Log hazard ratio, female vs male (unitless)")                            # Du 2025 Table S10 NTRK 'Sex [Female: Male]' -0.02179, SE 0.3367; HR 0.9784
-    e_race_asian_haz    <- -0.1071   ; label("Log hazard ratio, Asian vs Caucasian or other (unitless)")               # Du 2025 Table S10 NTRK 'Race [Asian:Caucasian/Others]' -0.1071, SE 0.3953; HR 0.8984
-    e_ecog_ge1_haz      <- 0.1702    ; label("Log hazard ratio, ECOG performance status 1 vs 0 (unitless)")            # Du 2025 Table S10 NTRK 'Baseline Performance Status [1:0]' 0.1702, SE 0.309; HR 1.186
-    e_prior_tki_haz     <- 1.232     ; label("Log hazard ratio, TRK-TKI-pretreated vs TKI-naive (unitless)")           # Du 2025 Table S10 NTRK 'TKI pretreatment [TKI-pretreated:TKI-naive]' 1.232, SE 0.4189; HR 3.427 (1.508, 7.788)
-    e_tum_ntrk3_mut_haz <- -1.167    ; label("Log hazard ratio, NTRK3 vs NTRK1 or NTRK2 fusion (unitless)")            # Du 2025 Table S10 NTRK 'Genetic Mutation [NTRK3: NTRK1-2]' -1.167, SE 0.3491; HR 0.3112 (0.157, 0.6169)
-    e_tumtp_other_haz   <- 0.1612    ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")             # Du 2025 Table S10 NTRK 'Tumor Type [Others:NSCLC]' 0.1612, SE 0.3693; HR 1.175
+    cov_cav_haz           <- -0.4988   ; label("Log hazard ratio per natural-log unit of Cavgc (unitless)")             # Du 2025 Table S10 NTRK 'Repo Log Cavgc [ng/mL]' -0.4988, SE 0.3829; HR 0.6073 (0.2867, 1.286)
+    cov_age_haz           <- 0.01592   ; label("Log hazard ratio per year of age (1/year)")                              # Du 2025 Table S10 NTRK 'Age [yr]' 0.01592, SE 0.01126; HR 1.016
+    cov_wt_haz            <- -0.001836 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")                 # Du 2025 Table S10 NTRK 'Body Weight [kg]' -0.001836, SE 0.01077; HR 0.9982
+    cov_tumsz_haz         <- 0.05532   ; label("Log hazard ratio per cm of baseline tumor size (1/cm)")                  # Du 2025 Table S10 NTRK 'Baseline Tumor Size (cm)' 0.05532, SE 0.02353; HR 1.057 (1.009, 1.107)
+    cov_sexf_haz          <- -0.02179  ; label("Log hazard ratio, female vs male (unitless)")                            # Du 2025 Table S10 NTRK 'Sex [Female: Male]' -0.02179, SE 0.3367; HR 0.9784
+    cov_race_asian_haz    <- -0.1071   ; label("Log hazard ratio, Asian vs Caucasian or other (unitless)")               # Du 2025 Table S10 NTRK 'Race [Asian:Caucasian/Others]' -0.1071, SE 0.3953; HR 0.8984
+    cov_ecog_ge1_haz      <- 0.1702    ; label("Log hazard ratio, ECOG performance status 1 vs 0 (unitless)")            # Du 2025 Table S10 NTRK 'Baseline Performance Status [1:0]' 0.1702, SE 0.309; HR 1.186
+    cov_prior_tki_haz     <- 1.232     ; label("Log hazard ratio, TRK-TKI-pretreated vs TKI-naive (unitless)")           # Du 2025 Table S10 NTRK 'TKI pretreatment [TKI-pretreated:TKI-naive]' 1.232, SE 0.4189; HR 3.427 (1.508, 7.788)
+    cov_tum_ntrk3_mut_haz <- -1.167    ; label("Log hazard ratio, NTRK3 vs NTRK1 or NTRK2 fusion (unitless)")            # Du 2025 Table S10 NTRK 'Genetic Mutation [NTRK3: NTRK1-2]' -1.167, SE 0.3491; HR 0.3112 (0.157, 0.6169)
+    cov_tumtp_other_haz   <- 0.1612    ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")             # Du 2025 Table S10 NTRK 'Tumor Type [Others:NSCLC]' 0.1612, SE 0.3693; HR 1.175
   })
 
   model({
@@ -157,16 +157,16 @@ Du_2025_repotrectinib_pfs_ntrk <- function() {
     # values for the continuous covariates (age 60 y, weight 70 kg, tumor
     # size 5.7 cm), the reference level of each categorical covariate,
     # and Cavgc = 1 ng/mL (no reference Cavgc is given in the paper).
-    lhr <- e_cav_haz * log(CAV) +
-      e_age_haz * (AGE - 60) +
-      e_wt_haz * (WT - 70) +
-      e_tumsz_haz * (TUMSZ / 10 - 5.7) +
-      e_sexf_haz * SEXF +
-      e_race_asian_haz * RACE_ASIAN +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_prior_tki_haz * PRIOR_TKI +
-      e_tum_ntrk3_mut_haz * TUM_NTRK3_MUT +
-      e_tumtp_other_haz * TUMTP_OTHER
+    lhr <- cov_cav_haz * log(CAV) +
+      cov_age_haz * (AGE - 60) +
+      cov_wt_haz * (WT - 70) +
+      cov_tumsz_haz * (TUMSZ / 10 - 5.7) +
+      cov_sexf_haz * SEXF +
+      cov_race_asian_haz * RACE_ASIAN +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_prior_tki_haz * PRIOR_TKI +
+      cov_tum_ntrk3_mut_haz * TUM_NTRK3_MUT +
+      cov_tumtp_other_haz * TUMTP_OTHER
 
     hr <- exp(lhr)
   })

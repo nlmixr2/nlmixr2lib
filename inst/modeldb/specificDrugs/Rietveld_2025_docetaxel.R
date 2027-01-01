@@ -21,8 +21,8 @@ Rietveld_2025_docetaxel <- function() {
     "share the same tumour distribution volume VcT (paper Methods 2.7).",
     "Inter-individual variability on CL (released-DTX clearance), Vcpc",
     "(CPC634 central volume), and K122 (first-window release rate).",
-    "Additive-on-log residual error (equivalent to proportional in",
-    "linear space) estimated separately for the four therapeutically",
+    "Additive-on-log residual error (lognormal),",
+    "estimated separately for the four therapeutically",
     "relevant observation streams (released-DTX plasma, unreleased-DTX",
     "plasma, released-DTX tumour, total-DTX tumour). Pragmatic",
     "deviations from the published model: (1) the $MIXTURE on Qcpc",
@@ -125,6 +125,19 @@ Rietveld_2025_docetaxel <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvpcpc",
+    "lclcpc",
+    "lk_release_1",
+    "lk_release_2",
+    "lk_release_3",
+    "lk_release_4",
+    "lk_release_5",
+    "lk_release_terminal",
+    "lk_entrapped_tumor_entrapped",
+    "lkbt_dtx"
+  )
+
   ini({
     # ================================================================
     # Released / conventional DTX -- three-compartment IV plasma model
@@ -147,12 +160,12 @@ Rietveld_2025_docetaxel <- function() {
     # alternative-scenario simulation. See description and vignette
     # Assumptions and deviations.
     # ================================================================
-    lvcpc  <- log(3.56)    ; label("CPC634 central volume, Vcpc (L)")                                 # Table 2 row Vcpc = 3.56, RSE 4%
+    lvc_entrapped  <- log(3.56)    ; label("CPC634 central volume, Vcpc (L)")                                 # Table 2 row Vcpc = 3.56, RSE 4%
     lvpcpc <- log(0.408)   ; label("CPC634 peripheral volume, VPcpc (L)")                             # Table 2 row VPcpc = 0.408, RSE 17%
     # Qcpc carried at the dominant (subpop 1) mixture estimate. The minority subpop 2 value
     # Qcpc2 = 0.00769 L/h (Table 2, P = 0.31, RSE 51%) is documented in description / vignette;
     # users who want subpop-2 behaviour can override lqcpc with log(0.00769) at simulation time.
-    lqcpc  <- log(0.00122) ; label("CPC634 intercompartmental clearance Qcpc -- subpop 1 (L/h)")      # Table 2 row Qcpc1 = 0.00122, RSE 38% (P = 0.69)
+    lq_entrapped  <- log(0.00122) ; label("CPC634 intercompartmental clearance Qcpc -- subpop 1 (L/h)")      # Table 2 row Qcpc1 = 0.00122, RSE 38% (P = 0.69)
     lclcpc <- log(0.0156)  ; label("CPC634 clearance, CLcpc (L/h)")                                   # Table 2 row CLcpc = 0.0156, RSE 19%
 
     # ================================================================
@@ -182,7 +195,7 @@ Rietveld_2025_docetaxel <- function() {
     # (supplement $PRIOR NWPRI). VcT shared between unreleased and
     # released DTX tumour states.
     # ================================================================
-    lkbtn       <- log(0.00017) ; label("Plasma -> tumour influx for unreleased DTX, Kbtn; one-way (1/h)") # Table 2 row Kbtn = 0.00017, RSE 26%
+    lk_entrapped_tumor_entrapped       <- log(0.00017) ; label("Plasma -> tumour influx for unreleased DTX, Kbtn; one-way (1/h)") # Table 2 row Kbtn = 0.00017, RSE 26%
     lkbt_dtx    <- log(0.0112)  ; label("Tumour <-> plasma exchange for released DTX, KbtDTX; balance (1/h)") # Table 2 row KbtDTX = 0.0112, RSE 18%
     lkrel_tumor <- log(0.00123) ; label("Tumour-local DTX release rate, KrelT (1/h)")                  # Table 2 row KrelT = 0.00123, RSE 41%
     lv_tumor        <- log(220)     ; label("Tumour distribution volume for unreleased + released DTX, VcT (L)") # Table 2 row VcT = 220, RSE 14%
@@ -197,24 +210,24 @@ Rietveld_2025_docetaxel <- function() {
     # directly. Reported CVs: CL = 30.6%, Vcpc = 26.9%, K122 = 63.6%.
     # ================================================================
     etalcl          ~ 0.0966   # supplement $OMEGA BLOCK(3) row 1: IIV-CL = 0.0966
-    etalvcpc        ~ 0.0729   # supplement $OMEGA BLOCK(3) row 2: IIV-Vcpc = 0.0729
+    etalvc_entrapped        ~ 0.0729   # supplement $OMEGA BLOCK(3) row 2: IIV-Vcpc = 0.0729
     etalk_release_1 ~ 0.394    # supplement $OMEGA BLOCK(3) row 3: IIV-K122 = 0.394
 
     # ================================================================
     # Residual error. Supplement $ERROR carries IPRED = log(C) and
-    # Y = IPRED + EPS, so the additive-on-log-scale error is
-    # proportional in nlmixr2's linear space. SD = sqrt($SIGMA value).
+    # Y = IPRED + EPS, so the error is additive on the log scale.
+    # SD = sqrt($SIGMA value).
     # Table 2 reports the $SIGMA variance entries as 'Add ERR CMT n';
-    # propSd_<output> = sqrt(variance).
+    # expSd_<output> = sqrt(variance).
     # ================================================================
-    propSd                <- sqrt(0.251)
-    label("Released DTX plasma proportional residual SD (fraction)")                                   # supplement $SIGMA row 1 (CMT 2) = 0.251, RSE 5%; Table 2 Add ERR CMT 2
-    propSd_Cc_entrapped   <- sqrt(0.247)
-    label("Unreleased DTX (CPC634) plasma proportional residual SD (fraction)")                        # supplement $SIGMA row 2 (CMT 1) = 0.247, RSE 6%; Table 2 Add ERR CMT 1
-    propSd_Cc_tumor_total <- sqrt(0.54)
-    label("Total DTX (released + unreleased) tumour proportional residual SD (fraction)")              # supplement $SIGMA row 4 (CMT 7) = 0.54, RSE 35%; Table 2 Add ERR CMT 7
-    propSd_Cc_tumor       <- sqrt(0.432)
-    label("Released / conventional DTX tumour proportional residual SD (fraction)")                    # supplement $SIGMA row 5 (CMT 5) = 0.432, RSE 31%; Table 2 Add ERR CMT 5
+    expSd                <- sqrt(0.251)
+    label("Residual SD on the log scale, released DTX plasma (unitless)")                                   # supplement $SIGMA row 1 (CMT 2) = 0.251, RSE 5%; Table 2 Add ERR CMT 2
+    expSd_Cc_entrapped   <- sqrt(0.247)
+    label("Residual SD on the log scale, unreleased DTX (CPC634) plasma (unitless)")                        # supplement $SIGMA row 2 (CMT 1) = 0.247, RSE 6%; Table 2 Add ERR CMT 1
+    expSd_Cc_tumor_total <- sqrt(0.54)
+    label("Residual SD on the log scale, total DTX (released + unreleased) tumour (unitless)")              # supplement $SIGMA row 4 (CMT 7) = 0.54, RSE 35%; Table 2 Add ERR CMT 7
+    expSd_Cc_tumor       <- sqrt(0.432)
+    label("Residual SD on the log scale, released / conventional DTX tumour (unitless)")                    # supplement $SIGMA row 5 (CMT 5) = 0.432, RSE 31%; Table 2 Add ERR CMT 5
   })
 
   model({
@@ -228,12 +241,12 @@ Rietveld_2025_docetaxel <- function() {
     q2     <- exp(lq2)
     vp2    <- exp(lvp2)
 
-    vcpc   <- exp(lvcpc + etalvcpc)
+    vc_entrapped   <- exp(lvc_entrapped + etalvc_entrapped)
     vpcpc  <- exp(lvpcpc)
-    qcpc   <- exp(lqcpc)
+    q_entrapped   <- exp(lq_entrapped)
     clcpc  <- exp(lclcpc)
 
-    kbtn       <- exp(lkbtn)
+    k_entrapped_tumor_entrapped       <- exp(lk_entrapped_tumor_entrapped)
     kbt_dtx    <- exp(lkbt_dtx)
     krel_tumor <- exp(lkrel_tumor)
     v_tumor        <- exp(lv_tumor)
@@ -247,9 +260,9 @@ Rietveld_2025_docetaxel <- function() {
     k13  <- q2 / vc
     k31  <- q2 / vp2
 
-    kel_cpc <- clcpc / vcpc
-    k_cpc_p <- qcpc / vcpc
-    k_p_cpc <- qcpc / vpcpc
+    kel_cpc <- clcpc / vc_entrapped
+    k_cpc_p <- q_entrapped / vc_entrapped
+    k_p_cpc <- q_entrapped / vpcpc
 
     # ------------------------------------------------------------
     # Time-dependent first-order release of DTX from CPC634 in plasma.
@@ -310,7 +323,7 @@ Rietveld_2025_docetaxel <- function() {
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
     d/dt(tumor_entrapped) <-
-      kbtn * entrapped - krel_tumor * tumor_entrapped
+      k_entrapped_tumor_entrapped * entrapped - krel_tumor * tumor_entrapped
 
     d/dt(tumor_released) <-
       kbt_dtx * central - kbt_dtx * tumor_released +
@@ -325,13 +338,13 @@ Rietveld_2025_docetaxel <- function() {
     # using vct in L, so the multiplier is also 1000.
     # ------------------------------------------------------------
     Cc              <- 1000 * central / vc                          # released / conventional DTX plasma (ng/mL)
-    Cc_entrapped    <- 1000 * entrapped / vcpc                      # unreleased DTX (CPC634) plasma (ng/mL DTX-equivalent)
+    Cc_entrapped    <- 1000 * entrapped / vc_entrapped                      # unreleased DTX (CPC634) plasma (ng/mL DTX-equivalent)
     Cc_tumor        <- 1000 * tumor_released / v_tumor                  # released / conventional DTX tumour (ng/mg DTX-equivalent)
     Cc_tumor_total  <- 1000 * (tumor_entrapped + tumor_released) / v_tumor # total DTX tumour (ng/mg DTX-equivalent)
 
-    Cc              ~ prop(propSd)
-    Cc_entrapped    ~ prop(propSd_Cc_entrapped)
-    Cc_tumor        ~ prop(propSd_Cc_tumor)
-    Cc_tumor_total  ~ prop(propSd_Cc_tumor_total)
+    Cc              ~ lnorm(expSd)
+    Cc_entrapped    ~ lnorm(expSd_Cc_entrapped)
+    Cc_tumor        ~ lnorm(expSd_Cc_tumor)
+    Cc_tumor_total  ~ lnorm(expSd_Cc_tumor_total)
   })
 }

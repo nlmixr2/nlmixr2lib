@@ -84,9 +84,9 @@ naming its source location. They are collected here for review.
 | `lq` (Q2) | 0.334 L/h | Table 2, theta5 (95% CI 0.262-0.422) |
 | `lvp2` (V3) | 4.12 L | Table 2, theta6 (95% CI 3.81-4.43) |
 | `lq2` (Q3) | 3.49 L/h | Table 2, theta7 (95% CI 3.29-3.70) |
-| `e_crcl_cl` (eGFR on CL) | 1.60 | Table 2, theta8 (95% CI 1.33-1.92) |
-| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | 0.75 (fixed) | Eq. 1, 4, 6; Results 3.3 |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | 1 (fixed) | Eq. 2, 3, 5; Results 3.3 |
+| `cov_crcl_cl` (eGFR on CL) | 1.60 | Table 2, theta8 (95% CI 1.33-1.92) |
+| `cov_wt_cl`, `cov_wt_q`, `cov_wt_q2` | 0.75 (fixed) | Eq. 1, 4, 6; Results 3.3 |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_vp2` | 1 (fixed) | Eq. 2, 3, 5; Results 3.3 |
 | Reference weight | 37 kg | Results 3.4 narrative |
 | Reference eGFR | 145 mL/min/1.73 m^2 | Results 3.4 narrative; Table 1 median |
 | Age cutoff | 4 years | Eq. 1 `ifelse(Age > 4 yrs, theta1, theta2)` |

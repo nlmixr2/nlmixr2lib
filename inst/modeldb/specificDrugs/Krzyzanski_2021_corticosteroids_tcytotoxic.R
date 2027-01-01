@@ -277,14 +277,14 @@ Krzyzanski_2021_corticosteroids_tcytotoxic <- function() {
     dh2dt <- -w2 * a2_cort * sin(w2 * t) + w2 * b2_cort * cos(w2 * t)
     kin_cort <- dh1dt + dh2dt + kout_c * (a0_c + h1 + h2)
 
-    cort_tot <- cort0 + cortisol_adrenal
+    cort_total <- cort0 + cortisol_adrenal
     sw <- 0
     if (t > -24) {
       sw <- 1
     }
-    it0 <- 1 - cort_tot / (ic50_cort + cort_tot)
-    it_joint <- 1 - (Cc * ic50_cort / ic50_tc + cort_tot) /
-      (ic50_cort + Cc * ic50_cort / ic50_tc + cort_tot)
+    it0 <- 1 - cort_total / (ic50_cort + cort_total)
+    it_joint <- 1 - (Cc * ic50_cort / ic50_tc + cort_total) /
+      (ic50_cort + Cc * ic50_cort / ic50_tc + cort_total)
     blood_cd8_tcells <- tc0 / (1 - exp(-24 * kout)) + tc1
 
     d/dt(tc0) <- (1 - sw) * (kin * it0 - kout * tc0)

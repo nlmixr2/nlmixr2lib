@@ -73,13 +73,13 @@ Hua_2015_anrukinzumab <- function() {
     lfdepot <- log(0.973);  label("SC bioavailability F in non-moderate-to-severe-asthma subjects, log scale (fraction)")  # Hua 2015 Table 3: F,pop = 0.973
 
     # Allometric exponents on body weight (reference 75 kg; Hua 2015 Table 3).
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")                        # Hua 2015 Table 3 / Methods: fixed to 0.75
-    e_wt_vc_vp <- 0.688;       label("Allometric exponent of WT on Vc and Vp, estimated and shared (unitless)")             # Hua 2015 Table 3: theta_WT (Vc,Vp) = 0.688
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)")                        # Hua 2015 Table 3 / Methods: fixed to 0.75
+    cov_wt_vc_vp <- 0.688;       label("Allometric exponent of WT on Vc and Vp, estimated and shared (unitless)")             # Hua 2015 Table 3: theta_WT (Vc,Vp) = 0.688
 
     # Covariate effects on CL and F (Hua 2015 Table 3 final model).
-    e_alb_cl <- -1.07;  label("Power exponent of baseline albumin on CL, ALB/4.3 scaling in g/dL (unitless)")                 # Hua 2015 Table 3: theta_albumin = -1.07
-    e_uc_cl  <-  0.728; label("Fractional increase in CL for UC patients vs. non-UC (unitless)")               # Hua 2015 Table 3: f0_UC = 0.728
-    e_sa_f   <- -0.309; label("Fractional change in SC bioavailability for moderate-to-severe asthma (unitless)")  # Hua 2015 Table 3: theta_sA = -0.309
+    cov_alb_cl <- -1.07;  label("Power exponent of baseline albumin on CL, ALB/4.3 scaling in g/dL (unitless)")                 # Hua 2015 Table 3: theta_albumin = -1.07
+    cov_uc_cl  <-  0.728; label("Fractional increase in CL for UC patients vs. non-UC (unitless)")               # Hua 2015 Table 3: f0_UC = 0.728
+    cov_sa_f   <- -0.309; label("Fractional change in SC bioavailability for moderate-to-severe asthma (unitless)")  # Hua 2015 Table 3: theta_sA = -0.309
 
     # IIV (log-normal on the exponential-IIV estimation scale).
     # omega^2 = log(1 + CV^2) from reported CV% (Hua 2015 Table 3).
@@ -95,8 +95,8 @@ Hua_2015_anrukinzumab <- function() {
     etalka ~ log(1 + 0.540^2)  # Hua 2015 Table 3: CV_Ka=54.0%
 
     # Residual error -- additive on log-transformed concentrations per Hua 2015
-    # Methods, which corresponds to proportional error in nlmixr2 linear-space syntax.
-    propSd <- 0.235; label("Proportional residual error (fraction)")                                           # Hua 2015 Table 3: residual variability = 23.5%
+    # Methods.
+    expSd <- 0.235; label("Residual SD on the log scale (unitless)")                                           # Hua 2015 Table 3: residual variability = 23.5%
   })
   model({
     # SI -> US-convention unit conversion (canonical ALB is in SI g/L per the
@@ -113,11 +113,11 @@ Hua_2015_anrukinzumab <- function() {
     #   F  = F_pop * (1 + theta_sA * DIS_SASTHMA) # applied at depot (SC); UC was IV-only
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (WT / 75)^e_wt_cl *
-      (alb_gdL / 4.3)^e_alb_cl *
-      (1 + e_uc_cl * DIS_UC)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp
-    vp <- exp(lvp + etalvc) * (WT / 75)^e_wt_vc_vp
+      (WT / 75)^cov_wt_cl *
+      (alb_gdL / 4.3)^cov_alb_cl *
+      (1 + cov_uc_cl * DIS_UC)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvc) * (WT / 75)^cov_wt_vc_vp
     q  <- exp(lq)
 
     kel <- cl / vc
@@ -128,9 +128,9 @@ Hua_2015_anrukinzumab <- function() {
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                               k12 * central - k21 * peripheral1
 
-    f(depot) <- exp(lfdepot) * (1 + e_sa_f * DIS_SASTHMA)
+    f(depot) <- exp(lfdepot) * (1 + cov_sa_f * DIS_SASTHMA)
 
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -57,8 +57,12 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     "auc_plasma_neo"
   )
   paper_specific_parameters <- c(
-    "lkefflux",
-    "lkunabs"
+    "lk_ptc_plasma",
+    "lkunabs",
+    "lk_ptc_neo_plasma_neo",
+    "lpmilk_m",
+    "lkdif_neo",
+    "lk_stomach_liver"
   )
 
   compartmentData <- list(
@@ -146,7 +150,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.0371512)); label("Free fraction of PFOS in maternal plasma (unitless)")  # LFit_H calibrated 'Free' = 0.0371512 (Table 2 human lactating 0.037)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # HMod LHumanPBPK 'K0C' = 1
+    lk_stomach_liver     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # HMod LHumanPBPK 'K0C' = 1
     lka   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # HMod LHumanPBPK 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # HMod LHumanPBPK 'KunabsC' = 7.05e-5
     lkst     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # HMod LHumanPBPK 'GEC' = 3.510
@@ -169,8 +173,8 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lkm_apical           <- fixed(log(64.4));  label("Maternal Michaelis constant, apical transporters (mg/L)")              # HMod LHumanPBPK 'Km_apical' = 64.4
     lrafbaso             <- fixed(log(1));         label("Relative activity factor, basolateral transporters (unitless)")    # HMod LHumanPBPK 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.525075));  label("Relative activity factor, apical transporters (unitless)")         # LFit_H calibrated 'RAFapi' = 0.525075 (Table 2 human lactating 0.525)
-    lkdif                <- fixed(log(0.001));  label("Maternal diffusion rate, kidney blood to proximal tubule cells (L/h)") # HMod LHumanPBPK 'Kdif' = 0.001
-    lkefflux             <- fixed(log(0.150));  label("Maternal efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KeffluxC' = 0.150
+    lps_dif_proximal_tubule                <- fixed(log(0.001));  label("Maternal diffusion rate, kidney blood to proximal tubule cells (L/h)") # HMod LHumanPBPK 'Kdif' = 0.001
+    lk_ptc_plasma             <- fixed(log(0.150));  label("Maternal efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KeffluxC' = 0.150
 
     # ---- Breastfed-neonate chemical parameters ----
     lfu_neo       <- fixed(log(0.014));  label("Free fraction of PFOS in neonatal plasma (unitless)")             # HMod LHumanPBPK 'Free_neo' = 0.014
@@ -180,7 +184,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lkbile_neo    <- fixed(log(1.3e-4)); label("Neonatal biliary elimination rate constant KbileC_neo (1/h/kg^-0.25)")       # HMod LHumanPBPK 'KbileC_neo' = 1.3e-4
     lkurine_neo   <- fixed(log(0.001));  label("Neonatal urinary elimination rate constant KurineC_neo (1/h/kg^-0.25)")      # HMod LHumanPBPK 'KurineC_neo' = 0.001
     lkdif_neo     <- fixed(log(0.001));  label("Neonatal diffusion rate, kidney blood to proximal tubule cells (L/h)")           # HMod LHumanPBPK 'Kdif_neo' = 0.001
-    lkefflux_neo  <- fixed(log(0.150));  label("Neonatal efflux rate constant, tubule cells to plasma KeffluxC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KeffluxC_neo' = 0.150
+    lk_ptc_neo_plasma_neo  <- fixed(log(0.150));  label("Neonatal efflux rate constant, tubule cells to plasma KeffluxC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KeffluxC_neo' = 0.150
 
     # Residual error placeholder: no residual-error model is reported for
     # this deterministic PBPK. FIXED, carries no information. See Errata.
@@ -192,7 +196,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu       <- exp(lfu)
-    K0C      <- exp(lk0)
+    K0C      <- exp(lk_stomach_liver)
     KabsC    <- exp(lka)
     KunabsC  <- exp(lkunabs)
     GEC      <- exp(lkst)
@@ -211,8 +215,8 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    Kdif      <- exp(lps_dif_proximal_tubule)
+    KeffluxC  <- exp(lk_ptc_plasma)
     fu_neo       <- exp(lfu_neo)
     PL_neo       <- exp(lkp_liver_neo)
     PRest_neo    <- exp(lkp_rest_neo)
@@ -220,7 +224,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     KbileC_neo   <- exp(lkbile_neo)
     KurineC_neo  <- exp(lkurine_neo)
     Kdif_neo     <- exp(lkdif_neo)
-    KeffluxC_neo <- exp(lkefflux_neo)
+    KeffluxC_neo <- exp(lk_ptc_neo_plasma_neo)
 
     # =====================================================================
     # 1. Fixed physiology (HMod LHumanPBPK $PARAM). A single neonate.
@@ -349,8 +353,8 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     CVM    <- mammary / (VM * PM)
     CVF    <- fat / (VF * PF)
     CVRest <- rest / ((VRest + 1e-7) * PRest)
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CKb        <- kidney_blood / VKb
     CPTC       <- ptc / VPTC
     CFil       <- filtrate / (VFil + 1e-7)
@@ -364,8 +368,8 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     CVL_neo    <- liver_neo / (VL_neo * PL_neo)
     CVK_neo    <- kidney_blood_neo / VKb_neo
     CVRest_neo <- rest_neo / ((VRest_neo + 1e-7) * PRest_neo)
-    CPlas_free_neo <- plasma_neo / (VPlas_neo + 1e-7)
-    CPlas_neo  <- CPlas_free_neo / fu_neo
+    CPlas_neo_unbound <- plasma_neo / (VPlas_neo + 1e-7)
+    CPlas_neo  <- CPlas_neo_unbound / fu_neo
     CKb_neo    <- kidney_blood_neo / VKb_neo
     CPTC_neo   <- ptc_neo / VPTC_neo
     CFil_neo   <- filtrate_neo / VFil_neo

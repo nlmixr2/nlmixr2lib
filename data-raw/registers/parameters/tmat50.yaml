@@ -31,5 +31,10 @@ notes: Ratified 2026-12-24 with the Potts 2009 dexmedetomidine extraction, forma
   the time-on-treatment half-time [[cl_t50]]. Some shipped files spell the same role
   `pma50_cl` (`Standing_2018_ceftriaxone.R`); they are candidates to migrate onto
   this name.
+former_names:
+- name: tm50_cl
+  now: tmat50
+  models: 1
+  step: one-meaning
 gloss: canonical postmenstrual age at 50% maturation of a parameter
 section: Paper-named mechanistic parameters

@@ -46,8 +46,13 @@ Pouzin_2023_tusamitamab <- function() {
     "lkdec4",
     "lkdec5",
     "lkdec6",
-    "lvdm4",
-    "lvmedm4"
+    "lvmedm4",
+    "cyp0_3a4",
+    "cyp0_1a2",
+    "cyp0_2b6",
+    "rmax_3a4",
+    "rmax_1a2",
+    "rmax_2b6"
   )
 
   compartmentData <- list(
@@ -236,7 +241,7 @@ Pouzin_2023_tusamitamab <- function() {
     # V fixed to 1 L.
     lcldm4    <- log(240);    label("Apparent DM4 clearance CL_DM4; V_DM4 fixed to 1 L (L/day)")                 # Pouzin 2022 Table 4: CL_DM4 = 240 L/day
     lclmedm4  <- log(0.256);  label("Apparent MeDM4 clearance CL_MeDM4; V_MeDM4 fixed to 1 L (L/day)")           # Pouzin 2022 Table 4: CL_MeDM4 = 0.256 L/day
-    lvdm4     <- fixed(log(1));   label("Apparent DM4 volume V_DM4 (L)")                                  # Pouzin 2022 Methods: V_DM4 fixed to 1 L
+    lvc_dm4     <- fixed(log(1));   label("Apparent DM4 volume V_DM4 (L)")                                  # Pouzin 2022 Methods: V_DM4 fixed to 1 L
     lvmedm4   <- fixed(log(1));   label("Apparent MeDM4 volume V_MeDM4 (L)")                              # Pouzin 2022 Methods: V_MeDM4 fixed to 1 L
     lfrmedm4  <- log(0.0107); label("Apparent fraction of DM4 elimination producing MeDM4, FR_MeDM4 (unitless)") # Pouzin 2022 Table 4: FR_MeDM4 = 0.0107
 
@@ -268,8 +273,8 @@ Pouzin_2023_tusamitamab <- function() {
     cyp0_2b6 <- fixed(21.6); label("Baseline hepatic CYP2B6 abundance CYP0; per mg microsomal protein (pmol/mg)") # Table 2 CYP0 CYP2B6 = 21.6 pmol/mg protein
 
     fu    <- fixed(0.01);   label("Fraction unbound of DM4 and Me-DM4 in plasma (unitless)")              # Table 2 Fu = 0.01 (in vitro binding assay)
-    fuhep <- fixed(0.0909); label("Fraction unbound of DM4 and Me-DM4 in the hepatocyte incubation (unitless)") # Table 2 FuHEP = 0.0909; Table 1 condition 3 (C3 = 1.00 mg/mL)
-    fumic <- fixed(0.286);  label("Fraction unbound of DM4 in the microsomal MBI incubation (unitless)")  # Table 2 FuMIC = 0.286; Table 1 condition 2 (C2 = 0.250 mg/mL)
+    fu_hepatocytes <- fixed(0.0909); label("Fraction unbound of DM4 and Me-DM4 in the hepatocyte incubation (unitless)") # Table 2 FuHEP = 0.0909; Table 1 condition 3 (C3 = 1.00 mg/mL)
+    fu_microsomes <- fixed(0.286);  label("Fraction unbound of DM4 in the microsomal MBI incubation (unitless)")  # Table 2 FuMIC = 0.286; Table 1 condition 2 (C2 = 0.250 mg/mL)
 
     # Downregulation by DM4 + Me-DM4 (Me-DM4 hepatocyte constants; DM4 assumed equipotent)
     rmax_3a4 <- fixed(0.0859); label("Remaining CYP3A4 synthesis fold at infinite perpetrator concentration Rmax (unitless)") # Table 2 Rmax CYP3A4 = 0.0859 (Table S1 mean of 3 donors)
@@ -327,7 +332,7 @@ Pouzin_2023_tusamitamab <- function() {
     clnab    <- exp(lclnab   + etalclnab)
     cldm4    <- exp(lcldm4   + etalcldm4)
     clmedm4  <- exp(lclmedm4 + etalclmedm4)
-    vdm4     <- exp(lvdm4)
+    vc_dm4     <- exp(lvc_dm4)
     vmedm4   <- exp(lvmedm4)
     frmedm4  <- exp(lfrmedm4 + etalfrmedm4)
 
@@ -366,7 +371,7 @@ Pouzin_2023_tusamitamab <- function() {
     # ----- Micro-constants (shared distribution kinetics) -----
     keladc   <- cladc   / vc
     kelnab   <- clnab   / vc
-    keldm4   <- cldm4   / vdm4
+    keldm4   <- cldm4   / vc_dm4
     kelmedm4 <- clmedm4 / vmedm4
     k12      <- q / vc
     k21      <- q / vp
@@ -457,7 +462,7 @@ Pouzin_2023_tusamitamab <- function() {
     Cc       <- (dar1_central + dar2_central + dar3_central + dar4_central +
                  dar5_central + dar6_central + dar7_central + dar8_central) / vc  # SAR408701 (DAR>=1) by Gyrolab
     Cc_nab   <- central_nab / vc                                                  # NAB (DAR0) by depletion immunoassay
-    Cc_dm4   <- central_dm4   / vdm4                                              # Free DM4 by LC-MS/MS
+    Cc_dm4   <- central_dm4   / vc_dm4                                              # Free DM4 by LC-MS/MS
     Cc_medm4 <- central_medm4 / vmedm4                                            # Free MeDM4 by LC-MS/MS
 
     # Average DAR: total conjugated DM4 / total antibody (ADC + NAB).
@@ -477,16 +482,16 @@ Pouzin_2023_tusamitamab <- function() {
     # equipotent with Me-DM4). Unbound plasma concentration (fu * C) is compared
     # with the unbound in vitro EC50 (ec50 * fuhep):
     #   fold = 1 + (rmax - 1) * fu * C / (ec50 * fuhep + fu * C)
-    cu_perp   <- fu * (Cc_dm4 + Cc_medm4)
-    fold_3a4  <- 1 + (rmax_3a4 - 1) * cu_perp / (ec50_3a4 * fuhep + cu_perp)
-    fold_1a2  <- 1 + (rmax_1a2 - 1) * cu_perp / (ec50_1a2 * fuhep + cu_perp)
-    fold_2b6  <- 1 + (rmax_2b6 - 1) * cu_perp / (ec50_2b6 * fuhep + cu_perp)
+    c_perp_unbound   <- fu * (Cc_dm4 + Cc_medm4)
+    fold_3a4  <- 1 + (rmax_3a4 - 1) * c_perp_unbound / (ec50_3a4 * fu_hepatocytes + c_perp_unbound)
+    fold_1a2  <- 1 + (rmax_1a2 - 1) * c_perp_unbound / (ec50_1a2 * fu_hepatocytes + c_perp_unbound)
+    fold_2b6  <- 1 + (rmax_2b6 - 1) * c_perp_unbound / (ec50_2b6 * fu_hepatocytes + c_perp_unbound)
 
     # Mechanism-based inactivation of CYP3A4 by unbound DM4 only (Yeo 2010
     # form as printed: linear in concentration, unbound plasma DM4 against the
     # unbound microsomal KI). Me-DM4 is a reversible CYP3A4 inhibitor only and
     # is not included.
-    kmbi_3a4  <- kinact_3a4 * fu * Cc_dm4 / (ki_inact_3a4 * fumic)
+    kmbi_3a4  <- kinact_3a4 * fu * Cc_dm4 / (ki_inact_3a4 * fu_microsomes)
 
     d/dt(enzyme_3a4) <- kdeg_3a4 * fold_3a4 - kdeg_3a4 * enzyme_3a4 - kmbi_3a4 * enzyme_3a4
     d/dt(enzyme_1a2) <- kdeg_1a2 * fold_1a2 - kdeg_1a2 * enzyme_1a2

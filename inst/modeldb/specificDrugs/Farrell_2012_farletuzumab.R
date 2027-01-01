@@ -56,8 +56,8 @@ Farrell_2012_farletuzumab <- function() {
     lvp      <- log(7.50);    label("Peripheral volume of distribution (L)")                        # Table 3: Vp = 7.50 L
 
     # Weight effect (power form on CL and Vc only; no weight effect on Q or Vp)
-    e_wt_cl  <- 0.715;        label("Power exponent of body weight on CL (unitless)")                   # Table 3: CL ~ WT = 0.715
-    e_wt_vc  <- 0.629;        label("Power exponent of body weight on Vc (unitless)")                   # Table 3: Vc ~ WT = 0.629
+    cov_wt_cl  <- 0.715;        label("Power exponent of body weight on CL (unitless)")                   # Table 3: CL ~ WT = 0.715
+    cov_wt_vc  <- 0.629;        label("Power exponent of body weight on Vc (unitless)")                   # Table 3: Vc ~ WT = 0.629
 
     # IIV — Farrell 2012 Table 3 reports diagonal omega^2 (variance on the log / exponential-error scale).
     # Narrative section "Population pharmacokinetic analysis" describes starting the analysis with a
@@ -78,8 +78,8 @@ Farrell_2012_farletuzumab <- function() {
 
   model({
     # Individual PK parameters with power-weight scaling (reference 66.2 kg, Farrell 2012 Eq. for TVP_i)
-    cl <- exp(lcl + etalcl) * (WT / 66.2)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 66.2)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 66.2)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 66.2)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 

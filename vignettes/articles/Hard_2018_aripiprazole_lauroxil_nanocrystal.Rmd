@@ -131,16 +131,16 @@ here. Every value is from Supplementary Table S3 unless noted.
 | `lka` (Ka oral) | 0.47 1/h | row `Ka PO ARI (h-1)`, %RSE 14.2 |
 | `ld1` (D AL) | 934 h | row `D AL (h)`, %RSE 3.86 |
 | `ltlag` (ALAG AL) | 106 h | row `ALAG AL (h)`, %RSE 7.85 |
-| `lwa1` (MDT1) | 596 h | row `MDT1 (h)`, %RSE 3.29 |
-| `wb1` (GAM1) | 2.2 | row `GAM1`, %RSE 2.85 |
-| `lwa2` (MDT2) | 76.7 h | row `MDT2 (h)`, %RSE 4.47 |
-| `wb2` (GAM2) | 2.09 | row `GAM2`, %RSE 2.36 |
+| `lscale_weibull_slow` (MDT1) | 596 h | row `MDT1 (h)`, %RSE 3.29 |
+| `shape_weibull_slow` (GAM1) | 2.2 | row `GAM1`, %RSE 2.85 |
+| `lscale_weibull_fast` (MDT2) | 76.7 h | row `MDT2 (h)`, %RSE 4.47 |
+| `shape_weibull_fast` (GAM2) | 2.09 | row `GAM2`, %RSE 2.36 |
 | `logitfrac` (FRAC) | 2.02 | row `FRAC`, %RSE 3.88 |
 | `lfdepot` (FPO) | 1, fixed | row `FPO ARI`, footnote a "Fixed at 1.00" |
 | `lfdepot_im` (FIM AL) | 0.571, fixed | row `FIM AL`, footnote b "Fixed at 57.1% from previous analysis" |
 | `lfdepot_ncd` (FIM AL~NCD~) | 1.12 | row `FIM ALNCD`, footnote c "ALNCD F estimated relative to AL" |
 | `lc0` (ARI(0)) | 0.378 ng/mL | row `ARI(0) (ng/mL)`, %RSE 14.8 |
-| `e_wt_vc` | 1, fixed | row `Weight ON VC/F`, footnotes a and f |
+| `cov_wt_vc` | 1, fixed | row `Weight ON VC/F`, footnotes a and f |
 | weight centering (70 kg) | 70 kg | Sect. 2.1.2, "fixed allometric exponents of 0.75 and 1 ... scaled to 70 kg" |
 | IIV variances (14 etas) | see model file | "Interindividual variability" block |
 | `propSdStdyAlncd` | sqrt(0.0359) | row `sigma2 prop Studies 1, 2, and 3` |
@@ -160,8 +160,8 @@ confirms the variance reading.
 
 ```{r iiv-check}
 published_cv <- c(
-  etalcl = 84.5, etalvc = 52.0, etalwa1 = 46.7, etawb1 = 76.5,
-  etalwa2 = 56.1, etawb2 = 35.9, etalogitfrac = 129, etalvp = 99.3,
+  etalcl = 84.5, etalvc = 52.0, etalscale_weibull_slow = 46.7, etashape_weibull_slow = 76.5,
+  etalscale_weibull_fast = 56.1, etashape_weibull_fast = 35.9, etalogitfrac = 129, etalvp = 99.3,
   etalq = 353, etalka = 325, etald1 = 38.3, etaltlag = 120,
   etalfdepot_im = 81.1, etalc0 = 870
 )

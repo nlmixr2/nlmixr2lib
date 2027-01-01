@@ -199,7 +199,42 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     "AMetTCAprod",
     "AMetDCAprod"
   )
-  paper_specific_parameters <- c("lkad")
+  paper_specific_parameters <- c(
+    "fvc_rap",
+    "fvc_perf",
+    "lk_stomach_duodenum",
+    "lsf_cardiac_output",
+    "lnvprc",
+    "lnvmaxc",
+    "lsf_km_oxidation_tce",
+    "ln_frac_other_c",
+    "ln_frac_tcac",
+    "lnvmaxdcvgc",
+    "lncldcvgc",
+    "lnvmaxtcohc",
+    "lnkmtcoh",
+    "lnvmax_gluc_c",
+    "lnkmgluc",
+    "lnk_met_tcohc",
+    "lnk_urn_tcac",
+    "lnk_met_tcac",
+    "ln_prbc_plas_tcac",
+    "lnk_dissoc_c",
+    "lnbmaxkdc",
+    "lnk_bile_c",
+    "lnk_ehrc",
+    "lnk_urn_tcogc",
+    "lnk_dcvgc",
+    "lnk_elimdcvcc",
+    "lnk_clear_dcac",
+    "lnk_dcacen_perc",
+    "lnk_dcaper_cenc",
+    "ln_peff_dcvg",
+    "ln_peff_dcvc",
+    "ln_peff_dca",
+    "vmaxkid0",
+    "frackiddcvc"
+  )
 
   population <- list(
     species = "mouse (B6C3F1/J; one hybrid plus 16 inbred strains in the full analysis)",
@@ -299,18 +334,18 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # posterior medians from Table S6. kTD (fecal transfer) is 0 in the code
     # (100% absorption), so it is not carried.
     # =====================================================================
-    lktsd <- fixed(1.36)
+    lk_stomach_duodenum <- fixed(1.36)
     label("ln scaling for TCE stomach->duodenum transfer; kTSD = exp(lkTSD) (1/h)") # Table S6 lnkTSD posterior median 1.36
-    lkas <- fixed(-0.0762)
+    lka_stomach <- fixed(-0.0762)
     label("ln scaling for TCE stomach absorption; kAS = exp(lkAS) (1/h)") # Table S6 lnkAS posterior median -0.0762
-    lkad <- fixed(-1.34)
+    lka_duodenum <- fixed(-1.34)
     label("ln scaling for TCE duodenum absorption; kAD = exp(lkAD) (1/h)") # Table S6 lnkAD posterior median -1.34
 
     # =====================================================================
     # Cardiac output and ventilation-perfusion scaling (Table S6 posterior
     # medians). QC = exp(lnQCC) * 11.6 * WT^0.75; VPR = exp(lnVPRC) * 2.5.
     # =====================================================================
-    lnqcc <- fixed(0.152)
+    lsf_cardiac_output <- fixed(0.152)
     label("ln scaling for cardiac output; QC = exp(lnQCC) * 11.6 * WT^0.75 (L/h)") # Table S6 lnQCC posterior median 0.152 (baseline QCC0 11.6)
     lnvprc <- fixed(-0.319)
     label("ln scaling for ventilation-perfusion ratio; VPR = exp(lnVPRC) * 2.5 (unitless)") # Table S6 lnVPRC posterior median -0.319 (baseline VPR0 2.5)
@@ -321,7 +356,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # =====================================================================
     lnvmaxc <- fixed(-0.633)
     label("ln scaling for hepatic TCE oxidation VMax; VMax = exp(lnVMaxC) * 2700 * VLiv (mg/h)") # Table S6 lnVMaxC posterior median -0.633 (baseline 2700 mg/h/kg liver)
-    lnkmc <- fixed(-2.44)
+    lsf_km_oxidation_tce <- fixed(-2.44)
     label("ln scaling for hepatic TCE oxidation KM; KM = exp(lnKMC) * 36 (mg/L)") # Table S6 lnKMC posterior median -2.44 (baseline KM0 36 mg/L)
 
     # Oxidation splits. FracOther = expit(lnFracOtherC) is the fraction of
@@ -482,7 +517,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # flow residual; QBod is cardiac output minus the gut+liver (portal+
     # arterial) flow (code "Blood Flows to Tissues").
     # -------------------------------------------------------------------
-    QC <- exp(lnqcc) * 11.6 * BW75
+    QC <- exp(lsf_cardiac_output) * 11.6 * BW75
     VPR <- exp(lnvprc) * 2.5
     QP <- QC * VPR
     QFat <- fq_fat * QC
@@ -516,7 +551,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # Constants"). Interstrain scaling is 1 for the B6C3F1/J index strain.
     # -------------------------------------------------------------------
     VMax <- VLiv * exp(lnvmaxc) * 2700
-    KM <- 36 * exp(lnkmc)
+    KM <- 36 * exp(lsf_km_oxidation_tce)
     FracOther <- expit(ln_frac_other_c)
     FracTCA <- 0.32 * exp(ln_frac_tcac) * (1 - FracOther) / (1 + 0.32 * exp(ln_frac_tcac))
 
@@ -542,9 +577,9 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     kDCAcen_per <- exp(lnk_dcacen_perc) / BW25
     kDCAper_cen <- exp(lnk_dcaper_cenc) / BW25
 
-    kTSD <- exp(lktsd)
-    kAS <- exp(lkas)
-    kAD <- exp(lkad)
+    kTSD <- exp(lk_stomach_duodenum)
+    kAS <- exp(lka_stomach)
+    kAD <- exp(lka_duodenum)
 
     # -------------------------------------------------------------------
     # TCE tissue concentrations and venous effluents (C / partition).
@@ -635,22 +670,22 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     CPlasTCAMole <- CPlasTCA / mwTCA * 1000
     aTCA <- kDissoc + BMax - CPlasTCAMole
     bTCA <- 4 * kDissoc * CPlasTCAMole
-    CPlasTCAFreeMole <- 0.5 * (sqrt(aTCA * aTCA + bTCA) - aTCA)
-    CPlasTCAFree <- CPlasTCAFreeMole * mwTCA / 1000
-    APlasTCAFree <- CPlasTCAFree * VPlas
-    CPlasTCABnd <- CPlasTCA - CPlasTCAFree
+    CPlasTCAMole_unbound <- 0.5 * (sqrt(aTCA * aTCA + bTCA) - aTCA)
+    CPlasTCA_unbound <- CPlasTCAMole_unbound * mwTCA / 1000
+    APlasTCA_unbound <- CPlasTCA_unbound * VPlas
+    CPlasTCA_bound <- CPlasTCA - CPlasTCA_unbound
     CBodTCA <- ABodTCA / VBod
     CLivTCA <- ALivTCA / VLiv
-    CVBodTCAFree <- CBodTCA / PBodTCA
-    CVBodTCA <- CPlasTCABnd + CVBodTCAFree
-    CVLivTCAFree <- CLivTCA / PLivTCA
-    CVLivTCA <- CPlasTCABnd + CVLivTCAFree
-    RUrnTCA <- kUrnTCA * APlasTCAFree
+    CVBodTCA_unbound <- CBodTCA / PBodTCA
+    CVBodTCA <- CPlasTCA_bound + CVBodTCA_unbound
+    CVLivTCA_unbound <- CLivTCA / PLivTCA
+    CVLivTCA <- CPlasTCA_bound + CVLivTCA_unbound
+    RUrnTCA <- kUrnTCA * APlasTCA_unbound
     RAMetTCA <- kMetTCA * ALivTCA
     d/dt(APlasTCA) <- QBodPlas * CVBodTCA + QGutLivPlas * CVLivTCA -
       QCPlas * CPlasTCA - RUrnTCA
-    d/dt(ABodTCA) <- QBodPlas * (CPlasTCAFree - CVBodTCAFree)
-    d/dt(ALivTCA) <- QGutLivPlas * (CPlasTCAFree - CVLivTCAFree) - RAMetTCA +
+    d/dt(ABodTCA) <- QBodPlas * (CPlasTCA_unbound - CVBodTCA_unbound)
+    d/dt(ALivTCA) <- QGutLivPlas * (CPlasTCA_unbound - CVLivTCA_unbound) - RAMetTCA +
       FracTCA * stochTCATCE * RAMetLiv1 + stochTCATCOH * RAMetTCOHTCA
 
     # -------------------------------------------------------------------

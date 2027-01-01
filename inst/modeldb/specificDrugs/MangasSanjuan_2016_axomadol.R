@@ -46,8 +46,17 @@ MangasSanjuan_2016_axomadol <- function() {
     "effect_odm_r"
   )
   paper_specific_parameters <- c(
-    "lslp2",
-    "lslp3"
+    "lkgl_r",
+    "lklp_r",
+    "lkpl_r",
+    "lkp0_r",
+    "lklm_r",
+    "lkgl_s",
+    "lklp_s",
+    "lkpl_s",
+    "lkp0_s",
+    "lklm_s",
+    "laucbase"
   )
 
   # Paper-mechanistic etas whose typical-value parameter is shared
@@ -143,7 +152,7 @@ MangasSanjuan_2016_axomadol <- function() {
     lkpl_r  <- log(0.0469)        ; label("RR axomadol parent-central-to-liver rate kPL (1/h)")         # Table 2 RR: 4.69e-2 (RSE 11.4%)
     lkp0_r  <- log(0.0793)        ; label("RR axomadol parent + metabolite elimination rate kP0 = kM0 (1/h)")  # Table 2 RR: 7.93e-2 (RSE 3.9%); shared typical kP0|kM0 per footnote *
     lklm_r  <- log(0.0115)        ; label("RR liver-to-metabolite formation rate kLM (1/h)")             # Table 2 RR: 1.15e-2 (RSE 37.0%)
-    lvc_r   <- log(424)           ; label("RR apparent parent + metabolite central volume VP/F = VM/F (L)") # Table 2 RR: VP/F = 424 (RSE 3.2%); F is fixed at 1
+    lvc_r_enant   <- log(424)           ; label("RR apparent parent + metabolite central volume VP/F = VM/F (L)") # Table 2 RR: VP/F = 424 (RSE 3.2%); F is fixed at 1
     ltlag_r <- log(0.26)          ; label("RR absorption lag time tlag (h)")                              # Table 2 RR: 0.26 (RSE 5.7%)
 
     # -----------------------------------------------------------------
@@ -155,7 +164,7 @@ MangasSanjuan_2016_axomadol <- function() {
     lkpl_s  <- log(0.0997)        ; label("SS axomadol parent-central-to-liver rate kPL (1/h)")         # Table 2 SS: 9.97e-2 (RSE 10.5%)
     lkp0_s  <- log(0.0894)        ; label("SS axomadol parent + metabolite elimination rate kP0 = kM0 (1/h)")  # Table 2 SS: 8.94e-2 (RSE 4.1%); shared typical kP0|kM0 per footnote *
     lklm_s  <- log(0.0157)        ; label("SS liver-to-metabolite formation rate kLM (1/h)")             # Table 2 SS: 1.57e-2 (RSE 30.6%)
-    lvc_s   <- log(528)           ; label("SS apparent parent + metabolite central volume VP/F = VM/F (L)") # Table 2 SS: VP/F = 528 (RSE 4.3%); F is fixed at 1
+    lvc_s_enant   <- log(528)           ; label("SS apparent parent + metabolite central volume VP/F = VM/F (L)") # Table 2 SS: VP/F = 528 (RSE 4.3%); F is fixed at 1
     ltlag_s <- log(0.27)          ; label("SS absorption lag time tlag (h)")                              # Table 2 SS: 0.27 (RSE 4.8%)
 
     # -----------------------------------------------------------------
@@ -168,11 +177,11 @@ MangasSanjuan_2016_axomadol <- function() {
     #                  Emax * Cssp / (EC50 + Cssp) -
     #                  SLP2 * CeRRm
     # -----------------------------------------------------------------
-    lpd0    <- log(5.45)          ; label("Baseline pupil diameter PDiameter(0) (mm)")                   # Table 4: 5.45 (RSE 1.9%)
+    lrbase_pupil_diameter    <- log(5.45)          ; label("Baseline pupil diameter PDiameter(0) (mm)")                   # Table 4: 5.45 (RSE 1.9%)
     lemax   <- log(0.79)          ; label("Maximum SS-parent-driven pupil-diameter increase Emax (mm)")   # Table 4: 0.79 (RSE 17.4%)
     lec50   <- log(90.7)          ; label("SS-parent plasma EC50 on pupil diameter (ng/mL)")              # Table 4: 90.7 (RSE 27.0%)
     lke0    <- log(0.0124)        ; label("RR-metabolite effect-compartment equilibration rate ke0 (1/h)") # Table 4: ke0 = 1.24e-2 (RSE 2.7%); corresponding t1/2 ~ 55.9 h
-    lslp2   <- log(0.00967)       ; label("RR-metabolite effect-site slope on pupil diameter SLP2 (mm/(ng/mL))")  # Table 4: SLP2 = 9.67e-3 (RSE 18.7%)
+    lslope_pupil_metab_r   <- log(0.00967)       ; label("RR-metabolite effect-site slope on pupil diameter SLP2 (mm/(ng/mL))")  # Table 4: SLP2 = 9.67e-3 (RSE 18.7%)
 
     # -----------------------------------------------------------------
     # Cold-pressor AUC PD parameters (joint across enantiomers) --
@@ -186,8 +195,8 @@ MangasSanjuan_2016_axomadol <- function() {
     # alpha was not significant (Table 3).
     # -----------------------------------------------------------------
     laucbase <- log(3760)         ; label("Baseline cold-pressor AUC coldPressorAUC(0); pain unit*s (s)")    # Table 5: 3760 (RSE 8.2%)
-    lslp3    <- log(0.0939)       ; label("Slope of RR-metabolite pupil effect on cold-pressor AUC SLP3; pain unit*s / mm (s/mm)")  # Table 5: SLP3 = 9.39e-2 (RSE 43.8%)
-    lslp4    <- log(0.23)         ; label("Slope of SS-parent pupil effect on cold-pressor AUC SLP4; pain unit*s / mm (s/mm)")      # Table 5: SLP4 = 0.23 (RSE 23.3%)
+    lslope_cold_pressor_metab_r    <- log(0.0939)       ; label("Slope of RR-metabolite pupil effect on cold-pressor AUC SLP3; pain unit*s / mm (s/mm)")  # Table 5: SLP3 = 9.39e-2 (RSE 43.8%)
+    lslope_cold_pressor_parent_s    <- log(0.23)         ; label("Slope of SS-parent pupil effect on cold-pressor AUC SLP4; pain unit*s / mm (s/mm)")      # Table 5: SLP4 = 0.23 (RSE 23.3%)
 
     # -----------------------------------------------------------------
     # PK between-subject variability (Mangas-Sanjuan 2016 Table 2
@@ -212,8 +221,8 @@ MangasSanjuan_2016_axomadol <- function() {
     etalkm0_s ~ log(0.18^2 + 1)   # Table 2 SS: IIV kM0 = 18% (RSE 19.2%)
     etalklm_r ~ log(0.48^2 + 1)   # Table 2 RR: IIV kLM = 48% (RSE 15.6%)
     etalklm_s ~ log(0.35^2 + 1)   # Table 2 SS: IIV kLM = 35% (RSE 12.0%)
-    etalvc_r  ~ log(0.24^2 + 1)   # Table 2 RR: IIV VP  = 24% (RSE 9.7%)
-    etalvc_s  ~ log(0.31^2 + 1)   # Table 2 SS: IIV VP  = 31% (RSE 12.6%)
+    etalvc_r_enant  ~ log(0.24^2 + 1)   # Table 2 RR: IIV VP  = 24% (RSE 9.7%)
+    etalvc_s_enant  ~ log(0.31^2 + 1)   # Table 2 SS: IIV VP  = 31% (RSE 12.6%)
     etaltlag_r ~ log(0.32^2 + 1)  # Table 2 RR: IIV tlag = 32% (RSE 34.8%)
     etaltlag_s ~ log(0.27^2 + 1)  # Table 2 SS: IIV tlag = 27% (RSE 33.6%)
 
@@ -222,8 +231,8 @@ MangasSanjuan_2016_axomadol <- function() {
     # Table 4 'IIV ...' rows). 'The contribution of the nondiagonal
     # elements of the Omega matrix was found to be negligible'.
     # -----------------------------------------------------------------
-    etalpd0   ~ log(0.16^2 + 1)   # Table 4: IIV PDiameter(0) = 16% (RSE 9.0%)
-    etalslp2  ~ log(0.84^2 + 1)   # Table 4: IIV SLP2 = 84% (RSE 13.1%)
+    etalrbase_pupil_diameter   ~ log(0.16^2 + 1)   # Table 4: IIV PDiameter(0) = 16% (RSE 9.0%)
+    etalslope_pupil_metab_r  ~ log(0.84^2 + 1)   # Table 4: IIV SLP2 = 84% (RSE 13.1%)
     etalec50  ~ log(2.57^2 + 1)   # Table 4: IIV C50 = 257% (RSE 22.4%); estimated very high
 
     # -----------------------------------------------------------------
@@ -270,7 +279,7 @@ MangasSanjuan_2016_axomadol <- function() {
     kp0_r  <- exp(lkp0_r  + etalkp0_r)
     km0_r  <- exp(lkp0_r  + etalkm0_r)
     klm_r  <- exp(lklm_r  + etalklm_r)
-    vc_r   <- exp(lvc_r   + etalvc_r)
+    vc_r_enant   <- exp(lvc_r_enant   + etalvc_r_enant)
     tlag_r <- exp(ltlag_r + etaltlag_r)
 
     # =================================================================
@@ -282,7 +291,7 @@ MangasSanjuan_2016_axomadol <- function() {
     kp0_s  <- exp(lkp0_s  + etalkp0_s)
     km0_s  <- exp(lkp0_s  + etalkm0_s)
     klm_s  <- exp(lklm_s  + etalklm_s)
-    vc_s   <- exp(lvc_s   + etalvc_s)
+    vc_s_enant   <- exp(lvc_s_enant   + etalvc_s_enant)
     tlag_s <- exp(ltlag_s + etaltlag_s)
 
     # =================================================================
@@ -292,15 +301,15 @@ MangasSanjuan_2016_axomadol <- function() {
     # 'Intersubject variability was estimated for the cold pressor
     # AUC(0) and for [SLP3 * EM-RR(t) + SLP4 * EP-SS(t)]').
     # =================================================================
-    pd0     <- exp(lpd0   + etalpd0)
+    rbase_pupil_diameter     <- exp(lrbase_pupil_diameter   + etalrbase_pupil_diameter)
     emax    <- exp(lemax)
     ec50    <- exp(lec50  + etalec50)
     ke0     <- exp(lke0)
-    slp2    <- exp(lslp2  + etalslp2)
+    slope_pupil_metab_r    <- exp(lslope_pupil_metab_r  + etalslope_pupil_metab_r)
     aucbase <- exp(laucbase + etalaucbase)
-    total_pain_iiv <- exp(etaltotal)
-    slp3    <- exp(lslp3) * total_pain_iiv
-    slp4    <- exp(lslp4) * total_pain_iiv
+    pain_iiv_total <- exp(etaltotal)
+    slope_cold_pressor_metab_r    <- exp(lslope_cold_pressor_metab_r) * pain_iiv_total
+    slope_cold_pressor_parent_s    <- exp(lslope_cold_pressor_parent_s) * pain_iiv_total
 
     # =================================================================
     # PK ODEs (RR enantiomer chain). Depot dose enters the liver
@@ -358,10 +367,10 @@ MangasSanjuan_2016_axomadol <- function() {
     # convention for the O-demethyl metabolite, which has no
     # registered metabolite-suffix token in the nlmixr2lib register).
     # =================================================================
-    Cc_r <- central_r     / vc_r * 1000
-    Cc_s <- central_s     / vc_s * 1000
-    Cm_r <- central_odm_r / vc_r * 1000
-    Cm_s <- central_odm_s / vc_s * 1000
+    Cc_r <- central_r     / vc_r_enant * 1000
+    Cc_s <- central_s     / vc_s_enant * 1000
+    Cm_r <- central_odm_r / vc_r_enant * 1000
+    Cm_s <- central_odm_s / vc_s_enant * 1000
 
     # =================================================================
     # RR-metabolite effect-compartment hysteresis. Sheiner 1979
@@ -381,8 +390,8 @@ MangasSanjuan_2016_axomadol <- function() {
     # give the observed pupil diameter.
     # =================================================================
     e_parent_s <- emax * Cc_s / (ec50 + Cc_s)
-    e_metab_r  <- slp2 * Cem_r
-    pdiameter  <- pd0 + e_parent_s - e_metab_r
+    e_metab_r  <- slope_pupil_metab_r * Cem_r
+    pdiameter  <- rbase_pupil_diameter + e_parent_s - e_metab_r
 
     # =================================================================
     # Cold-pressor AUC PD output (Mangas-Sanjuan 2016 Equation [3]).
@@ -391,7 +400,7 @@ MangasSanjuan_2016_axomadol <- function() {
     # multiplicative IIV (total_pain_iiv) has already been applied
     # to slp3 and slp4 above.
     # =================================================================
-    coldPressorAUC <- aucbase - slp3 * e_metab_r - slp4 * e_parent_s
+    coldPressorAUC <- aucbase - slope_cold_pressor_metab_r * e_metab_r - slope_cold_pressor_parent_s * e_parent_s
 
     # =================================================================
     # Residual error. Parent / metabolite plasma and cold-pressor

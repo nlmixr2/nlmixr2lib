@@ -1,0 +1,9 @@
+names:
+- fetus
+role: The fetus as one lumped compartment in a pregnancy model.
+example_models:
+- Berton_2024_pregnancy_physiology.R
+- Horton_2012_lithium_pbpk.R
+- Krzyzanski_2023_corticosteroids_mpbpk.R
+gloss: 'place word: fetus'
+section: Whole-organ and tissue places

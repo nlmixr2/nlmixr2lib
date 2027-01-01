@@ -11,7 +11,9 @@ source_aliases:
 - alias: HIGHRIF1
   note: '`HR1`, `HIGHRIF1`.'
   from: header
-example_models: Petermann_2026_rifampicin.R
+example_models:
+- Petermann_2026_rifampicin.R
+- Petermann_2025_rifampicin.R
 notes: A complement level of a `STUDY_<X>` indicator, registered as the section above
   requires.
 gloss: HIGHRIF1 study stratum level

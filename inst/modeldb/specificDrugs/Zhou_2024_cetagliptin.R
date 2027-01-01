@@ -211,7 +211,7 @@ Zhou_2024_cetagliptin <- function() {
     # notes and the vignette Errata -- the paper reports neither the
     # equation nor the population median). Estimated, not fixed: the
     # supplement gives RSE 3.066% and a bootstrap 95% CI of 0.1417-0.5453.
-    e_tbili_vp <- 0.3723;  label("Power exponent of total bilirubin on peripheral volume V2 (unitless)")  # Supplementary Table 1: dV2dTBIL 0.3723 (RSE 3.066%)
+    cov_tbili_vp <- 0.3723;  label("Power exponent of total bilirubin on peripheral volume V2 (unitless)")  # Supplementary Table 1: dV2dTBIL 0.3723 (RSE 3.066%)
 
     # ------------------------------------------------------------------
     # Population PK/PD -- Supplementary Table 1, block "Population
@@ -266,7 +266,7 @@ Zhou_2024_cetagliptin <- function() {
 
     # Total bilirubin raises the peripheral volume (Discussion page 10:
     # "V2 increases with the increase of TBIL").
-    vp <- exp(lvp + etalvp) * (TBILI / 10)^e_tbili_vp
+    vp <- exp(lvp + etalvp) * (TBILI / 10)^cov_tbili_vp
 
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)

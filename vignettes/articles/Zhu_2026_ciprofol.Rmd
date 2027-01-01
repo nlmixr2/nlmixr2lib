@@ -72,8 +72,8 @@ collected here for review.
 | `lvp2` (V3, deep) | 76.79 L | Table 2 (RSE 5.15%) |
 | `lq` (Q2) | 0.76 L/min | Table 2 (RSE 6.83%) |
 | `lq2` (Q3) | 0.66 L/min | Table 2 (RSE 3.84%) |
-| `e_wt_cl` | 0.74 | Table 2, 'WT on CL' (RSE 12.42%) |
-| `e_age_cl` | -0.21 | Table 2, 'Age on CL' (RSE 8.63%) |
+| `cov_wt_cl` | 0.74 | Table 2, 'WT on CL' (RSE 12.42%) |
+| `cov_age_cl` | -0.21 | Table 2, 'Age on CL' (RSE 8.63%) |
 | Reference WT / AGE | 66 kg / 72.5 years | Results, final clearance equation; Table 1 medians |
 | `lke0` (Ke0) | 1.09 1/min | Table 3 (RSE 25.20%) |
 | `lrbase` (E0) | 93.40 | Table 3 (RSE 0.71%) |

@@ -186,7 +186,7 @@ Li_2018_olanzapine <- function() {
     # Body-weight effect on Vc/F. Results Equations (5)-(7) all carry the same
     # (WT/60.59)^0.579 term, so the exponent is shared across the three products
     # and the 60.59 kg reference is printed in the equations themselves.
-    e_wt_vc <- 0.579
+    cov_wt_vc <- 0.579
     label("Power exponent on (WT/60.59) for Vc/F (unitless)") # Table 2: 'WT ON Vc' = 0.579 (RSE 25.7%; bootstrap mean 0.590, 95% CI 0.191-1.06); Eqs. 5-7
 
     # Formulation effects. Table 2 reports these as multipliers on the typical
@@ -194,15 +194,15 @@ Li_2018_olanzapine <- function() {
     # multiplicatively; they are stored here as log ratios so they add on the log
     # scale inside model(). Formulation #2 is the reference (multiplier 1) and has
     # no row in Table 2 and no term in Equations (7) and (9).
-    e_form_olz_f0_ka <- log(1.89)
+    cov_form_olz_f0_ka <- log(1.89)
     label("Log ratio of the formulation #0 absorption rate constant to the reference; exp = 1.89 (unitless)") # Table 2: 'DRUG0 ON Ka' = 1.89 (RSE 22.0%; bootstrap mean 2.00, 95% CI 1.23-2.88). 2.85 * 1.89 = 5.39 1/h, the upper end of the Abstract's '2.85 h-1 to 5.39 h-1' range. Formulation #1 shares the typical ka; Table 2 has no 'DRUG1 ON Ka' row.
-    e_form_olz_f0_vc <- log(0.216)
+    cov_form_olz_f0_vc <- log(0.216)
     label("Log ratio of the formulation #0 apparent central volume to the reference; exp = 0.216 (unitless)") # Table 2: 'DRUG0 ON Vc/F' = 0.216 (RSE 13.1%; bootstrap mean 0.220, 95% CI 0.138-0.359); Eq. 5 prints the 2-significant-figure rounding 0.22
-    e_form_olz_f1_vc <- log(0.207)
+    cov_form_olz_f1_vc <- log(0.207)
     label("Log ratio of the formulation #1 apparent central volume to the reference; exp = 0.207 (unitless)") # Table 2: 'DRUG1 ON Vc/F' = 0.207 (RSE 12.8%; bootstrap mean 0.210, 95% CI 0.128-0.328); Eq. 6 prints the 2-significant-figure rounding 0.21
-    e_form_olz_f0_cl <- log(0.610)
+    cov_form_olz_f0_cl <- log(0.610)
     label("Log ratio of the formulation #0 apparent oral clearance to the reference; exp = 0.610 (unitless)") # Table 2: 'DRUG0 ON CL/F' = 0.610 (RSE 6.6%; bootstrap mean 0.610, 95% CI 0.537-0.696); Eq. 8
-    e_form_olz_f1_cl <- log(0.610)
+    cov_form_olz_f1_cl <- log(0.610)
     label("Log ratio of the formulation #1 apparent oral clearance to the reference; exp = 0.610 (unitless)") # Table 2: 'DRUG1 ON CL/F' = 0.610 (RSE 5.9%; bootstrap mean 0.610, 95% CI 0.545-0.695); Eq. 8. Estimated separately from the DRUG0 effect (different RSE) but numerically identical to 3 significant figures.
 
     # Between-subject variability. Methods Equation (1) is P_i = P_pop * EXP(eta_i)
@@ -246,10 +246,10 @@ Li_2018_olanzapine <- function() {
     #      CL/F = 25.4  * 0.610^FORM_OLZ_F0 * 0.610^FORM_OLZ_F1
     #    FORM_OLZ_F0 and FORM_OLZ_F1 are mutually exclusive; both zero selects
     #    formulation #2, whose equations (7) and (9) carry no multiplier.
-    ka <- exp(lka + e_form_olz_f0_ka * FORM_OLZ_F0 + etalka)
-    cl <- exp(lcl + e_form_olz_f0_cl * FORM_OLZ_F0 + e_form_olz_f1_cl * FORM_OLZ_F1 + etalcl)
-    vc <- exp(lvc + e_form_olz_f0_vc * FORM_OLZ_F0 + e_form_olz_f1_vc * FORM_OLZ_F1 + etalvc) *
-      (WT / 60.59)^e_wt_vc
+    ka <- exp(lka + cov_form_olz_f0_ka * FORM_OLZ_F0 + etalka)
+    cl <- exp(lcl + cov_form_olz_f0_cl * FORM_OLZ_F0 + cov_form_olz_f1_cl * FORM_OLZ_F1 + etalcl)
+    vc <- exp(lvc + cov_form_olz_f0_vc * FORM_OLZ_F0 + cov_form_olz_f1_vc * FORM_OLZ_F1 + etalvc) *
+      (WT / 60.59)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     tlag <- exp(ltlag)

@@ -67,12 +67,14 @@ Nguyen_2026_bnt141_mouse <- function() {
     notes = "Fitted in NONMEM 7.4 (FOCE with interaction) to mouse data only; IIV and residual-error estimates are not reported, so the packaged model carries typical values only and a fixed zero residual error. The paper used this fit with the projection exponents to predict patient exposure (Figure 6A, Table 4)."
   )
 
+  paper_specific_parameters <- c("lktranslation")
+
   ini({
     # Table S3, mouse column. Units are per kg: each value is multiplied by
     # the 0.025 kg reference weight to give the per-animal parameter.
     lkel_mrna <- log(1.36)
     label("mRNA-LNP first-order elimination rate constant per kg of reference mouse (1/h/kg)") # Table S3, mouse k elimination,mRNA = 1.36 (13% RSE)
-    lksyn <- log(36.9)
+    lktranslation <- log(36.9)
     label("RiboMab01 translation rate per amount of mRNA-LNP per kg of reference mouse (1/h/kg)") # Table S3, mouse k translate = 36.9 (11% RSE)
     lcl <- log(1.06)
     label("RiboMab01 clearance per kg (mL/h/kg)") # Table S3, mouse CL Ab = 1.06 (20% RSE)
@@ -86,17 +88,17 @@ Nguyen_2026_bnt141_mouse <- function() {
     # Single-species projection exponents (Results, Interspecies Translational
     # Mechanistic Modeling): averages of the Table 3 estimates, or standard
     # antibody values.
-    e_wt_kel_mrna <- fixed(-0.10)
+    cov_wt_kel_mrna <- fixed(-0.10)
     label("Single-species allometric exponent on the mRNA-LNP elimination rate constant (unitless)") # Results: -0.10, mean of Table 3 exponents
-    e_wt_ksyn <- fixed(-0.51)
+    cov_wt_ktranslation <- fixed(-0.51)
     label("Single-species allometric exponent on the translation rate, mouse-based projection (unitless)") # Results: -0.51, mean of Table 3 exponents
-    e_wt_cl <- fixed(0.80)
+    cov_wt_cl <- fixed(0.80)
     label("Single-species allometric exponent on RiboMab01 clearance (unitless)") # Results: 0.80, mean of Table 3 exponents
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Single-species allometric exponent on RiboMab01 central volume (unitless)") # Results: 1 for V1 and V2
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Single-species allometric exponent on RiboMab01 peripheral volume (unitless)") # Results: 1 for V1 and V2
-    e_wt_q <- fixed(0.65)
+    cov_wt_q <- fixed(0.65)
     label("Single-species allometric exponent on RiboMab01 intercompartmental clearance (unitless)") # Results: 0.65 for Q
 
     propSd <- fixed(0)
@@ -108,16 +110,16 @@ Nguyen_2026_bnt141_mouse <- function() {
     # Pharmacokinetic Parameters).
     wt_ref <- 0.025
 
-    kel_mrna <- exp(lkel_mrna) * wt_ref * (WT / wt_ref)^e_wt_kel_mrna
-    ksyn <- exp(lksyn) * wt_ref * (WT / wt_ref)^e_wt_ksyn
-    cl <- exp(lcl) * wt_ref * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc) * wt_ref * (WT / wt_ref)^e_wt_vc
-    vp <- exp(lvp) * wt_ref * (WT / wt_ref)^e_wt_vp
-    q <- exp(lq) * wt_ref * (WT / wt_ref)^e_wt_q
+    kel_mrna <- exp(lkel_mrna) * wt_ref * (WT / wt_ref)^cov_wt_kel_mrna
+    ktranslation <- exp(lktranslation) * wt_ref * (WT / wt_ref)^cov_wt_ktranslation
+    cl <- exp(lcl) * wt_ref * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc) * wt_ref * (WT / wt_ref)^cov_wt_vc
+    vp <- exp(lvp) * wt_ref * (WT / wt_ref)^cov_wt_vp
+    q <- exp(lq) * wt_ref * (WT / wt_ref)^cov_wt_q
 
     # Table 2, eqs 2-4. The mRNA-LNP is not consumed by translation.
     d/dt(lnp_mrna) <- -kel_mrna * lnp_mrna
-    d/dt(central) <- ksyn * lnp_mrna - cl * central / vc -
+    d/dt(central) <- ktranslation * lnp_mrna - cl * central / vc -
       q * (central / vc - peripheral1 / vp)
     d/dt(peripheral1) <- q * (central / vc - peripheral1 / vp)
 

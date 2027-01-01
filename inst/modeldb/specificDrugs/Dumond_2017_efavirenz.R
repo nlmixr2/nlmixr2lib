@@ -128,7 +128,7 @@ Dumond_2017_efavirenz <- function() {
     # streams are encoded as independent here.
     # ==================================================================
     propSd <- 0.242; label("Proportional residual error on total plasma efavirenz Cc (fraction)") # Table 2 EFV residual error, Total = 24.2% CV (RSE 10%); bootstrap 24.9 (19.8-30.8)
-    propSd_Cu <- 0.313; label("Proportional residual error on unbound plasma efavirenz Cu (fraction)") # Table 2 EFV residual error, Unbound = 31.3% CV (RSE 20%); bootstrap 30.9 (25.1-37.0)
+    propSd_Cc_unbound <- 0.313; label("Proportional residual error on unbound plasma efavirenz Cu (fraction)") # Table 2 EFV residual error, Unbound = 31.3% CV (RSE 20%); bootstrap 30.9 (25.1-37.0)
   })
 
   model({
@@ -158,8 +158,8 @@ Dumond_2017_efavirenz <- function() {
     # unbound volume gives the unbound concentration and dividing that
     # by fu gives the total concentration. Equivalently
     # Cc = central / (vc * fu) = central / (V/F).
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     # ---- ODE system -------------------------------------------------
     # Control stream $DES:
@@ -167,11 +167,11 @@ Dumond_2017_efavirenz <- function() {
     #   DADT(2) =  KA*A(1) - CL/V*A(2) - Q/V*A(2) + Q/VP*A(3)
     #   DADT(3) =  Q/V*A(2) - Q/VP*A(3)
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * Cu - q * (Cu - peripheral1 / vp)
-    d/dt(peripheral1) <- q * (Cu - peripheral1 / vp)
+    d/dt(central) <- ka * depot - cl * Cc_unbound - q * (Cc_unbound - peripheral1 / vp)
+    d/dt(peripheral1) <- q * (Cc_unbound - peripheral1 / vp)
 
     # ---- Residual error ---------------------------------------------
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

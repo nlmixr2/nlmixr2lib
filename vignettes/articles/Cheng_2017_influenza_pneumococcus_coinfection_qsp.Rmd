@@ -1,0 +1,277 @@
+---
+title: "Influenza A virus + pneumococcus coinfection dynamics (Cheng 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Influenza A virus + pneumococcus coinfection dynamics (Cheng 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Cheng_2017_influenza_pneumococcus_coinfection_qsp"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Cheng_2017_influenza_pneumococcus_coinfection_qsp"))$description`
+* Article: [Int J Chron Obstruct Pulmon Dis 2017;12:1973-1988](https://doi.org/10.2147/COPD.S138295)
+
+Cheng et al. (2017) built an integrated risk-assessment framework for the
+secondary bacterial pneumonia that can follow influenza, with implications for
+chronic obstructive pulmonary disease (COPD). The framework has two layers:
+
+1. a **within-host coinfection dynamic model** that follows influenza A virus
+   (IAV) and *Streptococcus pneumoniae* (SP) in the mouse lung (adopted from
+   Smith et al, the paper's reference 15); and
+2. a downstream **human risk-assessment layer** that extrapolates the modelled
+   mouse bacterial loads to humans by a body-surface-area human-equivalent-dose
+   transform, fits linear dose-response relationships between human bacterial
+   load and inflammatory cytokine fold-change, and propagates parameter and
+   inoculation-day uncertainty through a Monte Carlo / Bayesian exceedance-risk
+   calculation.
+
+**Only the within-host ODE model (layer 1) is packaged here.** The extrapolation
+and Bayesian exceedance-risk layer is a non-ODE statistical post-processing step
+(the paper ran it in TableCurve 2D and Crystal Ball) and is described, but not
+encoded, in the "Assumptions and deviations" section below. The packaged model
+is validated against the paper's own simulated dynamics (Figure 2) and its
+central biological finding about the timing of secondary infection (Figure 5).
+
+```{r load}
+mod <- readModelDb("Cheng_2017_influenza_pneumococcus_coinfection_qsp")
+mod
+```
+
+The model is fully deterministic: all parameters are fixed physiological /
+kinetic constants from Smith et al (Table 2), and the authors report no
+between-subject variability and no residual-error model. Every simulation below
+is a single typical-value solve.
+
+# Population and experimental design
+
+The dynamic model describes influenza-pneumococcus coinfection in mice (C57BL/6
+and BALB/c), with the modelled bacterial loads later extrapolated to human
+influenza-associated pneumonia. No subject-level data were fitted directly; the
+structural parameters are kinetic constants adopted from Smith et al (reference
+15), with the initial virus-titer range taken from Chen et al (reference 41) and
+the coinfection coupling parameters estimated by Smith et al and Shrestha et al
+(reference 17). The mouse coinfection data the model is compared against were
+collated from previously published experiments (Table S1): mice infected
+intranasally with IAV on day 0 and challenged with SP 3-14 days later, then
+sacrificed and assayed for lung-homogenate cytokine levels within a short window
+after infection.
+
+# Source trace
+
+Every structural value comes from Cheng 2017 Table 1 (governing equations) and
+Table 2 (parameter values, derived from Smith et al). The five mechanistic
+states and the parameter mapping are:
+
+| State (file) | Paper symbol | Meaning |
+|---|---|---|
+| `target` | *T* | uninfected respiratory epithelial target cells (cells) |
+| `eclipse` | *I* | unproductive eclipse-phase IAV-infected cells (cells) |
+| `infected` | *J* | virus-producing IAV-infected cells (cells) |
+| `virus` | *V* | free influenza A virus titer (TCID50/mL) |
+| `bacteria` | *B* | *S. pneumoniae* bacterial load (CFU/mL) |
+
+| Term | Source |
+|---|---|
+| `d/dt(target) = -beta_inf*target*virus` | Table 1, Eq. T1 |
+| `d/dt(eclipse) = beta_inf*target*virus - ktr_eclipse*eclipse - mu_death*eclipse*bacteria` | Table 1, Eq. T5 |
+| `d/dt(infected) = ktr_eclipse*eclipse - delta_inf*infected - mu_death*infected*bacteria` | Table 1, Eq. T6 |
+| `d/dt(virus) = p_virus*infected*(1 + a_release*bacteria^z_release) - c_virus*virus` | Table 1, Eq. T7 |
+| `d/dt(bacteria) = r_bact*bacteria*(1 - bacteria/(cap_bact*(1 + psi_cap*virus))) - gamma_ma*F*ma_ss*bacteria*(1 - phi_phago*virus/(kbv + virus))` | Table 1, Eq. T8 |
+| `F = n_phago^2*ma_ss/(bacteria^2 + n_phago^2*ma_ss)` | Table 1, Eq. T9 |
+| `beta_inf, ktr_eclipse, delta_inf, p_virus, c_virus` | Table 2, Influenza A virus |
+| `r_bact, cap_bact, ma_ss, gamma_ma, n_phago` | Table 2, *S. pneumoniae* |
+| `psi_cap, phi_phago, kbv, mu_death, a_release, z_release` | Table 2, Coinfection |
+| `t0 = 1e7`, `v0 = 1` (range 0.35-2.96) | Table 2, T(0) and V(0) |
+
+The printed Table 1 equations contain several standalone "1" terms (rendered as
+an italic "I" in the typeset article): the virion-release factor
+`(1 + a_release*bacteria^z_release)`, the logistic term `(1 - bacteria/...)`,
+the carrying-capacity term `(1 + psi_cap*virus)`, and the phagocytosis-suppression
+term `(1 - phi_phago*virus/...)`. Each reduces correctly to the precoinfection
+model (Table 1, Eqs. T1-T4) when `bacteria = 0`: the virus equation collapses to
+`p_virus*infected - c_virus*virus` and the bacterial state stays at zero until
+pneumococcus is introduced.
+
+Influenza is seeded as the initial virus titer `virus0` at day 0. Pneumococcus is
+introduced as a dose into the `bacteria` compartment at the chosen coinfection
+day (an event record in the simulation below), reproducing the experimental
+design of infecting with IAV first and challenging with SP some days later.
+
+## Dimensional note
+
+Time is in days. Cell states (`target`, `eclipse`, `infected`) are in cells,
+`virus` in TCID50/mL and `bacteria` in CFU/mL. The phagocytosis-decreasing
+function `F` is dimensionless and saturating: near 1 when bacterial load is
+small relative to `n_phago*sqrt(ma_ss)` and falling toward zero as the load
+climbs, so per-capita phagocytic clearance weakens as bacteria accumulate.
+
+# Figure 2 -- IAV-SP coinfection dynamics (day 7 coinfection)
+
+Cheng 2017 Figure 2 simulates influenza infection seeded at an initial titer of
+2 TCID50/mL on day 0, with pneumococcus (100 CFU/mL) introduced on day 7. The
+reported features are: a first viral-titer peak of about 6.7 log TCID50/mL near
+day 3, a second, slightly lower viral peak of about 6.2 log near day 8 (driven
+by the bacterium-promoted virion release), and a bacterial load that climbs to
+about 8.4 log CFU/mL after day 7. The paper reports a mean absolute percentage
+error against the Smith et al data of 31.64% (virus) and 14.19% (bacteria).
+
+```{r fig2}
+coinf_day <- 7
+ev <- et(seq(0, 14, by = 0.05)) |>
+  et(amt = 100, cmt = "bacteria", time = coinf_day)
+sim <- rxSolve(mod, ev, params = c(virus0 = 2))
+
+# No subject can fail to solve for a deterministic typical-value run, but assert
+# it rather than trusting it.
+stopifnot(!anyNA(sim$virus), !anyNA(sim$bacteria))
+
+# Panel A: epithelial cells. Panel B: pathogens (log scale).
+cells_long <- as.data.frame(sim) |>
+  select(time, target, eclipse, infected) |>
+  pivot_longer(-time, names_to = "state", values_to = "cells")
+
+ggplot(cells_long, aes(time, cells, colour = state)) +
+  geom_line() +
+  geom_vline(xintercept = coinf_day, linetype = "dotted") +
+  labs(x = "Time (days)", y = "Epithelial cells",
+       title = "Replicates Figure 2A, Cheng 2017 (day 7 coinfection)") +
+  theme_bw()
+
+path_long <- as.data.frame(sim) |>
+  transmute(time,
+            `virus (TCID50/mL)` = virus,
+            `bacteria (CFU/mL)` = bacteria) |>
+  pivot_longer(-time, names_to = "pathogen", values_to = "level") |>
+  filter(level > 0)
+
+ggplot(path_long, aes(time, level, colour = pathogen)) +
+  geom_line() +
+  geom_vline(xintercept = coinf_day, linetype = "dotted") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Load (log scale)",
+       title = "Replicates Figure 2B, Cheng 2017 (day 7 coinfection)") +
+  theme_bw()
+
+lv <- log10(pmax(sim$virus, 1e-12))
+lb <- log10(pmax(sim$bacteria, 1e-12))
+pre <- sim$time < coinf_day
+post <- sim$time >= coinf_day
+first_peak <- max(lv[pre]); first_peak_t <- sim$time[pre][which.max(lv[pre])]
+second_peak <- max(lv[post]); second_peak_t <- sim$time[post][which.max(lv[post])]
+bact_max <- max(lb)
+
+stopifnot(
+  # First viral peak ~6.7 log near day 3.
+  abs(first_peak - 6.7) < 0.3, abs(first_peak_t - 3) < 1,
+  # Second, lower viral peak ~6.2 log near day 8, below the first.
+  abs(second_peak - 6.2) < 0.3, abs(second_peak_t - 8) < 1,
+  second_peak < first_peak,
+  # Bacterial load reaches ~8.4 log CFU/mL (the carrying capacity 2.3e8).
+  abs(bact_max - 8.4) < 0.2
+)
+```
+
+The day-7 bacterial load the model reaches, `r sprintf("%.2e", max(sim$bacteria))`
+CFU/mL, matches the paper's reported day-7 load of 21.98 +/- 4.42 x 10^7 CFU/mL
+(Results, "Pneumonia exacerbation-risk estimates").
+
+# Figure 5 -- timing of secondary pneumococcal infection
+
+The paper's central finding is that the *day* of secondary SP inoculation
+dominates the resulting bacterial burden. Measured in the short window after
+challenge (the mouse experiments assayed lungs within hours of infection), SP
+introduced on day 7 produces the highest load; the paper's human-extrapolated
+bacterial-load geometric means rank the three scenarios day 7 (6.25 log) >
+day 9 (4.43 log) > day 1 (3.88 log). Mechanistically this is because the
+bacterium can only establish while the virus titer is high enough to suppress
+macrophage phagocytosis (the `(1 - phi_phago*virus/(kbv + virus))` term): at
+day 7 the virus is near its peak, by day 9 it has fallen past the window, and on
+day 1 it is still rising, so clearance initially dominates.
+
+```{r fig5}
+obs_delay <- 1  # load assayed 24 h after SP challenge (within the experimental window)
+
+load_at_delay <- function(dcoinf) {
+  ev <- et(seq(0, dcoinf + obs_delay, by = 0.05)) |>
+    et(amt = 100, cmt = "bacteria", time = dcoinf)
+  s <- rxSolve(mod, ev, params = c(virus0 = 2))
+  stopifnot(!anyNA(s$bacteria))
+  log10(pmax(s$bacteria[which.min(abs(s$time - (dcoinf + obs_delay)))], 1e-12))
+}
+
+days <- c(1, 7, 9)
+loads <- vapply(days, load_at_delay, numeric(1))
+res <- data.frame(coinfection_day = days, log_bacteria = loads)
+res
+
+ggplot(res, aes(factor(coinfection_day), log_bacteria)) +
+  geom_col(width = 0.6) +
+  labs(x = "Day of secondary SP inoculation", y = "log10 bacterial load at 24 h",
+       title = "Replicates Figure 5C ranking, Cheng 2017") +
+  theme_bw()
+
+names(loads) <- days
+stopifnot(
+  # Day 7 gives the highest load, reaching the carrying-capacity plateau ...
+  abs(loads["7"] - 8.4) < 0.2,
+  # ... and the ranking matches the paper's day 7 > day 9 > day 1.
+  loads["7"] > loads["9"], loads["9"] > loads["1"]
+)
+```
+
+# Assumptions and deviations
+
+- **Within-host ODE model only; risk layer not encoded.** The paper's human
+  risk-assessment layer -- the body-surface-area human-equivalent-dose transform
+  `(D_H, CL_H) = (D_M, CL_M) x K_M/K_H` with `K_M = 3`, `K_H = 37`; the linear
+  dose-response fits of inflammatory fold-change against human bacterial load
+  (TNFalpha `IE = 477*D_H - 1079`, IL6 `IE = 80*D_H - 335`, IFNgamma
+  `IE = 48*D_H - 87`); and the Monte Carlo / Bayesian exceedance-risk
+  propagation -- is a static statistical post-processing of the modelled
+  bacterial loads, run in TableCurve 2D and Crystal Ball. It is not an ODE
+  system and is not packaged. The packaged model supplies the mouse bacterial
+  loads (`bacteria`) that feed that layer.
+- **No drug, no NCA.** This is an untreated within-host infection-dynamics
+  model, so the standard PKNCA validation does not apply. Validation is by
+  reproduction of the paper's simulated dynamics (Figure 2) and its
+  coinfection-timing finding (Figure 5).
+- **Deterministic model.** All parameters are fixed constants from Smith et al
+  (Table 2); the paper reports no IIV and no residual-error model, so none is
+  encoded. The paper's Monte Carlo uncertainty analysis draws the parameters and
+  the inoculation day from fitted distributions (reference 15, 17) rather than
+  perturbing them around the point estimates packaged here; those distributions
+  are not tabulated in full, so only the point-estimate dynamics are reproduced.
+- **Standalone "1" terms.** The typeset Table 1 renders the numeral 1 as an
+  italic "I" in the coupling factors. These were read as 1 (not the eclipse
+  state `I`) because each factor must leave the precoinfection model unchanged
+  when `bacteria = 0`; the resulting dynamics reproduce the published figure.
+- **Initial virus titer.** Table 2 lists `V(0) = 1` TCID50/mL (range 0.35-2.96)
+  as the model default. Figure 2 and the risk-assessment scenarios used
+  `V(0) = 2`, which is set explicitly with `params = c(v0 = 2)` in the solves
+  above. The initial epithelial-cell count `t0 = 1e7` and the eclipse /
+  productive-cell initial values of 0 are from Table 2.
+- **Coinfection-timing metric.** Figure 5 compares the bacterial load across
+  inoculation days. In the deterministic point-estimate model the day-1 and
+  day-7 scenarios both eventually reach the carrying capacity if simulated long
+  enough (day 1 after a slow, virus-rise-dependent establishment), so the load
+  is read at a fixed short window (24 h) after each challenge -- consistent with
+  the experimental sacrifice timing and with the paper's reported ranking
+  day 7 > day 9 > day 1. The fine day-1-versus-day-7 ordering the paper reports
+  for its human-extrapolated loads also reflects the Monte Carlo risk layer,
+  which is not packaged.
+- **Phagocytosis term.** Eq. T8 carries the steady-state macrophage count
+  `macrophage_steady_state` both as an explicit factor and inside the saturating function `F`
+  (Eq. T9), exactly as printed in Table 1; this product is what reproduces the
+  ~8.4 log carrying-capacity plateau and is kept as written.
+```

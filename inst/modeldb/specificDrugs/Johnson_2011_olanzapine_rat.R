@@ -43,7 +43,7 @@ Johnson_2011_olanzapine_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lfip")
+  paper_specific_parameters <- c("lf_intraperitoneal")
 
   compartmentData <- list(
     central = list(analyte = "olanzapine", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -127,7 +127,7 @@ Johnson_2011_olanzapine_rat <- function() {
     lq   <- log(1.70)
     label("Plasma inter-compartmental clearance Q (L/h/kg)")          # Table III: Q = 1.70 (RSE 30%)
 
-    lfip <- log(0.636)
+    lf_intraperitoneal <- log(0.636)
     label("Log bioavailability for intraperitoneal route FIP (unitless)") # Table III: FIP = 0.636 (RSE 12%); FSC = FIV = 1 (fixed per Results)
 
     # ----- Brain PK + PD -- Johnson 2011 Table V (reduced PBPKPD final estimates) -----
@@ -183,27 +183,26 @@ Johnson_2011_olanzapine_rat <- function() {
     etalcl  ~ 0.3136
     # ^ Table III: IAV-CL = 56% CV (RSE 19%)
 
-    etalfip ~ 0.7569
+    etalf_intraperitoneal ~ 0.7569
     # ^ Table III: IAV-F1 (IP only; SC/IV F=1 fixed) = 87% CV (RSE 18%)
 
     # ----- Residual error -----
     # Methods, Modeling Tools:
     #   ln(Yobs) = ln(Ypred) + eps  for plasma + brain olanzapine
-    #     (log-additive error; here mapped to nlmixr2 prop(propSd) which is
-    #     the small-CV approximation of the log-normal error structure
-    #     -- the encoded SD equals the log-additive sigma published)
+    #     (additive on log-transformed data; called "proportional" in the
+    #     paper's text and tables)
     #   Yobs    = Ypred + eps        for D2RO (additive on the 0-1 D2RO scale)
-    # Plasma propSd = 0.141 matches Table III "Proportional error 0.141".
-    # Brain  propSd_Cbrain = 0.479 matches Table V "Proportional error (BC)
+    # Plasma expSd = 0.141 matches Table III "Proportional error 0.141".
+    # Brain  expSd_Cbrain = 0.479 matches Table V "Proportional error (BC)
     #   0.479"; sqrt-of-variance is NOT taken because the published value
     #   already matches the Discussion narrative "high residual variability
     #   (48%) for the brain concentrations".
     # D2RO addSd_D2RO = 0.136 matches Table V "Additive Error (D2RO) 0.136".
-    propSd        <- 0.141
-    label("Plasma olanzapine proportional residual SD; log-additive (fraction)")  # Table III: 0.141 (RSE 7%)
+    expSd <- 0.141
+    label("Residual SD on the log scale, plasma olanzapine (unitless)")  # Table III: 0.141 (RSE 7%)
 
-    propSd_Cbrain <- 0.479
-    label("Brain olanzapine proportional residual SD; log-additive (fraction)")   # Table V:  0.479 (RSE 6%); Discussion confirms 48% residual variability
+    expSd_Cbrain <- 0.479
+    label("Residual SD on the log scale, brain olanzapine (unitless)")   # Table V:  0.479 (RSE 6%); Discussion confirms 48% residual variability
 
     addSd_D2RO    <- 0.136
     label("D2 receptor occupancy additive residual SD; 0-1 scale (fraction)")     # Table V:  0.136 (RSE 5%)
@@ -240,7 +239,7 @@ Johnson_2011_olanzapine_rat <- function() {
     Cbv          <- brain_vascular      / v_brain_vascular  # brain vascular       (mg/L)
     Cbev         <- brain_extravascular / v_brain_extravascular # brain extravascular  (mg/L)
     Cbev_nM      <- Cbev * 1e6 / mw_olanzapine     # mg/L -> nM
-    Cbev_free_nM <- fu_brain * Cbev_nM             # free brain conc (nM)
+    Cbev_unbound_nM <- fu_brain * Cbev_nM             # free brain conc (nM)
 
     # ----- ODEs (Appendix 1, reduced model) -----
     # Central: linear CL elimination + Q exchange with peripheral + cerebral
@@ -267,7 +266,7 @@ Johnson_2011_olanzapine_rat <- function() {
     # assumed not to affect the free drug concentration in the brain) so
     # the receptor-occupancy ODE is driven by the free brain-extravascular
     # concentration directly.
-    d/dt(effect)              <-  kon  * Cbev_free_nM * (1 - effect) -
+    d/dt(effect)              <-  kon  * Cbev_unbound_nM * (1 - effect) -
                                   koff * effect
 
     # ----- Bioavailability (route-dependent) -----
@@ -275,15 +274,15 @@ Johnson_2011_olanzapine_rat <- function() {
     # to 1 when ROUTE_IP = 0 (SC or IV) and to exp(lfip + etalfip) when
     # ROUTE_IP = 1 (IP). Drug enters central directly because ka was not
     # estimable.
-    f(central) <- exp(ROUTE_IP * (lfip + etalfip))
+    f(central) <- exp(ROUTE_IP * (lf_intraperitoneal + etalf_intraperitoneal))
 
     # ----- Observations -----
     Cc     <- Cp        # plasma olanzapine (mg/L)
     Cbrain <- Cbev      # brain (extravascular) olanzapine (mg/L)
     D2RO   <- effect    # fractional D2 receptor occupancy (0-1)
 
-    Cc     ~ prop(propSd)
-    Cbrain ~ prop(propSd_Cbrain)
+    Cc     ~ lnorm(expSd)
+    Cbrain ~ lnorm(expSd_Cbrain)
     D2RO   ~ add(addSd_D2RO)
   })
 }

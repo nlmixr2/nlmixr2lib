@@ -5,5 +5,10 @@ role: Log-transformed first-order onset-delay rate constant of a drug effect.
 example_models:
 - Mestareehi_2026_cefquinome_HI.R
 - Wang_2020_lanadelumab_attackrate.R
+former_names:
+- name: lkt
+  now: lkdelay
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed first-order onset-delay rate constant of a drug effect
 section: Paper-named mechanistic parameters

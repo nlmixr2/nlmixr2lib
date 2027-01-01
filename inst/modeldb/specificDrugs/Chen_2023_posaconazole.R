@@ -248,18 +248,18 @@ Chen_2023_posaconazole <- function() {
     lvc <- log(144); label("Central volume of distribution (L)")  # Table 2: Vc = 144 L (RSE 4.70%)
     lvp_hv <- log(119); label("Peripheral volume of distribution in healthy volunteers (L)")  # Table 2: Vp,HV = 119 L (RSE 3.10%)
     lvp_patient <- log(119 * (1 + 0.844)); label("Peripheral volume of distribution in patients (L)")  # Table 2: Vp,PAT = Vp,HV * (1 + 0.844) = 219.4 L (theta_Vp,PAT = 0.844, RSE 29.7%)
-    lq_hv <- log(50.6); label("Intercompartmental clearance in healthy volunteers (L/h)")  # Table 2: Q_HV = 50.6 L/h (RSE 4.90%)
+    lq_healthy <- log(50.6); label("Intercompartmental clearance in healthy volunteers (L/h)")  # Table 2: Q_HV = 50.6 L/h (RSE 4.90%)
     lq_patient <- log(50.6 * (1 - 0.675)); label("Intercompartmental clearance in patients (L/h)")  # Table 2: Q_PAT = Q_HV * (1 - 0.675) = 16.45 L/h (theta_Q,PAT = -0.675, RSE 10.3%)
 
     # Covariate effects on oral suspension bioavailability, transit rate, and clearance (Table 2; mmc1.docx)
-    e_dis_mucositis_fdepot <- -0.608; label("Proportional effect of mucositis on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,MUC = -0.608 (RSE 6.80%)
-    e_conmed_ppi_fdepot <- -0.484; label("Proportional effect of PPIs on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,PPIs = -0.484 (RSE 9.0%)
-    e_route_ngt_fdepot <- -0.440; label("Proportional effect of nasogastric tube on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,NG = -0.440 (RSE 13.0%)
-    e_ae_diarrhea_fdepot <- -0.362; label("Proportional effect of diarrhea on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,DIAR = -0.362 (RSE 19.2%)
-    e_conmed_metoclopramide_fdepot <- -0.292; label("Proportional effect of metoclopramide on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,METO = -0.292 (RSE 32.4%)
-    e_conmed_ppi_ktr <- -0.857; label("Proportional effect of PPIs on patient oral suspension transit rate constant (unitless)")  # Table 2: theta_ktr,sus,PPIs = -0.857 (RSE 2.70%)
-    e_fed_ktr <- fixed(-0.522); label("Proportional effect of food on healthy-volunteer oral suspension transit rate constant (unitless)")  # mmc1.docx NONMEM THETA(9) = (-0.522) FIX
-    e_alb_cl <- -0.276; label("Proportional effect of hypoalbuminaemia (albumin below 30 g/L) on clearance (unitless)")  # Table 2: theta_CL,hypoalbuminaemia = -0.276 (RSE 20.3%)
+    cov_dis_mucositis_fdepot <- -0.608; label("Proportional effect of mucositis on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,MUC = -0.608 (RSE 6.80%)
+    cov_conmed_ppi_fdepot <- -0.484; label("Proportional effect of PPIs on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,PPIs = -0.484 (RSE 9.0%)
+    cov_route_ngt_fdepot <- -0.440; label("Proportional effect of nasogastric tube on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,NG = -0.440 (RSE 13.0%)
+    cov_ae_diarrhea_fdepot <- -0.362; label("Proportional effect of diarrhea on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,DIAR = -0.362 (RSE 19.2%)
+    cov_conmed_metoclopramide_fdepot <- -0.292; label("Proportional effect of metoclopramide on patient oral suspension bioavailability (unitless)")  # Table 2: theta_Fsus,METO = -0.292 (RSE 32.4%)
+    cov_conmed_ppi_ktr <- -0.857; label("Proportional effect of PPIs on patient oral suspension transit rate constant (unitless)")  # Table 2: theta_ktr,sus,PPIs = -0.857 (RSE 2.70%)
+    cov_fed_ktr <- fixed(-0.522); label("Proportional effect of food on healthy-volunteer oral suspension transit rate constant (unitless)")  # mmc1.docx NONMEM THETA(9) = (-0.522) FIX
+    cov_alb_cl <- -0.276; label("Proportional effect of hypoalbuminaemia (albumin below 30 g/L) on clearance (unitless)")  # Table 2: theta_CL,hypoalbuminaemia = -0.276 (RSE 20.3%)
 
     # Inter-individual variability (Table 2 final estimates)
     etalogitfdepot ~ 0.285  # Table 2: IIV Fsus logit-domain variance = 0.285 (RSE 22.7%, shrinkage 43.4%)
@@ -286,11 +286,11 @@ Chen_2023_posaconazole <- function() {
     fdepot_dose50_fast <- (3249 * fdepot_dose50_fed) / (5597.4 + 5.871 * fdepot_dose50_fed)
 
     fdepot_max_patient <- exp(lfdepot_max_patient) *
-      (1 + e_dis_mucositis_fdepot * DIS_MUCOSITIS) *
-      (1 + e_route_ngt_fdepot * ROUTE_NGT) *
-      (1 + e_conmed_ppi_fdepot * CONMED_PPI) *
-      (1 + e_ae_diarrhea_fdepot * AE_DIARRHEA) *
-      (1 + e_conmed_metoclopramide_fdepot * CONMED_METOCLOPRAMIDE)
+      (1 + cov_dis_mucositis_fdepot * DIS_MUCOSITIS) *
+      (1 + cov_route_ngt_fdepot * ROUTE_NGT) *
+      (1 + cov_conmed_ppi_fdepot * CONMED_PPI) *
+      (1 + cov_ae_diarrhea_fdepot * AE_DIARRHEA) *
+      (1 + cov_conmed_metoclopramide_fdepot * CONMED_METOCLOPRAMIDE)
 
     fdepot_max <- ifelse(
       DIS_HEALTHY == 1,
@@ -316,13 +316,13 @@ Chen_2023_posaconazole <- function() {
 
     # 2. Individual PK parameters
     ktr <- exp(lktr + etalktr) *
-      (1 + e_fed_ktr * FED * DIS_HEALTHY) *
-      (1 + e_conmed_ppi_ktr * CONMED_PPI * (1 - DIS_HEALTHY))
+      (1 + cov_fed_ktr * FED * DIS_HEALTHY) *
+      (1 + cov_conmed_ppi_ktr * CONMED_PPI * (1 - DIS_HEALTHY))
     ktr_depot2 <- exp(lktr_depot2 + etalktr_depot2)
-    cl <- exp(lcl + etalcl) * (1 + e_alb_cl * hypoalb)
+    cl <- exp(lcl + etalcl) * (1 + cov_alb_cl * hypoalb)
     vc <- exp(lvc + etalvc)
     vp <- ifelse(DIS_HEALTHY == 1, exp(lvp_hv), exp(lvp_patient))
-    q <- ifelse(DIS_HEALTHY == 1, exp(lq_hv), exp(lq_patient))
+    q <- ifelse(DIS_HEALTHY == 1, exp(lq_healthy), exp(lq_patient))
 
     # 3. Micro-constants
     kel <- cl / vc

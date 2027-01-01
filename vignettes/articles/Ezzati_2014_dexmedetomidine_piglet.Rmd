@@ -61,10 +61,10 @@ below collects the entries for review.
 |----------------------|-------|-----------------|
 | `lcl` (= `log(CLstd)`) | log(3.52) | Table 2: CLstd = 3.52 L/h/70 kg |
 | `lvc` (= `log(Vstd)`)  | log(236)  | Table 2: Vstd = 236 L/70 kg |
-| `e_wt_cl` (allometric) | 0.75 (fixed) | Methods, PDF p. 736: PWR = 0.75 for clearance |
-| `e_wt_vc` (allometric) | 1.0 (fixed)  | Methods, PDF p. 736: PWR = 1 for V |
+| `cov_wt_cl` (allometric) | 0.75 (fixed) | Methods, PDF p. 736: PWR = 0.75 for clearance |
+| `cov_wt_vc` (allometric) | 1.0 (fixed)  | Methods, PDF p. 736: PWR = 1 for V |
 | `Ftemp`                | 0.0934    | Table 2: Ftemp = 0.0934 (95% CI 0.0127-0.244) |
-| `lfaed` (= `log(FAED)`)| log(0.558)| Table 2: FAED = 0.558 (95% CI 0.329-1.21) |
+| `lsf_cl_post_hypoxia_ischemia` (= `log(FAED)`)| log(0.558)| Table 2: FAED = 0.558 (95% CI 0.329-1.21) |
 | `addSd`                | 0.171     | Table 2: Err_ADD = 0.171 ug/L |
 | `propSd`               | 0.26      | Table 2: Err_PROP = 26% |
 | `etalcl + etalvc ~ ...` block | omega2_CL=0.1965, cov=-0.4154, omega2_V=1.5365 | Table 2 (CL BSV 46.6%, V BSV 191%) + Results p. 737 (r = -0.756) |

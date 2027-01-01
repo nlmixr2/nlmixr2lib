@@ -1,0 +1,22 @@
+names:
+- seizure_frequency
+role: 'Absolute seizure frequency (or ex-vivo seizure-like event frequency) in events
+  per unit time (for example, seizure-like events per minute in cortical brain-slice
+  recordings or seizures per week in clinical epilepsy studies). General-scope PD
+  observation output; the experimental preparation, seizure subtype, and time unit
+  belong in each model''s `description` and `units`.'
+source_aliases:
+- alias: Effect
+  note: '`Effect` (Voss 2013 Methods 2.6 Eq. 2, "Effect is the SLE frequency", events/min).'
+  from: bullet
+example_models:
+- Voss_2013_etomidate_mouse.R
+- Voss_2013_thiopental_mouse.R
+- Voss_2013_magnesium_mouse.R
+notes: 'General-scope canonical preferred over an ex-vivo-only `sle_` name; the full
+  word `frequency` is spelled out rather than abbreviated. Distinct from `seizure_count`
+  (an integer seizure count over an interval with a count likelihood), `seizurefreqcfb`
+  (percent change from baseline), and `prob_seizure50` (responder probability for
+  at least a 50% reduction).'
+gloss: canonical absolute seizure or seizure-like event frequency PD output
+section: Paper-specific PD-endpoint output states

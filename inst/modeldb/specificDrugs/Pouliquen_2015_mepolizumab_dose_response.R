@@ -43,7 +43,7 @@ Pouliquen_2015_mepolizumab_dose_response <- function() {
     # Figure 5 caption: R = beta * Bl + D * Imax / (D + ID50); 'Response at zero
     # dose was assumed to be zero' (Methods), so there is no free intercept.
     e0 <- fixed(0); label("Intercept of the week-12 change from baseline in log10 blood eosinophils; log10 of a ratio (unitless)") # Methods 'Blood eosinophils dose response': response at zero dose assumed zero; 3-parameter model (beta, Imax, ID50)
-    e_eos_e0 <- -0.84; label("Coefficient of baseline log10 blood eosinophils on the intercept, beta (unitless)") # Figure 5 caption 'beta ... (estimate: -0.84; 95% CI: (-1.14 - -0.55))'
+    cov_eos_e0 <- -0.84; label("Coefficient of baseline log10 blood eosinophils on the intercept, beta (unitless)") # Figure 5 caption 'beta ... (estimate: -0.84; 95% CI: (-1.14 - -0.55))'
     imax <- -1.27; label("Maximal change from baseline in log10 blood eosinophils at week 12, Imax; log10 of a ratio (unitless)") # Figure 5 caption 'Imax ... (estimate: -1.27; 95% CI: (-1.43 to -1.11))'
     led50 <- log(11.02); label("Log of the SC dose inducing half the maximal drug effect, ID50 (mg)") # Figure 5 caption 'ID50 ... (estimate: 11.02; 95% CI: (5.19 - 16.85))'; Abstract/Results ID50 11 mg, ID90 99 mg
   })
@@ -53,7 +53,7 @@ Pouliquen_2015_mepolizumab_dose_response <- function() {
     bl_log10 <- log10(EOS / 1000)
 
     # Change from baseline in log10 blood eosinophils at week 12 (day 84)
-    eos_log10_cfb <- e0 + e_eos_e0 * bl_log10 +
+    eos_log10_cfb <- e0 + cov_eos_e0 * bl_log10 +
       imax * DOSE_MEPOLIZUMAB_MG / (DOSE_MEPOLIZUMAB_MG + ed50)
 
     # Predicted week-12 blood eosinophil count (GI/L)

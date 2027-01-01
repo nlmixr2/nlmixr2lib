@@ -89,7 +89,7 @@ Pt:p (adipose)    = [Dvow*(Vnl_t + 0.3*Vph_t) + (Vw_t + 0.7*Vph_t)]
 with the tissue (`t`) and plasma (`p`) composition fractions from Table 1. The
 extracellular mode (Eqs. 4-5) replaces the lipid/water term with the
 interstitial-space ratio `Veis_t / Veis_p`. The interstitial unbound fraction
-`fut` follows the plasma unbound fraction as
+`fu_tissue` follows the plasma unbound fraction as
 `fut = 1/(1 + ((1-fup)/fup)*0.5)` (an interstitial-to-plasma protein ratio of
 0.5), and the erythrocyte:plasma ratio is `E:P = (B:P - (1-Ht))/Ht` with
 haematocrit `Ht = 0.45` (Eq. 6). The olive-oil coefficient of a drug lacking a

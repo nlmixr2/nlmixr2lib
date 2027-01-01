@@ -1,0 +1,13 @@
+names:
+- proliferation
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: proliferation.'
+source_aliases:
+- alias: prolif
+  note: '`prolif` -- short spelling; write `proliferation`.'
+example_models:
+- Gadkar_2022_pi3kiColitis_qsp.R
+- Hosseini_2020_mosunetuzumab_human_qsp.R
+- Przedborski_2022_venetoclax_tedizolid_qsp.R
+gloss: process word
+section: Processes

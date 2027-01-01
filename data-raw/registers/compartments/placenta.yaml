@@ -1,0 +1,12 @@
+names:
+- placenta
+role: Placental tissue in a pregnancy model, between the maternal and fetal circulations.
+source_aliases:
+- alias: plac
+  note: '`plac` -- abbreviated or fused spelling; write `placenta`.'
+example_models:
+- Berton_2024_pregnancy_physiology.R
+- Bukkems_2022_doravirine_placentaperfusion_closedopen.R
+- Chou_2021_pfos_human_gestational_pbpk.R
+gloss: 'place word: placenta'
+section: Whole-organ and tissue places

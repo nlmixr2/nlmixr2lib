@@ -69,10 +69,10 @@ str(mod_meta$population)
 | `lvc` (Vc per 70 kg) | log(33.2) L | Table 2, Refit: Merged Data Set |
 | `lq` (Q per 70 kg) | log(1.81) L/h | Table 2, Refit: Merged Data Set |
 | `lvp` (Vp per 70 kg) | log(32.2) L | Table 2, Refit: Merged Data Set |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 2 footnote, final-model equations |
-| `e_wt_vc_vp` | 1 (fixed) | Table 2 footnote, final-model equations |
-| `e_ga_cl` (theta_CLGA) | 2.76 | Table 2, Refit: Merged Data Set |
-| `e_sd5_cl` (theta_SD5) | 1.36 | Table 2, Refit: Merged Data Set; footnote "study day 5 (>96 h postnatal age)" |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 2 footnote, final-model equations |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 2 footnote, final-model equations |
+| `cov_ga_cl` (theta_CLGA) | 2.76 | Table 2, Refit: Merged Data Set |
+| `cov_sd5_cl` (theta_SD5) | 1.36 | Table 2, Refit: Merged Data Set; footnote "study day 5 (>96 h postnatal age)" |
 | IIV CL | 24.5% -> omega^2 = 0.0582925 | Table 2, Refit: Merged Data Set |
 | IIV Vc | 30.1% -> omega^2 = 0.0867289 | Table 2, Refit: Merged Data Set |
 | IIV Vp | 56.4% -> omega^2 = 0.276188 | Table 2, Refit: Merged Data Set |
@@ -101,7 +101,7 @@ param_cmp <- dplyr::inner_join(
   by = "parameter",
   suffix = c("_original", "_refit")
 ) |>
-  dplyr::filter(!grepl("^e_wt", parameter)) |>
+  dplyr::filter(!grepl("^cov_wt", parameter)) |>
   dplyr::mutate(
     original = ifelse(grepl("^l", parameter), exp(value_original), value_original),
     refit = ifelse(grepl("^l", parameter), exp(value_refit), value_refit),

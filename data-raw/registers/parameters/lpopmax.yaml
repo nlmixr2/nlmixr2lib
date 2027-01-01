@@ -5,6 +5,40 @@ role: Log-transformed counterpart of `popmax` for use in `ini()` (`popmax <- exp
 example_models:
 - Darlow_2025_posaconazole_olorofim_nih4215_mouse.R
 - Darlow_2025_posaconazole_olorofim_11628_mouse.R
+- Kovanda_2017b_isavuconazole.R
 notes: See `popmax` for the role and the distinction from `lbmax`.
+former_names:
+- name: lkb
+  now: lpopmax
+  models: 1
+  step: one-meaning
+- name: lcap
+  now: lpopmax
+  models: 1
+  step: short-names
+- name: lcap
+  now: lpopmax_bacteria
+  models: 1
+  step: short-names
+- name: lcap
+  now: lpopmax_tumor
+  models: 1
+  step: short-names
+- name: lmmax
+  now: lpopmax_tumor
+  models: 1
+  step: short-names
+- name: ln_gc
+  now: lpopmax_germinal_center
+  models: 1
+  step: short-names
+- name: lbmax_1
+  now: lpopmax_susceptible_low_capacity
+  models: 1
+  step: incoming-models
+- name: lbmax_2
+  now: lpopmax_susceptible_high_capacity
+  models: 1
+  step: incoming-models
 gloss: canonical log-transformed logistic carrying capacity
 section: Paper-named mechanistic parameters

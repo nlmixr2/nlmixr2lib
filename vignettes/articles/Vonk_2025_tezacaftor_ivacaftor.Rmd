@@ -107,7 +107,7 @@ are not encoded.
 | ivacaftor | `propSd` | 0.34 | Table 2, ivacaftor prop. error (RSE 10%) |
 | ivacaftor | `propSd_m1_plasma` / `_dbs` | 0.37 / 0.36 | Table 2, ivacaftor-M1 prop. error plasma / DBS |
 | ivacaftor | `propSd_m6_plasma` / `_dbs` | 0.98 / 0.50 | Table 2, ivacaftor-M6 prop. error plasma / DBS |
-| both | `e_wt_cl_q` = 0.75, `e_wt_vc_vp` = 1 | fixed | Table 2 footnote a: `CL = thetaCL*(weight/70)^0.75`, `Q = thetaQ*(weight/70)^0.75`, `Vc/p = thetaV*(weight/70)^1`, for parent and metabolites alike |
+| both | `cov_wt_cl_q` = 0.75, `cov_wt_vc_vp` = 1 | fixed | Table 2 footnote a: `CL = thetaCL*(weight/70)^0.75`, `Q = thetaQ*(weight/70)^0.75`, `Vc/p = thetaV*(weight/70)^1`, for parent and metabolites alike |
 | both | allometric equations | n/a | Equations 1 and 2 |
 | both | IIV model `CL = thetaCL * exp(eta_CL)` | n/a | Equation 3 |
 | both | residual model `Y = IPRED*(1 + theta_prop) + theta_add` | n/a | Equation 4 (only the proportional term retained) |

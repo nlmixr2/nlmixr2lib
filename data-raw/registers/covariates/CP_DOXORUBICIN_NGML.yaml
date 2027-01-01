@@ -27,7 +27,7 @@ notes: 'Reference: drives a linear cytotoxic effect on proliferative crypt cells
   established `CP_<drug>_<units>` precedent. **Total, not unbound**: the consuming
   model applies the unbound fraction itself, matching the companion mouse model (`Gall_2023_doxorubicin_mouse.R`),
   where the doxorubicin plasma concentration is an internal ODE state and the effect
-  uses `fu * central`. Distinct from `CU_ASP8232` / `CU_DABIGATRAN_UM` (which store
+  uses `fu * central`. Distinct from `CONC_ASP8232_UNBOUND` / `CONC_DABIGATRAN_UNBOUND_UM` (which store
   the already-unbound concentration); keeping the total here lets one column serve
   both the mouse-parallel structure and any future model that applies a different
   protein-binding assumption. No doxorubicin population PK model producing this trajectory

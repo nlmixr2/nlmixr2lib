@@ -16,7 +16,7 @@ source_aliases:
 example_models:
 - WerumeusBuning_2021_ceftazidime.R
 - Ruiz_2025_thrombin_generation.R
-notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `e_trauma_<param>`.
+notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `cov_trauma_<param>`.
   Werumeus Buning 2021 merged trauma with head injury because both act through "the
   hyperdynamic state with glomerular hyperfiltration", so a head-injury-only patient
   is `DIS_TRAUMA = 1`. Distinct from `DIS_TBI`, which is a disease-COHORT indicator

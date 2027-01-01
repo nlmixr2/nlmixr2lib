@@ -81,6 +81,8 @@ Krzyzanski_2026_dexamethasone_3cohort <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ratio_cord_central", "sd_cohort_lcl")
+
   ini({
     # Table 3, column 'Estimate (%RSE) N = 3'. Natural-scale THETAs in the
     # control stream (Appendix 1 $THETA 1-4).
@@ -95,7 +97,7 @@ Krzyzanski_2026_dexamethasone_3cohort <- function() {
 
     # Between-cohort SD of log(CL/F) (Eq 26). Estimated as a fixed effect,
     # THETA(5) = OM1 in the control stream, not as an OMEGA.
-    omega_cohort_lcl <- 0.30
+    sd_cohort_lcl <- 0.30
     label("Between-cohort SD of log CL/F (unitless)") # Table 3, omega = 0.30 (RSE 11%); Results: omega^2 = 0.09
 
     # Mixing probabilities = Gauss-Hermite weights w_i / sqrt(pi) for N = 3
@@ -127,7 +129,7 @@ Krzyzanski_2026_dexamethasone_3cohort <- function() {
     # cohort values are 38.8 * exp(-/+ sqrt(3) * 0.30) = 23.1 / 65.2 L/h
     # (Results). mix() draws one cohort per subject with the fixed
     # probabilities; a 'mixest' data column (1, 2 or 3) pins the cohort.
-    xi_cohort <- sqrt(2) * 1.224744871391589 * omega_cohort_lcl
+    xi_cohort <- sqrt(2) * 1.224744871391589 * sd_cohort_lcl
     cl <- mix(
       exp(lcl - xi_cohort + etalcl), p_cohort1,
       exp(lcl + etalcl), p_cohort2,

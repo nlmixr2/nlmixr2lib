@@ -1,0 +1,25 @@
+names:
+- high
+- low
+type_qualifier: concentration regime
+role: Subgroup of a residual error estimated separately for observations at high and
+  low concentration, split at an estimated concentration cut-off (`cthres_residual`);
+  `high` for concentrations at or above the cut-off, `low` for those below it. The
+  regime is a property of each observation, not of the subject.
+source_aliases:
+- alias: High Cp
+  note: '`High Cp` / `Low Cp` rows under `Residual Variability` in the FDA denosumab
+    Pharmacometric Review, Appendix 2, with `Cut-off High vs Low Cp`.'
+  from: bullet
+- alias: Low Cp
+  note: '`High Cp` / `Low Cp` rows under `Residual Variability` in the FDA denosumab
+    Pharmacometric Review, Appendix 2, with `Cut-off High vs Low Cp`.'
+  from: bullet
+example_models:
+- FDA_2011_denosumab.R
+notes: Ratified by the maintainers 2026-12-29. Not a dose level and not a time window
+  (`early` / `late`); the split is on the concentration itself. The cut-off is a model
+  parameter, `lcthres_residual`, so the two regimes come from one fitted error model,
+  not from two separately fitted data sets.
+gloss: concentration-regime stratum levels
+section: Stratum-suffixed parameters

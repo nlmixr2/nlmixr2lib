@@ -33,7 +33,7 @@ Luo_2021_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (non-IgG MM) -- the typical-value CL is anchored to non-IgG MM; an IgG-MM patient receives the additive shift TPMMCL = 1 + 1.26 (Luo 2021 Table S1 footnote). Same model-level orientation as Xu_2020_daratumumab.",
-      notes = "Additive shift on linear CL: TPMMCL = 1 + e_igg_cl * (1 - MM_NIGG), e_igg_cl = 1.26 (Luo 2021 Table S1 'TPMM on CL'). IgG MM patients have 2.26-fold the linear CL of non-IgG MM patients.",
+      notes = "Additive shift on linear CL: TPMMCL = 1 + cov_igg_cl * (1 - MM_NIGG), cov_igg_cl = 1.26 (Luo 2021 Table S1 'TPMM on CL'). IgG MM patients have 2.26-fold the linear CL of non-IgG MM patients.",
       source_name = "TPMM (type of myeloma, IgG vs non-IgG)"
     ),
     SEXF = list(
@@ -41,7 +41,7 @@ Luo_2021_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) -- Luo 2021 Table S1 footnote: 'SEXV1 is a shift factor of 1 for female and 1 [-] 0.105 for male'. The male indicator of the source equation is encoded as (1 - SEXF).",
-      notes = "Additive fractional shift on V1: SEXV1 = 1 + e_male_vc * (1 - SEXF), e_male_vc = -0.105 (Luo 2021 Table S1 'Sex on V1', RSE 45.4%). Males have 10.5% lower V1 than females as printed; this direction is opposite to the sex effect of the intravenous daratumumab fit in Xu_2020_daratumumab (females 20.5% lower) -- see the vignette Assumptions section.",
+      notes = "Additive fractional shift on V1: SEXV1 = 1 + cov_male_vc * (1 - SEXF), cov_male_vc = -0.105 (Luo 2021 Table S1 'Sex on V1', RSE 45.4%). Males have 10.5% lower V1 than females as printed; this direction is opposite to the sex effect of the intravenous daratumumab fit in Xu_2020_daratumumab (females 20.5% lower) -- see the vignette Assumptions section.",
       source_name = "Sex"
     )
   )
@@ -74,7 +74,7 @@ Luo_2021_daratumumab <- function() {
     # Saturable (target-mediated) elimination from the central compartment;
     # Vmax decays mono-exponentially from its baseline at first-order rate KDES.
     lvmax <- log(1.15); label("Baseline maximum velocity of the saturable clearance Vmax (mg/h)") # Luo 2021 Table S1: Vmax 1.15 mg/h, RSE 9.7%
-    lkdes <- log(0.0000783); label("First-order rate of decrease of Vmax, KDES (1/h)") # Luo 2021 Table S1: KDES 0.0000783 1/h, RSE 33.3%
+    lkdecay_vmax <- log(0.0000783); label("First-order rate of decrease of Vmax, KDES (1/h)") # Luo 2021 Table S1: KDES 0.0000783 1/h, RSE 33.3%
     lkm <- log(2.56); label("Michaelis-Menten constant Km (ug/mL)") # Luo 2021 Table S1: Km 2.56 ug/mL, RSE 16.0%
 
     # Subcutaneous absorption
@@ -82,18 +82,18 @@ Luo_2021_daratumumab <- function() {
     lfdepot <- log(0.689); label("SC bioavailability F1 (fraction)") # Luo 2021 Table S1: F1 0.689, RSE 2.7%
 
     # Covariate effects (Luo 2021 Table S1 footnote equations for TVCL and TVV1)
-    e_wt_cl <- 1.24; label("Power exponent of WT/78.6 on linear CL (unitless)") # Luo 2021 Table S1: WT on CL 1.24, RSE 10.6%
-    e_alb_cl <- -1.85; label("Power exponent of ALB/37 on linear CL (unitless)") # Luo 2021 Table S1: ALB on CL -1.85, RSE 12.1%
-    e_igg_cl <- 1.26; label("Additive shift on linear CL for IgG MM vs the non-IgG MM reference (fraction)") # Luo 2021 Table S1: TPMM on CL 1.26, RSE 14.4%
-    e_wt_vc <- 0.91; label("Power exponent of WT/78.6 on V1 (unitless)") # Luo 2021 Table S1: WT on V1 0.91, RSE 11.5%
-    e_male_vc <- -0.105; label("Additive fractional shift on V1 for male sex vs the female reference (fraction)") # Luo 2021 Table S1: Sex on V1 -0.105, RSE 45.4%
+    cov_wt_cl <- 1.24; label("Power exponent of WT/78.6 on linear CL (unitless)") # Luo 2021 Table S1: WT on CL 1.24, RSE 10.6%
+    cov_alb_cl <- -1.85; label("Power exponent of ALB/37 on linear CL (unitless)") # Luo 2021 Table S1: ALB on CL -1.85, RSE 12.1%
+    cov_igg_cl <- 1.26; label("Additive shift on linear CL for IgG MM vs the non-IgG MM reference (fraction)") # Luo 2021 Table S1: TPMM on CL 1.26, RSE 14.4%
+    cov_wt_vc <- 0.91; label("Power exponent of WT/78.6 on V1 (unitless)") # Luo 2021 Table S1: WT on V1 0.91, RSE 11.5%
+    cov_male_vc <- -0.105; label("Additive fractional shift on V1 for male sex vs the female reference (fraction)") # Luo 2021 Table S1: Sex on V1 -0.105, RSE 45.4%
 
     # Inter-individual variability. Table S1 reports IIV as %CV; converted to
     # log-normal variance via omega^2 = log(CV^2 + 1). No IIV on V2, Q, Km or F1.
     etalcl ~ 0.29607 # Luo 2021 Table S1: IIV CL 58.7% CV -> log(0.587^2 + 1)
     etalvc ~ 0.12766 # Luo 2021 Table S1: IIV V1 36.9% CV -> log(0.369^2 + 1)
     etalvmax ~ 0.37451 # Luo 2021 Table S1: IIV Vmax 67.4% CV -> log(0.674^2 + 1)
-    etalkdes ~ 1.1406 # Luo 2021 Table S1: IIV KDES 145.9% CV -> log(1.459^2 + 1)
+    etalkdecay_vmax ~ 1.1406 # Luo 2021 Table S1: IIV KDES 145.9% CV -> log(1.459^2 + 1)
     etalka ~ 0.1225 # Luo 2021 Table S1: IIV Ka 36.1% CV -> log(0.361^2 + 1)
 
     # Residual error: additive on the log scale (Table S1 'ADD ERR (%CV)' 34.8,
@@ -107,23 +107,23 @@ Luo_2021_daratumumab <- function() {
     #   TVV1 = 5.25 * (WT/78.6)^0.91 * SEXV1
     #     SEXV1 = 1 for female (SEXF = 1), 1 - 0.105 for male (SEXF = 0)
     cl <- exp(lcl + etalcl) *
-      (WT / 78.6)^e_wt_cl *
-      (ALB / 37)^e_alb_cl *
-      (1 + e_igg_cl * (1 - MM_NIGG))
+      (WT / 78.6)^cov_wt_cl *
+      (ALB / 37)^cov_alb_cl *
+      (1 + cov_igg_cl * (1 - MM_NIGG))
     vc <- exp(lvc + etalvc) *
-      (WT / 78.6)^e_wt_vc *
-      (1 + e_male_vc * (1 - SEXF))
+      (WT / 78.6)^cov_wt_vc *
+      (1 + cov_male_vc * (1 - SEXF))
     vp <- exp(lvp)
     q <- exp(lq)
     vmax <- exp(lvmax + etalvmax)
-    kdes <- exp(lkdes + etalkdes)
+    kdecay_vmax <- exp(lkdecay_vmax + etalkdecay_vmax)
     km <- exp(lkm)
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot)
 
     # Time-varying Vmax: first-order decay from the baseline at rate KDES
     # (time since the first dose), representing CD38 target depletion.
-    vmax_t <- vmax * exp(-kdes * t)
+    vmax_t <- vmax * exp(-kdecay_vmax * t)
 
     Cc <- central / vc
 

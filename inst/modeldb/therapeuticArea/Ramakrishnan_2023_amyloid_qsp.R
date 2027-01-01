@@ -179,6 +179,67 @@ Ramakrishnan_2023_amyloid_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "k_app_prod",
+    "k_app_c99",
+    "bace1_emax",
+    "bace1_emax_nc",
+    "bace1_ec50",
+    "bace1_ec50_nc",
+    "k_app_sappa",
+    "k_sappb_cl",
+    "k_c99_abeta",
+    "gsec_ab42_emax",
+    "gsec_ab42_ec50",
+    "gsec_ab40_emax",
+    "gsec_ab40_ec50",
+    "k_c99_cl",
+    "bace1",
+    "activity_gamma_secretase",
+    "k_ab40_cl",
+    "f_ab40_astro",
+    "f_ab40_astro_nc",
+    "f_ab40_degenz",
+    "f_ab40_mglia",
+    "f_ab40_olig",
+    "f_ab40_csf",
+    "f_ab40_csf_nc",
+    "f_ab40_bbb",
+    "f_ab40_bbb_nc",
+    "k_ab42_cl",
+    "f_ab42_astro",
+    "f_ab42_astro_nc",
+    "f_ab42_degenz",
+    "f_ab42_mglia",
+    "f_ab42_olig",
+    "f_ab42_csf",
+    "f_ab42_csf_nc",
+    "f_ab42_bbb",
+    "f_ab42_bbb_nc",
+    "k_ab42_seq",
+    "f_ab42_dilution",
+    "k_olig_cl",
+    "f_olig_astro",
+    "f_olig_degenz",
+    "f_olig_mglia",
+    "f_olig_fib",
+    "f_olig_csf",
+    "f_olig_bbb",
+    "k_fib_degrade",
+    "k_fib_cl",
+    "f_fib_mglia",
+    "f_fib_plaque",
+    "k_plaque_cl",
+    "k_ab40_csf_cl",
+    "k_ab42_csf_cl",
+    "k_olig_csf_cl",
+    "k_ab40_periph",
+    "k_ab42_periph",
+    "k_ab40_pl_cl",
+    "k_ab42_pl_cl",
+    "k_olig_pl_cl"
+  )
+
   ini({
     # ================================================================
     # All values are from the Supplementary Material of Ramakrishnan 2023
@@ -209,7 +270,7 @@ Ramakrishnan_2023_amyloid_qsp <- function() {
     gsec_ab40_ec50 <- fixed(0.97); label("C99 level for half-maximal cleavage to A-beta40 (umol/L)") # Table S2 'gammaSec_C99_toAbeta40_ec50' 0.97
     k_c99_cl <- fixed(0.0508); label("C99 clearance rate C99_clearance_rate_k (1/h)") # Table S2 'C99_clearance_rate_k' 0.0508, Fitted
     bace1 <- fixed(1); label("BACE1 activity, normalized (unitless)") # Table S1 'BACE1' initial amount 1, normalized
-    gsec <- fixed(1); label("Gamma-secretase activity, normalized (unitless)") # Table S1 'gamma_Secretase' initial amount 1, normalized
+    activity_gamma_secretase <- fixed(1); label("Gamma-secretase activity, normalized (unitless)") # Table S1 'gamma_Secretase' initial amount 1, normalized
 
     # ---- A-beta40 monomer, brain ISF ----
     k_ab40_cl <- fixed(0.0834); label("A-beta40 total clearance rate in brain ISF Abeta40M_clearance_rate_k (1/h)") # Table S2 'Abeta40M_clearance_rate_k' 0.0834 (Bateman 2006)
@@ -311,8 +372,8 @@ Ramakrishnan_2023_amyloid_qsp <- function() {
     # C99 -> A-beta flux in mol/h (k_c99_abeta carries mol/umol). As printed,
     # the same mol/h term is subtracted from the umol/L C99 state; at the
     # baseline it is ~1.5e-10 against a C99 turnover of ~0.26 umol/L/h.
-    flux_c99_ab40 <- k_c99_abeta * c99 * gsec_ab40_emax * gsec / (gsec_ab40_ec50 + c99)
-    flux_c99_ab42 <- k_c99_abeta * c99 * gsec_ab42_emax * gsec / (gsec_ab42_ec50 + c99)
+    flux_c99_ab40 <- k_c99_abeta * c99 * gsec_ab40_emax * activity_gamma_secretase / (gsec_ab40_ec50 + c99)
+    flux_c99_ab42 <- k_c99_abeta * c99 * gsec_ab42_emax * activity_gamma_secretase / (gsec_ab42_ec50 + c99)
 
     # ---- APP processing ----
     d/dt(app) <- k_app_prod - flux_app_c99 - k_app_sappa * app

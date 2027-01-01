@@ -79,8 +79,8 @@ entry in `inst/modeldb/specificDrugs/Beredaki_2023_micafungin_clsi.R` and
 | `lkel` | `log(0.693 / 14)` | Results, "In vitro dynamic PK/PD model": in vitro t1/2 = 14 h (9-15 h) with 10% serum; Methods: `t1/2 = 0.693 / k` |
 | `lvc` | `log(0.010)` (FIXED) | Methods, "In vitro PK/PD model": internal compartment of a 10 mL dialysis tube |
 | `fu` | `0.0025` (FIXED) | Methods, "PK/PD analysis": protein binding of 99.75% taken into account; Discussion: 99.75% for micafungin |
-| `tau` | `24` h (FIXED) | Methods: drug added at the corresponding Cmax values once daily; index is fAUC0-24/MIC |
-| `tcmax` | `8` mg/L (FIXED, design) | Figure 4 legend: total Cmax arms 0.25, 1, 4, 8, 16, 32 mg/L; Methods: Cmax range 0.004-32 mg/L |
+| `dosing_interval` | `24` h (FIXED) | Methods: drug added at the corresponding Cmax values once daily; index is fAUC0-24/MIC |
+| `cmax_total` | `8` mg/L (FIXED, design) | Figure 4 legend: total Cmax arms 0.25, 1, 4, 8, 16, 32 mg/L; Methods: Cmax range 0.004-32 mg/L |
 | `d/dt(fauc_0_24) <- fu * Cc * (t < tau)` | n/a | Methods, "PK/PD analysis": index is fAUC0-24/MIC; Methods, "In vitro pharmacokinetics": AUC0-24 by the trapezoidal rule |
 | `kill72 <- emax * ei^hill / (ei^hill + ec50^hill)` | n/a | Methods, "PK/PD analysis": `E = Emax * EI^n / (EI^n + EI50^n)` |
 | `e0` | 4.10 (CLSI) / 4.23 (EUCAST) | **digitised** from Figure 5(a) / 5(b) -- see Assumptions and deviations |
@@ -108,7 +108,7 @@ Only the two 10% serum rows are packaged; see Assumptions and deviations.
 
 The in vitro experiment has no virtual population: each arm is one dialysis tube
 with a defined isolate (fixing `mic`) and a defined target peak concentration
-(fixing `tcmax`). Arms are therefore enumerated deterministically rather than
+(fixing `cmax_total`). Arms are therefore enumerated deterministically rather than
 sampled, and every simulation below is a typical-value (deterministic) solve --
 the models carry no between-subject variability, matching a paper that reports
 none.
@@ -118,10 +118,10 @@ none.
 # (Figure 2: the target peaks are identical at 0, 24 and 48 h). The first dose
 # raises the empty compartment to `tcmax`; each later dose only tops up the
 # fraction lost over the preceding interval.
-make_events <- function(tcmax, kel, vc = 0.010, tau = 24, tmax = 72, dt = 0.5) {
-  first_amt <- tcmax * vc
-  topup_amt <- tcmax * (1 - exp(-kel * tau)) * vc
-  dose_times <- seq(0, tmax - tau, by = tau)
+make_events <- function(cmax_total, kel, vc = 0.010, dosing_interval = 24, tmax = 72, dt = 0.5) {
+  first_amt <- cmax_total * vc
+  topup_amt <- cmax_total * (1 - exp(-kel * dosing_interval)) * vc
+  dose_times <- seq(0, tmax - dosing_interval, by = dosing_interval)
   doses <- data.frame(
     time = dose_times,
     amt = c(first_amt, rep(topup_amt, length(dose_times) - 1L)),
@@ -139,31 +139,31 @@ make_events <- function(tcmax, kel, vc = 0.010, tau = 24, tmax = 72, dt = 0.5) {
 
 # One deterministic arm. `useLinCmt = FALSE` avoids rxode2's ODE->linCmt
 # auto-conversion, which corrupts the dvid->cmt mapping for multi-output models.
-solve_arm <- function(mod, tcmax, mic, kel = 0.693 / 14, ...) {
-  ev <- make_events(tcmax = tcmax, kel = kel, ...)
+solve_arm <- function(mod, cmax_total, mic, kel = 0.693 / 14, ...) {
+  ev <- make_events(cmax_total = cmax_total, kel = kel, ...)
   rxode2::rxSolve(
     mod, ev,
-    params = c(tcmax = tcmax, mic = mic, lkel = log(kel)),
+    params = c(cmax_total = cmax_total, mic = mic, lkel = log(kel)),
     useLinCmt = FALSE, returnType = "data.frame"
   ) |>
-    dplyr::mutate(tcmax_nominal = tcmax, mic_nominal = mic, kel_nominal = kel)
+    dplyr::mutate(tcmax_nominal = cmax_total, mic_nominal = mic, kel_nominal = kel)
 }
 ```
 
 # Simulation and internal consistency
 
-The model carries the PK/PD index twice: `fauc_0_24` integrates `fu * Cc` over the
-first dosing interval, while `fauc24` is the closed form of the same integral
+The model carries the PK/PD index twice: `auc_0_24_unbound` integrates `fu * Cc` over the
+first dosing interval, while `auc24_unbound` is the closed form of the same integral
 (available from `t = 0` so the 72 h endpoint model can drive the whole
 trajectory). They must agree at `t = tau`. This is the single strictest check
 that the dosing amounts, the volume, the elimination rate and the unbound
 fraction are all wired together correctly.
 
 ```{r consistency}
-arm <- solve_arm(mod_clsi, tcmax = 8, mic = 0.008)
+arm <- solve_arm(mod_clsi, cmax_total = 8, mic = 0.008)
 
-integrated <- max(arm$fauc_0_24[arm$time == 24])
-closed_form <- unique(arm$fauc24)
+integrated <- max(arm$auc_0_24_unbound[arm$time == 24])
+closed_form <- unique(arm$auc24_unbound)
 
 c(integrated = integrated, closed_form = closed_form,
   abs_diff = abs(integrated - closed_form))
@@ -173,7 +173,7 @@ stopifnot(abs(integrated - closed_form) < 1e-6)
 
 # The accumulator must freeze after the first interval (index is fAUC0-24, not
 # a running AUC).
-stopifnot(abs(max(arm$fauc_0_24) - integrated) < 1e-9)
+stopifnot(abs(max(arm$auc_0_24_unbound) - integrated) < 1e-9)
 
 # Beredaki 2023's dosing re-spikes to a constant peak; check all three peaks.
 peaks <- vapply(c(0, 24, 48), function(tt) max(arm$Cc[arm$time == tt]), numeric(1))
@@ -191,22 +191,22 @@ the target human micafungin profile (t1/2 15 h, dashed).
 ```{r figure-2}
 pk_arms <- dplyr::bind_rows(
   # Panel (a), absence of serum: fCmax 2 and 20 mg/L, achieved t1/2 9 h
-  solve_arm(mod_clsi, tcmax = 2,  mic = 0.008, kel = 0.693 / 9) |>
+  solve_arm(mod_clsi, cmax_total = 2,  mic = 0.008, kel = 0.693 / 9) |>
     dplyr::mutate(panel = "(a) no serum", arm = "Cmax 2 mg/L, t1/2 9 h (in vitro)"),
-  solve_arm(mod_clsi, tcmax = 20, mic = 0.008, kel = 0.693 / 9) |>
+  solve_arm(mod_clsi, cmax_total = 20, mic = 0.008, kel = 0.693 / 9) |>
     dplyr::mutate(panel = "(a) no serum", arm = "Cmax 20 mg/L, t1/2 9 h (in vitro)"),
-  solve_arm(mod_clsi, tcmax = 2,  mic = 0.008, kel = 0.693 / 15) |>
+  solve_arm(mod_clsi, cmax_total = 2,  mic = 0.008, kel = 0.693 / 15) |>
     dplyr::mutate(panel = "(a) no serum", arm = "Cmax 2 mg/L, t1/2 15 h (target)"),
-  solve_arm(mod_clsi, tcmax = 20, mic = 0.008, kel = 0.693 / 15) |>
+  solve_arm(mod_clsi, cmax_total = 20, mic = 0.008, kel = 0.693 / 15) |>
     dplyr::mutate(panel = "(a) no serum", arm = "Cmax 20 mg/L, t1/2 15 h (target)"),
   # Panel (b), 10% serum: tCmax 1, 4, 8, 16 mg/L, achieved t1/2 14 h
-  solve_arm(mod_clsi, tcmax = 1,  mic = 0.008) |>
+  solve_arm(mod_clsi, cmax_total = 1,  mic = 0.008) |>
     dplyr::mutate(panel = "(b) 10% serum", arm = "tCmax 1 mg/L"),
-  solve_arm(mod_clsi, tcmax = 4,  mic = 0.008) |>
+  solve_arm(mod_clsi, cmax_total = 4,  mic = 0.008) |>
     dplyr::mutate(panel = "(b) 10% serum", arm = "tCmax 4 mg/L"),
-  solve_arm(mod_clsi, tcmax = 8,  mic = 0.008) |>
+  solve_arm(mod_clsi, cmax_total = 8,  mic = 0.008) |>
     dplyr::mutate(panel = "(b) 10% serum", arm = "tCmax 8 mg/L"),
-  solve_arm(mod_clsi, tcmax = 16, mic = 0.008) |>
+  solve_arm(mod_clsi, cmax_total = 16, mic = 0.008) |>
     dplyr::mutate(panel = "(b) 10% serum", arm = "tCmax 16 mg/L")
 )
 
@@ -491,17 +491,17 @@ isolates <- tibble::tribble(
 )
 tcmax_levels <- c(0, 0.25, 1, 4, 8, 16, 32)
 
-tk_grid <- tidyr::crossing(isolates, tcmax = tcmax_levels)
+tk_grid <- tidyr::crossing(isolates, cmax_total = tcmax_levels)
 
 timekill <- dplyr::bind_rows(Map(
   function(iso, mic, tc) {
-    solve_arm(mod_clsi, tcmax = tc, mic = mic, dt = 4) |>
+    solve_arm(mod_clsi, cmax_total = tc, mic = mic, dt = 4) |>
       dplyr::mutate(
         isolate = iso,
         regimen = if (tc == 0) "drug-free control" else paste0("tCmax ", tc, " mg/L")
       )
   },
-  tk_grid$isolate, tk_grid$mic_clsi, tk_grid$tcmax
+  tk_grid$isolate, tk_grid$mic_clsi, tk_grid$cmax_total
 ))
 
 timekill <- timekill |>
@@ -738,7 +738,7 @@ property of the source numbers, not of the packaged model.
   models by overriding `lkel`, as done in the Figure 2 replication above. The
   reported no-serum targets are transcribed in the Source trace table for
   reference.
-- **`tcmax` to fAUC0-24 uses the paper's idealised PK, which is not perfectly
+- **`cmax_total` to fAUC0-24 uses the paper's idealised PK, which is not perfectly
   consistent with its plotted exposures.** The model converts the target peak to
   the index analytically from the reported mono-exponential
   (`fAUC0-24 = fu * tcmax * (1 - exp(-kel * tau)) / kel`), exactly as Methods

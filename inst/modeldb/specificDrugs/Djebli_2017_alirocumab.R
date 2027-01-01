@@ -12,7 +12,7 @@ Djebli_2017_alirocumab <- function() {
     depot = list(analyte = "alirocumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "alirocumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "PCSK9", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "PCSK9", units = "mg", specimen = "plasma", verified = FALSE)
+    target_total = list(analyte = "PCSK9", units = "mg", specimen = "plasma", verified = FALSE)
   )
 
   covariateData <- list(
@@ -86,14 +86,14 @@ Djebli_2017_alirocumab <- function() {
     # ---- Allometric exponents (Djebli 2017 Sect. 3.6 equation; theory-based, FIXED) ----
     # P_i = TVP * (WT / WT_med)^EXP with EXP = 0.75 for CLL and Q and EXP = 1 for Vc. The paper
     # describes these as "theory-based allometric scaling" (i.e., FIXED at the canonical values).
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of WT/85 on linear clearance CL (unitless)")                    # Sect. 3.6 (theory-based allometric scaling on CLL)
-    e_wt_q   <- fixed(0.75); label("Allometric exponent of WT/85 on Q (unitless)")                      # Sect. 3.6 (theory-based allometric scaling on Q)
-    e_wt_vc  <- fixed(1.0);  label("Allometric exponent of WT/85 on Vc (unitless)")                     # Sect. 3.6 (theory-based allometric scaling on Vc)
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of WT/85 on linear clearance CL (unitless)")                    # Sect. 3.6 (theory-based allometric scaling on CLL)
+    cov_wt_q   <- fixed(0.75); label("Allometric exponent of WT/85 on Q (unitless)")                      # Sect. 3.6 (theory-based allometric scaling on Q)
+    cov_wt_vc  <- fixed(1.0);  label("Allometric exponent of WT/85 on Vc (unitless)")                     # Sect. 3.6 (theory-based allometric scaling on Vc)
 
     # ---- Covariate effect: statin coadministration on CLL ----
     # CLL = TVCLL * COV1^STATIN; COV1 = 1.27 with statin coadministration (Table 4 final expanded
     # model). Implemented as a power of CONMED_STATIN: CLL = TVCLL * 1.27^CONMED_STATIN.
-    e_conmed_statin_cl <- 1.27; label("Multiplicative effect of CONMED_STATIN on linear clearance CL; CLL fold-change with statin (unitless)") # Table 4 expanded model column (COV1 STATIN on CLL 1.27, 95% CI 1.10-1.45)
+    cov_conmed_statin_cl <- 1.27; label("Multiplicative effect of CONMED_STATIN on linear clearance CL; CLL fold-change with statin (unitless)") # Table 4 expanded model column (COV1 STATIN on CLL 1.27, 95% CI 1.10-1.45)
 
     # ---- Inter-individual variability (Djebli 2017 Table 4 expanded model) ----
     # Paper reports exponential IIV with CV%; estimate column gives the omega^2 value with
@@ -134,9 +134,9 @@ Djebli_2017_alirocumab <- function() {
     nmol_per_mg     <- 1e6 / mw_alirocumab  # 1 mg = 1e6 / MW nmol ~ 6.939 nmol per mg
 
     # ---- Individual parameters (covariate model: allometric on CLL/Q/Vc, STATIN on CLL) ----
-    cl   <- exp(lcl + etalcl) * (WT / 85)^e_wt_cl * e_conmed_statin_cl^CONMED_STATIN
-    vc   <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc
-    q    <- exp(lq + etalq)   * (WT / 85)^e_wt_q
+    cl   <- exp(lcl + etalcl) * (WT / 85)^cov_wt_cl * cov_conmed_statin_cl^CONMED_STATIN
+    vc   <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc
+    q    <- exp(lq + etalq)   * (WT / 85)^cov_wt_q
     vp   <- exp(lvp)
     ka   <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot)
@@ -154,15 +154,15 @@ Djebli_2017_alirocumab <- function() {
     # central tracks the TOTAL alirocumab amount (free + complex) in nmol.
     # total_target tracks TOTAL PCSK9 concentration (free + complex) in central (nM).
     # ctot is total drug concentration in nM (nmol/L); ttot is total target concentration in nM.
-    ctot <- central / vc
-    ttot <- total_target
+    Cc_total <- central / vc
+    Ctarget_total <- target_total
 
     # Numerically stable discriminant: (Ctot + Ttot + Kss)^2 - 4 Ctot Ttot
     #                                = (Ctot - Ttot)^2 + 2 (Ctot + Ttot) Kss + Kss^2
-    qss_disc <- (ctot - ttot)^2 + 2 * (ctot + ttot) * kss + kss^2
-    complex  <- ((ctot + ttot + kss) - sqrt(qss_disc)) / 2
-    cfree    <- ctot - complex
-    tfree    <- ttot - complex
+    qss_disc <- (Cc_total - Ctarget_total)^2 + 2 * (Cc_total + Ctarget_total) * kss + kss^2
+    complex  <- ((Cc_total + Ctarget_total + kss) - sqrt(qss_disc)) / 2
+    Cc_unbound    <- Cc_total - complex
+    Ctarget_unbound    <- Ctarget_total - complex
 
     # ---- ODE system (Djebli 2017 Sect. 2.3.2 / Sect. 3.2 with QSS) ----
     # depot: SC depot with first-order Ka and bioavailability F1 + LAG (subcutaneous administration).
@@ -173,10 +173,10 @@ Djebli_2017_alirocumab <- function() {
     # total_target: total PCSK9 concentration in central (nM). Synthesised at constant rate ksyn,
     #               free PCSK9 degrades at kdeg * tfree, and complex internalizes at kint * complex.
     d/dt(depot)         <- -ka * depot
-    d/dt(central)       <-  ka * depot - cl * cfree - q * cfree + q * (peripheral1 / vp) - kint * complex * vc
-    d/dt(peripheral1)   <-                            q * cfree - q * (peripheral1 / vp)
-    d/dt(total_target)  <-  ksyn - kdeg * tfree - kint * complex
-    total_target(0)     <-  rbase_target
+    d/dt(central)       <-  ka * depot - cl * Cc_unbound - q * Cc_unbound + q * (peripheral1 / vp) - kint * complex * vc
+    d/dt(peripheral1)   <-                            q * Cc_unbound - q * (peripheral1 / vp)
+    d/dt(target_total)  <-  ksyn - kdeg * Ctarget_unbound - kint * complex
+    target_total(0)     <-  rbase_target
 
     # ---- SC absorption: bioavailability multiplier and lag time on the depot ----
     # SC doses (the marketed regimen) deposit mg of drug in `depot`; convert to nmol via the
@@ -195,8 +195,8 @@ Djebli_2017_alirocumab <- function() {
     # Observation rows in event tables use cmt = "central" for Cc and cmt = "total_target" for Ct;
     # rxode2 maps each endpoint to the right output column based on the cmt of the observation row.
     mw_pcsk9 <- 74000  # PCSK9 mature secreted form, g/mol (UniProt Q8NBP7; see Assumptions)
-    Cc <- ctot * mw_alirocumab / 1e6   # total alirocumab concentration (mg/L)
-    Ct <- ttot * mw_pcsk9     / 1e6   # total PCSK9 concentration       (mg/L)
+    Cc <- Cc_total * mw_alirocumab / 1e6   # total alirocumab concentration (mg/L)
+    Ct <- Ctarget_total * mw_pcsk9     / 1e6   # total PCSK9 concentration       (mg/L)
     Cc ~ add(addSd) + prop(propSd)
     Ct ~ add(addSd_Ct) + prop(propSd_Ct)
   })

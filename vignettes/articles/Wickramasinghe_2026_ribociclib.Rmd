@@ -66,9 +66,9 @@ table collects them.
 | `lka` (Ka) | log(0.52) 1/h | Table 2, theta1, final model |
 | `lvc` (Vp/F) | log(995.61) L | Table 2, theta2 |
 | `lcl_nonmet` (CLp/Fother at 175.26 cm) | log(51.38) L/h | Table 2, theta4 (Table 3 agrees) |
-| `e_ht_cl_nonmet` | 2.04 | Table 2, beta1 |
+| `cov_ht_cl_nonmet` | 2.04 | Table 2, beta1 |
 | `lcl_met` (CLpm at zero 4beta-OHC) | log(3.57) L/h | Table 2, theta5 (Table 3 lists it as theta6) |
-| `e_hydroxycholesterol_4beta_cl_met` | 11.35 L/umol | Table 2, beta2 |
+| `cov_hydroxycholesterol_4beta_cl_met` | 11.35 L/umol | Table 2, beta2 |
 | `lvc_leq803` (Vm) | log(23.39) L | Table 2, theta3 |
 | `lcl_leq803` (CLm) | log(53.14) L/h | Table 2, theta6 (Table 3 lists it as theta5) |
 | `etalka` | log(1 + 1.12^2) = 0.813 | Table 2, IIV of Ka 112% |
@@ -483,9 +483,10 @@ fall between 10 and 60 uM*h.
   residual SDs are `fixed(0)`. Simulations therefore give individual
   predictions without measurement noise. That matches the paper's
   prediction-distribution plots (Figure 4C-D), but not its VPCs (Figure 4A-B),
-  which are not reproduced. The model was fitted to log-transformed
-  concentrations, so if residual values become available they may belong on
-  the log scale.
+  which are not reproduced. The article says log-transformed concentrations
+  were fitted but does not state the scale of the combined error terms, so it
+  is open whether published values would apply to log or linear
+  concentrations.
 * **Molar units.** Doses enter in umol and concentrations are umol/L. The
   parent-to-metabolite flux then transfers one umol of LEQ803 per umol of
   ribociclib metabolised, with no molecular-weight ratio. The paper does not

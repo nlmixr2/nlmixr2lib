@@ -21,7 +21,7 @@ indirect_prec_1cpt_inhi_r0 <- function() {
     lrbase     <- 0.2  ; label("Baseline response prior to drug administration; R0 (not stated)")
     lkin <- 0.48; label("First-order rate constant for transfer of precursor to the response; kin (1/time_unit)")
     lkout <- 0.34; label("First-order rate constant for loss of drug response; kout (1/time_unit)")
-    lkpout <- 0.45 ; label("First order rate constant for loss of precursor; kpout (1/time_unit)")
+    lkout_precursor <- 0.45 ; label("First order rate constant for loss of precursor; kpout (1/time_unit)")
     limax <- log(0.8) ; label("Maximum inhibitory factor attributed to drug; Imax (unitless)")
     lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition; IC50 (conc_unit/vol_unit)")
     lfdepot <- 0.4; label("Bioavailability; F (fraction)")
@@ -34,7 +34,7 @@ indirect_prec_1cpt_inhi_r0 <- function() {
     rbase <- exp(lrbase)
     kin <- exp(lkin)
     kout <- exp(lkout)
-    kpout <- exp(lkpout)
+    kout_precursor <- exp(lkout_precursor)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     fdepot   <- exp(lfdepot)
@@ -45,15 +45,15 @@ indirect_prec_1cpt_inhi_r0 <- function() {
     # rate below, positive for any positive kin, kout and kpout. At any
     # constant concentration the response returns to R0, because the
     # precursor pool adapts, so the drug moves the response only transiently.
-    kpin <- rbase*kout*(kin + kpout)/kin
+    kpin <- rbase*kout*(kin + kout_precursor)/kin
     Cc <-  central/vc
 
     d/dt(depot)      <- -ka*depot
     f(depot)         <- fdepot
     d/dt(central)    <- ka*depot-kel*central
-    precursor1(0) <- kpin/(kin + kpout)
-    d/dt(precursor1)  <- kpin -(kin + kpout)*(1-imax*Cc/(Cc + ic50))*precursor1
-    effect(0) <- kin*kpin/(kout*(kin + kpout))
+    precursor1(0) <- kpin/(kin + kout_precursor)
+    d/dt(precursor1)  <- kpin -(kin + kout_precursor)*(1-imax*Cc/(Cc + ic50))*precursor1
+    effect(0) <- kin*kpin/(kout*(kin + kout_precursor))
     d/dt(effect)   <- kin*(1-imax*Cc/(Cc + ic50))*precursor1-kout*effect
 
     Cc ~ prop(propSd)

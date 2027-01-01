@@ -80,7 +80,7 @@ Li_2023_RC88_simeoni_ovcar3m_mouse_tgi <- function() {
     ltumor_lin_growth <- log(2.99); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table S3: lambda1 = 2.99 mm^3/h (-)
     ldamage_transit <- log(0.0266); label("Transit rate constant of damaged cells K1 (1/h)") # Table S3: K1 = 0.0266 1/h (37.2%)
     ldrug_slope <- log(0.00256); label("Linear drug potency K2 (mL/ug/h)") # Table S3: K2 = 0.00256 mL/ug/h (96.8%)
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table S3: psi = 20 (fixed)
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table S3: psi = 20 (fixed)
 
     # The measured initial tumor volume of each animal was the initial
     # condition of E1 (Methods); treatment started at about 250 mm^3. Override
@@ -115,7 +115,7 @@ Li_2023_RC88_simeoni_ovcar3m_mouse_tgi <- function() {
     # Li 2023 Equation 1. The growth term uses E1 (cycling cells) in both the
     # numerator and the exponential-to-linear switch, as printed.
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
-    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^psi)^(1 / psi)
+    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^pow_growth_switch)^(1 / pow_growth_switch)
     kill <- drugSlope * Cc
 
     d/dt(cycling_cells) <- growth - kill * cycling_cells

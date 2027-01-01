@@ -67,14 +67,14 @@ Ngamprasertwong_2016_propofol_sheep <- function() {
     lvc     <- log(37.7);    label("Maternal central volume of distribution (L)")         # Table 2: Vc = 37.7 (RSE 8.0 percent)
     lq      <- log(1.22);    label("Maternal inter-compartmental clearance (L/min)")       # Table 2: Q = 1.22 (RSE 21.6 percent)
     lvp     <- log(60.8);    label("Maternal peripheral volume of distribution (L)")      # Table 2: Vp = 60.8 (RSE 21.9 percent)
-    lqmf    <- log(0.0138);  label("Maternal-fetal inter-compartmental clearance (L/min)") # Table 2: QM-F = 0.0138 (RSE 26.5 percent); units row in the source PDF lists '(min)' which is a typo for 'L/min' per the Fig 3 caption
+    lq_fetus    <- log(0.0138);  label("Maternal-fetal inter-compartmental clearance (L/min)") # Table 2: QM-F = 0.0138 (RSE 26.5 percent); units row in the source PDF lists '(min)' which is a typo for 'L/min' per the Fig 3 caption
     lvfetus <- log(0.144);   label("Fetal volume of distribution (L)")                # Table 2: VFetus = 0.144 (RSE 6.5 percent)
 
     # Covariate effect (Table 2 equation footer): CL = theta1 * (HR/158)^theta2.
     # Reference HR = 158 beats/min is the population-level normaliser written
     # into the Table 2 equation; the per-subject median HR used as the typical
     # value in the Results narrative is 135 beats/min (see covariateData[[HR]]$notes).
-    e_hr_cl <- 0.764;        label("Power exponent of (HR/158) on maternal CL (unitless)") # Table 2: theta2 = 0.764 (RSE 28.3 percent)
+    cov_hr_cl <- 0.764;        label("Power exponent of (HR/158) on maternal CL (unitless)") # Table 2: theta2 = 0.764 (RSE 28.3 percent)
 
     # IIV (log-normal). NONMEM reports the %CV directly under
     # 'Inter-individual variability (% CV)' in Table 2; the internal
@@ -84,7 +84,7 @@ Ngamprasertwong_2016_propofol_sheep <- function() {
     # corresponding etas are omitted entirely (Przybylowski 2015
     # propofol convention).
     etalcl  ~ 0.046429    # Table 2: omega1^2 (CL) = 21.8 %CV; omega^2 = log(0.218^2 + 1) = 0.046429
-    etalqmf ~ log(1 + 0.665^2)  # Table 2: omega5^2 (QM-F) = 66.5 %CV
+    etalq_fetus ~ log(1 + 0.665^2)  # Table 2: omega5^2 (QM-F) = 66.5 %CV
 
     # Residual error. Ngamprasertwong 2016 Methods Eq (2) describes a
     # combined proportional + additive error model on linear-scale
@@ -100,11 +100,11 @@ Ngamprasertwong_2016_propofol_sheep <- function() {
     # normalised power covariate model; the remaining structural
     # parameters carry no covariate effect (their %CV IIVs were fixed
     # to zero in the source).
-    cl      <- exp(lcl + etalcl) * (HR / 158)^e_hr_cl
+    cl      <- exp(lcl + etalcl) * (HR / 158)^cov_hr_cl
     vc      <- exp(lvc)
     q       <- exp(lq)
     vp      <- exp(lvp)
-    qmf     <- exp(lqmf + etalqmf)
+    q_fetus     <- exp(lq_fetus + etalq_fetus)
     vfetus  <- exp(lvfetus)
 
     # Micro-rate constants for the explicit ODE form. The maternal-fetal
@@ -116,8 +116,8 @@ Ngamprasertwong_2016_propofol_sheep <- function() {
     kel <- cl  / vc
     k12 <- q   / vc
     k21 <- q   / vp
-    k1f <- qmf / vc
-    kf1 <- qmf / vfetus
+    k1f <- q_fetus / vc
+    kf1 <- q_fetus / vfetus
 
     # IV bolus + continuous IV infusion are administered into `central`
     # via the events table. The fetus compartment has no dose input.

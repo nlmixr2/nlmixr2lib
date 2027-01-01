@@ -57,7 +57,20 @@ Fornari_2019_carboplatin_human <- function() {
     "circ_ret",
     "circ_rbc"
   )
-  paper_specific_parameters <- c("lkrep")
+  paper_specific_parameters <- c(
+    "lkrepair_damage",
+    "lkcirc_anc",
+    "lkcirc_mono",
+    "lkcirc_plt",
+    "lkcirc_rbc",
+    "ratio_t2_t1_ret",
+    "ratio_t2_t1_plt",
+    "ratio_kdiff_kprol_cmp",
+    "ratio_kdiff_kprol_mep",
+    "ratio_kdiff_kprol_mpp",
+    "sf_slope_mep_ret",
+    "sf_slope_mep_plt"
+  )
 
   compartmentData <- list(
     central = list(analyte = "carboplatin (free, ultrafilterable)", units = "mg", specimen = "plasma", verified = TRUE),
@@ -218,7 +231,7 @@ Fornari_2019_carboplatin_human <- function() {
 
     # DNA damage (Equation 3), as in the rat
     lkdam <- fixed(log(0.017)); label("DNA-damage formation rate constant kdam (1/h)") # Table 1 human 'k dam' = 0.017, as in the rat
-    lkrep <- fixed(log(0.017)); label("DNA-damage repair rate constant krep (1/h)") # Table 1 human 'k rep' = 0.017, as in the rat
+    lkrepair_damage <- fixed(log(0.017)); label("DNA-damage repair rate constant krep (1/h)") # Table 1 human 'k rep' = 0.017, as in the rat
 
     # Circulating (elimination) rates of mature blood cells, literature values
     lkcirc_anc <- fixed(log(0.1)); label("Neutrophil circulating rate kcircNeut (1/h)") # Table 1 human 'kcircNeut' = 0.1
@@ -244,25 +257,25 @@ Fornari_2019_carboplatin_human <- function() {
     lmtt_ret <- fixed(log(66)); label("Reticulocyte mean transit time MTTRet (h)") # Table 1 human 'MTTRet' = 66
 
     # Steady-state reparameterisation ratios (Equation S7), as in the rat
-    lambda_t2t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (unitless)") # Table 1 human 'lambda1' = 2, as in the rat
-    lambda_t2t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (unitless)") # Table 1 human 'lambda2' = 2, as in the rat
-    lambda_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (unitless)") # Table 1 human 'lambda3' = 1.8, as in the rat
-    lambda_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (unitless)") # Table 1 human 'lambda4' = 1.8, as in the rat
-    lambda_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (unitless)") # Table 1 human 'lambda5' = 1.8, as in the rat
+    ratio_t2_t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (unitless)") # Table 1 human 'lambda1' = 2, as in the rat
+    ratio_t2_t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (unitless)") # Table 1 human 'lambda2' = 2, as in the rat
+    ratio_kdiff_kprol_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (unitless)") # Table 1 human 'lambda3' = 1.8, as in the rat
+    ratio_kdiff_kprol_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (unitless)") # Table 1 human 'lambda4' = 1.8, as in the rat
+    ratio_kdiff_kprol_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (unitless)") # Table 1 human 'lambda5' = 1.8, as in the rat
 
     # Feedback powers (Equations 11-13), as in the rat
-    gamma_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (unitless)") # Table 1 human 'gamma stem' = 0.07, as in the rat
-    gamma_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (unitless)") # Table 1 human 'gamma MatCMP' = 0.6, as in the rat
-    gamma_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (unitless)") # Table 1 human 'gamma MatMEP' = 0.3, as in the rat
-    gamma_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (unitless)") # Table 1 human 'gamma prolTrans' = 0.7, as in the rat
+    pow_feedback_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (unitless)") # Table 1 human 'gamma stem' = 0.07, as in the rat
+    pow_feedback_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (unitless)") # Table 1 human 'gamma MatCMP' = 0.6, as in the rat
+    pow_feedback_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (unitless)") # Table 1 human 'gamma MatMEP' = 0.3, as in the rat
+    pow_feedback_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (unitless)") # Table 1 human 'gamma prolTrans' = 0.7, as in the rat
 
     # Carboplatin cell-kill parameters: rat slopes scaled by IC50 ratios
     # (Equation 10, Table 2 'IC50 scaled value')
     slope_mpp <- fixed(0.79); label("Carboplatin damage-driven kill slope on MPP (1/uM)") # Table 2 human 'SlopeMPP' IC50-scaled = 0.79
     slope_cmp <- fixed(0.57); label("Carboplatin damage-driven kill slope on CMP (1/uM)") # Table 2 human 'SlopeCMP' IC50-scaled = 0.57
     slope_mep <- fixed(0.66); label("Carboplatin damage-driven kill slope on MEP (1/uM)") # Table 2 human 'SlopeMEP' IC50-scaled = 0.66
-    delta_ret <- fixed(2.8); label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (unitless)") # Table 2 human 'delta Ret' = 2.8, as in rat
-    delta_plt <- fixed(0.54); label("Multiplier of SlopeMEP for the proliferative platelet transit cells (unitless)") # Table 2 human 'delta Plt' = 0.54, as in rat
+    sf_slope_mep_ret <- fixed(2.8); label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (unitless)") # Table 2 human 'delta Ret' = 2.8, as in rat
+    sf_slope_mep_plt <- fixed(0.54); label("Multiplier of SlopeMEP for the proliferative platelet transit cells (unitless)") # Table 2 human 'delta Plt' = 0.54, as in rat
 
     # Log-additive residual error: no human values are reported; the rat
     # Table S4 values are carried over (see vignette).
@@ -283,7 +296,7 @@ Fornari_2019_carboplatin_human <- function() {
     vp <- exp(lvp)
     q <- exp(lq)
     kdam <- exp(lkdam)
-    krep <- exp(lkrep)
+    krepair_damage <- exp(lkrepair_damage)
     kcirc_anc <- exp(lkcirc_anc)
     kcirc_mono <- exp(lkcirc_mono)
     kcirc_plt <- exp(lkcirc_plt)
@@ -311,18 +324,18 @@ Fornari_2019_carboplatin_human <- function() {
     t_anc0 <- kcirc_anc * bl_anc / a_anc
     t_mono0 <- kcirc_mono * bl_mono / a_mono
     t_ret0 <- kcirc_ret * bl_ret / a_ret
-    t1_ret0 <- t_ret0 / lambda_t2t1_ret
+    t1_ret0 <- t_ret0 / ratio_t2_t1_ret
     t_plt0 <- kcirc_plt * bl_plt / a_plt
-    t1_plt0 <- t_plt0 / lambda_t2t1_plt
+    t1_plt0 <- t_plt0 / ratio_t2_t1_plt
     ktr_anc <- kcirc_anc * bl_anc / bl_cmp
     ktr_mono <- kcirc_mono * bl_mono / bl_cmp
-    kprol_cmp <- (ktr_anc + ktr_mono) / lambda_cmp
+    kprol_cmp <- (ktr_anc + ktr_mono) / ratio_kdiff_kprol_cmp
     ktr_ret <- a_ret * t1_ret0^2 / (bl_mep * t_ret0)
     ktr_plt <- a_plt * t1_plt0^2 / (bl_mep * t_plt0)
-    kprol_mep <- (ktr_ret + ktr_plt) / lambda_mep
+    kprol_mep <- (ktr_ret + ktr_plt) / ratio_kdiff_kprol_mep
     ktr_cmp <- (ktr_anc + ktr_mono - kprol_cmp) * bl_cmp / bl_mpp
     ktr_mep <- (ktr_ret + ktr_plt - kprol_mep) * bl_mep / bl_mpp
-    kprol_mpp <- (ktr_cmp + ktr_mep) / lambda_mpp
+    kprol_mpp <- (ktr_cmp + ktr_mep) / ratio_kdiff_kprol_mpp
     kprol_ret <- a_ret * (1 - t1_ret0 / t_ret0)
     kprol_plt <- a_plt * (1 - t1_plt0 / t_plt0)
     kstem <- (ktr_cmp + ktr_mep - kprol_mpp) * bl_mpp
@@ -334,18 +347,18 @@ Fornari_2019_carboplatin_human <- function() {
 
     # Feedback functions (Equations 11-13). The 1/2 weights are 'alphaWBC =
     # 0.5' in the Supplementary Model Code.
-    fdbk_stem <- (0.5 * bl_cmp / cmp + 0.5 * bl_mep / mep)^gamma_stem
-    fdbk_mat_cmp <- (0.5 * bl_anc / circ_anc + 0.5 * bl_mono / circ_mono)^gamma_mat_cmp
-    fdbk_mat_mep <- (bl_rbc / circ_rbc)^gamma_mat_mep
-    fdbk_prol_ret <- (0.5 * bl_ret / circ_ret + 0.5 * bl_rbc / circ_rbc)^gamma_prol_trans
-    fdbk_prol_plt <- (bl_plt / circ_plt)^gamma_prol_trans
+    fdbk_stem <- (0.5 * bl_cmp / cmp + 0.5 * bl_mep / mep)^pow_feedback_stem
+    fdbk_mat_cmp <- (0.5 * bl_anc / circ_anc + 0.5 * bl_mono / circ_mono)^pow_feedback_mat_cmp
+    fdbk_mat_mep <- (bl_rbc / circ_rbc)^pow_feedback_mat_mep
+    fdbk_prol_ret <- (0.5 * bl_ret / circ_ret + 0.5 * bl_rbc / circ_rbc)^pow_feedback_prol_trans
+    fdbk_prol_plt <- (bl_plt / circ_plt)^pow_feedback_prol_trans
 
     # Free-carboplatin PK (Zandvliet 2008, Supplementary Text S11)
     d/dt(central) <- -cl / vc * central - q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
 
     # DNA damage (Equation 3)
-    d/dt(damage) <- kdam * Cc - krep * damage
+    d/dt(damage) <- kdam * Cc - krepair_damage * damage
 
     # Progenitors (Equations 1 and 4)
     d/dt(mpp) <- kstem * fdbk_stem + kprol_mpp * (1 - slope_mpp * damage) * mpp -
@@ -367,17 +380,17 @@ Fornari_2019_carboplatin_human <- function() {
     # sensitive transit compartments then one non-proliferative (Equation 7).
     # The T1Plt outflow uses aPlt (Equation 7 prints aRet; see vignette).
     d/dt(precursor1_ret) <- kprol_ret * fdbk_prol_ret * precursor1_ret -
-      delta_ret * slope_mep * kprol_ret * damage * precursor1_ret +
+      sf_slope_mep_ret * slope_mep * kprol_ret * damage * precursor1_ret +
       ktr_ret * mep - a_ret * precursor1_ret
     d/dt(precursor2_ret) <- kprol_ret * fdbk_prol_ret * precursor2_ret -
-      delta_ret * slope_mep * kprol_ret * damage * precursor2_ret +
+      sf_slope_mep_ret * slope_mep * kprol_ret * damage * precursor2_ret +
       a_ret * precursor1_ret - a_ret * precursor2_ret
     d/dt(precursor3_ret) <- a_ret * precursor2_ret - a_ret * precursor3_ret
     d/dt(precursor1_plt) <- kprol_plt * fdbk_prol_plt * precursor1_plt -
-      delta_plt * slope_mep * kprol_plt * damage * precursor1_plt +
+      sf_slope_mep_plt * slope_mep * kprol_plt * damage * precursor1_plt +
       ktr_plt * mep - a_plt * precursor1_plt
     d/dt(precursor2_plt) <- kprol_plt * fdbk_prol_plt * precursor2_plt -
-      delta_plt * slope_mep * kprol_plt * damage * precursor2_plt +
+      sf_slope_mep_plt * slope_mep * kprol_plt * damage * precursor2_plt +
       a_plt * precursor1_plt - a_plt * precursor2_plt
     d/dt(precursor3_plt) <- a_plt * precursor2_plt - a_plt * precursor3_plt
 

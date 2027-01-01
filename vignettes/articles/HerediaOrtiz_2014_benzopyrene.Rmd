@@ -34,7 +34,7 @@ authors fit a deliberately simple **single-compartment toxicokinetic model**
 
 In the simple model, absorbed BaP enters a whole-body pool through
 route-specific first-order absorption. The pool is eliminated at a single rate
-`kb`, and a route-specific fraction `alpha` of that elimination appears in urine
+`kel`, and a route-specific fraction `alpha` of that elimination appears in urine
 as 3-OHBaP (the rest leaves by other routes). The authors parameterised the
 inhalation and dermal routes for the occupational cohort; the published general
 equations (Appendix S1, Eqs. 27-32) also carry oral and intravenous routes,
@@ -135,7 +135,7 @@ single_route <- function(route = c("der", "inh"), D = 1000, tmax = 600) {
   rxode2::rxSolve(mod, ev, returnType = "data.frame")
 }
 
-kb <- 0.19826
+kel <- 0.19826
 alpha_inh <- 0.0399
 alpha_der <- 0.0164
 ```
@@ -163,12 +163,12 @@ body_bolus <- rxode2::rxSolve(
 )
 late <- body_bolus[body_bolus$time %in% c(20, 40), ]
 k_est <- -(log(late$body[2]) - log(late$body[1])) / (40 - 20)
-stopifnot(abs(k_est - kb) < 1e-4)
+stopifnot(abs(k_est - kel) < 1e-4)
 
 # 3. The urinary-rate peak time matches the one-compartment closed form
 #    log(kb/ka)/(kb - ka).
 tpk_der <- der$time[which.max(der$ohbap_urine_rate)]
-tpk_cf <- log(kb / 0.06181) / (kb - 0.06181)
+tpk_cf <- log(kel / 0.06181) / (kel - 0.06181)
 stopifnot(abs(tpk_der - tpk_cf) < 0.5)
 
 # 4. Flip-flop: both absorption rates (ka_der = 0.0618, ka_inh = 0.0484 /h) are
@@ -185,7 +185,7 @@ tibble::tibble(
             "Dermal urinary-rate peak time (h)",
             "Terminal slope of a dermal depot dose = ka_der (1/h)"),
   Model = signif(c(U_der, U_inh, k_est, tpk_der, k_tail), 5),
-  Expected = signif(c(alpha_der * 1000, alpha_inh * 1000, kb, tpk_cf, 0.06181), 5)
+  Expected = signif(c(alpha_der * 1000, alpha_inh * 1000, kel, tpk_cf, 0.06181), 5)
 ) |>
   knitr::kable(caption = "Exact structural checks against the equations and fitted constants.")
 ```
@@ -274,7 +274,7 @@ tibble::tibble(
 The delayed, days-long washout after exposure ends is the model's central
 qualitative result. In this lumped model the persistence is absorption-rate
 limited: both fitted absorption rates are slower than the body elimination rate
-`kb`, so the slowly-emptying depots sustain urinary 3-OHBaP well into the days
+`kel`, so the slowly-emptying depots sustain urinary 3-OHBaP well into the days
 off work (the "flip-flop" terminal slope checked above). This is the simple
 model's counterpart to the PBPK model's explanation -- slow release of retained
 BaP from adipose tissue and lungs -- and it is the behaviour the authors use to
@@ -342,7 +342,7 @@ ggplot(rc, aes(time, rate, colour = Route)) +
   Monte-Carlo / chi-square procedure and reports no inter-individual or residual
   variability, so the packaged model carries no `eta` terms and no residual
   error.
-- **Rate constants are kept on the linear scale.** `ka_inh`, `ka_der` and `kb`
+- **Rate constants are kept on the linear scale.** `ka_inh`, `ka_der` and `kel`
   are fixed mechanistic rate constants reported as point values, not estimated
   population-PK parameters, so they are written on the natural (linear) scale per
   the mechanistic-parameter convention. `checkModelConventions()` emits an

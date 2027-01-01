@@ -42,7 +42,7 @@ The exposure-response models were fitted sequentially: the cycle-1 total AUC
 (AUCtot = Dose / CL, from each patient's empirical Bayes clearance) was
 converted to an unbound AUC (AUCu) with the binding equation (Eq. 1), and the
 logistic models were fitted to those exposures. The packaged exposure-response
-models therefore take the exposure as a data column (`AUCU_LURBINECTEDIN` in
+models therefore take the exposure as a data column (`AUC_LURBINECTEDIN_UNBOUND` in
 ng*h/L or `AUC_LURBINECTEDIN` in ug*h/L), and this vignette derives it from
 the PK model. The paper's Cox model for overall survival (Table 2) is not
 packaged; see Assumptions and deviations.
@@ -73,11 +73,11 @@ str(rxode2::rxode(readModelDb("FernandezTeruel_2022_lurbinectedin"))$population)
 | `lvp` (V2, shallow) | 37.5 L | Table S2 |
 | `lq2` (Q3, deep) | 16.0 L/h | Table S2 |
 | `lvp2` (V3, deep) | 454 L | Table S2 |
-| `e_aag_cl`, `e_alb_cl`, `e_conmed_cyp3a4_inh_cl` | -0.627, 0.746, -0.408 | Table S2; Eq. 3 |
-| `e_aag_vc`, `e_bsa_vc` | -0.992, 0.748 | Table S2; Eq. 2 |
-| `e_aag_vp`, `e_bsa_vp` | -0.653, 0.423 | Table S2; Eq. 6 |
-| `e_aag_vp2`, `e_bsa_vp2`, `e_sexf_vp2` | -0.517, 1.915, -0.244 | Table S2; Eq. 4 |
-| `e_aag_q2`, `e_bsa_q2`, `e_sexf_q2` | -0.578, 0.990, -0.195 | Table S2; Eq. 5 |
+| `cov_aag_cl`, `cov_alb_cl`, `cov_conmed_cyp3a4_inh_cl` | -0.627, 0.746, -0.408 | Table S2; Eq. 3 |
+| `cov_aag_vc`, `cov_bsa_vc` | -0.992, 0.748 | Table S2; Eq. 2 |
+| `cov_aag_vp`, `cov_bsa_vp` | -0.653, 0.423 | Table S2; Eq. 6 |
+| `cov_aag_vp2`, `cov_bsa_vp2`, `cov_sexf_vp2` | -0.517, 1.915, -0.244 | Table S2; Eq. 4 |
+| `cov_aag_q2`, `cov_bsa_q2`, `cov_sexf_q2` | -0.578, 0.990, -0.195 | Table S2; Eq. 5 |
 | IIV CL, V1, V2, V3, Q3 | 49.9, 34.6, 33.4, 39.1, 27.2 %CV | Table S2 |
 | Correlation eta V3 - eta Q3 | 0.770 | Table S2 |
 | `propSd`, `etapropSd` | 31.7 %CV, 59.2 %CV | Table S2 'RV', 'eta RV' |
@@ -262,7 +262,7 @@ expo <- sim |>
   summarise(dose = first(dose), cl = first(cl), fu = first(fu), .groups = "drop") |>
   mutate(
     AUC_LURBINECTEDIN = 1000 * dose / cl, # ug*h/L
-    AUCU_LURBINECTEDIN = 1000 * fu * AUC_LURBINECTEDIN # ng*h/L
+    AUC_LURBINECTEDIN_UNBOUND = 1000 * fu * AUC_LURBINECTEDIN # ng*h/L
   ) |>
   left_join(cohort |> select(id, AAG, ALB, BSA, PLT), by = "id")
 
@@ -270,7 +270,7 @@ expSummary <- data.frame(
   Metric = c("AUCtot (ug*h/L)", "AUCu (ng*h/L)"),
   Simulated = c(
     sprintf("%.0f (%.0f-%.0f)", median(expo$AUC_LURBINECTEDIN), min(expo$AUC_LURBINECTEDIN), max(expo$AUC_LURBINECTEDIN)),
-    sprintf("%.0f (%.0f-%.0f)", median(expo$AUCU_LURBINECTEDIN), min(expo$AUCU_LURBINECTEDIN), max(expo$AUCU_LURBINECTEDIN))
+    sprintf("%.0f (%.0f-%.0f)", median(expo$AUC_LURBINECTEDIN_UNBOUND), min(expo$AUC_LURBINECTEDIN_UNBOUND), max(expo$AUC_LURBINECTEDIN_UNBOUND))
   ),
   Published = c("493 (176-1083)", "1400 (433-3136)")
 )
@@ -281,7 +281,7 @@ knitr::kable(expSummary, caption = "Cycle-1 exposure at 3.2 mg/m^2, median (rang
 # structural error moves these medians by an order of magnitude or more.
 stopifnot(
   abs(log(median(expo$AUC_LURBINECTEDIN) / 493)) < log(1.5),
-  abs(log(median(expo$AUCU_LURBINECTEDIN) / 1400)) < log(2)
+  abs(log(median(expo$AUC_LURBINECTEDIN_UNBOUND) / 1400)) < log(2)
 )
 ```
 
@@ -302,14 +302,14 @@ aucGrid <- seq(0, 4000, by = 20)
 
 ```{r figure-1, fig.width = 7, fig.height = 4}
 orrCurve <- bind_rows(
-  data.frame(AUCU_LURBINECTEDIN = aucGrid, CHEMOTHERAPY_FREE_INTERVAL_LT90D = 1L, stratum = "Resistant"),
-  data.frame(AUCU_LURBINECTEDIN = aucGrid, CHEMOTHERAPY_FREE_INTERVAL_LT90D = 0L, stratum = "Sensitive")
+  data.frame(AUC_LURBINECTEDIN_UNBOUND = aucGrid, CHEMOTHERAPY_FREE_INTERVAL_LT90D = 1L, stratum = "Resistant"),
+  data.frame(AUC_LURBINECTEDIN_UNBOUND = aucGrid, CHEMOTHERAPY_FREE_INTERVAL_LT90D = 0L, stratum = "Sensitive")
 )
 orrCurve$p <- solveRows(
   "FernandezTeruel_2022_lurbinectedin_orr",
-  orrCurve[, c("AUCU_LURBINECTEDIN", "CHEMOTHERAPY_FREE_INTERVAL_LT90D")]
+  orrCurve[, c("AUC_LURBINECTEDIN_UNBOUND", "CHEMOTHERAPY_FREE_INTERVAL_LT90D")]
 )$prob_orr_central
-ggplot(orrCurve, aes(AUCU_LURBINECTEDIN, p)) +
+ggplot(orrCurve, aes(AUC_LURBINECTEDIN_UNBOUND, p)) +
   geom_line(colour = "blue") +
   facet_wrap(~stratum) +
   coord_cartesian(xlim = c(0, 3000), ylim = c(0, 1)) +
@@ -329,7 +329,7 @@ estimates.
 orrAt <- function(auc, ctfi) {
   solveRows(
     "FernandezTeruel_2022_lurbinectedin_orr",
-    data.frame(AUCU_LURBINECTEDIN = auc, CHEMOTHERAPY_FREE_INTERVAL_LT90D = ctfi)
+    data.frame(AUC_LURBINECTEDIN_UNBOUND = auc, CHEMOTHERAPY_FREE_INTERVAL_LT90D = ctfi)
   )$prob_orr_central
 }
 pmaxSens <- orrAt(1e5, 0L)
@@ -363,7 +363,7 @@ EC50 561 ug*h/L on AUCtot would give about 1% at the B-005 median AUCtot of
 read the two Table 1 rows as swapped.
 
 ```{r figure-3a, fig.width = 7, fig.height = 4}
-neuCurve <- data.frame(AUCU_LURBINECTEDIN = aucGrid)
+neuCurve <- data.frame(AUC_LURBINECTEDIN_UNBOUND = aucGrid)
 neuCurve$packaged <- solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", neuCurve)$prob_neutropenia_grade4
 neuCurve$asPrinted <- plogis(-10 + 9.28 * aucGrid / (65.4 + aucGrid))
 neuCurve |>
@@ -372,7 +372,7 @@ neuCurve |>
     packaged = "Packaged (Emax 11.4, EC50 561)",
     asPrinted = "Table 1 AUCu row as printed (Emax 9.28, EC50 65.4)"
   )) |>
-  ggplot(aes(AUCU_LURBINECTEDIN, p, linetype = Parameters)) +
+  ggplot(aes(AUC_LURBINECTEDIN_UNBOUND, p, linetype = Parameters)) +
   geom_line(colour = "blue") +
   geom_vline(xintercept = 1714, colour = "darkred", linetype = "dashed") +
   coord_cartesian(ylim = c(0, 1)) +
@@ -385,7 +385,7 @@ neuCurve |>
 
 ```{r neutropenia-checks}
 neuAt <- function(auc) {
-  solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", data.frame(AUCU_LURBINECTEDIN = auc))$prob_neutropenia_grade4
+  solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", data.frame(AUC_LURBINECTEDIN_UNBOUND = auc))$prob_neutropenia_grade4
 }
 at20 <- uniroot(function(a) neuAt(a) - 0.20, c(200, 4000))$root
 at20printed <- uniroot(function(a) plogis(-10 + 9.28 * a / (65.4 + a)) - 0.20, c(1, 4000))$root
@@ -414,9 +414,9 @@ Figure 3b plots the AUCu model at the reference covariates (platelets 243 x
 
 ```{r figure-3b, fig.width = 7, fig.height = 4}
 refCov <- data.frame(PLT = 243, BSA = 1.75, ALB = 40)
-pltCurve <- cbind(data.frame(AUCU_LURBINECTEDIN = aucGrid), refCov)
+pltCurve <- cbind(data.frame(AUC_LURBINECTEDIN_UNBOUND = aucGrid), refCov)
 pltCurve$p <- solveRows("FernandezTeruel_2022_lurbinectedin_plt_decrease", pltCurve)$prob_plt_decrease
-ggplot(pltCurve, aes(AUCU_LURBINECTEDIN, p)) +
+ggplot(pltCurve, aes(AUC_LURBINECTEDIN_UNBOUND, p)) +
   geom_line(colour = "blue") +
   coord_cartesian(ylim = c(0, 1)) +
   labs(
@@ -424,8 +424,8 @@ ggplot(pltCurve, aes(AUCU_LURBINECTEDIN, p)) +
     caption = "Replicates Figure 3b of Fernandez-Teruel 2022 (reference covariates)."
   )
 stopifnot(
-  abs(pltCurve$p[pltCurve$AUCU_LURBINECTEDIN == 0] - plogis(-4.61)) < 1e-6,
-  abs(pltCurve$p[pltCurve$AUCU_LURBINECTEDIN == 4000] - 0.246) < 0.005
+  abs(pltCurve$p[pltCurve$AUC_LURBINECTEDIN_UNBOUND == 0] - plogis(-4.61)) < 1e-6,
+  abs(pltCurve$p[pltCurve$AUC_LURBINECTEDIN_UNBOUND == 4000] - 0.246) < 0.005
 )
 ```
 
@@ -437,7 +437,7 @@ uncentred the AUCtot model would predict a third of the AUCu model's risk.
 ```{r plt-auctot-centring}
 pU <- solveRows(
   "FernandezTeruel_2022_lurbinectedin_plt_decrease",
-  cbind(data.frame(AUCU_LURBINECTEDIN = 1400), refCov)
+  cbind(data.frame(AUC_LURBINECTEDIN_UNBOUND = 1400), refCov)
 )$prob_plt_decrease
 pT <- solveRows(
   "FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot",
@@ -466,10 +466,10 @@ sdlog <- (log(3136) - log(433)) / (2 * qnorm(1 - 0.5 / 99))
 aucB005 <- qlnorm(ppoints(99), log(1400), sdlog)
 doseLevels <- c(3.2, 2.6, 2.0)
 dr <- lapply(doseLevels, function(d) {
-  cv <- cbind(data.frame(AUCU_LURBINECTEDIN = aucB005 * d / 3.2), refCov)
+  cv <- cbind(data.frame(AUC_LURBINECTEDIN_UNBOUND = aucB005 * d / 3.2), refCov)
   data.frame(
     Dose = sprintf("%.1f mg/m^2", d),
-    neutropenia = mean(solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", cv["AUCU_LURBINECTEDIN"])$prob_neutropenia_grade4),
+    neutropenia = mean(solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", cv["AUC_LURBINECTEDIN_UNBOUND"])$prob_neutropenia_grade4),
     thrombocytopenia = mean(solveRows("FernandezTeruel_2022_lurbinectedin_plt_decrease", cv)$prob_plt_decrease)
   )
 }) |> bind_rows()
@@ -507,13 +507,13 @@ of the flat-dosing effect, not the absolute rates.
 ```{r flat-dosing}
 flat <- expo |>
   mutate(
-    AUCU_flat = AUCU_LURBINECTEDIN * 5.6 / dose,
+    AUCU_flat = AUC_LURBINECTEDIN_UNBOUND * 5.6 / dose,
     group = ifelse(BSA < 1.64, "BSA < 1.64 m^2", "BSA >= 1.64 m^2")
   )
-flat$p_bsa <- solveRows("FernandezTeruel_2022_lurbinectedin_plt_decrease", flat[, c("AUCU_LURBINECTEDIN", "PLT", "BSA", "ALB")])$prob_plt_decrease
+flat$p_bsa <- solveRows("FernandezTeruel_2022_lurbinectedin_plt_decrease", flat[, c("AUC_LURBINECTEDIN_UNBOUND", "PLT", "BSA", "ALB")])$prob_plt_decrease
 flat$p_flat <- solveRows(
   "FernandezTeruel_2022_lurbinectedin_plt_decrease",
-  flat |> transmute(AUCU_LURBINECTEDIN = AUCU_flat, PLT, BSA, ALB)
+  flat |> transmute(AUC_LURBINECTEDIN_UNBOUND = AUCU_flat, PLT, BSA, ALB)
 )$prob_plt_decrease
 flatTab <- flat |>
   group_by(group) |>
@@ -539,13 +539,13 @@ but its formula is not printed, so only the two probability curves are shown.
 
 ```{r figure-4, fig.width = 7, fig.height = 4}
 fig4 <- bind_rows(
-  orrCurve |> transmute(AUCU_LURBINECTEDIN, stratum, Endpoint = "Response", p),
+  orrCurve |> transmute(AUC_LURBINECTEDIN_UNBOUND, stratum, Endpoint = "Response", p),
   bind_rows(
-    neuCurve |> transmute(AUCU_LURBINECTEDIN, stratum = "Resistant", Endpoint = "Neutropenia G4", p = packaged),
-    neuCurve |> transmute(AUCU_LURBINECTEDIN, stratum = "Sensitive", Endpoint = "Neutropenia G4", p = packaged)
+    neuCurve |> transmute(AUC_LURBINECTEDIN_UNBOUND, stratum = "Resistant", Endpoint = "Neutropenia G4", p = packaged),
+    neuCurve |> transmute(AUC_LURBINECTEDIN_UNBOUND, stratum = "Sensitive", Endpoint = "Neutropenia G4", p = packaged)
   )
 )
-ggplot(fig4, aes(AUCU_LURBINECTEDIN, p, colour = Endpoint)) +
+ggplot(fig4, aes(AUC_LURBINECTEDIN_UNBOUND, p, colour = Endpoint)) +
   geom_line() +
   geom_vline(xintercept = c(617, 1400, 2306), linetype = "dotted") +
   geom_vline(xintercept = 1714, colour = "darkred", linetype = "dashed") +

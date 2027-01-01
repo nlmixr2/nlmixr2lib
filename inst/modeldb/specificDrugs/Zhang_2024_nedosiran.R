@@ -97,6 +97,8 @@ Zhang_2024_nedosiran <- function() {
     notes = "PK: 1978 plasma nedosiran concentrations from 143 participants across PHYOX1, PHYOX2, PHYOX3, PHYOX5 and PHYOX6. PD: 588 24-h urinary oxalate observations from the 46 PH1 patients in PHYOX1, PHYOX2 and PHYOX3 (adjusted per 1.73 m^2 body surface area in participants aged <18 years). Placebo-arm PD data (n = 11) were excluded after showing no apparent change in 24-h Uox for up to 28 weeks. 13.1% of PK observations were below the 1.0 ng/mL LLOQ and were excluded. Baseline demographics are tabulated in Supporting Information Table S1, which was not available when this model was built. Estimation: NONMEM VII level 4.0 with PsN 5.0.0; standard errors by importance sampling."
   )
 
+  paper_specific_parameters <- c("logitf_absorption_slow")
+
   ini({
     # ==========================================================================
     # Disposition -- Zhang 2024 Table 1 (POP-PK model parameter estimates).
@@ -126,19 +128,19 @@ Zhang_2024_nedosiran <- function() {
     # values stay inside (0, 1); see the etalogitffo comment for the evidence
     # that the paper estimated it on a bounded scale too.
     # ==========================================================================
-    logitffo <- qlogis(0.698) ; label("Logit of FR1, the fraction of dose absorbed via the slow pathway (unitless)")  # Table 1: FR1 = 69.80% (%RSE 1.3)
-    lka1     <- log(0.22)     ; label("Slow-pathway transit rate constant ka1 at 70 kg, non-PH1 (1/h)")                  # Table 1: ka1 = 0.22 1/h (%RSE 4.9)
-    lka2     <- log(16.7)     ; label("Fast-pathway transit rate constant ka2 at 70 kg (1/h)")                           # Table 1: ka2 = 16.7 1/h (%RSE 2.5)
+    logitf_absorption_slow <- qlogis(0.698) ; label("Logit of FR1, the fraction of dose absorbed via the slow pathway (unitless)")  # Table 1: FR1 = 69.80% (%RSE 1.3)
+    lktr     <- log(0.22)     ; label("Slow-pathway transit rate constant ka1 at 70 kg, non-PH1 (1/h)")                  # Table 1: ka1 = 0.22 1/h (%RSE 4.9)
+    lktr_depot2     <- log(16.7)     ; label("Fast-pathway transit rate constant ka2 at 70 kg (1/h)")                           # Table 1: ka2 = 16.7 1/h (%RSE 2.5)
 
     # ==========================================================================
     # Covariate effects -- Zhang 2024 Table 1.
     # ==========================================================================
-    e_wt_cl       <- fixed(0.75) ; label("Allometric exponent for WT on CL/F and Q/F (unitless)")            # Table 1: "Exponent for WT on CL/F and Q/F" = 0.75 FIX
-    e_wt_vc       <- fixed(1)    ; label("Allometric exponent for WT on Vc/F and Vp/F (unitless)")           # Table 1: "Exponent for WT on Vc/F and Vp/F" = 1 FIX
-    e_crcl_cl     <- 0.87        ; label("Exponent for eGFR on CL/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.87 (%RSE 17.5)
-    e_crcl_vc     <- 0.19        ; label("Exponent for eGFR on Vc/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.19 (%RSE 18.0)
-    e_wt_ka       <- 0.83        ; label("Allometric exponent for WT on ka1 and ka2 (unitless)")             # Table 1: "Exponent for WT on ka1 and ka2" = 0.83 (%RSE 11.5)
-    e_dis_ph1_ka1 <- 1.54        ; label("Multiplicative effect of PH1 disease status on ka1 (unitless)")    # Table 1: "Covariate effect of PH1 on ka1" = 1.54 (%RSE 7.8)
+    cov_wt_cl       <- fixed(0.75) ; label("Allometric exponent for WT on CL/F and Q/F (unitless)")            # Table 1: "Exponent for WT on CL/F and Q/F" = 0.75 FIX
+    cov_wt_vc       <- fixed(1)    ; label("Allometric exponent for WT on Vc/F and Vp/F (unitless)")           # Table 1: "Exponent for WT on Vc/F and Vp/F" = 1 FIX
+    cov_crcl_cl     <- 0.87        ; label("Exponent for eGFR on CL/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.87 (%RSE 17.5)
+    cov_crcl_vc     <- 0.19        ; label("Exponent for eGFR on Vc/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.19 (%RSE 18.0)
+    cov_wt_ka       <- 0.83        ; label("Allometric exponent for WT on ka1 and ka2 (unitless)")             # Table 1: "Exponent for WT on ka1 and ka2" = 0.83 (%RSE 11.5)
+    cov_dis_ph1_ktr <- 1.54        ; label("Multiplicative effect of PH1 disease status on ka1 (unitless)")    # Table 1: "Covariate effect of PH1 on ka1" = 1.54 (%RSE 7.8)
 
     # ==========================================================================
     # Pharmacodynamics -- Zhang 2024 Table 2 (POP-PKPD model parameter
@@ -179,8 +181,8 @@ Zhang_2024_nedosiran <- function() {
     # vignette's "Recovering the variability scale" section.
     # ==========================================================================
     etalvc      ~ 0.271^2   # Table 1: BSV Vc/F  = 27.1 %CV (%RSE 11.1, shrinkage 20.6%)
-    etalka1     ~ 0.421^2   # Table 1: BSV ka1   = 42.1 %CV (%RSE  9.5, shrinkage 16.3%)
-    etalka2     ~ 0.276^2   # Table 1: BSV ka2   = 27.6 %CV (%RSE  7.5, shrinkage 13.3%)
+    etalktr     ~ 0.421^2   # Table 1: BSV ka1   = 42.1 %CV (%RSE  9.5, shrinkage 16.3%)
+    etalktr_depot2     ~ 0.276^2   # Table 1: BSV ka2   = 27.6 %CV (%RSE  7.5, shrinkage 13.3%)
     etalvmax    ~ 0.353^2   # Table 1: BSV Vmax  = 35.3 %CV (%RSE 14.8, shrinkage  9.2%)
 
     # Table 1: BSV FR1 = 0.35 "(additive)" (%RSE 12.6, shrinkage 30.2%). Read as
@@ -188,7 +190,7 @@ Zhang_2024_nedosiran <- function() {
     # added directly to FR1 = 0.698 would put ~22% of subjects outside [0, 1]
     # and send the fast-pathway fraction (1 - FR1) negative. Carried here on the
     # logit scale, giving FR1 5th-95th percentiles of 0.565 to 0.804.
-    etalogitffo ~ 0.35^2
+    etalogitf_absorption_slow ~ 0.35^2
 
     etalrbase     ~ 0.317^2  # Table 2: BSV baseline 24-h Uox = 31.7 %CV (%RSE  9.3, shrinkage  4.9%)
     etalic50      ~ 0.86^2   # Table 2: BSV IC50              = 86   %CV (%RSE 15.5, shrinkage 28.3%)
@@ -206,7 +208,7 @@ Zhang_2024_nedosiran <- function() {
     # ==========================================================================
     # Residual unexplained variability.
     # ==========================================================================
-    propSd    <- 0.277 ; label("Proportional residual error on plasma nedosiran (fraction)")   # Table 1: proportional RUV = 27.70% (%RSE 5.2); Results 3.2: "an additive error model on the log-scale ... equates to a proportional RUV on the normal scale"
+    expSd    <- 0.277 ; label("Residual SD on the log scale, plasma nedosiran (unitless)")   # Table 1: proportional RUV = 27.70% (%RSE 5.2); Results 3.2: "an additive error model on the log-scale ..."
     addSd_uox <- 205   ; label("Additive residual error on 24-h urinary oxalate (umol/24 h)")  # Table 2: additive RUV = 205 umol/24 h SD (%RSE 8.7)
   })
 
@@ -219,10 +221,10 @@ Zhang_2024_nedosiran <- function() {
     #    eGFR acts on CL/F and Vc/F only; Q/F and Vp/F carry weight alone.
     #    No BSV was estimated on CL/F, Q/F, Vp/F or KM (Table 1).
     # ------------------------------------------------------------------------
-    cl   <- exp(lcl)             * (WT / 70)^e_wt_cl * (CRCL / 90)^e_crcl_cl
-    vc   <- exp(lvc + etalvc)    * (WT / 70)^e_wt_vc * (CRCL / 90)^e_crcl_vc
-    q    <- exp(lq)              * (WT / 70)^e_wt_cl
-    vp   <- exp(lvp)             * (WT / 70)^e_wt_vc
+    cl   <- exp(lcl)             * (WT / 70)^cov_wt_cl * (CRCL / 90)^cov_crcl_cl
+    vc   <- exp(lvc + etalvc)    * (WT / 70)^cov_wt_vc * (CRCL / 90)^cov_crcl_vc
+    q    <- exp(lq)              * (WT / 70)^cov_wt_cl
+    vp   <- exp(lvp)             * (WT / 70)^cov_wt_vc
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm)
 
@@ -233,9 +235,9 @@ Zhang_2024_nedosiran <- function() {
     #    ffo is FR1, the slow-pathway dose fraction; 1 - ffo goes to the fast
     #    pathway (Figure 3).
     # ------------------------------------------------------------------------
-    ka1 <- exp(lka1 + etalka1) * (WT / 70)^e_wt_ka * e_dis_ph1_ka1^DIS_PH1
-    ka2 <- exp(lka2 + etalka2) * (WT / 70)^e_wt_ka
-    ffo <- expit(logitffo + etalogitffo)
+    ktr <- exp(lktr + etalktr) * (WT / 70)^cov_wt_ka * cov_dis_ph1_ktr^DIS_PH1
+    ktr_depot2 <- exp(lktr_depot2 + etalktr_depot2) * (WT / 70)^cov_wt_ka
+    f_absorption_slow <- expit(logitf_absorption_slow + etalogitf_absorption_slow)
 
     # ------------------------------------------------------------------------
     # 3. PD parameters. kin is not estimated directly: Figure 3 defines the
@@ -264,7 +266,8 @@ Zhang_2024_nedosiran <- function() {
 
     # Inhibitory effect driven by the effect-compartment concentration
     # (Figure 3): Eff = Imax * Ceff^gamma / (Ceff^gamma + IC50^gamma).
-    eff <- imax * effect^hill / (effect^hill + ic50^hill)
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    eff <- imax * max(effect, 0)^hill / (max(effect, 0)^hill + ic50^hill)
 
     # ------------------------------------------------------------------------
     # 5. ODE system (Zhang 2024 Figure 3).
@@ -274,15 +277,15 @@ Zhang_2024_nedosiran <- function() {
     #    Central eliminates in parallel by linear CL/F and by a
     #    Michaelis-Menten pathway (liver ASGPR-mediated uptake, Discussion).
     # ------------------------------------------------------------------------
-    d/dt(depot1)      <- -ka1 * depot1
-    d/dt(transit1)    <-  ka1 * depot1 - ka1 * transit1
+    d/dt(depot1)      <- -ktr * depot1
+    d/dt(transit1)    <-  ktr * depot1 - ktr * transit1
 
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(transit2)    <-  ka2 * depot2   - ka2 * transit2
-    d/dt(transit3)    <-  ka2 * transit2 - ka2 * transit3
-    d/dt(transit4)    <-  ka2 * transit3 - ka2 * transit4
+    d/dt(depot2)      <- -ktr_depot2 * depot2
+    d/dt(transit2)    <-  ktr_depot2 * depot2   - ktr_depot2 * transit2
+    d/dt(transit3)    <-  ktr_depot2 * transit2 - ktr_depot2 * transit3
+    d/dt(transit4)    <-  ktr_depot2 * transit3 - ktr_depot2 * transit4
 
-    d/dt(central)     <-  ka1 * transit1 + ka2 * transit4 -
+    d/dt(central)     <-  ktr * transit1 + ktr_depot2 * transit4 -
                           kel * central - k12 * central + k21 * peripheral1 -
                           vmax * Cc / (km + Cc)
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
@@ -299,14 +302,14 @@ Zhang_2024_nedosiran <- function() {
     #    supplied as two records at the same time with the same amt, one to
     #    depot1 and one to depot2 (the Baverel 2015 tralokinumab idiom).
     # ------------------------------------------------------------------------
-    f(depot1) <- ffo
-    f(depot2) <- 1 - ffo
+    f(depot1) <- f_absorption_slow
+    f(depot2) <- 1 - f_absorption_slow
 
     # ------------------------------------------------------------------------
     # 7. Observations.
     # ------------------------------------------------------------------------
     uox <- oxalate_urine
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     uox ~ add(addSd_uox)
   })
 }

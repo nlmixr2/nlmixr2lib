@@ -531,10 +531,84 @@ LlanosPaez_2021_danirixin <- function() {
     notes = "Phase II randomised placebo-controlled trial NCT02130193 (Lazaar 2018). Baseline characteristics from Table II: FEV1 1.77 L in both arms; FVC 3.28 and 3.39 L. 75 patients (81 percent) reported up to week 52; 18 stopped filling in the diary after a median of 131 days. PK data were not used in the analysis. Female percentage derived from 22 + 23 males of 93."
   )
 
+  paper_specific_parameters <- c(
+    "ltr_danirixin",
+    "ltr_pbo",
+    "rmax_danirixin",
+    "rmax_pbo",
+    "lmet_start",
+    "lmet_end",
+    "a_exact1",
+    "b1_exact1",
+    "db2_exact1",
+    "db3_exact1",
+    "db4_exact1",
+    "a_exact2",
+    "b1_exact2",
+    "db2_exact2",
+    "db3_exact2",
+    "db4_exact2",
+    "a_exact3",
+    "b1_exact3",
+    "db2_exact3",
+    "db3_exact3",
+    "a_exact4",
+    "b1_exact4",
+    "db2_exact4",
+    "db3_exact4",
+    "db4_exact4",
+    "a_exact5",
+    "b1_exact5",
+    "db2_exact5",
+    "db3_exact5",
+    "db4_exact5",
+    "a_exact6",
+    "b1_exact6",
+    "db2_exact6",
+    "db3_exact6",
+    "db4_exact6",
+    "a_exact7",
+    "b1_exact7",
+    "db2_exact7",
+    "db3_exact7",
+    "db4_exact7",
+    "a_exact8",
+    "b1_exact8",
+    "db2_exact8",
+    "db3_exact8",
+    "a_exact9",
+    "b1_exact9",
+    "db2_exact9",
+    "db3_exact9",
+    "db4_exact9",
+    "a_exact10",
+    "b1_exact10",
+    "db2_exact10",
+    "db3_exact10",
+    "a_exact11",
+    "b1_exact11",
+    "db2_exact11",
+    "db3_exact11",
+    "a_exact12",
+    "b1_exact12",
+    "db2_exact12",
+    "db3_exact12",
+    "db4_exact12",
+    "a_exact13",
+    "b1_exact13",
+    "db2_exact13",
+    "db3_exact13",
+    "db4_exact13",
+    "a_exact14",
+    "b1_exact14",
+    "db2_exact14",
+    "db3_exact14"
+  )
+
   ini({
     # Latent disease-status variable psi (Table S2, step-function rows; the
     # mean of psi at baseline is the identifiability anchor of the IRT scale).
-    psi0 <- fixed(0)
+    rbase_latent_disease <- fixed(0)
     label("Typical baseline latent disease status psi_0 (unitless)") # Methods 'Longitudinal Model': baseline mean held at 0; Table S1 'Psi at time = 0' = 0
 
     # Time of response TR (log-normal) and maximum response RMAX (additive)
@@ -722,7 +796,7 @@ LlanosPaez_2021_danirixin <- function() {
     label("EXACT item 14 (scared or worried): increment from the difficulty of a score of 2 or more to that of 3 or more (unitless)") # Table S1 DIF3_i14 = 2.41 (SE 0.25)
 
     # Inter-individual variability (Table S2 omega^2 columns, variances).
-    etapsi0 ~ 1.54 # Table S2 omega^2 of the baseline latent variable = 1.54 (RSE 0.11), both arms
+    etarbase_latent_disease ~ 1.54 # Table S2 omega^2 of the baseline latent variable = 1.54 (RSE 0.11), both arms
     etaltr_danirixin ~ 1.71 # Table S2 drug-arm omega^2 of TR = 1.71 (RSE 0.23), exponential
     etaltr_pbo ~ 4.02 # Table S2 placebo-arm omega^2 of TR = 4.02 (RSE 0.16), exponential
     etarmax_danirixin ~ 1.35 # Table S2 drug-arm omega^2 of RMAX = 1.35 (RSE 0.15), additive
@@ -733,7 +807,7 @@ LlanosPaez_2021_danirixin <- function() {
 
   model({
     # Latent disease status: step function (Eq. 7) with arm-specific TR and RMAX.
-    psi_base <- psi0 + etapsi0
+    psi_base <- rbase_latent_disease + etarbase_latent_disease
     tr_danirixin <- exp(ltr_danirixin + etaltr_danirixin)
     tr_pbo <- exp(ltr_pbo + etaltr_pbo)
     rmax_i_danirixin <- rmax_danirixin + etarmax_danirixin

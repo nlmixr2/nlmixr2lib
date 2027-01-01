@@ -14,6 +14,7 @@ source_aliases:
 example_models:
 - Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp.R
 - Liu_2022_nifedipine.R
+- FDA_2010_olmesartan_sbp.R
 notes: 'Not an ODE state, so no `compartmentData` entry is required. Used for any
   directly modelled drug-induced change in SBP in mmHg, whether a steady-state trough
   delta or a concentration-driven time course; the sign convention (negative = lowering)

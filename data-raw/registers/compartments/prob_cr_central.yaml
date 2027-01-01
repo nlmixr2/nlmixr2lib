@@ -5,6 +5,7 @@ role: Probability (0..1) that a patient achieves a complete response or better (
   in a static landmark exposure-response logistic model. The complete-response counterpart
   of `prob_orr_central`.
 example_models:
+- Yin_2021_pexidartinib_orr.R
 - Connarn_2023_idecabtageneVicleucel_cr.R
 - Sathe_2025b_sacituzumab_cr.R
 - Sinnollareddy_2026_epcoritamab_cr.R

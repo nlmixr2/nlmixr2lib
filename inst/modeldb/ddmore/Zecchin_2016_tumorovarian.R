@@ -24,7 +24,7 @@ Zecchin_2016_tumorovarian <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkd1")
+  paper_specific_parameters <- c("lkkill_gemcitabine", "libase")
 
   compartmentData <- list(
     tumor_size = list(analyte = "tumour size", units = NA_character_, specimen = "not applicable", verified = FALSE)
@@ -68,8 +68,8 @@ Zecchin_2016_tumorovarian <- function() {
     # in the correlation matrix). The values are extracted as published; see
     # vignette Errata for context.
     lkgrow     <- log(0.611);  label("Tumour growth rate constant; internal /1000 scaling (1/day)")    # Output_real_SLD.lst FINAL TH1 = 6.11E-01
-    lkd0    <- log(0.0497); label("Carboplatin-related tumour death rate constant; per AUC_CARBO unit, internal /1000 scaling (not stated)") # Output_real_SLD.lst FINAL TH2 = 4.97E-02
-    lkd1    <- log(0.0164); label("Gemcitabine-related tumour death rate constant; per AUC_GEM unit, internal /100 scaling (not stated)")    # Output_real_SLD.lst FINAL TH3 = 1.64E-02
+    lkkill_carboplatin    <- log(0.0497); label("Carboplatin-related tumour death rate constant; per AUC_CARBO unit, internal /1000 scaling (not stated)") # Output_real_SLD.lst FINAL TH2 = 4.97E-02
+    lkkill_gemcitabine    <- log(0.0164); label("Gemcitabine-related tumour death rate constant; per AUC_GEM unit, internal /100 scaling (not stated)")    # Output_real_SLD.lst FINAL TH3 = 1.64E-02
     libase  <- log(0.0713); label("Baseline SLD; converted to mm via internal *1000 scaling (m)")    # Output_real_SLD.lst FINAL TH4 = 7.13E-02
     addSd_tumor_size <- 18.4 ; label("Additive residual error on SLD (mm)")  # Output_real_SLD.lst FINAL TH5 = 1.84E+01
 
@@ -87,8 +87,8 @@ Zecchin_2016_tumorovarian <- function() {
     # single random effect (etalkd0_kd1) per the source $PK block, which
     # writes KD0 = THETA(2)*EXP(ETA(2)) and KD1 = THETA(3)*EXP(ETA(2)).
     kgrow    <- exp(lkgrow + etalkgrow)
-    kd0   <- exp(lkd0 + etalkd0_kd1)
-    kd1   <- exp(lkd1 + etalkd0_kd1)
+    kkill_carboplatin   <- exp(lkkill_carboplatin + etalkd0_kd1)
+    kkill_gemcitabine   <- exp(lkkill_gemcitabine + etalkd0_kd1)
     ibase <- exp(libase + etalibase)
 
     # Initial SLD in mm. The source parameterizes IBASE in metres and
@@ -109,7 +109,7 @@ Zecchin_2016_tumorovarian <- function() {
     # with the Output_real_SLD.lst final estimates and absorb the unit
     # conventions of the source dataset's exposure metrics.
     d/dt(tumor_size) <- kgrow / 1000 * tumor_size -
-      (kd0 / 1000 * AUC_CARBO + kd1 / 100 * AUC_GEM) * tumor_size
+      (kkill_carboplatin / 1000 * AUC_CARBO + kkill_gemcitabine / 100 * AUC_GEM) * tumor_size
 
     # Additive residual error. The source NONMEM model uses
     # SIGMA = 1 FIX with Y = IPRED + ERR(1)*W and W = FADD = 18.4 mm,

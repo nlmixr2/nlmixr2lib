@@ -76,8 +76,8 @@ table below collects the equation and parameter provenance in one place.
 | `Vc` (central volume)                    | 3.18 L                               | -                                 | Table 2                      |
 | `Vp` (peripheral volume)                 | 1.64 L                               | -                                 | Table 2                      |
 | `Q` (intercompartmental clearance)       | 0.344 L/day                          | -                                 | Table 2                      |
-| `e_ada_cl` (ADA factor on CL)            | 2.15                                 | -                                 | Table 2 (ADA-CL)             |
-| `e_alb_cl` (ALB power on CL)             | -1.13                                | -                                 | Table 2 (Alb-CL)             |
+| `cov_ada_cl` (ADA factor on CL)            | 2.15                                 | -                                 | Table 2 (ADA-CL)             |
+| `cov_alb_cl` (ALB power on CL)             | -1.13                                | -                                 | Table 2 (Alb-CL)             |
 | Reference albumin (denominator)          | 38 g/L                               | -                                 | Table 1 (cohort median)      |
 | `Bmax` (baseline TNF)                    | 0.38 pM (= 19.8 pg/mL)               | 5.662e-5 ug/mL (IFX-equiv)        | Table 2                      |
 | `Kss` (QSS dissociation constant)        | 13.6 nM                              | 2.0264 ug/mL (IFX-equiv)          | Results "Final model" + Abstract; Table 2 displays integer-rounded "14"; bootstrap median 13.7 nM |
@@ -107,7 +107,7 @@ treated as a display rounding.
 
 | Source column | Canonical column used here |
 | --- | --- |
-| `ALB` (serum albumin in g/L) | `ALB` (canonical, per `inst/references/covariate-columns.md`) |
+| `ALB` (serum albumin in g/L) | `ALB` (canonical, per `data-raw/registers/covariates/`) |
 | `ADA` (anti-IFX positivity)  | `ADA_POS` (canonical 0/1; binary)                              |
 
 # Virtual cohort
@@ -151,9 +151,9 @@ build_events <- function(ada_status, alb_value) {
   # is computed from and select it with dvid (1 = Cc, 2 = Rtot). et() does not
   # carry dvid, so it is set on the data-frame form.
   ev <- et(ev, time = obs_t, cmt = "central",      id = 1)
-  ev <- et(ev, time = obs_t, cmt = "total_target", id = 1)
+  ev <- et(ev, time = obs_t, cmt = "target_total", id = 1)
   ev <- as.data.frame(ev)
-  ev$dvid <- c(central = 1L, total_target = 2L)[as.character(ev$cmt)]
+  ev$dvid <- c(central = 1L, target_total = 2L)[as.character(ev$cmt)]
   ev$dvid[ev$evid != 0] <- NA_integer_
   list(ev = ev,
        iCov = data.frame(id = 1, ALB = alb_value, ADA_POS = ada_status))
@@ -183,15 +183,15 @@ internalization `kint` = 0.984/day is much slower than free-TNF degradation
 
 ```{r figure-2-tnf, fig.height = 4}
 tnf_df <- bind_rows(
-  sim_neg_med |> transmute(time, Rtot_pgml,
+  sim_neg_med |> transmute(time, target_total_pgml,
                             scenario = "ADA-, ALB 38 g/L (typical)"),
-  sim_pos_med |> transmute(time, Rtot_pgml,
+  sim_pos_med |> transmute(time, target_total_pgml,
                             scenario = "ADA+, ALB 38 g/L"),
-  sim_neg_lo  |> transmute(time, Rtot_pgml,
+  sim_neg_lo  |> transmute(time, target_total_pgml,
                             scenario = "ADA-, ALB 23 g/L (low)")
 )
 
-ggplot(tnf_df, aes(time, Rtot_pgml, colour = scenario)) +
+ggplot(tnf_df, aes(time, target_total_pgml, colour = scenario)) +
   geom_line(linewidth = 0.7) +
   geom_hline(yintercept = 19.8, linetype = "dashed", colour = "grey50") +
   labs(
@@ -251,12 +251,12 @@ albumin / ADA-negative subject.
 
 ```{r figure-4-pk-tnf, fig.height = 6}
 plot_df <- sim_neg_med |>
-  pivot_longer(c(Cc, Rtot_pgml, free_TNF_pgml),
+  pivot_longer(c(Cc, target_total_pgml, TNF_unbound_pgml),
                names_to = "panel", values_to = "value") |>
   mutate(panel = recode(panel,
                         Cc            = "IFX serum concentration (ug/mL)",
-                        Rtot_pgml     = "Total TNF concentration (pg/mL)",
-                        free_TNF_pgml = "Free TNF concentration (pg/mL)"))
+                        target_total_pgml     = "Total TNF concentration (pg/mL)",
+                        TNF_unbound_pgml = "Free TNF concentration (pg/mL)"))
 
 ggplot(plot_df, aes(time, value)) +
   geom_line(linewidth = 0.7, colour = "steelblue") +
@@ -350,7 +350,7 @@ cat(sprintf("Bmax check: %.4e ug/mL x 52/149 x 1e6 = %.2f pg/mL (paper 19.8)\n",
   IFX-mass-equivalent ug/mL using `MW_IFX = 149 kDa`:
   `Kss = 13.6 nM × 149/1000 = 2.0264 ug/mL`,
   `Bmax = 0.38 pM × 149/1000 = 5.662e-5 ug/mL`. The display variables
-  `Rtot_pgml` and `free_TNF_pgml` apply the inverse conversion (using
+  `target_total_pgml` and `TNF_unbound_pgml` apply the inverse conversion (using
   `MW_TNF = 52 kDa`) to recover the paper's TNF units. This convention
   follows `Valenzuela_2025_nipocalimab.R`.
 * **`Kss` value.** Table 2 reports an integer-rounded `Estimate` of 14 nM,
@@ -378,10 +378,10 @@ cat(sprintf("Bmax check: %.4e ug/mL x 52/149 x 1e6 = %.2f pg/mL (paper 19.8)\n",
 * **Dosing regimen.** The vignette uses the paper's induction-only schedule
   (weeks 0, 2, 6); maintenance dosing (q8w from week 14) was not included
   in the analysis dataset and has therefore not been validated here.
-* **Free-TNF readout.** The model exposes both total TNF (`Rtot`,
-  `Rtot_pgml`) and free TNF (`free_TNF_pgml = (Rtot - complex) ×
+* **Free-TNF readout.** The model exposes both total TNF (`Ctarget_total`,
+  `target_total_pgml`) and free TNF (`free_TNF_pgml = (Rtot - complex) ×
   MW_TNF/MW_IFX × 1e6`). The paper measured free TNF using a Singulex
-  ultrasensitive immunoassay; its `Rtot` state is the total (free + bound)
+  ultrasensitive immunoassay; its `Ctarget_total` state is the total (free + bound)
   pool by definition (Eq. 13).
 
 # Reference

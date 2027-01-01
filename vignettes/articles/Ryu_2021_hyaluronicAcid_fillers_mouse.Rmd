@@ -78,7 +78,7 @@ Equations 1-4 and Supplementary Text S1:
 
 In the model files `DEPOT` is `depot`, `SC` is `central`, `Kswell` is the
 depot-to-observation first-order transfer and is carried as the canonical
-absorption rate `ka`, and `Kdeg` is `kdeg`. The observed filler volume is the
+absorption rate `kswelling`, and `Kdeg` is `kdeg`. The observed filler volume is the
 `central` state itself.
 
 # Source trace
@@ -101,7 +101,7 @@ packaged <- bind_rows(lapply(names(uis), function(nm) {
   th <- uis[[nm]]$theta
   data.frame(
     filler = nm,
-    ka = unname(exp(th["lka"])),
+    kswelling = unname(exp(th["lkswelling"])),
     kdeg = unname(exp(th["lkdeg"])),
     slope = unname(th["kdeg_eta_scale"]),
     omega = unname(uis[[nm]]$omega[1, 1]),
@@ -110,7 +110,7 @@ packaged <- bind_rows(lapply(names(uis), function(nm) {
 }))
 stopifnot(
   identical(packaged$filler, trace$filler),
-  all(abs(packaged$ka / (trace$Kswell_printed * 1e-3) - 1) < 1e-12),
+  all(abs(packaged$kswelling / (trace$Kswell_printed * 1e-3) - 1) < 1e-12),
   all(abs(packaged$kdeg / trace$Kdeg - 1) < 1e-12),
   all(abs(packaged$slope - c(0, 1.15, 1.06, 1.01, 1.16)) < 1e-12),
   all(abs(packaged$omega - log(1 + c(0.179, 0.465, 0.223, 0.29, 0.25)^2)) < 1e-6),
@@ -130,8 +130,8 @@ trace |>
 
 | Equation / parameter | Source location |
 |----------------------|-----------------|
-| `ka = exp(lka + etalka)` | Equation 1; Text S1 `KSWELL = THETA(1) * EXP(ETA(1))` |
-| `kdeg = exp(lkdeg + kdeg_eta_scale * etalka)` | Equation 2; Text S1 `KDEG = THETA(2) * EXP(THETA(3)*ETA(1))` |
+| `kswelling = exp(lkswelling + etalkswelling)` | Equation 1; Text S1 `KSWELL = THETA(1) * EXP(ETA(1))` |
+| `kdeg = exp(lkdeg + kdeg_eta_scale * etalkswelling)` | Equation 2; Text S1 `KDEG = THETA(2) * EXP(THETA(3)*ETA(1))` |
 | `d/dt(depot)`, `d/dt(central)` | Equations 3-4; Text S1 `$DES` |
 | `central ~ prop(propSd)` | Methods 2.2 ('proportional error model'); Text S1 `$ERROR` |
 | `kdeg_eta_scale` fixed to 0 for 99 fill | Table 1 footnote |
@@ -164,14 +164,14 @@ while the literal reading misses by two to three orders of magnitude:
 
 ```{r tcd-closed-form}
 # Closed-form subcutaneous amount for a first-order depot -> SC -> loss chain.
-sc_closed <- function(t, dose, ka, kdeg) {
-  dose * ka / (kdeg - ka) * (exp(-ka * t) - exp(-kdeg * t))
+sc_closed <- function(t, dose, kswelling, kdeg) {
+  dose * kswelling / (kdeg - kswelling) * (exp(-kswelling * t) - exp(-kdeg * t))
 }
 # First time after the peak at which the typical profile drops below lloq.
-tcd_closed <- function(dose, ka, kdeg, lloq = 0.003) {
-  tpeak <- log(kdeg / ka) / (kdeg - ka)
+tcd_closed <- function(dose, kswelling, kdeg, lloq = 0.003) {
+  tpeak <- log(kdeg / kswelling) / (kdeg - kswelling)
   uniroot(
-    function(t) sc_closed(t, dose, ka, kdeg) - lloq,
+    function(t) sc_closed(t, dose, kswelling, kdeg) - lloq,
     lower = tpeak, upper = 1e6, tol = 1e-10
   )$root
 }
@@ -183,10 +183,10 @@ paper_tcd <- tibble::tibble(
 )
 tcd_check <- paper_tcd |>
   mutate(
-    ka = packaged$ka,
+    kswelling = packaged$kswelling,
     kdeg = packaged$kdeg,
-    tcd_model = mapply(tcd_closed, dose = 100, ka = ka, kdeg = kdeg),
-    tcd_literal = mapply(tcd_closed, dose = 0.1, ka = ka * 1e3, kdeg = kdeg),
+    tcd_model = mapply(tcd_closed, dose = 100, kswelling = kswelling, kdeg = kdeg),
+    tcd_literal = mapply(tcd_closed, dose = 0.1, kswelling = kswelling * 1e3, kdeg = kdeg),
     pct_diff = 100 * (tcd_model / tcd_paper - 1)
   )
 tcd_check |>
@@ -228,9 +228,9 @@ typ <- bind_rows(lapply(names(uis), function(nm) {
 }))
 typ$filler <- factor(typ$filler, levels = levels(fillers$filler))
 typ <- typ |>
-  left_join(select(tcd_check, filler, ka, kdeg) |>
+  left_join(select(tcd_check, filler, kswelling, kdeg) |>
     mutate(filler = factor(filler, levels = levels(fillers$filler))), by = "filler") |>
-  mutate(closed = sc_closed(time, 100, ka, kdeg))
+  mutate(closed = sc_closed(time, 100, kswelling, kdeg))
 # Relative error is taken where the volume is above 1/1000 of the peak (about
 # 1e-4 cm^3, still 20-fold below the 0.003 cm^3 detection limit); beyond that
 # the far tail sits near the absolute tolerance and is gated in absolute terms.
@@ -419,10 +419,10 @@ nca_wide <- as.data.frame(nca_res$result) |>
   select(treatment, PPTESTCD, PPORRES) |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
   mutate(filler = factor(treatment, levels = levels(fillers$filler))) |>
-  left_join(select(tcd_check, filler, ka, kdeg) |>
+  left_join(select(tcd_check, filler, kswelling, kdeg) |>
     mutate(filler = factor(filler, levels = levels(fillers$filler))), by = "filler") |>
   mutate(
-    thalf_theory = log(2) / ka,
+    thalf_theory = log(2) / kswelling,
     auc_theory = 100 / kdeg
   )
 nca_wide |>
@@ -466,7 +466,7 @@ stopifnot(
   peak near day 14 would need Kdeg of about 0.3 per day.
 * **Compartment naming.** The paper's SC compartment, which is the observed
   compartment, is `central`, and Kswell, the first-order transfer out of the
-  depot, is the canonical absorption rate `ka`.
+  depot, is the canonical absorption rate `kswelling`.
 * **IIV conversion.** Table 1 gives IIV as a CV; it is converted with
   `omega^2 = log(1 + CV^2)`. If the paper instead reported `sqrt(omega^2)`,
   the variances would be 1-10% larger (largest for Juvederm, 46.5%).

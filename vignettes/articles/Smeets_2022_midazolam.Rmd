@@ -60,8 +60,8 @@ collects them.
 | `lvc_1ohm` (1-OH-M Vd/F) | 443 L | Table 2; supplement THETA(4) `VO` |
 | `lcl_1ohmg` (1-OH-MG CL/F at creatinine = 96 umol/L) | 8.7 L/h | Table 2; supplement THETA(7) `CLG` |
 | `lvc_1ohmg` (1-OH-MG Vd/F) | 100.0 L | Table 2; supplement THETA(6) `VG` |
-| `e_il6_cl` | -0.29 | Table 2 '(IL-6/116)^-0.29'; supplement THETA(8) |
-| `e_creat_cl_1ohmg` | -1.24 | Table 2 '(Creatinine/96)^-1.24'; supplement THETA(9) |
+| `cov_il6_cl` | -0.29 | Table 2 '(IL-6/116)^-0.29'; supplement THETA(8) |
+| `cov_creat_cl_1ohmg` | -1.24 | Table 2 '(Creatinine/96)^-1.24'; supplement THETA(9) |
 | `etalcl` | log(1 + 0.579^2) = 0.2891 | Table 2 IIV CL midazolam 57.9% |
 | `etalcl_1ohm`, `etalcl_1ohmg` | log(1 + 0.697^2) = 0.3960 each | Table 2 IIV 69.7%; supplement `$OMEGA BLOCK(1) SAME` |
 | `propSd` (all three analytes) | 0.470 | Table 2 proportional residual error 47.0%; supplement `W = IPRED*THETA(1)`, `$SIGMA 1 FIX` |

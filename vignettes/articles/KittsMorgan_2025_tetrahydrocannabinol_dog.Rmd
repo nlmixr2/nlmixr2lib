@@ -1,0 +1,389 @@
+---
+title: "Delta-9-tetrahydrocannabinol IV in beagle dogs (Kitts-Morgan 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Delta-9-tetrahydrocannabinol IV in beagle dogs (Kitts-Morgan 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("KittsMorgan_2025_tetrahydrocannabinol_dog"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2025.1556975>
+* Supplement (bioanalytical method validation):
+  <https://www.frontiersin.org/articles/10.3389/fvets.2025.1556975/full#supplementary-material>
+
+Kitts-Morgan 2025 gave six beagle dogs a single intravenous bolus of a
+full-spectrum cannabidiol-dominant hemp extract in medium-chain triglyceride
+oil, diluted in 70% ethanol (Phase 1), then the same extract orally once
+(Phase 2) and orally every 12 h for 21 days (Phase 3). Serum cannabidiol
+(CBD), (-)-trans-delta-9-tetrahydrocannabinol (delta-9-THC) and two oxidative
+metabolites of each were measured by a validated LC-MS/MS assay.
+
+The paper fits a compartmental model to exactly one of those data sets. Table 2
+reports a **two-compartment fit of the delta-9-THC intravenous data**, with the
+macro-constants (A, Alpha, B, Beta), the micro-constants (k10, k12, k21) and
+the clearance-volume set (CL, V, CL2, V2) of six individual fits summarised as
+medians and ranges. Everything else in the paper is non-compartmental: Table 1
+is headed "non-compartmental pharmacokinetic parameter estimates" for CBD after
+both routes, the delta-9-THC oral arm of Table 2 is non-compartmental, and
+Table 3 tabulates Cmax, AUC and half-life for the metabolites. Section 2.8
+states plainly that "conventional compartmental models could not be fit" to
+those data. Only the delta-9-THC intravenous model is therefore packaged here.
+
+```{r model}
+mod <- readModelDb("KittsMorgan_2025_tetrahydrocannabinol_dog")
+
+# Typical values on the natural scale, named without the log prefix.
+ini_df <- rxode2::rxode(mod)$iniDf
+ini_df <- ini_df[!is.na(ini_df$ntheta) & startsWith(ini_df$name, "l"), ]
+th <- setNames(exp(ini_df$est), sub("^l", "", ini_df$name))
+dose_thc <- 54 # ug/kg delta-9-THC, Methods and Table 2
+round(th, 5)
+```
+
+# Population
+
+Six purpose-bred, intact, 1-2 year old beagle dogs (4 males, 2 females)
+weighing 7.5-11.2 kg (mean 10.7 kg) were studied at the East Tennessee
+Research Center. All three phases used the same dogs, with 7-day washouts
+between phases. The intravenous dose was prepared for each dog by dissolving
+the test article in 70% ethanol and filtering it through a 0.22 um nylon
+filter immediately before bolus injection into a non-catheterised cephalic
+vein; the dose was 2.2 mg/kg of CBD, stated as 54 ug/kg of delta-9-THC.
+Serum was collected at 0, 5, 15, 30 and 45 min and 1, 2, 4, 8 and 12 h after
+the dose, with a further sample at 24 h, and assayed by LC-MS/MS with a limit
+of quantification of 0.2 ng/mL and a linear range of 0.2-100 ng/mL for every
+analyte (Supplementary material, Supplement Table 4).
+
+```{r population}
+str(mod()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two-compartment, intravenous bolus into `central` | n/a | Table 2 heading ("two-compartment pharmacokinetic parameter estimates for delta-9-THC after IV administration"); Methods 2.8 |
+| `lcl` | log(0.00885) L/min/kg | Table 2, row `CL` = 8.85 (6.88-14.38) mL/min/kg |
+| `lvc` | log(1.052) L/kg | Table 2, row `V` = 1,052 (768-1,209) mL/kg; `V` defined as the central volume in the Abbreviations list |
+| `lq` | log(0.0157) L/min/kg | Table 2, row `CL2` = 15.7 (0.8132-40.0) mL/min/kg |
+| `lvp` | log(0.867) L/kg | Table 2, row `V2` = 867 (488-1,197) mL/kg |
+| `propSd` | fixed(0) | Not reported; Methods 2.8 and Table 2 give medians and ranges of individual fits only |
+| Dose 54 ug/kg delta-9-THC | 54 ug/kg | Methods 2.4 and 3.3.1; Table 2 heading |
+| Validation targets: `A`, `Alpha`, `B`, `Beta`, `k10`, `k12`, `k21`, `t1/2 alpha`, `t1/2 beta`, `C0`, `AUC0-inf`, `AUMC`, `MRT`, `Vss` | see table below | Table 2, intravenous block |
+
+# Secondary parameters against Table 2
+
+Every row of Table 2 is a median taken separately across the six dogs, so the
+three parameterisations it prints are not exactly interconvertible: the median
+of a ratio is not the ratio of the medians. The packaged model uses the
+clearance-volume rows, which are the set that reproduces the rest of the table.
+The closed form of a two-compartment bolus gives each remaining row.
+
+```{r secondary}
+sec <- with(as.list(th), {
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- kel + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+  c0 <- dose_thc / vc
+  A <- c0 * (alpha - k21) / (alpha - beta)
+  B <- c0 * (k21 - beta) / (alpha - beta)
+  auc <- A / alpha + B / beta
+  aumc <- A / alpha^2 + B / beta^2
+  c(
+    A = A, alpha = alpha, B = B, beta = beta,
+    k10 = kel, k12 = k12, k21 = k21,
+    half_alpha = log(2) / alpha, half_beta = log(2) / beta,
+    c0 = c0, v = 1000 * vc, cl = 1000 * cl, v2 = 1000 * vp, cl2 = 1000 * q,
+    auc = auc / 60, aumc = aumc, mrt = aumc / auc, vss = vc + vp
+  )
+})
+
+table2 <- c(
+  A = 31.8, alpha = 0.0422, B = 19.8, beta = 0.00409,
+  k10 = 0.00902, k12 = 0.0170, k21 = 0.0188,
+  half_alpha = 17.4, half_beta = 169,
+  c0 = 51.4, v = 1052, cl = 8.85, v2 = 867, cl2 = 15.7,
+  auc = 102, aumc = 1.29e6, mrt = 203, vss = 1.98
+)
+labels2 <- c(
+  A = "A (ng/mL)", alpha = "Alpha (1/min)", B = "B (ng/mL)",
+  beta = "Beta (1/min)", k10 = "k10 (1/min)", k12 = "k12 (1/min)",
+  k21 = "k21 (1/min)", half_alpha = "t1/2 alpha (min)",
+  half_beta = "t1/2 beta (min)", c0 = "C0 (ng/mL)", v = "V (mL/kg)",
+  cl = "CL (mL/min/kg)", v2 = "V2 (mL/kg)", cl2 = "CL2 (mL/min/kg)",
+  auc = "AUC0-inf (ng*h/mL)", aumc = "AUMC (ng*min^2/mL)",
+  mrt = "MRT (min)", vss = "Vss (L/kg)"
+)
+
+sec_tab <- tibble(
+  parameter = labels2,
+  model = signif(sec[names(labels2)], 4),
+  table2 = table2[names(labels2)],
+  pct_diff = round(100 * (sec[names(labels2)] / table2[names(labels2)] - 1), 1)
+)
+sec_tab |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Packaged model" = model,
+    "Table 2 median" = table2,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Secondary parameters implied by the packaged model vs. the Table 2 medians.")
+
+# CL, V, CL2 and V2 are the model's own inputs and return exactly. The rows
+# that were not used are the gate: the curve-defining quantities (C0, AUC,
+# terminal half-life) land within 1%, and no row of Table 2 is off by more
+# than 15%.
+stopifnot(
+  abs(sec[["c0"]] / 51.4 - 1) < 0.01,
+  abs(sec[["auc"]] / 102 - 1) < 0.01,
+  abs(sec[["half_beta"]] / 169 - 1) < 0.01,
+  abs(sec[["beta"]] / 0.00409 - 1) < 0.01,
+  abs(sec[["vss"]] / 1.98 - 1) < 0.05,
+  abs(sec[["mrt"]] / 203 - 1) < 0.10,
+  all(abs(sec_tab$pct_diff) < 15)
+)
+```
+
+The three rows that define the concentration-time curve itself agree closely:
+C0 within 0.2%, AUC0-inf within 0.4% and the terminal half-life within 0.6% of
+the printed medians. The exchange terms carry the median-of-individuals
+disagreement: the model's Alpha is 11% below the printed median and its k12 12%
+below, while Beta matches to 0.3%. That pattern is expected, because the
+distribution phase was sampled by only three points before 30 min and the
+individual estimates of CL2 span 0.81 to 40.0 mL/min/kg.
+
+# Typical-value profile
+
+The model carries no between-animal variability (the paper reports none), so
+one deterministic profile is the whole prediction. The paper's own figures of
+the intravenous delta-9-THC data (Figure 4) plot individual animals on a log
+scale without tabulated values, and the maintainers did not digitise them;
+Table 2 supplies the quantitative targets used above and below instead.
+
+```{r profile}
+t_grid <- sort(unique(c(
+  seq(0, 60, by = 0.5),
+  seq(60, 1440, by = 2),
+  c(0, 5, 15, 30, 45, 60, 120, 240, 480, 720, 1440)
+)))
+
+ev <- rxode2::et(amt = dose_thc, cmt = "central") |>
+  rxode2::et(t_grid, cmt = "central")
+
+sim <- rxode2::rxSolve(mod, events = ev) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "IV bolus 54 ug/kg")
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+ggplot(sim, aes(time / 60, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Serum delta-9-THC (ng/mL)",
+    title = "Typical-value serum delta-9-THC after a 54 ug/kg intravenous bolus",
+    caption = "Packaged two-compartment model of Table 2 (Kitts-Morgan 2025, Phase 1)."
+  )
+```
+
+The assay quantifies down to 0.2 ng/mL. The typical profile stays above that
+limit through 12 h (`r signif(sim$Cc[sim$time == 720], 3)` ng/mL) and falls to
+`r signif(sim$Cc[sim$time == 1440], 2)` ng/mL at 24 h, below the limit. That
+matches the paper's account of Phase 1, where delta-9-THC was found in every
+dog but not in every sample at 12 and 24 h: the dogs at the slow end of the
+terminal half-life range (which reaches 476 min against a median of 169 min)
+are still near 3 ng/mL at 24 h, while the typical animal is not.
+
+```{r profile-table}
+sim |>
+  dplyr::filter(time %in% c(0, 5, 15, 30, 45, 60, 120, 240, 480, 720, 1440)) |>
+  dplyr::transmute(
+    time_min = time,
+    time_h = round(time / 60, 2),
+    Cc = signif(Cc, 3)
+  ) |>
+  dplyr::rename(
+    "Time (min)" = time_min,
+    "Time (h)" = time_h,
+    "Predicted serum delta-9-THC (ng/mL)" = Cc
+  ) |>
+  knitr::kable(caption = "Typical-value predictions at the Phase 1 sampling times.")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the solved typical-value profile, compared
+against the Table 2 intravenous block. Table 2's AUC, AUMC, MRT and Vss rows
+were computed by the authors from the fitted curves, so they are directly
+comparable.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, treatment, time, Cc) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+stopifnot(any(sim_nca$time == 0))
+
+dose_df <- data.frame(
+  id = 1L,
+  treatment = "IV bolus 54 ug/kg",
+  time = 0,
+  amt = dose_thc,
+  route = "intravascular"
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "route")
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  aumcinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = "IV bolus 54 ug/kg",
+  cmax = 51.4,
+  tmax = 0,
+  aucinf.obs = 6120,
+  aumcinf.obs = 1.29e6,
+  half.life = 169
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL", tmax = "min", aucinf.obs = "ng*min/mL",
+    aumcinf.obs = "ng*min^2/mL", half.life = "min"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "PKNCA of the typical-value profile vs. Table 2 (medians of six individual fits). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "aumcinf.obs", "half.life")) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Both sides of these checks use the same parameter values, so the only
+# difference is numerical: PKNCA's trapezoidal AUC and log-linear half-life
+# fit against the closed form of the same curve. They are therefore tight.
+stopifnot(
+  abs(nca_wide$cmax / sec[["c0"]] - 1) < 0.01,
+  abs(nca_wide$aucinf.obs / (60 * sec[["auc"]]) - 1) < 0.02,
+  abs(nca_wide$half.life / sec[["half_beta"]] - 1) < 0.02
+)
+
+# Against the paper's own medians the tolerance is wider, because Table 2's
+# rows are medians of six separate fits rather than one consistent set.
+stopifnot(
+  abs(nca_wide$cmax / 51.4 - 1) < 0.02,
+  abs(nca_wide$aucinf.obs / 6120 - 1) < 0.05,
+  abs(nca_wide$half.life / 169 - 1) < 0.05,
+  abs(nca_wide$aumcinf.obs / 1.29e6 - 1) < 0.10
+)
+```
+
+No row differs from Table 2 by more than 20%.
+
+The Table 2 extraction ratio is reproduced by the same arithmetic the paper
+describes in Methods 2.8: a total clearance of 8.85 mL/min/kg against the
+median printed ER of 56% implies a hepatic serum flow of 15.8 mL/min/kg, which
+at a typical canine haematocrit of about 0.45 corresponds to a hepatic blood
+flow of 28.7 mL/min/kg, at the lower edge of the 30-45 mL/min/kg range the
+paper takes from the literature.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 2 reports medians (and
+  ranges) of six individual two-compartment fits. There are no population
+  typical values, no between-animal variance components and no residual-error
+  magnitude. The model is packaged as a single fixed-parameter typical dog with
+  no random effects and the proportional residual SD held at 0. Ranges alone
+  cannot be converted into a variance, and none was invented.
+- **Which parameterisation was packaged.** Table 2 prints the macro-constants
+  (A, Alpha, B, Beta), the micro-constants (k10, k12, k21) and the
+  clearance-volume set (CL, V, CL2, V2) of the same fits. Because each row is a
+  separate median, the three sets do not agree exactly. The maintainers
+  packaged CL, V, CL2 and V2 because that set reproduces the printed C0, AUC
+  and terminal half-life to within 1%; substituting the printed median
+  micro-constants gives an AUC0-inf of 95 ng*h/mL against the printed
+  102 ng*h/mL. The table above shows every row either way.
+- **Only the delta-9-THC intravenous arm is modelled.** Cannabidiol, the
+  delta-9-THC oral arm and all four oxidative metabolites were analysed
+  non-compartmentally. Methods 2.8 says conventional compartmental models could
+  not be fit to those data, and the paper prints no structural parameters for
+  them, so no model is packaged for them. Deriving one from the
+  non-compartmental summaries would be the maintainers' model rather than the
+  authors'.
+- **No absorption arm.** Table 2's oral block gives the extent of systemic
+  availability (median 40.9%, range 20.5-46.2%) and a lag time (median
+  17.5 min, range 0-60 min), but no absorption rate constant is reported
+  anywhere in the paper or its supplement, so the oral route cannot be
+  simulated. A user who supplies an absorption rate can add a depot to this
+  disposition model; the published F and lag time are quoted here for that
+  purpose.
+- **Stated dose against the assayed test article.** The test article assayed at
+  cannabidiol 100 mg/mL and delta-9-THC 1.53 mg/mL (Methods 2.3), a ratio of
+  about 1:65. At the administered cannabidiol dose of 2.2 mg/kg that ratio
+  gives 33.7 ug/kg of delta-9-THC, not the 54 ug/kg stated in Methods 2.4,
+  section 3.3.1 and the Table 2 heading; 54 ug/kg corresponds instead to the
+  1:40 w/w ratio quoted in the Introduction. The maintainers packaged the model
+  at the stated 54 ug/kg, because the Table 2 estimates are only
+  self-consistent at that dose: CL = 8.85 mL/min/kg is 54 ug/kg divided by the
+  printed AUC, and V = 1,052 mL/kg is 54 ug/kg divided by the printed C0. Were
+  the true dose 33.7 ug/kg, the clearance and both volumes would all be
+  smaller by the same factor and the predicted concentrations would be
+  unchanged, so this uncertainty affects the parameter values but not the
+  simulated profiles.
+- **Units.** Volumes and clearances are per kg of body weight as published, so
+  the dose is entered in ug/kg and the concentration comes out in ug/L =
+  ng/mL. Table 2 prints the volumes in mL/kg and the clearances in mL/min/kg;
+  the model carries them in L/kg and L/min/kg, which is a change of prefix
+  only. Time is carried in minutes, the unit of every rate and half-life in the
+  paper. There is no body-weight covariate; the dogs weighed 7.5-11.2 kg.
+- **Specimen.** Concentrations are total (free plus protein-bound) serum
+  concentrations measured by LC-MS/MS, not plasma and not unbound.
+- **Figures.** The published figures of the intravenous data plot individual
+  animals on a log scale and report no tabulated values; the maintainers did
+  not digitise them, and the validation above rests on the Table 2 rows the
+  model was not built from.
+- **Errata.** No correction notice for this article was found in Europe PMC or
+  on the publisher's site (checked 2026-12-30). The article's only
+  supplementary file documents the bioanalytical method validation and contains
+  no pharmacokinetic parameters.

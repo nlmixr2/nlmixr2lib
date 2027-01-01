@@ -86,8 +86,8 @@ The same information is available programmatically via
 | `CL = tvCL * (CrCL/75.7)^dCLdCrCL * exp[dCLdCRRT*(CRRT==1)] * exp(etaCL)` | n/a | Equation 2 |
 | `lvc` (tv V) | 0.32 L/kg | Table 5; Discussion confirms "0.32 L/kg for SMX" |
 | `lcl` (tv CL) | 0.02 L/kg/h | Table 5; Discussion confirms "0.02 L/kg/h for SMX" |
-| `e_crcl_cl` (dCLdCrCL) | 0.17 | Table 5 |
-| `e_rrt_crrt_status_cl` (dCLdCRRT) | 0.59 (log scale; 1.80-fold) | Table 5, entering inside `exp()` per Equation 2 |
+| `cov_crcl_cl` (dCLdCrCL) | 0.17 | Table 5 |
+| `cov_rrt_crrt_status_cl` (dCLdCRRT) | 0.59 (log scale; 1.80-fold) | Table 5, entering inside `exp()` per Equation 2 |
 | `etalvc` | 0.08 (variance) | Table 5 "omega^2 V"; footnote: "omega^2, variance of interindividual variability" |
 | `etalcl` | 0.16 (variance) | Table 5 "omega^2 CL" |
 | `propSd` | 0.09 | Table 5 "Proportional error"; Table 3 selects the proportional model on OFV |
@@ -98,7 +98,7 @@ The same information is available programmatically via
 | `CL = tvCL * (CrCL/75.7)^dCLdCrCL * exp(etaCL)` | n/a | Equation 4 (no CRRT term) |
 | `lvc` (tv V) | 2.22 L/kg | **Discussion**, not Table 6 -- see Errata below |
 | `lcl` (tv CL) | 0.11 L/kg/h | Table 6; Discussion confirms "0.11 L/kg/h for TMP" |
-| `e_crcl_cl` (dCLdCrCL) | 0.29 | Table 6 |
+| `cov_crcl_cl` (dCLdCrCL) | 0.29 | Table 6 |
 | `etalvc` | 0.19 (variance) | Table 6 "omega^2 V" |
 | `etalcl` | 0.25 (variance) | Table 6 "omega^2 CL" |
 | `propSd` | 0.27 | Table 6 "Proportional error", "Final model / Estimate" column |

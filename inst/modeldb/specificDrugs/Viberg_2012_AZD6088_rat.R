@@ -174,7 +174,7 @@ Viberg_2012_AZD6088_rat <- function() {
     # sigmoidicity coefficient (no OFV improvement), tolerance
     # (EC50 or Emax changing over time; no OFV improvement).
     # ------------------------------------------------------------------
-    lbaseline <- log(5.947)
+    lrbase <- log(5.947)
     label("Baseline paw withdrawal latency in SNL rats at zero AZD6088 concentration (s)")
     # Viberg 2012 Table I: Baseline latency = 5.947 s, 95% CI (5.87, 6.01).
     # Consistent with the observed SNL-rat pre-treatment baseline
@@ -268,11 +268,11 @@ Viberg_2012_AZD6088_rat <- function() {
     # ------------------------------------------------------------------
     Cc <- central / vc
 
-    baseline <- exp(lbaseline)
+    rbase <- exp(lrbase)
     emax     <- exp(lemax)
     ec50     <- exp(lec50)
 
-    latency <- baseline + emax * Cc / (ec50 + Cc)
+    latency <- rbase + emax * Cc / (ec50 + Cc)
 
     Cc      ~ prop(propSd)
     latency ~ add(addSd_latency)

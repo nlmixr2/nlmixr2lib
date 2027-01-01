@@ -39,7 +39,7 @@ Dowling_2008_naloxone <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "The paper calls this covariate LBW2005 (lean body weight, 2005 formula) but the formula it cites is Janmahasatian's fat-free mass; nlmixr2lib canonicalises the Janmahasatian output as FFM (see inst/references/covariate-columns.md). Allometrically scaled on clearance CL with fixed exponent 0.75 and a 70 kg reference (Results Section: CL = TVCL * (LBW2005/70)^0.75 * EXP(ETA1)). Derivation for adult males: FFM = 9.27e3 * WT / (6.68e3 + 216 * BMI) with BMI = WT / height_m^2 (Janmahasatian 2005).",
+      notes = "The paper calls this covariate LBW2005 (lean body weight, 2005 formula) but the formula it cites is Janmahasatian's fat-free mass; nlmixr2lib canonicalises the Janmahasatian output as FFM (see data-raw/registers/covariates/). Allometrically scaled on clearance CL with fixed exponent 0.75 and a 70 kg reference (Results Section: CL = TVCL * (LBW2005/70)^0.75 * EXP(ETA1)). Derivation for adult males: FFM = 9.27e3 * WT / (6.68e3 + 216 * BMI) with BMI = WT / height_m^2 (Janmahasatian 2005).",
       source_name = "LBW2005"
     )
   )
@@ -64,7 +64,7 @@ Dowling_2008_naloxone <- function() {
   ini({
     # Structural PK parameters (Table 1 mean estimates) -----------------------
     lka      <- log(0.65) ; label("First-order intramuscular absorption rate constant (1/h)")  # Table 1: Ka[im] = 0.65 1/h
-    lka2     <- log(1.52) ; label("First-order intranasal absorption rate constant (1/h)")     # Table 1: Ka[in] = 1.52 1/h
+    lka_depot2     <- log(1.52) ; label("First-order intranasal absorption rate constant (1/h)")     # Table 1: Ka[in] = 1.52 1/h
     lcl      <- log(91)   ; label("Clearance (L/h)")                                            # Table 1: CL = 91 L/h
     lvc      <- log(2.87) ; label("Central volume of distribution V2 (L)")                     # Table 1: V2 = 2.87 L
     lvp      <- log(1.49) ; label("First peripheral volume of distribution V3 (L)")            # Table 1: V3 = 1.49 L
@@ -78,9 +78,9 @@ Dowling_2008_naloxone <- function() {
     # Both exponents are hard-coded in the printed final-model equations
     # (Results: CL = TVCL * (LBW2005/70)^0.75; V2 = TVV2 * (WT/70)) with no
     # reported RSE / SE / CI, matching the "canonical 0.75 / 1 fixed exponent"
-    # pattern (parameter-names.md, "Fixed parameters"): wrap in fixed().
-    e_ffm_cl <- fixed(0.75) ; label("Allometric exponent for fat-free mass (LBW2005) on CL (unitless)")  # Results Section: CL = TVCL * (LBW2005/70)^0.75
-    e_wt_vc  <- fixed(1)    ; label("Linear exponent for total body weight on V2 (unitless)")            # Results Section: V2 = TVV2 * (WT/70)^1
+    # pattern (data-raw/registers/parameters/, "Fixed parameters"): wrap in fixed().
+    cov_ffm_cl <- fixed(0.75) ; label("Allometric exponent for fat-free mass (LBW2005) on CL (unitless)")  # Results Section: CL = TVCL * (LBW2005/70)^0.75
+    cov_wt_vc  <- fixed(1)    ; label("Linear exponent for total body weight on V2 (unitless)")            # Results Section: V2 = TVV2 * (WT/70)^1
 
     # Inter-individual variability (log-normal; omega^2 = variance) -----------
     # Table 1 reports "BSV on CL (CV%)" as 0.00581 (7.6%) and "BSV on V2 (CV%)"
@@ -105,9 +105,9 @@ Dowling_2008_naloxone <- function() {
     # Covariate scaling per Results Section equations. FFM (paper's LBW2005)
     # and WT are subject-level; reference 70 kg per the printed equations.
     ka      <- exp(lka)
-    ka2     <- exp(lka2)
-    cl      <- exp(lcl + etalcl) * (FFM / 70)^e_ffm_cl
-    vc      <- exp(lvc + etalvc) * (WT  / 70)^e_wt_vc
+    ka_depot2     <- exp(lka_depot2)
+    cl      <- exp(lcl + etalcl) * (FFM / 70)^cov_ffm_cl
+    vc      <- exp(lvc + etalvc) * (WT  / 70)^cov_wt_vc
     vp      <- exp(lvp)
     vp2     <- exp(lvp2)
     q       <- exp(lq)
@@ -130,8 +130,8 @@ Dowling_2008_naloxone <- function() {
     #   peripheral1  - V3 first peripheral compartment
     #   peripheral2  - V4 second peripheral compartment
     d/dt(depot)       <- -ka  * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <-  ka  * depot + ka2 * depot2 -
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <-  ka  * depot + ka_depot2 * depot2 -
                           (kel + k12 + k13) * central +
                           k21 * peripheral1 + k31 * peripheral2
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1

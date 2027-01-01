@@ -112,6 +112,18 @@ Luu_1998_toluenediamine_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvmmax",
+    "lratio_urine_kidney",
+    "lratio_urine_kidney_aat",
+    "lratio_feces_gut",
+    "lratio_feces_gut_aat",
+    "iv_dose",
+    "oral_dose",
+    "mass_implant_foam",
+    "rate_foam_degradation"
+  )
+
   ini({
     # -------------------------------------------------------------------
     # Calibrated 2,4-TDA / 4-AAT parameters, female F-344 rat. Source:
@@ -127,11 +139,11 @@ Luu_1998_toluenediamine_rat <- function() {
     lvmax <- fixed(log(0.12)); label("2,4-TDA hepatic Vmax (mol/h)") # Table 3 'Vmax' rat = 0.12 mol/hr
     lkm <- fixed(log(7e-7)); label("2,4-TDA hepatic km (mol/mL)") # Table 3 'km' = 7e-7 mol/mL
     lvmmax <- fixed(log(0.01)); label("4-AAT hepatic Vmax (mol/h)") # Table 3 'Vmmax' rat = 0.01 mol/hr
-    lkmm <- fixed(log(3e-7)); label("4-AAT hepatic km (mol/mL)") # Table 3 'kmm' = 3e-7 mol/mL
+    lkm_aat <- fixed(log(3e-7)); label("4-AAT hepatic km (mol/mL)") # Table 3 'kmm' = 3e-7 mol/mL
 
     # Free fraction and metabolite selectivity (Methods / Table 3 footnote)
     fu <- fixed(0.097); label("Free fraction of 2,4-TDA in blood (unitless)") # Methods: 9.7% of 2,4-TDA free (90.3% protein bound)
-    sel <- fixed(0.32); label("Fraction of metabolised 2,4-TDA forming 4-AAT (unitless)") # Appendix 'Sel' = 0.32
+    fm_aat <- fixed(0.32); label("Fraction of metabolised 2,4-TDA forming 4-AAT (unitless)") # Appendix 'Sel' = 0.32
 
     # 2,4-TDA tissue:blood distribution coefficients (Table 3). Dj =
     # tissue concentration / emergent venous blood concentration.
@@ -166,8 +178,8 @@ Luu_1998_toluenediamine_rat <- function() {
     dur_iv <- fixed(0.01); label("Duration of the iv forcing function (h)") # near-bolus; individual Qinj/Cinj/tinj not reported, see Errata
     oral_dose <- fixed(0); label("Oral 2,4-TDA dose released into the GI tract (mol)") # feeding scenario sets this to 1.064e-6 mol
     lka <- fixed(log(0.9)); label("First-order oral release rate constant (1/h)") # Results: 0.015 /min = 0.9 /hr
-    k0 <- fixed(3.001e-11); label("Zero-order implant degradation rate; per g foam (mol/h/g)") # 88 ng/g/day / 122.17 g/mol / 24 = 3.001e-11 mol/hr/g
-    mi <- fixed(0); label("Implant foam mass (g)") # implant scenario sets this to 0.021 g
+    rate_foam_degradation <- fixed(3.001e-11); label("Zero-order implant degradation rate; per g foam (mol/h/g)") # 88 ng/g/day / 122.17 g/mol / 24 = 3.001e-11 mol/hr/g
+    mass_implant_foam <- fixed(0); label("Implant foam mass (g)") # implant scenario sets this to 0.021 g
 
     # No residual-error model is reported for this deterministic PBPK.
     # FIXED placeholder, carries no information from the paper; see Errata.
@@ -181,7 +193,7 @@ Luu_1998_toluenediamine_rat <- function() {
     vmax <- exp(lvmax)
     km <- exp(lkm)
     vmmax <- exp(lvmmax)
-    kmm <- exp(lkmm)
+    km_aat <- exp(lkm_aat)
     Ds <- exp(lpc_slowly_perfused)
     Dr <- exp(lpc_rapidly_perfused)
     Dl <- exp(lpc_liver)
@@ -235,14 +247,14 @@ Luu_1998_toluenediamine_rat <- function() {
     Lambda <- (t < dur_iv) * (iv_dose / dur_iv) # iv forcing (Appendix eqs 2-3)
     Cv <- (Qs * Cs / Ds + Qr * Cr / Dr + Ql * Cl / Dl +
       Qk * Ck / pc_kidney + Qg * Cg / Dg) / Qi # eq 14
-    Cai <- (Qi * Cv * (1 + K) + k0 * mi + Lambda) / (Qi * (1 + K)) # eq 1
+    Cai <- (Qi * Cv * (1 + K) + rate_foam_degradation * mass_implant_foam + Lambda) / (Qi * (1 + K)) # eq 1
     Mai <- (Qs * Ms / Dms + Qr * Mr / Dmr + Ql * Ml / Dml +
       Qk * Mk / Dmk + Qg * Mg / Dmg) / Qi # eq 15
 
     # Michaelis-Menten rates (concentration rates, mol/mL/hr). The free
     # liver concentration is Cl/Dl (2,4-TDA) and Ml/Dml (4-AAT).
     metTDA <- (vmax / Vl) * (Cl / Dl) / (km + Cl / Dl) # 2,4-TDA metabolised in liver
-    metAAT <- (vmmax / Vl) * (Ml / Dml) / (kmm + Ml / Dml) # 4-AAT metabolised in liver
+    metAAT <- (vmmax / Vl) * (Ml / Dml) / (km_aat + Ml / Dml) # 4-AAT metabolised in liver
 
     # ===================================================================
     # 3. Material-balance ODEs for 2,4-TDA (Appendix eqs 4-8). The
@@ -267,7 +279,7 @@ Luu_1998_toluenediamine_rat <- function() {
     d / dt(Ms) <- (Qs / Vs) * Mai - (Qs * Ms / (Vs * Dms))
     d / dt(Mr) <- (Qr / Vr) * Mai - (Qr * Mr / (Vr * Dmr))
     d / dt(Ml) <- (Ql / Vl) * Mai - (Ql * Ml / (Vl * Dml)) +
-      sel * metTDA - metAAT
+      fm_aat * metTDA - metAAT
     d / dt(Mk) <- (Qk / Vk) * Mai - (Qk * Mk / (Vk * Dmk)) -
       (Qurine * Dmurine * Mk) / Vk
     d / dt(Mg) <- (Qg / Vg) * Mai - (Qg * Mg / (Vg * Dmg)) -

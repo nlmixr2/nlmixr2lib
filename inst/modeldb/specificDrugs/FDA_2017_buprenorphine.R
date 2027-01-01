@@ -127,8 +127,8 @@ FDA_2017_buprenorphine <- function() {
     # Fixed allometric exponents on IBW (reference 70 kg) -- Table 1 footnote
     # (p. 6): 'Fixed allometric exponents for all clearance (0.75) and volume
     # (1) terms were included in the model'
-    e_ibw_cl_q  <- fixed(0.75) ; label("Allometric exponent on IBW for CL/F and Q/F (unitless)")       # Section 3.2 (p. 5) and Table 1 footnote (p. 6): 0.75
-    e_ibw_vc_vp <- fixed(1)    ; label("Allometric exponent on IBW for Vc/F and Vp/F (unitless)")      # Section 3.2 (p. 5) and Table 1 footnote (p. 6): 1
+    cov_ibw_cl_q  <- fixed(0.75) ; label("Allometric exponent on IBW for CL/F and Q/F (unitless)")       # Section 3.2 (p. 5) and Table 1 footnote (p. 6): 0.75
+    cov_ibw_vc_vp <- fixed(1)    ; label("Allometric exponent on IBW for Vc/F and Vp/F (unitless)")      # Section 3.2 (p. 5) and Table 1 footnote (p. 6): 1
 
     # Inter-individual variability -- Table 1 (p. 6) and Table 2 (p. 7).
     # Correlated 2x2 block on CL/F and Vc/F (implied r = 0.0704 / sqrt(0.0488 * 0.353) = 0.536).
@@ -173,8 +173,8 @@ FDA_2017_buprenorphine <- function() {
       oc3 * etaiov_ka_3 + oc4 * etaiov_ka_4
 
     # 2. Individual PK parameters with fixed IBW allometry (reference 70 kg)
-    allom_cl <- (IBW / 70)^e_ibw_cl_q
-    allom_v  <- (IBW / 70)^e_ibw_vc_vp
+    allom_cl <- (IBW / 70)^cov_ibw_cl_q
+    allom_v  <- (IBW / 70)^cov_ibw_vc_vp
 
     cl     <- exp(lcl + etalcl) * allom_cl
     vc     <- exp(lvc + etalvc) * allom_v

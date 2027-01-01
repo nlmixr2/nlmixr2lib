@@ -39,7 +39,7 @@ and 8):
 
 $$\frac{\mathrm{d}C_{BM}}{\mathrm{d}t} = k_{P\text{-}BM}\left(R_{P\text{-}BM}\,C_P - C_{BM}\right)$$
 
-so `ppc` (the paper's `RP-BM`) is the breast-milk-to-plasma concentration
+so `ratio_milk_plasma` (the paper's `RP-BM`) is the breast-milk-to-plasma concentration
 ratio and `ke0` (the paper's `kP-BM`) is the rate at which the milk
 concentration approaches it.
 
@@ -92,11 +92,11 @@ breast-milk values come from Table 2 alone.
 | `lcl_desrpt` | `log(2.75)`, fixed | Table 2; `$THETA 4` |
 | `lvc_desrpt` | `log(17.8)`, fixed | Table 2; `$THETA 5` |
 | `lke0` | `log(1.22)` | Table 2 `KP-BM` (RSE 12%) |
-| `lppc` | `log(0.0236)` | Table 2 `RP-BM` (RSE 6%) |
+| `lratio_milk_plasma` | `log(0.0236)` | Table 2 `RP-BM` (RSE 6%) |
 | `lke0_desrpt` | `log(1.58)` | Table 2 `KP-BMmet` (RSE 4%) |
-| `lppc_desrpt` | `log(0.0411)` | Table 2 `RP-BMmet` (RSE 2%) |
+| `lratio_milk_plasma_desrpt` | `log(0.0411)` | Table 2 `RP-BMmet` (RSE 2%) |
 | `etalcl`, `etalvc`, `etalmtt`, `etalfdepot`, `etalcl_desrpt` | 0.00932, 0.0277, 0.212, 0.0631, 0.0526, fixed | `$OMEGA` 1-5; Table 2 IIV CV% |
-| `etalppc` | 0.0322 | `$OMEGA 8`; Table 2 `RP-BM` IIV 17.9% CV |
+| `etalratio_milk_plasma` | 0.0322 | `$OMEGA 8`; Table 2 `RP-BM` IIV 17.9% CV |
 | `etalke0_desrpt` | 1.510441 | Table 2 `KP-BMmet` IIV 122.9% CV, as `(CV / 100)^2` |
 | `addSd`, `propSd` | 0.326 ug/mL, 0.350, fixed | Table 2; `$THETA 7-8` |
 | `addSd_desrpt`, `propSd_desrpt` | 0.0677 ug/mL, 0.422, fixed | Table 2; `$THETA 9-10` |
@@ -155,7 +155,7 @@ cells <- data.frame(
 With `F = 1` and complete conversion of RPT to desRPT, a single 900 mg dose
 gives `AUC(0-inf) = 900 / CL` for RPT plasma and `900 / CLmet = 327.3 mg h/L`
 for desRPT plasma in every cell. Because each milk state is a first-order lag
-of `ppc` times plasma, its `AUC(0-inf)` is exactly `ppc` times the plasma
+of `ratio_milk_plasma` times plasma, its `AUC(0-inf)` is exactly `ratio_milk_plasma` times the plasma
 `AUC(0-inf)`. PKNCA on a typical-value solve must reproduce those values.
 
 ```{r typical-single}

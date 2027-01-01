@@ -71,25 +71,27 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     notes = "1,371 longitudinal tumor-diameter observations across 105 mice in two model-building experiments (sunitinib monotherapy and combined sunitinib+irinotecan; see Supplemental Tables S1-S3). Wilson 2015 Table 1 (interaction-model parameters used here) are typical-value estimates from experiment #2 fit to the median tumor size per group via nonlinear least-squares; no IIV or residual-error structure is reported for this fit. Tumor diameter measured every 2-3 days by handheld caliper as the geometric mean of length, width, and height (l*w*h)^(1/3) in mm."
   )
 
+  paper_specific_parameters <- c("lb_cap", "pow_logistic")
+
   ini({
     # Estimated structural parameters (Wilson 2015 Table 1, interaction model).
     # Log-transformed in ini() so re-fits stay on the positive real line; the
     # paper reports the linear-scale value in Table 1.
-    lk_growth <- log(1.34);    label("Tumor growth rate lambda (1/day)")                                       # Wilson 2015 Table 1: lambda = 1.34 (RSE 10%)
+    lkgrow <- log(1.34);    label("Tumor growth rate lambda (1/day)")                                       # Wilson 2015 Table 1: lambda = 1.34 (RSE 10%)
     lb_cap    <- log(0.0027);  label("Carrying-capacity rate constant b (1/(mm*day))")                         # Wilson 2015 Table 1: b = 0.0027 mm^-1 day^-1 (RSE 0.04%)
-    lbeta_s   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss; conc.unit^-1 (unitless)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
-    lbeta_c   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing; conc.unit^-1 (unitless)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
-    lks       <- log(0.155);   label("Sunitinib-irinotecan interaction coefficient k_S (1/day)")               # Wilson 2015 Table 1: k_S = 0.155 (RSE 6%); replaces the noninteraction kC
+    lslope_sunitinib   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss; conc.unit^-1 (unitless)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
+    lkkill_irinotecan   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing; conc.unit^-1 (unitless)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
+    lktr_damaged_cells       <- log(0.155);   label("Sunitinib-irinotecan interaction coefficient k_S (1/day)")               # Wilson 2015 Table 1: k_S = 0.155 (RSE 6%); replaces the noninteraction kC
 
     # Fixed structural parameters (Wilson 2015 Table 1 marks D0/K0/p_S/p_C as
     # "fixed"; alpha = 0.1 is fixed per page 723 prose, "the growth law is
     # 'nearly' Gompertzian"). Linear-scale fixed() because they are not
     # re-estimated in any companion paper that this file inherits from.
-    d0             <- fixed(0.29);   label("Initial mean tumor diameter D(0) (mm)")                          # Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)
-    k0             <- fixed(7.43);   label("Initial carrying capacity K(0) (mm)")                            # Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)
+    rbase_tumor             <- fixed(0.29);   label("Initial mean tumor diameter D(0) (mm)")                          # Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)
+    rbase_carrying_capacity             <- fixed(7.43);   label("Initial carrying capacity K(0) (mm)")                            # Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)
     lkel_sunitinib  <- fixed(log(2.12));   label("Sunitinib K-PD elimination rate p_S; log-transformed (1/day)")     # Wilson 2015 Table 1: p_S = 2.12 day^-1 (fixed)
     lkel_irinotecan <- fixed(log(0.0850)); label("Irinotecan K-PD elimination rate p_C; log-transformed (1/day)")   # Wilson 2015 Table 1: p_C = 0.0850 day^-1 (fixed)
-    alpha_logistic <- fixed(0.1);    label("Generalized-logistic exponent alpha (unitless)")                 # Wilson 2015 page 723 prose: alpha = 0.1 (fixed, "nearly Gompertzian")
+    pow_logistic <- fixed(0.1);    label("Generalized-logistic exponent alpha (unitless)")                 # Wilson 2015 page 723 prose: alpha = 0.1 (fixed, "nearly Gompertzian")
 
     # Residual error -- placeholder. Wilson 2015 fit the interaction model
     # (Table 1) to the per-group median tumor diameter by nonlinear least
@@ -106,11 +108,11 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # --- Individual (typical-value) structural parameters -------------------
     # No IIV: Wilson 2015 Table 1 reports point estimates from nonlinear
     # least squares on median tumor data with no random effects.
-    k_growth         <- exp(lk_growth)
+    kgrow         <- exp(lkgrow)
     b_cap            <- exp(lb_cap)
-    beta_s           <- exp(lbeta_s)
-    beta_c           <- exp(lbeta_c)
-    k_s              <- exp(lks)
+    slope_sunitinib           <- exp(lslope_sunitinib)
+    kkill_irinotecan           <- exp(lkkill_irinotecan)
+    k_s              <- exp(lktr_damaged_cells)
     kel_sunitinib    <- exp(lkel_sunitinib)
     kel_irinotecan   <- exp(lkel_irinotecan)
 
@@ -158,21 +160,21 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # injures cycling cells at rate beta_C * p_C * C; injured cells pass
     # through the three damaged-cell compartments at rate k_c_eff before
     # leaving the system (Wilson 2015 Figure 3).
-    d/dt(cycling_cells)         <- k_growth * cycling_cells *
-                                    (1 - (cycling_cells / carrying_capacity)^alpha_logistic) -
-                                   beta_c * kel_irinotecan * depot_kpd_irinotecan * cycling_cells
-    d/dt(damaged_cells1)        <- beta_c * kel_irinotecan * depot_kpd_irinotecan * cycling_cells -
+    d/dt(cycling_cells)         <- kgrow * cycling_cells *
+                                    (1 - (cycling_cells / carrying_capacity)^pow_logistic) -
+                                   kkill_irinotecan * kel_irinotecan * depot_kpd_irinotecan * cycling_cells
+    d/dt(damaged_cells1)        <- kkill_irinotecan * kel_irinotecan * depot_kpd_irinotecan * cycling_cells -
                                    k_c_eff * damaged_cells1
     d/dt(damaged_cells2)        <- k_c_eff * damaged_cells1 - k_c_eff * damaged_cells2
     d/dt(damaged_cells3)        <- k_c_eff * damaged_cells2 - k_c_eff * damaged_cells3
     d/dt(carrying_capacity)     <- b_cap * cycling_cells * cycling_cells -
-                                   beta_s * kel_sunitinib * depot_kpd_sunitinib * carrying_capacity
+                                   slope_sunitinib * kel_sunitinib * depot_kpd_sunitinib * carrying_capacity
     d/dt(depot_kpd_sunitinib)   <- -kel_sunitinib  * depot_kpd_sunitinib
     d/dt(depot_kpd_irinotecan)  <- -kel_irinotecan * depot_kpd_irinotecan
 
     # --- Initial conditions -------------------------------------------------
-    cycling_cells(0)            <- d0
-    carrying_capacity(0)        <- k0
+    cycling_cells(0)            <- rbase_tumor
+    carrying_capacity(0)        <- rbase_carrying_capacity
     damaged_cells1(0)           <- 0.0
     damaged_cells2(0)           <- 0.0
     damaged_cells3(0)           <- 0.0

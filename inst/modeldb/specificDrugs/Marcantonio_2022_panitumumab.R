@@ -162,6 +162,20 @@ Marcantonio_2022_panitumumab <- function() {
     notes = "See Marcantonio 2022 trastuzumab sibling for shared 2-cpt anti-receptor structure and Case Study 2 methodology."
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "valency",
+    "r1_conc_c",
+    "r1_conc_p",
+    "s1_conc_c",
+    "s1_conc_p",
+    "lkclear_r1",
+    "lkclear_s1",
+    "tdist_ab_hr",
+    "pdist_ab",
+    "tdist_s1_hr"
+  )
+
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")     # Assess default
     lkclear_ab <- fixed(log(log(2) / 16));          label("First-order panitumumab elimination rate constant; from t1/2 = 16 days (1/day)")        # Marcantonio 2022 Table 4 Panitumumab Half-Life (Yang 2001, Ma 2009)
@@ -210,16 +224,16 @@ Marcantonio_2022_panitumumab <- function() {
     kout_S1    <- QS1 * Pdist_S1 / (Pdist_S1 + vc / vp)
     kin_S1     <- QS1 / (1 + Pdist_S1 * vp / vc)
 
-    total_R1_c <- r1_conc_c * vc
-    total_R1_p <- r1_conc_p * vp
+    R1_c_total <- r1_conc_c * vc
+    R1_p_total <- r1_conc_p * vp
     S1_0_c     <- s1_conc_c * vc
     S1_0_p     <- s1_conc_p * vp
 
     # Zero-shed regime (S1_conc = 0) -> avoid divide-by-zero in kshed.
-    kshed_R1_c <- kclearS1 * S1_0_c / (total_R1_c + 1e-16)
-    kshed_R1_p <- kclearS1 * S1_0_p / (total_R1_p + 1e-16)
-    ksynth_R1_c <- (kclearR1 + kshed_R1_c) * total_R1_c
-    ksynth_R1_p <- (kclearR1 + kshed_R1_p) * total_R1_p
+    kshed_R1_c <- kclearS1 * S1_0_c / (R1_c_total + 1e-16)
+    kshed_R1_p <- kclearS1 * S1_0_p / (R1_p_total + 1e-16)
+    ksynth_R1_c <- (kclearR1 + kshed_R1_c) * R1_c_total
+    ksynth_R1_p <- (kclearR1 + kshed_R1_p) * R1_p_total
 
     d/dt(R1_c) <-  ksynth_R1_c - kclearR1 * R1_c - kshed_R1_c * R1_c -
                     kon1Ab * R1_c * Ab_00_c / vc + koffAb * Ab_R0_c -
@@ -352,8 +366,8 @@ Marcantonio_2022_panitumumab <- function() {
 
     d/dt(depot) <- -ka * depot
 
-    R1_c(0)  <- total_R1_c
-    R1_p(0)  <- total_R1_p
+    R1_c(0)  <- R1_c_total
+    R1_p(0)  <- R1_p_total
     S1_c(0)  <- S1_0_c
     S1_p(0)  <- S1_0_p
 

@@ -60,7 +60,7 @@ twice-daily bosentan cohort of Fattinger et al. (2001).
 Two interindividual-variability scenarios are explored (both left as overridable
 fixed parameters): a log-normal **BSEP abundance** `aBSEP` (meanlog -0.26, sdlog
 0.403; Burt et al. 2016, truncated at +/- 3 SD), and an empirical **pool-scaling
-factor** `sens` (0.5 / 1 / 1.5) that multiplies the total BA pool size.
+factor** `sf_bile_acid_pool` (0.5 / 1 / 1.5) that multiplies the total BA pool size.
 
 The same information is available programmatically via the model's `population`
 metadata (`readModelDb("deBruijn_2022_bileacid_bosentan_pbpk")()$population`).
@@ -255,7 +255,7 @@ stopifnot(cmax_low_abund > cmax_high_abund)
 
 # Empirical scaling of the total bile-acid pool (Figure 6) and bosentan effect (Figure 9)
 
-Approach 2: the empirical factor `sens` (0.5 / 1 / 1.5) multiplies the
+Approach 2: the empirical factor `sf_bile_acid_pool` (0.5 / 1 / 1.5) multiplies the
 gall-bladder content, de novo synthesis, faecal excretion and fasting
 concentration, spanning the reported between-subject range in total pool size.
 Bosentan 500 mg twice daily (08:00 and 20:00) is then superimposed to show the
@@ -263,7 +263,7 @@ cholestatic rise in systemic bile acids.
 
 ```{r figure-6-9}
 solve_sens <- function(sens_val, with_bosentan) {
-  m <- rxode2::ini(mod, sens = sens_val)
+  m <- rxode2::ini(mod, sf_bile_acid_pool = sens_val)
   ev <- rxode2::et(seq(8, 56, by = 0.02))
   if (with_bosentan) {
     # 500 mg bosentan at 08:00 and 20:00 each day
@@ -273,7 +273,7 @@ solve_sens <- function(sens_val, with_bosentan) {
   }
   s <- rxode2::rxSolve(m, ev, atol = 1e-9, rtol = 1e-9, maxsteps = 1000000L,
                        returnType = "data.frame")
-  data.frame(time = s$time, Cc = s$Cc, sens = sens_val,
+  data.frame(time = s$time, Cc = s$Cc, sf_bile_acid_pool = sens_val,
              bosentan = ifelse(with_bosentan, "with bosentan", "no bosentan"))
 }
 
@@ -282,25 +282,25 @@ sens_grid <- dplyr::bind_rows(
   solve_sens(0.5, TRUE), solve_sens(1, TRUE), solve_sens(1.5, TRUE)
 )
 
-ggplot(sens_grid, aes(time, Cc, color = factor(sens), linetype = bosentan)) +
+ggplot(sens_grid, aes(time, Cc, color = factor(sf_bile_acid_pool), linetype = bosentan)) +
   geom_line() +
   labs(x = "Time (h)", y = "Plasma bile-acid concentration (uM)",
-       color = "sens", linetype = NULL,
+       color = "sf_bile_acid_pool", linetype = NULL,
        title = "Figures 6 & 9 - pool scaling and bosentan-induced cholestasis",
        caption = "Dashed = no bosentan; solid = 500 mg bosentan twice daily.")
 
 # Peak BA by scenario.
 peak_by <- sens_grid |>
-  dplyr::group_by(sens, bosentan) |>
+  dplyr::group_by(sf_bile_acid_pool, bosentan) |>
   dplyr::summarise(cmax = max(Cc), .groups = "drop")
 peak_by |>
-  dplyr::rename("sens" = sens, "Scenario" = bosentan, "BA Cmax (uM)" = cmax) |>
+  dplyr::rename("sf_bile_acid_pool" = sf_bile_acid_pool, "Scenario" = bosentan, "BA Cmax (uM)" = cmax) |>
   knitr::kable(digits = 2, caption = "Peak systemic BA by pool-scaling scenario and bosentan treatment.")
 
-cmax_s1_no <- peak_by$cmax[peak_by$sens == 1 & peak_by$bosentan == "no bosentan"]
-cmax_s1_yes <- peak_by$cmax[peak_by$sens == 1 & peak_by$bosentan == "with bosentan"]
-cmax_s15_no <- peak_by$cmax[peak_by$sens == 1.5 & peak_by$bosentan == "no bosentan"]
-cmax_s05_no <- peak_by$cmax[peak_by$sens == 0.5 & peak_by$bosentan == "no bosentan"]
+cmax_s1_no <- peak_by$cmax[peak_by$sf_bile_acid_pool == 1 & peak_by$bosentan == "no bosentan"]
+cmax_s1_yes <- peak_by$cmax[peak_by$sf_bile_acid_pool == 1 & peak_by$bosentan == "with bosentan"]
+cmax_s15_no <- peak_by$cmax[peak_by$sf_bile_acid_pool == 1.5 & peak_by$bosentan == "no bosentan"]
+cmax_s05_no <- peak_by$cmax[peak_by$sf_bile_acid_pool == 0.5 & peak_by$bosentan == "no bosentan"]
 stopifnot(
   cmax_s1_yes > cmax_s1_no, # bosentan raises systemic bile acids
   cmax_s15_no > cmax_s1_no, # larger pool -> higher peak
@@ -360,7 +360,7 @@ stopifnot(ba_rel_err < 1e-4, bos_rel_err < 1e-3)
   `aBSEP = 0.839`. The deposited code zeroes out-of-bound draws; this vignette
   excludes them (resampling), matching the paper's reported exclusion of ~18 of
   10,000 Monte Carlo iterations.
-- **Empirical pool scaling.** Approach 2's factor `sens` (0.5 / 1 / 1.5)
+- **Empirical pool scaling.** Approach 2's factor `sf_bile_acid_pool` (0.5 / 1 / 1.5)
   multiplies the gall-bladder content, de novo synthesis, faecal excretion and
   fasting concentration, as in the deposited code.
 - **Molecular weights for dosing.** The bosentan oral dose is converted from mg

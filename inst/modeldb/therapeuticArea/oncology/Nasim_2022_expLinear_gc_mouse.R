@@ -44,7 +44,7 @@ Nasim_2022_expLinear_gc_mouse <- function() {
     probittumor_exp_growth <- -1.62576; label("Exponential-phase growth rate a0, probit-transformed on (0, 1) (1/day)") # Supplementary Table S.6 EL 'Exponential growth rate (day-1)' = 0.052; qnorm(0.052)
     probittumor_lin_growth <- -1.58047; label("Linear-phase growth rate a1, probit-transformed on (0, 1) (cm^3/day)") # Supplementary Table S.6 EL 'Linear growth rate (day-1)' = 0.057; qnorm(0.057)
     probitrbase_tumor <- -0.661955; label("Initial tumour volume V0, probit-transformed on (0, 1) (cm^3)") # Supplementary Table S.6 EL 'Initial volume (cm3)' = 0.254; qnorm(0.254)
-    psi <- fixed(20); label("Sharpness of the exponential-to-linear switch psi (unitless)") # Table 1 footnote c: psi = 20, fixed (the EL rows of the Supplementary Tables list three fitted parameters)
+    pow_growth_switch <- fixed(20); label("Sharpness of the exponential-to-linear switch psi (unitless)") # Table 1 footnote c: psi = 20, fixed (the EL rows of the Supplementary Tables list three fitted parameters)
     addSd_tumor_vol <- 0.087; label("Additive residual error on tumour volume (cm^3)") # Supplementary Table S.6 EL rmse = 0.087 (MATLAB constant error model)
 
     # IIV: the source reports the SD of the individual parameters on the natural
@@ -63,7 +63,7 @@ Nasim_2022_expLinear_gc_mouse <- function() {
 
     # Exponential-linear growth law (Table 1): dV/dt = a0 V / (1 + (a0 V / a1)^psi)^(1/psi)
     tumor_vol(0) <- rbase_tumor
-    d/dt(tumor_vol) <- tumorExpGrowth * tumor_vol / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+    d/dt(tumor_vol) <- tumorExpGrowth * tumor_vol / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
 
     tumor_vol ~ add(addSd_tumor_vol)
   })

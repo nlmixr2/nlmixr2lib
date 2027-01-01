@@ -16,6 +16,8 @@ source_aliases:
 example_models:
 - Zhang_2025_dupilumab_fev1.R
 - Jin_2025_benralizumab_aaer.R
+- Usansky_2026_brensocatib_exac_rate.R
+- Usansky_2026_brensocatib_ttfpex.R
 notes: 'Reference: used with power scaling `(NEXAC12M / ref)^exponent`. Reference
   values observed: 1.0 (Zhang 2025, median of the pooled Phase 2b + Phase 3 uncontrolled
   moderate-to-severe asthma cohort; range 1-50). Distinct from [[HOSPRA]], which is

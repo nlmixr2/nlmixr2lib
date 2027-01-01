@@ -250,7 +250,7 @@ Levitt_2002_propranolol_pbpk <- function() {
     # leaving the liver: Levitt's metabolism rate is Tclr * c_free_water,
     # and c_free_water = (free effluent-plasma conc) / watfrpl, so the
     # clearance on the free effluent-plasma concentration is Tclr/watfrpl.
-    cl_liver_free <- clint_liver / watfrpl
+    cl_liver_unbound <- clint_liver / watfrpl
 
     # ================= Concentrations (mg/L) =================
     # Tissue total concentrations and blood concentrations (amount /
@@ -275,7 +275,7 @@ Levitt_2002_propranolol_pbpk <- function() {
 
     # Free effluent-plasma concentration leaving the liver (drives the
     # metabolic clearance): (liver effluent plasma conc) * fup.
-    cu_liver <- (c_liver / kp_rest) * fu
+    c_liver_unbound <- (c_liver / kp_rest) * fu
 
     # ================= Flow-limited mass balance (mg/min) =================
     # Non-eliminating tissues (paper eq 4 with fclear = 1): the tissue
@@ -301,7 +301,7 @@ Levitt_2002_propranolol_pbpk <- function() {
       q_ha        * c_arterial +
       q_intestine * (c_intestine / kp_rest * bpr) -
       q_hepatic   * (c_liver / kp_rest * bpr) -
-      cl_liver_free * cu_liver
+      cl_liver_unbound * c_liver_unbound
 
     # Lung receives the full venous return (q_lung at c_venous) and
     # returns to the arterial pool.

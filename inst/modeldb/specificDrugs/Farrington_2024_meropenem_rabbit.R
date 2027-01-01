@@ -7,17 +7,6 @@ Farrington_2024_meropenem_rabbit <- function() {
   # Two logistically growing bacterial subpopulations in rabbit lung
   # (CFU/g); not canonical PK compartments.
   paper_specific_compartments <- c("bact_susceptible", "bact_resistant")
-  paper_specific_parameters <- c(
-    "e50r",
-    "e50s",
-    "hr",
-    "hs",
-    "icr",
-    "ics",
-    "kkr",
-    "kks"
-  )
-
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed from the model description;
   # units derived from the units block. verified = FALSE means NOT checked
@@ -81,23 +70,23 @@ Farrington_2024_meropenem_rabbit <- function() {
     label("Net growth rate constant, meropenem-susceptible subpopulation (1/h)") # Table 1: Kgs 0.22 (95% CrI 0.22-0.56)
     kgrow_resistant <- 0.11
     label("Net growth rate constant, meropenem-resistant subpopulation (1/h)") # Table 1: Kgr 0.11 (95% CrI 0.11-0.20)
-    kks <- 10.25
+    kkill_susceptible <- 10.25
     label("Maximum kill rate constant, meropenem-susceptible subpopulation (1/h)") # Table 1: Kks 10.25 (95% CrI 9.00-10.51)
-    kkr <- 17.71
+    kkill_resistant <- 17.71
     label("Maximum kill rate constant, meropenem-resistant subpopulation (1/h)") # Table 1: Kkr 17.71 (95% CrI 14.57-19.53); see Errata on the XP(5) kill-constant symbol
-    e50s <- 17.45
+    ec50_kill_susceptible <- 17.45
     label("Meropenem concentration for 50% maximal kill, susceptible subpopulation (mg/L)") # Table 1: E50s 17.45 (95% CrI 17.18-20.34)
-    e50r <- 64.19
+    ec50_kill_resistant <- 64.19
     label("Meropenem concentration for 50% maximal kill, resistant subpopulation (mg/L)") # Table 1: E50r 64.19 (95% CrI 37.08-90.19)
-    hs <- 1.23
+    hill_kill_susceptible <- 1.23
     label("Hill coefficient for killing of the susceptible subpopulation (unitless)") # Table 1: Hs 1.23 (95% CrI 1.23-1.23)
-    hr <- 3.04
+    hill_kill_resistant <- 3.04
     label("Hill coefficient for killing of the resistant subpopulation (unitless)") # Table 1: Hr 3.04 (95% CrI 1.67-3.10)
     popmax <- 40e9
     label("Maximum bacterial density of the rabbit lung POPmax (CFU/g)") # Table 1: POPmax 40x10^9 (95% CrI 35x10^9-41x10^9)
-    ics <- 8340
+    rbase_bact_susceptible <- 8340
     label("Initial density of the susceptible subpopulation at t=0 (CFU/g)") # Table 1: ICs 8340 (95% CrI 4619-18320)
-    icr <- 1.61
+    rbase_bact_resistant <- 1.61
     label("Initial density of the resistant subpopulation at t=0 (CFU/g)") # Table 1: ICr 1.61 (95% CrI 1.11-2.37)
 
     # --- Residual error (not reported) ---
@@ -106,7 +95,7 @@ Farrington_2024_meropenem_rabbit <- function() {
     # model is a valid nlmixr2 object; they are not paper-derived. See Errata.
     propSd <- fixed(0.1)
     label("Proportional residual SD, meropenem concentration; placeholder, not reported (fraction)")
-    propSd_CFUtotal <- fixed(0.1)
+    propSd_CFU_total <- fixed(0.1)
     label("Proportional residual SD, total bacterial density; placeholder, not reported (fraction)")
     propSd_CFUresistant <- fixed(0.1)
     label("Proportional residual SD, resistant bacterial density; placeholder, not reported (fraction)")
@@ -141,20 +130,20 @@ Farrington_2024_meropenem_rabbit <- function() {
     # equation otherwise never uses) and its footnote assigns Kkr to the
     # resistant subpopulation -- see Errata.
     logistic <- 1.0 - (bact_susceptible + bact_resistant) / popmax
-    kill_s <- kks * Ceff^hs / (e50s^hs + Ceff^hs)
-    kill_r <- kkr * Ceff^hr / (e50r^hr + Ceff^hr)
+    kill_s <- kkill_susceptible * Ceff^hill_kill_susceptible / (ec50_kill_susceptible^hill_kill_susceptible + Ceff^hill_kill_susceptible)
+    kill_r <- kkill_resistant * Ceff^hill_kill_resistant / (ec50_kill_resistant^hill_kill_resistant + Ceff^hill_kill_resistant)
     d/dt(bact_susceptible) <- kgrow_susceptible * bact_susceptible * logistic - kill_s * bact_susceptible
     d/dt(bact_resistant) <- kgrow_resistant * bact_resistant * logistic - kill_r * bact_resistant
 
     # --- Initial bacterial densities at t = 0 (inoculation) ---
-    bact_susceptible(0) <- ics
-    bact_resistant(0) <- icr
+    bact_susceptible(0) <- rbase_bact_susceptible
+    bact_resistant(0) <- rbase_bact_resistant
 
     # --- Outputs (Y(1)-Y(3)) ---
-    CFUtotal <- bact_susceptible + bact_resistant # Y(2) total bacterial density (CFU/g)
+    CFU_total <- bact_susceptible + bact_resistant # Y(2) total bacterial density (CFU/g)
     CFUresistant <- bact_resistant # Y(3) resistant subpopulation density (CFU/g)
     Cc ~ prop(propSd) # Y(1) meropenem concentration (mg/L)
-    CFUtotal ~ prop(propSd_CFUtotal)
+    CFU_total ~ prop(propSd_CFU_total)
     CFUresistant ~ prop(propSd_CFUresistant)
   })
 }

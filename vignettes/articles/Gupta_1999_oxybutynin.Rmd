@@ -74,7 +74,7 @@ The same information is in each model's `population` metadata.
 | `fd = -(gamma + eta2) * Dose` (see the sign note below) | -- | Eq. 4 |
 | `fp = log((1 - A) exp(-beta Time) + A)`, `A = expit(phi)` | -- | Eq. 5 |
 | `lrbase` (alpha1, XL and placebo) | 2.91 | Table II model A; Appendix A model 6 |
-| `e_form_oxybutynin_ir_lrbase` (alpha2 - alpha1) | 3.46 - 2.91 = 0.55 | Table II model A |
+| `cov_form_oxybutynin_ir_lrbase` (alpha2 - alpha1) | 3.46 - 2.91 = 0.55 | Table II model A |
 | `slope_drug` (gamma1, XL and IR) | -0.144 per mg/day | Table II model A; Appendix A model 6 |
 | `lkplacebo` (beta1, fixed) | log(0.094) per day | Table II model A footnote; Appendix A model 1 |
 | `logitfplacebo` (phi1, fixed) | 5.7e-5 (A = 0.5) | Table II model A; Appendix A model 1 |
@@ -84,14 +84,14 @@ The same information is in each model's `population` metadata.
 | Study 1 `logite0` (mu11) | 1.90 | Table III; Appendix B model 15 |
 | Study 1 `logitstep1` (mu21) | 3.29 | Table III; Appendix B model 15 |
 | Study 1 `logitstep2` (mu32, XL and IR) | 2.16 | Table III |
-| Study 1 `e_placebo_logitstep2` (mu31 - mu32) | 12.90 - 2.16 = 10.74 | Table III |
-| Study 1 `e_dose_dry_mouth` (nu1) | -0.30 per mg/day | Table III; Appendix B model 15 |
+| Study 1 `cov_placebo_logitstep2` (mu31 - mu32) | 12.90 - 2.16 = 10.74 | Table III |
+| Study 1 `cov_dose_dry_mouth` (nu1) | -0.30 per mg/day | Table III; Appendix B model 15 |
 | Study 1 `etalogite0` variance | 4.57 | Table III; Appendix B model 15 |
 | Study 2 `logite0` (mu11) | 3.08 | Table IV; Appendix C model 25 |
 | Study 2 `logitstep1` (mu21) | 4.1 | Table IV; Appendix C model 25 |
 | Study 2 `logitstep2` (mu31) | 4.57 | Table IV; Appendix C model 25 |
-| Study 2 `e_dose_dry_mouth` (nu1, XL) | -0.223 per mg/day | Table IV; Appendix C model 25 |
-| Study 2 `e_form_oxybutynin_ir_dose_dry_mouth` (nu2 - nu1) | -0.357 + 0.223 = -0.134 per mg/day | Table IV |
+| Study 2 `cov_dose_dry_mouth` (nu1, XL) | -0.223 per mg/day | Table IV; Appendix C model 25 |
+| Study 2 `cov_form_oxybutynin_ir_dose_dry_mouth` (nu2 - nu1) | -0.357 + 0.223 = -0.134 per mg/day | Table IV |
 | Study 2 `etalogite0` variance | 7.98 | Table IV; Appendix C model 25 |
 
 ```{r load-models}
@@ -188,7 +188,7 @@ kp <- exp(th_uui[["lkplacebo"]])
 fa <- plogis(th_uui[["logitfplacebo"]])
 closed <- with(
   typ_events,
-  th_uui[["lrbase"]] + th_uui[["e_form_oxybutynin_ir_lrbase"]] * FORM_OXYBUTYNIN_IR +
+  th_uui[["lrbase"]] + th_uui[["cov_form_oxybutynin_ir_lrbase"]] * FORM_OXYBUTYNIN_IR +
     th_uui[["slope_drug"]] * DOSE + log((1 - fa) * exp(-kp * time) + fa)
 )
 stopifnot(max(abs(log(typ_uui$uui_count) - closed)) < 1e-10)
@@ -296,8 +296,8 @@ dm1_events <- tidyr::crossing(
   as.data.frame()
 typ_dm1 <- rxode2::rxSolve(rxode2::zeroRe(ui_dm1), dm1_events, returnType = "data.frame") |>
   dplyr::left_join(dplyr::select(dm1_events, id, time, PLACEBO), by = c("id", "time"))
-lp1 <- th_dm1[["logite0"]] + th_dm1[["e_dose_dry_mouth"]] * typ_dm1$DOSE
-step2 <- th_dm1[["logitstep2"]] + th_dm1[["e_placebo_logitstep2"]] * typ_dm1$PLACEBO
+lp1 <- th_dm1[["logite0"]] + th_dm1[["cov_dose_dry_mouth"]] * typ_dm1$DOSE
+step2 <- th_dm1[["logitstep2"]] + th_dm1[["cov_placebo_logitstep2"]] * typ_dm1$PLACEBO
 stopifnot(
   max(abs(typ_dm1$p1 - plogis(lp1))) < 1e-12,
   max(abs(typ_dm1$p1 + typ_dm1$p2 - plogis(lp1 + th_dm1[["logitstep1"]]))) < 1e-12,
@@ -331,10 +331,10 @@ pm1 <- grid1 |>
   dplyr::rowwise() |>
   dplyr::mutate(
     p = list(category_probs(
-      th_dm1[["logite0"]] + th_dm1[["e_dose_dry_mouth"]] * dose * (arm == "Active"),
+      th_dm1[["logite0"]] + th_dm1[["cov_dose_dry_mouth"]] * dose * (arm == "Active"),
       c(
         th_dm1[["logitstep1"]],
-        th_dm1[["logitstep2"]] + th_dm1[["e_placebo_logitstep2"]] * (arm == "Placebo")
+        th_dm1[["logitstep2"]] + th_dm1[["cov_placebo_logitstep2"]] * (arm == "Placebo")
       ),
       om1
     ))
@@ -421,7 +421,7 @@ pm2 <- grid2 |>
   dplyr::mutate(
     p = list(category_probs(
       th_dm2[["logite0"]] +
-        (th_dm2[["e_dose_dry_mouth"]] + th_dm2[["e_form_oxybutynin_ir_dose_dry_mouth"]] * (form == "IR")) * dose,
+        (th_dm2[["cov_dose_dry_mouth"]] + th_dm2[["cov_form_oxybutynin_ir_dose_dry_mouth"]] * (form == "IR")) * dose,
       c(th_dm2[["logitstep1"]], th_dm2[["logitstep2"]]),
       om2
     ))
@@ -537,7 +537,7 @@ win <- tidyr::crossing(form = c("XL", "IR"), dose = seq(0, 15, by = 0.5)) |>
   dplyr::mutate(
     decrease = exp(th_uui[["lrbase"]]) * (1 - exp(th_uui[["slope_drug"]] * dose)),
     lp = th_dm2[["logite0"]] +
-      (th_dm2[["e_dose_dry_mouth"]] + th_dm2[["e_form_oxybutynin_ir_dose_dry_mouth"]] * (form == "IR")) * dose
+      (th_dm2[["cov_dose_dry_mouth"]] + th_dm2[["cov_form_oxybutynin_ir_dose_dry_mouth"]] * (form == "IR")) * dose
   ) |>
   dplyr::rowwise() |>
   dplyr::mutate(p_dm = 100 * (1 - marginal_cum(lp, om2))) |>

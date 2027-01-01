@@ -53,7 +53,7 @@ compared with the midazolam (MDZ) probe. One jointly fitted model carries:
 | Oral ketoconazole | `depot_ketoconazole` | mg |
 | Rifampin co-administration | `CONMED_RIFAMPICIN` (0/1, time-varying) | -- |
 
-Outputs are `Cc` (midazolam, nmol/L), `total_cholesterol` (umol/L),
+Outputs are `Cc` (midazolam, nmol/L), `cholesterol_total` (umol/L),
 `hydroxycholesterol_4beta` and `hydroxycholesterol_4alpha` (nmol/L), and the
 relative CYP3A4 pools `enzyme_liver` and `enzyme_gut` (1 at baseline). Because
 the model declares four residual endpoints, observation records place `cmt`
@@ -80,7 +80,7 @@ conversions are from the NONMEM control stream in the Supplementary Data.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lfpe` (FPE, gut first-pass scaling) | 1.0 | Table 1 'F_M' posterior mean; `FPE` in `$PK` |
+| `lsf_cl_gut_first_pass` (FPE, gut first-pass scaling) | 1.0 | Table 1 'F_M' posterior mean; `FPE` in `$PK` |
 | `lka` (KAm) | 3.91 1/h | Table 1 |
 | `lq` (Qm) | 13.4 L/h | Table 1 |
 | `lvc` (VCm) | 45.3 L | Table 1 |
@@ -100,19 +100,19 @@ conversions are from the NONMEM control stream in the Supplementary Data.
 | `lfu_ketoconazole` (Fuk) | 0.029 | Table 1 |
 | `lrbase_hydroxycholesterol_4beta` (B_BHCH) | 81.2 nmol/L | Table 1 |
 | `lthalf_hydroxycholesterol_4beta` (BHC_HL) | 124 h | Table 1 |
-| `lthalf_total_cholesterol` (CH_HL) | 192 h, fixed | Table 1; `$THETA (192 FIX)` |
-| `lrbase_total_cholesterol` (BCH) | 4,244 umol/L | Table 1 |
+| `lthalf_cholesterol_total` (CH_HL) | 192 h, fixed | Table 1; `$THETA (192 FIX)` |
+| `lrbase_cholesterol_total` (BCH) | 4,244 umol/L | Table 1 |
 | `lrbase_hydroxycholesterol_4alpha` (B_AHCH) | 10.6 nmol/L | Table 1 |
 | `lthalf_enzyme` (CYP_HL) | 70 h, fixed | Table 1; `$THETA (70 FIX)` |
-| `lki` (Ki, midazolam) | 0.125 nmol/L | Table 1; Results text |
+| `lki_ketoconazole_unbound` (Ki, midazolam) | 0.125 nmol/L | Table 1; Results text |
 | `lki_hydroxycholesterol_4beta` (Ki_4B) | 50 nmol/L | Table 1; Results text |
 | `lfoldind_liver` (FOLDINDS) | 3.43 | Table 1 |
 | `lfoldind_gut` (FOLDINDG) | 29.6 | Table 1 |
-| `tind` (TIND) | 312 h, fixed | `$PK`: `INDEND - INDSTART = 360 - 48` |
+| `duration_induction` (TIND) | 312 h, fixed | `$PK`: `INDEND - INDSTART = 360 - 48` |
 | `eta*` variances | (posterior ISV)^2 | Table 1 'Posterior ISV' column, read as SD |
-| `etalthalf_total_cholesterol`, `etalthalf_enzyme` | 0.001, fixed | `$OMEGA 0.001 FIX` |
+| `etalthalf_cholesterol_total`, `etalthalf_enzyme` | 0.001, fixed | `$OMEGA 0.001 FIX` |
 | `propSd`, `addSd` (midazolam) | 0.36, 0.046 nmol/L | Table 1 sigma_1, sigma_2 |
-| `addSd_total_cholesterol` | 1,170 umol/L | Table 1 sigma_3 (see deviations) |
+| `addSd_cholesterol_total` | 1,170 umol/L | Table 1 sigma_3 (see deviations) |
 | `addSd_hydroxycholesterol_4beta` | 28.3 nmol/L | Table 1 sigma_4 |
 | `addSd_hydroxycholesterol_4alpha` | 4.19 nmol/L | Table 1 sigma_5 |
 | Gut chain, first-pass loss `cl_gut * fpe * transit1` | -- | `$DES` `DADT(1)`, `DADT(14)`, `DADT(15)` |
@@ -223,7 +223,7 @@ so the tolerance is numerical.
 pl <- sim_typ |> filter(arm == "Placebo", mdz_route == "oral")
 theta <- mod$theta
 ss_dev <- c(
-  total_cholesterol = max(abs(pl$total_cholesterol / exp(theta[["lrbase_total_cholesterol"]]) - 1)),
+  cholesterol_total = max(abs(pl$cholesterol_total / exp(theta[["lrbase_cholesterol_total"]]) - 1)),
   hydroxycholesterol_4beta = max(abs(pl$hydroxycholesterol_4beta / exp(theta[["lrbase_hydroxycholesterol_4beta"]]) - 1)),
   hydroxycholesterol_4alpha = max(abs(pl$hydroxycholesterol_4alpha / exp(theta[["lrbase_hydroxycholesterol_4alpha"]]) - 1)),
   enzyme_liver = max(abs(pl$enzyme_liver - 1)),
@@ -541,7 +541,7 @@ adjusted.
 - **`F_M` is not a bioavailability.** Table 1 labels `F_M` as "MDZ
   bioavailability"; in the control stream the same parameter (`FPE`) scales the
   gut-wall CYP3A4 clearance in the first-pass transit state. It is encoded as
-  `lfpe` with that role.
+  `lsf_cl_gut_first_pass` with that role.
 - **Between-subject variability as SD.** Table 1's "Posterior ISV" column is
   read as the SD of each eta and squared to a variance. The prior-ISV column
   confirms the scale: the `$OMEGA` priors of 0.1, 0.2 and 0.001 print as 0.32,
@@ -562,7 +562,7 @@ adjusted.
   "nmol/l". The control stream holds cholesterol in nmol/L
   (`BCH = exp(...) * 1000` from a umol/L parameter) with an initial variance of
   1.38E12 nmol^2/L^2 (SD 1.17E6 nmol/L), so the 1,170 is in umol/L, which is
-  the unit the model uses for `total_cholesterol`. The baseline 4,244 umol/L is
+  the unit the model uses for `cholesterol_total`. The baseline 4,244 umol/L is
   the same 4.2 mmol/L.
 - **Intravenous midazolam dose.** The Methods give 0.4 mg; the Figure 2
   caption says 0.8 mg. With 0.4 mg the typical-value baseline i.v. AUC0-24

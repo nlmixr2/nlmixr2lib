@@ -59,6 +59,8 @@ Csajka_2005_ephedrine_caffeine <- function() {
     notes = "Csajka 2005 Table 1 demographics. 379 ephedrine, 352 norephedrine, 417 caffeine plasma samples and 40 urinary ephedrine collections (0-14 h Study 1; 0-24 h Study 2). NONMEM FOCE-INTERACTION with ADVAN6. Pharmaceutical-formulation parameters are the defaults in this model; the herbal formulation differs in caffeine absorption lag (22.2 min vs 0) and apparent ephedrine bioavailability (F_E,herbal 0.78 vs F_E,pharm 0.59) per Table 3."
   )
 
+  paper_specific_parameters <- c("d_caf")
+
   ini({
     # =========================================================
     # Caffeine 1-compartment PK with first-order absorption.
@@ -77,7 +79,7 @@ Csajka_2005_ephedrine_caffeine <- function() {
     # Fractional decrease in caffeine apparent CL during oral
     # contraceptive therapy. Csajka 2005 Table 3 (d_OC_CL =
     # 0.54). Multiplicative form: CL_C(OC) = CL_C * (1 - d_OC).
-    e_conmed_birthcontrol_cl_caf <- 0.54;  label("Fractional decrease in caffeine CL_C/F_C during oral contraceptive therapy (unitless)") # Table 3 (d_OC_CL = 0.54)
+    cov_conmed_birthcontrol_cl_caf <- 0.54;  label("Fractional decrease in caffeine CL_C/F_C during oral contraceptive therapy (unitless)") # Table 3 (d_OC_CL = 0.54)
 
     # =========================================================
     # Ephedrine 1-compartment PK with first-order absorption,
@@ -171,7 +173,7 @@ Csajka_2005_ephedrine_caffeine <- function() {
     # typical value.
     # ------------------------------------------------------------
     ka_caf  <- exp(lka_caf  + etalka_caf)
-    cl_caf  <- exp(lcl_caf  + etalcl_caf) * (1 - e_conmed_birthcontrol_cl_caf * CONMED_BIRTHCONTROL)
+    cl_caf  <- exp(lcl_caf  + etalcl_caf) * (1 - cov_conmed_birthcontrol_cl_caf * CONMED_BIRTHCONTROL)
     vc_caf  <- exp(lvc_caf  + etalvc_caf)
 
     ka      <- exp(lka      + etalka)

@@ -69,11 +69,11 @@ collects them in one place for review.
 | Equation / parameter | Value as published | Value in `ini()` | Source location |
 |---|---|---|---|
 | `lcl` | theta1 = 7.35 L/h (RSE 7.33%) | `log(7.35)` | Table 2, structural model |
-| `e_crcl_cl` | theta2 = 0.0104 (RSE 30.3%) | `0.0104` | Table 2, structural model |
-| CL covariate form | `CL = theta1 * (1 + theta2 * (CG - 49.7))`, CG = Cockcroft-Gault CLCR | `exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 49.7))` | Table 2, structural-model row |
+| `cov_crcl_cl` | theta2 = 0.0104 (RSE 30.3%) | `0.0104` | Table 2, structural model |
+| CL covariate form | `CL = theta1 * (1 + theta2 * (CG - 49.7))`, CG = Cockcroft-Gault CLCR | `exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 49.7))` | Table 2, structural-model row |
 | `lvc` | theta3 = 17.3 L (RSE 10.9%) | `log(17.3)` | Table 2 |
-| `e_qecmo_vc` | theta4 = 0.337 (RSE 7.10%) | `0.337` | Table 2 |
-| VC covariate form | `VC = theta3 * (1 + theta4 * (LPM - 3.7))`, LPM = ECMO flow (L/min) | `exp(lvc + etalvc) * (1 + e_qecmo_vc * (Q_ECMO - 3.7))` | Table 2, structural-model row; Discussion (VC < 0 below 0.733 L/min) |
+| `cov_qecmo_vc` | theta4 = 0.337 (RSE 7.10%) | `0.337` | Table 2 |
+| VC covariate form | `VC = theta3 * (1 + theta4 * (LPM - 3.7))`, LPM = ECMO flow (L/min) | `exp(lvc + etalvc) * (1 + cov_qecmo_vc * (Q_ECMO - 3.7))` | Table 2, structural-model row; Discussion (VC < 0 below 0.733 L/min) |
 | `lq` | Q = 14.5 L/h (RSE 10.8%) | `log(14.5)` | Table 2 |
 | `lvp` | VP = 12.8 L (RSE 9.32%) | `log(12.8)` | Table 2 |
 | `etalcl` | omega CL = 39.6% (RSE 17.4%) | `log(1 + 0.396^2)` | Table 2 |
@@ -441,7 +441,7 @@ solve_ss <- function(cohort, tau, dur) {
                    evid = 0L, cmt = "central")
   )
   solve_cohort(cohort, ev) |>
-    dplyr::select(id, time, Cu, cl) |>
+    dplyr::select(id, time, Cc_unbound, cl) |>
     dplyr::mutate(tau = tau, dur = dur)
 }
 shapes <- tidyr::expand_grid(tau = c(8, 12), dur = c(0.5, 3))
@@ -452,7 +452,7 @@ ss_profiles <- do.call(dplyr::bind_rows, lapply(seq_len(nrow(shapes)), function(
 # both sides, so the tolerance is tight).
 auc_gate <- ss_profiles |>
   dplyr::group_by(id, tau, dur) |>
-  dplyr::summarise(auc = sum(Cu) * dt / 0.98, cl = cl[1], .groups = "drop") |>
+  dplyr::summarise(auc = sum(Cc_unbound) * dt / 0.98, cl = cl[1], .groups = "drop") |>
   dplyr::mutate(ratio = auc / (1000 / cl))
 stopifnot(all(abs(auc_gate$ratio - 1) < 0.01))
 ```
@@ -471,7 +471,7 @@ pta_from_profiles <- function(profiles, cohort, by_cols) {
   thr_grid <- tidyr::expand_grid(dose_g = c(0.5, 1, 2), MIC = mics, targets) |>
     dplyr::mutate(eff = mult * MIC / dose_g)
   keys <- dplyr::distinct(profiles, dplyr::across(dplyr::all_of(c("id", by_cols))))
-  split_cu <- split(profiles$Cu, profiles[c("id", by_cols)], drop = TRUE)
+  split_cu <- split(profiles$Cc_unbound, profiles[c("id", by_cols)], drop = TRUE)
   split_cu <- split_cu[do.call(paste, c(as.list(keys), sep = "."))]
   ft_mat <- vapply(split_cu, function(cu) {
     1 - findInterval(thr_grid$eff, sort(cu)) / length(cu)

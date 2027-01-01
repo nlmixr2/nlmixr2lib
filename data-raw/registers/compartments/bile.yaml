@@ -1,0 +1,10 @@
+names:
+- bile
+role: Bile as a fluid compartment or as the matrix a parameter refers to. The storage organ
+  is `gallbladder`.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2022_talinolol_rifampicin_pbpk.R
+- Bachler_2015_goldNanoparticle_mouse_pbpk.R
+gloss: 'place word: bile'
+section: Body fluids, matrices and excreta

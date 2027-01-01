@@ -9,6 +9,78 @@ source_aliases:
 - alias: llag
   note: '`llag` -- legacy.'
   from: bullet
+example_models:
+- Iihara_2026_netupitant.R
+- Panetta_2024_palbociclib.R
 notes: Replaces the legacy `ltlag` / `llag` forms.
+former_names:
+- name: llam
+  now: ltlag_growth_gompertz
+  models: 1
+  step: one-meaning
+- name: lmtime
+  now: ltlag_kin
+  models: 1
+  step: one-meaning
+- name: lt0
+  now: ltlag_mrna
+  models: 1
+  step: one-meaning
+- name: ltau
+  now: ltlag_ada
+  models: 1
+  step: one-meaning
+- name: ltau
+  now: ltlag_effect
+  models: 4
+  step: one-meaning
+- name: ltau
+  now: ltlag_vascular_normalization
+  models: 2
+  step: one-meaning
+- name: ltdelay
+  now: ltlag_growth_intracellular
+  models: 1
+  step: one-meaning
+- name: ltslope_placebo
+  now: ltlag_slope_placebo
+  models: 1
+  step: one-meaning
+- name: ltlag3
+  now: ltlag_increment_late
+  models: 1
+  step: grandfathered-list
+- name: ltlag3
+  now: ltlag_late
+  models: 2
+  step: grandfathered-list
+- name: ltau_resis
+  now: ltlag_resis
+  models: 1
+  step: greek-letters
+- name: ltau_sof
+  now: ltlag_sofosbuvir
+  models: 2
+  step: greek-letters
+- name: ltau_traff
+  now: ltlag_traff
+  models: 1
+  step: greek-letters
+- name: llag2
+  now: ltlag_depot2
+  models: 1
+  step: short-names
+- name: llagt
+  now: ltlag
+  models: 1
+  step: short-names
+- name: llam2
+  now: ltlag_growth_exponential
+  models: 1
+  step: short-names
+- name: ltlag
+  now: ltlag_gut_lumen
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed absorption lag time
 section: Log-transformed structural PK parameters

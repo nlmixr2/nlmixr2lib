@@ -10,6 +10,7 @@ example_models:
 - Zou_2020_leuprorelin.R
 - Zaloumis_2014_artesunate_period1.R
 - Muensterman_2022_upadacitinib_hb_decrease.R
+- Rini_2013_axitinib_pfs.R
 notes: 'Reference: used with power scaling `(HGB / ref)^exponent`. Unit varies by
   paper (SI g/L, US g/dL; 1 g/dL = 10 g/L). The per-model `covariateData[[HGB]]$units`
   field is load-bearing.'

@@ -31,5 +31,10 @@ notes: The name follows the `<param>_dose50` grammar of the dose-dependent clear
   even when, as in the founding model, the dose enters `central` directly by zero-order
   input and there is no `depot` state. The dose is the amount of the current administration,
   carried in a `DOSE_<DRUG>_<UNITS>` covariate column, not `podo()`.
+former_names:
+- name: dose50
+  now: fdepot_dose50
+  models: 3
+  step: grandfathered-list
 gloss: canonical dose-dependent relative-bioavailability family
 section: Neural-ODE (NODE) network parameters

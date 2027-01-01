@@ -28,7 +28,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
   # the pool then raises Inh_Rep (Eq 7) and reduces successful
   # replication for the Lin-S populations.
   paper_specific_compartments <- c("prot_pool")
-  paper_specific_parameters <- c("lk2r")
+  paper_specific_parameters <- c("lkkill_nisin_resistant", "mgt_base", "log10mf_is", "log10mf_ri", "fk12_r", "lk_prot")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -80,7 +80,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally. Static time-kill: held at 4, 8, 32, or 128 mg/L for monotherapy and at 8, 16, or 32 mg/L for simultaneous combinations with linezolid. Sequential combinations: held at 8 or 32 mg/L for the 1.5-h pretreatment then set to 0 at ~1.75 h. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
+      notes = "Time-varying covariate supplied externally. Static time-kill: held at 4, 8, 32, or 128 mg/L for monotherapy and at 8, 16, or 32 mg/L for simultaneous combinations with linezolid. Sequential combinations: held at 8 or 32 mg/L for the 1.5-h pretreatment then set to 0 at ~1.75 h. In-vitro experimental input -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Nisin concentration (paper Methods, Combinations and Time-kill experiments)"
     ),
     CONC_LINEZOLID_MGL = list(
@@ -88,7 +88,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally. Static time-kill: held at 2, 8, or 32 mg/L for monotherapy. Simultaneous combinations: 2, 8, or 32 mg/L throughout. Sequential combinations: 0 during the 1.5-h nisin pretreatment then 8 or 32 mg/L after resuspension at ~1.75 h. In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Time-varying covariate supplied externally. Static time-kill: held at 2, 8, or 32 mg/L for monotherapy. Simultaneous combinations: 2, 8, or 32 mg/L throughout. Sequential combinations: 0 during the 1.5-h nisin pretreatment then 8 or 32 mg/L after resuspension at ~1.75 h. In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Linezolid concentration (paper Methods, Combinations and Time-kill experiments)"
     )
   )
@@ -155,11 +155,11 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     # column of Table 1 (k2S 4.49 vs 5.67, k2I 0.0209 vs 0.0664, etc.);
     # this is intrinsic to the two independent fits described in the
     # paper Methods.
-    lk2s <- log(4.49)
+    lkkill_nisin_susceptible <- log(4.49)
     label("Second-order nisin killing rate constant, Nis-S populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
-    lk2i <- log(0.0209)
+    lkkill_nisin_intermediate <- log(0.0209)
     label("Second-order nisin killing rate constant, Nis-I populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
-    lk2r <- log(0.00318)
+    lkkill_nisin_resistant <- log(0.00318)
     label("Second-order nisin killing rate constant, Nis-R populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
 
     # =============================================================
@@ -207,9 +207,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
   model({
     # 0. Back-transform log-scale parameters.
     k21       <- exp(lk21)
-    k2s       <- exp(lk2s)
-    k2i       <- exp(lk2i)
-    k2r       <- exp(lk2r)
+    kkill_nisin_susceptible       <- exp(lkkill_nisin_susceptible)
+    kkill_nisin_intermediate       <- exp(lkkill_nisin_intermediate)
+    kkill_nisin_resistant       <- exp(lkkill_nisin_resistant)
     k_prot    <- exp(lk_prot)
     hill_k12  <- exp(lhill_k12)
 
@@ -253,9 +253,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     #    Linezolid does not contribute a direct kill term; killing of
     #    the Lin-S populations is driven by Inh_Rep (replication
     #    failure) and the slowing of the growth rate via Inh_k12.
-    kill_ss <- k2s * CONC_NISIN_MGL
-    kill_is <- k2i * CONC_NISIN_MGL
-    kill_ri <- k2r * CONC_NISIN_MGL
+    kill_ss <- kkill_nisin_susceptible * CONC_NISIN_MGL
+    kill_is <- kkill_nisin_intermediate * CONC_NISIN_MGL
+    kill_ri <- kkill_nisin_resistant * CONC_NISIN_MGL
 
     # 7. Protein pool turnover (Eq 6). Baseline P = 1; linezolid
     #    depletes P by reducing the saturation factor on synthesis.
@@ -286,14 +286,14 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid. Protein pool starts at its hypothetical baseline
     #    of 1.0 (100%).
-    total0  <- 10^log10_cfu0
+    cfu0_total  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_ri <- 10^log10mf_ri
     frac_ss <- 1 - frac_is - frac_ri
 
-    bact_susceptible_susceptible1(0)  <- total0 * frac_ss
-    bact_intermediate_susceptible1(0) <- total0 * frac_is
-    bact_resistant_intermediate1(0)   <- total0 * frac_ri
+    bact_susceptible_susceptible1(0)  <- cfu0_total * frac_ss
+    bact_intermediate_susceptible1(0) <- cfu0_total * frac_is
+    bact_resistant_intermediate1(0)   <- cfu0_total * frac_ri
     prot_pool(0)                      <- 1.0
 
     # 10. Observation: log10 total viable count (CFU/mL).

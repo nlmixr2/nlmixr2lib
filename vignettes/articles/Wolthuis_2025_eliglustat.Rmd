@@ -77,23 +77,23 @@ ESM 2, "Supplemental material - NONMEM control stream".
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lfdepot` (F, EM) | log(0.0417) | `$THETA` 1 'EM F1' |
-| `e_cyp2d6_pm_fdepot` | 18.8 | `$THETA` 2 'PM TO EM F1 RATIO' |
-| `e_cyp2d6_im_fdepot` | 3.3 | `$THETA` 3 'IM TO EM F1 RATIO' |
-| `e_cyp2d6_um_fdepot` | 0.434 | `$THETA` 4 'UM TO EM F1 RATIO' |
-| `e_chronic_pm_fdepot` | 1.16 | `$THETA` 5 'CHRONIC DOSING PM ON F1' |
-| `e_chronic_fdepot` | 1.99 | `$THETA` 6 'CHRONIC DOSING NOT-PM ON F1' |
+| `cov_cyp2d6_pm_fdepot` | 18.8 | `$THETA` 2 'PM TO EM F1 RATIO' |
+| `cov_cyp2d6_im_fdepot` | 3.3 | `$THETA` 3 'IM TO EM F1 RATIO' |
+| `cov_cyp2d6_um_fdepot` | 0.434 | `$THETA` 4 'UM TO EM F1 RATIO' |
+| `cov_chronic_pm_fdepot` | 1.16 | `$THETA` 5 'CHRONIC DOSING PM ON F1' |
+| `cov_chronic_fdepot` | 1.99 | `$THETA` 6 'CHRONIC DOSING NOT-PM ON F1' |
 | `ld1` | log(0.603) h | `$THETA` 7 'D1' |
 | `lka` | log(0.438) 1/h | `$THETA` 8 'KA' |
-| `e_wt_ka` | -0.25 | `$PK` `KA=THETA(8)*((WT/70)**(-0.25))*EXP(ETA(23))` |
+| `cov_wt_ka` | -0.25 | `$PK` `KA=THETA(8)*((WT/70)**(-0.25))*EXP(ETA(23))` |
 | `lcl` | log(55.6) L/h | `$THETA` 9 'CLBASE' |
-| `e_wt_cl_q` | 0.75 | `$PK` `CLALLO=((WT/70)**0.75)`, used for CL and Q |
+| `cov_wt_cl_q` | 0.75 | `$PK` `CLALLO=((WT/70)**0.75)`, used for CL and Q |
 | `tmat50` | 40.3 weeks | `$THETA` 10 'TM50 WEEKS' |
 | `hill_mat` | -9.09 | `$THETA` 11 'HILL' |
-| `e_cyp2d6_pm_cl` | 0.703 | `$THETA` 12 'PM ON CL' |
+| `cov_cyp2d6_pm_cl` | 0.703 | `$THETA` 12 'PM ON CL' |
 | `lvc` | log(96.1) L | `$THETA` 13 'VC' |
 | `lvp` | log(272) L | `$THETA` 14 'VP' |
 | `lq` | log(52.5) L/h | `$THETA` 15 'Q' |
-| `e_wt_vc_vp` | 1 | `$PK` `VC=THETA(13)*(WT/70)`, `VP=THETA(14)*(WT/70)` |
+| `cov_wt_vc_vp` | 1 | `$PK` `VC=THETA(13)*(WT/70)`, `VP=THETA(14)*(WT/70)` |
 | `etalfdepot` | 0.717 | `$OMEGA` '21 IIV F1' |
 | `etald1` | 0.458 | `$OMEGA` '22 IIV D1' |
 | `etalka` | 0.0538 | `$OMEGA` '23 IIV KA' |

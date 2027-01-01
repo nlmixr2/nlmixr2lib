@@ -226,6 +226,20 @@ Duong_2016_WHIG_T2DM <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lwgt_bl",
+    "lwgt_thalf",
+    "effect_placebo",
+    "efloss",
+    "lscale_efs",
+    "b0_s1",
+    "b0_s23",
+    "effect_treatment_beta_cell",
+    "hba1c_kin",
+    "scale_ppg",
+    "effect_diet_exercise"
+  )
+
   ini({
     # -------------------------------------------------------------------
     # Weight turnover (Duong 2017 Eq 2, Table 4 'Weight' block).
@@ -240,8 +254,8 @@ Duong_2016_WHIG_T2DM <- function() {
     # / 100. EFLOSS is the annual counter-effect (positive = weight
     # gain back over time).
     # -------------------------------------------------------------------
-    efde        <- 3.0               ; label("Placebo, diet and exercise effect at placebo run-in EFDE; step at t > 0, all subjects (%)")            # Duong 2017 Table 4: EFDE = 3.0 (RSE 16 pct)
-    efpl        <- 3.46              ; label("Placebo effect at treatment phase EFPL; step at t > run-in end, Study 1 only (%)")                     # Duong 2017 Table 4: EFPL = 3.46 (RSE 16 pct)
+    effect_diet_exercise        <- 3.0               ; label("Placebo, diet and exercise effect at placebo run-in EFDE; step at t > 0, all subjects (%)")            # Duong 2017 Table 4: EFDE = 3.0 (RSE 16 pct)
+    effect_placebo        <- 3.46              ; label("Placebo effect at treatment phase EFPL; step at t > run-in end, Study 1 only (%)")                     # Duong 2017 Table 4: EFPL = 3.46 (RSE 16 pct)
     efloss      <- 3.76              ; label("Rate of loss of placebo treatment effect EFLOSS (%/year)")                                            # Duong 2017 Table 4: EFLOSS = 3.76 (RSE 24 pct)
 
     # -------------------------------------------------------------------
@@ -249,7 +263,7 @@ Duong_2016_WHIG_T2DM <- function() {
     # Table 4 'Insulin sensitivity' block).
     # -------------------------------------------------------------------
     lscale_efs  <- log(0.0458)       ; label("ScaleEFS scaling factor for weight change on IS; log-normal IIV per paper (1/kg)")                     # Duong 2017 Table 4: Scale EFS = 0.0458 (RSE 9 pct)
-    s0          <- 0.963             ; label("Baseline insulin-sensitivity logit s0; IS_0 = expit(-s0) (unitless)")                                        # Duong 2017 Table 4: s0 = 0.963 (RSE 5 pct)
+    rbase_neglogit_insulin_sensitivity          <- 0.963             ; label("Baseline insulin-sensitivity logit s0; IS_0 = expit(-s0) (unitless)")                                        # Duong 2017 Table 4: s0 = 0.963 (RSE 5 pct)
 
     # Duong 2017 Table 4 also reports a Box-Cox shape parameter
     # theta_shape = -0.476 (RSE 15 pct) on the etas0 IIV distribution
@@ -268,8 +282,8 @@ Duong_2016_WHIG_T2DM <- function() {
     # -------------------------------------------------------------------
     b0_s1       <- -0.298            ; label("Baseline b-cell function logit b0 for Study 1 (newly diagnosed obese T2DM); BF0 = 1/(1+exp(b0)) (unitless)")        # Duong 2017 Table 4: b0 Study 1 = -0.298 (RSE 31 pct)
     b0_s23      <- 0.677             ; label("Baseline b-cell function logit b0 for Studies 2 and 3; advanced T2DM (unitless)")                                  # Duong 2017 Table 4: b0 Studies 2 and 3 = 0.677 (RSE 17 pct)
-    rb          <- fixed(0.209)      ; label("Rate of b-cell function loss per year rB; logistic-function units; the Choy 2016 upstream WHIG value (1/year)")  # Duong 2017 Table 4: rB = 0.209 (fixed); Choy 2016 Table 1
-    efbt        <- 0.0781            ; label("Treatment effect on b-cell function EFBT; step at t > 0, all subjects (unitless)")                       # Duong 2017 Table 4: EFBT = 0.0781 (RSE 31 pct)
+    slope_beta_cell_function          <- fixed(0.209)      ; label("Rate of b-cell function loss per year rB; logistic-function units; the Choy 2016 upstream WHIG value (1/year)")  # Duong 2017 Table 4: rB = 0.209 (fixed); Choy 2016 Table 1
+    effect_treatment_beta_cell        <- 0.0781            ; label("Treatment effect on b-cell function EFBT; step at t > 0, all subjects (unitless)")                       # Duong 2017 Table 4: EFBT = 0.0781 (RSE 31 pct)
 
     # -------------------------------------------------------------------
     # HbA1c structural parameters (Duong 2017 Eq 8 + Choy 2016 Eqs
@@ -278,7 +292,7 @@ Duong_2016_WHIG_T2DM <- function() {
     # -------------------------------------------------------------------
     hba1c_kin   <- 0.0152            ; label("HbA1c compartment-1 production rate constant HbA1c_kin; per FPG (%/day/(mmol/L))")                # Duong 2017 Table 4: HbA1c kin = 0.0152 (RSE 3 pct)
     mtt         <- fixed(38.9)       ; label("HbA1c mean transit time MTT; the Choy 2016 upstream WHIG value; HbA1c_kout = 3 / MTT (day)")   # Duong 2017 Table 4: MTT = 38.9 (fixed); Choy 2016 Table 1
-    lppg        <- log(0.057)        ; label("FPG-independent HbA1c production residual PPG; log-normal IIV per paper (%/day)")                  # Duong 2017 Table 4: PPG = 0.057 (RSE 7 pct)
+    lkin_hba1c_fpg_independent        <- log(0.057)        ; label("FPG-independent HbA1c production residual PPG; log-normal IIV per paper (%/day)")                  # Duong 2017 Table 4: PPG = 0.057 (RSE 7 pct)
     scale_ppg   <- 0.967             ; label("PPG scaling factor ScalePPG active at t > 0; post-diet-and-exercise (unitless)")                         # Duong 2017 Table 4: Scale PPG = 0.967 (RSE 1 pct)
 
     # -------------------------------------------------------------------
@@ -295,13 +309,13 @@ Duong_2016_WHIG_T2DM <- function() {
     # -------------------------------------------------------------------
     etalwgt_bl     ~ log(0.161^2 + 1)    # log-normal, CV 16.1 pct  (Duong 2017 Table 4: baseline WGT IIV 16.1 pct)
     etalscale_efs  ~ log(0.757^2 + 1)    # log-normal, CV 75.7 pct  (Duong 2017 Table 4: ScaleEFS IIV 75.7 pct)
-    etalppg        ~ log(0.256^2 + 1)    # log-normal, CV 25.6 pct  (Duong 2017 Table 4: PPG IIV 25.6 pct)
+    etalkin_hba1c_fpg_independent        ~ log(0.256^2 + 1)    # log-normal, CV 25.6 pct  (Duong 2017 Table 4: PPG IIV 25.6 pct)
     etab0          ~ 1.13^2              # normal, absolute SD 1.13 (Duong 2017 Table 4: b0 IIV 1.13 -- footnote a reported-as-absolute)
-    etarb          ~ 0.408^2             # normal, absolute SD 0.408
-    etaefbt        ~ 0.053^2             # normal, absolute SD 0.053
-    etas0          ~ 0.485^2             # normal, absolute SD 0.485 (Box-Cox NOT applied here -- see vignette Errata)
-    etaefde        ~ 21.3^2              # normal, absolute SD 21.3 (percentage-point units)
-    etaefpl        ~ 28.9^2              # normal, absolute SD 28.9
+    etaslope_beta_cell_function          ~ 0.408^2             # normal, absolute SD 0.408
+    etaeffect_treatment_beta_cell        ~ 0.053^2             # normal, absolute SD 0.053
+    etarbase_neglogit_insulin_sensitivity          ~ 0.485^2             # normal, absolute SD 0.485 (Box-Cox NOT applied here -- see vignette Errata)
+    etaeffect_diet_exercise        ~ 21.3^2              # normal, absolute SD 21.3 (percentage-point units)
+    etaeffect_placebo        ~ 28.9^2              # normal, absolute SD 28.9
     etaefloss      ~ 70.4^2              # normal, absolute SD 70.4
 
     # -------------------------------------------------------------------
@@ -309,15 +323,16 @@ Duong_2016_WHIG_T2DM <- function() {
     # all four biomarkers use proportional residual error models per
     # Methods 'All observations were log-transformed prior to the
     # analysis and residual variability was described with
-    # proportional error models for weight, FSI, FPG and HbA1c').
+    # proportional error models for weight, FSI, FPG and HbA1c'). An
+    # error that is constant on the log scale is lnorm().
     # The subject-level IIV on residual error variance (FSI 41.5 pct,
     # FPG 29 pct, HbA1c 22 pct in Duong 2017 Table 4) is NOT encoded
     # here -- see vignette Errata.
     # -------------------------------------------------------------------
-    propSd_WGT   <- 0.0096           ; label("Proportional residual SD on body weight (fraction)")   # Duong 2017 Table 4: sigma_WGT = 0.0096 (RSE 1 pct)
-    propSd_FSI   <- 0.265            ; label("Proportional residual SD on FSI (fraction)")            # Duong 2017 Table 4: sigma_FSI = 0.265 (RSE 4 pct)
-    propSd_FPG   <- 0.0841           ; label("Proportional residual SD on FPG (fraction)")            # Duong 2017 Table 4: sigma_FPG = 0.0841 (RSE 4 pct)
-    propSd_HbA1c <- 0.0254           ; label("Proportional residual SD on HbA1c (fraction)")          # Duong 2017 Table 4: sigma_HbA1c = 0.0254 (RSE 3 pct)
+    expSd_WGT   <- 0.0096           ; label("Residual SD on the log scale, body weight (unitless)")   # Duong 2017 Table 4: sigma_WGT = 0.0096 (RSE 1 pct)
+    expSd_FSI   <- 0.265            ; label("Residual SD on the log scale, FSI (unitless)")            # Duong 2017 Table 4: sigma_FSI = 0.265 (RSE 4 pct)
+    expSd_FPG   <- 0.0841           ; label("Residual SD on the log scale, FPG (unitless)")            # Duong 2017 Table 4: sigma_FPG = 0.0841 (RSE 4 pct)
+    expSd_HbA1c <- 0.0254           ; label("Residual SD on the log scale, HbA1c (unitless)")          # Duong 2017 Table 4: sigma_HbA1c = 0.0254 (RSE 3 pct)
   })
 
   model({
@@ -329,12 +344,12 @@ Duong_2016_WHIG_T2DM <- function() {
     wgt_kout     <- log(2) / wgt_thalf
     wgt_kin_i    <- wgt_kout * wgt_baseline
 
-    efde_i       <- efde   + etaefde
-    efpl_i       <- efpl   + etaefpl
+    efde_i       <- effect_diet_exercise   + etaeffect_diet_exercise
+    efpl_i       <- effect_placebo   + etaeffect_placebo
     efloss_i     <- efloss + etaefloss
 
     scale_efs_i  <- exp(lscale_efs + etalscale_efs)
-    s0_i         <- s0     + etas0
+    s0_i         <- rbase_neglogit_insulin_sensitivity     + etarbase_neglogit_insulin_sensitivity
 
     # Study-1 vs Studies-2-and-3 baseline b0 shift. Parens around each
     # THETA operand block are the mu-ref-parser workaround: without
@@ -342,11 +357,11 @@ Duong_2016_WHIG_T2DM <- function() {
     # as a THETA + THETA / mu-reference candidate and errors out.
     b0_tv        <- ((STUDY_1) * (b0_s1)) + (((1.0) - (STUDY_1)) * (b0_s23))
     b0_i         <- b0_tv  + etab0
-    rb_i         <- rb     + etarb
-    efbt_i       <- efbt   + etaefbt
+    rb_i         <- slope_beta_cell_function     + etaslope_beta_cell_function
+    efbt_i       <- effect_treatment_beta_cell   + etaeffect_treatment_beta_cell
 
     hba1c_kout   <- 3.0 / mtt
-    ppg_i        <- exp(lppg + etalppg)
+    ppg_i        <- exp(lkin_hba1c_fpg_independent + etalkin_hba1c_fpg_independent)
 
     # -------------------------------------------------------------------
     # 2. Time-based placebo-treatment switches (Duong 2017 Eq 1, Eq 6,
@@ -453,9 +468,9 @@ Duong_2016_WHIG_T2DM <- function() {
     FPG   <- fpg
     HbA1c <- hba1c_1 + hba1c_2 + hba1c_3
 
-    WGT   ~ prop(propSd_WGT)
-    FSI   ~ prop(propSd_FSI)
-    FPG   ~ prop(propSd_FPG)
-    HbA1c ~ prop(propSd_HbA1c)
+    WGT   ~ lnorm(expSd_WGT)
+    FSI   ~ lnorm(expSd_FSI)
+    FPG   ~ lnorm(expSd_FPG)
+    HbA1c ~ lnorm(expSd_HbA1c)
   })
 }

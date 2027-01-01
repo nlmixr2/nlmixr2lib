@@ -208,8 +208,8 @@ Patel_2015_oseltamivir <- function() {
     # this drug. Carried as fixed() because they are structural assumptions,
     # not estimates from this paper.
     # ----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on all clearances; not printed in the source (unitless)")
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on all volumes; not printed in the source (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on all clearances; not printed in the source (unitless)")
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on all volumes; not printed in the source (unitless)")
 
     # ----------------------------------------------------------------------
     # Between-subject variability. Patel 2015 Table 2 reports BSV as CV%;
@@ -269,22 +269,22 @@ Patel_2015_oseltamivir <- function() {
     tlag        <- exp(ltlag + etaltlag)
     ka_oselcarb <- exp(lka_oselcarb)
 
-    cl_met <- exp(lcl_met) * (WT / ref_wt)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
-    q      <- exp(lq)  * (WT / ref_wt)^e_wt_cl
-    vp     <- exp(lvp) * (WT / ref_wt)^e_wt_vc
+    cl_met <- exp(lcl_met) * (WT / ref_wt)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
+    q      <- exp(lq)  * (WT / ref_wt)^cov_wt_cl
+    vp     <- exp(lvp) * (WT / ref_wt)^cov_wt_vc
 
-    vc_oselcarb <- exp(lvc_oselcarb + etalvc_oselcarb) * (WT / ref_wt)^e_wt_vc
+    vc_oselcarb <- exp(lvc_oselcarb + etalvc_oselcarb) * (WT / ref_wt)^cov_wt_vc
 
-    cl_ccpd_oselcarb  <- exp(lcl_ccpd_oselcarb  + etalcl_ccpd_oselcarb)  * (WT / ref_wt)^e_wt_cl
-    cl_capd_oselcarb  <- exp(lcl_capd_oselcarb  + etalcl_capd_oselcarb)  * (WT / ref_wt)^e_wt_cl
-    cl_other_oselcarb <- exp(lcl_other_oselcarb + etalcl_other_oselcarb) * (WT / ref_wt)^e_wt_cl
+    cl_ccpd_oselcarb  <- exp(lcl_ccpd_oselcarb  + etalcl_ccpd_oselcarb)  * (WT / ref_wt)^cov_wt_cl
+    cl_capd_oselcarb  <- exp(lcl_capd_oselcarb  + etalcl_capd_oselcarb)  * (WT / ref_wt)^cov_wt_cl
+    cl_other_oselcarb <- exp(lcl_other_oselcarb + etalcl_other_oselcarb) * (WT / ref_wt)^cov_wt_cl
 
     # Renal arm is gated OFF entirely in anuric subjects. Patel 2015 Results:
     # "In patients with residual urine production (n = 4), renal elimination was
     # the major route of metabolite clearance."
     cl_renal_oselcarb <- (1 - ANURIA) *
-      exp(lcl_renal_oselcarb + etalcl_renal_oselcarb) * (WT / ref_wt)^e_wt_cl
+      exp(lcl_renal_oselcarb + etalcl_renal_oselcarb) * (WT / ref_wt)^cov_wt_cl
 
     # Dialysate clearance in force at this time point. The two exchange types
     # alternate as the automated-peritoneal-dialysis schedule cycles, so exactly

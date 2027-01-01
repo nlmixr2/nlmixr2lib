@@ -73,13 +73,13 @@ str(ui$population)
 | `limax_deg` | log(1.0) | Table 4 (1.0000, at its upper bound) |
 | `pain0` | 46.651892 | Table 4 (46.65); `M04_set_parameters.m` |
 | `lpmax` | log(17.624509) | Table 4 (17.62); `M04_set_parameters.m` |
-| `lfsulfate`, `lfhcl` | log(0.22), log(0.11), fixed | Table 4 |
+| `lfsulfate`, `lfdepot_glucosamine_hydrochloride` | log(0.22), log(0.11), fixed | Table 4 |
 | `ceff_ref` | 0.30 ug/mL, fixed | Methods 'Model calibration'; Appendix S1.1 |
 | `ic50_deg` | 3.0 ug/mL, fixed | Table 4 |
 | `emax_syn`, `ec50_syn` | 0.15, 2.0 ug/mL, fixed | Table 4 |
-| `gag0`, `jsw0`, `gamma_jsw` | 0.95, 4.2 mm, 1.0, fixed | Table 4 |
+| `rbase_gag`, `rbase_jsw`, `pow_jsw` | 0.95, 4.2 mm, 1.0, fixed | Table 4 |
 | `kpl` | 0.02 /day, fixed | Table 4 |
-| `alpha_struct`, `beta_drug`, `ec50_pain` | 150, 5.0, 3.0 ug/mL, fixed | Table 4 |
+| `slope_pain_struct`, `emax_pain`, `ec50_pain` | 150, 5.0, 3.0 ug/mL, fixed | Table 4 |
 | Variability (`eta*`) | CV 40 / 40 / 30 / 15 / 25 / 50 / 35 / 35 percent | `M09_virtual_population.m` 'iiv_cv' |
 | `addSd_jsw`, `addSd_womacpain` | 0.08 mm, 5.0, fixed | Methods 'Model calibration', 'Observation Model' |
 
@@ -245,12 +245,12 @@ observed arm means of Table 5).
 
 Table 7 re-runs the typical-value predictions with equal bioavailability for
 the two salt forms. The packaged model reproduces each row by overriding the
-fixed `lfsulfate` / `lfhcl`. The GAIT pain difference is placebo minus
+fixed `lfsulfate` / `lfdepot_glucosamine_hydrochloride`. The GAIT pain difference is placebo minus
 glucosamine hydrochloride at week 24.
 
 ```{r table7}
 scenario <- function(f_s, f_h) {
-  pars <- data.frame(lfsulfate = log(f_s), lfhcl = log(f_h))
+  pars <- data.frame(lfsulfate = log(f_s), lfdepot_glucosamine_hydrochloride = log(f_h))
   w156 <- c(
     solve_typical(arm_events(156, 0, 0), pars)$jswcfb,
     solve_typical(arm_events(156, 1500, 0), pars)$jswcfb
@@ -318,11 +318,11 @@ draw_etas <- function(n, cv, seed) {
     etalksyn = ln(cv[["ksyn"]]),
     etalkdeg = ln(cv[["kdeg"]]),
     etalimax_deg = ln(cv[["imax"]]),
-    etagag0 = rnorm(n, 0, cv[["gag0"]] * 0.95),
+    etarbase_gag = rnorm(n, 0, cv[["rbase_gag"]] * 0.95),
     etapain0 = rnorm(n, 0, cv[["pain0"]] * 46.651892),
     etalpmax = ln(cv[["pmax"]]),
     etalfsulfate = ln(cv[["f"]]),
-    etalfhcl = ln(cv[["f"]])
+    etalfdepot_glucosamine_hydrochloride = ln(cv[["f"]])
   )
 }
 cohort_events <- function(n, times, dose, hcl) {
@@ -332,7 +332,7 @@ cohort_events <- function(n, times, dose, hcl) {
       DOSE_GLUCOSAMINE_MGD = dose, FORM_GLUCOSAMINE_HYDROCHLORIDE = hcl
     )
 }
-cv_calibration <- c(ksyn = 0.40, kdeg = 0.40, imax = 0.30, gag0 = 0.15, pain0 = 0.25, pmax = 0.50, f = 0.35)
+cv_calibration <- c(ksyn = 0.40, kdeg = 0.40, imax = 0.30, rbase_gag = 0.15, pain0 = 0.25, pmax = 0.50, f = 0.35)
 n_vp <- 200
 eta_vp <- draw_etas(n_vp, cv_calibration, seed = 20261224)
 vp_times <- seq(0, 156, by = 4)
@@ -448,7 +448,7 @@ below are unaffected. Each analysis in the paper drew a new population of 500;
 here one population of 200 is reused across doses and durations.
 
 ```{r translational}
-cv_translational <- c(ksyn = 0.55, kdeg = 0.55, imax = 0.50, gag0 = 0.25, pain0 = 0.35, pmax = 0.65, f = 0.55)
+cv_translational <- c(ksyn = 0.55, kdeg = 0.55, imax = 0.50, rbase_gag = 0.25, pain0 = 0.35, pmax = 0.65, f = 0.55)
 eta_tr <- draw_etas(n_vp, cv_translational, seed = 20261225)
 placebo_tr <- solve_typical(cohort_events(n_vp, 52 * 1:5, 0, 0), eta_tr)
 dose_resp <- lapply(c(250, 500, 750, 1000, 1500, 2000, 2500, 3000), function(d) {

@@ -190,7 +190,16 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "kmbsep",
-    "mwbsep"
+    "mwbsep",
+    "ksperh",
+    "kibos",
+    "kides",
+    "kabos",
+    "kbilebos",
+    "kmdes",
+    "clohc",
+    "cldesc",
+    "sf_bile_acid_pool"
   )
 
   # Bosentan enters the stomach (absorption site) as an oral dose; the
@@ -302,7 +311,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     label("BSEP protein abundance; hepatocytes; reference individual (pmol/(10^6 cells))") # Suppl. II, deterministic aBSEP = 0.839 (Burt 2016)
     mwbsep <- fixed(140000)
     label("BSEP molecular weight (g/mol)") # Suppl. II, 140 kDa
-    hep <- fixed(99)
+    hepatocellularity <- fixed(99)
     label("Hepatocellularity; hepatocytes, liver (10^6 cells/g)") # Suppl. II, Hep (Barter 2007)
     liver_g_per_kg <- fixed(20)
     label("Liver weight per kg body weight (g/kg)") # Suppl. II, WL = 20 * BW (Soars 2002)
@@ -312,7 +321,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     label("Fasting systemic plasma GCDCA concentration; before sens scaling (umol/L)") # Suppl. II, CBfs (Garcia-Canaveras 2012)
     gdose0 <- fixed(3020)
     label("Gall-bladder GCDCA content at start; before sens scaling (umol)") # Suppl. II, Gdose = 3020 (Sips 2018)
-    sens <- fixed(1)
+    sf_bile_acid_pool <- fixed(1)
     label("Empirical total-BA-pool scaling factor; 0.5 / 1 / 1.5 scenarios (unitless)") # Suppl. II, sens (reference individual = 1)
 
     # =====================================================================
@@ -372,7 +381,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     label("Unscaled Vmax, RO 48-5033 (hydroxy-bosentan) formation; per mg microsomal protein (pmol/min/mg)") # Suppl. II, VmaxOHc (Sato 2018)
     vmax_desc <- fixed(7.53)
     label("Unscaled Vmax, RO 47-8634 (desmethyl-bosentan) formation; per mg microsomal protein (pmol/min/mg)") # Suppl. II, VmaxDESc (Sato 2018)
-    kmoh <- fixed(6.4)
+    km_hydroxybosentan <- fixed(6.4)
     label("Km, RO 48-5033 formation (umol/L)") # Suppl. II, KmOH (Sato 2018)
     kmdes <- fixed(4.8)
     label("Km, RO 47-8634 formation (umol/L)") # Suppl. II, KmDES (Sato 2018)
@@ -430,14 +439,14 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # =====================================================================
     # Sens-scaled pool quantities and BSEP Vmax IVIVE.
     # =====================================================================
-    Ks <- ksperh * sens # de novo synthesis (umol/h)
+    Ks <- ksperh * sf_bile_acid_pool # de novo synthesis (umol/h)
     Kf <- Ks # faecal excretion equals de novo synthesis (mass balance)
-    CBfs <- cbfs0 * sens # fasting plasma GCDCA (umol/L)
-    Gdose <- gdose0 * sens # gall-bladder GCDCA content at start (umol)
+    CBfs <- cbfs0 * sf_bile_acid_pool # fasting plasma GCDCA (umol/L)
+    Gdose <- gdose0 * sf_bile_acid_pool # gall-bladder GCDCA content at start (umol)
 
     WL <- liver_g_per_kg * bw # liver weight (g)
     # scaling factor (mg BSEP/entire liver); 60 min/h, 1e-9 pg->mg (Suppl. II Eq. 2)
-    SF <- absep * mwbsep * hep * WL * 60 * 1e-9
+    SF <- absep * mwbsep * hepatocellularity * WL * 60 * 1e-9
     VmaxBSEP <- vmax_bsepc * SF # umol/h/entire liver
 
     # bosentan-metabolite liver Vmax (pmol/min/mg -> umol/h/entire liver) and
@@ -529,7 +538,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # desmethyl-metabolite formation rates; rMDES is the source term for the
     # RO 47-8634 sub-model. rbilebos is biliary excretion.
     # =====================================================================
-    rMOH <- VmaxOH * CVLbos / (kmoh + CVLbos) + CLOH * CVLbos
+    rMOH <- VmaxOH * CVLbos / (km_hydroxybosentan + CVLbos) + CLOH * CVLbos
     rMDES <- VmaxDES * CVLbos / (kmdes + CVLbos) + CLDES * CVLbos
     rbilebos <- kbilebos * bos_liver
 

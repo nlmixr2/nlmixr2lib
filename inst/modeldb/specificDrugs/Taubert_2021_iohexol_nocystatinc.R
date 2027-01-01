@@ -43,7 +43,7 @@ Taubert_2021_iohexol_nocystatinc <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Eq. 3 multiplies CL by (1 + theta6) if female, encoded as (1 + e_sexf_cl * SEXF); theta6 = -0.197 in this variant. Table 1: 44% female in the model development group, 33% in the evaluation group.",
+      notes = "Eq. 3 multiplies CL by (1 + theta6) if female, encoded as (1 + cov_sexf_cl * SEXF); theta6 = -0.197 in this variant. Table 1: 44% female in the model development group, 33% in the evaluation group.",
       source_name = "female"
     )
   )
@@ -87,11 +87,11 @@ Taubert_2021_iohexol_nocystatinc <- function() {
     lvp2 <- log(2.65); label("Volume of peripheral2 (L)")                                # Supp. Table 1: V3 2.65 L (RSE 8%)
 
     # Covariate effects (Eqs. 3 and 4; Supp. Table 1 'Without cystatin C').
-    e_creat_cl <- -1.09; label("Power exponent of serum creatinine on CL (unitless)")   # Supp. Table 1: Creatinine -1.09 (RSE 2%)
-    e_age_cl <- -1.06; label("Power exponent of age on CL (unitless)")                   # Supp. Table 1: Age -1.06 (RSE 10%)
-    e_sexf_cl <- -0.197; label("Fractional change in CL for women (unitless)")           # Supp. Table 1: Sex (female) -0.197 (RSE 8%)
-    e_wt_cl <- 0.789; label("Power exponent of body weight on CL (unitless)")            # Supp. Table 1: Weight (CL) 0.789 (RSE 7%)
-    e_wt_vc <- 0.892; label("Power exponent of body weight on V1 (unitless)")            # Supp. Table 1: Weight (V1) 0.892 (RSE 5%)
+    cov_creat_cl <- -1.09; label("Power exponent of serum creatinine on CL (unitless)")   # Supp. Table 1: Creatinine -1.09 (RSE 2%)
+    cov_age_cl <- -1.06; label("Power exponent of age on CL (unitless)")                   # Supp. Table 1: Age -1.06 (RSE 10%)
+    cov_sexf_cl <- -0.197; label("Fractional change in CL for women (unitless)")           # Supp. Table 1: Sex (female) -0.197 (RSE 8%)
+    cov_wt_cl <- 0.789; label("Power exponent of body weight on CL (unitless)")            # Supp. Table 1: Weight (CL) 0.789 (RSE 7%)
+    cov_wt_vc <- 0.892; label("Power exponent of body weight on V1 (unitless)")            # Supp. Table 1: Weight (V1) 0.892 (RSE 5%)
 
     # IIV: Supp. Table 1 Omega(1,1) CL 0.0356, Omega(1,2) cov. 0.0144, Omega(2,2) V1 0.0358
     etalcl + etalvc ~ c(0.0356, 0.0144, 0.0358)
@@ -103,9 +103,9 @@ Taubert_2021_iohexol_nocystatinc <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CREAT / 0.9)^e_creat_cl *
-      (AGE / 77)^e_age_cl * (WT / 77)^e_wt_cl * (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 77)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CREAT / 0.9)^cov_creat_cl *
+      (AGE / 77)^cov_age_cl * (WT / 77)^cov_wt_cl * (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 77)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)

@@ -96,6 +96,15 @@ Jung_2026_pcab_mbma <- function() {
     notes = "Digitised arm-mean plasma concentration and intragastric pH profiles from 13 published studies (Jung 2026 Table 1: Chung 2022 YH4808; Sunwoo 2018 fexuprazan; Sakurai 2015 and Jenkins 2015 vonoprazan; Han 2019, Hwang 2019, Ghim 2021, He 2021, Yoon 2021, Jeon 2021, Han 2021, Sunwoo 2020, Yang 2022 tegoprazan). Each of the 50 study arms is one model individual; n_subjects = 507 is the sum of the per-arm subject counts in Table 1 (9 YH4808 arms with 24 subjects, 10 fexuprazan arms with 80, 14 vonoprazan arms with 176, 17 tegoprazan arms with 227). Drug identity is a super-level grouping column."
   )
 
+  paper_specific_parameters <- c(
+    "lph_ka_opt",
+    "lph_ka_width",
+    "lstim_food",
+    "lpow_food",
+    "lstim_central",
+    "lpow_central"
+  )
+
   ini({
     # Final estimates: Jung 2026 Table 2 'Estimated model parameters'.
     # Structure: Data S2 control stream. Every structural theta is

@@ -87,10 +87,10 @@ Hayashi_1998_epoetinBeta <- function() {
 
     # Covariate effects (power form: param * (cov/cov_ref)^exp).
     # All estimated by the paper with reported SE (Table 4); not held fixed.
-    e_wt_ka    <- -1.92;  label("Power exponent of (WT/62) on apparent ka (unitless)")                                # Table 4 (theta_ka^WT; SE 0.95)
-    e_wt_cl_vc <-  0.776; label("Shared power exponent of (WT/62) on apparent CL/F and V/F (unitless)")                # Table 4 (theta_V/F^WT; SE 0.235; propagated to CL/F via CL = ke * V/F)
-    e_creat_cl <- -0.542; label("Power exponent of (CREAT/0.98) on apparent CL/F; from k_e covariate model (unitless)") # Table 4 (theta_ke^Cr; SE 0.288)
-    e_age_cl   <- -1.13;  label("Power exponent of (AGE/22.7) on apparent CL/F; from k_e covariate model (unitless)")   # Table 4 (theta_ke^Age; SE 0.69)
+    cov_wt_ka    <- -1.92;  label("Power exponent of (WT/62) on apparent ka (unitless)")                                # Table 4 (theta_ka^WT; SE 0.95)
+    cov_wt_cl_vc <-  0.776; label("Shared power exponent of (WT/62) on apparent CL/F and V/F (unitless)")                # Table 4 (theta_V/F^WT; SE 0.235; propagated to CL/F via CL = ke * V/F)
+    cov_creat_cl <- -0.542; label("Power exponent of (CREAT/0.98) on apparent CL/F; from k_e covariate model (unitless)") # Table 4 (theta_ke^Cr; SE 0.288)
+    cov_age_cl   <- -1.13;  label("Power exponent of (AGE/22.7) on apparent CL/F; from k_e covariate model (unitless)")   # Table 4 (theta_ke^Age; SE 0.69)
 
     # Apparent endogenous EPO production rate (mesor) with fixed circadian
     # sinusoid. The paper estimates three period-specific E/F values:
@@ -103,7 +103,7 @@ Hayashi_1998_epoetinBeta <- function() {
     # a feature of the structural single-dose model, and is documented
     # in the validation vignette.
     lrbase <- log(76.1);   label("Apparent endogenous EPO production rate E1/F; 24-h mean (IU/h)")  # Table 4 (E1/F = 76.1; SE 5.1)
-    lra    <- log(0.0986); label("Fractional amplitude of circadian endogenous production (unitless)")  # Table 4 (Amp = 9.86%; SE 0.0200)
+    lamp    <- log(0.0986); label("Fractional amplitude of circadian endogenous production (unitless)")  # Table 4 (Amp = 9.86%; SE 0.0200)
     ltacro <- log(0.256);  label("Acrophase: clock-hour at which endogenous production peaks; h after midnight (h)")  # Table 4 (Phase t_0 = 3.86 rad; SE 0.18); acrophase = 15 - 24/(2*pi)*t_0 = 0.256 h (~ 00:15; "around 24.00 h" per Discussion).
 
     # Inter-individual variability. The paper's Methods (Equation 3) uses a
@@ -132,10 +132,10 @@ Hayashi_1998_epoetinBeta <- function() {
 
     # Individual PK parameters. Reparameterised CL/F, V/F per the
     # algebraic identity CL/F = k_e * V/F (see ini-block comment).
-    ka  <- exp(lka + etalka) * (WT / wt_ref)^e_wt_ka
-    cl  <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl_vc *
-           (CREAT / creat_ref)^e_creat_cl * (AGE / age_ref)^e_age_cl
-    vc  <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_cl_vc
+    ka  <- exp(lka + etalka) * (WT / wt_ref)^cov_wt_ka
+    cl  <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl_vc *
+           (CREAT / creat_ref)^cov_creat_cl * (AGE / age_ref)^cov_age_cl
+    vc  <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_cl_vc
     kel <- cl / vc
 
     # Endogenous EPO production (IU/h) with circadian sinusoidal modulation.
@@ -146,11 +146,11 @@ Hayashi_1998_epoetinBeta <- function() {
     # rxode2 time t (h since dose) maps to clock time as clock_t = t + 9.
     # At clock_t = tacro the sinusoid argument is pi/2 and END = rbase * (1 + ra).
     rbase <- exp(lrbase + etalrbase)
-    ra    <- exp(lra)
+    amp    <- exp(lamp)
     tacro <- exp(ltacro)
 
     clock_t <- t + 9
-    end_t   <- rbase * (1 + ra * sin(2 * pi / 24 * (tacro + 6 - clock_t)))
+    end_t   <- rbase * (1 + amp * sin(2 * pi / 24 * (tacro + 6 - clock_t)))
 
     # One-compartment open model with first-order absorption plus endogenous
     # input. The paper reports flip-flop kinetics: typical k_a (~0.043 h^-1)
@@ -166,7 +166,7 @@ Hayashi_1998_epoetinBeta <- function() {
     # tacro - 3 = -2.744 h, giving end_t(0) = 76.1 * (1 + 0.0986 * sin(2*pi
     # * -2.744 / 24)) = 76.1 * (1 - 0.065) = 71.2 IU/h, central(0) = 71.2 /
     # 0.207 = 343.8 IU, and Cc(0) = 343.8 / 14.4 = 23.9 IU/L.
-    central(0) <- rbase * (1 + ra * sin(2 * pi / 24 * (tacro - 3))) / kel
+    central(0) <- rbase * (1 + amp * sin(2 * pi / 24 * (tacro - 3))) / kel
 
     # Observation: apparent concentration = central amount / apparent V/F.
     Cc <- central / vc

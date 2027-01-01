@@ -105,7 +105,24 @@ Elias_2025_glimepiride_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "covbw",
-    "fvpo"
+    "mr_gli",
+    "mr_m1",
+    "mr_m2",
+    "ftissue_gli",
+    "gliabs_k",
+    "f_absorption",
+    "mreabs_k",
+    "mexc_k",
+    "gliim_k",
+    "gli2m1_vmax",
+    "gli2m1_km_gli",
+    "m1ex_li_k",
+    "m12m2_k",
+    "m2ex_li_k",
+    "m1ex_ki_k",
+    "m2ex_ki_k",
+    "ti_iv",
+    "kdissolution_glimepiride"
   )
 
   covariateData <- list(
@@ -283,7 +300,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     fvol_kidney <- fixed(0.0044);  label("Kidney fractional volume (L/kg)")            # SBML FVki
     fvol_liver <- fixed(0.021);   label("Liver fractional volume (L/kg)")             # SBML FVli
     fvol_lung <- fixed(0.0076);  label("Lung fractional volume (L/kg)")              # SBML FVlu
-    fvpo <- fixed(0.001);   label("Portal fractional volume (L/kg)")            # SBML FVpo
+    fvol_portal <- fixed(0.001);   label("Portal fractional volume (L/kg)")            # SBML FVpo
     fvol_venous <- fixed(0.0514);  label("Venous blood fractional volume (L/kg)")      # SBML FVve
 
     fq_gut <- fixed(0.18);   label("Gut fractional blood flow (unitless)")                  # SBML FQgu
@@ -303,7 +320,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ftissue_gli <- fixed(7.0864e-4); label("Tissue distribution rate, glimepiride, M1 and M2 (L/min)")                   # Table S1 ftissue gli = 0.00071 (printed to 2 significant digits; SBML 0.000708642)
 
     # ================= Absorption and intestinal metabolite handling =====
-    ka_dis_gli   <- fixed(2);        label("Dissolution rate of glimepiride in the GI tract (1/h)")             # SBML GU__Ka_dis_gli; Supplementary S3 'Ka dis_gli [hr-1]' (value not printed)
+    kdissolution_glimepiride   <- fixed(2);        label("Dissolution rate of glimepiride in the GI tract (1/h)")             # SBML GU__Ka_dis_gli; Supplementary S3 'Ka dis_gli [hr-1]' (value not printed)
     gliabs_k     <- fixed(0.01590);  label("Absorption rate of glimepiride from the gut lumen (1/min)")           # Table S1 GU__GLIABS k = 0.01590
     f_absorption <- fixed(1);        label("Absorption-rate scaling factor for food effects (unitless)")         # SBML GU__f_absorption; Supplementary S3 'f absorption', fasted = 1
     mreabs_k     <- fixed(0.01592);  label("Rate of M1 and M2 transfer from gut plasma into the gut lumen (1/min)")  # Table S1 GU__MREABS k = 0.01592
@@ -357,8 +374,8 @@ Elias_2025_glimepiride_pbpk <- function() {
     # within the organ volumes.
     var_ <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
     vve  <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
-    vpo  <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
-    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
+    vpo  <- (1 - hct) * (WT * fvol_portal - (fvol_portal / (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)))
+    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)))
 
     vgu_plasma <- vgu * fblood * (1 - hct)
     vki_plasma <- vki * fblood * (1 - hct)
@@ -390,7 +407,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     # ================= Dosing compartments ===============================
     # Oral drug (mg) dissolves first-order into the gut lumen (mmol);
     # intravenous doses (mg) empty by a fast first-order release.
-    dissolution <- (ka_dis_gli / 60) * depot / mr_gli
+    dissolution <- (kdissolution_glimepiride / 60) * depot / mr_gli
 
     ki_iv <- (0.693 / ti_iv) * 60
     iv_gli <- ki_iv * depot_iv / mr_gli

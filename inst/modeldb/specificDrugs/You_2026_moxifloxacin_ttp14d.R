@@ -21,7 +21,7 @@ You_2026_moxifloxacin_ttp14d <- function() {
   )
 
   # No d/dt() states: ttp is the algebraic prediction (canonical output in
-  # inst/references/compartment-names.md).
+  # data-raw/registers/compartments/).
   # One eta shared by both slopes (alpha_bi and beta_bi); there is no single
   # lslope_bi typical value for it to pair with.
   paper_specific_etas <- c("etalslope_bi")
@@ -32,7 +32,7 @@ You_2026_moxifloxacin_ttp14d <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (cavitation present, the most common level)",
-      notes = "Table S2 reports the effect of the ABSENCE of a cavity, so it enters as (1 + e_nocavity_abi * (1 - LUNG_CAVITY)). Source column CAVI (TB-PACTS RE domain REORRES, Y/N); missing values were replaced by the most frequent category (present).",
+      notes = "Table S2 reports the effect of the ABSENCE of a cavity, so it enters as (1 + cov_nocavity_abi * (1 - LUNG_CAVITY)). Source column CAVI (TB-PACTS RE domain REORRES, Y/N); missing values were replaced by the most frequent category (present).",
       source_name = "CAVI"
     ),
     SEXF = list(
@@ -107,35 +107,45 @@ You_2026_moxifloxacin_ttp14d <- function() {
     notes = "You 2026 Results 'Clinical Data': 1821 patients in the analysis dataset (scenario A); TTP data from days 0-14 for this model. Demographics are those of the REMoxTB per-protocol population (N = 1548, Gillespie 2014 Table 1) because You 2026 prints no demographics table. Cavitation 71%, current smokers 31%, HIV-positive 7% in that population."
   )
 
+  paper_specific_parameters <- c(
+    "amplitude_log_ttp_slow",
+    "amplitude_log_ttp_fast",
+    "b_bi_moxi",
+    "lkttp_slow",
+    "lkttp_slow_moxi",
+    "lkttp_fast",
+    "lkttp_fast_moxi"
+  )
+
   ini({
     # Supplementary Table S2. Time in days, TTP in hours. A_bi and B_bi
     # are on the log scale: each term of TTP is exp(A_bi) or exp(B_bi).
-    a_bi <- 3.43; label("A_bi, log amplitude of the first TTP term (h)") # Table S2 'A_bi 3.43 (RSE 2%)'
-    lalpha_bi <- log(0.0419); label("alpha_bi, first slope, control arm (1/day)") # Table S2 'alpha_bi control 0.0419 (RSE 8.3%)'
-    lalpha_bi_moxi <- log(0.0477); label("alpha_bi, first slope, moxifloxacin arms (1/day)") # Table S2 'alpha_bi isoniazid or ethambutol 0.0477 (RSE 6%)'
-    b_bi <- 4.54; label("B_bi, log amplitude of the second TTP term, control arm (h)") # Table S2 'B_bi control 4.54 (RSE 0.7%)'
+    amplitude_log_ttp_slow <- 3.43; label("A_bi, log amplitude of the first TTP term (h)") # Table S2 'A_bi 3.43 (RSE 2%)'
+    lkttp_slow <- log(0.0419); label("alpha_bi, first slope, control arm (1/day)") # Table S2 'alpha_bi control 0.0419 (RSE 8.3%)'
+    lkttp_slow_moxi <- log(0.0477); label("alpha_bi, first slope, moxifloxacin arms (1/day)") # Table S2 'alpha_bi isoniazid or ethambutol 0.0477 (RSE 6%)'
+    amplitude_log_ttp_fast <- 4.54; label("B_bi, log amplitude of the second TTP term, control arm (h)") # Table S2 'B_bi control 4.54 (RSE 0.7%)'
     b_bi_moxi <- 4.56; label("B_bi, log amplitude of the second TTP term, moxifloxacin arms (h)") # Table S2 'B_bi isoniazid or ethambutol 4.56 (RSE 0.6%)'
-    lbeta_bi <- log(0.0645); label("beta_bi, second slope, control arm (1/day)") # Table S2 'beta_bi control 0.0645 (RSE 2.8%)'
-    lbeta_bi_moxi <- log(0.0737); label("beta_bi, second slope, moxifloxacin arms (1/day)") # Table S2 'beta_bi isoniazid or ethambutol 0.0737 (RSE 2%)'
+    lkttp_fast <- log(0.0645); label("beta_bi, second slope, control arm (1/day)") # Table S2 'beta_bi control 0.0645 (RSE 2.8%)'
+    lkttp_fast_moxi <- log(0.0737); label("beta_bi, second slope, moxifloxacin arms (1/day)") # Table S2 'beta_bi isoniazid or ethambutol 0.0737 (RSE 2%)'
 
     # Covariate effects, PsN stepwise-covariate linear form:
     # P * (1 + theta) for a binary covariate, P * (1 + theta * (x - centre))
     # for a continuous one, applied to A_bi and B_bi on their log scale.
-    e_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (unitless)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
-    e_sexf_abi <- -0.00554; label("Female sex on A_bi (unitless)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
-    e_smoke_abi <- 0.061; label("Smoking on A_bi (unitless)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
-    e_asian_bbi <- -0.0251; label("Asian race on B_bi (unitless)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
-    e_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (unitless)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
-    e_sexf_bbi <- 0.0223; label("Female sex on B_bi (unitless)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
-    e_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (unitless)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
-    e_age_betabi <- -0.00489; label("Age on beta_bi; fractional change per year from 31.3 years (1/year)") # Table S2 'Age on beta_bi -0.00489 (RSE 21.1%)'
-    e_smoke_betabi <- -0.0867; label("Smoking on beta_bi (unitless)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
+    cov_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (unitless)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
+    cov_sexf_abi <- -0.00554; label("Female sex on A_bi (unitless)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
+    cov_smoke_abi <- 0.061; label("Smoking on A_bi (unitless)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
+    cov_asian_bbi <- -0.0251; label("Asian race on B_bi (unitless)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
+    cov_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (unitless)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
+    cov_sexf_bbi <- 0.0223; label("Female sex on B_bi (unitless)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
+    cov_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (unitless)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
+    cov_age_betabi <- -0.00489; label("Age on beta_bi; fractional change per year from 31.3 years (1/year)") # Table S2 'Age on beta_bi -0.00489 (RSE 21.1%)'
+    cov_smoke_betabi <- -0.0867; label("Smoking on beta_bi (unitless)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
 
     # IIV, variances (Table S2 footnote: 'inter-individual variability on
     # variance scale'). One omega is reported for 'slope' with one shrinkage
     # value although the model has two slopes; it is encoded as one eta
     # shared by alpha_bi and beta_bi.
-    etaa_bi ~ 0.0427 # Table S2 'omega2 baseline 0.0427 (RSE 10.2%, shrinkage 27%)'
+    etaamplitude_log_ttp_slow ~ 0.0427 # Table S2 'omega2 baseline 0.0427 (RSE 10.2%, shrinkage 27%)'
     etalslope_bi ~ 0.785 # Table S2 'omega2 slope 0.785 (RSE 9.7%, shrinkage 47%)'
 
     propSd <- 0.3132; label("Proportional residual error (fraction)") # Table S2 'sigma2 0.0981 (RSE 2.8%, shrinkage 14%)', a variance: sqrt(0.0981)
@@ -146,24 +156,24 @@ You_2026_moxifloxacin_ttp14d <- function() {
     # the isoniazid and ethambutol groups together.
     moxi <- TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL + TRT_MOXIFLOXACIN_FOR_ISONIAZID
 
-    alpha_tv <- exp(lalpha_bi) * (1 - moxi) + exp(lalpha_bi_moxi) * moxi
-    b_tv <- b_bi * (1 - moxi) + b_bi_moxi * moxi
-    beta_tv <- exp(lbeta_bi) * (1 - moxi) + exp(lbeta_bi_moxi) * moxi
+    alpha_tv <- exp(lkttp_slow) * (1 - moxi) + exp(lkttp_slow_moxi) * moxi
+    b_tv <- amplitude_log_ttp_fast * (1 - moxi) + b_bi_moxi * moxi
+    beta_tv <- exp(lkttp_fast) * (1 - moxi) + exp(lkttp_fast_moxi) * moxi
 
-    abi_i <- a_bi *
-      (1 + e_nocavity_abi * (1 - LUNG_CAVITY)) *
-      (1 + e_sexf_abi * SEXF) *
-      (1 + e_smoke_abi * SMOKE) *
-      exp(etaa_bi)
+    abi_i <- amplitude_log_ttp_slow *
+      (1 + cov_nocavity_abi * (1 - LUNG_CAVITY)) *
+      (1 + cov_sexf_abi * SEXF) *
+      (1 + cov_smoke_abi * SMOKE) *
+      exp(etaamplitude_log_ttp_slow)
     bbi_i <- b_tv *
-      (1 + e_asian_bbi * RACE_ASIAN) *
-      (1 + e_racemissing_bbi * RACE_MISSING) *
-      (1 + e_sexf_bbi * SEXF)
+      (1 + cov_asian_bbi * RACE_ASIAN) *
+      (1 + cov_racemissing_bbi * RACE_MISSING) *
+      (1 + cov_sexf_bbi * SEXF)
     alpha_i <- alpha_tv * exp(etalslope_bi)
     beta_i <- beta_tv *
-      (1 + e_racemissing_betabi * RACE_MISSING) *
-      (1 + e_age_betabi * (AGE - 31.3)) *
-      (1 + e_smoke_betabi * SMOKE) *
+      (1 + cov_racemissing_betabi * RACE_MISSING) *
+      (1 + cov_age_betabi * (AGE - 31.3)) *
+      (1 + cov_smoke_betabi * SMOKE) *
       exp(etalslope_bi)
 
     # Equation 2 with positive exponents: TTP rises from about 127 h at

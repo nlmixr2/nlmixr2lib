@@ -1,0 +1,25 @@
+names:
+- MSKCC_INTERMEDIATE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of Memorial Sloan-Kettering Cancer Center (MSKCC, Motzer)
+  intermediate prognostic risk group at baseline in advanced renal cell carcinoma,
+  1 = intermediate risk (1-2 risk factors), 0 = otherwise. Time-fixed.
+reference_category: 0 (favorable risk when `MSKCC_POOR` is also 0).
+source_aliases:
+- alias: 'MSKCC: Intermediate'
+  note: '`MSKCC: Intermediate` -- FDA BLA 125554/S-048 review Table 11 (Cox OS model
+    for RCC, FDA reviewer analysis); `CMSKCC: Intermediate` in the dose-response Table
+    5 of the same review.'
+  from: bullet
+example_models:
+- FDA_2018_nivolumab_os_rcc_cmin.R
+- FDA_2018_nivolumab_os_rcc_cavg.R
+notes: Decomposition of the three-level MSKCC risk group (favorable / intermediate
+  / poor) into two indicators with favorable as the reference, following the staging-system
+  prefix convention of `TNM_STAGE_<stage>` and `ISS_II` / `ISS_III`. The prefix is
+  load-bearing because the IMDC (Heng) score uses the same three labels with different
+  criteria; a model stratified on IMDC needs its own `IMDC_<group>` indicators.
+gloss: canonical for MSKCC intermediate risk-group indicator (renal cell carcinoma)
+section: Oncology

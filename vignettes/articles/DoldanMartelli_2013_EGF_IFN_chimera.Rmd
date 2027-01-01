@@ -55,8 +55,8 @@ no residual error. The "covariates" of the system are:
 * **Cell line** -- chooses the initial counts of EGFR (`R1_0`) and IFNR
   (`R2_0`) per cell. Paper Table 1 (ref. 14) reports 22 EGFR + 2800 IFNR
   per parental Daudi cell, and 5640 EGFR + 3600 IFNR per Daudi-EGFR cell.
-* **IFN variant** -- chooses the IFN-IFNR association rate `k2on` and
-  dissociation rate `k2off`. EGF-EGFR rates are fixed at the wild-type
+* **IFN variant** -- chooses the IFN-IFNR association rate `kon_ifn` and
+  dissociation rate `koff_ifn`. EGF-EGFR rates are fixed at the wild-type
   EGF values (paper Table 1, ref. 30 and 31).
 * **Extracellular ligand concentration `L`** -- held constant during the
   8-hour assay window per the paper's Methods (paper p. 6, Supplementary
@@ -80,19 +80,19 @@ The table below consolidates the references.
 | Eq. 9  (`k'_on_i`)   | derived                                      | Doldan-Martelli 2013, p. 6, Eq. 9                                                  |
 | Eq. 10 (`k_u_i`)     | derived                                      | Doldan-Martelli 2013, p. 6, Eq. 10                                                 |
 | Eqs. 11-15 (ODEs)    | structural                                   | Doldan-Martelli 2013, p. 6, Eqs. 11-15                                             |
-| `k1on`               | 0.09 (nmol/L)^-1 min^-1                      | Doldan-Martelli 2013, Table 1, ref. 30                                             |
-| `k1off`              | 0.24 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 30                                             |
-| `ke1`                | 0.15 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 31                                             |
-| `h1`                 | 90 Angstrom                                  | Doldan-Martelli 2013, Table 1, ref. 32-33                                          |
+| `kon_egf`               | 0.09 (nmol/L)^-1 min^-1                      | Doldan-Martelli 2013, Table 1, ref. 30                                             |
+| `koff_egf`              | 0.24 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 30                                             |
+| `kint_egf`                | 0.15 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 31                                             |
+| `height_egfr`                 | 90 Angstrom                                  | Doldan-Martelli 2013, Table 1, ref. 32-33                                          |
 | `D1`                 | 2.2e-10 cm^2/s                               | Doldan-Martelli 2013, Table 1, ref. 32-33; midpoint of stated range 2 - 2.4e-10    |
-| `k2on` (WT)          | 0.22 (nmol/L)^-1 min^-1                      | Doldan-Martelli 2013, Table 1, ref. 29                                             |
-| `k2off` (WT)         | 0.66 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
-| `k2on` (K133A)       | 0.041 (nmol/L)^-1 min^-1                     | Doldan-Martelli 2013, Table 1, ref. 29                                             |
-| `k2off` (K133A)      | 1.08 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
-| `k2on` (R144A)       | 0.021 (nmol/L)^-1 min^-1                     | Doldan-Martelli 2013, Table 1, ref. 29                                             |
-| `k2off` (R144A)      | 2.58 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
-| `ke2`                | 0.046 min^-1                                 | Doldan-Martelli 2013, Table 1, ref. 28                                             |
-| `h2`                 | 50 Angstrom                                  | Doldan-Martelli 2013, Table 1, ref. 34                                             |
+| `kon_ifn` (WT)          | 0.22 (nmol/L)^-1 min^-1                      | Doldan-Martelli 2013, Table 1, ref. 29                                             |
+| `koff_ifn` (WT)         | 0.66 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
+| `kon_ifn` (K133A)       | 0.041 (nmol/L)^-1 min^-1                     | Doldan-Martelli 2013, Table 1, ref. 29                                             |
+| `koff_ifn` (K133A)      | 1.08 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
+| `kon_ifn` (R144A)       | 0.021 (nmol/L)^-1 min^-1                     | Doldan-Martelli 2013, Table 1, ref. 29                                             |
+| `koff_ifn` (R144A)      | 2.58 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
+| `kint_ifn`                | 0.046 min^-1                                 | Doldan-Martelli 2013, Table 1, ref. 28                                             |
+| `height_ifnr`                 | 50 Angstrom                                  | Doldan-Martelli 2013, Table 1, ref. 34                                             |
 | `D2`                 | 1e-10 cm^2/s                                 | Doldan-Martelli 2013, Table 1, ref. 21                                             |
 | `A`                  | 900 um^2                                     | Doldan-Martelli 2013, Table 1, ref. 23                                             |
 | `a`                  | 48.5 Angstrom                                | Doldan-Martelli 2013, Table 1, ref. 14; computed from Eq. 1 (worm-like chain)      |
@@ -148,7 +148,7 @@ verifies the initial conditions `egfr(0) <- R1_0`, `ifnr(0) <- R2_0` and
 `c_egf(0) = c_ifn(0) = c_full(0) = 0` match the paper's text after Eq. 15.
 
 ```{r no-ligand}
-mod_off <- suppressMessages(rxode2::ini(mod_typ, l = 0))
+mod_off <- suppressMessages(rxode2::ini(mod_typ, conc_ligand = 0))
 ev <- et(amt = 0, time = 0) |> et(seq(0, 480, by = 30))  # 8 hours
 s_off <- rxSolve(mod_off, ev)
 stopifnot(all.equal(range(s_off$egfr), c(5640, 5640)))
@@ -229,10 +229,10 @@ mutants.
 ```{r fig2gj}
 run_scenario <- function(label, k2on_v, k2off_v, R1_v, R2_v) {
   m <- suppressMessages(
-    rxode2::ini(mod_typ, k2on = k2on_v) |>
-      rxode2::ini(k2off = k2off_v) |>
-      rxode2::ini(r1_0 = R1_v) |>
-      rxode2::ini(r2_0 = R2_v)
+    rxode2::ini(mod_typ, kon_ifn = k2on_v) |>
+      rxode2::ini(koff_ifn = k2off_v) |>
+      rxode2::ini(rbase_egfr = R1_v) |>
+      rxode2::ini(rbase_ifnr = R2_v)
   )
   s <- rxSolve(m, ev_fine)
   data.frame(
@@ -284,19 +284,19 @@ low EGFR, high activity only when EGFR is plentiful).
 grid <- expand.grid(R1 = c(10, 100, 1000, 3000, 5000),
                     R2 = c(100, 500, 1500, 3000, 5000))
 variants <- list(
-  WT    = list(k2on = 0.22,  k2off = 0.66),
-  K133A = list(k2on = 0.041, k2off = 1.08),
-  R144A = list(k2on = 0.021, k2off = 2.58)
+  WT    = list(kon_ifn = 0.22,  koff_ifn = 0.66),
+  K133A = list(kon_ifn = 0.041, koff_ifn = 1.08),
+  R144A = list(kon_ifn = 0.021, koff_ifn = 2.58)
 )
 sweep <- bind_rows(lapply(names(variants), function(v) {
   pars <- variants[[v]]
   rows <- lapply(seq_len(nrow(grid)), function(i) {
     R1 <- grid$R1[i]; R2 <- grid$R2[i]
     m <- suppressMessages(
-      rxode2::ini(mod_typ, k2on = pars$k2on) |>
-        rxode2::ini(k2off = pars$k2off) |>
-        rxode2::ini(r1_0 = R1) |>
-        rxode2::ini(r2_0 = R2)
+      rxode2::ini(mod_typ, kon_ifn = pars$kon_ifn) |>
+        rxode2::ini(koff_ifn = pars$koff_ifn) |>
+        rxode2::ini(rbase_egfr = R1) |>
+        rxode2::ini(rbase_ifnr = R2)
     )
     s <- rxSolve(m, ev_fine)
     data.frame(variant = v, R1 = R1, R2 = R2, max_ifn = max(s$ifn_active))
@@ -355,7 +355,7 @@ ggplot(sweep, aes(x = R1, y = R2, fill = max_ifn)) +
   and adjust the `k1on * egfr * L` / `k2on * ifnr * L` terms accordingly.
 * **Three IFN variants share one model file.** The file defaults to
   wild-type IFN; the K133A and R144A mutants are parameter swaps on
-  `k2on` and `k2off` (and `ke2` if the user has a more recent source
+  `kon_ifn` and `koff_ifn` (and `kint_ifn` if the user has a more recent source
   with mutant-specific internalization rates -- the paper Table 1
   reports the same `ke2 = 0.046 /min` for all three). The cell-line
   choice is a parameter swap on `R1_0` and `R2_0`. The vignette

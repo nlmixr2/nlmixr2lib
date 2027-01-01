@@ -41,7 +41,7 @@ Chykharivska_2025_levetiracetam <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Baseline value; enters V/F as (BSA / 1.8)^e_bsa_vc per the final-model",
+        "Baseline value; enters V/F as (BSA / 1.8)^cov_bsa_vc per the final-model",
         "equation in Section 3.2 (Table 1 cohort median is 1.81 m^2, range",
         "1.31-2.51 m^2; the printed equation divisor 1.8 m^2 is used verbatim).",
         "The specific BSA equation (e.g., DuBois or Mosteller) is not stated in",
@@ -58,7 +58,7 @@ Chykharivska_2025_levetiracetam <- function() {
         "Calculated using the Cockcroft-Gault equation with actual serum",
         "creatinine and actual body weight (Methods Section 2.3; Table 1",
         "footnote c). Raw mL/min, not normalized to 1.73 m^2. Enters CL/F as",
-        "(CRCL / 95.5)^e_crcl_cl per the final-model equation in Section 3.2",
+        "(CRCL / 95.5)^cov_crcl_cl per the final-model equation in Section 3.2",
         "(Table 1 cohort median is 96 mL/min, range 18-377 mL/min; the printed",
         "equation divisor 95.5 mL/min is used verbatim)."
       ),
@@ -118,8 +118,8 @@ Chykharivska_2025_levetiracetam <- function() {
     lfdepot <- fixed(log(1)); label("Extravascular bioavailability (fraction)")                   # Section 3.2 text: F estimated at 0.94, set to 1 given proximity
 
     # Covariate effects (Table 2 and Section 3.2 equations)
-    e_bsa_vc  <- 0.46;        label("Power exponent of BSA on apparent volume (unitless)")        # Table 2 & Section 3.2 Eq 2: beta_V_BSA = 0.46 (RSE 65.3%)
-    e_crcl_cl <- 0.42;        label("Power exponent of CrCL on apparent clearance (unitless)")    # Table 2 & Section 3.2 Eq 3: beta_CL_CRCL = 0.42 (RSE 21.4%)
+    cov_bsa_vc  <- 0.46;        label("Power exponent of BSA on apparent volume (unitless)")        # Table 2 & Section 3.2 Eq 2: beta_V_BSA = 0.46 (RSE 65.3%)
+    cov_crcl_cl <- 0.42;        label("Power exponent of CrCL on apparent clearance (unitless)")    # Table 2 & Section 3.2 Eq 3: beta_CL_CRCL = 0.42 (RSE 21.4%)
 
     # Inter-individual variability (Table 2; Monolix log-scale SD omega squared to variance)
     etalka ~ 4.4521                                                                               # Table 2: omega_Ka = 2.11 (RSE 27.1%), var = 2.11^2 = 4.4521
@@ -133,8 +133,8 @@ Chykharivska_2025_levetiracetam <- function() {
   model({
     # Individual PK parameters
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (BSA / 1.8)^e_bsa_vc
-    cl <- exp(lcl + etalcl) * (CRCL / 95.5)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.8)^cov_bsa_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 95.5)^cov_crcl_cl
 
     # Micro-constant
     kel <- cl / vc

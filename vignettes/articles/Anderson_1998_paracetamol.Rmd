@@ -53,11 +53,11 @@ below collects them in one place.
 | `lka`                | 0.77 /h              | Anderson 1998 Table 3, geometric mean |
 | `lcl`                | 10.2 L/h             | Anderson 1998 Table 3, geometric mean |
 | `lvc`                | 67.1 L               | Anderson 1998 Table 3, geometric mean |
-| `lkeq` = ln(2)/teq   | 0.963 /h (teq=0.72h) | Anderson 1998 Table 3, geometric mean |
+| `lke0_brain_csf` = ln(2)/teq   | 0.963 /h (teq=0.72h) | Anderson 1998 Table 3, geometric mean |
 | `lkp_csf`                | 1.18                 | Anderson 1998 Table 3, geometric mean |
 | `allo_cl` (fixed)    | 0.75                 | Anderson 1998 Methods, allometric paragraph |
 | `allo_vc` (fixed)    | 1                    | Anderson 1998 Methods, allometric paragraph |
-| `allo_keq` (fixed)   | -0.25                | Anderson 1998 Methods (teq exponent 0.25 -> keq exponent -0.25) |
+| `cov_wt_ke0_brain_csf` (fixed)   | -0.25                | Anderson 1998 Methods (teq exponent 0.25 -> keq exponent -0.25) |
 | IIV ka  (CV 49%)     | omega^2 = 0.2152     | Anderson 1998 Table 3 %CV row |
 | IIV CL  (CV 47%)     | omega^2 = 0.1996     | Anderson 1998 Table 3 %CV row |
 | IIV V   (CV 58%)     | omega^2 = 0.2900     | Anderson 1998 Table 3 %CV row |

@@ -28,14 +28,7 @@ Cadot_2024_ibrutinib_cll_thl <- function() {
     "nk_blood",
     "treg_blood"
   )
-  paper_specific_parameters <- c(
-    "lfin",
-    "lfout",
-    "lmu_cd4",
-    "lmu_cd8",
-    "lmu_nk",
-    "lmu_treg"
-  )
+  paper_specific_parameters <- c("lk_cll_lnode_cll_blood")
 
   units <- list(
     time = "day",
@@ -169,19 +162,19 @@ Cadot_2024_ibrutinib_cll_thl <- function() {
 
   ini({
     # S5 Table, tHL group column (value and profile-likelihood CI).
-    lfout <- log(0.0041)
+    lk_cll_lnode_cll_blood <- log(0.0041)
     label("Leukemic B-cell lymph-node exit rate Fout (1/day)") # S5 Table tHL Fout = 0.0041 [0.0034;0.0048] d-1
-    lfin <- log(7.76)
+    lkprod_cll_lnode <- log(7.76)
     label("Leukemic B-cell production rate in lymph nodes Fin (10^9 cells/day)") # S5 Table tHL Fin = 7.76 [7.75;7.77] cells.d-1
     lkdeath <- log(0.037)
     label("Leukemic B-cell death rate muB, same in lymph nodes and blood (1/day)") # S5 Table tHL muB = 0.037 [0.036;0.038] d-1
-    lmu_cd4 <- log(21)
+    lkdeath_cd4_treg <- log(21)
     label("CD4 T-cell Treg-mediated death coefficient mu4 (L/(10^9 cells*day))") # S5 Table tHL mu4 = 21 [17;27] cells-1.d-1
-    lmu_cd8 <- log(27)
+    lkdeath_cd8_treg <- log(27)
     label("CD8 T-cell Treg-mediated death coefficient mu8 (L/(10^9 cells*day))") # S5 Table tHL mu8 = 27 [21;33] cells-1.d-1
-    lmu_nk <- log(70)
+    lkdeath_nk_treg <- log(70)
     label("NK-cell Treg-mediated death coefficient muNK (L/(10^9 cells*day))") # S5 Table tHL muNK = 70 [56;87] cells-1.d-1
-    lmu_treg <- log(351)
+    lkdeath_treg_treg <- log(351)
     label("Treg self-mediated death coefficient mureg (L/(10^9 cells*day))") # S5 Table tHL mureg = 351 [267;466] cells-1.d-1
   })
 
@@ -193,21 +186,21 @@ Cadot_2024_ibrutinib_cll_thl <- function() {
     tnk0 <- NATURAL_KILLER_CELL_ABS / 1000
     treg0 <- REGULATORY_TCELL_ABS / 1000
 
-    fout <- exp(lfout)
-    fin <- exp(lfin)
+    k_cll_lnode_cll_blood <- exp(lk_cll_lnode_cll_blood)
+    kprod_cll_lnode <- exp(lkprod_cll_lnode)
     kdeath <- exp(lkdeath)
-    mu_cd4 <- exp(lmu_cd4)
-    mu_cd8 <- exp(lmu_cd8)
-    mu_nk <- exp(lmu_nk)
-    mu_treg <- exp(lmu_treg)
+    kdeath_cd4_treg <- exp(lkdeath_cd4_treg)
+    kdeath_cd8_treg <- exp(lkdeath_cd8_treg)
+    kdeath_nk_treg <- exp(lkdeath_nk_treg)
+    kdeath_treg_treg <- exp(lkdeath_treg_treg)
 
     # Fig 4A; S1 File Modeling System (6) with alpha_in^X = Fout (model 26).
-    d/dt(cll_lnode) <- -fout * cll_lnode + fin / bln0 - kdeath * cll_lnode
-    d/dt(cll_blood) <- fout * (bln0 / bbl0) * cll_lnode - kdeath * cll_blood
-    d/dt(cd4_blood) <- fout * (bln0 / t40) * cll_lnode - mu_cd4 * treg0 * treg_blood * cd4_blood
-    d/dt(cd8_blood) <- fout * (bln0 / t80) * cll_lnode - mu_cd8 * treg0 * treg_blood * cd8_blood
-    d/dt(nk_blood) <- fout * (bln0 / tnk0) * cll_lnode - mu_nk * treg0 * treg_blood * nk_blood
-    d/dt(treg_blood) <- fout * (bln0 / treg0) * cll_lnode - mu_treg * treg0 * treg_blood * treg_blood
+    d/dt(cll_lnode) <- -k_cll_lnode_cll_blood * cll_lnode + kprod_cll_lnode / bln0 - kdeath * cll_lnode
+    d/dt(cll_blood) <- k_cll_lnode_cll_blood * (bln0 / bbl0) * cll_lnode - kdeath * cll_blood
+    d/dt(cd4_blood) <- k_cll_lnode_cll_blood * (bln0 / t40) * cll_lnode - kdeath_cd4_treg * treg0 * treg_blood * cd4_blood
+    d/dt(cd8_blood) <- k_cll_lnode_cll_blood * (bln0 / t80) * cll_lnode - kdeath_cd8_treg * treg0 * treg_blood * cd8_blood
+    d/dt(nk_blood) <- k_cll_lnode_cll_blood * (bln0 / tnk0) * cll_lnode - kdeath_nk_treg * treg0 * treg_blood * nk_blood
+    d/dt(treg_blood) <- k_cll_lnode_cll_blood * (bln0 / treg0) * cll_lnode - kdeath_treg_treg * treg0 * treg_blood * treg_blood
 
     cll_lnode(0) <- 1
     cll_blood(0) <- 1

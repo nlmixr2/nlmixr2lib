@@ -68,6 +68,8 @@ Pan_2019_fentanyl_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cln_spleen_deep", "cln_liver_deep", "cln_gut_deep", "cln_gut_deep2", "vn_gut_deep2")
+
   ini({
     # All values: Pan 2019 Supplementary Material 1 Section 1A ('Adopted from
     # Bjorkman et al. 1994'), identical to the deposited Model_parameter_values.m.

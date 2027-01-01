@@ -39,7 +39,7 @@ Farrell_2014_eltrombopag <- function() {
       description = "Child-Pugh composite score for chronic liver disease severity (integer)",
       units = "(score)",
       type = "count",
-      notes = "Child-Pugh integer score (Class A = 5-6, Class B = 7-9, Class C = 10-15). Healthy subjects without CLD are assigned HEPIMP_CP_SCORE = 0 so the model gates the CP effect off (no CL/F reduction). Linear-in-score effect on CL/F for CLD patients: factor = e_cp_cl * (1 + e_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)) (Farrell 2014 Table 3 footnote and rows 'CL/F ~ CP Score 5' and 'CL/F ~ CP Score > 5'). CP Class A patients (score 5-6) have 46-59% lower CL/F than the healthy reference; Class B patients (score 7-9) have 59-71% lower CL/F (Farrell 2014 Results, paragraph after Table 3). Units: integer score, 5-15 for CLD; 0 by convention for healthy. Reference: 0 (healthy; no CLD).",
+      notes = "Child-Pugh integer score (Class A = 5-6, Class B = 7-9, Class C = 10-15). Healthy subjects without CLD are assigned HEPIMP_CP_SCORE = 0 so the model gates the CP effect off (no CL/F reduction). Linear-in-score effect on CL/F for CLD patients: factor = cov_cp_cl * (1 + cov_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)) (Farrell 2014 Table 3 footnote and rows 'CL/F ~ CP Score 5' and 'CL/F ~ CP Score > 5'). CP Class A patients (score 5-6) have 46-59% lower CL/F than the healthy reference; Class B patients (score 7-9) have 59-71% lower CL/F (Farrell 2014 Results, paragraph after Table 3). Units: integer score, 5-15 for CLD; 0 by convention for healthy. Reference: 0 (healthy; no CLD).",
       source_name = "Child-Pugh score"
     ),
     RACE_ASIAN_NORTHEAST = list(
@@ -85,8 +85,8 @@ Farrell_2014_eltrombopag <- function() {
     lvc    <- log(9.75);  label("Apparent central volume Vc/F for non-South/Central-Asian subjects (L)")               # Farrell 2014 Table 3
     lvp    <- log(9.41);  label("Apparent peripheral volume Vp/F (L)")                                                 # Farrell 2014 Table 3
     lq     <- log(0.633); label("Apparent inter-compartmental clearance Q/F (L/h)")                                    # Farrell 2014 Table 3
-    lka1   <- log(0.333); label("First-order absorption rate constant Ka1; pre-MTIME slow absorption phase (1/h)")     # Farrell 2014 Table 3
-    lka2   <- log(5.26);  label("First-order absorption rate constant Ka2; post-MTIME fast absorption phase (1/h)")    # Farrell 2014 Table 3
+    lka_early   <- log(0.333); label("First-order absorption rate constant Ka1; pre-MTIME slow absorption phase (1/h)")     # Farrell 2014 Table 3
+    lka_late   <- log(5.26);  label("First-order absorption rate constant Ka2; post-MTIME fast absorption phase (1/h)")    # Farrell 2014 Table 3
     ltlag    <- log(0.447); label("Absorption lag time ALAG1 (h)")                                                       # Farrell 2014 Table 3
     ltswitch <- log(1.46);  label("Time after dose at which the absorption rate switches from Ka1 to Ka2; paper MTIME (h)") # Farrell 2014 Table 3
 
@@ -94,11 +94,11 @@ Farrell_2014_eltrombopag <- function() {
     # Fractional-change forms: parameter_i = parameter_pop * (1 + e * X) where X is the binary covariate.
     # Source paper reports the multiplicative factor m directly; here e = m - 1, so the factor at X = 1
     # reproduces the paper's m exactly.
-    e_sexf_cl    <- -0.378; label("Fractional change in CL/F for SEXF = 1: factor = 1 + e_sexf_cl * SEXF = 0.622 (unitless)")                                  # Farrell 2014 Table 3 'CL/F ~ Females' multiplier 0.622
-    e_neas_cl    <- -0.524; label("Fractional change in CL/F for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_cl * RACE_ASIAN_NORTHEAST = 0.476 (unitless)")    # Farrell 2014 Table 3 'CL/F ~ East Asians' multiplier 0.476
-    e_cp_cl      <-  0.536; label("CL/F multiplier anchor at HEPIMP_CP_SCORE = 5 (Child-Pugh Class A bottom); CLD-only effect (unitless)")                     # Farrell 2014 Table 3 'CL/F ~ CP Score 5' multiplier 0.536
-    e_cp_slope   <- -0.113; label("Per-unit fractional decrement on CL/F for each unit of HEPIMP_CP_SCORE above 5 (unitless)")                                 # Farrell 2014 Table 3 footnote, 'CL/F ~ CP Score > 5' coefficient
-    e_scasian_vc <-  1.98;  label("Fractional change in Vc/F for RACE_ASIAN_SOUTHCENTRAL = 1: factor = 1 + e_scasian_vc * indicator = 2.98 (unitless)")        # Farrell 2014 Table 3 'Vc/F ~ South/Central Asians' multiplier 2.98
+    cov_sexf_cl    <- -0.378; label("Fractional change in CL/F for SEXF = 1: factor = 1 + cov_sexf_cl * SEXF = 0.622 (unitless)")                                  # Farrell 2014 Table 3 'CL/F ~ Females' multiplier 0.622
+    cov_neas_cl    <- -0.524; label("Fractional change in CL/F for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_cl * RACE_ASIAN_NORTHEAST = 0.476 (unitless)")    # Farrell 2014 Table 3 'CL/F ~ East Asians' multiplier 0.476
+    cov_cp_cl      <-  0.536; label("CL/F multiplier anchor at HEPIMP_CP_SCORE = 5 (Child-Pugh Class A bottom); CLD-only effect (unitless)")                     # Farrell 2014 Table 3 'CL/F ~ CP Score 5' multiplier 0.536
+    cov_cp_slope   <- -0.113; label("Per-unit fractional decrement on CL/F for each unit of HEPIMP_CP_SCORE above 5 (unitless)")                                 # Farrell 2014 Table 3 footnote, 'CL/F ~ CP Score > 5' coefficient
+    cov_scasian_vc <-  1.98;  label("Fractional change in Vc/F for RACE_ASIAN_SOUTHCENTRAL = 1: factor = 1 + cov_scasian_vc * indicator = 2.98 (unitless)")        # Farrell 2014 Table 3 'Vc/F ~ South/Central Asians' multiplier 2.98
 
     # ---- PK IIV (Farrell 2014 Table 3) ----
     # Correlated block on CL/F and Vc/F: omega^2_CL = 0.161, covar = 0.106, omega^2_Vc = 0.233
@@ -107,7 +107,7 @@ Farrell_2014_eltrombopag <- function() {
     # IIV because the nlmixr2lib registry does not carry NONMEM-style occasion structure (see
     # vignette 'Assumptions and deviations').
     etalcl + etalvc ~ c(0.161, 0.106, 0.233)   # Farrell 2014 Table 3, correlated block on CL/Vc
-    etalka1         ~ 1.61                     # Farrell 2014 Table 3 omega^2_Ka (paper labels IOV on Ka1)
+    etalka_early         ~ 1.61                     # Farrell 2014 Table 3 omega^2_Ka (paper labels IOV on Ka1)
 
     # ---- PK residual error (Farrell 2014 Table 3) ----
     # Combined proportional + additive on Cc (ug/mL).
@@ -121,18 +121,18 @@ Farrell_2014_eltrombopag <- function() {
 
     # ---- PD structural parameters (Farrell 2014 Table 6) ----
     # Calibrated to the CLD platelet response.
-    lslop  <- log(0.648);  label("Linear slope of eltrombopag effect on platelet-precursor production (mL/ug)")     # Farrell 2014 Table 6 SLOP
+    lslope_drug_effect  <- log(0.648);  label("Linear slope of eltrombopag effect on platelet-precursor production (mL/ug)")     # Farrell 2014 Table 6 SLOP
     lkin   <- log(0.211);  label("Zero-order platelet-precursor production rate KIN; Gi/L/h (10^9/L/h)")                       # Farrell 2014 Table 6 KIN
-    lkt    <- log(0.0214); label("First-order platelet-precursor maturation/transit rate KT (1/h)")                  # Farrell 2014 Table 6 KT
+    lktr    <- log(0.0214); label("First-order platelet-precursor maturation/transit rate KT (1/h)")                  # Farrell 2014 Table 6 KT
     lrbase <- log(41);     label("Typical baseline platelet count for CLD patients; Gi/L; kdeg is derived as kin/rbase (10^9/L)") # Farrell 2014 Table 2 CLD median baseline platelet 41 Gi/L
 
     # ---- PD covariate effects (Farrell 2014 Table 6) ----
-    e_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
+    cov_neas_slope_drug_effect <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
 
     # ---- PD IIV (Farrell 2014 Table 6) ----
     # No IIV reported on KIN. Diagonal block on SLOP and KT.
-    etalslop ~ 0.287   # Farrell 2014 Table 6 omega^2_SLOP (CV 53.6%)
-    etalkt   ~ 0.313   # Farrell 2014 Table 6 omega^2_KT   (CV 55.9%)
+    etalslope_drug_effect ~ 0.287   # Farrell 2014 Table 6 omega^2_SLOP (CV 53.6%)
+    etalktr   ~ 0.313   # Farrell 2014 Table 6 omega^2_KT   (CV 55.9%)
 
     # ---- PD residual error (Farrell 2014 Table 6) ----
     # propSd_PLT = sqrt(omega^2_prop) = sqrt(0.197) = 0.444; matches the reported CV 44.4%.
@@ -142,20 +142,20 @@ Farrell_2014_eltrombopag <- function() {
   model({
     # ---- Derived CL/F covariate multiplier ----
     # CP-score gate: factor = 1 when HEPIMP_CP_SCORE = 0 (healthy / no CLD), else
-    # e_cp_cl * (1 + e_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)).
+    # cov_cp_cl * (1 + cov_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)).
     cp_factor <- 1
-    if (HEPIMP_CP_SCORE > 0) cp_factor <- e_cp_cl * (1 + e_cp_slope * (HEPIMP_CP_SCORE - 5))
+    if (HEPIMP_CP_SCORE > 0) cp_factor <- cov_cp_cl * (1 + cov_cp_slope * (HEPIMP_CP_SCORE - 5))
 
     # ---- Individual PK parameters ----
     cl  <- exp(lcl + etalcl) *
-           (1 + e_sexf_cl * SEXF) *
-           (1 + e_neas_cl * RACE_ASIAN_NORTHEAST) *
+           (1 + cov_sexf_cl * SEXF) *
+           (1 + cov_neas_cl * RACE_ASIAN_NORTHEAST) *
            cp_factor
-    vc  <- exp(lvc + etalvc) * (1 + e_scasian_vc * RACE_ASIAN_SOUTHCENTRAL)
+    vc  <- exp(lvc + etalvc) * (1 + cov_scasian_vc * RACE_ASIAN_SOUTHCENTRAL)
     vp  <- exp(lvp)
     q   <- exp(lq)
-    ka1 <- exp(lka1 + etalka1)
-    ka2 <- exp(lka2)
+    ka_early <- exp(lka_early + etalka_early)
+    ka_late <- exp(lka_late)
     tlag    <- exp(ltlag)
     tswitch <- exp(ltswitch)
 
@@ -169,8 +169,8 @@ Farrell_2014_eltrombopag <- function() {
     # absorption rate constant is Ka1 (slow); for tad >= tswitch it is Ka2 (fast). tad() resets at
     # each dose event, so the same Ka1 -> Ka2 profile is repeated for every QD administration.
     # (`tswitch` is the paper's MTIME; renamed because `mtime` is reserved in rxode2.)
-    ka_now <- ka1
-    if (tad() >= tswitch) ka_now <- ka2
+    ka_now <- ka_early
+    if (tad() >= tswitch) ka_now <- ka_late
 
     # ---- ODE system: two-compartment PK ----
     d/dt(depot)       <- -ka_now * depot
@@ -184,9 +184,9 @@ Farrell_2014_eltrombopag <- function() {
     Cc <- central / vc
 
     # ---- Individual PD parameters ----
-    slop  <- exp(lslop + etalslop) * (1 + e_neas_slop * RACE_ASIAN_NORTHEAST)
+    slope_drug_effect  <- exp(lslope_drug_effect + etalslope_drug_effect) * (1 + cov_neas_slope_drug_effect * RACE_ASIAN_NORTHEAST)
     kin   <- exp(lkin)
-    kt    <- exp(lkt + etalkt)
+    ktr    <- exp(lktr + etalktr)
     rbase <- exp(lrbase)
     kdeg  <- kin / rbase   # platelet first-order degradation rate, derived from kin and rbase
 
@@ -196,15 +196,15 @@ Farrell_2014_eltrombopag <- function() {
     # Three sequential precursor pools (precursor1 -> precursor2 -> precursor3) feed circulating
     # platelets (circ); circulating platelets are removed with first-order rate kdeg. With
     # kdeg = kin/rbase the drug-free steady-state circulating value equals rbase by construction.
-    d/dt(precursor1) <- kin * (1 + slop * Cc) - kt * precursor1
-    d/dt(precursor2) <- kt * precursor1 - kt * precursor2
-    d/dt(precursor3) <- kt * precursor2 - kt * precursor3
-    d/dt(circ)       <- kt * precursor3 - kdeg * circ
+    d/dt(precursor1) <- kin * (1 + slope_drug_effect * Cc) - ktr * precursor1
+    d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
+    d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
+    d/dt(circ)       <- ktr * precursor3 - kdeg * circ
 
     # ---- Steady-state initial conditions (drug-free) ----
-    precursor1(0) <- kin / kt
-    precursor2(0) <- kin / kt
-    precursor3(0) <- kin / kt
+    precursor1(0) <- kin / ktr
+    precursor2(0) <- kin / ktr
+    precursor3(0) <- kin / ktr
     circ(0)       <- rbase
 
     # ---- Observations ----

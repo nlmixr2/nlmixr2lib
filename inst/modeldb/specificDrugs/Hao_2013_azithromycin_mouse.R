@@ -158,6 +158,8 @@ Hao_2013_azithromycin_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("eu_per_ng_lps")
+
   ini({
     # Azithromycin one-compartment oral PK (Eqs 1-2), Table 1.
     lka <- log(0.78)

@@ -43,11 +43,15 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     "cll_bld"
   )
   paper_specific_parameters <- c(
-    "lkh",
-    "llambda_dec",
-    "lslp2",
-    "lslp3",
-    "pbtk_base"
+    "lk_cll_blood_cll_subpop3",
+    "pbtk_base",
+    "lleuknrm_tn",
+    "lleuknrm_rr",
+    "lspdnrm",
+    "logit_flymphocyte",
+    "logitf_slow_detaching",
+    "logitf_released",
+    "sf_eta_kdeath_blood"
   )
 
   units <- list(
@@ -180,8 +184,8 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Baseline phosphorylated-Btk level; relative quantity; 1 = 100% active (unitless)")  # Table 1 'pBtkbaseline (%) = 100 FIX'; Data S1 run8634_eff base_btk = 1
     lkout_pbtk   <- log(0.524)
     label("Log turnover (elimination) rate constant of pBtk in treatment-naive patients (1/day)")  # Table 1 kout,pBtk,TN = 0.524 (95% CI 0.496-0.554)
-    e_rr_kout_pbtk <- log(1.76)
-    label("Log fold-change in the pBtk turnover rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kout,pBtk = 1.76' (95% CI 0.631-4.90); enters as exp(lkout_pbtk + e_rr_kout_pbtk) in R/R
+    cov_rr_kout_pbtk <- log(1.76)
+    label("Log fold-change in the pBtk turnover rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kout,pBtk = 1.76' (95% CI 0.631-4.90); enters as exp(lkout_pbtk + cov_rr_kout_pbtk) in R/R
     imax_pbtk    <- fixed(1)
     label("Maximum inhibition of pBtk production by ibrutinib (unitless)")  # Table 1 'IMAX = 1 FIX'
     lauc50_pbtk <- log(28.4)
@@ -196,7 +200,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log baseline total proliferating CLL cell number in lymphoid tissues (10^9 cells)")  # Table 1 CLLtiss,baseline = 3279 (95% CI 2420-4430)
     lrbase_spd        <- log(24.3)
     label("Log baseline SPD in treatment-naive patients (cm^2)")  # Table 1 SPDbaseline,TN = 24.3 (95% CI 17.6-33.6)
-    e_rr_rbase_spd    <- log(1.58)
+    cov_rr_rbase_spd    <- log(1.58)
     label("Log fold-change in baseline SPD in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on SPDbaseline = 1.58' (95% CI 1.00-2.49)
     lrbase_spleen     <- log(314)
     label("Log baseline spleen volume (mL)")  # Table 1 SPLEENbaseline = 314 (95% CI 214-463)
@@ -214,29 +218,29 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Logit of the fraction of the normal lymphocyte count relative to the normal leukocyte count (unitless)")  # Table 1 f_lymphocyte = 0.310 (95% CI 0.253-0.374); Data S1 codes it on the logit scale
 
     # --- CLL cell kinetics ---------------------------------------------
-    lkp        <- log(0.124 / 30)
+    lkgrow        <- log(0.124 / 30)
     label("Log proliferation rate constant of CLL cells (1/day)")  # Table 1 kp = 0.124 month^-1 (95% CI 0.102-0.153); /30 days = 0.004133/day
-    lkh        <- log(0.573)
+    lk_cll_blood_cll_subpop3        <- log(0.573)
     label("Log homing rate constant of CLL cells from peripheral blood back to lymphoid tissue (1/day)")  # Table 1 kh = 0.573 (95% CI 0.485-0.678)
     lkd_bld    <- log(0.0153)
     label("Log natural death rate constant of CLL cells in peripheral blood, treatment-naive patients (1/day)")  # Table 1 kd,bld,TN = 0.0153 (95% CI 0.0119-0.0196)
-    e_rr_kd_bld <- log(0.571)
+    cov_rr_kd_bld <- log(0.571)
     label("Log fold-change in the peripheral-blood CLL death rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kd,bld = 0.571' (95% CI 0.440-0.742); 43% lower in R/R
     lkd_tiss   <- log(0.162)
     label("Log ibrutinib-induced death rate constant of CLL cells in lymphoid tissue (1/day)")  # Table 1 kd,tiss = 0.162 (95% CI 0.119-0.22)
 
     # --- ibrutinib effect slopes ---------------------------------------
-    slp1  <- fixed(1)
+    slope_inhibition_ibrutinib  <- fixed(1)
     label("Slope of the ibrutinib inhibitory effect on proliferation (kp) and homing (kh) (unitless)")  # Table 1 'slp1 = 1 FIX'; Data S1 run8634_eff slp1 = 1
-    lslp2 <- log(12.0)
+    lslope_detachment_fast <- log(12.0)
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop1 from stroma (unitless)")  # Table 1 slp2 = 12.0 (95% CI 9.79-14.7); 1 + 12.0 = 13-fold enhancement at full Btk inhibition
-    lslp3 <- log(0.140)
+    lslope_detachment_slow <- log(0.140)
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop2 from stroma (unitless)")  # Table 1 slp3 = 0.140 (95% CI 0.106-0.183); 1 + 0.140 = 1.14-fold enhancement at full Btk inhibition
 
     # --- subpopulation fractions (logit scale) --------------------------
     logitf_slow_detaching <- log(0.483 / (1 - 0.483))
     label("Logit of f1, the fraction of stroma-attached CLL cells that belong to the slow-detaching second subpopulation (unitless)")  # Table 1 f1 = 0.483 (95% CI 0.444-0.522); Data S1 codes it on the logit scale
-    logit_f2 <- log(0.246 / (1 - 0.246))
+    logitf_released <- log(0.246 / (1 - 0.246))
     label("Logit of f2, the fraction of CLLtiss,baseline that belongs to the released third subpopulation (unitless)")  # Table 1 f2 = 0.246 (95% CI 0.202-0.297); Data S1 codes it on the logit scale
 
     # --- resistance -----------------------------------------------------
@@ -259,7 +263,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # The executable code and three prose statements are taken over the two
     # table row labels, so the estimate is assigned to R/R below and TN is
     # fixed to no resistance. See the vignette Errata.
-    llambda_dec <- log(0.0230 / 30)
+    lkdecay_drug_effect <- log(0.0230 / 30)
     label("Log exponential decay constant of the ibrutinib proliferation/apoptosis effect in relapsed/refractory patients (1/day)")  # Table 1 lambda_dec = 0.0230 month^-1 (95% CI 0.0109-0.0484), labelled 'TN' but belonging to R/R (see comment above); /30 days = 0.000767/day
 
     # --- Box-Cox shape for the baseline blood-CLL random effects --------
@@ -275,7 +279,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     #   omega(CLLtiss,baseline) = sqrt(ln(1 + 1.52^2)) = 1.0942  (CV 152%)
     #   omega(kd,bld,TN)        = sqrt(ln(1 + 1.12^2)) = 0.9016  (CV 112%)
     #   sc_kdb = 0.9016 / 1.0942 = 0.824
-    sc_kdb <- fixed(0.824)
+    sf_eta_kdeath_blood <- fixed(0.824)
     label("Scaling of the shared CLLtiss,baseline random effect onto kd,bld, reproducing their 100% correlation (unitless)")  # derived from Table 1 CV% for CLLtiss,baseline (152%) and kd,bld,TN (112%); Table 1 footnote b
 
     # --- IIV ------------------------------------------------------------
@@ -293,12 +297,12 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     etalleuknrm_rr      ~ 0.417684   # Table 1 LEUKnrm,R/R CV% = 72 -> ln(1 + 0.72^2) = 0.417684
     etalv_spleen_normal       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2) = 0.316354
     etalogitf_slow_detaching         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2) = 2.74188
-    etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2) = 1.09463
-    etalkp              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2) = 0.75308
-    etalkh              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2) = 3.72440
+    etalogitf_released         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2) = 1.09463
+    etalkgrow              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2) = 0.75308
+    etalk_cll_blood_cll_subpop3              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2) = 3.72440
     etalauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2) = 2.99621
     etalkd_tiss         ~ 1.64131    # Table 1 kd,tiss CV% = 204 -> ln(1 + 2.04^2) = 1.64131
-    etallambda_dec      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2) = 1.20639
+    etalkdecay_drug_effect      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2) = 1.20639
 
     # Inter-radiologist variability on the normal lymph-node size. Table 1
     # footnote d: "94% estimated inter-radiologist variability in SPDnrm".
@@ -364,11 +368,11 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # algebraically identical.
     spdnrm <- exp(lspdnrm + etalspdnrm) * exp(etalspdnrm_rad)
 
-    kp      <- exp(lkp + etalkp)
-    kh      <- exp(lkh + etalkh)
+    kgrow      <- exp(lkgrow + etalkgrow)
+    k_cll_blood_cll_subpop3      <- exp(lk_cll_blood_cll_subpop3 + etalk_cll_blood_cll_subpop3)
     kd_tiss <- exp(lkd_tiss + etalkd_tiss)
-    slp2    <- exp(lslp2)
-    slp3    <- exp(lslp3)
+    slope_detachment_fast    <- exp(lslope_detachment_fast)
+    slope_detachment_slow    <- exp(lslope_detachment_slow)
 
     # The two fixed effects are parenthesised together in every
     # covariate-adjusted parameter below: rxode2's mu-referencing rejects
@@ -376,18 +380,18 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # population parameters in a single mu-referenced expression"), and the
     # parentheses resolve it without changing the arithmetic.
     kout_pbtk_tn   <- exp(lkout_pbtk + etalkout_pbtk)
-    kout_pbtk_rr   <- exp((lkout_pbtk + e_rr_kout_pbtk) + etalkout_pbtk)
+    kout_pbtk_rr   <- exp((lkout_pbtk + cov_rr_kout_pbtk) + etalkout_pbtk)
     iauc50_pbtk    <- exp(lauc50_pbtk + etalauc50_pbtk)
-    lambda_dec     <- exp(llambda_dec + etallambda_dec)
+    kdecay_drug_effect     <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # kd,bld reuses the CLLtiss,baseline random effect, scaled, which is how
     # the authors encoded the 100% correlation of Table 1 footnote b.
-    kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sc_kdb)
-    kd_bld_rr <- exp((lkd_bld + e_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
+    kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sf_eta_kdeath_blood)
+    kd_bld_rr <- exp((lkd_bld + cov_rr_kd_bld) + etalrbase_clltiss * sf_eta_kdeath_blood)
 
     odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)
-    odds_f2 <- exp(logit_f2 + etalogit_f2)
+    odds_f2 <- exp(logitf_released + etalogitf_released)
     f2      <- odds_f2 / (1 + odds_f2)
 
     odds_flymphocyte <- exp(logit_flymphocyte + etalogit_flymphocyte)
@@ -401,7 +405,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     leuknrm  <- leuknrm_tn * LINE_1L + leuknrm_rr * (1 - LINE_1L)
     kout_pbtk <- kout_pbtk_tn * LINE_1L + kout_pbtk_rr * (1 - LINE_1L)
     kd_bld    <- kd_bld_tn * LINE_1L + kd_bld_rr * (1 - LINE_1L)
-    spdbase   <- exp((lrbase_spd + e_rr_rbase_spd * (1 - LINE_1L)) + etalrbase_spd)
+    spdbase   <- exp((lrbase_spd + cov_rr_rbase_spd * (1 - LINE_1L)) + etalrbase_spd)
 
     # ------------------------------------------------------------------
     # 3. Derived quantities.
@@ -419,25 +423,25 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # (Data S1 run8634_eff `resist = exp(-lmbd*iarm*t)` with iarm = 1 in
     # R/R; see the llambda_dec ini() comment for the Table 1 label
     # transposition).
-    resist <- exp(-lambda_dec * (1 - LINE_1L) * t)
+    resist <- exp(-kdecay_drug_effect * (1 - LINE_1L) * t)
 
     # Detachment rate constant was assumed equal to the proliferation rate
     # constant (Table 1 footnote c: "kdtch was assumed to be equal to kp";
     # Data S1 run8634_eff `krdt <- kp1`).
-    kdtch <- kp
+    kdtch <- kgrow
 
-    eff_prol  <- slp1 * resist * pbtk_eff     # inhibition of CLL proliferation
+    eff_prol  <- slope_inhibition_ibrutinib * resist * pbtk_eff     # inhibition of CLL proliferation
     eff_death <- kd_tiss * resist * pbtk_eff  # ibrutinib-induced death of cll_subpop3
-    eff_home  <- slp1 * pbtk_eff              # blockade of homing blood -> tissue
-    eff_dtch1 <- slp2 * pbtk_eff              # enhanced detachment of cll_subpop1
-    eff_dtch2 <- slp3 * pbtk_eff              # enhanced detachment of cll_subpop2
+    eff_home  <- slope_inhibition_ibrutinib * pbtk_eff              # blockade of homing blood -> tissue
+    eff_dtch1 <- slope_detachment_fast * pbtk_eff              # enhanced detachment of cll_subpop1
+    eff_dtch2 <- slope_detachment_slow * pbtk_eff              # enhanced detachment of cll_subpop2
 
     # Pseudo-steady-state redistribution rate constant from the released
     # tissue pool into blood, set so the system is at steady state at
     # baseline in the absence of ibrutinib (Data S1 run8634_eff:
     # `crdlnbas = frc2*clnbas; krd = (kh + kdb1)*(cbldbas/crdlnbas)`).
     cll_subpop3_base <- f2 * clltiss0
-    kdist            <- (kh + kd_bld) * (cllbld0 / cll_subpop3_base)
+    kdist            <- (k_cll_blood_cll_subpop3 + kd_bld) * (cllbld0 / cll_subpop3_base)
 
     # ------------------------------------------------------------------
     # 4. ODE system (Data S1 run8634_eff). All four CLL states are carried
@@ -449,26 +453,26 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     pbtk(0)    <- pbtk_base
 
     # stroma-attached colony 1 (fast detachment; slp2)
-    d/dt(cll_subpop1) <- kp * (1 - eff_prol) * cll_subpop1 -
+    d/dt(cll_subpop1) <- kgrow * (1 - eff_prol) * cll_subpop1 -
       kdtch * (1 + eff_dtch1) * cll_subpop1
     cll_subpop1(0)    <- clltiss0 * (1 - f2) * (1 - f1)
 
     # stroma-attached colony 2 (slow detachment; slp3)
-    d/dt(cll_subpop2) <- kp * (1 - eff_prol) * cll_subpop2 -
+    d/dt(cll_subpop2) <- kgrow * (1 - eff_prol) * cll_subpop2 -
       kdtch * (1 + eff_dtch2) * cll_subpop2
     cll_subpop2(0)    <- clltiss0 * (1 - f2) * f1
 
     # released / activated tissue pool that exits to blood
-    d/dt(cll_subpop3) <- kp * (1 - eff_prol) * cll_subpop3 +
+    d/dt(cll_subpop3) <- kgrow * (1 - eff_prol) * cll_subpop3 +
       kdtch * (1 + eff_dtch1) * cll_subpop1 +
       kdtch * (1 + eff_dtch2) * cll_subpop2 +
-      kh * (1 - eff_home) * cll_bld -
+      k_cll_blood_cll_subpop3 * (1 - eff_home) * cll_bld -
       (kdist + eff_death) * cll_subpop3
     cll_subpop3(0)    <- clltiss0 * f2
 
     # resting CLL pool in peripheral blood
     d/dt(cll_bld) <- kdist * cll_subpop3 -
-      kh * (1 - eff_home) * cll_bld -
+      k_cll_blood_cll_subpop3 * (1 - eff_home) * cll_bld -
       kd_bld * cll_bld
     cll_bld(0)    <- cllbld0
 
@@ -491,7 +495,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
 
     # Total CLL burden on the cell-count scale, the quantity the paper's
     # response-depth criteria are evaluated against.
-    totalCll <- cll_bld + cll_tiss_total
+    cll_total <- cll_bld + cll_tiss_total
 
     # Btk occupancy (%), the target-engagement metric of the framework.
     btkOccupancy <- (pbtk_base - pbtk) * 100

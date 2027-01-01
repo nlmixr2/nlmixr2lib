@@ -77,7 +77,7 @@ Parkinson_2019_dapagliflozin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters Emax as a power covariate (HBA1C / 8.40)^e_hba1c_emax",
+        "Enters Emax as a power covariate (HBA1C / 8.40)^cov_hba1c_emax",
         "(Supplement NONMEM code 'Covariate effect of HbA1c baseline' and",
         "Table S4 footnote; reference 8.40% is the pooled cohort median).",
         "Distinct from the modelled Hba1c observation, whose baseline intercept",
@@ -204,7 +204,7 @@ Parkinson_2019_dapagliflozin <- function() {
     # (exp(3.44) = 31.19 ng*h/mL; main text prints back-transformed 31.13
     # ng/mL*h, 95% CI 6.35-152.68, matching 3.438 before 3-sig-fig rounding).
     lauc50       <- 3.44; label("Dapagliflozin steady-state AUC at half-maximal HbA1c effect, EAUC50 (ng*h/mL)")  # Table S4, row 'Log EAUC50' = 3.44 (RSE 23.6%); main text 31.13 ng/mL*h
-    e_hba1c_emax <- 1.53; label("Power exponent of baseline HbA1c (HBA1C / 8.40) on Emax (unitless)")             # Table S4, row 'Baseline HbA1c~Emax' = 1.53 (RSE 27.4%)
+    cov_hba1c_emax <- 1.53; label("Power exponent of baseline HbA1c (HBA1C / 8.40) on Emax (unitless)")             # Table S4, row 'Baseline HbA1c~Emax' = 1.53 (RSE 27.4%)
 
     # ---- Inter-individual variability (Table S4) ---------------------------
     # Supplement 'Variability' explicitly defines %CV = 100 * sqrt(omega^2),
@@ -255,7 +255,7 @@ Parkinson_2019_dapagliflozin <- function() {
     #   TRTEFF     = AUC * EMAX / (AUC + EAUC50)
     auc50 <- exp(lauc50)
     temax <- e10 * (593 + auc50) / 593
-    emax <- temax * exp(etaemax) * (HBA1C / 8.40)^e_hba1c_emax
+    emax <- temax * exp(etaemax) * (HBA1C / 8.40)^cov_hba1c_emax
     drug_eff <- emax * AUC_DAPA / (auc50 + AUC_DAPA)
 
     # Longitudinal HbA1c (%) with additive residual error

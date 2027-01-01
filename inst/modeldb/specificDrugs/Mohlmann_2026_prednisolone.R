@@ -156,8 +156,6 @@ Mohlmann_2026_prednisolone <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkcbg")
-
   compartmentData <- list(
     depot = list(analyte = "prednisolone", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "prednisolone unbound", units = "mg", specimen = "serum", verified = TRUE),
@@ -203,17 +201,17 @@ Mohlmann_2026_prednisolone <- function() {
 
     # Allometric exponents fixed a priori (Methods 2.4.1; kept fixed in
     # Results 3.3).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Online Resource 3 '(WGT/70)**0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Online Resource 3 '(WGT/70)**1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Online Resource 3 '(WGT/70)**0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Online Resource 3 '(WGT/70)**1'
 
     # Equilibrium dissociation constants of the binding model (Eq. 2), umol/L.
-    lkalb <- log(200); label("Dissociation constant of prednisolone for albumin, Kalb (umol/L)") # Online Resource 3 THETA(6) = 200; Table 2 Kalb 200 uM
-    lkcbg <- log(0.0476); label("Dissociation constant of prednisolone for corticosteroid-binding globulin, KCBG (umol/L)") # Online Resource 3 THETA(7) = 0.0476; Table 2 KCBG 0.048 uM (rounded); Results 3.4 '0.0476'
+    lkd_albumin <- log(200); label("Dissociation constant of prednisolone for albumin, Kalb (umol/L)") # Online Resource 3 THETA(6) = 200; Table 2 Kalb 200 uM
+    lkd_cbg <- log(0.0476); label("Dissociation constant of prednisolone for corticosteroid-binding globulin, KCBG (umol/L)") # Online Resource 3 THETA(7) = 0.0476; Table 2 KCBG 0.048 uM (rounded); Results 3.4 '0.0476'
 
     # Cohort effects on CL, multiplicative (THETA^indicator); reference is
     # the autoimmune cohort.
-    e_hct_proph_cl <- 1.1; label("CL multiplier, HCT prophylaxis cohort vs autoimmune (unitless)") # Online Resource 3 THETA(8) = 1.1; Table 2 HCT-P 1.10
-    e_hct_ther_cl <- 0.975; label("CL multiplier, HCT GvHD-therapy cohort vs autoimmune (unitless)") # Online Resource 3 THETA(9) = 0.975; Table 2 HCT-T 0.97 (rounded)
+    cov_hct_proph_cl <- 1.1; label("CL multiplier, HCT prophylaxis cohort vs autoimmune (unitless)") # Online Resource 3 THETA(8) = 1.1; Table 2 HCT-P 1.10
+    cov_hct_ther_cl <- 0.975; label("CL multiplier, HCT GvHD-therapy cohort vs autoimmune (unitless)") # Online Resource 3 THETA(9) = 0.975; Table 2 HCT-T 0.97 (rounded)
 
     # IIV: Online Resource 3 $OMEGA BLOCK(3) (CL, Vc, Vp) with the CL-Vp
     # covariance fixed to 0, plus a diagonal $OMEGA on ka. Variances;
@@ -236,13 +234,13 @@ Mohlmann_2026_prednisolone <- function() {
     hct_ther <- TX_HCT * AGVHD_ANY
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      e_hct_proph_cl^hct_proph * e_hct_ther_cl^hct_ther
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    kalb <- exp(lkalb)
-    kcbg <- exp(lkcbg)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      cov_hct_proph_cl^hct_proph * cov_hct_ther_cl^hct_ther
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    kd_albumin <- exp(lkd_albumin)
+    kd_cbg <- exp(lkd_cbg)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -269,7 +267,7 @@ Mohlmann_2026_prednisolone <- function() {
     Cc <- central / vc * 2.77
     # Total concentration (Eqs 1-2; control stream CP): unbound plus
     # saturable CBG binding plus linear albumin binding.
-    Ctot <- Cc + Cc * cbg_um / (Cc + kcbg) + Cc * alb_um / kalb
+    Ctot <- Cc + Cc * cbg_um / (Cc + kd_cbg) + Cc * alb_um / kd_albumin
 
     Cc ~ prop(propSd)
     Ctot ~ prop(propSd_Ctot)

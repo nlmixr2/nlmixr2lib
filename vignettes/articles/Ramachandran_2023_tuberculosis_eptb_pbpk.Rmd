@@ -726,5 +726,5 @@ stopifnot(abs(ratio - 600 / 450) < 1e-6)
   simulations above will overpredict rifampicin exposure on Day 7 and Day 8
   relative to a patient at steady state.
 * **New canonical compartments.** `pleura` and `gut_lumen` were registered in
-  `inst/references/compartment-names.md` as part of this extraction, with
+  `data-raw/registers/compartments/` as part of this extraction, with
   these models as the founding examples.

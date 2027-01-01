@@ -32,7 +32,7 @@ after a single infusion with the analytical expansion-contraction model
 first used for tisagenlecleucel (Stein 2019, available as
 `Stein_2019_Tisagenlecleucel`): exponential growth from `Cmax / foldx` at rate
 `rho = ln(foldx) / Tmax` up to `Tmax`, then a biexponential decline in which a
-fraction `1 - fb` of the peak contracts at rate `alpha` and a fraction `fb`
+fraction `1 - fb` of the peak contracts at rate `alpha` and a fraction `f_peak_persistent`
 persists at rate `beta`. The model was fitted in NONMEM with `$PRED`; there are
 no compartments and no dose records.
 
@@ -82,7 +82,7 @@ The same information is available as
 | Structural equations | expansion to `Tmax`, biexponential contraction after | Eq. 1, Eq. 2; Supplementary NONMEM control stream `$PRED` |
 | `rho` | `ln(foldx) / Tmax` | Eq. 2; control stream `P=(log(foldx)/TMAX)` |
 | `foldx` | 5460.4 | Table 2 (5,460); control stream THETA(1) |
-| `fb` | 0.117207 | Table 2 (0.1172); control stream THETA(2) |
+| `f_peak_persistent` | 0.117207 | Table 2 (0.1172); control stream THETA(2) |
 | `alpha` | 0.109265 1/day | Table 2 (0.1093); control stream THETA(3) |
 | `beta` | 0.00612234 1/day | Table 2 (0.006122); control stream THETA(4) |
 | `Cmax` | 67060.5 copies/ug | Table 2 (67,060); control stream THETA(5) |
@@ -104,7 +104,7 @@ stream.
 # Typical profiles
 
 ```{r typical, fig.width = 7, fig.height = 4}
-tgrid <- sort(unique(c(seq(0, 365, by = 0.25), exp(mod$theta[["ltmax"]]))))
+tgrid <- sort(unique(c(seq(0, 365, by = 0.25), exp(mod$theta[["ltpeak_expansion"]]))))
 ev_typ <- bind_rows(
   data.frame(id = 1L, time = tgrid, DIS_EMD = 0L),
   data.frame(id = 2L, time = tgrid, DIS_EMD = 1L)
@@ -179,7 +179,7 @@ s4 <- data.frame(
   beta = c(0.024808, 0.011787, 0.006426, 0.003287, 0.0023, 0.003515, 0.003808,
            0.004322, 0.005884, 0.0029, 0.022642, 0.006101, 0.019674, 0.001477,
            0.00435, 0.017723, 0.005633, 0.004286),
-  fb = c(0.18422, 0.011561, 0.058159, 0.1527, 0.46431, 0.011212, 0.06124,
+  f_peak_persistent = c(0.18422, 0.011561, 0.058159, 0.1527, 0.46431, 0.011212, 0.06124,
          0.16301, 0.76928, 0.108, 0.056716, 0.12849, 0.49569, 0.044406,
          0.12364, 1.5709, 1.2445, 0.11886),
   foldx = c(1300200, 4042.3, 13419, 427.8, 8695.3, 50949, 25549, 6544.7, 20109,
@@ -197,11 +197,11 @@ s4_eta <- s4 |>
   transmute(
     id,
     etalfoldx = log(foldx) - th[["lfoldx"]],
-    etalfb = log(fb) - th[["lfb"]],
+    etalf_peak_persistent = log(f_peak_persistent) - th[["lf_peak_persistent"]],
     etalalpha = log(alpha) - th[["lalpha"]],
     etalbeta = log(beta) - th[["lbeta"]],
     etalcmax = log(cmax) - th[["lcmax"]],
-    etaltmax = log(tmax) - th[["ltmax"]]
+    etaltpeak_expansion = log(tmax) - th[["ltpeak_expansion"]]
   )
 
 ev_s4 <- do.call(rbind, lapply(seq_len(nrow(s4)), function(i) {
@@ -274,8 +274,8 @@ nca_s4 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
 nca_s4_wide <- as.data.frame(nca_s4) |>
   select(id, PPTESTCD, PPORRES) |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
-  left_join(select(s4, id, patient, response, fb, cmax_s4 = cmax, tmax_s4 = tmax), by = "id")
-fb_ok <- nca_s4_wide$fb <= 1
+  left_join(select(s4, id, patient, response, f_peak_persistent, cmax_s4 = cmax, tmax_s4 = tmax), by = "id")
+fb_ok <- nca_s4_wide$f_peak_persistent <= 1
 stopifnot(
   sum(!fb_ok) == 2L,
   max(abs(nca_s4_wide$cmax[fb_ok] / nca_s4_wide$cmax_s4[fb_ok] - 1)) < 1e-6,
@@ -312,11 +312,11 @@ extramedullary disease, Table 1).
 
 ```{r gm}
 gm <- data.frame(
-  Parameter = c("foldx", "fb", "alpha", "beta", "Cmax", "Tmax"),
-  `Typical value` = c(exp(th[["lfoldx"]]), exp(th[["lfb"]]), exp(th[["lalpha"]]),
+  Parameter = c("foldx", "f_peak_persistent", "alpha", "beta", "Cmax", "Tmax"),
+  `Typical value` = c(exp(th[["lfoldx"]]), exp(th[["lf_peak_persistent"]]), exp(th[["lalpha"]]),
                       exp(th[["lbeta"]]), exp(th[["lcmax"]]) * 0.46805^(5 / 18),
-                      exp(th[["ltmax"]])),
-  `Geometric mean of Table S4` = with(s4, c(exp(mean(log(foldx))), exp(mean(log(fb))),
+                      exp(th[["ltpeak_expansion"]])),
+  `Geometric mean of Table S4` = with(s4, c(exp(mean(log(foldx))), exp(mean(log(f_peak_persistent))),
                                             exp(mean(log(alpha))), exp(mean(log(beta))),
                                             exp(mean(log(cmax))), exp(mean(log(tmax))))),
   check.names = FALSE
@@ -379,7 +379,7 @@ after infusion); a patient without the co-medication takes a value beyond
 `Tmax`.
 
 ```{r cm, fig.width = 7, fig.height = 4}
-tmax_cm <- exp(mod_cm$theta[["ltmax"]])
+tmax_cm <- exp(mod_cm$theta[["ltpeak_expansion"]])
 tg <- sort(unique(c(seq(0, 30, by = 0.05), tmax_cm)))
 scen <- data.frame(
   id = 1:4,
@@ -407,9 +407,9 @@ day 5 must match the model, and because the factors multiply, swapping the
 order of the two first doses gives the profile of the corresponding ordering:
 
 ```{r cm-check}
-p <- exp(unlist(mod_cm$theta[c("lfoldx", "lcmax", "lfb", "lalpha", "lbeta")]))
-f1 <- mod_cm$theta[["e_tocilizumab_rho"]]
-f2 <- mod_cm$theta[["e_corticosteroid_rho"]]
+p <- exp(unlist(mod_cm$theta[c("lfoldx", "lcmax", "lf_peak_persistent", "lalpha", "lbeta")]))
+f1 <- mod_cm$theta[["cov_tocilizumab_rho"]]
+f2 <- mod_cm$theta[["cov_corticosteroid_rho"]]
 rho <- log(p[["lfoldx"]]) / tmax_cm
 eq3 <- function(t, tt, ts) {
   c0 <- p[["lcmax"]] / p[["lfoldx"]]
@@ -417,8 +417,8 @@ eq3 <- function(t, tt, ts) {
     ifelse(t < ts, c0 * exp(rho * tt) * exp(f1 * rho * (t - tt)),
       ifelse(t < tmax_cm,
         c0 * exp(rho * tt) * exp(f1 * rho * (ts - tt)) * exp(f1 * f2 * rho * (t - ts)),
-        p[["lcmax"]] * (1 - p[["lfb"]]) * exp(-p[["lalpha"]] * (t - tmax_cm)) +
-          p[["lcmax"]] * p[["lfb"]] * exp(-p[["lbeta"]] * (t - tmax_cm)))))
+        p[["lcmax"]] * (1 - p[["lf_peak_persistent"]]) * exp(-p[["lalpha"]] * (t - tmax_cm)) +
+          p[["lcmax"]] * p[["lf_peak_persistent"]] * exp(-p[["lbeta"]] * (t - tmax_cm)))))
 }
 s3 <- filter(sim_cm, id == 3)
 s4o <- filter(sim_cm, id == 4)
@@ -458,8 +458,8 @@ printed.
   copies/ug (below the 20 copies/ug quantitation limit) by 7.5. This is a
   data-handling device for simulation output; the packaged model returns the
   unclamped `Cc` and simulated `sim`.
-* **fb is unbounded.** `fb` has an exponential random effect and no upper
-  bound in `$PRED`, so an individual `fb` can exceed 1 (01-021 and 01-022 in
+* **fb is unbounded.** `f_peak_persistent` has an exponential random effect and no upper
+  bound in `$PRED`, so an individual `f_peak_persistent` can exceed 1 (01-021 and 01-022 in
   Table S4), which makes the fast-phase amplitude `Cmax (1 - fb)` negative. The
   packaged model keeps the published form.
 * **Effector and memory components.** The Methods give these as piecewise

@@ -69,8 +69,8 @@ Choi_2019_CKD519_human_brw <- function() {
     lvc <- fixed(log(4.41)); label("Central volume Vc (L)") # Table 6 Brain weight-corrected: Vc = 4.41 L
     lq <- fixed(log(2.39)); label("Intercompartmental clearance Q (L/h)") # Table 6 Brain weight-corrected: Q = 2.39 L/h
     lvp <- fixed(log(48.8)); label("Peripheral volume Vp (L)") # Table 6 Brain weight-corrected: Vp = 48.8 L
-    lra <- fixed(log(1 / 4.51)); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 6 Brain weight-corrected: alpha = 4.51 h; ra = 1/alpha
-    lgam1 <- fixed(log(3.11)); label("Weibull absorption shape parameter beta (unitless)") # Table 6 Brain weight-corrected: beta = 3.11
+    lrate_weibull <- fixed(log(1 / 4.51)); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 6 Brain weight-corrected: alpha = 4.51 h; ra = 1/alpha
+    lshape_weibull <- fixed(log(3.11)); label("Weibull absorption shape parameter beta (unitless)") # Table 6 Brain weight-corrected: beta = 3.11
     lfdepot_max <- fixed(log(0.192)); label("Maximum oral bioavailability Fmax (fraction)") # Table 6 Brain weight-corrected: Fmax = 0.192
     lfdepot_dose50 <- fixed(log(10.6)); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 6 Brain weight-corrected: F50 = 10.6
 
@@ -82,8 +82,8 @@ Choi_2019_CKD519_human_brw <- function() {
     # SD of eta in percent.
     etalcl ~ 0.067081 # Table 5 Brain Weight-Corrected: omega CL = 25.9%
     etalq ~ 0.369664 # Table 5 Brain Weight-Corrected: omega Q = 60.8%
-    etalra ~ 0.0729 # Table 5 Brain Weight-Corrected: omega alpha = 27.0%
-    etalgam1 ~ 0.0576 # Table 5 Brain Weight-Corrected: omega beta = 24.0%
+    etalrate_weibull ~ 0.0729 # Table 5 Brain Weight-Corrected: omega alpha = 27.0%
+    etalshape_weibull ~ 0.0576 # Table 5 Brain Weight-Corrected: omega beta = 24.0%
 
     propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported in the paper
   })
@@ -93,8 +93,8 @@ Choi_2019_CKD519_human_brw <- function() {
     vc <- exp(lvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1 + etalgam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -105,7 +105,7 @@ Choi_2019_CKD519_human_brw <- function() {
     # since the oral dose; WB is 0 before the first oral dose.
     tOral <- tad(depot)
     wb <- 0
-    if (tOral > 0) wb <- gam1 * ra * (ra * tOral)^(gam1 - 1)
+    if (tOral > 0) wb <- shape_weibull * rate_weibull * (rate_weibull * tOral)^(shape_weibull - 1)
 
     d/dt(depot) <- -wb * depot
     d/dt(central) <- wb * depot - kel * central - k12 * central + k21 * peripheral1

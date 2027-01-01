@@ -304,9 +304,9 @@ Nyangwa_2026_pretomanid <- function() {
     # --- Covariate effects. Both exponents were fixed a priori to the
     # theory-based allometric values rather than estimated (Materials and
     # methods paragraph 4), and Appendix 1 wraps both in fix().
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on apparent clearance (unitless)")        # Appendix 1 covffmPow1 <- fix(0.75); Materials and methods 'fixed exponents of 0.75 for clearance'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on apparent central volume (unitless)")   # Appendix 1 covffmPow2 <- fix(1); Materials and methods 'and 1 for volume'
 
     # --- Between-subject variability, a diagonal pair on clearance and
@@ -358,8 +358,8 @@ Nyangwa_2026_pretomanid <- function() {
     #    adjudication, including the two rejected alternatives, is in
     #    covariateData[[FFM]]$notes and the vignette Errata.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (FFM / 45.5)^e_ffm_cl
-    vc <- exp(lvc + etalvc) * (FFM / 45.5)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45.5)^cov_ffm_cl
+    vc <- exp(lvc + etalvc) * (FFM / 45.5)^cov_ffm_vc
 
     kel <- cl / vc
 

@@ -64,10 +64,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkefflux_bbb",
-    "lnstar_max"
-  )
+  paper_specific_parameters <- c("lkefflux_bbb", "lnstar_max")
 
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -138,7 +135,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # dataset, same ECF structure, which S1 calls 'the original one
     # compartment ECF model'), converted with the morphine free-base molar
     # mass 285.34 g/mol: 9.92 * 1000 / 285.34 = 34.77 nM.
-    lc50 <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
+    lkm_influx_bbb <- fixed(log(9.92 * 1000 / 285.34)); label("Plasma concentration giving half-maximal saturable influx, C50 (nM)") # Groenendaal 2007 Table 3 (non-paper provenance; see vignette Errata)
 
     # ------------------------------------------------------------------
     # EEG PD -- Table 7, column 'TBECF1 binding model' (OFV 26284.1,
@@ -146,11 +143,11 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # ------------------------------------------------------------------
     lkoff <- log(0.0932); label("Drug-target dissociation rate constant, koff (1/min)") # Table 7: koff = 0.0932 /min (CV 37%)
     lkd <- log(283); label("Equilibrium dissociation constant, KD (nM)") # Table 7: KD = 283 nM (CV 40%)
-    e_conmed_elacridar_kd <- log(55.9 / 283); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 7: KD-Pgp = 55.9 nM (CV 15%)
+    cov_conmed_elacridar_kd <- log(55.9 / 283); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 7: KD-Pgp = 55.9 nM (CV 15%)
     # Table 7 has no Rtot row. The TBPL text fixes Rtot to 1 nM because it
     # could not be estimated, and the same value is assumed here; with no
     # drug depletion, occupancy does not depend on it.
-    lrtot <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # TBPL text and Tables 5-6: Rtot = 1 FIX nM (assumed for TBECF1, see vignette)
+    ltarget_total <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # TBPL text and Tables 5-6: Rtot = 1 FIX nM (assumed for TBECF1, see vignette)
     le0 <- log(48.9); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 7: E0 = 48.9 uV (CV 6%)
     lemax <- log(32.7); label("EEG amplitude increase at full target occupancy, Emax (uV)") # Table 7: Emax = 32.7 uV (CV 17%)
     slope_time <- -0.0400; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0400 uV/min (CV 17%)
@@ -208,10 +205,10 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
     NstarMax <- exp(lnstar_max + etalnstar_max)
-    c50 <- exp(lc50)
+    km_influx_bbb <- exp(lkm_influx_bbb)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
-      NstarMax * Cc / (c50 + Cc) -
+      NstarMax * Cc / (km_influx_bbb + Cc) -
       kefflux_bbb * brain_ecf
 
     Cbrain_ecf <- brain_ecf
@@ -222,16 +219,16 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # depletion by binding is negligible and occupancy RL / Rtot does not
     # depend on the Rtot value.
     koff <- exp(lkoff)
-    kd <- exp(lkd + e_conmed_elacridar_kd * CONMED_ELACRIDAR)
+    kd <- exp(lkd + cov_conmed_elacridar_kd * CONMED_ELACRIDAR)
     kon <- koff / kd
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
 
-    d/dt(complex) <- kon * brain_ecf * (rtot - complex) - koff * complex
+    d/dt(complex) <- kon * brain_ecf * (target_total - complex) - koff * complex
 
     # ---- EEG amplitude, linear in occupancy (Supplement S1 eq 17) ----
     e0 <- exp(le0 + etale0)
     emax <- exp(lemax)
-    eeg <- e0 + slope_time * t + emax * complex / rtot
+    eeg <- e0 + slope_time * t + emax * complex / target_total
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

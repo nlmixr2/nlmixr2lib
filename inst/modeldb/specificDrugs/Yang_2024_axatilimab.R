@@ -92,6 +92,8 @@ Yang_2024_axatilimab <- function() {
     notes = "Baseline demographics from Yang 2024 Tables S3 and S4. ADA prevalence (ever-positive) 40% overall. Plasma axatilimab measured by ELISA with LLOQ 157 ng/mL (phase 1 studies) or 150 ng/mL (phase 1/2 + phase 2 cGVHD studies); CSF-1 measured by R&D Systems Quantikine human M-CSF ELISA; NCMC measured by qualified flow-cytometry assay. Below-quantification PK samples (35.5% of all PK observations, almost all post-first-dose tail) handled by the M4 method (Beal 2001); the structural / statistical model carries all BLOQ data."
   )
 
+  paper_specific_compartments <- c("ncmc")
+
   ini({
     # === Structural PK parameters (all on log scale) ===
     # Yang 2024 Table 1 - reference covariate values: WT 73.6 kg, baseline CSF-1 549 pg/mL,
@@ -104,7 +106,7 @@ Yang_2024_axatilimab <- function() {
     # === Target-mediated elimination (CSF-1R-driven, Hill cooperativity) ===
     lvmax     <- log(0.37);   label("Maximum rate of CSF-1R-mediated elimination of axatilimab/CSF-1 complexes vmax (nM/h)")                                    # Yang 2024 Table 1 row 'Elimination rates of the CSF-1 and axatilimab complexes with CSF-1R (vmax)' = 0.37 nM/h
     lkd_pk    <- log(1.11);   label("Dissociation constant of axatilimab/CSF-1R complex Kd_PK (nM)")                                                            # Yang 2024 Table 1 row 'Dissociation constant of axatilimab/CSF-1R complex (KdPK)' = 1.11 nM
-    lnh       <- log(2.5);    label("Hill coefficient for axatilimab cooperativity binding to CSF-1R (unitless)")                                           # Yang 2024 Table 1 row 'Hill coefficient (Nh)' = 2.5
+    lhill       <- log(2.5);    label("Hill coefficient for axatilimab cooperativity binding to CSF-1R (unitless)")                                           # Yang 2024 Table 1 row 'Hill coefficient (Nh)' = 2.5
 
     # === CSF-1 turnover ===
     lrbase_csf1  <- log(0.01);   label("Baseline CSF-1 plasma concentration BL_CSF1 for typical median-CSF-1 patient (nM)")                                        # Yang 2024 Table 1 row 'Baseline CSF-1 concentration (BLCSF1)' = 0.01 nM
@@ -122,7 +124,7 @@ Yang_2024_axatilimab <- function() {
     # a 50.6% (95% CI, 47.0-54.2) increase in CL') all give kada = 0.489 with the
     # CL * (1 + kada * ADA(t)) parameterization. The Errata section of the validation
     # vignette captures this discrepancy; the canonical value used here is 0.489.
-    e_ada_cl  <- 0.489;       label("ADA effect coefficient kada on linear CL, applied as CL * (1 + e_ada_cl * ADA_POS) (fraction)")                                   # Yang 2024 Table 1 row 'ADA effect coefficient (kada)' = 0.489
+    cov_ada_cl  <- 0.489;       label("ADA effect coefficient kada on linear CL, applied as CL * (1 + cov_ada_cl * ADA_POS) (fraction)")                                   # Yang 2024 Table 1 row 'ADA effect coefficient (kada)' = 0.489
 
     # === AST (aspartate aminotransferase) - NCMC-driven indirect response ===
     lrbase_ast            <- log(35.5);  label("Baseline AST concentration BL_AST (U/L)")                                                                          # Yang 2024 Table 1 row 'Baseline AST concentration (BLAST)' = 35.5 U/L
@@ -137,12 +139,12 @@ Yang_2024_axatilimab <- function() {
     lec50_cpk_ncmc     <- log(19.2);  label("NCMC concentration giving 50% of max NCMC-dependent CPK elimination EC50_CPK_NCMC (cells/uL)")                     # Yang 2024 Table 1 row 'NCMC concentration resulting in 50% of maximum rate of NCMC-dependent elimination of CPK (EC50CPK_NCMC)' = 19.2 cells/uL
 
     # === Continuous-covariate effects (power form on the scaled covariate ratio) ===
-    e_wt_vc           <- 0.7;    label("Power exponent of (WT/73.6) on Vd (unitless)")                                                                          # Yang 2024 Table 1 row 'Bodyweight on Vd' = 0.7
-    e_csf1_cl         <- 0.912;  label("Power exponent of (CSF1/549 pg/mL) on linear CL (unitless)")                                                            # Yang 2024 Table 1 row 'CSF-1 on CL' = 0.912
-    e_csf1_blcsf1     <- 0.656;  label("Power exponent of (CSF1/549 pg/mL) on BL_CSF1 (unitless)")                                                              # Yang 2024 Table 1 row 'CSF-1 on BLCSF1' = 0.656
-    e_cancer_blncmc   <- 1.22;   label("Exponential coefficient on DIS_CANCER for BL_NCMC; cGVHD reference (unitless)")                                         # Yang 2024 Table 1 row 'Population with cancer on BLNCMC' = 1.22
-    e_healthy_blncmc       <- 0.618;  label("Exponential coefficient on DIS_HEALTHY for BL_NCMC; cGVHD reference (unitless)")                                             # Yang 2024 Table 1 row 'Healthy population on BLNCMC' = 0.618
-    e_cpk_blncmc      <- 0.376;  label("Power exponent of (CPK/63 U/L) on BL_NCMC (unitless)")                                                                  # Yang 2024 Table 1 row 'BLCPK on BLNCMC' = 0.376
+    cov_wt_vc           <- 0.7;    label("Power exponent of (WT/73.6) on Vd (unitless)")                                                                          # Yang 2024 Table 1 row 'Bodyweight on Vd' = 0.7
+    cov_csf1_cl         <- 0.912;  label("Power exponent of (CSF1/549 pg/mL) on linear CL (unitless)")                                                            # Yang 2024 Table 1 row 'CSF-1 on CL' = 0.912
+    cov_csf1_blcsf1     <- 0.656;  label("Power exponent of (CSF1/549 pg/mL) on BL_CSF1 (unitless)")                                                              # Yang 2024 Table 1 row 'CSF-1 on BLCSF1' = 0.656
+    cov_cancer_blncmc   <- 1.22;   label("Exponential coefficient on DIS_CANCER for BL_NCMC; cGVHD reference (unitless)")                                         # Yang 2024 Table 1 row 'Population with cancer on BLNCMC' = 1.22
+    cov_healthy_blncmc       <- 0.618;  label("Exponential coefficient on DIS_HEALTHY for BL_NCMC; cGVHD reference (unitless)")                                             # Yang 2024 Table 1 row 'Healthy population on BLNCMC' = 0.618
+    cov_cpk_blncmc      <- 0.376;  label("Power exponent of (CPK/63 U/L) on BL_NCMC (unitless)")                                                                  # Yang 2024 Table 1 row 'BLCPK on BLNCMC' = 0.376
 
     # === Inter-individual variability (BSV; Monolix omega = SD on log-scale; ===
     # === nlmixr2 expects variance, so use omega^2.) ===
@@ -176,17 +178,17 @@ Yang_2024_axatilimab <- function() {
     MW_CSF1 <- 60
 
     # === Individual PK parameters with Yang 2024 covariate adjustments ===
-    vc          <- exp(lvc       + etalvc)      * (WT / 73.6)^e_wt_vc
-    cl          <- exp(lcl       + etalcl)      * (CSF1 / 549)^e_csf1_cl * (1 + e_ada_cl * ADA_POS)
+    vc          <- exp(lvc       + etalvc)      * (WT / 73.6)^cov_wt_vc
+    cl          <- exp(lcl       + etalcl)      * (CSF1 / 549)^cov_csf1_cl * (1 + cov_ada_cl * ADA_POS)
     q           <- exp(lq)
     vp          <- exp(lvp)
     vmax        <- exp(lvmax     + etalvmax)
     Kd_PK       <- exp(lkd_pk)
-    Nh          <- exp(lnh)
-    BL_CSF1     <- exp(lrbase_csf1  + etalrbase_csf1) * (CSF1 / 549)^e_csf1_blcsf1
+    Nh          <- exp(lhill)
+    BL_CSF1     <- exp(lrbase_csf1  + etalrbase_csf1) * (CSF1 / 549)^cov_csf1_blcsf1
     BL_NCMC     <- exp(lrbase_ncmc  + etalrbase_ncmc) *
-                     exp(e_cancer_blncmc * DIS_CANCER + e_healthy_blncmc * DIS_HEALTHY) *
-                     (CPK / 63)^e_cpk_blncmc
+                     exp(cov_cancer_blncmc * DIS_CANCER + cov_healthy_blncmc * DIS_HEALTHY) *
+                     (CPK / 63)^cov_cpk_blncmc
     kdeg_csf1   <- exp(lkdeg_csf1)
     kdeg_ncmc   <- exp(lkdeg_ncmc)
     BL_AST            <- exp(lrbase_ast  + etalrbase_ast)
@@ -224,7 +226,7 @@ Yang_2024_axatilimab <- function() {
     # Axatilimab amounts (central, peripheral1) in mg; CSF-1 in nM; NCMC in cells/uL;
     # AST and CPK in U/L. Saturable-elimination amount-term: vmax [nM/h] x C1 x vc [L]
     # converted to mg/h via x MW_PK / 1000 (1 nmol of MW_PK kDa weighs MW_PK/1000 mg).
-    d/dt(central)     <- -cl * Cc * (1 + e_ada_cl * ADA_POS) - q * (Cc - Cp) -
+    d/dt(central)     <- -cl * Cc * (1 + cov_ada_cl * ADA_POS) - q * (Cc - Cp) -
                           vmax * C1 * vc * MW_PK / 1000
     d/dt(peripheral1) <-  q * (Cc - Cp)
     d/dt(csf1)        <-  ksyn_csf1 - kdeg_csf1 * csf1 - vmax * C2
@@ -232,7 +234,7 @@ Yang_2024_axatilimab <- function() {
     d/dt(ast)         <-  ksyn_ast  - (Vmax_AST_NCMC * ncmc / (EC50_AST_NCMC + ncmc) + kdeg_ast) * ast
     d/dt(cpk)         <-  ksyn_cpk  - (Vmax_CPK_NCMC * ncmc / (EC50_CPK_NCMC + ncmc) + kdeg_cpk) * cpk
 
-    # NOTE: the linear-CL ODE term carries the (1 + e_ada_cl * ADA_POS) factor explicitly
+    # NOTE: the linear-CL ODE term carries the (1 + cov_ada_cl * ADA_POS) factor explicitly
     # rather than re-using the cl variable computed above. This keeps the time-varying
     # ADA effect dynamic at every solver step (cl is computed once per dose interval in
     # rxode2; ADA_POS may change with each event row).

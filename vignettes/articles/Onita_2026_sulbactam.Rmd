@@ -75,15 +75,15 @@ information is available programmatically via
 | `d/dt(csf) <- q_csf * central / vc - q_csf * csf / v_csf / kp_csf` | n/a | Methods third display equation |
 | `cl = exp(lcl + etalcl) * (WT / 22.45)^0.75 * (AGE / 8)^0.75` | n/a | Supplementary Table 2 row 'CL (L/h) = thetaCL x (BWT/22.45)^0.75 x (AGE/8)^0.75' |
 | `vc = exp(lvc + etalvc) * (WT / 22.45)` | n/a | Supplementary Table 2 row 'Vcentral (L) = thetaVcentral x (BWT/22.45)' |
-| `kp_csf = exp(lkp_csf + etalkp_csf) * (PRO / 48)^e_csf_tpro_kp_csf * (50.5 / GLU)^e_csf_glu_kp_csf` | n/a | Supplementary Table 2 row 'KPCSF = thetaKPCSF x (PRO/48)^thetaPRO x (50.5/GLU)^thetaGLU'; Methods covariate model |
+| `kp_csf = exp(lkp_csf + etalkp_csf) * (PRO / 48)^cov_csf_tpro_kp_csf * (50.5 / GLU)^cov_csf_glu_kp_csf` | n/a | Supplementary Table 2 row 'KPCSF = thetaKPCSF x (PRO/48)^thetaPRO x (50.5/GLU)^thetaGLU'; Methods covariate model |
 | `lcl` | log(7.65) L/h, held constant | Supplementary Table 2, thetaCL (footnote a) |
 | `lvc` | log(4.75) L, held constant | Supplementary Table 2, thetaVcentral (footnote a) |
 | `lq` | log(3.03) L/h, held constant | Supplementary Table 2, thetaQ (footnote a) |
 | `lvp` | log(4.88) L, held constant | Supplementary Table 2, thetaVperipheral (footnote a) |
-| `e_wt_cl`, `e_age_cl`, `e_wt_vc` | 0.75, 0.75, 1, held constant | Supplementary Table 2 parameter equations |
+| `cov_wt_cl`, `cov_age_cl`, `cov_wt_vc` | 0.75, 0.75, 1, held constant | Supplementary Table 2 parameter equations |
 | `lkp_csf` | log(0.058), held constant | Supplementary Table 2, thetaKPCSF (footnote b); Results |
-| `e_csf_tpro_kp_csf` | 0.953 | Supplementary Table 2, thetaPRO (RSE 38.7%) |
-| `e_csf_glu_kp_csf` | 0.659 | Supplementary Table 2, thetaGLU (RSE printed as 0.06%) |
+| `cov_csf_tpro_kp_csf` | 0.953 | Supplementary Table 2, thetaPRO (RSE 38.7%) |
+| `cov_csf_glu_kp_csf` | 0.659 | Supplementary Table 2, thetaGLU (RSE printed as 0.06%) |
 | `lq_csf` | log(0.021) L/h, held constant | Supplementary Table 2, thetaQCSF (footnote c); Methods |
 | `lv_csf` | log(0.092) L, held constant | Supplementary Table 2, thetaVCSF (footnote c); Methods |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.229, 0.223, 0.430, 0.504 (variances), held constant | Supplementary Table 2 (footnote a) |

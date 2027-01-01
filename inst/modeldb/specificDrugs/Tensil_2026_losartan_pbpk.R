@@ -109,7 +109,41 @@ Tensil_2026_losartan_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "covbw",
-    "fvpo"
+    "mr_los",
+    "mr_e3174",
+    "ftissue_los",
+    "losabs_k",
+    "f_losefl_k",
+    "f_los_abs",
+    "metexc_k",
+    "f_oatp2b1",
+    "f_abcb1",
+    "losim_k",
+    "los2e3174_vmax",
+    "los2e3174_km",
+    "e3174l158_k",
+    "li_e3174ex_k",
+    "li_l158ex_k",
+    "mbiex_k",
+    "ki_losex_k",
+    "ki_e3174ex_k",
+    "ki_l158ex_k",
+    "anggen2ang1_k",
+    "e50_e3174",
+    "aldsec_k",
+    "bp_ald_fe",
+    "rensec_k",
+    "rensec_fa_e3174",
+    "ren_ref",
+    "ang1_ref",
+    "ang2_ref",
+    "ald_ref",
+    "anggen_ref",
+    "sbp_ref",
+    "dbp_ref",
+    "ti_los",
+    "ti_e3174",
+    "kdissolution_losartan"
   )
 
   covariateData <- list(
@@ -302,7 +336,7 @@ Tensil_2026_losartan_pbpk <- function() {
     fvol_kidney <- fixed(0.0044); label("Kidney fractional volume (L/kg)")          # Methods 2.3 'FVki=0.44%'; Table S7 FVki
     fvol_liver <- fixed(0.021);  label("Liver fractional volume (L/kg)")           # Methods 2.3 'FVli=2.10%'; Table S7 FVli
     fvol_lung <- fixed(0.0076); label("Lung fractional volume (L/kg)")            # Methods 2.3 'FVlu=0.76%'; Table S7 FVlu
-    fvpo <- fixed(0.001);  label("Portal fractional volume (L/kg)")          # SBML FVpo
+    fvol_portal_vein <- fixed(0.001);  label("Portal fractional volume (L/kg)")          # SBML FVpo
     fvol_venous <- fixed(0.0514); label("Venous blood fractional volume (L/kg)")    # Table S7 FVve = 0.0514
 
     fq_gut <- fixed(0.18);  label("Gut fractional blood flow (unitless)")                  # Methods 2.3 'FQgu=18.00%'; Table S7 FQgu
@@ -321,7 +355,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ftissue_los <- fixed(0.144942664253079); label("Tissue distribution rate, losartan (L/min)")                   # Table S2 ftissue_los = 0.145 ('tissue blood flow rate'); Table S7 'tissue distribution LOS'
 
     # ================= Absorption ========================================
-    ka_dis_los <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/h)")               # Table S7 GU__Ka_dis_los = 2
+    kdissolution_losartan <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/h)")               # Table S7 GU__Ka_dis_los = 2
     losabs_k   <- fixed(0.0361772268991116); label("Absorption rate of losartan in the GI tract (1/min)")                # Table S2 GU__LOSABS_k = 0.036
     f_losefl_k <- fixed(1.02003554075262);   label("P-glycoprotein efflux rate relative to absorption (unitless)")      # Table S2 GU__f_LOSEFL_k = 1.020
     f_los_abs  <- fixed(0.6);                label("Fraction of the luminal absorption flux entering enterocytes (unitless)")  # Table S7 GU__F_los_abs = 0.6
@@ -401,8 +435,8 @@ Tensil_2026_losartan_pbpk <- function() {
     # the organ volumes.
     var_ <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
     vve  <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
-    vpo  <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
-    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
+    vpo  <- (1 - hct) * (WT * fvol_portal_vein - (fvol_portal_vein / (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)))
+    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)))
 
     vgu_plasma <- vgu * fblood * (1 - hct)
     vki_plasma <- vki * fblood * (1 - hct)
@@ -437,7 +471,7 @@ Tensil_2026_losartan_pbpk <- function() {
     # excreted in feces. P-gp efflux and export to gut plasma are both
     # written on the enterocyte concentration times the GUT volume, as in
     # the source.
-    dissolution <- cf_um * (ka_dis_los / 60) * depot / mr_los
+    dissolution <- cf_um * (kdissolution_losartan / 60) * depot / mr_los
     absorption  <- losabs_k * vgu * gut_lumen
     losabs      <- f_oatp2b1 * f_los_abs * absorption
     losexc      <- (1 - f_los_abs) * absorption

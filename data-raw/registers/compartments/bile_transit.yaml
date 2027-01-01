@@ -35,7 +35,7 @@ notes: '`bile_transit<n>` is a blessed chain prefix in `compartmentRegex`; the b
   delay. Do **not** use the bare absorption-chain prefix `transit<n>` for this role:
   a model with enterohepatic recycling normally also carries an oral absorption chain
   or `depot`, and the two would collide. The paired parameter is `lmtt_bile` (see
-  `parameter-names.md`); the downstream luminal state is `gut_lumen`, from which drug
+  `data-raw/registers/parameters/`); the downstream luminal state is `gut_lumen`, from which drug
   either returns to the perfused `gut` tissue at `kreab` or leaves by faecal transit.
   Registered by the maintainers'' ruling 2026-09-21 (PMC5464336) rather than left
   in `paper_specific_compartments`, because an n-sub-compartment bile-duct delay is

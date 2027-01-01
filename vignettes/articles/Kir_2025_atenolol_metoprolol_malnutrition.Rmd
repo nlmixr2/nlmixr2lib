@@ -90,7 +90,7 @@ collects them for review.
 | `v_rapidly_perfused` | 37.08 / 9.43 mL/kg | Supp Table S2 (ATN liver+lung; MET kidney+lung); deposited `V1` |
 | `v_slowly_perfused` | 897.94 mL/kg | Equation 9 closure; deposited `V2` |
 | `v_kidney` / `v_liver` | 6.16 / 33.81 mL/kg | Supp Table S2; deposited `Vkid` / `Vliver` |
-| `q_co` | 179.91 mL/min/kg | Supp Table S2; deposited `Qco` |
+| `q_cardiac_output` | 179.91 mL/min/kg | Supp Table S2; deposited `Qco` |
 | `q_kidney` / `q_liver` | 29.00 / 75.34 mL/min/kg | Supp Table S2; deposited `Qkid` / `Qliver` |
 | `kp_kidney` / `kp_liver` | 3.0 / 62.25 | Methods 2.2.2 / 2.2.3 (GastroPlus 9.9 predictions) |
 | `bpr_control` | 1.000 / 1.508 | Methods 2.2.3; deposited `Rb_H` |
@@ -98,7 +98,7 @@ collects them for review.
 | `fd_rapidly_perfused` | 0.134 / 0.464 | Table 2 / Table 3 |
 | `kp_rapidly_perfused` | 1.43 / 4.033 | Table 2 / Table 3 |
 | `lcl` / `lclint` | log(16.04) / log(148.63) | Table 2 CL / Table 3 CLint (deposited code carries the unrounded 148.63) |
-| `fr_control`, `fr_malnourished` | n/a / 0.336, 0.256 | Table 3 |
+| `f_clint_control`, `f_clint_malnourished` | n/a / 0.336, 0.256 | Table 3 |
 | `k01`, `k02`, `k03` (per group) | Table 2 / Table 3 | Table 2 (ATN, 3 phases) / Table 3 (MET, 2 phases) |
 | Absorption windows | 120, 300, 360/420 min / 60, 135 or 110 min | Results 3.1 (all fixed, not estimated) |
 | `etalcl` / `etalclint` | 0.124^2 / 0.258^2 | Table 2 / Table 3 "Standard deviation of the random effects" |
@@ -334,7 +334,7 @@ iv_events <- function(dose_ug_kg, tmax) {
 
 ui_atn_iv <- rxode2::ini(ui_atn, k01_control = 0, k02_control = 0, k03_control = 0)
 ui_met_iv <- rxode2::ini(ui_met, k01_control = 0, k02_control = 0,
-                         fr_control = 1, bpr_control = 1.70)
+                         f_clint_control = 1, bpr_control = 1.70)
 
 sim_iv <- dplyr::bind_rows(
   as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_atn_iv), iv_events(1000, 480))) |>
@@ -603,7 +603,7 @@ below.
 - **`MAL_NOURISH` gates absorption, not disposition.** This is unusual for the
   covariate (its other registered uses shift clearance or a secretion Vmax) and
   is the paper's central finding, so it is recorded explicitly in the
-  `inst/references/covariate-columns.md` entry.
+  `data-raw/registers/covariates/` entry.
 - **Screened-but-unused covariates.** Body weight, serum albumin and total
   cholesterol all differ significantly between groups (Table 1) but "assessment
   of these measures as covariates did not improve the population modeling", so

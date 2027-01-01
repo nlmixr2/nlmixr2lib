@@ -143,6 +143,8 @@ Tan_2024_cabozantinib <- function() {
     notes = "Retrospective therapeutic-drug-monitoring cohort treated between August 2018 and December 2021, one routine TDM observation minimum per patient. Baseline demographics from Tan 2024 Table 1; a side-by-side comparison against the 318 mRCC patients of the FDA registration phase III study is in Supplementary Table S1. Median 2 observations per patient (range 1-10); 36 of 75 observations (48%) were troughs. Median time after last dose 25.30 h (range 1.25-267.15 h). Steady state was NOT assumed; all administered doses were carried in the dataset via the NONMEM ADDL and II columns. Observed concentrations median 603 ng/mL (range 135-1471); trough concentrations median 632 ng/mL (range 308-1134). Assay: UPLC-MS/MS validated over 10-4000 ng/mL. IMPORTANT -- this 27-patient cohort was used only to EVALUATE and partially re-estimate the FDA registration model, which was itself developed on 63 healthy participants (phase I) plus 325 mRCC patients (phase III); every parameter other than CL/F and the proportional residual error is inherited from that much larger analysis. The published control stream gives F1 an unbounded exponential IIV (F1 = TVF1 * EXP(ETA), F2 = 1 - F1); this model caps the simulated F1 at 1, which deviates from it: 3.9% of patients sit at the cap and the SD of F1 is 6.6% below that of the fitted lognormal."
   )
 
+  paper_specific_parameters <- c("lf_fast_depot")
+
   ini({
     # ---------------------------------------------------------------------
     # Values are the "Estimates of the final POPPK model" column of Tan 2024
@@ -173,7 +175,7 @@ Tan_2024_cabozantinib <- function() {
     # Dual absorption. Depot 1 is the fast arm, depot 2 the slow arm; both are
     # first-order with their own lag time. Tan 2024 Fig. 1 is the schematic.
     lka    <- fixed(log(0.568)); label("Fast-depot first-order absorption rate constant ka1 at the 60 mg reference dose (1/h)") # Table 2 Ka1 = 0.568 /h; control stream $THETA (0.568) FIX ; KA1 [h^-1]
-    lka2   <- fixed(log(0.102)); label("Slow-depot first-order absorption rate constant ka2 (1/h)")                            # Table 2 Ka2 = 0.102 /h; control stream $THETA (0.102) FIX ; KA2
+    lka_depot2   <- fixed(log(0.102)); label("Slow-depot first-order absorption rate constant ka2 (1/h)")                            # Table 2 Ka2 = 0.102 /h; control stream $THETA (0.102) FIX ; KA2
     ltlag  <- fixed(log(0.459)); label("Fast-depot absorption lag time ALAG1 (h)")                                             # Table 2 ALAG1 = 0.459 h; control stream $THETA (0.459) FIX ; ALAG1 [h]
     ltlag2 <- fixed(log(16.8)) ; label("Slow-depot absorption lag time ALAG2 (h)")                                             # Table 2 ALAG2 = 16.8 h; control stream $THETA (16.8) FIX ; ALAG2
 
@@ -185,7 +187,7 @@ Tan_2024_cabozantinib <- function() {
     # logit scale would change the model. The model body caps the dose split
     # at min(F1, 1), which the control stream does not do; see the bound note
     # on etalffo below.
-    lffo <- fixed(log(0.675)) ; label("Fraction of the bioavailable dose routed to the fast depot F1 (unitless)")  # Table 2 F1 = 0.675; control stream $THETA (0.675) FIX ; F1
+    lf_fast_depot <- fixed(log(0.675)) ; label("Fraction of the bioavailable dose routed to the fast depot F1 (unitless)")  # Table 2 F1 = 0.675; control stream $THETA (0.675) FIX ; F1
 
     # Bioavailability anchor. Neither control stream carries an F term: the
     # dual-absorption fractions sum to 1 and CL/F, Vc/F, Vp/F, Q/F absorb the
@@ -197,21 +199,21 @@ Tan_2024_cabozantinib <- function() {
     # Control stream $PK: KA1 = TVKA1*EXP(ETA(3))*EXP(ALPHA*LOG(DOS/60)),
     # i.e. ka1 = ka1_ref * (DOSE / 60)^ALPHA. The 60 mg reference is explicit
     # in the control stream. ALPHA < 0 means a higher dose absorbs more slowly.
-    e_dose_ka <- fixed(-0.5)  ; label("Dose power exponent on the fast-depot absorption rate ka1 (unitless)")      # Table 2 "Dose exponent on Ka1" = -0.5; control stream $THETA (-0.5) FIX ; DOSE exponent on Ka
+    cov_dose_ka <- fixed(-0.5)  ; label("Dose power exponent on the fast-depot absorption rate ka1 (unitless)")      # Table 2 "Dose exponent on Ka1" = -0.5; control stream $THETA (-0.5) FIX ; DOSE exponent on Ka
 
     # ---- Categorical covariate effects on CL/F ----
     # Encoded as the fractional change from the reference category:
     # CL/F = CL/F_ref * (1 + e * IND), so IND = 1 reproduces the multiplier
     # printed in Table 2. Table 2 footnote #: "Transformed estimates
     # correspond to multiplicative change from the typical PK parameter."
-    e_sexf_cl       <- fixed(-0.21) ; label("Female (vs male) fractional change on CL/F (unitless)")              # Table 2 "Female on CL/F" = 0.79 multiplier, i.e. 21% lower; control stream $THETA (0.21) FIX ; Gender, applied as GEND = 1 - THETA(12)
-    e_race_asian_cl <- fixed(-0.27) ; label("Asian (vs non-Asian) fractional change on CL/F (unitless)")          # Table 2 "Asian on CL/F" = 0.73 multiplier, i.e. 27% lower; section 2.4.1 "Asian race (27% lower CL/F)"
+    cov_sexf_cl       <- fixed(-0.21) ; label("Female (vs male) fractional change on CL/F (unitless)")              # Table 2 "Female on CL/F" = 0.79 multiplier, i.e. 21% lower; control stream $THETA (0.21) FIX ; Gender, applied as GEND = 1 - THETA(12)
+    cov_race_asian_cl <- fixed(-0.27) ; label("Asian (vs non-Asian) fractional change on CL/F (unitless)")          # Table 2 "Asian on CL/F" = 0.73 multiplier, i.e. 27% lower; section 2.4.1 "Asian race (27% lower CL/F)"
 
     # ---- Food effect (simulation assumption, not an estimate) ----
     # Section 2.6: "it was assumed that the bioavailability of the drug will
     # increase by 50% when taken with high-fat meals." Absent from both
     # control streams, which simulate fasted dosing only.
-    e_fed_highfat_f <- fixed(0.5)   ; label("High-fat meal fractional change on overall bioavailability (unitless)") # Tan 2024 section 2.6 assumed +50% bioavailability with a high-fat meal, based on the phase I food-effect study (reference 18: Cmax +41%, AUC +57%)
+    cov_fed_highfat_f <- fixed(0.5)   ; label("High-fat meal fractional change on overall bioavailability (unitless)") # Tan 2024 section 2.6 assumed +50% bioavailability with a high-fat meal, based on the phase I food-effect study (reference 18: Cmax +41%, AUC +57%)
 
     # ---- Inter-individual variability ----
     # All variances are on the log scale (exponential etas throughout the
@@ -245,7 +247,7 @@ Tan_2024_cabozantinib <- function() {
     # falls from 0.1567 (lognormal) to 0.1464 (capped), 6.6% lower; the mean
     # falls 0.56%. The simulated F1 distribution therefore differs from the
     # fitted lognormal.
-    etalffo ~ fixed(0.05)                    # Table 2 final-model Omega2_F1 = 0.05 (registration file value 0.385); control stream $OMEGA 0.05 FIX ; F1
+    etalf_fast_depot ~ fixed(0.05)                    # Table 2 final-model Omega2_F1 = 0.05 (registration file value 0.385); control stream $OMEGA 0.05 FIX ; F1
 
     # ---- Residual error ----
     # Control stream $ERROR: W = SQRT(THETA(10)**2 + (THETA(11)*IPRED)**2),
@@ -264,8 +266,8 @@ Tan_2024_cabozantinib <- function() {
     # ---- Covariate multipliers ----
     # Reference subject: male, non-Asian, fasted. Each reference category
     # gives a multiplier of exactly 1.
-    cl_cov <- (1 + e_sexf_cl * SEXF) * (1 + e_race_asian_cl * RACE_ASIAN)
-    f_food <- 1 + e_fed_highfat_f * FED_HIGHFAT
+    cl_cov <- (1 + cov_sexf_cl * SEXF) * (1 + cov_race_asian_cl * RACE_ASIAN)
+    f_food <- 1 + cov_fed_highfat_f * FED_HIGHFAT
 
     # ---- Individual PK parameters ----
     cl <- exp(lcl + etalcl) * cl_cov
@@ -273,8 +275,8 @@ Tan_2024_cabozantinib <- function() {
     vp <- exp(lvp)
     q  <- exp(lq)
 
-    ka  <- exp(lka + etalka) * (DOSE / ref_dose)^e_dose_ka
-    ka2 <- exp(lka2)
+    ka  <- exp(lka + etalka) * (DOSE / ref_dose)^cov_dose_ka
+    ka_depot2 <- exp(lka_depot2)
 
     tlag  <- exp(ltlag)
     tlag2 <- exp(ltlag2)
@@ -283,8 +285,8 @@ Tan_2024_cabozantinib <- function() {
     # it (F1 = TVF1 * EXP(ETA(4))), kept mu-referenced; the dose split uses the
     # value capped at 1, which the control stream does not (see the bound note
     # on etalffo in ini()).
-    ffo        <- exp(lffo + etalffo)
-    ffo_capped <- min(ffo, 1)
+    f_fast_depot        <- exp(lf_fast_depot + etalf_fast_depot)
+    ffo_capped <- min(f_fast_depot, 1)
     fdepot     <- exp(lfdepot) * f_food
 
     # ---- Micro-constants ----
@@ -299,8 +301,8 @@ Tan_2024_cabozantinib <- function() {
     # amount; the f() multipliers below split it into the F1 and (1 - F1)
     # fractions, matching NONMEM's F1 / F2 = 1 - F1 bioavailability pair.
     d/dt(depot)       <- -ka * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <-  ka * depot + ka2 * depot2 -
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <-  ka * depot + ka_depot2 * depot2 -
                           kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 

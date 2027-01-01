@@ -1,0 +1,9 @@
+names:
+- mucosa
+role: A mucosal tissue layer, of the gut or airway as the model states.
+example_models:
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+- Ashraf_2018_s_ketamine_ticlopidine.R
+- Gao_2013_tenofovir_vaginal_gel.R
+gloss: 'place word: mucosa'
+section: Whole-organ and tissue places

@@ -89,9 +89,9 @@ Jost_2020_mercaptopurine <- function() {
     label("V: 6MP central apparent volume; 1 L (not identifiable, 6MP not observed) (L)") # ADVAN6 convention of the Hawwa 2008 PK model (see vignette Errata)
     lcl     <- fixed(log(12.72))
     label("CL: 6MP total apparent clearance; = k20 * V (L/day)")                   # Jost 2020 Table 2: k20 = 12.72 1/day (Hawwa 2008; = 0.53 1/h); CL = k20 * 1 L
-    e_fmet  <- fixed(0.78)
+    fm  <- fixed(0.78)
     label("kme / k20: fraction of 6MP elimination that is metabolic (fraction)")   # Jost 2020 Table 2: kme = 9.9216 1/day = 0.78 * k20 (Hawwa 2008)
-    lfm3    <- fixed(log(0.019))
+    lfm_6tgn    <- fixed(log(0.019))
     label("FM3: fractional metabolic transformation of 6MP into 6-TGN (unitless)") # Jost 2020 Table 2: FM3 = 0.019 (Hawwa 2008)
 
     # 6-TGN active-metabolite compartment. Apparent volume fixed to 1 L (same
@@ -101,7 +101,7 @@ Jost_2020_mercaptopurine <- function() {
     label("V6tgn: 6-TGN apparent volume; 1 L (not identifiable) (L)")              # ADVAN6 convention of the Hawwa 2008 PK model (see vignette Errata)
     lcl_tgn <- fixed(log(0.219))
     label("CL6tgn: 6-TGN apparent clearance at BSA = 1 m^2 (L/day)")               # Jost 2020 Table 2 / Equation 2: CL6tgn = 0.219 * BSA^1.16 L/day (= 0.00914 * 24)
-    e_bsa_cl_tgn <- fixed(1.16)
+    cov_bsa_cl_tgn <- fixed(1.16)
     label("Power-law BSA exponent on 6-TGN apparent clearance (unitless)")         # Jost 2020 Equation 2: CL6tgn = 0.219 * BSA^1.16
 
     # Circulating-neutrophil elimination rate, FIXED (Jost 2020 Table 2: kma =
@@ -121,7 +121,7 @@ Jost_2020_mercaptopurine <- function() {
     label("ktr: transit rate through the maturation chain; = kprol (1/day)")       # Jost 2020 Table 5 in-sample: ktr = 0.148 1/day (RSE 0.4%)
     lslope     <- log(0.242)
     label("slope: linear drug-effect coefficient on 6-TGN concentration (L/mg)")   # Jost 2020 Table 5 in-sample: slope = 0.242 (RSE 0.2%)
-    lgamma     <- log(0.769)
+    lpow_feedback     <- log(0.769)
     label("gamma: exponent of the (Base / ANC) rebound-feedback term (unitless)")  # Jost 2020 Table 5 in-sample: gamma = 0.769 (RSE 0.1%)
 
     # IIV. Jost 2020 Table 5 reports interindividual variability as coefficients
@@ -131,7 +131,7 @@ Jost_2020_mercaptopurine <- function() {
     etalrbase_anc ~ log(0.231^2 + 1)  # Jost 2020 Table 5 in-sample: CV(Base)  = 23.1% -> omega^2 = 0.051986
     etalktr       ~ log(0.165^2 + 1)  # Jost 2020 Table 5 in-sample: CV(ktr)   = 16.5% -> omega^2 = 0.026861
     etalslope     ~ log(0.449^2 + 1)  # Jost 2020 Table 5 in-sample: CV(slope) = 44.9% -> omega^2 = 0.183692
-    etalgamma     ~ log(0.107^2 + 1)  # Jost 2020 Table 5 in-sample: CV(gamma) = 10.7% -> omega^2 = 0.011384
+    etalpow_feedback     ~ log(0.107^2 + 1)  # Jost 2020 Table 5 in-sample: CV(gamma) = 10.7% -> omega^2 = 0.011384
 
     # Residual error. Jost 2020 Equation 9 is a purely proportional model on the
     # ANC, y = xma + xma * eps with eps ~ N(0, sigma^2); Table 5 reports
@@ -145,16 +145,16 @@ Jost_2020_mercaptopurine <- function() {
     ka     <- exp(lka)
     vc     <- exp(lvc)
     cl     <- exp(lcl)
-    fmet   <- e_fmet
-    fm3    <- exp(lfm3)
+    fmet   <- fm
+    fm_6tgn    <- exp(lfm_6tgn)
     vc_tgn <- exp(lvc_tgn)
-    cl_tgn <- exp(lcl_tgn) * BSA^e_bsa_cl_tgn
+    cl_tgn <- exp(lcl_tgn) * BSA^cov_bsa_cl_tgn
 
     # ---- 2. PD individual parameters (estimated, log-normal IIV) ----
     rbase_anc <- exp(lrbase_anc + etalrbase_anc)
     ktr       <- exp(lktr + etalktr)
     slope     <- exp(lslope + etalslope)
-    gamma     <- exp(lgamma + etalgamma)
+    pow_feedback     <- exp(lpow_feedback + etalpow_feedback)
     kout      <- exp(lkout)
 
     # ---- 3. Micro-constants ----
@@ -169,7 +169,7 @@ Jost_2020_mercaptopurine <- function() {
     # BSA-dependent CL6tgn.
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <- ka * depot - kel * central
-    d/dt(central_tgn) <- fm3 * kme * central - (cl_tgn / vc_tgn) * central_tgn
+    d/dt(central_tgn) <- fm_6tgn * kme * central - (cl_tgn / vc_tgn) * central_tgn
     f(depot) <- exp(lfdepot)
 
     # 6-TGN apparent concentration (mg/L; apparent volume 1 L).
@@ -184,7 +184,7 @@ Jost_2020_mercaptopurine <- function() {
     # kprol is fixed equal to ktr, so a single ktr drives proliferation and
     # transit. The drug impairs proliferation via (1 - edrug); rebound feedback
     # is (Base / ANC)^gamma.
-    fb <- (rbase_anc / circ)^gamma
+    fb <- (rbase_anc / circ)^pow_feedback
     d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * fb - ktr * precursor1
     d/dt(precursor2) <- ktr * (precursor1 - precursor2)
     d/dt(precursor3) <- ktr * (precursor2 - precursor3)

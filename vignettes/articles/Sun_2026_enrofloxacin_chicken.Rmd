@@ -97,8 +97,8 @@ d/dt(central_cipro) <-  k_cipro_form * depot + cl / vc * central -
 | `lcl` | log(0.33) L/h/kg | Table S5, CL; the only ENR elimination term in eq S1 and the ENR-to-CIP flux in eq S2 |
 | `lvc_cipro` | log(63.10) L/kg | Table S5, V2; paired with CL3 in eq S2 |
 | `lcl_cipro` | log(0.11) L/h/kg | Table S5, CL3 |
-| `e_wt_vc_cipro` | fixed(0) | eq S2 `(weight/55)^dvdweight`; value not published |
-| `e_dis_healthy_cl_cipro` | fixed(0) | eq S2 `e^(gamma + nCL3)`; value and reference group not published |
+| `cov_wt_vc_cipro` | fixed(0) | eq S2 `(weight/55)^dvdweight`; value not published |
+| `cov_dis_healthy_cl_cipro` | fixed(0) | eq S2 `e^(gamma + nCL3)`; value and reference group not published |
 | `eta*` (7) | fixed(0) | eqs S1/S2 carry etas on Ka, V, V3, CL2, CL, V2, CL3; Results report shrinkage only |
 | `propSd`, `propSd_cipro` | 0.31 | Table S5, Stdev; eqs S3/S4 multiplicative error |
 | `d/dt(...)` | n/a | Figure 8A schematic; Results ('two-compartment model for enrofloxacin and a one-compartment model for its active metabolite') |
@@ -387,7 +387,7 @@ health effects and the missing variances mean it cannot settle the question.
   on V2 (eq S2, `(weight/55)^dvdweight`, weight in g) and health status on CL3
   (eq S2, `e^(gamma + nCL3)`). Neither `dvdweight` nor `gamma` is reported, nor
   which health status is the reference. Both are fixed(0)
-  (`e_wt_vc_cipro`, `e_dis_healthy_cl_cipro`), so the model describes the 55 g
+  (`cov_wt_vc_cipro`, `cov_dis_healthy_cl_cipro`), so the model describes the 55 g
   reference bird only. The health effect is attached to healthy birds
   (`DIS_HEALTHY = 1`) with infected birds as the reference, because 30 of the
   44 data sets were infected and the paper's simulations are of infected chicks.
@@ -395,7 +395,7 @@ health effects and the missing variances mean it cannot settle the question.
 - **Where the weight eta sits.** Eq S2 prints the V2 eta inside the weight
   exponent, `(weight/55)^(dvdweight * e^nV2)`, which would make it inert at
   55 g. The packaged model uses the usual multiplicative form
-  `exp(lvc_cipro + etalvc_cipro) * (WT/0.055)^e_wt_vc_cipro`, consistent with
+  `exp(lvc_cipro + etalvc_cipro) * (WT/0.055)^cov_wt_vc_cipro`, consistent with
   the reported 21.3% eta-shrinkage for V2. With the eta fixed(0) the choice does
   not change any simulation.
 - **Unpublished variances.** Eqs S1/S2 carry exponential etas on Ka, V, V3,

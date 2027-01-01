@@ -79,11 +79,11 @@ collects them.
 
 | Equation / parameter        | Value           | Source location |
 |-----------------------------|-----------------|-----------------|
-| `lka1`  (Ka1)               | 1.21 1/h        | Ngo 2020 Table 1 |
-| `lka2`  (Ka2)               | 0.0171 1/h      | Ngo 2020 Table 1 |
-| `lkrec` (Krec)              | 0.0338 1/h      | Ngo 2020 Table 1 |
-| `lkdeg1` (Kdeg1)            | 0.0264 1/h      | Ngo 2020 Table 1 |
-| `lkdeg2` (Kdeg2, FIX)       | 0.206 1/h       | Ngo 2020 Table 1 |
+| `lk_depot_abs_site`  (Ka1)               | 1.21 1/h        | Ngo 2020 Table 1 |
+| `lk_abs_site_central`  (Ka2)               | 0.0171 1/h      | Ngo 2020 Table 1 |
+| `lk_recycling_fcrn` (Krec)              | 0.0338 1/h      | Ngo 2020 Table 1 |
+| `lkdeg_abs_site` (Kdeg1)            | 0.0264 1/h      | Ngo 2020 Table 1 |
+| `lkint` (Kdeg2, FIX)       | 0.206 1/h       | Ngo 2020 Table 1 |
 | `lkup`  (Kup, FIX)          | 0.00952 1/h     | Ngo 2020 Table 1 |
 | `lcl`   (CL/F)              | 0.208 L/h       | Ngo 2020 Table 1 |
 | `lvc`   (Vc/F)              | 11.3 L          | Ngo 2020 Table 1 |
@@ -91,22 +91,22 @@ collects them.
 | `lvp`   (Vp/F, FIX)         | 5.06 L          | Ngo 2020 Table 1 |
 | `la_kss1`  (AKSS1)          | 237 nmol        | Ngo 2020 Table 1 |
 | `la_fcrn_t` (AFcRn_t)       | 749 nmol        | Ngo 2020 Table 1 |
-| `lkss2` (KSS2)              | 14.5 nmol/L     | Ngo 2020 Table 1 |
+| `lkss_il1r` (KSS2)              | 14.5 nmol/L     | Ngo 2020 Table 1 |
 | `lc_il1r_t` (CIL1R_t)       | 2.23 nmol/L     | Ngo 2020 Table 1 |
 | `lalag` (Alag)              | 0.312 h         | Ngo 2020 Table 1 |
-| IIV `etalka1` (Ka1)         | 97.4% CV → ω² = 0.6672 | Ngo 2020 Table 1 |
-| IIV `etalka2` (Ka2)         | 72.4% CV → ω² = 0.4215 | Ngo 2020 Table 1 |
-| IIV `etalkrec` (Krec)       | 33.2% CV → ω² = 0.1046 | Ngo 2020 Table 1 |
-| IIV `etalkdeg1` (Kdeg1)     | 27.5% CV → ω² = 0.0729 | Ngo 2020 Table 1 |
+| IIV `etalk_depot_abs_site` (Ka1)         | 97.4% CV → ω² = 0.6672 | Ngo 2020 Table 1 |
+| IIV `etalk_abs_site_central` (Ka2)         | 72.4% CV → ω² = 0.4215 | Ngo 2020 Table 1 |
+| IIV `etalk_recycling_fcrn` (Krec)       | 33.2% CV → ω² = 0.1046 | Ngo 2020 Table 1 |
+| IIV `etalkdeg_abs_site` (Kdeg1)     | 27.5% CV → ω² = 0.0729 | Ngo 2020 Table 1 |
 | IIV `etalkup` (Kup)         | 90.4% CV → ω² = 0.5973 | Ngo 2020 Table 1 |
 | IIV `etalcl`  (CL/F)        | 22.9% CV → ω² = 0.0511 | Ngo 2020 Table 1 |
 | IIV `etalalag` (Alag)       | 55.5% CV → ω² = 0.2685 | Ngo 2020 Table 1 |
 | `addSd`                     | 0.184 nmol/L    | Ngo 2020 Table 1 (residual variability) |
 | `propSd`                    | 0.115 (11.5%)   | Ngo 2020 Table 1 (residual variability) |
-| QSS approximation Eq. 4 (`a_dfree1`) | n/a   | Ngo 2020 Eq. (4) |
-| QSS approximation Eq. 5 (`c_dfree2`) | n/a   | Ngo 2020 Eq. (5) |
+| QSS approximation Eq. 4 (`a_d1_unbound`) | n/a   | Ngo 2020 Eq. (4) |
+| QSS approximation Eq. 5 (`c_d2_unbound`) | n/a   | Ngo 2020 Eq. (5) |
 | Compartment topology (depot → dist → central → peripheral1) | n/a | Ngo 2020 Figure 1a |
-| Linear elimination acts on free drug only (Kel = CL/Vc applied to `a_dfree2`) | n/a | Ngo 2020 Figure 1a legend |
+| Linear elimination acts on free drug only (Kel = CL/Vc applied to `a_d2_unbound`) | n/a | Ngo 2020 Figure 1a legend |
 | Kdeg2 acts only on the IL1R-drug complex `a_il1r_d` | n/a | Ngo 2020 Figure 1a legend |
 | Krec acts on the FcRn-drug complex `a_fcrn_d`, transporting it from `dist` into `central` | n/a | Ngo 2020 Figure 1a legend |
 | Combined additive (nmol/L) + proportional residual error | n/a | Ngo 2020 Table 1 (residual variability) |
@@ -371,7 +371,7 @@ and the half-life range (27.21-45.28 h) for the HL2351 cohorts.
   hold *total* drug amounts (free + receptor-bound), in line with the
   QSS approximation introduced in Ngo 2020 Methods. Free drug is
   derived at every integration step via the QSS quadratic
-  (`a_dfree1`, `c_dfree2`); the linear elimination Kel = (CL/F)/(Vc/F)
+  (`a_d1_unbound`, `c_d2_unbound`); the linear elimination Kel = (CL/F)/(Vc/F)
   acts on free central drug only, the recycling rate Krec acts on the
   FcRn-drug complex, the IL1R-drug complex degrades at Kdeg2, and
   Kdeg1 degrades free drug at the absorption site. The observation

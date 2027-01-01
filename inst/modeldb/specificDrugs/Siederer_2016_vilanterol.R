@@ -152,9 +152,9 @@ Siederer_2016_vilanterol <- function() {
     # typical-value statements above, not from Online Resource Table S2
     # (median age 61.0 years, mean weight 75.3 kg).
     # -----------------------------------------------------------------------
-    e_age_cl <- -0.433; label("Power exponent on (AGE/60) for CL/F in COPD subjects (unitless)") # Table 2 'Age on CL/F, COPD' Ln estimate -0.433 (95% CI -0.660, -0.206), multiplier 0.649 (95% CI 0.517, 0.814; RSE 26.8%)
-    e_wt_cl <- 0.421; label("Power exponent on (WT/70) for CL/F in COPD subjects (unitless)") # Table 2 'Wt on CL/F, COPD' Ln estimate 0.421 (95% CI 0.286, 0.556), multiplier 1.52 (95% CI 1.33, 1.74; RSE 16.4%)
-    e_age_vc <- -0.499; label("Power exponent on (AGE/60) for V1/F in COPD subjects (unitless)") # Table 2 'Age on V1/F, COPD' Ln estimate -0.499 (95% CI -0.911, -0.087), multiplier 0.607 (95% CI 0.402, 0.917; RSE 42.1%)
+    cov_age_cl <- -0.433; label("Power exponent on (AGE/60) for CL/F in COPD subjects (unitless)") # Table 2 'Age on CL/F, COPD' Ln estimate -0.433 (95% CI -0.660, -0.206), multiplier 0.649 (95% CI 0.517, 0.814; RSE 26.8%)
+    cov_wt_cl <- 0.421; label("Power exponent on (WT/70) for CL/F in COPD subjects (unitless)") # Table 2 'Wt on CL/F, COPD' Ln estimate 0.421 (95% CI 0.286, 0.556), multiplier 1.52 (95% CI 1.33, 1.74; RSE 16.4%)
+    cov_age_vc <- -0.499; label("Power exponent on (AGE/60) for V1/F in COPD subjects (unitless)") # Table 2 'Age on V1/F, COPD' Ln estimate -0.499 (95% CI -0.911, -0.087), multiplier 0.607 (95% CI 0.402, 0.917; RSE 42.1%)
 
     # -----------------------------------------------------------------------
     # Categorical covariate effects. Siederer 2016 Sect. 3.2.2 Eq. (b) is
@@ -169,11 +169,11 @@ Siederer_2016_vilanterol <- function() {
     #    94.6 * exp(-0.465) = 59.4 L/h, Sect. 3.2.2 'In Study 4, the typical
     #                                    value of CL/F (59.4 L/h)'
     # -----------------------------------------------------------------------
-    e_sexf_vc <- -0.128; label("Log-scale effect of female sex on V1/F in COPD subjects (unitless)") # Table 2 'Sex on V1/F, COPD' Ln estimate -0.128 (95% CI -0.25, -0.006), multiplier 0.880 (95% CI 0.779, 0.994; RSE 48.4%)
-    e_smoke_vc <- 0.295; label("Log-scale effect of current smoking on V1/F in COPD subjects (unitless)") # Table 2 'Smoking on V1/F, COPD' Ln estimate 0.295 (95% CI 0.179, 0.411), multiplier 1.34 (95% CI 1.20, 1.51; RSE 20.1%)
-    e_study_hzc111348_cl <- -0.465; label("Log-scale effect of study HZC111348 on CL/F in COPD subjects (unitless)") # Table 2 'Study 4 on CL/F, COPD' Ln estimate -0.465 (95% CI -0.633, -0.297), multiplier 0.628 (95% CI 0.531, 0.743; RSE 18.5%)
-    e_study_hzc110946_vc <- -0.358; label("Log-scale effect of study HZC110946 on V1/F in COPD subjects (unitless)") # Table 2 'Study 3 on V1/F, COPD' Ln estimate -0.358 (95% CI -0.601, -0.115), multiplier 0.699 (95% CI 0.548, 0.891; RSE 34.6%)
-    e_study_hzc111348_vc <- -1.24; label("Log-scale effect of study HZC111348 on V1/F in COPD subjects (unitless)") # Table 2 'Study 4 on V1/F, COPD' Ln estimate -1.24 (95% CI -1.51, -0.968), multiplier 0.289 (95% CI 0.221, 0.380; RSE 11.2%)
+    cov_sexf_vc <- -0.128; label("Log-scale effect of female sex on V1/F in COPD subjects (unitless)") # Table 2 'Sex on V1/F, COPD' Ln estimate -0.128 (95% CI -0.25, -0.006), multiplier 0.880 (95% CI 0.779, 0.994; RSE 48.4%)
+    cov_smoke_vc <- 0.295; label("Log-scale effect of current smoking on V1/F in COPD subjects (unitless)") # Table 2 'Smoking on V1/F, COPD' Ln estimate 0.295 (95% CI 0.179, 0.411), multiplier 1.34 (95% CI 1.20, 1.51; RSE 20.1%)
+    cov_study_hzc111348_cl <- -0.465; label("Log-scale effect of study HZC111348 on CL/F in COPD subjects (unitless)") # Table 2 'Study 4 on CL/F, COPD' Ln estimate -0.465 (95% CI -0.633, -0.297), multiplier 0.628 (95% CI 0.531, 0.743; RSE 18.5%)
+    cov_study_hzc110946_vc <- -0.358; label("Log-scale effect of study HZC110946 on V1/F in COPD subjects (unitless)") # Table 2 'Study 3 on V1/F, COPD' Ln estimate -0.358 (95% CI -0.601, -0.115), multiplier 0.699 (95% CI 0.548, 0.891; RSE 34.6%)
+    cov_study_hzc111348_vc <- -1.24; label("Log-scale effect of study HZC111348 on V1/F in COPD subjects (unitless)") # Table 2 'Study 4 on V1/F, COPD' Ln estimate -1.24 (95% CI -1.51, -0.968), multiplier 0.289 (95% CI 0.221, 0.380; RSE 11.2%)
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Sect. 3.2.2 states only that
@@ -212,15 +212,15 @@ Siederer_2016_vilanterol <- function() {
     # Covariate terms, log-additive and applied only to COPD subjects; every
     # Table 2 covariate row is labelled 'COPD'.
     copdcl <-
-      e_age_cl * log(AGE / 60) +
-      e_wt_cl * log(WT / 70) +
-      e_study_hzc111348_cl * STUDY_HZC111348
+      cov_age_cl * log(AGE / 60) +
+      cov_wt_cl * log(WT / 70) +
+      cov_study_hzc111348_cl * STUDY_HZC111348
     copdvc <-
-      e_age_vc * log(AGE / 60) +
-      e_sexf_vc * SEXF +
-      e_smoke_vc * SMOKE +
-      e_study_hzc110946_vc * STUDY_HZC110946 +
-      e_study_hzc111348_vc * STUDY_HZC111348
+      cov_age_vc * log(AGE / 60) +
+      cov_sexf_vc * SEXF +
+      cov_smoke_vc * SMOKE +
+      cov_study_hzc110946_vc * STUDY_HZC110946 +
+      cov_study_hzc111348_vc * STUDY_HZC111348
 
     cl <- exp(DIS_COPD * (lcl_copd + copdcl) + (1 - DIS_COPD) * lcl_hvt + etalcl)
     vc <- exp(DIS_COPD * (lvc_copd + copdvc) + (1 - DIS_COPD) * lvc_hvt)

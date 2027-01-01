@@ -63,6 +63,8 @@ vanHasselt_2014_crcl_pregnancy <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcrcl_ega0", "lcrcl_matspan")
+
   ini({
     # ---- Structural trajectory (van Hasselt 2014 Table 3) ----
     # Methods eq (4), verbatim from the JATS MathML of the source article:
@@ -75,7 +77,7 @@ vanHasselt_2014_crcl_pregnancy <- function() {
     # This is the additive Anderson-Holford maturation shape with hill = 1,
     # but on a GESTATIONAL-AGE axis rather than the registered family's
     # postnatal-age axis, so every token is kept inside the crcl_ namespace
-    # (the maintainers' naming decision; see inst/references/parameter-names.md).
+    # (the maintainers' naming decision; see data-raw/registers/parameters/).
     # crcl_matspan is the SPAN, not the plateau: the plateau CrCL reaches at
     # full term is crcl_ega0 + crcl_matspan * 40/(crcl_ega50 + 40).
     #
@@ -129,7 +131,7 @@ vanHasselt_2014_crcl_pregnancy <- function() {
     # baseline crcl_ega0, which is the anchor the sibling semiphysiological
     # PK model divides by to form its CrCL(t)/CrCL(0) ratio.
     # The output is named `crcl` (lowercase), the canonical renal PD-output
-    # state registered in inst/references/compartment-names.md, following the
+    # state registered in data-raw/registers/compartments/, following the
     # lowercase-state / uppercase-covariate split this family already uses
     # (`uacr` vs the `UACR` column, `egfr` vs the `EGFR` column) rather than
     # the paper's own `CrCL` capitalisation, by the maintainers' decision.

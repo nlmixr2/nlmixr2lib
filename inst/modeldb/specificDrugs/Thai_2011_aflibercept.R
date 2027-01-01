@@ -86,15 +86,15 @@ Thai_2011_aflibercept <- function() {
     vb   <- vc                     # paper: Vb fixed = Vp (= vc in canonical naming) for identifiability
 
     # Concentrations
-    cfree_central <- central     / vc   # ug/mL (free aflibercept in plasma / central)
-    cfree_tissue  <- peripheral1 / vp   # ug/mL (free aflibercept in peripheral / tissue)
-    cbound        <- complex     / vb   # ug eq/mL (bound aflibercept; vb = vc by constraint)
+    Cc_unbound <- central     / vc   # ug/mL (free aflibercept in plasma / central)
+    c_tissue_unbound  <- peripheral1 / vp   # ug/mL (free aflibercept in peripheral / tissue)
+    Cc_bound        <- complex     / vb   # ug eq/mL (bound aflibercept; vb = vc by constraint)
 
     # Michaelis-Menten binding occurs in the peripheral (tissue) compartment
     # (Thai 2011 page 404, 'The nonlinear peripheral binding model was found
     # to describe the data better than the central binding one'). Units:
     # vmax in mg/day, km in mg/L, cfree_tissue in mg/L, so binding_rate in mg/day.
-    binding_rate <- vmax * cfree_tissue / (km + cfree_tissue)
+    binding_rate <- vmax * c_tissue_unbound / (km + c_tissue_unbound)
 
     # ODE system - Thai 2011 main text Eq. (final model) / Appendix Eq. A14.
     # Free aflibercept distributes between central and peripheral by ordinary
@@ -102,13 +102,13 @@ Thai_2011_aflibercept <- function() {
     # peripheral state additionally feeds the bound-aflibercept compartment
     # through saturable MM binding; bound aflibercept is eliminated by
     # first-order internalisation kint.
-    d/dt(central)     <-  q * (cfree_tissue - cfree_central) - cl * cfree_central
-    d/dt(peripheral1) <-  q * (cfree_central - cfree_tissue) - binding_rate
+    d/dt(central)     <-  q * (c_tissue_unbound - Cc_unbound) - cl * Cc_unbound
+    d/dt(peripheral1) <-  q * (Cc_unbound - c_tissue_unbound) - binding_rate
     d/dt(complex)     <-  binding_rate - kint * complex
 
     # Observations
-    Cc         <- cfree_central
-    Cc_complex <- cbound
+    Cc         <- Cc_unbound
+    Cc_complex <- Cc_bound
 
     Cc         ~ add(addSd) + prop(propSd)
     Cc_complex ~ prop(propSd_complex)

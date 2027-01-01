@@ -1,0 +1,475 @@
+---
+title: "Sepiapterin and BH4 concentration-QTc (Gao 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sepiapterin and BH4 concentration-QTc (Gao 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20250117)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Gao_2025_sepiapterin_QTcF_BH4")()$reference`
+* Article: <https://doi.org/10.1007/s10928-024-09948-1>
+
+Sepiapterin is an oral, exogenously synthesised form of the endogenous
+precursor of tetrahydrobiopterin (BH4), the cofactor of phenylalanine
+hydroxylase, developed for hyperphenylalaninemia in phenylketonuria (PKU).
+After an oral dose it is extensively converted to BH4, whose Cmax and AUC are
+more than 50-fold those of the parent. Gao et al. (2025) pooled time-matched
+triplicate ECGs and plasma concentrations from three phase 1 studies in
+healthy volunteers (20-60 mg/kg, fasted or with a low-fat or high-fat meal)
+and the phase 3 study PTC923-MD-003-PKU (60 mg/kg/day with food), and fitted
+the prespecified linear mixed-effects concentration-QTc model of Garnett et
+al. to the change from baseline in the Fridericia-corrected QT interval
+(DeltaQTcF). The primary analysis used baseline-adjusted BH4 concentrations
+(Table 3); the same model was fitted to sepiapterin concentrations at the
+request of the US FDA (Table S4). The package carries one file for each:
+
+| Model file | Driving concentration | Output | Source table |
+|---|---|---|---|
+| `Gao_2025_sepiapterin_QTcF_BH4` | baseline-adjusted BH4, `CP_BH4_NGML` (ng/mL) | `QTcF` (DeltaQTcF, ms) | Table 3 |
+| `Gao_2025_sepiapterin_QTcF_parent` | sepiapterin, `CP_SEPIAPTERIN_NGML` (ng/mL) | `QTcF` (DeltaQTcF, ms) | Table S4 |
+
+Both share one structure (Methods, "Cardiodynamic evaluation and C-QTc
+modeling analysis"):
+
+$$
+\Delta \mathrm{QTcF}_{ij} = (\theta_0 + \eta_{0,i}) + \theta_1 C_{ij}
+  + \theta_{2j}\,\mathrm{Time}_j
+  + \theta_3 (\mathrm{QTcF}_{i,0} - \overline{\mathrm{QTcF}}_0)
+  + \theta_{LF}\,\mathrm{LF}_i + \theta_{HF}\,\mathrm{HF}_i
+  + \theta_{age} (\mathrm{Age}_i - 31) + \varepsilon_{ij}
+$$
+
+The intercept $\theta_0$ was not significant and was set to zero; its random
+effect was kept. Nominal time post dose enters as a categorical effect with
+one estimate for each of 2, 4, 6, 8, 12, 24 and 36 h. The meal effects are
+relative to fasted dosing. No random effect on the slope was retained.
+
+Covariates in the model files:
+
+* `CP_BH4_NGML` or `CP_SEPIAPTERIN_NGML` -- time-matched plasma concentration
+  (ng/mL). BH4 is the post-dose concentration minus the same period's pre-dose
+  (endogenous) concentration.
+* `T_LASTDOSE` -- nominal time after the period's dose (h), binned in
+  `model()` to the nearest of the seven scheduled times.
+* `QTC_BL` -- the period's pre-dose QTcF (ms).
+* `FED_LOWFAT`, `FED_HIGHFAT` -- meal at dosing (both 0 = fasted).
+* `AGE` -- years.
+
+Both are PD-only models: concentrations enter as data. The paper does not
+develop a population PK model for sepiapterin or BH4.
+
+# Population
+
+Of 260 enrolled subjects, 120 had baseline demographics, ECG and PK data and
+form the analysis set (Results and Table S1): 103 healthy adults from
+PTC923-MD-005-HV (n = 32), PTC923-MD-007-HV (n = 42) and PTC923-DDI-101-HV
+(n = 29), and 17 patients with PKU from PTC923-MD-003-PKU (7 younger than 12
+years, 2 aged 12-18). Overall 47.5% were female; 60.8% White, 19.2% Asian,
+12.5% Black or African American and 7.5% other; age 1.42-61.0 years (mean
+31.5, median 31.0); body weight 10.7-136 kg (median 68.0). Most records were
+after dosing with food (49.4% low fat, 36.3% high fat, 14.3% fasted; Table
+S2). There was no placebo arm, so the endpoint is DeltaQTcF rather than
+DeltaDeltaQTcF. Study, sex, race, body weight and disease status were tested
+as covariates and not retained.
+
+# Source trace
+
+| Element | BH4 model | Parent model | Source |
+|---|---|---|---|
+| Model equation | as above | as above | Methods equations (Garnett LME with covariates) |
+| Intercept set to 0 | `e0 = fixed(0)` | `e0 = fixed(0)` | Results, "C-QTc modeling analysis" |
+| Slope (ms/(ng/mL)) | -0.00071 | -0.193 | Table 3 / Table S4 |
+| Time 2, 4, 6, 8 h (ms) | -1.08, 3.11, -0.29, 1.36 | -0.87, 3.18, -0.051, 1.40 | Table 3 / Table S4 |
+| Time 12, 24, 36 h (ms) | 2.41, 3.59, 3.04 | 2.51, 3.80, 3.18 | Table 3 / Table S4 |
+| Baseline QTcF (ms/ms) | -0.19 | -0.19 | Table 3 / Table S4 |
+| Low-fat meal vs fasted (ms) | -5.47 | -5.52 | Table 3 / Table S4 |
+| High-fat meal vs fasted (ms) | -3.76 | -3.97 | Table 3 / Table S4 |
+| Age - 31 years (ms/year) | -0.097 | -0.078 | Table 3 / Table S4 |
+| BSV intercept SD (ms) | 4.82 (variance 23.2324) | 4.90 (variance 24.01) | Table 3 / Table S4 |
+| Residual SD (ms) | 5.61 | 5.65 | Table 3 / Table S4 |
+| Age centring, 31 years | `AGE - 31` | `AGE - 31` | Table 3 row label; Table S1 median |
+| Baseline QTcF centring, 404 ms | `QTC_BL - 404` | `QTC_BL - 404` | Derived from Table S5 (see Assumptions) |
+| Fridericia correction | QT / RR^(1/3) | QT / RR^(1/3) | Methods, "Correction of QT interval" |
+
+# Models
+
+```{r models}
+mod_bh4 <- readModelDb("Gao_2025_sepiapterin_QTcF_BH4")
+mod_sep <- readModelDb("Gao_2025_sepiapterin_QTcF_parent")
+mod_bh4_typ <- rxode2::zeroRe(mod_bh4)
+mod_sep_typ <- rxode2::zeroRe(mod_sep)
+
+qtc_ref <- 404
+
+# PD-only event table: no dosing records and no ODE states; every covariate is
+# a column. The models are algebraic, so typical-value rows can share one id.
+pd_events <- function(conc, tad = 4, lowfat = 0, highfat = 0, age = 31,
+                      qtc_bl = qtc_ref) {
+  n <- max(lengths(list(conc, tad, lowfat, highfat, age, qtc_bl)))
+  data.frame(
+    id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+    CP_BH4_NGML = rep_len(conc, n),
+    CP_SEPIAPTERIN_NGML = rep_len(conc, n),
+    T_LASTDOSE = rep_len(tad, n),
+    FED_LOWFAT = rep_len(lowfat, n),
+    FED_HIGHFAT = rep_len(highfat, n),
+    AGE = rep_len(age, n),
+    QTC_BL = rep_len(qtc_bl, n)
+  )
+}
+
+solve_typ <- function(model, ev) {
+  as.data.frame(rxode2::rxSolve(model, events = ev))$QTcF
+}
+```
+
+# Structural checks
+
+The typical prediction is linear in every covariate, so it must equal the
+hand-computed sum of the Table 3 (or Table S4) terms at any combination of
+concentration, nominal time, meal, age and baseline. That is an identity of
+the encoding and is asserted at machine precision. The grid also checks the
+binning of `T_LASTDOSE`: the times 2.25, 3.9, 6.2, 7.5, 11.5, 23 and 35 h are
+off the nominal grid and must select the 2, 4, 6, 8, 12, 24 and 36 h effects.
+
+```{r structural}
+tad_nom <- c(2, 4, 6, 8, 12, 24, 36)
+tad_off <- c(2.25, 3.9, 6.2, 7.5, 11.5, 23, 35)
+grid <- expand.grid(
+  k = seq_along(tad_nom), conc = c(0, 400), meal = 0:2,
+  age = c(10, 31, 55), dbl = c(-20, 0, 20)
+)
+grid$lowfat <- as.numeric(grid$meal == 1)
+grid$highfat <- as.numeric(grid$meal == 2)
+
+hand <- function(p, conc) {
+  p$slope * conc + p$tad[grid$k] + p$bl * grid$dbl +
+    p$lf * grid$lowfat + p$hf * grid$highfat + p$age * (grid$age - 31)
+}
+p_bh4 <- list(slope = -0.00071, tad = c(-1.08, 3.11, -0.29, 1.36, 2.41, 3.59, 3.04),
+              bl = -0.19, lf = -5.47, hf = -3.76, age = -0.097)
+p_sep <- list(slope = -0.193, tad = c(-0.87, 3.18, -0.051, 1.40, 2.51, 3.80, 3.18),
+              bl = -0.19, lf = -5.52, hf = -3.97, age = -0.078)
+# The concentration is rescaled for the parent so both slopes are exercised
+# over each model's own observed range.
+ev_grid <- function(conc, tad) {
+  pd_events(conc, tad[grid$k], grid$lowfat, grid$highfat, grid$age, qtc_ref + grid$dbl)
+}
+stopifnot(
+  isTRUE(all.equal(solve_typ(mod_bh4_typ, ev_grid(grid$conc, tad_nom)),
+                   hand(p_bh4, grid$conc), tolerance = 1e-12)),
+  isTRUE(all.equal(solve_typ(mod_bh4_typ, ev_grid(grid$conc, tad_off)),
+                   hand(p_bh4, grid$conc), tolerance = 1e-12)),
+  isTRUE(all.equal(solve_typ(mod_sep_typ, ev_grid(grid$conc / 100, tad_nom)),
+                   hand(p_sep, grid$conc / 100), tolerance = 1e-12)),
+  isTRUE(all.equal(solve_typ(mod_sep_typ, ev_grid(grid$conc / 100, tad_off)),
+                   hand(p_sep, grid$conc / 100), tolerance = 1e-12))
+)
+```
+
+# Predicted DeltaQTcF at Cmax (Tables 4 and 5)
+
+Gao 2025 Tables 4 and 5 give the predicted mean DeltaQTcF at 4 h post dose (the
+typical BH4 Tmax) at the typical 60 mg/kg Cmax in patients with PKU and in
+healthy volunteers, under a meal condition and fasted. The predictions were
+made with the R `contrast` package, which evaluates the fixed effects at a
+chosen set of covariate values; the paper states those values only for the
+meal and the time.
+
+```{r tables45}
+tab <- data.frame(
+  model = c(rep("BH4", 4), rep("Sepiapterin", 4)),
+  scenario = rep(c("PKU, low-fat", "HV, meal (see text)", "PKU, fasted", "HV, fasted"), 2),
+  cmax = c(332, 675, 332, 675, 2.82, 4.66, 2.82, 4.66),
+  lowfat = c(1, 0, 0, 0, 1, 1, 0, 0),
+  highfat = c(0, 1, 0, 0, 0, 0, 0, 0),
+  published = c(-2.72, -1.25, 2.75, 1.37, -2.98, -3.34, 2.54, 2.18)
+)
+pred_at_age <- function(age) {
+  ifelse(
+    tab$model == "BH4",
+    solve_typ(mod_bh4_typ, pd_events(tab$cmax, 4, tab$lowfat, tab$highfat, age)),
+    solve_typ(mod_sep_typ, pd_events(tab$cmax, 4, tab$lowfat, tab$highfat, age))
+  )
+}
+tab$model_age31 <- pred_at_age(31)
+tab$model_age32 <- pred_at_age(32.26)
+tab$diff_age32 <- tab$model_age32 - tab$published
+
+# Every row except the BH4 healthy-volunteer fasted row reproduces to the
+# 0.01 ms printing precision at age 32.26 years.
+ok_rows <- !(tab$model == "BH4" & tab$scenario == "HV, fasted")
+stopifnot(
+  max(abs(tab$diff_age32[ok_rows])) < 0.01,
+  # At the age-31 reference the shift is the age term alone, -0.097 or
+  # -0.078 ms/year times 1.26 years.
+  isTRUE(all.equal(tab$model_age31 - tab$model_age32,
+                   ifelse(tab$model == "BH4", 0.097, 0.078) * 1.26, tolerance = 1e-10))
+)
+
+tab |>
+  dplyr::rename(
+    "Model" = model,
+    "Scenario (4 h post dose)" = scenario,
+    "Cmax (ng/mL)" = cmax,
+    "Published DeltaQTcF (ms)" = published,
+    "Model, age 31 y (ms)" = model_age31,
+    "Model, age 32.26 y (ms)" = model_age32,
+    "Model (32.26 y) - published (ms)" = diff_age32
+  ) |>
+  dplyr::select(-lowfat, -highfat) |>
+  knitr::kable(digits = 3, caption = "Replicates Tables 4 and 5 of Gao 2025 (mean predictions).")
+```
+
+Three findings come from this table:
+
+* **The covariate values behind the tables.** At the age-31 reference the
+  model is 0.10-0.12 ms above every published value. A single age reproduces
+  all seven consistent rows of both tables to within the 0.01 ms printing
+  precision: back-solving each row gives 32.23-32.29 years, and 32.26 years
+  is used above. This is consistent with `contrast` evaluating age at its mean
+  over the analysis records (the mean over subjects is 31.5 years), which is
+  not printed. Baseline QTcF at its mean contributes nothing.
+* **The meal of the healthy-volunteer BH4 row.** Table 4 labels the second
+  row "Healthy volunteer, low-fat", but the Abstract and Methods describe the
+  healthy-volunteer scenario as high-fat, and only the high-fat effect
+  reproduces -1.25 ms (the low-fat effect would give -2.96 ms). The model is
+  evaluated high-fat for that row. In Table 5 the corresponding row does
+  reproduce with the low-fat effect, as labelled.
+* **The healthy-volunteer fasted BH4 row.** Table 4 prints 1.37 ms with a 90%
+  CI of 0.24 to 1.82 ms; the model gives 2.51 ms. No covariate setting
+  consistent with the other rows reproduces the printed value, whose CI is
+  also much narrower than that of the PKU fasted row (1.00 to 4.49 ms). The
+  row is shown but excluded from the assertion. The same pattern appears in
+  Table 5, whose healthy-volunteer fasted point estimate (2.18 ms) reproduces
+  but lies above its printed CI (-0.09 to 1.58 ms); the CI is likely a
+  transcription error in the paper.
+
+The 90% confidence intervals depend on the sampling covariance of the fixed
+effects, which is not reported, so they cannot be reproduced.
+
+```{r fig4, fig.cap = "Typical DeltaQTcF at 4 h post dose against concentration under low-fat and fasted dosing, at age 32.26 years and the mean baseline. Replicates the mean lines of Figure 4 of Gao 2025 (a, c: BH4; b, d: sepiapterin); points are the published Table 4 and 5 predictions, and the dotted line is the 10 ms threshold."}
+bh4_grid <- seq(0, 1050, by = 10)
+sep_grid <- seq(0, 9, by = 0.1)
+curve_df <- dplyr::bind_rows(
+  data.frame(analyte = "BH4 (baseline-adjusted)", conc = bh4_grid, meal = "Low-fat",
+             value = solve_typ(mod_bh4_typ, pd_events(bh4_grid, 4, 1, 0, 32.26))),
+  data.frame(analyte = "BH4 (baseline-adjusted)", conc = bh4_grid, meal = "Fasted",
+             value = solve_typ(mod_bh4_typ, pd_events(bh4_grid, 4, 0, 0, 32.26))),
+  data.frame(analyte = "Sepiapterin", conc = sep_grid, meal = "Low-fat",
+             value = solve_typ(mod_sep_typ, pd_events(sep_grid, 4, 1, 0, 32.26))),
+  data.frame(analyte = "Sepiapterin", conc = sep_grid, meal = "Fasted",
+             value = solve_typ(mod_sep_typ, pd_events(sep_grid, 4, 0, 0, 32.26)))
+)
+pts_df <- tab |>
+  dplyr::filter(highfat == 0) |>
+  dplyr::transmute(
+    analyte = ifelse(model == "BH4", "BH4 (baseline-adjusted)", "Sepiapterin"),
+    conc = cmax, value = published,
+    meal = ifelse(lowfat == 1, "Low-fat", "Fasted")
+  )
+ggplot(curve_df, aes(conc, value, colour = meal)) +
+  geom_line() +
+  geom_point(data = pts_df, size = 2) +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  facet_wrap(~analyte, scales = "free_x") +
+  labs(x = "Plasma concentration (ng/mL)", y = "DeltaQTcF (ms)", colour = "Meal") +
+  theme_bw()
+```
+
+# Virtual cohort and stochastic simulation
+
+To exercise the random effect and the residual error, two arms of 200
+subjects each are simulated with ECGs at the 2, 4 and 8 h nominal times, the
+times for which Table 2 reports the pooled concentration distributions:
+healthy adults aged 18-55 dosed with a high-fat meal, and patients with PKU
+aged 2-61 dosed with a low-fat meal. Each record's BH4 and sepiapterin
+concentrations are drawn from log-normal distributions with the Table 2 mean
+and CV at that time, and baseline QTcF from a normal distribution with mean
+404 ms and SD 15 ms (Table S5 QTcF CVs of 2.5-4.6%).
+
+```{r cohort}
+set.seed(20250117)
+n_per_arm <- 200
+
+# Table 2 pooled concentration mean and CV% at 2, 4 and 8 h
+conc_tab <- data.frame(
+  T_LASTDOSE = c(2, 4, 8),
+  bh4_mean = c(192, 366, 198), bh4_cv = c(42.0, 45.6, 69.3),
+  sep_mean = c(1.60, 1.66, 0.480), sep_cv = c(72.5, 64.3, 175.4)
+)
+rlnorm_mcv <- function(n, mean, cv) {
+  sdlog <- sqrt(log(1 + (cv / 100)^2))
+  rlnorm(n, log(mean) - sdlog^2 / 2, sdlog)
+}
+
+subjects <- data.frame(
+  id = seq_len(2 * n_per_arm),
+  arm = rep(c("Healthy volunteer, high-fat", "PKU, low-fat"), each = n_per_arm)
+) |>
+  dplyr::mutate(
+    AGE = ifelse(arm == "PKU, low-fat", runif(dplyr::n(), 2, 61), runif(dplyr::n(), 18, 55)),
+    FED_HIGHFAT = as.numeric(arm == "Healthy volunteer, high-fat"),
+    FED_LOWFAT = as.numeric(arm == "PKU, low-fat"),
+    QTC_BL = rnorm(dplyr::n(), qtc_ref, 15)
+  )
+
+cohort <- merge(subjects, conc_tab, by = NULL) |>
+  dplyr::arrange(id, T_LASTDOSE) |>
+  dplyr::mutate(
+    time = T_LASTDOSE, evid = 0L, amt = 0,
+    CP_BH4_NGML = rlnorm_mcv(dplyr::n(), bh4_mean, bh4_cv),
+    CP_SEPIAPTERIN_NGML = rlnorm_mcv(dplyr::n(), sep_mean, sep_cv)
+  ) |>
+  dplyr::select(id, time, evid, amt, arm, T_LASTDOSE, AGE, FED_LOWFAT,
+                FED_HIGHFAT, QTC_BL, CP_BH4_NGML, CP_SEPIAPTERIN_NGML)
+
+sim_bh4 <- as.data.frame(rxode2::rxSolve(mod_bh4, events = cohort, keep = "arm"))
+sim_sep <- as.data.frame(rxode2::rxSolve(mod_sep, events = cohort, keep = "arm"))
+stopifnot(!anyNA(sim_bh4$sim), !anyNA(sim_sep$sim))
+```
+
+```{r fig-sim, fig.cap = "Simulated DeltaQTcF against BH4 concentration with the typical prediction for each arm at 4 h. Compare with the observed scatter of Figure 2c of Gao 2025, where most values fall between -10 and 10 ms."}
+typ_lines <- dplyr::bind_rows(
+  data.frame(arm = "Healthy volunteer, high-fat", conc = bh4_grid,
+             value = solve_typ(mod_bh4_typ, pd_events(bh4_grid, 4, 0, 1, 31))),
+  data.frame(arm = "PKU, low-fat", conc = bh4_grid,
+             value = solve_typ(mod_bh4_typ, pd_events(bh4_grid, 4, 1, 0, 31)))
+)
+ggplot(sim_bh4, aes(CP_BH4_NGML, sim)) +
+  geom_point(aes(colour = factor(T_LASTDOSE)), alpha = 0.35, size = 0.8) +
+  geom_line(data = typ_lines, aes(conc, value), colour = "black") +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  facet_wrap(~arm) +
+  coord_cartesian(xlim = c(0, 1050)) +
+  labs(x = "Baseline-adjusted BH4 (ng/mL)", y = "Simulated DeltaQTcF (ms)",
+       colour = "Nominal time (h)") +
+  theme_bw()
+```
+
+## Checks on the stochastic simulation
+
+The random effect and residual error have zero mean and the published SDs.
+The residual (simulated value minus individual prediction) SD is checked
+against 5.61 ms (BH4) and 5.65 ms (sepiapterin) over 1200 records, where the
+standard error of an SD estimate is about 2%; the between-subject SD of the
+individual intercept shift (individual minus typical prediction, one value
+per subject) is checked against 4.82 and 4.90 ms over 400 subjects (standard
+error about 3.5%). The tolerances, 10% and 15%, are wide against sampling
+noise and narrow against a variance entered as an SD or vice versa (a change
+of 80% or more). The mean deviation from the typical prediction has a
+standard error of about 0.3 ms.
+
+```{r stochastic-checks}
+typ_rows <- function(model) {
+  solve_typ(model, cohort |> dplyr::mutate(id = 1L, time = seq_len(dplyr::n())))
+}
+chk <- dplyr::bind_rows(
+  sim_bh4 |> dplyr::mutate(model = "BH4", typ = typ_rows(mod_bh4_typ),
+                           sd_res = 5.61, sd_bsv = 4.82),
+  sim_sep |> dplyr::mutate(model = "Sepiapterin", typ = typ_rows(mod_sep_typ),
+                           sd_res = 5.65, sd_bsv = 4.90)
+)
+res_sum <- chk |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(
+    sd_res_model = dplyr::first(sd_res),
+    sd_res_sim = stats::sd(sim - QTcF),
+    sd_bsv_model = dplyr::first(sd_bsv),
+    sd_bsv_sim = stats::sd(tapply(QTcF - typ, id, mean)),
+    mean_dev = mean(sim - typ),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    pct_res = 100 * (sd_res_sim - sd_res_model) / sd_res_model,
+    pct_bsv = 100 * (sd_bsv_sim - sd_bsv_model) / sd_bsv_model
+  )
+
+stopifnot(
+  all(abs(res_sum$pct_res) < 10),
+  all(abs(res_sum$pct_bsv) < 15),
+  all(abs(res_sum$mean_dev) < 1.5)
+)
+
+res_sum |>
+  dplyr::select(model, sd_res_model, sd_res_sim, pct_res, sd_bsv_model, sd_bsv_sim,
+                pct_bsv, mean_dev) |>
+  dplyr::rename(
+    "Model" = model,
+    "Residual SD, model (ms)" = sd_res_model,
+    "Residual SD, simulated (ms)" = sd_res_sim,
+    "Residual % diff" = pct_res,
+    "BSV SD, model (ms)" = sd_bsv_model,
+    "BSV SD, simulated (ms)" = sd_bsv_sim,
+    "BSV % diff" = pct_bsv,
+    "Mean simulated - typical (ms)" = mean_dev
+  ) |>
+  knitr::kable(digits = 2, caption = "Variability in the simulated cohort.")
+```
+
+The arm summaries can be set beside the observed means of Table 2 (-5.53,
+-1.36 and -3.12 ms at 2, 4 and 8 h, pooled over meal conditions).
+
+```{r sim-summary}
+sim_bh4 |>
+  dplyr::group_by(arm, T_LASTDOSE) |>
+  dplyr::summarise(mean = mean(sim), median = stats::median(sim), .groups = "drop") |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Nominal time (h)" = T_LASTDOSE,
+    "Mean simulated DeltaQTcF (ms)" = mean,
+    "Median simulated DeltaQTcF (ms)" = median
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated DeltaQTcF by arm and nominal time (BH4 model).")
+```
+
+# NCA
+
+The models take concentration as an input and contain no dosing or PK, so
+there is no concentration-time profile to analyse and PKNCA does not apply.
+The exposures the paper uses (the typical 60 mg/kg Cmax of Tables 4 and 5)
+come from the observed data of the four studies and are used directly as
+model inputs above.
+
+# Assumptions and deviations
+
+* **Baseline QTcF centring constant.** The model centres baseline QTcF on "the
+  overall QTc mean of all the baseline QTc values", which the paper does not
+  print. The model files use 404 ms: the record-weighted mean of
+  (QTcF - DeltaQTcF) over the nine dose-by-meal columns of Table S5 is
+  404.5 ms (the pooled record-level QTcF mean is 402 ms). The typical
+  prediction at `QTC_BL = 404` is unaffected; an error of 1 ms in the constant
+  shifts an individual prediction by 0.19 ms.
+* **Age used for Tables 4 and 5.** The tables are reproduced at a back-solved
+  age of 32.26 years (see above); the model files keep the paper's 31-year
+  centring.
+* **Table 4 healthy-volunteer rows.** The row labelled "Healthy volunteer,
+  low-fat" is reproduced with the high-fat effect, following the Abstract and
+  Methods; the healthy-volunteer fasted value of 1.37 ms does not reproduce
+  and is treated as an error in the table. Neither affects a model parameter.
+* **Nominal time.** The time effect is defined only at the scheduled post-dose
+  times 2-36 h; `model()` assigns any `T_LASTDOSE` below 3 h to the 2 h
+  effect, so the model should not be evaluated at pre-dose or during the
+  first hour after a dose. Predictions beyond 36 h use the 36 h effect.
+* **Meal indicators for patients with PKU.** Patients took sepiapterin with
+  their phenylalanine-restricted diet, which the paper classes as low fat;
+  set `FED_LOWFAT = 1` for them, as the authors did in their simulations.
+* **Parent-drug age effect.** The sepiapterin model retains the age effect
+  (-0.078 ms/year) although its 95% CI (-0.16 to 0.00042) includes zero, as
+  Table S4 reports it.
+* **Virtual cohort.** The log-normal concentration draws, the independence of
+  BH4 and sepiapterin concentrations, the uniform age ranges and the baseline
+  QTcF SD of 15 ms are assumptions of this vignette.

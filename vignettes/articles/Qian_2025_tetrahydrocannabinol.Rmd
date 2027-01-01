@@ -72,7 +72,7 @@ served as its baseline, without inter-individual variability.
 | Heart rate `HR = HR_BL * (1 + Emax/100 * Ce_sum / (EC50 + Ce_sum))` | -- | Equation 4; Lua `handleCustomOdeEventStep` |
 | Percent change `pchg_hr = Emax * Ce_sum / (EC50 + Ce_sum)` | -- | Equation 5 |
 | Driving compartment: heart (total concentrations) | -- | Results; Lua `Substrate heart concentration` |
-| `k1e_thc` | 4 1/h | Table 1 (Optimized); Lua `k1e1` |
+| `kin_effect_thc` | 4 1/h | Table 1 (Optimized); Lua `k1e1` |
 | `ke0_thc` | 6.5 1/h | Table 1 (Optimized); Lua `ke01` |
 | `ke0_11oh` (= k1e of 11-OH-THC) | 15 1/h | Table 1 (Optimized, both rows); Lua `ke02` |
 | `emax` | 105 % | Table 1 (11-OH-THC Optimized; THC 'Same as 11-OH-THC') |
@@ -91,7 +91,7 @@ compartment settles at `C_11OH`. Heart rate then follows Equation 4 exactly.
 ```{r steady-state}
 typ <- rxode2::zeroRe(mod)
 p <- ui$theta
-k1e <- exp(p[["lk1e_thc"]])
+k1e <- exp(p[["lkin_effect_thc"]])
 ke0 <- exp(p[["lke0_thc"]])
 emax <- exp(p[["lemax"]])
 ec50 <- exp(p[["lec50"]])

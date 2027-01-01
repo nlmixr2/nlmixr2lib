@@ -1,0 +1,399 @@
+---
+title: "Primaquine-induced hemolysis safety (van Beek 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Primaquine-induced hemolysis safety (van Beek 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanBeek_2021_primaquine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanBeek_2021_primaquine"))$description`
+* Article: <https://doi.org/10.1186/s13071-021-05034-4>
+
+van Beek 2021 couples a semi-physiological pharmacokinetic model of single
+low-dose primaquine (SLD-PQ) to an erythrocyte-lifespan model of
+primaquine-induced hemolysis, to assess the safety of mass drug administration
+(MDA) with SLD-PQ in sub-Saharan Africa. The pharmacokinetic backbone is the
+well-stirred liver model of Goncalves 2017 (`Goncalves_2017_primaquine` in this
+library, the paper's reference 18): a two-transit absorption chain feeds a
+liver compartment whose intrinsic clearance splits into a non-CYP2D6
+elimination pathway and a CYP2D6-mediated pathway proportional to the CYP2D6
+activity score. The CYP2D6 pathway forms a virtual metabolite (arbitrary molar
+units) that drives red-cell elimination in a four-compartment lifespan model
+whose sum is the circulating hemoglobin. G6PD deficiency (African A- variant)
+scales the concentration-slope hemolysis effect by an estimated fold-factor.
+
+Pharmacokinetic and pharmacodynamic parameters were fitted sequentially in
+NONMEM (Laplacian for PK, FOCE-I for PD); the control stream is the paper's
+Additional file 5, and the final estimates are Table 2.
+
+# Population
+
+The model was built on pooled data from two trials (Table 1): a pediatric trial
+in Burkina Faso of 38 G6PD-normal children aged 2-14 years (Goncalves 2017,
+reference 11; 228 PK and 226 hemoglobin samples), and an open-label
+dose-escalation trial of 16 G6PD-deficient (African A- variant) adult males in
+Burkina Faso and The Gambia (Bastiaens 2018, reference 12; 97 PK and 199
+hemoglobin samples). All subjects received a single primaquine dose of
+0.25 mg/kg or 0.40 mg/kg base. Primaquine was quantified by LC-MS (LLOQ 4 ng/mL
+pediatric, 1.14 ng/mL adult); below-quantification data used the Beal M3
+method. CYP2D6 activity scores (0, 0.5, 1, 1.5, 2, 3) were inferred from
+genotype, with missing scores (11% pediatric, 7% adult) imputed to the most
+prevalent value 1.5.
+
+The MDA safety simulations used a large cross-sectional Tanzanian dataset
+(n = 7672 after exclusions) with age, sex, weight, hemoglobin and G6PD status;
+5.51% were G6PD deficient and 43% had at least mild anemia at baseline.
+
+The same information is available programmatically via
+`readModelDb("vanBeek_2021_primaquine")()$population`.
+
+# Model structure
+
+```{r structure, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Component = c(
+      "Absorption", "Disposition", "Hepatic elimination", "CYP2D6 metabolism",
+      "Metabolite", "Hemolysis", "G6PD effect"
+    ),
+    Description = c(
+      "Depot + two transit compartments, ktr = 3/MAT",
+      "Well-stirred liver (volume from BSA) exchanging with a one-compartment primaquine pool at hepatic plasma flow QH = 49.5 L/h (70 kg)",
+      "Non-CYP2D6 intrinsic clearance CLint,elim lost from the system (hepatic CLH1 = 25.1 L/h)",
+      "CYP2D6 intrinsic clearance proportional to activity score (hepatic CLH2 = 5.6 L/h at AS 1.5)",
+      "Virtual metabolite, volume and clearance fixed to 1 (arbitrary molar units)",
+      "Four-compartment red-cell lifespan (276 h); metabolite concentration drives elimination Kelim = Slope x Cmetab x FG6PDd",
+      "FG6PDd = 2.46-fold larger hemolysis slope in G6PD-deficient subjects"
+    )
+  ),
+  caption = "Structure of the van Beek 2021 PK/PD model (Fig. 1)."
+)
+```
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Parameter = c(
+      "MAT", "VPQ", "CLH1 (hepatic)", "CLH2 (hepatic, AS 1.5)", "QH", "Lifespan",
+      "Slope", "FG6PDd", "IIV CL", "IIV VPQ", "IIV MAT", "Prop. error PQ",
+      "Additive error PQ", "Prop. error Hb"
+    ),
+    Value = c(
+      "0.915 h", "130 L", "25.1 L/h", "5.6 L/h", "49.5 L/h", "276 h",
+      "0.0012", "2.46", "46% CV", "44% CV", "55% CV", "25.3%",
+      "2 ng/mL (fixed)", "6.95%"
+    ),
+    Source = c(
+      "Table 2", "Table 2", "Table 2 (-> intrinsic 66.09 via well-stirred)",
+      "Table 2 (-> per-AS intrinsic 9.83 via well-stirred)",
+      "Methods", "Table 2", "Table 2", "Table 2", "Table 2", "Table 2",
+      "Table 2", "Table 2", "Table 2", "Table 2"
+    )
+  ),
+  caption = "Parameter provenance. The intrinsic clearances driving the ODE are reconstructed from the reported hepatic clearances through the well-stirred liver (see Assumptions)."
+)
+```
+
+# Primaquine molar units
+
+The control stream works in micromoles; doses in mg/kg are converted with the
+primaquine base molar mass.
+
+```{r molar}
+MW_PQ <- 259.35 # g/mol, primaquine base
+REF_WT <- 70 # kg
+REF_HT <- 170 # cm
+mg_to_umol <- function(mg) mg / MW_PQ * 1000
+```
+
+# Typical-individual hemoglobin profile (replicates Fig. 2)
+
+Figure 2 of van Beek 2021 shows the hemoglobin time course for a typical
+individual (70 kg, 170 cm, CYP2D6 activity score 1.5, baseline hemoglobin
+13 g/dL) after a single 0.25 mg/kg dose, with and without G6PD deficiency.
+
+```{r typical}
+mod <- rxode2::zeroRe(readModelDb("vanBeek_2021_primaquine"))
+
+typical_events <- function(mgkg, g6pd) {
+  dose <- data.frame(
+    id = 1L, time = 0, evid = 1L, amt = mg_to_umol(mgkg * REF_WT), cmt = "depot", dvid = NA_integer_,
+    WT = REF_WT, HT = REF_HT, CYP2D6 = 1.5, HGB_BL = 13, DIS_G6PD_DEFICIENCY = g6pd
+  )
+  obs <- data.frame(
+    id = 1L, time = seq(0, 45 * 24, by = 2), evid = 0L, amt = NA_real_, cmt = NA_character_, dvid = 2L,
+    WT = REF_WT, HT = REF_HT, CYP2D6 = 1.5, HGB_BL = 13, DIS_G6PD_DEFICIENCY = g6pd
+  )
+  rbind(dose, obs)
+}
+
+typ <- dplyr::bind_rows(
+  transform(rxode2::rxSolve(mod, typical_events(0.25, 0), returnType = "data.frame"),
+    g6pd = "G6PD normal"
+  ),
+  transform(rxode2::rxSolve(mod, typical_events(0.25, 1), returnType = "data.frame"),
+    g6pd = "G6PD deficient"
+  )
+)
+stopifnot(!anyNA(typ$hb))
+
+nadir_tab <- typ |>
+  dplyr::group_by(g6pd) |>
+  dplyr::summarise(
+    baseline = dplyr::first(hb),
+    nadir = min(hb),
+    reduction = baseline - nadir,
+    nadir_day = time[which.min(hb)] / 24,
+    .groups = "drop"
+  )
+knitr::kable(nadir_tab, digits = 3, caption = "Hemoglobin nadir after 0.25 mg/kg for the typical individual.")
+```
+
+```{r typical-fig, echo = FALSE}
+ggplot(typ, aes(time / 24, hb, colour = g6pd)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 13, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Days after dose", y = "Hemoglobin (g/dL)", colour = NULL,
+    title = "Typical-individual hemoglobin after 0.25 mg/kg primaquine"
+  ) +
+  theme_bw()
+```
+
+The reductions are transient and recover toward baseline over about three to
+four weeks (van Beek report ~25 days), and the G6PD-deficient reduction is
+2.46-fold larger than the G6PD-normal reduction, exactly the estimated FG6PDd.
+
+```{r typical-asserts}
+red <- setNames(nadir_tab$reduction, nadir_tab$g6pd)
+# Structural: the G6PD effect is the FG6PDd fold-factor on the hemolysis slope.
+# At these small effect sizes the nadir reduction is nearly linear in the slope,
+# so the deficient/normal nadir ratio reproduces FG6PDd (2.46) closely.
+stopifnot(abs(red[["G6PD deficient"]] / red[["G6PD normal"]] - 2.46) < 0.1)
+# Both reductions are a drop from baseline and are small (< 1 g/dL).
+stopifnot(all(red > 0), all(red < 1))
+
+# Recovery: within 0.05 g/dL of baseline by day 30.
+recov <- typ |>
+  dplyr::filter(g6pd == "G6PD deficient", time / 24 >= 30) |>
+  dplyr::summarise(gap = max(13 - hb)) |>
+  dplyr::pull(gap)
+stopifnot(recov < 0.05)
+```
+
+# Dose proportionality
+
+Primaquine kinetics are linear, so the maximum concentration and total exposure
+after 0.40 mg/kg are 60% higher than after 0.25 mg/kg (van Beek, MDA results).
+
+```{r doseprop}
+pk_events <- function(mgkg) {
+  dose <- data.frame(
+    id = 1L, time = 0, evid = 1L, amt = mg_to_umol(mgkg * REF_WT), cmt = "depot", dvid = NA_integer_,
+    WT = REF_WT, HT = REF_HT, CYP2D6 = 1.5, HGB_BL = 13, DIS_G6PD_DEFICIENCY = 0
+  )
+  obs <- data.frame(
+    id = 1L, time = seq(0, 72, by = 0.25), evid = 0L, amt = NA_real_, cmt = NA_character_, dvid = 1L,
+    WT = REF_WT, HT = REF_HT, CYP2D6 = 1.5, HGB_BL = 13, DIS_G6PD_DEFICIENCY = 0
+  )
+  rbind(dose, obs)
+}
+pk25 <- rxode2::rxSolve(mod, pk_events(0.25), returnType = "data.frame")
+pk40 <- rxode2::rxSolve(mod, pk_events(0.40), returnType = "data.frame")
+stopifnot(!anyNA(pk25$Cc), !anyNA(pk40$Cc))
+cmax_ratio <- max(pk40$Cc) / max(pk25$Cc)
+message("Cmax ratio (0.40 / 0.25): ", round(cmax_ratio, 3))
+stopifnot(abs(cmax_ratio - 1.6) < 0.02)
+```
+
+# NCA of simulated primaquine
+
+van Beek 2021 reports no primaquine NCA table, so the NCA below is an internal
+consistency check: it confirms the linear 1.6-fold exposure ratio between the
+two dose levels in a small simulated cohort. Concentrations are in umol/L.
+
+```{r nca}
+set.seed(2021)
+N_PER_ARM <- 60
+# Paired design: the same subjects (identical covariates) receive both doses,
+# so the exposure ratio isolates the dose ratio (1.6) from covariate spread.
+subjects <- data.frame(
+  subj = seq_len(N_PER_ARM), WT = runif(N_PER_ARM, 15, 70),
+  CYP2D6 = sample(c(0, 0.5, 1, 1.5, 2, 3), N_PER_ARM, replace = TRUE,
+    prob = c(0.026, 0.101, 0.256, 0.386, 0.209, 0.022)),
+  HGB_BL = runif(N_PER_ARM, 9, 15)
+)
+subjects$HT <- 50 + 1.6 * subjects$WT
+cohort_pk <- function(mgkg, arm, id_offset) {
+  base <- subjects |>
+    dplyr::transmute(
+      id = id_offset + subj, WT, HT, CYP2D6, HGB_BL,
+      DIS_G6PD_DEFICIENCY = 0, arm = arm, mgkg = mgkg
+    )
+  dose <- base |>
+    dplyr::mutate(time = 0, evid = 1L, amt = mg_to_umol(mgkg * WT), cmt = "depot", dvid = NA_integer_)
+  obs <- base[rep(seq_len(N_PER_ARM), each = length(seq(0, 72, by = 1))), ] |>
+    dplyr::mutate(time = rep(seq(0, 72, by = 1), N_PER_ARM), evid = 0L,
+      amt = NA_real_, cmt = NA_character_, dvid = 1L)
+  dplyr::bind_rows(dose, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+pk_cohort <- dplyr::bind_rows(
+  cohort_pk(0.25, "0.25 mg/kg", 0), cohort_pk(0.40, "0.40 mg/kg", N_PER_ARM)
+)
+# arm is not a covariate, so rxSolve drops it; recover it from the id map.
+arm_map <- dplyr::distinct(pk_cohort, id, arm)
+sim_pk <- rxode2::rxSolve(mod, pk_cohort, returnType = "data.frame", addlKeepsCov = FALSE) |>
+  dplyr::left_join(arm_map, by = "id")
+stopifnot(!anyNA(sim_pk$Cc), all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)))
+
+# A defensive time-zero row is present (the grid starts at 0).
+conc_obj <- PKNCA::PKNCAconc(
+  as.data.frame(sim_pk), Cc ~ time | arm + id
+)
+dose_df <- pk_cohort |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::transmute(arm, id, time, amt = 1)
+dose_obj <- PKNCA::PKNCAdose(as.data.frame(dose_df), amt ~ time | arm + id)
+intervals <- data.frame(start = 0, end = 72, cmax = TRUE, auclast = TRUE, tmax = TRUE)
+nca_res <- suppressWarnings(
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+)
+nca_wide <- as.data.frame(nca_res) |>
+  tidyr::pivot_wider(id_cols = c(arm, id), names_from = PPTESTCD, values_from = PPORRES)
+
+nca_summary <- nca_wide |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `Cmax (umol/L)` = median(cmax), `AUClast (umol*h/L)` = median(auclast),
+    `Tmax (h)` = median(tmax), .groups = "drop"
+  )
+knitr::kable(nca_summary, digits = 3, caption = "Median simulated primaquine NCA by dose arm.")
+
+auc_ratio <- nca_summary$`AUClast (umol*h/L)`[nca_summary$arm == "0.40 mg/kg"] /
+  nca_summary$`AUClast (umol*h/L)`[nca_summary$arm == "0.25 mg/kg"]
+stopifnot(abs(auc_ratio - 1.6) < 0.05)
+```
+
+# Hemoglobin response in a virtual cohort
+
+A small virtual cohort illustrates the transient hemoglobin reduction and the
+larger effect in G6PD-deficient subjects. Each subject receives 0.25 mg/kg.
+
+```{r pd-cohort}
+set.seed(7)
+N_PD <- 120
+pd_cohort_events <- function() {
+  g6pd <- rbinom(N_PD, 1, 0.3)
+  wt <- runif(N_PD, 15, 70)
+  base <- data.frame(
+    id = seq_len(N_PD), WT = wt, HT = 50 + 1.6 * wt,
+    CYP2D6 = sample(c(0, 0.5, 1, 1.5, 2, 3), N_PD, replace = TRUE,
+      prob = c(0.026, 0.101, 0.256, 0.386, 0.209, 0.022)),
+    HGB_BL = runif(N_PD, 9, 15), DIS_G6PD_DEFICIENCY = g6pd
+  )
+  dose <- base |>
+    dplyr::mutate(time = 0, evid = 1L, amt = mg_to_umol(0.25 * WT), cmt = "depot", dvid = NA_integer_)
+  obs <- base[rep(seq_len(N_PD), each = length(seq(0, 30 * 24, by = 12))), ] |>
+    dplyr::mutate(time = rep(seq(0, 30 * 24, by = 12), N_PD), evid = 0L,
+      amt = NA_real_, cmt = NA_character_, dvid = 2L)
+  dplyr::bind_rows(dose, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+pd_events <- pd_cohort_events()
+sim_pd <- rxode2::rxSolve(mod, pd_events, returnType = "data.frame", addlKeepsCov = FALSE)
+stopifnot(!anyNA(sim_pd$hb))
+
+pd_nadir <- sim_pd |>
+  dplyr::group_by(id, DIS_G6PD_DEFICIENCY) |>
+  dplyr::summarise(reduction = dplyr::first(HGB_BL) - min(hb), .groups = "drop") |>
+  dplyr::mutate(group = ifelse(DIS_G6PD_DEFICIENCY == 1, "G6PD deficient", "G6PD normal"))
+
+pd_summary <- pd_nadir |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    `Median reduction (g/dL)` = median(reduction),
+    `90th pct (g/dL)` = quantile(reduction, 0.9), .groups = "drop"
+  )
+knitr::kable(pd_summary, digits = 3, caption = "Simulated hemoglobin reduction at nadir after 0.25 mg/kg.")
+
+# Ordering and plausible magnitude (van Beek Table 3 cohort medians:
+# ~0.16 g/dL normal, ~0.35 g/dL deficient). Robust, not an extreme.
+med <- setNames(pd_summary$`Median reduction (g/dL)`, pd_summary$group)
+stopifnot(med[["G6PD deficient"]] > med[["G6PD normal"]])
+stopifnot(med[["G6PD normal"]] > 0.05, med[["G6PD normal"]] < 0.40)
+stopifnot(med[["G6PD deficient"]] > 0.10, med[["G6PD deficient"]] < 0.90)
+```
+
+```{r pd-fig, echo = FALSE}
+sim_pd |>
+  dplyr::mutate(group = ifelse(DIS_G6PD_DEFICIENCY == 1, "G6PD deficient", "G6PD normal")) |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(med = median(hb), lo = quantile(hb, 0.1), hi = quantile(hb, 0.9),
+    .groups = "drop") |>
+  ggplot(aes(time / 24, med, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Days after dose", y = "Hemoglobin (g/dL)", colour = NULL, fill = NULL,
+    title = "Virtual-cohort hemoglobin after 0.25 mg/kg primaquine") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Clearance parameterization.** Table 2 reports the *hepatic* clearances
+  CLH1 (25.1 L/h) and CLH2 (5.6 L/h) at 70 kg, which the well-stirred liver
+  derives from intrinsic clearances (Fig. 1, Additional file 5). The packaged
+  model stores the intrinsic clearances the ODE needs, reconstructed from the
+  reported hepatic values through CLH = QH x CLint / (QH + CLint) with
+  QH = 49.5 L/h: total CLint = 80.83, split CLint,elim = 66.09 and
+  CLint,CYP2D6(AS 1.5) = 14.75. The reported CLH2 is a hepatic clearance at the
+  typical/imputed activity score AS = 1.5, and CYP2D6 intrinsic clearance is
+  linear in the activity score, so the per-unit-score value is 14.75 / 1.5 =
+  9.83. model() re-derives CLH1 and CLH2, which reproduce the Table 2 values
+  exactly at AS = 1.5.
+* **Activity-score reference.** van Beek do not print the activity score at
+  which the Table 2 hepatic CLH2 is reported; AS = 1.5 is used because it is the
+  paper's typical and imputed value and the activity score at which Fig. 2 is
+  drawn.
+* **Fig. 2 magnitude.** The packaged typical-individual nadir reductions
+  (0.25 mg/kg: ~0.18 g/dL G6PD normal, ~0.44 g/dL deficient) run above the
+  figure's "approximately 0.13" and "0.30" but are close to the paper's
+  Tanzanian-cohort medians (Table 3: 0.16 and 0.35 g/dL). The paper's own
+  reported figure ratio (0.30 / 0.13 = 2.3) is below the estimated FG6PDd of
+  2.46, indicating the figure values are read to limited precision; the model
+  reproduces FG6PDd (ratio 2.43) and the exact linear dose proportionality
+  (1.6) directly. No parameter was tuned to the figure.
+* **Baseline hemoglobin.** The baseline is the observed pre-treatment
+  hemoglobin covariate `HGB_BL` carrying a small (6.95% SD) inter-individual
+  spread (control stream `BASE = HBBASE * exp(ETA * 0.0695)`, OMEGA fixed to 1).
+  The baseline has no estimated population typical value, so the IIV
+  `etahgb_bl` does not pair with a fixed-effect parameter; this is the single
+  convention warning on the model.
+* **Residual error units.** The primaquine additive residual error (2 ng/mL,
+  fixed for M3 handling) is converted to the model's molar units
+  (2 / 259.35 = 0.007712 umol/L). The baseline-hemoglobin IIV and the
+  hemoglobin proportional residual error are both 6.95% (the control stream
+  reuses THETA(4) for both).
+* **Liver volume.** BSA uses the DuBois formula of the control stream
+  (0.007184 x WT^0.425 x HT^0.725), and the liver volume
+  0.722 x BSA^1.176 (Johnson 2005). The liver volume only sets the fast liver
+  transit time and does not materially affect the plasma or hemoglobin
+  profiles.
+* **MDA cohort.** The Tanzanian MDA dataset used for the paper's Tables 3-5 is
+  not public; the cohort here is a small illustrative virtual population, not a
+  reproduction of the paper's simulation dataset.

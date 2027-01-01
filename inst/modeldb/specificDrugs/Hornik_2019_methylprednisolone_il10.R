@@ -124,11 +124,11 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     lvc <- log(8.92); label("Central volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vc/F (L, 3.2 kg)' = 8.92
     lq <- log(0.10); label("Intercompartmental clearance for a 3.2 kg neonate (L/h)") # Table 2 'Q/F (L/hour, 3.2 kg)' = 0.10
     lvp <- log(16.81); label("Peripheral volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vp/F (L, 3.2 kg)' = 16.81
-    lka <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
+    lkmet_methylprednisolonesuccinate_methylprednisolone <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
 
-    e_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
-    e_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
-    e_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
+    cov_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
+    cov_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
+    cov_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
 
     # IIV reported as %CV (Table 2); omega^2 = log(1 + CV^2). No IIV on Vp or
     # Kf (Data S3 V3 = TVV3, KA = THETA(5)).
@@ -144,31 +144,31 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     lrbase <- log(1.52); label("Baseline IL-10 concentration before the first dose, IL-10base (pg/mL)") # Table 4 'IL-10 base, pg/mL' = 1.52
     lkout <- log(0.542); label("First-order IL-10 elimination rate constant, Rout (1/h)") # Table 4 'R out, 1/hour' = 0.542
     lhill <- log(3.58); label("Hill coefficient of the methylprednisolone stimulation (unitless)") # Table 4 'HILL' = 3.58
-    lcpbe <- log(45.7); label("Fold increase in IL-10 production during CPB at a postmenstrual age of 40 weeks, CPBE (unitless)") # Table 4 'CPBE' = 45.7
-    e_page_cpbe <- 14.8; label("Power exponent of (PMA / 40 weeks) on CPBE (unitless)") # Table 4 'PMA on CPBE' = 14.8; Results CPBE = 45.7 x (PMA/40)^14.8
+    lemax_cpb <- log(45.7); label("Fold increase in IL-10 production during CPB at a postmenstrual age of 40 weeks, CPBE (unitless)") # Table 4 'CPBE' = 45.7
+    cov_page_emax_cpb <- 14.8; label("Power exponent of (PMA / 40 weeks) on CPBE (unitless)") # Table 4 'PMA on CPBE' = 14.8; Results CPBE = 45.7 x (PMA/40)^14.8
 
     # IIV reported as %CV (Table 4); omega^2 = log(1 + CV^2). Data S1 carries
     # ETA(1) on EMAX (Smax), ETA(3) on BASE and ETA(6) on CPBEFFECT; the other
     # PD etas are held at 0.
     etalsmax ~ 0.792993 # Table 4 'IIV, S max' 110 %CV
     etalrbase ~ 0.349677 # Table 4 'IIV, IL-10 base' 64.7 %CV
-    etalcpbe ~ 0.574454 # Table 4 'IIV, CPBE' 88.1 %CV
+    etalemax_cpb ~ 0.574454 # Table 4 'IIV, CPBE' 88.1 %CV
 
-    propSd_il10 <- 0.538; label("Proportional residual error, IL-10 (fraction)") # Table 4 'Proportional error,%' = 53.8; Data S1 Y = EFF*EXP(ERR(1)) under FOCE-I
+    expSd_il10 <- 0.538; label("Residual SD on the log scale, IL-10 (unitless)") # Table 4 'Proportional error,%' = 53.8; Data S1 Y = EFF*EXP(ERR(1)) under FOCE-I
   })
   model({
     # --- PK (Data S3 $PK; Table 2 footnote) ---------------------------------
-    allom_clq <- (WT / 3.2)^e_wt_cl_q
-    allom_v <- (WT / 3.2)^e_wt_vc_vp
+    allom_clq <- (WT / 3.2)^cov_wt_cl_q
+    allom_v <- (WT / 3.2)^cov_wt_vc_vp
 
     # CL = (3.88 x (1 - POSTCPB) + 3.88 x POSTCPB x (CPBtime/156.5)^-0.47) x (WT/3.2)^1.24
     cl <- exp(lcl + etalcl) *
-      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^e_t_cpb_cl) *
+      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^cov_t_cpb_cl) *
       allom_clq
     vc <- exp(lvc + etalvc) * allom_v
     q <- exp(lq + etalq) * allom_clq
     vp <- exp(lvp) * allom_v
-    ka <- exp(lka)
+    kmet_methylprednisolonesuccinate_methylprednisolone <- exp(lkmet_methylprednisolonesuccinate_methylprednisolone)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -176,8 +176,8 @@ Hornik_2019_methylprednisolone_il10 <- function() {
 
     # The prodrug dose (mg) enters depot and is converted to methylprednisolone
     # at rate Kf with F1 = 1 (Data S3; Discussion).
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot) <- -kmet_methylprednisolonesuccinate_methylprednisolone * depot
+    d/dt(central) <- kmet_methylprednisolonesuccinate_methylprednisolone * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # mg / L -> ng/mL (Data S3 S2 = V2/1000)
@@ -193,8 +193,8 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     }
     cpbv <- CPB_ON * cpbes
 
-    cpbe <- exp(lcpbe + etalcpbe) * (PAGE / 40)^e_page_cpbe
-    cpbfx <- cpbe * cpbv
+    emax_cpb <- exp(lemax_cpb + etalemax_cpb) * (PAGE / 40)^cov_page_emax_cpb
+    cpbfx <- emax_cpb * cpbv
 
     # --- IL-10 indirect response (Eq. 2 analogue; Data S1 $DES) -------------
     smax <- exp(lsmax + etalsmax)
@@ -204,7 +204,8 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     kout <- exp(lkout)
     kin <- kout * rbase # Eq. 4 analogue
 
-    sfx <- smax * Cc^hill / (sc50^hill + Cc^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    sfx <- smax * max(Cc, 0)^hill / (sc50^hill + max(Cc, 0)^hill)
 
     # Complete interaction: CPB and drug effects multiply (Results; Data S1
     # DADT(4) = KIN*(1+CPBEFFECT*CPBV)*(1+EMAX*C^HILL/(EC50^HILL+C^HILL)) - KOUT*A(4)).
@@ -212,6 +213,6 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     d/dt(il10) <- kin * (1 + cpbfx) * (1 + sfx) - kout * il10
 
     Cc ~ prop(propSd)
-    il10 ~ prop(propSd_il10)
+    il10 ~ lnorm(expSd_il10)
   })
 }

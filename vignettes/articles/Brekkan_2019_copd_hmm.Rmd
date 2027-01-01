@@ -1,0 +1,431 @@
+---
+title: "Bivariate hidden Markov model of COPD remission and exacerbation (Brekkan 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bivariate hidden Markov model of COPD remission and exacerbation (Brekkan 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Brekkan A, Jonsson S, Karlsson MO, Plan EL. Handling underlying discrete
+variables with bivariate mixed hidden Markov models in NONMEM. *J
+Pharmacokinet Pharmacodyn.* 2019;46(6):591-604.
+[doi:10.1007/s10928-019-09658-z](https://doi.org/10.1007/s10928-019-09658-z).
+
+This is a **methodology paper**. The authors built a bivariate mixed hidden
+Markov model (MHMM) for a hypothetical chronic obstructive pulmonary disease
+(COPD) trial, chose every parameter value for clinical plausibility (Table 1),
+and used it in stochastic simulation and re-estimation studies in NONMEM 7.3.
+There is no molecule and no patient data. The packaged model is the Table 1
+reference scenario (scenario 1 of Table 2), written from the equations of the
+paper (Eqs. 1-10) and the NONMEM code in Online Appendix 1.
+
+Two latent states, remission (R) and exacerbation (E), form a discrete-time
+first-order Markov chain (Figure 1). A subject starts in remission with
+probability 0.90; on each later record the chain moves R -> E with
+probability 0.05 (between-subject variability on the logit scale, lowered by
+a hypothetical drug, `TRT = 1`, by 1 logit unit) and E -> R with probability
+0.15. Each state emits a pair of observations from a bivariate normal
+distribution (Eq. 6): FEV1 (log-normal mode 2 L in remission, lower by a
+log-normal decrement of 0.25 L in exacerbation) and a patient-reported outcome
+(PRO; 2.5 in remission with a fixed 20% placebo decline of half-life 10 weeks,
+higher by 0.5 in exacerbation), with residual variances 0.015 L^2 and 0.05 and
+a residual correlation of -0.33 in both states.
+
+The packaged model is **simulation-only**. The latent state is drawn with
+`rxunif()` and carried from record to record with `lag()`, and the correlated
+FEV1 and PRO residuals are drawn with `rxnorm()` in `model()`, so every solve
+is one random realisation. The paper estimated the model with the forward
+algorithm (Eq. 11), which marginalises the hidden state; the packaged file
+cannot be used to refit it. Every record of an event table is one weekly
+visit: the chain advances once per record. The model also returns
+`prob_exacerbation`, the exact marginal probability of the exacerbation state
+at each record for the subject's own parameters, computed with the forward
+(Chapman-Kolmogorov) step of the transition matrix of Eq. 8.
+
+```{r load-model}
+mod <- readModelDb("Brekkan_2019_copd_hmm")
+ui <- rxode2::rxode2(mod)
+
+# The model has no residual-error line (both observations are drawn in
+# model()), so rxode2 warns that there is no sigma; with the random effects
+# zeroed it also warns that there is no omega. Both are expected and only
+# those are muffled.
+muffle_expected <- function(w) {
+  if (grepl("No sigma parameters|without 'omega'", conditionMessage(w))) {
+    invokeRestart("muffleWarning")
+  }
+}
+solve_ui <- function(model, events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events, returnType = "data.frame", ...),
+    warning = muffle_expected
+  )
+}
+```
+
+# Population
+
+No patients were studied. The simulated design (Methods, "Data") mimics a
+placebo-controlled parallel-arm COPD trial with 250 subjects on treatment and
+250 on placebo, FEV1 and PRO measured weekly for 60 weeks, and no demographic
+covariates. An alternative design measured FEV1 monthly. The PRO scale was
+chosen to mimic the relative change of the Asthma Control Questionnaire
+during exacerbation, and FEV1 to sit in the 0.5-2 L range of COPD patients.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lfev1_remission` | log(2.00) L | Table 1 theta FEV1 R; Eq. 1; Appendix 1 THETA(1) |
+| `ldfev1_exacerbation` | log(0.25) L | Table 1 theta FEV1 E; Eq. 2; Appendix 1 THETA(2) |
+| `pro_remission` | 2.50 | Table 1 theta PRO R; Eq. 3; Appendix 1 THETA(3) |
+| `dpro_exacerbation` | 0.5 | Table 1 theta PRO E; Eq. 4; Appendix 1 THETA(4) |
+| `pmax_pro` | 0.2 | Methods text after Eq. 4 (PE = 0.2); Appendix 1 PRO1 line |
+| `lthalf_placebo_pro` | log(10) week | Methods text after Eq. 4 (PHL = 10 weeks); Appendix 1 PRO1 line |
+| `logitp_init_remission` | logit(0.90) | Table 1 INIT; Eq. 7; Appendix 1 THETA(5) |
+| `logitp_remission_exacerbation` | logit(0.05) | Table 1 theta pi RE; Eq. 10; Appendix 1 THETA(6) |
+| `logitp_exacerbation_remission` | logit(0.15) | Table 1 theta pi ER; Eq. 9; Appendix 1 THETA(7) |
+| `cov_trt_logitp_remission_exacerbation` | 1.00 | Table 1 SLP; Eq. 10; Appendix 1 THETA(8) |
+| `var_fev1_remission`, `var_fev1_exacerbation` | 0.015 L^2 | Table 1 sigma2 FEV1 ('in both states'); Appendix 1 THETA(9), THETA(10) |
+| `var_pro_remission`, `var_pro_exacerbation` | 0.05 | Table 1 sigma2 PRO ('in both states'); Appendix 1 THETA(11), THETA(12) |
+| `corr_fev1_pro_remission`, `corr_fev1_pro_exacerbation` | -0.33 | Table 1 rho R and rho E; Eq. 6; Appendix 1 THETA(13), THETA(14) |
+| `etalfev1_remission` | 0.03 | Table 1 omega2 FEV1 R; Appendix 1 $OMEGA 1 |
+| `etaldfev1_exacerbation` | 0.03 | Table 1 omega2 FEV1 E; Appendix 1 $OMEGA 2 |
+| `etapro_remission` | 0.09 | Table 1 omega2 PRO R; Appendix 1 $OMEGA 3 |
+| `etadpro_exacerbation` | 0.09 | Table 1 omega2 PRO E; Appendix 1 $OMEGA 4 |
+| `etalogitp_remission_exacerbation` | 0.06 | Table 1 omega2 pi RE; Appendix 1 $OMEGA 6 |
+| FEV1 in each state | `exp(.)`, remission minus decrement | Eqs. 1-2; Appendix 1 LAM1, LAM2 |
+| PRO in each state | additive IIV, placebo decline | Eqs. 3-4; Appendix 1 PRO1, PRO2 |
+| Initial and transition probabilities | inverse logit | Eqs. 7-10; Appendix 1 DELTA, GAMMA |
+| Emission | bivariate normal | Eq. 6; Appendix 1 PR(1), PR(2) |
+
+All values are the authors' chosen simulation values, so every parameter is
+`fixed()` in `ini()`.
+
+# Virtual trial
+
+The simulated trial follows the paper's design with the cohort capped at 200
+subjects per arm: weekly visits at weeks 1-60, placebo (`TRT = 0`) and active
+(`TRT = 1`).
+
+```{r simulate}
+n_per_arm <- 200
+weeks <- 1:60
+events <- expand.grid(time = weeks, id = seq_len(2 * n_per_arm)) |>
+  dplyr::arrange(id, time) |>
+  dplyr::mutate(TRT = as.integer(id > n_per_arm), evid = 0L)
+
+rxode2::rxSetSeed(20191026)
+sim <- solve_ui(ui, events)
+sim$arm <- factor(ifelse(sim$TRT == 1, "Drug", "Placebo"), c("Drug", "Placebo"))
+
+stopifnot(
+  nrow(sim) == nrow(events),
+  !anyNA(sim$FEV1), !anyNA(sim$PRO),
+  !anyNA(sim$state_exacerbation), !anyNA(sim$prob_exacerbation),
+  all(sim$state_exacerbation %in% c(0, 1))
+)
+```
+
+# Drug effect on the transition probability (Eq. 10)
+
+The paper states that with `SLP = 1` the probability of moving from remission
+to exacerbation falls by 62%, 60%, 46% and 15% from typical values of 0.05,
+0.1, 0.5 and 0.9 (text after Eq. 10). The packaged model reproduces these
+reductions to within the paper's whole-percent rounding (typical subject,
+random effects zeroed); the 0.1 row computes to 60.7%, which the paper
+prints as 60%.
+
+```{r slp-check}
+theta_re <- c(0.05, 0.1, 0.5, 0.9)
+slp_events <- data.frame(
+  id = 1:8, time = 1, evid = 0L, TRT = rep(c(0, 1), each = 4)
+)
+# One row of parameters per subject, in id order.
+slp_params <- data.frame(
+  logitp_remission_exacerbation = rxode2::logit(rep(theta_re, 2))
+)
+slp_sim <- solve_ui(rxode2::zeroRe(ui), slp_events, params = slp_params)
+slp_tab <- data.frame(
+  theta_pi_re = theta_re,
+  placebo = slp_sim$p_remission_exacerbation[slp_events$TRT == 0],
+  drug = slp_sim$p_remission_exacerbation[slp_events$TRT == 1]
+) |>
+  dplyr::mutate(
+    reduction_pct = 100 * (1 - drug / placebo),
+    paper_pct = c(62, 60, 46, 15)
+  )
+knitr::kable(
+  slp_tab |>
+    dplyr::rename(
+      "theta pi RE" = theta_pi_re,
+      "Placebo" = placebo,
+      "Drug (SLP = 1)" = drug,
+      "Reduction (%)" = reduction_pct,
+      "Paper (%)" = paper_pct
+    ),
+  digits = 3
+)
+# The paper rounds to whole percent.
+stopifnot(all(abs(slp_tab$reduction_pct - slp_tab$paper_pct) < 1))
+```
+
+# Figure 4: individual transition probabilities by arm
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Brekkan 2019: individual probabilities of moving from remission to exacerbation on drug and placebo."}
+ind <- sim |>
+  dplyr::filter(time == 1) |>
+  dplyr::select(id, arm, p_remission_exacerbation)
+
+ggplot(ind, aes(p_remission_exacerbation, fill = arm)) +
+  geom_density(alpha = 0.7, colour = NA) +
+  scale_fill_manual(values = c(Drug = "#3B9AE1", Placebo = "grey40")) +
+  labs(x = "p_remission_exacerbation (pi RE)", y = "Density", fill = "Treatment") +
+  theme_bw() +
+  theme(legend.position = "top")
+
+ind_summary <- ind |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(median = median(p_remission_exacerbation), .groups = "drop")
+knitr::kable(ind_summary, digits = 4)
+
+# Typical values: 0.05 on placebo and expit(logit(0.05) - 1) = 0.0190 on drug;
+# the median of a monotone transform of a symmetric eta is the typical value.
+typ_drug <- rxode2::expit(rxode2::logit(0.05) - 1)
+stopifnot(
+  abs(ind_summary$median[ind_summary$arm == "Placebo"] / 0.05 - 1) < 0.1,
+  abs(ind_summary$median[ind_summary$arm == "Drug"] / typ_drug - 1) < 0.1
+)
+```
+
+The simulated placebo distribution centres near 0.05 and spans about
+0.03-0.09, and the drug distribution centres near 0.019, matching the modes
+and ranges of Figure 4.
+
+# State occupancy
+
+For the typical subject the chain converges to its stationary distribution,
+in which the probability of exacerbation is `pi_RE / (pi_RE + pi_ER)`: 0.25 on
+placebo and 0.112 on drug. The deterministic `prob_exacerbation` output
+reaches these values, and the simulated chain agrees with the exact marginal
+probabilities of its own subjects.
+
+```{r occupancy}
+typ_events <- data.frame(id = rep(1:2, each = 60), time = rep(weeks, 2), TRT = rep(0:1, each = 60), evid = 0L)
+typ <- solve_ui(rxode2::zeroRe(ui), typ_events)
+stationary <- c(
+  placebo = 0.05 / (0.05 + 0.15),
+  drug = typ_drug / (typ_drug + 0.15)
+)
+typ_end <- typ$prob_exacerbation[typ$time == 60]
+stopifnot(
+  # First record: 1 - INIT.
+  all(abs(typ$prob_exacerbation[typ$time == 1] - 0.10) < 1e-12),
+  # Week 60 is many mixing times (1 / (pi_RE + pi_ER) ~ 5-6 weeks) past the start.
+  max(abs(typ_end - stationary)) < 1e-6
+)
+
+occ <- sim |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    simulated = mean(state_exacerbation),
+    exact = mean(prob_exacerbation),
+    .groups = "drop"
+  )
+
+ggplot(occ, aes(time)) +
+  geom_line(aes(y = simulated, colour = arm), alpha = 0.6) +
+  geom_line(aes(y = exact, colour = arm), linewidth = 1, linetype = 2) +
+  scale_colour_manual(values = c(Drug = "#3B9AE1", Placebo = "grey30")) +
+  labs(
+    x = "Time (weeks)", y = "Fraction in exacerbation", colour = "Treatment",
+    caption = "Solid: simulated chain; dashed: exact marginal probability."
+  ) +
+  theme_bw()
+
+occ_overall <- sim |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    simulated = mean(state_exacerbation),
+    exact = mean(prob_exacerbation),
+    .groups = "drop"
+  )
+knitr::kable(occ_overall, digits = 3)
+# 200 subjects x 60 weekly records per arm; the per-arm simulated fraction
+# has a Monte Carlo standard error of about 0.01 given the within-subject
+# autocorrelation, so 0.04 is a 4-SE envelope.
+stopifnot(max(abs(occ_overall$simulated - occ_overall$exact)) < 0.04)
+```
+
+# Figures 2 and 3: simulated FEV1 and PRO
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Brekkan 2019: simulated FEV1 and PRO by treatment, with the arm means."}
+long <- sim |>
+  dplyr::select(id, time, arm, state_exacerbation, FEV1, PRO) |>
+  tidyr::pivot_longer(c(FEV1, PRO), names_to = "endpoint", values_to = "value")
+arm_means <- long |>
+  dplyr::group_by(endpoint, arm, time) |>
+  dplyr::summarise(value = mean(value), .groups = "drop")
+
+ggplot(long, aes(time, value, group = id, colour = arm)) +
+  geom_line(alpha = 0.05) +
+  geom_line(data = arm_means, aes(group = arm), linewidth = 1.2) +
+  facet_wrap(~endpoint) +
+  scale_colour_manual(values = c(Drug = "#3B9AE1", Placebo = "grey30")) +
+  labs(x = "Time (weeks)", y = "Litres (FEV1) and score (PRO)", colour = "Treatment") +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Brekkan 2019: simulated FEV1 and PRO coloured by the latent state, with the state means."}
+state_lab <- c("0" = "Remission", "1" = "Exacerbation")
+state_means <- long |>
+  dplyr::mutate(state = state_lab[as.character(state_exacerbation)]) |>
+  dplyr::group_by(endpoint, state, time) |>
+  dplyr::summarise(value = mean(value), .groups = "drop")
+
+ggplot(state_means, aes(time, value, colour = state)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~endpoint) +
+  scale_colour_manual(values = c(Exacerbation = "darkorange", Remission = "grey30")) +
+  labs(x = "Time (weeks)", y = "Litres (FEV1) and score (PRO)", colour = "Hidden-Markov state") +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+Figure 3 of the paper shows FEV1 near 2.0 L in remission and 1.75-1.8 L in
+exacerbation, and PRO falling from about 2.5 to 2.0 in remission and from 3.0
+to 2.5 in exacerbation over 60 weeks. The typical-subject values of Eqs. 1-4
+are 2.0 and 1.75 L for FEV1 and, at week 60, 2.008 and 2.508 for PRO; the
+packaged model returns them exactly.
+
+```{r typical-states}
+typ_check <- typ |>
+  dplyr::filter(time %in% c(1, 60), TRT == 0) |>
+  dplyr::select(time, fev1_remission, fev1_exacerbation, pro_remission_i, pro_exacerbation_i)
+knitr::kable(typ_check, digits = 4)
+pro_r <- function(t) 2.5 * (1 - 0.2 * (1 - exp(-log(2) / 10 * t)))
+stopifnot(
+  all(abs(typ_check$fev1_remission - 2.00) < 1e-9),
+  all(abs(typ_check$fev1_exacerbation - 1.75) < 1e-9),
+  all(abs(typ_check$pro_remission_i - pro_r(typ_check$time)) < 1e-9),
+  all(abs(typ_check$pro_exacerbation_i - pro_r(typ_check$time) - 0.5) < 1e-9)
+)
+```
+
+In the simulated cohort the state means over weeks 50-60 are weighted by
+record, so subjects who spend more weeks in exacerbation weigh more in the
+exacerbation mean, and the FEV1 means also sit slightly above the modes
+because the mean of a log-normal exceeds its mode. The simulated
+observations agree with the subjects' own state-specific predictions
+(`fev1_pred`, `pro_pred`), and those predictions sit near the typical values.
+
+```{r state-means}
+state_check <- sim |>
+  dplyr::filter(time >= 50) |>
+  dplyr::group_by(state_exacerbation) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    FEV1 = mean(FEV1),
+    FEV1_pred = mean(fev1_pred),
+    PRO = mean(PRO),
+    PRO_pred = mean(pro_pred),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    FEV1_typical = c(2.00, 1.75),
+    PRO_typical = pro_r(55) + c(0, 0.5)
+  )
+knitr::kable(state_check, digits = 3)
+stopifnot(
+  # The residual has mean zero; thousands of records per state give a
+  # standard error below 0.01 for either endpoint.
+  all(abs(state_check$FEV1 - state_check$FEV1_pred) < 0.03),
+  all(abs(state_check$PRO - state_check$PRO_pred) < 0.03),
+  # Structural: a wrong sign or magnitude of a state shift moves the means
+  # by 0.25 L or 0.5 score units.
+  all(abs(state_check$FEV1 - state_check$FEV1_typical) < 0.12),
+  all(abs(state_check$PRO - state_check$PRO_typical) < 0.12)
+)
+```
+
+# Residual correlation (Eq. 6)
+
+Within each state the FEV1 and PRO residuals have variances 0.015 and 0.05
+and correlation -0.33.
+
+```{r correlation}
+resid <- sim |>
+  dplyr::mutate(e_fev1 = FEV1 - fev1_pred, e_pro = PRO - pro_pred) |>
+  dplyr::group_by(state_exacerbation) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    var_fev1 = var(e_fev1),
+    var_pro = var(e_pro),
+    rho = cor(e_fev1, e_pro),
+    .groups = "drop"
+  )
+knitr::kable(resid, digits = 3)
+# Thousands of independent residual draws per state: the sampling SD of rho
+# is about 0.01-0.02 and of each variance a few percent.
+stopifnot(
+  all(abs(resid$rho + 0.33) < 0.06),
+  all(abs(resid$var_fev1 / 0.015 - 1) < 0.1),
+  all(abs(resid$var_pro / 0.05 - 1) < 0.1)
+)
+```
+
+# NCA
+
+Not applicable: the model has no drug, no dose and no concentration. The
+validation above checks the closed-form drug effect of Eq. 10, the stationary
+distribution of the Markov chain, the agreement of the simulated chain with
+its exact marginal probabilities, the state means of Figure 3 and the
+bivariate residual structure of Eq. 6.
+
+# Assumptions and deviations
+
+- **Simulation-only encoding.** The latent state is drawn with `rxunif()` and
+  carried with `lag()`, and the observations are drawn with `rxnorm()` in
+  `model()`; there is no residual-error (`~`) line because nlmixr2 error
+  models cannot express a correlated bivariate residual. The model cannot be
+  used to re-estimate the parameters by the paper's forward-algorithm
+  likelihood (Eq. 11).
+- **Reference scenario only.** The packaged values are Table 1 (scenario 1 of
+  Table 2). The NONMEM code of Online Appendix 1 carries the scenario 2
+  transition probabilities (0.1 and 0.3) as initial estimates; the packaged
+  model follows Table 1, which the paper names as the reference values. The
+  other scenarios of Table 2 are obtained by changing `logitp_*`,
+  `cov_trt_logitp_remission_exacerbation`, `etalogitp_remission_exacerbation`
+  or the `rho_*` values.
+- **State-specific residual parameters.** Table 1 reports one residual
+  variance per variable and one correlation 'in both states'; Online
+  Appendix 1 estimates them separately in each state (THETA(9)-THETA(14)), so
+  the model carries one value per state, all at the Table 1 values.
+- **Fixed-zero random effects omitted.** Online Appendix 1 declares random
+  effects on the initial probability, `pi_ER`, SLP, the residual variances
+  and the correlations, all `0 FIX`. They have no effect on simulation and are
+  not carried.
+- **Time grid.** Visits are at weeks 1-60 (60 weekly records), consistent with
+  the time axis of Figures 2 and 3; the placebo effect on PRO uses the record
+  time in weeks, as in Appendix 1.
+- **FEV1 units.** Table 1 prints the FEV1 unit as 'L/s'; FEV1 is a volume and
+  the figures label it in litres, so the model uses L.
+- **Text slip.** The Results text says 'pi ER was lower in patients who
+  received treatment'; Eq. 10, Appendix 1 and Figure 4 put the drug effect on
+  `pi_RE`, which is what the model encodes.
+- **No cohort covariates.** The paper simulated no demographic covariates;
+  `TRT` (0 = placebo, 1 = drug) is the only input.

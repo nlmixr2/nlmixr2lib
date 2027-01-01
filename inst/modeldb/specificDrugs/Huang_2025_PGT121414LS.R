@@ -73,9 +73,9 @@ Huang_2025_PGT121414LS <- function() {
     lvp         <- log(2.80);              label("Peripheral volume of distribution at WT = 68.8 kg (L)")       # Table S2: VP = 2.80 L (95% CI 2.65-2.96, RSE 2.82%)
 
     # Body-weight power exponents -- Huang 2025 Results and Supplementary Table S2.
-    e_wt_cl <- 0.56; label("Body-weight power exponent on CL (unitless)")  # Table S2: betaCL = 0.56 (95% CI 0.37-0.75, RSE 17.51%)
-    e_wt_vc <- 0.94; label("Body-weight power exponent on Vc (unitless)")  # Table S2: betaVC = 0.94 (95% CI 0.63-1.25, RSE 16.72%)
-    e_wt_vp <- 0.66; label("Body-weight power exponent on Vp (unitless)")  # Table S2: betaVP = 0.66 (95% CI 0.40-0.93, RSE 20.22%)
+    cov_wt_cl <- 0.56; label("Body-weight power exponent on CL (unitless)")  # Table S2: betaCL = 0.56 (95% CI 0.37-0.75, RSE 17.51%)
+    cov_wt_vc <- 0.94; label("Body-weight power exponent on Vc (unitless)")  # Table S2: betaVC = 0.94 (95% CI 0.63-1.25, RSE 16.72%)
+    cov_wt_vp <- 0.66; label("Body-weight power exponent on Vp (unitless)")  # Table S2: betaVP = 0.66 (95% CI 0.40-0.93, RSE 20.22%)
 
     # Inter-individual variability -- diagonal variance-covariance matrix (Methods).
     # Table S2 reports Monolix random-effect SDs (omega); internal variances are omega^2.
@@ -95,10 +95,10 @@ Huang_2025_PGT121414LS <- function() {
     # Individual PK parameters with body-weight power scaling relative to MBW = 68.8 kg.
     fdepot <- expit(logitfdepot + etalogitfdepot)
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + etalcl) * (WT / 68.8)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / 68.8)^e_wt_vc
+    cl     <- exp(lcl + etalcl) * (WT / 68.8)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 68.8)^cov_wt_vc
     q      <- exp(lq  + etalq)
-    vp     <- exp(lvp + etalvp) * (WT / 68.8)^e_wt_vp
+    vp     <- exp(lvp + etalvp) * (WT / 68.8)^cov_wt_vp
 
     # Micro-constants
     kel <- cl / vc

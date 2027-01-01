@@ -78,11 +78,11 @@ provenance of all parameters and equations.
 | Equation / parameter | Value | Status | Source location |
 |---|---|---|---|
 | `ke_hep` (`ke`) | `0.126` 1/month | Estimated (posterior mean, SD 0.06) | Ying 2024 Supporting Information Table S4 (prior log-normal GM 0.046, GSD 2.14) |
-| `ka_lipid` (`ka`) | `0.0066` 1/month | Estimated (posterior mean, SD 0.0017) | Ying 2024 Supporting Information Table S4 (prior log-normal GM 0.0028, GSD 2.31) |
+| `kel_fecal_lipid` (`ka`) | `0.0066` 1/month | Estimated (posterior mean, SD 0.0017) | Ying 2024 Supporting Information Table S4 (prior log-normal GM 0.0028, GSD 2.31) |
 | `k_half` (`K_half`) | `80.16` ng/kg | Estimated (posterior mean, SD 15.1) | Ying 2024 Supporting Information Table S4 (prior normal 80.1 +/- 18.9) |
 | `f_min` (`fmin`) | `0.0096` fraction | Estimated (posterior mean, SD 0.004) | Ying 2024 Supporting Information Table S4 (prior normal 0.01 +/- 0.005) |
 | `f_max` (`fmax`) | `0.70` fraction | Estimated (posterior mean, SD 0.036) | Ying 2024 Supporting Information Table S4 (prior normal 0.7 +/- 0.045) |
-| `f_ab` (`fab`) | `0.97` fraction | Estimated (posterior mean, SD 0.008) | Ying 2024 Supporting Information Table S4 (prior normal 0.97 +/- 0.01) |
+| `fa_diet` (`fab`) | `0.97` fraction | Estimated (posterior mean, SD 0.008) | Ying 2024 Supporting Information Table S4 (prior normal 0.97 +/- 0.01) |
 | `fvol_adipose` | `0.25` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
 | `fvol_liver` | `0.03` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
 | `fvol_adipose_birth` | `0.10` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E (`cb_init = dioxinConc / 10`) |
@@ -107,12 +107,12 @@ unit consistency below:
 | `cbody` | Whole-body dioxin burden per kg body weight | `ng TEQ / kg bw` (`== pg TEQ / g bw`) |
 | `cbody(0)` | `milk_conc * fvol_adipose_birth` | `(pg/g fat) * (g fat / g bw) = pg/g bw = ng/kg bw` |
 | `intake_bf` | `milk_intake * milk_fat * milk_conc * 30 / 1000 / bw` | `(mL/day ~ g/day) * (g fat/g milk) * (pg/g fat) * (day/month) / (1000 pg/ng) / kg = ng/(kg*month)` |
-| `intake_diet` | `dose_daily * 30 * f_ab / 1000` | `(pg/kg/day) * (day/month) * 1 / (1000 pg/ng) = ng/(kg*month)` |
+| `intake_diet` | `dose_daily * 30 * fa_diet / 1000` | `(pg/kg/day) * (day/month) * 1 / (1000 pg/ng) = ng/(kg*month)` |
 | `hfactor` | `f_min + (f_max - f_min) * cbody / (k_half + cbody)` | `fraction` (dimensionless; `cbody` and `k_half` both `ng/kg`) |
 | `Ca` (`Cc`) | `(cbody / fvol_adipose) * (1 - hfactor)` | `(ng/kg bw) / (kg fat/kg bw) = ng/kg fat = pg/g fat` |
 | `Ch` | `(cbody / fvol_liver) * hfactor` | `(ng/kg bw) / (kg liver/kg bw) = ng/kg wet weight` |
 | `hepatic_change` | `ke_hep * cbody * hfactor` | `(1/month) * (ng/kg bw) * 1 = ng/(kg*month)` |
-| `adipose_change` | `ka_lipid * Ca * fvol_adipose` | `(1/month) * (ng/kg fat) * (kg fat/kg bw) = ng/(kg*month)` |
+| `adipose_change` | `kel_fecal_lipid * Ca * fvol_adipose` | `(1/month) * (ng/kg fat) * (kg fat/kg bw) = ng/(kg*month)` |
 | `bw_change` | `(cbody / bw) * (bw - bw_old)` | `(ng/kg bw / kg) * (kg/month) = ng/(kg*month)` |
 | `d/dt(cbody)` | `intake - hepatic_change - adipose_change - bw_change` | `ng/(kg*month)` == `[cbody] / [time]` |
 
@@ -151,9 +151,9 @@ th <- mod$theta
 
 # Exact analytical steady-state root when bw_change = 0
 solve_ss_cbody <- function(dose_daily, params = th) {
-  intake <- dose_daily * 30 * params[["f_ab"]] / 1000
+  intake <- dose_daily * 30 * params[["fa_diet"]] / 1000
   ke <- params[["ke_hep"]]
-  ka <- params[["ka_lipid"]]
+  ka <- params[["kel_fecal_lipid"]]
   kh <- params[["k_half"]]
   fmin <- params[["f_liver_min"]]
   fmax <- params[["f_liver_max"]]
@@ -168,9 +168,9 @@ solve_ss_cbody <- function(dose_daily, params = th) {
 cbody_ss <- solve_ss_cbody(th[["dose_daily"]])
 hf_ss <- th[["f_liver_min"]] + (th[["f_liver_max"]] - th[["f_liver_min"]]) * cbody_ss / (th[["k_half"]] + cbody_ss)
 ca_ss <- (cbody_ss / th[["fvol_adipose"]]) * (1 - hf_ss)
-flux_in <- th[["dose_daily"]] * 30 * th[["f_ab"]] / 1000
+flux_in <- th[["dose_daily"]] * 30 * th[["fa_diet"]] / 1000
 flux_hep <- th[["ke_hep"]] * cbody_ss * hf_ss
-flux_adip <- th[["ka_lipid"]] * ca_ss * th[["fvol_adipose"]]
+flux_adip <- th[["kel_fecal_lipid"]] * ca_ss * th[["fvol_adipose"]]
 net_flux <- flux_in - flux_hep - flux_adip
 
 stopifnot(abs(net_flux) < 1e-12)
@@ -247,13 +247,13 @@ fraction of whole-body dioxin sequestered in the liver rises along a
 Michaelis-Menten curve from `f_min = 0.0096` at low background burden to
 `f_max = 0.70` at high burden (`K_half = 80.16 ng/kg bw`). Because hepatic
 elimination (`ke_hep = 0.126 /month`) is 19-fold faster than intestinal lipid
-partitioning (`ka_lipid = 0.0066 /month`), the apparent whole-body elimination
+partitioning (`kel_fecal_lipid = 0.0066 /month`), the apparent whole-body elimination
 half-life shortens dramatically at high body burdens.
 
 ```{r nonlinearity}
 grid_cb <- 10^seq(-1, 3.5, length.out = 200)
 hf_grid <- th[["f_liver_min"]] + (th[["f_liver_max"]] - th[["f_liver_min"]]) * grid_cb / (th[["k_half"]] + grid_cb)
-k_eff_mo <- th[["ke_hep"]] * hf_grid + th[["ka_lipid"]] * (1 - hf_grid)
+k_eff_mo <- th[["ke_hep"]] * hf_grid + th[["kel_fecal_lipid"]] * (1 - hf_grid)
 t_half_yr <- log(2) / k_eff_mo / 12
 
 # Verify half-life at background (~0.87 ng/kg) vs high burden (1000 ng/kg)
@@ -450,7 +450,7 @@ ggplot(traj_long, aes(x = age_years, y = conc, color = scenario)) +
 
 Ying et al. (2024, Results and Supporting Information Figures S10-S11) report
 that posterior hepatic (`ke_hep = 0.126` vs. EFSA `0.05 /month`) and intestinal
-lipid (`ka_lipid = 0.0066` vs. EFSA `0.0025 /month`) elimination rate constants
+lipid (`kel_fecal_lipid = 0.0066` vs. EFSA `0.0025 /month`) elimination rate constants
 for PCDD/Fs in Chinese residents are roughly 2.5-fold larger than the original
 EFSA TCDD parameters. Consequently, for the same dietary intake, the Ying 2024
 parameterization predicts substantially lower lipid-adjusted concentrations
@@ -463,11 +463,11 @@ verifies that our CADM implementation reproduces EFSA 2018 Table 15 verbatim
 ```{r efsa-crosscheck-and-comparison}
 efsa_params <- c(
   ke_hep = 0.05,
-  ka_lipid = 0.0025,
+  kel_fecal_lipid = 0.0025,
   k_half = 100,
   f_liver_min = 0.01,
   f_liver_max = 0.70,
-  f_ab = 0.97
+  fa_diet = 0.97
 )
 
 # EFSA 2018 Table 15 verification:

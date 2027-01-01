@@ -6,5 +6,14 @@ example_models:
 - Katz_2024_argon_adultfemale_pbpk.R
 - Meid_2024_spironolactone_qsp.R
 - Michelet_2025_BI754111_mpbpk.R
+former_names:
+- name: rgas
+  now: gas_constant
+  models: 1
+  step: short-names
+- name: rgas
+  now: gas_constant
+  models: 1
+  step: incoming-models
 gloss: canonical universal gas constant
 section: Paper-named mechanistic parameters

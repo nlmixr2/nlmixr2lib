@@ -1,0 +1,11 @@
+names:
+- kill
+type_qualifier: process
+role: The drug-induced killing of cells or organisms that a rate or potency refers to (`kkill`,
+  `ec50_kill`). Natural loss is `death`.
+example_models:
+- Adehin_2026_artesunate.R
+- Ahmad_2015_cefquinome.R
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R
+gloss: process word
+section: Processes

@@ -97,7 +97,7 @@ Padari_2012_meropenem <- function() {
     # at 0.75 (Rhodin's published convention).
     tmat50   <- fixed(47.7); label("PMA at 50% renal maturation; Rhodin 2009 (week)")   # Padari 2012 ref (25): Rhodin 2009
     hill_mat <- fixed(3.4);  label("Hill coefficient for renal maturation; Rhodin 2009 (unitless)")  # Padari 2012 ref (25): Rhodin 2009
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent on CL; Rhodin 2009 (unitless)")  # Padari 2012 ref (25): Rhodin 2009 fixed allometric
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent on CL; Rhodin 2009 (unitless)")  # Padari 2012 ref (25): Rhodin 2009 fixed allometric
 
     # Inter-individual variability. Padari 2012 reports a final model with a
     # prediction-corrected VPC (Figure 3) and goodness-of-fit plots (Figure 2)
@@ -124,7 +124,7 @@ Padari_2012_meropenem <- function() {
 
     # Individual PK parameters. Vss scales linearly with current body weight;
     # CL follows Rhodin (2009): allometric 0.75 on WT plus Hill maturation on PMA.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
     vc <- exp(lvc + etalvc) * (WT / 70)
 
     kel <- cl / vc

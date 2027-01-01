@@ -79,17 +79,17 @@ code's own comments trace THETA(9)-THETA(24) to Svensson 2016 Table 3.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lmat` (MAT) | 6 x 0.662045 = 3.972 h | Model code THETA(9); `MAT = 6*EXP(PHI)/(EXP(PHI)+1)` with IOV = 0 |
-| `fr` | 0.466443 | THETA(10) |
+| `f_mat_transit` | 0.466443 | THETA(10) |
 | `lcl`, `lvc` | 2.61592 L/h, 198.34 L | THETA(11), THETA(12) |
 | `lq`, `lvp` | 3.658 L/h, 8549.06 L | THETA(13), THETA(14) |
 | `lq2`, `lvp2` | 7.33504 L/h, 2690.91 L | THETA(15), THETA(16) |
 | `lcl_m2`, `lvc_m2` | 10.0496 L/h, 2203.71 L | THETA(17), THETA(18) |
-| `e_wt_cl`, `e_wt_vc` | 0.180912, 1 | THETA(19), THETA(20); reference weight 70 kg |
-| `e_alb_vc` | 1 | THETA(21), unbound-fraction effect on the observation volumes |
-| `e_alb_cl` | 1.64021 | THETA(22) |
-| `e_race_black_cl` | 0.838743 | THETA(23) |
-| `e_age_cl` | 0.00880756 /year | THETA(24); `AGECL = 1 + (32-AGE)*THETA(24)` |
-| `lalb0`, `lalb_ss` | 3.64865, 4.04068 g/dL | THETA(1), THETA(2) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.180912, 1 | THETA(19), THETA(20); reference weight 70 kg |
+| `cov_alb_vc` | 1 | THETA(21), unbound-fraction effect on the observation volumes |
+| `cov_alb_cl` | 1.64021 | THETA(22) |
+| `cov_race_black_cl` | 0.838743 | THETA(23) |
+| `cov_age_cl` | 0.00880756 /year | THETA(24); `AGECL = 1 + (32-AGE)*THETA(24)` |
+| `lrbase_alb`, `lalb_ss` | 3.64865, 4.04068 g/dL | THETA(1), THETA(2) |
 | `lkrep_alb` | 0.03399109 /week | THETA(3) |
 | `bc_alb0`, `bc_alb_ss` | -2.43936, -5.37749 | THETA(4), THETA(5) (Box-Cox shapes) |
 | `lkgrow_mm` | 0.0853 /h | `GROWTH_Mm`; Methods, 'Translational predictions' |

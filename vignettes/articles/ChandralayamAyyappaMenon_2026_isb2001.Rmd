@@ -585,7 +585,7 @@ vp_dose_ugkg <- 100  # a representative mid dose level
 vp <- data.frame(
   id = seq_len(n_vp),
   WT = pmin(pmax(rnorm(n_vp, 70, 12), 40), 100),      # Methods: normal, 40-100 kg
-  ba = runif(n_vp, 0.5, 1.0),                          # Methods: SC bioavailability 0.5-1.0
+  fdepot = runif(n_vp, 0.5, 1.0),                          # Methods: SC bioavailability 0.5-1.0
   sbcma_plasma = rnorm(n_vp, 15, 0.30 * 15),
   cd38_per_cell = rnorm(n_vp, 120486, 0.30 * 120486),
   cd3_per_cell = rnorm(n_vp, 1e5, 0.30 * 1e5)
@@ -597,7 +597,7 @@ vp <- data.frame(
     sbcma_bonemarrow = sbcma_plasma            # Table S2: sBCMA is the same in plasma and BM
   )
 
-par_vp <- vp |> select(id, ba, sbcma_plasma, sbcma_bonemarrow, cd38_per_cell, cd3_per_cell)
+par_vp <- vp |> select(id, fdepot, sbcma_plasma, sbcma_bonemarrow, cd38_per_cell, cd3_per_cell)
 
 # Cycle-1 step-up: 10% of target on C1D1, 30% on C1D4, target weekly from C1D8.
 ev_vp <- lapply(seq_len(n_vp), function(i) {

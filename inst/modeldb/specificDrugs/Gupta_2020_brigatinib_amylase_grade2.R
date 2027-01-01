@@ -77,7 +77,7 @@ Gupta_2020_brigatinib_amylase_grade2 <- function() {
     # typical-patient probabilities only with the natural log of AUC in
     # ng*h/mL (see the vignette).
     logit_ref <- -9.2568; label("Logit of the probability of grade >= 2 amylase increase at a time-averaged AUC of 1 ng*h/mL (unitless)") # Results, safety exposure-response: intercept beta -9.2568 (SD 3.38), P = 0.006
-    e_auc_logit <- 0.6990; label("Log-odds of grade >= 2 amylase increase per unit natural log of the time-averaged AUC (unitless)") # Results, safety exposure-response: log time-averaged exposure beta 0.6990 (SD 0.3466), P = 0.044
+    cov_auc_logit <- 0.6990; label("Log-odds of grade >= 2 amylase increase per unit natural log of the time-averaged AUC (unitless)") # Results, safety exposure-response: log time-averaged exposure beta 0.6990 (SD 0.3466), P = 0.044
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
@@ -89,7 +89,7 @@ Gupta_2020_brigatinib_amylase_grade2 <- function() {
   model({
     # The exposure enters as the natural log of the time-averaged AUC in
     # ng*h/mL; AUC_BRIG_EVT is in ug*h/mL/day.
-    logit_amylase_increase_grade2 <- logit_ref + e_auc_logit * log(1000 * AUC_BRIG_EVT)
+    logit_amylase_increase_grade2 <- logit_ref + cov_auc_logit * log(1000 * AUC_BRIG_EVT)
 
     prob_amylase_increase_grade2 <- expit(logit_amylase_increase_grade2)
 

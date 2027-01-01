@@ -128,19 +128,19 @@ Crass_2025_pegcetacoplan_ga_doseresponse <- function() {
     # Baseline-disease covariate effects; proportional shifts entering as
     # (1 + effect * INDICATOR) per the Data S1 equations.
     # ------------------------------------------------------------------
-    e_unilat_rbase_study    <- -0.124 ; label("Proportional shift in study-eye initial lesion area for unilateral vs bilateral GA (fraction)")
+    cov_unilat_rbase_study    <- -0.124 ; label("Proportional shift in study-eye initial lesion area for unilateral vs bilateral GA (fraction)")
     # Table S5 "Unilateral GA on study eye initial lesion area" = -0.124 (95% CI -0.183, -0.064; ASE 0.0303; %RSE 24.5); Data S1 theta_11
 
-    e_unilat_slope_study    <- -0.138 ; label("Proportional shift in study-eye progression rate for unilateral vs bilateral GA (fraction)")
+    cov_unilat_slope_study    <- -0.138 ; label("Proportional shift in study-eye progression rate for unilateral vs bilateral GA (fraction)")
     # Table S5 "Unilateral GA on study eye time slope" = -0.138 (95% CI -0.203, -0.074; ASE 0.0331; %RSE 23.9); Data S1 theta_12
 
-    e_nonsubfov_slope_study <-  0.119 ; label("Proportional shift in study-eye progression rate for nonsubfoveal vs subfoveal GA (fraction)")
+    cov_nonsubfov_slope_study <-  0.119 ; label("Proportional shift in study-eye progression rate for nonsubfoveal vs subfoveal GA (fraction)")
     # Table S5 "No subfoveal involvement on time slope" = 0.119 (95% CI 0.067, 0.170; ASE 0.0263; %RSE 22.2); Data S1 theta_19
 
-    e_unifocal_slope_study  <- -0.165 ; label("Proportional shift in study-eye progression rate for unifocal vs multifocal GA (fraction)")
+    cov_unifocal_slope_study  <- -0.165 ; label("Proportional shift in study-eye progression rate for unifocal vs multifocal GA (fraction)")
     # Table S5 "Unifocal GA on time slope" = -0.165 (95% CI -0.206, -0.124; ASE 0.0209; %RSE 12.6); Data S1 theta_20
 
-    e_drusen_slope_study    <- -0.132 ; label("Proportional shift in study-eye progression rate for more than 20 vs 20 or fewer intermediate/large drusen groups (fraction)")
+    cov_drusen_slope_study    <- -0.132 ; label("Proportional shift in study-eye progression rate for more than 20 vs 20 or fewer intermediate/large drusen groups (fraction)")
     # Table S5 "More (>20) intermediate/large drusen groups on time slope" = -0.132 (95% CI -0.172, -0.091; ASE 0.0206; %RSE 15.7); Data S1 theta_21
 
     # ------------------------------------------------------------------
@@ -149,10 +149,10 @@ Crass_2025_pegcetacoplan_ga_doseresponse <- function() {
     # ("0.80-fold") lower rate of lesion growth vs sham, the paper's
     # headline monthly dose-response result.
     # ------------------------------------------------------------------
-    e_regi_qm_slope_study  <- -0.204 ; label("Proportional shift in study-eye progression rate on pegcetacoplan 15 mg intravitreal monthly vs sham (fraction)")
+    cov_regi_qm_slope_study  <- -0.204 ; label("Proportional shift in study-eye progression rate on pegcetacoplan 15 mg intravitreal monthly vs sham (fraction)")
     # Table S5 "Monthly drug effect, proportion" = -0.204 (95% CI -0.247, -0.160; ASE 0.0223; %RSE 10.9); paper Results: 0.80-fold lower rate (95% CI 0.75, 0.84) and a 20.4% reduction in lesion area change from baseline
 
-    e_regi_q2m_slope_study <- -0.172 ; label("Proportional shift in study-eye progression rate on pegcetacoplan 15 mg intravitreal every other month vs sham (fraction)")
+    cov_regi_q2m_slope_study <- -0.172 ; label("Proportional shift in study-eye progression rate on pegcetacoplan 15 mg intravitreal every other month vs sham (fraction)")
     # Table S5 "Every-other-month drug effect, proportion" = -0.172 (95% CI -0.219, -0.126; ASE 0.0238; %RSE 13.8); paper Results: 0.83-fold lower rate (95% CI 0.78, 0.87) and a 17.2% reduction in lesion area change from baseline
 
     # ------------------------------------------------------------------
@@ -217,21 +217,21 @@ Crass_2025_pegcetacoplan_ga_doseresponse <- function() {
 
     # Individual study-eye parameters (Data S1 INIT_i,study, SLOPE_i,study).
     rbaseStudy <- exp(lrbase_study + etatr_rbase_study) *
-      (1 + e_unilat_rbase_study * DIS_GA_UNILATERAL)
+      (1 + cov_unilat_rbase_study * DIS_GA_UNILATERAL)
 
     slopeStudy <- exp(lslope_study + etatr_slope_study) *
-      (1 + e_unilat_slope_study    * DIS_GA_UNILATERAL) *
-      (1 + e_nonsubfov_slope_study * DIS_GA_NONSUBFOVEAL) *
-      (1 + e_unifocal_slope_study  * DIS_GA_UNIFOCAL) *
-      (1 + e_drusen_slope_study    * DRUSEN_GT20)
+      (1 + cov_unilat_slope_study    * DIS_GA_UNILATERAL) *
+      (1 + cov_nonsubfov_slope_study * DIS_GA_NONSUBFOVEAL) *
+      (1 + cov_unifocal_slope_study  * DIS_GA_UNIFOCAL) *
+      (1 + cov_drusen_slope_study    * DRUSEN_GT20)
 
     # Treated study-eye slope (Data S1 DSLOPE_i,study) with the drug
     # effect entered as a per-regimen step function. REGI_QM and
     # REGI_Q2M are mutually exclusive, so exactly one term is active for
     # a treated eye and neither is active for sham.
     dslopeStudy <- slopeStudy *
-      (1 + e_regi_qm_slope_study  * REGI_QM +
-           e_regi_q2m_slope_study * REGI_Q2M)
+      (1 + cov_regi_qm_slope_study  * REGI_QM +
+           cov_regi_q2m_slope_study * REGI_Q2M)
 
     # Fellow eye: untreated, no covariate effects (Data S1
     # INIT_i,fellow, SLOPE_i,fellow). The Data S1 equations reuse the

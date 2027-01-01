@@ -44,7 +44,7 @@ Koomen_2020_dapagliflozin_uacr <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Additive term e_creat_rbase * CREAT / 1.5 on the baseline log-UACR (Supplement 5 code). Cohort mean 0.9 (SD 0.2) mg/dL.",
+      notes = "Additive term cov_creat_rbase * CREAT / 1.5 on the baseline log-UACR (Supplement 5 code). Cohort mean 0.9 (SD 0.2) mg/dL.",
       source_name = "Creat"
     ),
     SEXF = list(
@@ -52,13 +52,13 @@ Koomen_2020_dapagliflozin_uacr <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source column SEX is coded 1 = male, 2 = female, so SEXF = SEX - 1. Female multiplies the log-normal baseline log-UACR by e_sexf_rbase.",
+      notes = "Source column SEX is coded 1 = male, 2 = female, so SEXF = SEX - 1. Female multiplies the log-normal baseline log-UACR by cov_sexf_rbase.",
       source_name = "SEX"
     )
   )
 
   paper_specific_parameters <- c(
-    "alpha_pbo",
+    "coef_pbo",
     "lpower_pbo"
   )
 
@@ -80,16 +80,16 @@ Koomen_2020_dapagliflozin_uacr <- function() {
 
   ini({
     lrbase <- log(5.62); label("Baseline natural-log UACR (ln of UACR in mg/g) of a male before the creatinine shift (unitless)") # Supplemental Table 5 theta1 'Baseline' = 5.62 (RSE 1.99%)
-    alpha_pbo <- -0.0931; label("Amplitude of the power-of-time placebo/disease term, as the fractional change of log-UACR per day^power with time in days (unitless)") # Supplemental Table 5 theta2 'Alpha' = -0.0931 (RSE 12.6%)
+    coef_pbo <- -0.0931; label("Amplitude of the power-of-time placebo/disease term, as the fractional change of log-UACR per day^power with time in days (unitless)") # Supplemental Table 5 theta2 'Alpha' = -0.0931 (RSE 12.6%)
     lpower_pbo <- log(0.0801); label("Power-of-time exponent of the placebo/disease term (unitless)") # Supplemental Table 5 theta3 'Power' = 0.0801 (RSE 11.2%)
     slope_drug <- -0.054; label("Change in the placebo/disease amplitude per unit of log(AUC_DAPA/1000 + 1), on the same per day^power scale (unitless)") # Supplemental Table 5 theta4 'Drug effect' = -0.054 (RSE 31.0%)
-    e_creat_rbase <- -0.869; label("Additive shift of baseline log-UACR (ln of mg/g) per unit of CREAT/1.5 (unitless)") # Supplemental Table 5 theta5 'Covariate serum creatinine' = -0.869 (RSE 13.9%)
-    e_sexf_rbase <- 0.935; label("Multiplicative factor on the log-normal baseline log-UACR for a female (unitless)") # Supplemental Table 5 theta6 'Covariate sex' = 0.935 (RSE 1.15%)
+    cov_creat_rbase <- -0.869; label("Additive shift of baseline log-UACR (ln of mg/g) per unit of CREAT/1.5 (unitless)") # Supplemental Table 5 theta5 'Covariate serum creatinine' = -0.869 (RSE 13.9%)
+    cov_sexf_rbase <- 0.935; label("Multiplicative factor on the log-normal baseline log-UACR for a female (unitless)") # Supplemental Table 5 theta6 'Covariate sex' = 0.935 (RSE 1.15%)
 
     # Supplemental Table 5 full omega block, order baseline / alpha / power.
     # Baseline and power are exponential; alpha is additive normal
     # (ALPHA = THETA(2) + ETA(2) + DRUG).
-    etalrbase + etaalpha_pbo + etalpower_pbo ~ c(
+    etalrbase + etacoef_pbo + etalpower_pbo ~ c(
       0.0312,
       0.00254, 0.00989,
       -0.00404, -0.0287, 0.0837
@@ -103,10 +103,10 @@ Koomen_2020_dapagliflozin_uacr <- function() {
     auc <- AUC_DAPA / 1000
 
     # Supplement 5: BASELINE = BASE * COVBASE2 + COVBASE
-    baseline <- exp(lrbase + etalrbase) * e_sexf_rbase^SEXF + (CREAT / 1.5) * e_creat_rbase
+    baseline <- exp(lrbase + etalrbase) * cov_sexf_rbase^SEXF + (CREAT / 1.5) * cov_creat_rbase
 
     drug <- slope_drug * log(auc + 1)
-    alpha <- alpha_pbo + etaalpha_pbo + drug
+    alpha <- coef_pbo + etacoef_pbo + drug
     power <- exp(lpower_pbo + etalpower_pbo)
     disease <- alpha * tday^power
 

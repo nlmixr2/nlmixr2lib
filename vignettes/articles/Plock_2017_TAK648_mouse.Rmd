@@ -63,7 +63,7 @@ The same information is available from the model's `population` metadata
 | `lcl_roflumilast_noxidedose`, `lcl_noxide_noxidedose` (N-oxide dosing) | 41.8, 1.09 L/h/kg | Same paragraph |
 | `fu_*` (TAK-648, roflumilast, N-oxide) | 0.200, 0.037, 0.127 | Paragraph below Table 1 |
 | `ic50_*` (TAK-648, roflumilast, N-oxide) | 5.77, 0.282, 0.629 ug/L | Paragraph below Table 1 |
-| `tau` | 24 h | Once-daily dosing (Methods) |
+| `dosing_interval` | 24 h | Once-daily dosing (Methods) |
 
 # Exposure link: tPDE4i against Table 1
 
@@ -89,7 +89,7 @@ arms <- tibble::tribble(
 )
 arms$arm <- factor(arms$arm, levels = arms$arm)
 
-tp <- function(auc, fu, ic50) auc * fu / (ic50 * p[["tau"]])
+tp <- function(auc, fu, ic50) auc * fu / (ic50 * p[["dosing_interval"]])
 exposure <- arms |>
   mutate(
     auc_tak = 1000 * DOSE_TAK648_MGKG / exp(p[["lcl_tak648"]]),
@@ -303,7 +303,7 @@ therapeutic dose of 100 ug.
 tpde4i_rof_human <- 1.03 # Plock 2017 Methods, Eq. 5 text
 fu_tak648_human <- 0.667 # Plock 2017 Results, 'Prediction of therapeutic exposure in humans'
 tpde4i_req <- exp(p[["lec50_tak648"]]) * tpde4i_rof_human / exp(p[["lec50_roflumilast"]])
-auc_req <- tpde4i_req * p[["ic50_tak648"]] * p[["tau"]] / fu_tak648_human
+auc_req <- tpde4i_req * p[["ic50_tak648"]] * p[["dosing_interval"]] / fu_tak648_human
 c(required_tPDE4i = tpde4i_req, required_AUC = auc_req, published_AUC = 8.74)
 stopifnot(abs(auc_req / 8.74 - 1) < 0.02)
 

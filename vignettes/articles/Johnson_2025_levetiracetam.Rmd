@@ -84,9 +84,9 @@ populations of 500 subjects.
 | Adult GFR reference (`lgfr_adult`) | 6.9 L/h | **Not printed**; back-solved from Table S6 (below) |
 | Wu 2022 GFR: scale (`lgfr_bw`) | 0.086 L/h | Methods GFR equation |
 | Wu 2022 GFR: postnatal coefficient (`gfr_pna_frac`) | 0.154 | Methods GFR equation |
-| Wu 2022 GFR: GA exponent (`e_ga_gfr`) | 9.99 | Methods GFR equation |
-| Wu 2022 GFR: GA exponent on the PNA power (`e_ga_gfr_pnaexp`) | -1.71 | Methods GFR equation |
-| Allometric exponent (`e_wt_cl_nonrenal`) | 0.75 | Table 1; Equation 1; Methods |
+| Wu 2022 GFR: GA exponent (`cov_ga_gfr`) | 9.99 | Methods GFR equation |
+| Wu 2022 GFR: GA exponent on the PNA power (`cov_ga_gfr_pnaexp`) | -1.71 | Methods GFR equation |
+| Allometric exponent (`cov_wt_cl_nonrenal`) | 0.75 | Table 1; Equation 1; Methods |
 | Ontogeny function (`of_pma2`, `of_pma1`, `of_int`) | -0.0716, 5.808, -117.1 | Figure 2a (see erratum below) |
 | Renal clearance equation | CL_R = 2.64 x GFR_neonate / GFR_adult x 1.61 | Table 1 footnote e; Methods |
 | Metabolic clearance equation | CL_M = 1.36 x (WT/70)^0.75 x OF | Table 1 footnote c; Methods |

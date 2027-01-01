@@ -54,20 +54,20 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl_cetuximab` (CL_C) | 3.9 L/week, fixed | Table 1 |
-| `e_bsa_cl_cetuximab` | 0.75, fixed | Equation 1, `(BSA/1.85)^0.75` |
+| `cov_bsa_cl_cetuximab` | 0.75, fixed | Equation 1, `(BSA/1.85)^0.75` |
 | `lcl_drugm` (CL_M) | 5.0 L/week, fixed | Table 1 |
 | `lrbase` (TS0) | 100 mm | Table 1 |
-| `lp` (KS) | 0.001 1/week, fixed | Table 1 |
+| `lkgrow` (KS) | 0.001 1/week, fixed | Table 1 |
 | `lkkill_soc` (KDSoC) | 0.015 1/week, fixed | Table 1 |
 | `lkkill_cetuximab` (KDC) | 0.00025 L/(mg week^2) | Table 1 |
 | `kkill_drugm` (KDM) | 0.00025 L/(mg week^2); 0 under H0 | Table 1; Methods "Scenarios" |
-| `lres` (KR) | 0.2 1/week, fixed | Table 1 |
+| `lkdecay_drug_effect` (KR) | 0.2 1/week, fixed | Table 1 |
 | `int_drugm_cetuximab` (INT) | 2 (synergy); 0 (additivity) | Table 1 |
 | `lauc50_int` (INT50) | 75 mg week/L, fixed | Table 1 |
 | `etalcl_cetuximab`, `etalcl_drugm` | 0.0025, 0.01, fixed | Table 1 omega^2 |
 | `etalrbase` | 0.5 | Table 1 omega^2 |
 | `etalkkill_soc` | 1.5, fixed | Table 1 omega^2 |
-| `etalkkill_cetuximab`, `etalres` block | 1.5, cov 1, 1 | Table 1 omega^2 and Cov(eta KR, eta KDC) (rho = 0.82) |
+| `etalkkill_cetuximab`, `etalkdecay_drug_effect` block | 1.5, cov 1, 1 | Table 1 omega^2 and Cov(eta KR, eta KDC) (rho = 0.82) |
 | `etakkill_drugm` | 1 | Table 1 omega^2 |
 | `etaint_drugm_cetuximab` (additive) | 0.16 | Table 1 omega^2; Methods, Equation 4 text |
 | `propSd` | sqrt(0.023) = 0.1517 | Table 1 sigma^2 prop; Equation 4 |
@@ -203,7 +203,7 @@ The paper prints these summaries of the simulated ETS8 distribution
 (Results, one-arm and two-arm sections):
 
 ```{r compare}
-pct <- function(x, p) unname(quantile(x, p))
+pct <- function(x, kgrow) unname(quantile(x, kgrow))
 summ <- ets8 |>
   group_by(scenario, arm) |>
   summarise(

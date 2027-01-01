@@ -90,17 +90,17 @@ collected here.
 | `tdouble` adenocarcinoma | 201 day (fixed) | Supplementary Table S1 average; Methods text |
 | `tdouble` squamous | 104 day (fixed) | Supplementary Table S1 average |
 | `diam_ref` (population models) | 35 mm (fixed) | Results, 'diameter 35 mm (median value from ref.50)' |
-| `gamma` | 1 (fixed) | Table 2 (both patients); Methods, Population level 'set gamma = 1' |
+| `pow_tumor_dissemination` | 1 (fixed) | Table 2 (both patients); Methods, Population level 'set gamma = 1' |
 | `diam_vis` patient 1 | 3 mm (fixed) | Table 2 'Visibility threshold'; Figure 5A |
 | `diam_vis` patient 2 | 5 mm (fixed) | Methods 'S_vis ... 5 mm'; Figure S7A bins (Table 2 prints 3 mm; see Assumptions) |
-| `lp` (alpha1) patient 1 / 2 | 5.72e-4 / 0.0101 1/day | Table 2 |
+| `lkgrow` (alpha1) patient 1 / 2 | 5.72e-4 / 0.0101 1/day | Table 2 |
 | `lkkill` (kappa) patient 1 / 2 | 4.46e-3 / 0.0439 1/day | Table 2 |
 | `lthalf_res` (t_res) patient 1 / 2 | 149 / 35.4 day | Table 2 |
-| `lmu` patient 1 / 2 | 2.00e-12 / 1.02e-12 1/(cell day) | Table 2 |
-| `ltau_dorm` patient 1 / 2 | 133 / 171 day | Table 2 |
+| `lk_formation_metastases` patient 1 / 2 | 2.00e-12 / 1.02e-12 1/(cell day) | Table 2 |
+| `ltdelay_dormancy` patient 1 / 2 | 133 / 171 day | Table 2 |
 | `addSd_metastases_visible` patient 1 / 2 | 0.3347 / 0.3627 | Table 1 dormancy SSE 4.93 / 1.71, `sqrt(SSE / (N - P))` with N = 47 / 16, P = 3 |
-| `lmu`, `etalmu` adenocarcinoma | median 1.56e-13, omega^2 8.982 | Figure 1A legend mu_pop = 1.39e-11, mu_sigma = 1.24e-9 (mean and SD) |
-| `lmu`, `etalmu` squamous | median 2.79e-15, omega^2 8.289 | Figure 1B legend mu_pop = 1.76e-13, mu_sigma = 1.11e-11 (mean and SD) |
+| `lk_formation_metastases`, `etalk_formation_metastases` adenocarcinoma | median 1.56e-13, omega^2 8.982 | Figure 1A legend mu_pop = 1.39e-11, mu_sigma = 1.24e-9 (mean and SD) |
+| `lk_formation_metastases`, `etalk_formation_metastases` squamous | median 2.79e-15, omega^2 8.289 | Figure 1B legend mu_pop = 1.76e-13, mu_sigma = 1.11e-11 (mean and SD) |
 
 ```{r load-models}
 mod_p1 <- readModelDb("Bilous_2019_nsclc_bm_dormancy_patient1")
@@ -160,7 +160,7 @@ bm_lesions <- function(sim, mod) {
   data.frame(
     bm = seq_len(n_max),
     birth = birth,
-    tau = exp(par_of(mod, "ltau_dorm")),
+    tau = exp(par_of(mod, "ltdelay_dormancy")),
     alpha = sim$alpha_gomp[1],
     beta = sim$beta_gomp[1],
     td = sim$td[1],
@@ -221,7 +221,7 @@ claims_p1 <- data.frame(
     sim_p1$alpha_gomp[1],
     sim_p1$beta_gomp[1],
     dt30(sim_p1),
-    exp(par_of(mod_p1, "lmu")) * s30^par_of(mod_p1, "gamma"),
+    exp(par_of(mod_p1, "lk_formation_metastases")) * s30^par_of(mod_p1, "pow_tumor_dissemination"),
     floor(at(sim_p1, 0, "metastases")),
     sum(size_td1, na.rm = TRUE),
     max(size_td1, na.rm = TRUE),
@@ -384,7 +384,7 @@ claims_p2 <- data.frame(
     sim_p2$alpha_gomp[1],
     sim_p2$beta_gomp[1],
     dt30(sim_p2),
-    exp(par_of(mod_p2, "lmu")) * s30^par_of(mod_p2, "gamma"),
+    exp(par_of(mod_p2, "lk_formation_metastases")) * s30^par_of(mod_p2, "pow_tumor_dissemination"),
     floor(at(sim_p2, 0, "metastases")),
     sum(size_td2, na.rm = TRUE),
     les_p2$tau[1] / days_per_month
@@ -437,8 +437,8 @@ sim_p2 |>
 # Population models: probability of brain metastasis at diagnosis (Figure 1)
 
 The probability that a patient whose primary tumor has diameter `D` at
-diagnosis already has a brain metastasis is `P(N(td) > 1)`, with `mu`
-log-normal between patients. Because `N(td)` is proportional to `mu`, the
+diagnosis already has a brain metastasis is `P(N(td) > 1)`, with `k_formation_metastases`
+log-normal between patients. Because `N(td)` is proportional to `k_formation_metastases`, the
 probability follows in closed form from one typical-value solve per diameter,
 `P = 1 - Phi(-log(N_typical(td)) / omega)`; a stochastic check on 200 virtual
 patients per histology confirms the closed form.
@@ -466,7 +466,7 @@ solve_n_at_td <- function(mod, diam_mm) {
 
 prob_curve <- function(mod, diam_mm) {
   ui <- rxode2::rxode(mod)
-  om <- sqrt(ui$omega["etalmu", "etalmu"])
+  om <- sqrt(ui$omega["etalk_formation_metastases", "etalk_formation_metastases"])
   typ <- solve_n_at_td(mod, diam_mm)
   # The typical solve uses mu = exp(lmu), so N(td) = exp(lmu) * I(td) with
   # I(td) the integral of the tumor size. For log(mu) ~ N(lmu, om^2),
@@ -588,13 +588,13 @@ stopifnot(all(stoch$n == n_sub), all(abs(stoch$simulated - stoch$closed_form) < 
   used for squamous cell carcinoma.
 * **Population mu distribution.** The Methods write
   `ln(mu) ~ N(ln(mu_pop), mu_sigma)` and call `mu_pop` the median, but
-  `mu_sigma` (1.24e-9 and 1.11e-11) carries the units of `mu` and the text
+  `mu_sigma` (1.24e-9 and 1.11e-11) carries the units of `k_formation_metastases` and the text
   reports coefficients of variation above 6000%, which is `mu_sigma / mu_pop`
   (8921% and 6307%). Read as a log-scale SD, `mu_sigma` would remove all
   variability; read with `mu_pop` as the median, the probability would exceed
   50% at every diameter, contradicting Figure 1. Reading `mu_pop` and
-  `mu_sigma` as the mean and SD of the log-normal `mu` reproduces Figure 1A
-  to within 2.5 percentage points, so `lmu` is the log median
+  `mu_sigma` as the mean and SD of the log-normal `k_formation_metastases` reproduces Figure 1A
+  to within 2.5 percentage points, so `lk_formation_metastases` is the log median
   `log(mu_pop) - omega^2 / 2` with `omega^2 = log(1 + (mu_sigma / mu_pop)^2)`.
 * **Population growth calibration diameter.** The Methods fix the primary
   tumor growth parameters "from the cohort histology" without naming the
@@ -617,7 +617,7 @@ stopifnot(all(stoch$n == n_sub), all(abs(stoch$simulated - stoch$closed_form) < 
   covariance formula. The additive SD is therefore
   `sqrt(SSE / (N - P))` from the Table 1 dormancy objective (4.93 with 47
   points for patient 1; 1.71 with 16 points for patient 2; P = 3 parameters
-  `mu`, `tau`, `gamma`). It is attached to the visible-count output, which is
+  `k_formation_metastases`, `tau`, `pow_tumor_dissemination`). It is attached to the visible-count output, which is
   the cumulative size distribution at the visibility threshold. The paper
   does not report the error model of the primary tumor TGI fit, so no
   primary-tumor endpoint carries residual error; `tumor_diam` is an output

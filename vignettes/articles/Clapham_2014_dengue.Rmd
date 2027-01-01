@@ -1,0 +1,319 @@
+---
+title: "Within-host DENV-1 viral dynamics (Clapham 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Within-host DENV-1 viral dynamics (Clapham 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Clapham et al. (2014) fitted a within-host model of dengue virus dynamics to
+serial plasma viral-titre (RT-PCR) measurements from hospitalised DENV-1
+patients in Ho Chi Minh City, Vietnam. The structural model (their equation 1)
+has four ordinary differential equations: uninfected target cells `target`
+(produced at a constant rate `A`, dying at rate `gamma`, infected by free virus
+at rate `beta`), infected cells `infected` (dying at rate `delta` and cleared by
+the immune response at rate `alpha`), free virus `virus` (produced by infected
+cells at rate `omega`, cleared at rate `kappa`), and a simple clearing immune
+response `immune` (proliferating in response to infected cells at rate `eta`).
+Time zero is the moment of infection.
+
+The authors compared six model variants (their Table 2) differing in which
+parameters were estimated globally, per patient group, or per patient. The
+best-fitting variant presented throughout the paper is **model 4**, in which the
+virus parameters `beta` and `kappa` vary by patient group while the immune
+parameters `z0` (initial immune population) and `eta`, together with the
+incubation period, vary by patient. The three patient groups are primary dengue
+fever (DF), secondary DF and secondary dengue haemorrhagic fever (DHF).
+
+Because the group-specific contrast in `beta` and `kappa` is the paper's
+headline result (evidence for antibody-dependent enhancement, ADE), this model
+is packaged as three sibling files, one per group:
+
+| Model | Patient group | n |
+|---|---|---|
+| `Clapham_2014_dengue_primary_df_qsp` | primary DF | 15 |
+| `Clapham_2014_dengue_secondary_df_qsp` | secondary DF | 91 |
+| `Clapham_2014_dengue_secondary_dhf_qsp` | secondary DHF | 32 |
+
+Each file is a deterministic typical-value model: the authors fitted every
+patient's `z0`, `eta` and incubation period separately by MCMC, without a
+parametric between-patient distribution, so there is no between-subject
+variability to carry. Each file reproduces its group's median trajectory, using
+the group `beta` and `kappa` and the group medians of the patient-specific `z0`
+and `eta` (their Table 3).
+
+* Citation: `r rxode2::rxode(readModelDb("Clapham_2014_dengue_primary_df_qsp"))$reference`
+* Article: <https://doi.org/10.1098/rsif.2014.0094>
+
+```{r descriptions, echo = FALSE, results = "asis"}
+groups <- c(
+  primary_df = "Clapham_2014_dengue_primary_df_qsp",
+  secondary_df = "Clapham_2014_dengue_secondary_df_qsp",
+  secondary_dhf = "Clapham_2014_dengue_secondary_dhf_qsp"
+)
+for (nm in groups) {
+  cat("* **", nm, "**: ", rxode2::rxode(readModelDb(nm))$description, "\n", sep = "")
+}
+```
+
+# Population
+
+The data come from a clinical trial of chloroquine in adult dengue patients at
+the Hospital for Tropical Diseases, Ho Chi Minh City (Tricou et al. 2010); the
+placebo and treatment arms showed no difference and were analysed together.
+Blood was taken twice daily from admission for at least five days and plasma
+viral RNA was quantified by RT-PCR (assay limit of detection 1500 or 15000
+copies/mL). Model 4 was fitted to primary DF (n = 15), secondary DF (n = 91) and
+secondary DHF (n = 32); the three primary-DHF patients were too few to fit.
+Viraemia is reported against time since self-reported symptom onset, always
+beginning within 72 h of onset; the authors estimated each patient's incubation
+period (median ~5.7-5.8 days) to place the data on an absolute time-since-
+infection axis.
+
+# Source trace
+
+Every structural equation and parameter value is traced to its location in the
+source. Equation numbers refer to Clapham 2014.
+
+| Element | Source location |
+|---|---|
+| Target/infected/virus/immune ODEs | Equation (1) |
+| Antiviral virion-production block (`1 - ON_TREATMENT`) | Equation (3); "Modelling antiviral treatment" |
+| `R0 = beta*x0*omega / (kappa*(delta + alpha*z0))` | "Material and methods", basic reproduction number |
+| `gamma = 0.14`, `delta = 0.14` (7-day lifespans) | Table 1 |
+| `A = 1.4e6`, target density `A/gamma = 1e7` /mL | Table 1; Table 3 caption |
+| `alpha = 0.001`, `omega = 1e4`, `v0 = 1` | Table 1 |
+| `beta`, `kappa` (per group) | Table 3 (model 4) |
+| `z0`, `eta` medians (per group) | Table 3 (model 4) |
+| incubation period medians (per group) | Table 3 (model 4) |
+| residual: log viraemia normal, `sigma^2 = 1` | "Parameter estimation" |
+
+```{r source-trace-ini, echo = FALSE}
+ini_tab <- rxode2::rxode(readModelDb("Clapham_2014_dengue_primary_df_qsp"))$iniDf
+ini_tab %>%
+  dplyr::filter(!is.na(.data$ntheta)) %>%
+  dplyr::transmute(Parameter = .data$name, `Estimate (log scale)` = signif(.data$est, 4), Fixed = .data$fix) %>%
+  knitr::kable(caption = "Primary-DF ini() (other groups differ only in beta, kappa, z0, eta).")
+```
+
+# Validation
+
+## 1. Disease-free equilibrium (parameter balance)
+
+Before infection the model holds `target` at its baseline `x0 = A/gamma`,
+because the zero-order target-cell production `A = gamma * x0` exactly balances
+first-order target-cell death `gamma * x0` (and the infection terms are zero
+when `virus = 0`). We confirm this balance directly from the shipped `ini()`
+values: with `x0 = exp(lrbase_target)`, `gamma = exp(lkdeg_target)` and the
+model's `kin_target = gamma * x0`, the net target-cell flux `kin_target -
+gamma * x0` is zero to machine precision. This checks that the baseline and the
+production term are internally consistent (a wrong sign or a mistyped baseline
+would break it).
+
+```{r steady-state}
+ini_p <- rxode2::rxode(readModelDb("Clapham_2014_dengue_primary_df_qsp"))$iniDf
+getp <- function(p) exp(ini_p$est[ini_p$name == p])
+x0 <- getp("lrbase_target")
+gamma <- getp("lkdeg_target")
+kin_target <- gamma * x0
+net_flux <- kin_target - gamma * x0
+stopifnot(abs(net_flux) < 1e-9 * kin_target)
+cat("x0 =", signif(x0, 6), "/mL; A = gamma*x0 =", signif(kin_target, 6),
+    "cells/mL/day; net baseline flux =", net_flux, "\n")
+```
+
+## 2. Basic reproduction number by group
+
+The model computes `R0` as a derived output. Clapham report a mean `R0` of
+~35 (primary DF), ~30 (secondary DF) and ~33 (secondary DHF) despite the group
+differences in `beta` and `kappa` (Results; abstract). The deterministic
+group-median parameters should reproduce these to within the groups'
+across-patient spread.
+
+```{r r0}
+r0_ref <- c(primary_df = 35, secondary_df = 30, secondary_dhf = 33)
+r0_mod <- vapply(groups, function(nm) {
+  m <- rxode2::rxode(readModelDb(nm))
+  ev <- rxode2::et(0)
+  ev$ON_TREATMENT <- 0
+  rxode2::rxSolve(m, ev, returnType = "data.frame")$R0[1]
+}, numeric(1))
+r0_cmp <- data.frame(
+  Group = names(groups),
+  `R0 (paper)` = r0_ref[names(groups)],
+  `R0 (model)` = round(r0_mod, 1),
+  check.names = FALSE
+)
+knitr::kable(r0_cmp, row.names = FALSE, caption = "Mean basic reproduction number R0.")
+# Structural gate: each group within 2 of the paper's reported mean R0.
+stopifnot(all(abs(r0_mod - r0_ref[names(groups)]) < 2))
+```
+
+## 3. Viral dynamics by group (replicates Figure 3)
+
+Median viral trajectories for the three groups, on a time-since-symptom-onset
+axis obtained by subtracting each group's median incubation period from the
+model time (time zero = infection). This reproduces the shape of the fitted
+median viral dynamics in Figure 3 of Clapham 2014: a sharp early peak near
+symptom onset followed by immune-driven clearance, with secondary DHF peaking
+highest and primary DF lowest.
+
+```{r fig3, fig.cap = "Median DENV-1 viral load by patient group (replicates Figure 3 of Clapham 2014)."}
+ip_group <- c(primary_df = 5.80, secondary_df = 5.77, secondary_dhf = 5.69)
+grid <- seq(0, 22, by = 0.1)
+traj <- bind_rows(lapply(names(groups), function(g) {
+  m <- rxode2::rxode(readModelDb(groups[[g]]))
+  ev <- rxode2::et(grid)
+  ev$ON_TREATMENT <- 0
+  s <- rxode2::rxSolve(m, ev, returnType = "data.frame")
+  data.frame(group = g, tso = grid - ip_group[[g]], virus = s$virus)
+}))
+stopifnot(!anyNA(traj$virus))
+# virus can dip to a tiny negative value as it decays (solver undershoot near
+# zero, ~1e-9 against a peak of ~1e9); take log10 of the positive peak, not the
+# per-point log10, to avoid NaN in the tail.
+peak_tab <- traj %>%
+  group_by(group) %>%
+  summarise(peak_log10 = round(log10(max(virus)), 2), tso_peak = round(tso[which.max(virus)], 1), .groups = "drop")
+knitr::kable(peak_tab, caption = "Peak viraemia (log10 copies/mL) and its timing (days since symptom onset).")
+# ADE ordering: secondary groups peak higher than primary DF.
+stopifnot(peak_tab$peak_log10[peak_tab$group == "secondary_dhf"] > peak_tab$peak_log10[peak_tab$group == "primary_df"])
+
+ggplot(traj, aes(tso, log10(pmax(virus, 1)), colour = group)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = log10(1500), linetype = 2, colour = "grey50") +
+  coord_cartesian(xlim = c(-3, 14), ylim = c(2, 11)) +
+  labs(x = "days since symptom onset", y = "log10 DENV-1 RNA (copies/mL)", colour = "group") +
+  theme_bw()
+```
+
+## 4. Antibody-dependent enhancement ordering
+
+Model 4's central finding is that both the cell-entry rate `beta` and the virion
+clearance rate `kappa` are larger in secondary than in primary infection,
+consistent with ADE (Table 3; Discussion). The packaged parameters preserve this
+ordering.
+
+```{r ade}
+params <- bind_rows(lapply(names(groups), function(g) {
+  ini <- rxode2::rxode(readModelDb(groups[[g]]))$iniDf
+  getv <- function(p) exp(ini$est[ini$name == p])
+  data.frame(group = g, beta = getv("lkinfect"), kappa = getv("lkdeg_virus"))
+}))
+knitr::kable(
+  transform(params, beta = signif(beta, 3), kappa = signif(kappa, 3)),
+  row.names = FALSE, caption = "Group-specific virus parameters (model 4, Table 3)."
+)
+stopifnot(params$beta[params$group == "secondary_df"] > params$beta[params$group == "primary_df"])
+stopifnot(params$beta[params$group == "secondary_dhf"] > params$beta[params$group == "primary_df"])
+stopifnot(params$kappa[params$group == "secondary_df"] > params$kappa[params$group == "primary_df"])
+```
+
+## 5. Antiviral treatment timing (Figure 4 / Table 4 mechanism)
+
+Clapham used the model to ask whether a hypothetical antiviral that completely
+blocks virion production could alter dengue dynamics. Their conclusion is that
+the impact is limited because treatment can only begin after symptom onset, by
+which time much viral replication has already occurred. We reproduce this
+mechanism by switching the `ON_TREATMENT` covariate on at different times
+relative to the viral peak, for the primary-DF group, and summarising the impact
+with the paper's own measures: percentage change in the area under the log10
+viral-titre curve (titres below the LOD of 1500 set to 1500), the log10 change
+in peak titre, and the change in days until the titre falls below the LOD.
+
+```{r antiviral}
+mod <- rxode2::rxode(readModelDb("Clapham_2014_dengue_primary_df_qsp"))
+tgrid <- seq(0, 30, by = 0.05)
+lod <- 1500
+solve_virus <- function(tstart) {
+  ev <- rxode2::et(tgrid)
+  ev$ON_TREATMENT <- as.numeric(tgrid >= tstart)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$virus))
+  s$virus
+}
+auc_log10 <- function(v) {
+  lv <- pmax(log10(pmax(v, lod)) - log10(lod), 0)
+  sum((head(lv, -1) + tail(lv, -1)) / 2 * diff(tgrid))
+}
+days_to_lod <- function(v) {
+  after_peak <- seq_along(v) > which.max(v)
+  below <- after_peak & v < lod
+  if (!any(below)) return(NA_real_)
+  tgrid[which(below)[1]]
+}
+
+base <- solve_virus(Inf)
+peak_day <- tgrid[which.max(base)]
+starts <- c(`symptom onset (~day 6)` = 6, `near peak (~day 9)` = 9, `post peak (~day 12)` = 12)
+impact <- bind_rows(lapply(names(starts), function(lbl) {
+  v <- solve_virus(starts[[lbl]])
+  data.frame(
+    `treatment start` = lbl,
+    `AUC change (%)` = round(100 * (auc_log10(v) - auc_log10(base)) / auc_log10(base), 1),
+    `peak log10 change` = round(log10(max(v)) - log10(max(base)), 2),
+    `days-to-LOD change` = round((days_to_lod(v) - days_to_lod(base)), 2),
+    check.names = FALSE
+  )
+}))
+knitr::kable(impact, row.names = FALSE, caption = "Antiviral impact vs treatment-start timing (primary DF). Viral peak at ~day 9 post-infection (~day 3 post symptom onset).")
+
+# Mechanism gate: early treatment (before peak) materially lowers the AUC,
+# late treatment (after peak) does not.
+auc_early <- auc_log10(solve_virus(6))
+auc_late <- auc_log10(solve_virus(12))
+auc_none <- auc_log10(base)
+stopifnot(auc_early < 0.5 * auc_none)        # treating before peak cuts exposure
+stopifnot(auc_late > 0.95 * auc_none)        # treating after peak barely changes it
+```
+
+The pattern matches Clapham's Figure 4 and Table 4: an antiviral started before
+the viral peak sharply reduces the viral AUC and peak, whereas one started after
+the peak has almost no effect. Because dengue patients typically present at or
+after peak viraemia (and more so in secondary infection), the average predicted
+antiviral impact in Table 4 is modest (AUC reductions of ~8-10%). We do not
+reproduce Table 4's exact cohort-averaged numbers here, which require each
+patient's observed admission time and the 200 posterior parameter samples per
+patient; the group-median deterministic model reproduces the mechanism and the
+qualitative timing dependence.
+
+# Assumptions and deviations
+
+* **Deterministic typical-value model, no IIV.** The authors fitted each
+  patient's `z0`, `eta` and incubation period separately by MCMC and reported
+  only medians/IQRs/ranges, not a parametric between-patient distribution. There
+  is therefore no omega to carry; each file reproduces its group's median
+  trajectory. (This differs from the related NONMEM-fitted model of Goeyvaerts
+  2026, `Goeyvaerts_2026_mosnodenvir_vdm`, which does report IIV.)
+* **Incubation period excluded from `ini()`.** The incubation period is a
+  per-patient data-alignment quantity (time from infection to symptom onset),
+  not a term in the ODE system. It is recorded per group in `population$notes`
+  and used in this vignette only to place the clinical observation window; it is
+  not an `ini()` parameter.
+* **Residual error base.** The paper states log viraemia errors were normal with
+  `sigma^2 = 1` (fixed) but does not state whether "log" is natural or base-10.
+  The model uses `lnorm` (natural-log additive error) with `expSd` fixed at 1.
+  This affects only simulated residual spread, not the median dynamics validated
+  above.
+* **Assigned parameters.** `A`, `omega`, `alpha` and `delta` were assigned
+  (not estimated) because the data do not identify them independently
+  (Clapham "Parameter estimation"); `target` density `A/gamma = 1e7` /mL and
+  `omega = 1e4` are the Table 1 values used for the Table 3 fit.
+* **Antiviral layer.** No pharmacokinetics are modelled. The `ON_TREATMENT`
+  covariate (Clapham's factor `d`) switches virion production fully off and is
+  assumed effective immediately and for the remainder of infection.
+* **Model variant.** Only model 4 (the paper's presented best fit) is packaged.
+  The alternative immune-clears-free-virus variant (Supplementary Equations S1)
+  and the other five fitting schemes (Table 2) are not included.

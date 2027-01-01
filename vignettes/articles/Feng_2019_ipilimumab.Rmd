@@ -115,13 +115,13 @@ Table 2 footnote e defines the class probabilities from `TP1` and `TP2`.
 
 ```{r mixture-probs}
 mod <- rxode2::rxode(readModelDb("Feng_2019_ipilimumab"))
-tp1 <- mod$theta[["tp1"]]
-tp2 <- mod$theta[["tp2"]]
+ratio_fast_growth_no_growth <- mod$theta[["ratio_fast_growth_no_growth"]]
+ratio_intermediate_growth_no_growth <- mod$theta[["ratio_intermediate_growth_no_growth"]]
 
 probs <- c(
-  `Fast TG`               = tp1 / (1 + tp1 + tp2),
-  `No growth`             = 1   / (1 + tp1 + tp2),
-  `Intermediate TG & TS`  = tp2 / (1 + tp1 + tp2)
+  `Fast TG`               = ratio_fast_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth),
+  `No growth`             = 1   / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth),
+  `Intermediate TG & TS`  = ratio_intermediate_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
 )
 round(100 * probs, 1)
 
@@ -308,7 +308,7 @@ cavg1 <- as.data.frame(ncaRes) |>
   dplyr::transmute(id, cavg1 = PPORRES / tauDays)
 cavg1 |>
   dplyr::mutate(
-    `TG multiplier` = 1 + cavg1 * mod$theta[["e_cav_tg"]],
+    `TG multiplier` = 1 + cavg1 * mod$theta[["cov_cav_tg"]],
     cavg1 = round(cavg1, 1),
     `TG multiplier` = round(`TG multiplier`, 3)
   ) |>
@@ -332,7 +332,7 @@ both registry ipilimumab popPK models from the same group.
 finding is a *lower* tumor growth rate at 10 mg/kg.
 
 ```{r cavg1-direction}
-mult <- setNames(1 + cavg1$cavg1 * mod$theta[["e_cav_tg"]], cavg1$id)
+mult <- setNames(1 + cavg1$cavg1 * mod$theta[["cov_cav_tg"]], cavg1$id)
 stopifnot(
   # Both multipliers are physically valid (a positive growth rate).
   all(mult > 0),
@@ -695,7 +695,7 @@ per-subject maximum-posterior class assignments (which depend on each patient's
 observed data) rather than the prior mixture weights. Table S2's footnote
 describes its percentages as "calculated based on the parameter estimation of P1
 and P2", which reads as though the two should coincide; they do not, and the
-prior probabilities are what the packaged `tp1`/`tp2` reproduce. Table S2 also
+prior probabilities are what the packaged `ratio_fast_growth_no_growth`/`ratio_intermediate_growth_no_growth` reproduce. Table S2 also
 resolves the per-arm split that the single pair `TP1`/`TP2` cannot express: the
 published model has one set of mixture weights for both dose arms, so the
 packaged model cannot by itself reproduce the arm-specific membership shift that

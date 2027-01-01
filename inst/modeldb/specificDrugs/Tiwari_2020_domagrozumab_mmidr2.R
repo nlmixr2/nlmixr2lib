@@ -20,7 +20,7 @@ Tiwari_2020_domagrozumab_mmidr2 <- function() {
     depot = list(analyte = "domagrozumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "domagrozumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "domagrozumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "myostatin (total: free + domagrozumab-bound)",
       units = "nmol/L",
       specimen = "serum",
@@ -115,16 +115,16 @@ Tiwari_2020_domagrozumab_mmidr2 <- function() {
     # solver-noise negative value is NaN.
     cpos <- max(Cc_nM, 0)
     inh <- cpos^hill / (ic50^hill + cpos^hill)
-    d/dt(total_target) <- ksyn - kdeg * (1 - imax * inh) * total_target
-    total_target(0) <- rbase
+    d/dt(target_total) <- ksyn - kdeg * (1 - imax * inh) * target_total
+    target_total(0) <- rbase
 
     # Eq. 11: free myostatin and target coverage (% of myostatin bound),
     # with IC50^gamma and DC^gamma in place of KSS and DC of Eq. 10
-    free_target <- total_target * ic50^hill / (ic50^hill + cpos^hill)
-    coverage <- (1 - free_target / rbase) * 100
+    target_unbound <- target_total * ic50^hill / (ic50^hill + cpos^hill)
+    coverage <- (1 - target_unbound / rbase) * 100
 
     Cc <- Cc_nM
-    Myo <- total_target
+    Myo <- target_total
     Cc ~ lnorm(expSd)
     Myo ~ prop(propSd_Myo)
   })

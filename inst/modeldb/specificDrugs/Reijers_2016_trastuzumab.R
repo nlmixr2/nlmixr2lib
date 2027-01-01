@@ -90,8 +90,8 @@ Reijers_2016_trastuzumab <- function() {
     # i.e. the covariate exponent is structurally 1 (linear in the
     # covariate ratio) rather than an estimated power. Encoded with
     # fixed(1) to document the slope-1 form explicitly.
-    e_lbm_vc  <- fixed(1); label("Power exponent of LBM on V1; 1 by SI Eq. 1 (unitless)")     # Reijers 2016 Online Resource Eq. 1
-    e_bmi_kel <- fixed(1); label("Power exponent of BMI on ke; 1 by SI Eq. 2 (unitless)")    # Reijers 2016 Online Resource Eq. 2
+    cov_lbm_vc  <- fixed(1); label("Power exponent of LBM on V1; 1 by SI Eq. 1 (unitless)")     # Reijers 2016 Online Resource Eq. 1
+    cov_bmi_kel <- fixed(1); label("Power exponent of BMI on ke; 1 by SI Eq. 2 (unitless)")    # Reijers 2016 Online Resource Eq. 2
 
     # Inter-individual variability (Reijers 2016 Table 2 combined model).
     # Table 2 reports omega^2 directly; the CV% column is a derived
@@ -129,14 +129,14 @@ Reijers_2016_trastuzumab <- function() {
     # either the main paper or the SI; etalkm and etalkel are therefore
     # encoded as independent log-normal random effects here (see the
     # vignette's Assumptions and deviations section).
-    vc   <- exp(lvc + etalvc) * (LBM / 61)^e_lbm_vc
+    vc   <- exp(lvc + etalvc) * (LBM / 61)^cov_lbm_vc
     vp   <- exp(lvp)
     vp2  <- exp(lvp2)
     q    <- exp(lq)
     q2   <- exp(lq2)
     vmax <- exp(lvmax)
     km   <- exp(lkm + etalkm)
-    kel  <- exp(lkel + etalkel) * (BMI / 23)^e_bmi_kel
+    kel  <- exp(lkel + etalkel) * (BMI / 23)^cov_bmi_kel
 
     # Micro-constants for the three-compartment model.
     k12 <- q  / vc

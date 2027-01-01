@@ -73,11 +73,11 @@ str(ui$population)
 | `vplasma` | V_blood x (1 - Hct) | Appendix C Eq. 71 |
 | `vlymph` | V_blood | Appendix C Eq. 72 |
 | `hct` | 0.43 (fixed) | Appendix C text |
-| `kp` | 0.8 (fixed) | Appendix C text (native IgG1, Cao 2013) |
+| `f_isf_available` | 0.8 (fixed) | Appendix C text (native IgG1, Cao 2013) |
 | `q_lymph` | 3 L/day = 0.125 L/h (fixed) | Appendix C text |
-| `sigma_l` | 0.2 (fixed) | Appendix C text |
-| `sigma_tight` | 0.8378 | Table 3, D-PINNs (sigma1) |
-| `sigma_leaky` | 0.7529 | Table 3, D-PINNs (sigma2) |
+| `reflection_lymph` | 0.2 (fixed) | Appendix C text |
+| `reflection_vascular_tight` | 0.8378 | Table 3, D-PINNs (sigma1) |
+| `reflection_vascular_leaky` | 0.7529 | Table 3, D-PINNs (sigma2) |
 | `lcl` | log(0.010832) L/h | Table 3, D-PINNs: mean 0.0115, SD 0.0041, converted to the median (see below) |
 | `etalcl` | 0.119654 | Table 3, D-PINNs: log(1 + (0.0041/0.0115)^2) |
 | `expSd` | 0.1 (fixed) | Results, "Case study 2"; Eq. 14 |
@@ -103,13 +103,13 @@ lognormal_from_moments <- function(m, s) {
 }
 table3 <- data.frame(
   method = c("D-PINNs", "MCMC"),
-  sigma_tight = c(0.8378, 0.8835),
-  sigma_leaky = c(0.7529, 0.6657),
+  reflection_vascular_tight = c(0.8378, 0.8835),
+  reflection_vascular_leaky = c(0.7529, 0.6657),
   mu_clp = c(0.0115, 0.0119),
   sigma_clp = c(0.0041, 0.0032)
 )
 derived <- cbind(
-  table3[, c("method", "sigma_tight", "sigma_leaky")],
+  table3[, c("method", "reflection_vascular_tight", "reflection_vascular_leaky")],
   lognormal_from_moments(table3$mu_clp, table3$sigma_clp)
 )
 knitr::kable(derived, digits = 6)
@@ -130,8 +130,8 @@ mod_mcmc <- eval(bquote(
   rxode2::ini(
     ui,
     lcl = .(log(derived$median[2])),
-    sigma_tight = .(derived$sigma_tight[2]),
-    sigma_leaky = .(derived$sigma_leaky[2]),
+    reflection_vascular_tight = .(derived$reflection_vascular_tight[2]),
+    reflection_vascular_leaky = .(derived$reflection_vascular_leaky[2]),
     etalcl ~ .(derived$omega2[2])
   )
 ))
@@ -406,7 +406,7 @@ against.
   (`C = Ctrue * exp(eps)`, SD 0.1 held constant during estimation) is encoded as
   `lnorm(expSd)` with `expSd` fixed at 0.1.
 * **Reflection coefficients have no IIV.** The authors deliberately estimated
-  `sigma_tight` and `sigma_leaky` as point values (Methods, "D-PINN
+  `reflection_vascular_tight` and `reflection_vascular_leaky` as point values (Methods, "D-PINN
   implementation"), and the packaged model follows that.
 * **Correlation terms.** The D-PINN fit also estimates a correlation between
   the sampled plasma concentration and clearance. It is an internal device of

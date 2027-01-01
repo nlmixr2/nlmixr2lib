@@ -435,6 +435,51 @@ Yang_2016_methylphenidate_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ph_stomach",
+    "ph_stomach_fed",
+    "ph_duodenum",
+    "ph_duodenum_fed",
+    "ph_jejunum1",
+    "ph_jejunum1_fed",
+    "ph_jejunum2",
+    "ph_jejunum2_fed",
+    "ph_ileum1",
+    "ph_ileum2",
+    "ph_ileum3",
+    "ph_cecum",
+    "ph_colon",
+    "esa_duodenum",
+    "esa_jejunum1",
+    "esa_jejunum2",
+    "esa_ileum1",
+    "esa_ileum2",
+    "esa_ileum3",
+    "esa_cecum",
+    "esa_colon",
+    "bile_duodenum",
+    "bile_duodenum_fed",
+    "bile_jejunum1",
+    "bile_jejunum1_fed",
+    "bile_jejunum2",
+    "bile_jejunum2_fed",
+    "bile_ileum1",
+    "bile_ileum1_fed",
+    "bile_ileum2",
+    "bile_ileum2_fed",
+    "bile_ileum3",
+    "bile_ileum3_fed",
+    "sol_ref",
+    "ph_sol_ref",
+    "hpeff",
+    "diffcoeff",
+    "rparticle",
+    "thickness_diffusion_layer",
+    "scale_weibull_release",
+    "wb_a_mlr",
+    "wb_b_mlr"
+  )
+
   ini({
     # All values are fixed: Yang 2016 is a PBPK model run by simulation, and
     # the three optimized constants (k5_dc, k5_lc, hpeff) and the visually
@@ -454,8 +499,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fq_liver_f <- fixed(0.27); label("Total liver blood flow (portal + arterial), female; fraction of QC (fraction)") # S1 File QLiverC comment '0.27 for female'
     fq_seg <- fixed(0.02375); label("Blood flow to each of the 8 intestinal segments, male; fraction of QC (fraction)") # S1 File QDUOC..QASCENDINGC = 0.02375 ((0.255 - 0.065)/8); Table 1 0.024
     fq_seg_f <- fixed(0.025625); label("Blood flow to each of the 8 intestinal segments, female; fraction of QC (fraction)") # S1 File comment '0.025625 for females'; Table 1 0.026
-    fq_slowly_perfused_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
-    fq_rapidly_perfused_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
+    fq_slowly_perfused_total <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
+    fq_rapidly_perfused_total <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
     fvol_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
@@ -467,8 +512,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fvol_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # S1 File VHeartC = 0.0045
     fvol_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # S1 File VHeartC comment 'female: 0.0042'
     fvol_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # S1 File VLiverC = 0.026
-    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
-    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
+    fvol_slow_total <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
+    fvol_rich_total <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
     fvol_body <- fixed(0.6); label("Ritalinic acid distribution volume; fraction of BW (fraction)") # S1 File VbodyC = 0.6
     fvol_duodenum_wall <- fixed(0.000767); label("Duodenal wall volume, male; fraction of BW (fraction)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
     fvol_duodenum_wall_f <- fixed(0.000877); label("Duodenal wall volume, female; fraction of BW (fraction)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
@@ -554,27 +599,27 @@ Yang_2016_methylphenidate_pbpk <- function() {
     ph_sol_ref <- fixed(10.58); label("Reference pH of the solubility value (unitless)") # Table 2; S1 File REFPHSOL = 10.58
     hpeff <- fixed(0.963e-4); label("Human effective jejunal permeability (cm/s)") # Table 2 0.963 x 10^-4 cm/s; Results 9.63e-5 cm/s (optimized)
     diffcoeff <- fixed(1e-4); label("Drug diffusion coefficient (cm^2/min)") # Methods Eq 1 text; S1 File DIFFCOEFF_IR = 1e-4
-    rho <- fixed(1); label("Drug particle density (g/mL)") # Methods Eq 1 text; S1 File rho = 1
+    density_particle <- fixed(1); label("Drug particle density (g/mL)") # Methods Eq 1 text; S1 File rho = 1
     rparticle <- fixed(5); label("Drug particle radius (um)") # Methods Eq 1 text; S1 File rparticle = 5.0
-    dlt <- fixed(30); label("Diffusion layer thickness (um)") # Methods Eq 1 text; S1 File DLT = 30
+    thickness_diffusion_layer <- fixed(30); label("Diffusion layer thickness (um)") # Methods Eq 1 text; S1 File DLT = 30
 
     # ---- Gut non-specific loss and hepatic metabolism (Table 2) ----
-    k5_dc <- fixed(0.79); label("d-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5dC = 0.79 (optimization); Results
-    k5_lc <- fixed(37.8); label("l-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5lC = 37.8 (optimization); Results
-    f_hydrol_gut <- fixed(0.8); label("Fraction of gut loss forming ritalinic acid (unitless)") # S1 File F = 0.8
+    kdeg_gut_dexmethylphenidate <- fixed(0.79); label("d-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5dC = 0.79 (optimization); Results
+    kdeg_gut_levomethylphenidate <- fixed(37.8); label("l-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5lC = 37.8 (optimization); Results
+    f_hydrolysis_gut <- fixed(0.8); label("Fraction of gut loss forming ritalinic acid (unitless)") # S1 File F = 0.8
     km_liver_d <- fixed(27600); label("d-MPH hepatic hydrolysis Km (ug/L)") # Table 2 Kmliverd = 27,600
     km_liver_l <- fixed(10172); label("l-MPH hepatic hydrolysis Km (ug/L)") # Table 2 Kmliverl = 10,172
     vmax_liver_dc <- fixed(25826); label("d-MPH hepatic hydrolysis Vmax (ug/h/kg^0.75)") # Table 2 VmaxliverdC = 25,826
     vmax_liver_lc <- fixed(52404); label("l-MPH hepatic hydrolysis Vmax (ug/h/kg^0.75)") # Table 2 VmaxliverlC = 52,404
     kmet_dc <- fixed(0.43); label("d-MPH hepatic oxidation clearance (L/h/kg^0.75)") # Table 2 KmetdC = 0.43
     kmet_lc <- fixed(0.43); label("l-MPH hepatic oxidation clearance (L/h/kg^0.75)") # Table 2 KmetlC = 0.43
-    ku_ra_dc <- fixed(0.305); label("d-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAdC = 0.305
-    ku_ra_lc <- fixed(0.168); label("l-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAlC = 0.168
+    cl_renal_ra_dc <- fixed(0.305); label("d-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAdC = 0.305
+    cl_renal_ra_lc <- fixed(0.168); label("l-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAlC = 0.168
 
     # ---- ER bead release (Weibull, Eq 2; Table 2 'Visual Fit') ----
     tlag_er <- fixed(4); label("ER release lag time (h)") # Table 2 Tlag = 4 h (all ER products)
-    wb_a <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard; h^b (not stated)") # Table 2 A = 0.5
-    wb_b <- fixed(2); label("Weibull shape b, Ritalin LA / Metadate CD / Medikinet Retard (unitless)") # Table 2 b = 2
+    scale_weibull_release <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard; h^b (not stated)") # Table 2 A = 0.5
+    shape_weibull_release <- fixed(2); label("Weibull shape b, Ritalin LA / Metadate CD / Medikinet Retard (unitless)") # Table 2 b = 2
     wb_a_mlr <- fixed(6); label("Weibull scale A, MLR-MPH; h^b (not stated)") # Table 2 A = 6
     wb_b_mlr <- fixed(4); label("Weibull shape b, MLR-MPH (unitless)") # Table 2 b = 4
 
@@ -594,8 +639,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     qheart <- (fq_heart * (1 - SEXF) + fq_heart_f * SEXF) * qc
     qliver <- (fq_liver * (1 - SEXF) + fq_liver_f * SEXF) * qc
     q_seg <- (fq_seg * (1 - SEXF) + fq_seg_f * SEXF) * qc
-    qslow <- fq_slowly_perfused_tot * qc - qfat - qheart
-    qrich <- fq_rapidly_perfused_tot * qc - qliver - qgonad - qbrain
+    qslow <- fq_slowly_perfused_total * qc - qfat - qheart
+    qrich <- fq_rapidly_perfused_total * qc - qliver - qgonad - qbrain
 
     vplasma <- fvol_plasma * WT
     vfat <- (fvol_fat * (1 - SEXF) + fvol_adipose_f * SEXF) * WT
@@ -612,19 +657,19 @@ Yang_2016_methylphenidate_pbpk <- function() {
     vent_ileum3 <- vent_ileum1
     vent_cecum <- fvol_cecum_wall * WT
     vent_colon <- (fvol_colon_wall * (1 - SEXF) + fvol_colon_wall_f * SEXF) * WT
-    vslow <- fvol_slow_tot * WT - vfat - vheart
-    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain - vent_duodenum -
+    vslow <- fvol_slow_total * WT - vfat - vheart
+    vrich <- fvol_rich_total * WT - vliver - vplasma - vgonad - vbrain - vent_duodenum -
       vent_jejunum1 - vent_jejunum2 - vent_ileum1 - vent_ileum2 - vent_ileum3 -
       vent_cecum - vent_colon
 
-    k5_d <- k5_dc * bw075
-    k5_l <- k5_lc * bw075
+    k5_d <- kdeg_gut_dexmethylphenidate * bw075
+    k5_l <- kdeg_gut_levomethylphenidate * bw075
     vmax_liver_d <- vmax_liver_dc * bw075
     vmax_liver_l <- vmax_liver_lc * bw075
     kmet_d <- kmet_dc * bw075
     kmet_l <- kmet_lc * bw075
-    ku_ra_d <- ku_ra_dc * bw075
-    ku_ra_l <- ku_ra_lc * bw075
+    ku_ra_d <- cl_renal_ra_dc * bw075
+    ku_ra_l <- cl_renal_ra_lc * bw075
 
     # ---- Fed-state switches (Table 1 footnote f) ----
     mtt_stomach_i <- mtt_stomach * (1 - FED) + mtt_stomach_fed * FED
@@ -685,7 +730,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     diff_cecum <- 3600 * hpeff * esa_cecum
     diff_colon <- 3600 * hpeff * esa_colon
     # Eq 1 with its 60 x 100 factor; dissolution rate = kd_ir * X_solid * (Sol - Cdiss).
-    kd_ir <- 3 * (diffcoeff / (rho * rparticle * dlt)) * 60 * 100
+    kd_ir <- 3 * (diffcoeff / (density_particle * rparticle * thickness_diffusion_layer)) * 60 * 100
 
     # ---- ER bead release (S1 File) ----
     # The release clock is the time since the last ER dose (the S1 File uses
@@ -693,8 +738,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     # The S1 File releases X_ER(segment) * f(t) per hour, where f is the
     # Weibull DENSITY of Eq 2 (not its hazard), so at most 1 - exp(-1) = 63%
     # of the ER load is released; Table 3 reports 61-62% released.
-    wb_a_i <- wb_a * (1 - FORM_METHYLPHENIDATE_MLR) + wb_a_mlr * FORM_METHYLPHENIDATE_MLR
-    wb_b_i <- wb_b * (1 - FORM_METHYLPHENIDATE_MLR) + wb_b_mlr * FORM_METHYLPHENIDATE_MLR
+    wb_a_i <- scale_weibull_release * (1 - FORM_METHYLPHENIDATE_MLR) + wb_a_mlr * FORM_METHYLPHENIDATE_MLR
+    wb_b_i <- shape_weibull_release * (1 - FORM_METHYLPHENIDATE_MLR) + wb_b_mlr * FORM_METHYLPHENIDATE_MLR
     t_er <- tad(stomach_er_d) - tlag_er
     wb_er <- 0
     if (t_er > 0) {
@@ -824,7 +869,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(a_slowly_perfused_d) <- qslow * (ca_d - cv_slow_d)
     d/dt(heart_d) <- qheart * (ca_d - cv_heart_d)
     # ritalinic acid formed in the liver and from the gut loss (fraction f_hydrol_gut)
-    d/dt(central_ra_d) <- (rhyd_d + f_hydrol_gut * gutloss_d) * mw_ra / mw - ku_ra_d * central_ra_d / vbody
+    d/dt(central_ra_d) <- (rhyd_d + f_hydrolysis_gut * gutloss_d) * mw_ra / mw - ku_ra_d * central_ra_d / vbody
 
     # ---- L-MPH: stomach (no ER release in the stomach; code RELEASE_stomach = 0) ----
     diss_stomach_l <- kd_ir * stomach_ir_l * (solif_stomach - stomach_lumen_l / v_stomach_lumen)
@@ -926,7 +971,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(a_slowly_perfused_l) <- qslow * (ca_l - cv_slow_l)
     d/dt(heart_l) <- qheart * (ca_l - cv_heart_l)
     # ritalinic acid formed in the liver and from the gut loss (fraction f_hydrol_gut)
-    d/dt(central_ra_l) <- (rhyd_l + f_hydrol_gut * gutloss_l) * mw_ra / mw - ku_ra_l * central_ra_l / vbody
+    d/dt(central_ra_l) <- (rhyd_l + f_hydrolysis_gut * gutloss_l) * mw_ra / mw - ku_ra_l * central_ra_l / vbody
 
     # ---- Outputs: mixed venous plasma concentrations (ug/L = ng/mL) ----
     Cc_d <- cv_d

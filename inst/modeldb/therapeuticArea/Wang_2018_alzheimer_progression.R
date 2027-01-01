@@ -68,6 +68,45 @@ Wang_2018_alzheimer_progression <- function() {
     notes = "Section 2.1: 225 confirmed mutation carriers from the DIAN observational study; demographics are reported in the cited DIAN publications (Bateman 2012), not in this paper. EYO = age at assessment minus the estimated age of onset for the carrier's mutation (Section 2.2)."
   )
 
+  paper_specific_compartments <- c("cog_comp")
+
+  paper_specific_parameters <- c(
+    "dpm_alpha_m15",
+    "dpm_alpha_m14",
+    "dpm_alpha_m13",
+    "dpm_alpha_m12",
+    "dpm_alpha_m11",
+    "dpm_alpha_m10",
+    "dpm_alpha_m9",
+    "dpm_alpha_m8",
+    "dpm_alpha_m7",
+    "dpm_alpha_m6",
+    "dpm_alpha_m5",
+    "dpm_alpha_m4",
+    "dpm_alpha_m3",
+    "dpm_alpha_m2",
+    "dpm_alpha_m1",
+    "dpm_alpha_0",
+    "dpm_alpha_p1",
+    "dpm_alpha_p2",
+    "dpm_alpha_p3",
+    "dpm_alpha_p4",
+    "dpm_alpha_p5",
+    "dpm_alpha_p6",
+    "dpm_alpha_p7",
+    "dpm_alpha_p8",
+    "dpm_alpha_p9",
+    "dpm_alpha_p10",
+    "dpm_alpha_p11",
+    "dpm_alpha_p12",
+    "dpm_alpha_p13",
+    "dpm_alpha_p14",
+    "dpm_alpha_p15",
+    "dpm_gamma",
+    "dpm_delta",
+    "lratio_cognitive_progression"
+  )
+
   ini({
     # Table 1: posterior mean (SD) of the mean cognitive decline alpha_EYO at
     # each integer EYO, from the monotone model fit to the DIAN observational
@@ -107,7 +146,7 @@ Wang_2018_alzheimer_progression <- function() {
     # the paper: it is the quantity a trial analysis estimates. Default
     # CPR = 1 gives the natural-history / placebo trajectory; the paper's
     # Figure 1 uses CPR = 0.7 and 0.3 and Figure 2 a range of 0.2 to 1.
-    lcpr <- fixed(log(1)); label("Log cognitive progression ratio theta; CPR = exp(theta) multiplies the rate of decline after treatment start (unitless)") # Section 2.6 'The value of e^theta ... is referred as the cognitive progression ratio (CPR)'; not estimated, 1 = no effect
+    lratio_cognitive_progression <- fixed(log(1)); label("Log cognitive progression ratio theta; CPR = exp(theta) multiplies the rate of decline after treatment start (unitless)") # Section 2.6 'The value of e^theta ... is referred as the cognitive progression ratio (CPR)'; not estimated, 1 = no effect
 
     # Subject-level random effects (Section 2.4): gamma_i is the healthy-state
     # composite, delta_i the shift of the EYO axis for age-of-onset
@@ -126,8 +165,8 @@ Wang_2018_alzheimer_progression <- function() {
     # Individual parameters
     gamma_i <- dpm_gamma + etadpm_gamma
     delta_i <- dpm_delta + etadpm_delta
-    cpr <- exp(lcpr)
-    cpr_i <- 1 + (cpr - 1) * TRT
+    ratio_cognitive_progression <- exp(lratio_cognitive_progression)
+    cpr_i <- 1 + (ratio_cognitive_progression - 1) * TRT
 
     # Equation (1): f(x) is linear interpolation between the knots
     # dpm_alpha_<EYO>, 0 for x <= -15 and dpm_alpha_p15 for x > 15. Clamping

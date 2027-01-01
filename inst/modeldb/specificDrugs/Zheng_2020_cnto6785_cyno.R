@@ -6,8 +6,8 @@ Zheng_2020_cnto6785_cyno <- function() {
     time = "day",
     dosing = "mg/kg",
     concentration = "ug/mL",
-    Ctotal_target = "pg/mL",
-    Cfree_target = "pg/mL"
+    Ctarget_total = "pg/mL",
+    Ctarget_unbound = "pg/mL"
   )
 
   compartmentData <- list(
@@ -23,7 +23,7 @@ Zheng_2020_cnto6785_cyno <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "IL-17A (total: free + CNTO 6785-bound)",
       units = "pmol/L",
       specimen = "serum",
@@ -59,8 +59,8 @@ Zheng_2020_cnto6785_cyno <- function() {
 
     # ---- Residual error (final magnitudes not reported in Table 2) ----
     propSd <- fixed(0); label("Proportional residual error, serum total CNTO 6785; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error, serum total IL-17A; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
-    propSd_Cfree_target <- fixed(0); label("Proportional residual error, serum free IL-17A; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
+    propSd_Ctarget_total <- fixed(0); label("Proportional residual error, serum total IL-17A; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
+    propSd_Ctarget_unbound <- fixed(0); label("Proportional residual error, serum free IL-17A; not reported (fraction)") # Final SIGMA not reported in Zheng 2020
   })
 
   model({
@@ -80,39 +80,39 @@ Zheng_2020_cnto6785_cyno <- function() {
     kd <- exp(lkd)
     ksyn <- rbase_target * kdeg
 
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # Total mAb concentration (pM) and total binding-site concentration (pM)
-    ctot_mab_pM <- central * pmol_per_mg_mab / vc
-    ctot_sites_pM <- valency * ctot_mab_pM
+    Cc_total_pM <- central * pmol_per_mg_mab / vc
+    c_sites_total_pM <- valency * Cc_total_pM
 
     # Quasi-equilibrium free binding-site and complex concentrations (cancellation-safe quadratic)
-    a_il17a <- ctot_sites_pM - total_target - kd
-    sq_il17a <- sqrt(a_il17a * a_il17a + 4 * kd * ctot_sites_pM)
+    a_il17a <- c_sites_total_pM - target_total - kd
+    sq_il17a <- sqrt(a_il17a * a_il17a + 4 * kd * c_sites_total_pM)
     if (a_il17a >= 0) {
-      cfree_sites <- 0.5 * (a_il17a + sq_il17a)
+      c_sites_unbound <- 0.5 * (a_il17a + sq_il17a)
     } else {
-      cfree_sites <- 2 * kd * ctot_sites_pM / (sq_il17a - a_il17a)
+      c_sites_unbound <- 2 * kd * c_sites_total_pM / (sq_il17a - a_il17a)
     }
-    rc <- total_target * cfree_sites / (kd + cfree_sites)
-    rfree <- total_target * kd / (kd + cfree_sites)
+    rc <- target_total * c_sites_unbound / (kd + c_sites_unbound)
+    target_unbound <- target_total * kd / (kd + c_sites_unbound)
 
     # ODEs (Supplement 1 $DES structure, scaled to mg/kg for central and peripheral1)
     d/dt(central) <- -(cl / vc) * central - (q / vc) * central + (q / vp) * peripheral1 -
       kint * rc * vc / (valency * pmol_per_mg_mab)
     d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
-    d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * rc
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * rc
 
     # Observations: total mAb (ug/mL and nM), total and free IL-17A (pg/mL and nM)
     Cc <- central / vc
-    Cc_nM <- ctot_mab_pM / 1000
-    Ctotal_target <- total_target * mw_il17a_kda
-    Ctotal_target_nM <- total_target / 1000
-    Cfree_target <- rfree * mw_il17a_kda
-    Cfree_target_nM <- rfree / 1000
+    Cc_nM <- Cc_total_pM / 1000
+    Ctarget_total <- target_total * mw_il17a_kda
+    Ctarget_total_nM <- target_total / 1000
+    Ctarget_unbound <- target_unbound * mw_il17a_kda
+    Ctarget_unbound_nM <- target_unbound / 1000
 
     Cc ~ prop(propSd)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
-    Cfree_target ~ prop(propSd_Cfree_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
+    Ctarget_unbound ~ prop(propSd_Ctarget_unbound)
   })
 }

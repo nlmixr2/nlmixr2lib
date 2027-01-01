@@ -1,5 +1,5 @@
 Majid_2014_eribulin_tumor <- function() {
-  description <- "Tumor growth-inhibition model for eribulin in women with locally advanced or metastatic breast cancer previously treated with anthracyclines and taxanes (Majid 2014, phase 3 Study 301 eribulin arm). The sum of the longest diameters of the target lesions grows exponentially at rate KG and shrinks at a rate KD * AUC * exp(-lambda * t) that wanes as resistance appears; AUC is the per-administration eribulin exposure, dose (mg) / individual clearance (L/h), with clearance from the Majid 2014 population PK model (fixed, including its IIV). Exponential IIV on KG and KD; proportional residual error (fitted on log-transformed sizes) with a separate, larger error for the first zero-length measurement. Time is in weeks."
+  description <- "Tumor growth-inhibition model for eribulin in women with locally advanced or metastatic breast cancer previously treated with anthracyclines and taxanes (Majid 2014, phase 3 Study 301 eribulin arm). The sum of the longest diameters of the target lesions grows exponentially at rate KG and shrinks at a rate KD * AUC * exp(-lambda * t) that wanes as resistance appears; AUC is the per-administration eribulin exposure, dose (mg) / individual clearance (L/h), with clearance from the Majid 2014 population PK model (fixed, including its IIV). Exponential IIV on KG and KD; lognormal residual error (fitted on log-transformed sizes) with a separate, larger log-scale SD for the first zero-length measurement. Time is in weeks."
   reference <- paste(
     "Majid O, Gupta A, Reyderman L, Olivo M, Hussein Z.",
     "Population pharmacometric analyses of eribulin in patients with locally",
@@ -16,8 +16,6 @@ Majid_2014_eribulin_tumor <- function() {
     dosing = "mg",
     concentration = "mm (the observed variable is tumor size, the sum of the longest diameters of the target lesions, not a drug concentration)"
   )
-
-  paper_specific_parameters <- c("lres")
 
   compartmentData <- list(
     tumor_size = list(
@@ -93,26 +91,26 @@ Majid_2014_eribulin_tumor <- function() {
 
   ini({
     # Table 2 (phase 3 data, n = 142), log-transformed tumor sizes, FOCE with interaction.
-    lp <- log(0.0022); label("Tumor growth rate constant KG (1/week)")                                          # Table 2: KG = 0.0022 /week (RSE 21.7%, 95% CI 0.0013-0.0031)
+    lkgrow <- log(0.0022); label("Tumor growth rate constant KG (1/week)")                                          # Table 2: KG = 0.0022 /week (RSE 21.7%, 95% CI 0.0013-0.0031)
     lkkill <- log(0.000017); label("Tumor size-reduction rate constant KD per unit exposure (mL/(ng*h*week))") # Table 2: KD = 0.000017 mL [ng h week]^-1 (RSE 17.9%, 95% CI 0.000011-0.000022)
-    lres <- log(0.025); label("Rate constant for the appearance of resistance lambda (1/week)")                 # Table 2: lambda = 0.025 /week (RSE 43.7%, 95% CI 0.0036-0.047)
+    lkdecay_drug_effect <- log(0.025); label("Rate constant for the appearance of resistance lambda (1/week)")                 # Table 2: lambda = 0.025 /week (RSE 43.7%, 95% CI 0.0036-0.047)
 
     # Clearance model of the population PK analysis (Table 1), held fixed here:
     # the tumor model used 'individual clearance ... predicted by the population
     # PK model' (Methods). Only CL is needed because exposure is dose / CL.
     lcl <- fixed(log(3.11)); label("Eribulin clearance CL at the median covariates (L/h)")                     # Table 1: Theta1CL = 3.11 L/h
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)")                            # Table 1 equation: WGT^0.75
-    e_alb_cl <- fixed(0.946); label("Power exponent of serum albumin on CL (unitless)")                         # Results: exponent = 0.946 (Table 1: 0.95)
-    e_alp_cl <- fixed(-0.209); label("Power exponent of alkaline phosphatase on CL (unitless)")                  # Results: exponent = -0.209 (Table 1: -0.21)
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of total bilirubin on CL (unitless)")                    # Results: exponent = -0.180 (Table 1: -0.18)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)")                            # Table 1 equation: WGT^0.75
+    cov_alb_cl <- fixed(0.946); label("Power exponent of serum albumin on CL (unitless)")                         # Results: exponent = 0.946 (Table 1: 0.95)
+    cov_alp_cl <- fixed(-0.209); label("Power exponent of alkaline phosphatase on CL (unitless)")                  # Results: exponent = -0.209 (Table 1: -0.21)
+    cov_tbili_cl <- fixed(-0.180); label("Power exponent of total bilirubin on CL (unitless)")                    # Results: exponent = -0.180 (Table 1: -0.18)
 
     # Table 2 CVs equal sqrt(omega^2) (3.31 -> 182%, 2.46 -> 157%).
-    etalp ~ 3.31  # Table 2: omega2 KG = 3.31 (RSE 23.7%), CV 182.0%
+    etalkgrow ~ 3.31  # Table 2: omega2 KG = 3.31 (RSE 23.7%), CV 182.0%
     etalkkill ~ 2.46  # Table 2: omega2 KD = 2.46 (RSE 20.8%), CV 157.0%
     etalcl ~ fixed(0.2704)  # Table 1: omega2 CL = 0.27, CV 52.0% -> 0.520^2 (population PK model)
 
-    propSd_tumor_size <- 0.188; label("Proportional residual error on tumor size > 0 mm (fraction)")           # Table 2: sigma2 prop error (tumor > 0 mm) = 0.04 (RSE 16.6%), CV 18.8% -> SD 0.188
-    propSd_tumor_size_zero <- 2.20; label("Proportional residual error on a zero-length tumor measurement (fraction)") # Table 2: sigma2 prop error (tumor = 0 mm) = 4.85 (RSE 20.3%), CV 220.0% -> SD 2.20
+    expSd_tumor_size <- 0.188; label("Residual SD on the log scale, tumor size > 0 mm (unitless)")           # Table 2: sigma2 prop error (tumor > 0 mm) = 0.04 (RSE 16.6%), CV 18.8% -> SD 0.188
+    expSd_tumor_size_zero <- 2.20; label("Residual SD on the log scale, zero-length tumor measurement (unitless)") # Table 2: sigma2 prop error (tumor = 0 mm) = 4.85 (RSE 20.3%), CV 220.0% -> SD 2.20
   })
 
   model({
@@ -120,25 +118,26 @@ Majid_2014_eribulin_tumor <- function() {
     tbili_mgdl <- TBILI / 17.1 # umol/L -> mg/dL
 
     # Individual clearance from the population PK model (L/h).
-    cl <- exp(lcl + etalcl) * (WT / 68.7)^e_wt_cl * (alb_gdl / 4.0)^e_alb_cl * (ALP / 132)^e_alp_cl * (tbili_mgdl / 0.5)^e_tbili_cl
+    cl <- exp(lcl + etalcl) * (WT / 68.7)^cov_wt_cl * (alb_gdl / 4.0)^cov_alb_cl * (ALP / 132)^cov_alp_cl * (tbili_mgdl / 0.5)^cov_tbili_cl
 
     # Per-administration exposure, ng.h/mL: mg / (L/h) = ug.h/mL, x 1000.
     auc_dose <- DOSE_ERIBULINMESYLATE_MG * 1000 / cl
 
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     kkill <- exp(lkkill + etalkkill)
-    res <- exp(lres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect)
 
     # dy/dt = KG * y - KD * Exposure(t) * exp(-lambda * t) * y; y(0) = y0,
     # with t the time since the first dose in weeks.
     tumor_size(0) <- TUM_SLD
-    d/dt(tumor_size) <- p * tumor_size - kkill * auc_dose * exp(-res * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * auc_dose * exp(-kdecay_drug_effect * t) * tumor_size
 
     # Zero-length measurements (only the first one per patient was modelled)
     # carry their own, larger residual error; such records select the second
-    # endpoint (dvid = 2).
+    # endpoint (dvid = 2). The source does not say what value replaced zero
+    # before log transformation; DV must be positive on these records.
     tumor_size_zero <- tumor_size
-    tumor_size ~ prop(propSd_tumor_size)
-    tumor_size_zero ~ prop(propSd_tumor_size_zero)
+    tumor_size ~ lnorm(expSd_tumor_size)
+    tumor_size_zero ~ lnorm(expSd_tumor_size_zero)
   })
 }

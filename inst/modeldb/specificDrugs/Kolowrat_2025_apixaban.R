@@ -303,20 +303,20 @@ Kolowrat_2025_apixaban <- function() {
     # (~25-53 L)'.
     lvc <- log(45.57); label("Apparent volume of distribution V/F (L)")  # Kolowrat 2025 Table 2 final: V/F = 45.57 L (RSE 10.6%, 95% CI 37.11-55.96)
 
-    # Power exponent on (AGE / 77) for CL/F. Applied as (AGE / 77)^e_age_cl
+    # Power exponent on (AGE / 77) for CL/F. Applied as (AGE / 77)^cov_age_cl
     # per the Table 2 note, which is the log-linear continuous-covariate form
     # of Methods 2.3 written multiplicatively. NEGATIVE: apparent clearance
     # decreases with age.
-    e_age_cl <- -1.52; label("Power exponent on (AGE / 77) for CL/F (unitless)")  # Kolowrat 2025 Table 2 final: beta_CL,age = -1.52 (RSE 25%, 95% CI -2.27 to -0.78)
+    cov_age_cl <- -1.52; label("Power exponent on (AGE / 77) for CL/F (unitless)")  # Kolowrat 2025 Table 2 final: beta_CL,age = -1.52 (RSE 25%, 95% CI -2.27 to -0.78)
 
     # Log-scale effect of concomitant amiodarone on CL/F, applied as
-    # exp(e_amio_cl * CONMED_AMIO): the exponent collapses to 0 (factor 1)
+    # exp(cov_amio_cl * CONMED_AMIO): the exponent collapses to 0 (factor 1)
     # without amiodarone and to -0.4 (factor exp(-0.4) = 0.670) with it. The
     # paper reports this coefficient already on the log scale, per the
     # categorical form of Methods 2.3 -- unlike the sibling
     # Morath_2025_apixaban.R, which reports the multiplicative factor 0.679
     # and therefore encodes log(0.679). Both files end up with the same
-    # exp(e_amio_cl * CONMED_AMIO) shape in model().
+    # exp(cov_amio_cl * CONMED_AMIO) shape in model().
     #
     # The encoding is confirmed arithmetically by the paper's own prose:
     # exp(-0.4) = 0.670 is a 33.0% reduction, and the Abstract / Results /
@@ -325,7 +325,7 @@ Kolowrat_2025_apixaban <- function() {
     # same way: exp(-0.66) = 0.517 (48.3% reduction) and exp(-0.13) = 0.878
     # (12.2% reduction). A multiplicative (1 + beta) reading would instead
     # give a 40% reduction and would not reproduce the 12-48% range.
-    e_amio_cl <- -0.4; label("Log of the multiplicative factor on CL/F for concomitant amiodarone (unitless)")  # Kolowrat 2025 Table 2 final: beta_CL,amio = -0.4 (RSE 33.8%, 95% CI -0.66 to -0.13)
+    cov_amio_cl <- -0.4; label("Log of the multiplicative factor on CL/F for concomitant amiodarone (unitless)")  # Kolowrat 2025 Table 2 final: beta_CL,amio = -0.4 (RSE 33.8%, 95% CI -0.66 to -0.13)
 
     # Interindividual variability -- Kolowrat 2025 Table 2 final, IIV rows.
     # IIV was supported on CL/F and V/F but NOT on ka (Results 3.2); the eta
@@ -377,7 +377,7 @@ Kolowrat_2025_apixaban <- function() {
     #    published final equation is 'CL/F_i = 1.5 x (Age/77)^beta_age x
     #    e^(beta_amio x 1_{CAT=1}) x e^(IIV_CL/F_i)' (Kolowrat 2025 Table 2
     #    note), with log-normal IIV applied multiplicatively via exp(etalcl).
-    cl <- exp(lcl + etalcl) * (AGE / 77)^e_age_cl * exp(e_amio_cl * CONMED_AMIO)
+    cl <- exp(lcl + etalcl) * (AGE / 77)^cov_age_cl * exp(cov_amio_cl * CONMED_AMIO)
 
     # No covariate was retained on V/F, but IIV was (Results 3.2).
     vc <- exp(lvc + etalvc)

@@ -115,9 +115,9 @@ Alli_2023_cefazolin <- function() {
     label("Additive residual error on total Cc (mg/L)") # Results, assay error C0 = 1.0 mg/L (total)
     propSd <- 0.1
     label("Proportional residual error on total Cc (fraction)") # Results, assay error C1 = 0.1 (total)
-    addSd_Cu <- 0.1
+    addSd_Cc_unbound <- 0.1
     label("Additive residual error on unbound Cu (mg/L)") # Results, assay error C0 = 0.1 mg/L (unbound)
-    propSd_Cu <- 0.1
+    propSd_Cc_unbound <- 0.1
     label("Proportional residual error on unbound Cu (fraction)") # Results, assay error C1 = 0.1 (unbound)
   })
 
@@ -153,9 +153,9 @@ Alli_2023_cefazolin <- function() {
     # Total plasma concentration from the central compartment; unbound
     # plasma concentration from the unbound-drug compartment.
     Cc <- central / vc
-    Cu <- peripheral2 / vp2
+    Cc_unbound <- peripheral2 / vp2
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu) + combined1()
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound) + combined1()
   })
 }

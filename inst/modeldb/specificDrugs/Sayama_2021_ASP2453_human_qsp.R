@@ -50,20 +50,15 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     "td"
   )
   paper_specific_parameters <- c(
-    "fb",
     "gain_fb1",
     "gain_fb2",
     "gain_fb3",
     "gain_fb4",
-    "kf_mut",
-    "kf_wt",
-    "kprod_fb1",
-    "kprod_fb2",
-    "kprod_fb3",
-    "kprod_fb4",
-    "kr_mut",
-    "kr_wt",
-    "ktd",
+    "k_rasmut_gdp_rasmut_gtp",
+    "k_ras_gdp_ras_gtp",
+    "k_rasmut_gtp_rasmut_gdp",
+    "k_ras_gtp_ras_gdp",
+    "kdelay_s6_growth_signal",
     "lkcentral_tumor",
     "lktumor_central",
     "ras_ss",
@@ -71,7 +66,8 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     "rasmut_ss",
     "rtk1_max",
     "w_erk_s6",
-    "w_ras_pi3k"
+    "w_ras_pi3k",
+    "f_plasma_bound"
   )
 
   compartmentData <- list(
@@ -155,7 +151,7 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     lktumor_central <- fixed(log(0.0051)); label("Tumor-to-blood rate constant k21 before V1/V2 scaling (1/day)") # Table 2 k21 = 0.0051 (assumed equal to the xenograft value)
     lfdepot <- fixed(log(1)); label("Oral bioavailability Fa (fraction)") # Supplement script ASP2453_VirtualClinicalTrial.m: Fa = 1
     v_tumor <- fixed(0.1); label("Tumor volume V2 (L)") # Supplement script ASP2453_VirtualClinicalTrial.m: V2 = 0.1 L (assume 100 mL tumor)
-    fb <- fixed(0.9926); label("Fraction of ASP2453 bound to plasma protein (fraction)") # Table 2 fb = 0.9926 (measured, human plasma)
+    f_plasma_bound <- fixed(0.9926); label("Fraction of ASP2453 bound to plasma protein (fraction)") # Table 2 fb = 0.9926 (measured, human plasma)
     lkon <- fixed(log(5e5)); label("Association rate constant kon of ASP2453 with KRAS G12C-GDP (1/M/s)") # Table 2 kon = 5E+05 (assumed equal to the xenograft value)
     mw <- fixed(747.85); label("ASP2453 molecular weight (g/mol)") # Supplement script ASP2453_VirtualClinicalTrial.m: MW = 747.85 Da
 
@@ -163,10 +159,10 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     ras_ss <- fixed(4.15e-7); label("Steady-state wild-type KRAS concentration RAS_ss (M)") # Table S1 RAS_ss = 4.15E-7 M
     rasmut_ss <- fixed(4.15e-7); label("Steady-state KRAS G12C concentration RASmut_ss (M)") # Table S1 RASmut_ss = 4.15E-7 M
     ras_thalf <- fixed(1); label("KRAS protein half-life (day)") # Table S1 RAS_thalf = 1 day; Table 1 KRAS half-life 24 h
-    kf_wt <- fixed(166); label("Wild-type KRAS-GDP to GTP rate constant per unit RTK1 signal (1/day)") # Table S1 kf_wt = 166
-    kf_mut <- fixed(166); label("KRAS G12C-GDP to GTP rate constant (1/day)") # Table S1 kf_mut = 166
-    kr_wt <- fixed(33.2711); label("Wild-type KRAS-GTP to GDP rate constant (1/day)") # Table S1 kr_wt = 33.2711; Table 1 GTP to GDP half-life 30 min
-    kr_mut <- fixed(33.2711); label("KRAS G12C-GTP to GDP rate constant (1/day)") # Table S1 kr_mut = 33.2711
+    k_ras_gdp_ras_gtp <- fixed(166); label("Wild-type KRAS-GDP to GTP rate constant per unit RTK1 signal (1/day)") # Table S1 kf_wt = 166
+    k_rasmut_gdp_rasmut_gtp <- fixed(166); label("KRAS G12C-GDP to GTP rate constant (1/day)") # Table S1 kf_mut = 166
+    k_ras_gtp_ras_gdp <- fixed(33.2711); label("Wild-type KRAS-GTP to GDP rate constant (1/day)") # Table S1 kr_wt = 33.2711; Table 1 GTP to GDP half-life 30 min
+    k_rasmut_gtp_rasmut_gdp <- fixed(33.2711); label("KRAS G12C-GTP to GDP rate constant (1/day)") # Table S1 kr_mut = 33.2711
 
     # Logic-gate signalling, feedback and tumor growth: Table S1 parameter set
     # 2, the set of virtual patient 1 of the authors' 200-patient virtual
@@ -206,10 +202,10 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     kdeg_fb2 <- fixed(0.869747594); label("Degradation and delay rate constant of SPRY (FB2) deg2 (1/day)") # Table S1 deg2 set 2
     kdeg_fb3 <- fixed(9.997950258); label("Degradation and delay rate constant of cMYC (FB3) deg3 (1/day)") # Table S1 deg3 set 2
     kdeg_fb4 <- fixed(1.003156552); label("Degradation and delay rate constant of AKT-to-cRAF (FB4) deg4 (1/day)") # Table S1 deg4 set 2
-    ktd <- fixed(2); label("Rate constant of the delayed S6 growth signal r5 (1/day)") # Table S1 r5 set 2
+    kdelay_s6_growth_signal <- fixed(2); label("Rate constant of the delayed S6 growth signal r5 (1/day)") # Table S1 r5 set 2
     hill_growth <- fixed(1.965730117); label("Hill coefficient of delayed S6 signal on growth kg (unitless)") # Table S1 kg set 2
     ec50_growth <- fixed(1e-04); label("Half-maximal delayed S6 signal for growth taug (unitless)") # Table S1 taug set 2
-    lp <- fixed(log(0.08532908907)); label("Maximal tumor proliferation rate constant umax (1/day)") # Supplement VPOP.mat phiVPOP row 1 umax (0.1 x the mouse estimate, log-normally randomised)
+    lkgrow_tumor <- fixed(log(0.08532908907)); label("Maximal tumor proliferation rate constant umax (1/day)") # Supplement VPOP.mat phiVPOP row 1 umax (0.1 x the mouse estimate, log-normally randomised)
     lkdeath <- fixed(log(0.02436966663)); label("Tumor death rate constant dmax (1/day)") # Supplement VPOP.mat phiVPOP row 1 dmax (0.2 x the mouse estimate, log-normally randomised)
     tsmax <- fixed(40); label("Maximum relative tumor volume Vmax (unitless)") # Table S1 Vmax set 2
 
@@ -234,7 +230,7 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     # RAS states in nmol/L of tumor volume.
     kon_day <- exp(lkon) * 86400
     ctumor_molar <- tumor_drug / v_tumor * 1e-3 / mw
-    kbind <- kon_day * (1 - fb) * ctumor_molar
+    kbind <- kon_day * (1 - f_plasma_bound) * ctumor_molar
 
     # RAS turnover: kdeg = log(2)/RAS_thalf and synthesis = RAS_ss * kdeg
     # (code rules kdeg_calculation, ksynth_calc, ksynth_mut_calculation).
@@ -250,16 +246,16 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     fb2p <- max(0, fb2)
     fb3p <- max(0, fb3)
     fb4p <- max(0, fb4)
-    ras_tot <- max(0, ras_gtp + rasmut_gtp)
+    ras_total <- max(0, ras_gtp + rasmut_gtp)
     rtk1 <- rtk1_max * (1 - gain_fb3 * fb3p^hill_fb3 / (ec50_fb3^hill_fb3 + fb3p^hill_fb3))
-    raf <- ras_tot^hill_raf / ((ec50_raf * ras_ref)^hill_raf + ras_tot^hill_raf) *
+    raf <- ras_total^hill_raf / ((ec50_raf * ras_ref)^hill_raf + ras_total^hill_raf) *
       (1 - gain_fb2 * fb2p^hill_fb2 / (ec50_fb2^hill_fb2 + fb2p^hill_fb2)) *
       (1 - gain_fb4 * fb4p^hill_fb4 / (ec50_fb4^hill_fb4 + fb4p^hill_fb4))
     rafp <- max(0, raf)
     mek <- rafp^hill_mek / (ec50_mek^hill_mek + rafp^hill_mek)
     erk <- mek^hill_erk / (ec50_erk^hill_erk + mek^hill_erk) *
       (1 - gain_fb1 * fb1p^hill_fb1 / (ec50_fb1^hill_fb1 + fb1p^hill_fb1))
-    pi3k_in <- w_ras_pi3k * ras_tot
+    pi3k_in <- w_ras_pi3k * ras_total
     pi3k <- pi3k_in^hill_pi3k / ((ec50_pi3k * ras_ref)^hill_pi3k + pi3k_in^hill_pi3k)
     akt <- pi3k^hill_akt / (ec50_akt^hill_akt + pi3k^hill_akt)
     s6_in <- max(0, w_erk_s6 * erk + (1 - w_erk_s6) * akt)
@@ -272,13 +268,13 @@ Sayama_2021_ASP2453_human_qsp <- function() {
       kct * central + ktc * tumor_drug
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(tumor_drug) <- kct * central - ktc * tumor_drug -
-      kon_day * (1 - fb) * rasmut_gdp * 1e-9 * tumor_drug
+      kon_day * (1 - f_plasma_bound) * rasmut_gdp * 1e-9 * tumor_drug
 
-    d/dt(ras_gdp) <- ksyn - kdeg * ras_gdp - kf_wt * rtk1 * ras_gdp + kr_wt * ras_gtp
-    d/dt(ras_gtp) <- kf_wt * rtk1 * ras_gdp - kr_wt * ras_gtp - kdeg * ras_gtp
-    d/dt(rasmut_gdp) <- ksyn_mut - kdeg * rasmut_gdp - kf_mut * rasmut_gdp + kr_mut * rasmut_gtp -
+    d/dt(ras_gdp) <- ksyn - kdeg * ras_gdp - k_ras_gdp_ras_gtp * rtk1 * ras_gdp + k_ras_gtp_ras_gdp * ras_gtp
+    d/dt(ras_gtp) <- k_ras_gdp_ras_gtp * rtk1 * ras_gdp - k_ras_gtp_ras_gdp * ras_gtp - kdeg * ras_gtp
+    d/dt(rasmut_gdp) <- ksyn_mut - kdeg * rasmut_gdp - k_rasmut_gdp_rasmut_gtp * rasmut_gdp + k_rasmut_gtp_rasmut_gdp * rasmut_gtp -
       kbind * rasmut_gdp
-    d/dt(rasmut_gtp) <- kf_mut * rasmut_gdp - kr_mut * rasmut_gtp - kdeg * rasmut_gtp
+    d/dt(rasmut_gtp) <- k_rasmut_gdp_rasmut_gtp * rasmut_gdp - k_rasmut_gtp_rasmut_gdp * rasmut_gtp - kdeg * rasmut_gtp
     d/dt(rasmut_gdpi) <- kbind * rasmut_gdp - kdeg * rasmut_gdpi
 
     d/dt(fb1) <- kprod_fb1 * erk - kdeg_fb1 * fb1
@@ -289,8 +285,8 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     d/dt(xfb4) <- kprod_fb4 * pi3k - kdeg_fb4 * xfb4
     d/dt(fb4) <- kdeg_fb4 * xfb4 - kdeg_fb4 * fb4
 
-    d/dt(td) <- ktd * (s6 - td)
-    d/dt(tumor_vol) <- (exp(lp) * growth_signal - exp(lkdeath)) * tumor_vol * (1 - tumor_vol / tsmax)
+    d/dt(td) <- kdelay_s6_growth_signal * (s6 - td)
+    d/dt(tumor_vol) <- (exp(lkgrow_tumor) * growth_signal - exp(lkdeath)) * tumor_vol * (1 - tumor_vol / tsmax)
 
     # Initial conditions of the authors' code (ASP2453_ParameterTable.csv);
     # KRAS states and tumor_vol start at 0.

@@ -254,7 +254,7 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
     # =================================================================
     c_venous <- a_venous / v_venous
     c_arterial <- a_arterial / v_arterial
-    c_arterial_free <- c_arterial * fu
+    c_arterial_unbound <- c_arterial * fu
     c_lung <- a_pulmonary / v_lung
     c_liver <- a_liver / v_liver
     c_kidney <- a_kidney / v_kidney
@@ -282,15 +282,15 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
     d/dt(stomach) <- -kst * stomach # code `RAST = RDOSEoral - Kst*AST`
     d/dt(depot) <- kst * stomach - r_absorb - r_feces # code `RAI = Kst*AST - Ka*AI - Kfeces*AI`
     # Absorbed drug enters the liver directly (no portal or gut tissue).
-    d/dt(a_liver) <- q_liver * (c_arterial_free - cv_liver) + r_absorb - r_met # code `RL`
-    d/dt(a_kidney) <- q_kidney * (c_arterial_free - cv_kidney) - r_renal # code `RK`
-    d/dt(a_muscle) <- q_muscle * (c_arterial_free - cv_muscle) # code `RM`
-    d/dt(a_fat) <- q_fat * (c_arterial_free - cv_fat) # code `RF`
-    d/dt(a_remainder) <- q_remainder * (c_arterial_free - cv_remainder) # code `Rrest`
+    d/dt(a_liver) <- q_liver * (c_arterial_unbound - cv_liver) + r_absorb - r_met # code `RL`
+    d/dt(a_kidney) <- q_kidney * (c_arterial_unbound - cv_kidney) - r_renal # code `RK`
+    d/dt(a_muscle) <- q_muscle * (c_arterial_unbound - cv_muscle) # code `RM`
+    d/dt(a_fat) <- q_fat * (c_arterial_unbound - cv_fat) # code `RF`
+    d/dt(a_remainder) <- q_remainder * (c_arterial_unbound - cv_remainder) # code `Rrest`
     d/dt(a_pulmonary) <- qc * (c_venous - cv_lung) # code `RALu = QC*(CV-CVLu)`
     d/dt(a_venous) <- q_liver * cv_liver + q_kidney * cv_kidney + q_muscle * cv_muscle +
       q_fat * cv_fat + q_remainder * cv_remainder - qc * c_venous # code `RV` (IV dose enters here)
-    d/dt(a_arterial) <- qc * cv_lung - qc * c_arterial_free # code `RA = QC*CVLu - QC*CAfree`
+    d/dt(a_arterial) <- qc * cv_lung - qc * c_arterial_unbound # code `RA = QC*CVLu - QC*CAfree`
     d/dt(a_urine) <- r_renal # code `Aurine = Integ(Rurine)`
     d/dt(a_metabolized) <- r_met # code `Amet = Integ(Rmet)`
     d/dt(a_feces) <- r_feces # code `Afeces = Integ(Rfeces)`

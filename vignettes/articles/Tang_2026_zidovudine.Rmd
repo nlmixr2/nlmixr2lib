@@ -58,11 +58,11 @@ Each value's origin is also recorded as an in-file comment beside its
 | `lkinf_pbmc` (paper `kin`) | 1.22 ng/10^6 cells/uM/h | Table 2 |
 | `lkeff_pbmc` (paper `kout`) | 3.76 1/h | Table 2 |
 | `lkmet_zdvmp` (paper `kO-MP`) | 0.478 1/h | Table 2 |
-| `lkicv` (paper `kMP-O`) | 0.792 1/h | Table 2 |
+| `lk_zdvmp_zdv` (paper `kMP-O`) | 0.792 1/h | Table 2 |
 | `lkmet_zdvdp` (paper `kMP-DP`) | 0.659 1/h | Table 2 |
-| `lkicv_zdvmp` (paper `kDP-MP`) | 1.72 1/h | Table 2 |
+| `lk_zdvdp_zdvmp` (paper `kDP-MP`) | 1.72 1/h | Table 2 |
 | `lkmet_zdvtp` (paper `kDP-TP`) | 3.18 1/h | Table 2 |
-| `lkicv_zdvdp` (paper `kTP-DP`) | 4.62 1/h | Table 2 |
+| `lk_zdvtp_zdvdp` (paper `kTP-DP`) | 4.62 1/h | Table 2 |
 | `eta` variances | `log(1 + CV^2)` with CV 39, 72, 45, 62, 81, 76, 79, 88 % | Table 2 `%CV` column |
 | `propSd_*` | `fixed(0)` | not reported (see Assumptions) |
 | `d/dt(pbmc)` | uptake `kin * Cp`, loss `(kout + kO-MP)`, return `kMP-O * MP` | Figure 1; Eqs. 1-2 (transport and first phosphorylation) |
@@ -358,13 +358,13 @@ sim_ss <- rxode2::rxSolve(mod_typical,
 )
 theta <- rxode2::rxode(mod)$theta
 p <- exp(theta[c(
-  "lkinf_pbmc", "lkeff_pbmc", "lkmet_zdvmp", "lkicv",
-  "lkmet_zdvdp", "lkicv_zdvmp", "lkmet_zdvtp", "lkicv_zdvdp"
+  "lkinf_pbmc", "lkeff_pbmc", "lkmet_zdvmp", "lk_zdvmp_zdv",
+  "lkmet_zdvdp", "lk_zdvdp_zdvmp", "lkmet_zdvtp", "lk_zdvtp_zdvdp"
 )])
 azt_ss <- p[["lkinf_pbmc"]] * cp_const / p[["lkeff_pbmc"]]
-mp_ss <- azt_ss * p[["lkmet_zdvmp"]] / p[["lkicv"]]
-dp_ss <- mp_ss * p[["lkmet_zdvdp"]] / p[["lkicv_zdvmp"]]
-tp_ss <- dp_ss * p[["lkmet_zdvtp"]] / p[["lkicv_zdvdp"]]
+mp_ss <- azt_ss * p[["lkmet_zdvmp"]] / p[["lk_zdvmp_zdv"]]
+dp_ss <- mp_ss * p[["lkmet_zdvdp"]] / p[["lk_zdvdp_zdvmp"]]
+tp_ss <- dp_ss * p[["lkmet_zdvtp"]] / p[["lk_zdvtp_zdvdp"]]
 closed <- c(azt_ss, mp_ss, dp_ss, tp_ss)
 solved <- unlist(sim_ss[sim_ss$time == 100, unname(analyte_cols)])
 

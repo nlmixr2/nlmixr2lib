@@ -80,8 +80,8 @@ in one place for review against the source PDF.
 | `Vp/F` (apparent peripheral volume)                 | 72.8 L         | Table II                       |
 | `Circ0` (baseline ANC)                              | 7.05 x 10^9/L  | Table II, System block         |
 | `MTT` (mean transit time, FIXED)                    | 118 h          | Table II 'MTT 118 Fixed'; ref 30 (Friberg 2002) |
-| `gamma` (feedback exponent)                         | 0.135          | Table II                       |
-| `alpha` (linear drug-effect slope)                  | 0.182 L/mg     | Table II, Drug block; Eq 9     |
+| `pow_feedback` (feedback exponent)                         | 0.135          | Table II                       |
+| `slope` (linear drug-effect slope)                  | 0.182 L/mg     | Table II, Drug block; Eq 9     |
 | `kCirc` (circ elimination rate, FIXED)              | 0.07 1/h       | Methods text + ref 30 (Friberg 2002) |
 | `omega_Qa, omega_Va, omega_Cl/F, omega_Vc/F, omega_Vp/F` (CV %) | 34.1, 17.7, 85.6, 57.9, 23.5 | Table II IIV block |
 | `omega_Circ0, omega_MTT, omega_alpha` (CV %)        | 42.3, 32.8, 141 | Table II IIV block             |
@@ -213,7 +213,7 @@ pk_long <- pk_vpc |>
   )
 
 ggplot(pk_long, aes(hours, Q50)) +
-  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), slope = 0.25, fill = "steelblue") +
   geom_line(colour = "steelblue") +
   facet_wrap(~compartment, scales = "free_y") +
   scale_y_log10() +
@@ -237,9 +237,9 @@ anc_vpc <- sim |>
   dplyr::mutate(day = time / 24)
 
 ggplot(anc_vpc, aes(day, ANC_Q50)) +
-  geom_ribbon(aes(ymin = ANC_Q05, ymax = ANC_Q95), alpha = 0.25, fill = "firebrick") +
+  geom_ribbon(aes(ymin = ANC_Q05, ymax = ANC_Q95), slope = 0.25, fill = "firebrick") +
   geom_line(colour = "firebrick") +
-  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", alpha = 0.4) +
+  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", slope = 0.4) +
   labs(x = "Time (days)", y = "ANC (10^9 cells/L)",
        title = "Replicates Figure 3 lower panel of Valenzuela 2011",
        caption = paste("Dashed lines at ANC = 0.5 (grade 4) and 1.0 (grade 3).",
@@ -286,7 +286,7 @@ sim_f4$day <- sim_f4$time / 24
 ggplot(sim_f4 |> dplyr::filter(time > 0),
        aes(day, ANC, colour = factor(Cperi_init), group = id)) +
   geom_line() +
-  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", alpha = 0.4) +
+  geom_hline(yintercept = c(0.5, 1.0), linetype = "dashed", slope = 0.4) +
   scale_colour_viridis_d(name = "Initial Cperi (mg/L)") +
   labs(x = "Time (days)", y = "ANC (10^9 cells/L)",
        title = "Replicates Figure 4 upper-left panel of Valenzuela 2011",

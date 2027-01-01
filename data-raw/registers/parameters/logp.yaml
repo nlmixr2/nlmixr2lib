@@ -12,5 +12,14 @@ example_models:
 - Bartelink_2022_afatinib_pbpk.R
 - Gulave_2025_morphine_pbpk.R
 - Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R
+former_names:
+- name: logpvo
+  now: logp_olive_oil
+  models: 6
+  step: grandfathered-list
+- name: logpv
+  now: logp_vegetable_oil
+  models: 1
+  step: short-names
 gloss: canonical octanol:water partition coefficient, log10
 section: Paper-named mechanistic parameters

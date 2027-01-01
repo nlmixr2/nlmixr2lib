@@ -91,10 +91,10 @@ Rizk_2018_relebactam <- function() {
     Cc <- central / vc
 
     # Unbound plasma concentration (mg/L); the ELF free fraction is assumed 100%
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Rizk 2018 Eq. 3: C_ELF = kELF * fu,REL * A1 / V1
-    Celf <- kpu_elf * Cu
+    Celf <- kpu_elf * Cc_unbound
 
     Cc ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

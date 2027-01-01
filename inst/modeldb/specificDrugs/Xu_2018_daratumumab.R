@@ -32,7 +32,7 @@ Xu_2018_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (non-IgG MM) -- the typical-value CL is anchored to non-IgG MM; an IgG-MM patient receives the shift factor TPMMCL = 1 + 0.489 (Supplemental Table 5 footnote). Same model-level orientation as Xu_2020_daratumumab and Luo_2021_daratumumab.",
-      notes = "Additive (linear) shift on linear CL: 1 + e_igg_cl * (1 - MM_NIGG), e_igg_cl = 0.489.",
+      notes = "Additive (linear) shift on linear CL: 1 + cov_igg_cl * (1 - MM_NIGG), cov_igg_cl = 0.489.",
       source_name = "TPMM (type of myeloma, IgG versus non-IgG)"
     ),
     SEXF = list(
@@ -40,7 +40,7 @@ Xu_2018_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Additive (linear) shift on V1: SEXV1 = 1 for male and 1 - 0.146 for female (Supplemental Table 5 footnote), encoded as 1 + e_sexf_vc * SEXF.",
+      notes = "Additive (linear) shift on V1: SEXV1 = 1 for male and 1 - 0.146 for female (Supplemental Table 5 footnote), encoded as 1 + cov_sexf_vc * SEXF.",
       source_name = "Sex"
     ),
     FORM_DARATUMUMAB_PHASE3 = list(
@@ -48,7 +48,7 @@ Xu_2018_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (Phase 2 pre-change drug product)",
-      notes = "Additive (linear) shift on linear CL: FORMCL = 1 for the Phase 2 pre-change product and 1 - 0.0505 for the Phase 3 post-change product (Supplemental Table 5 footnote), encoded as 1 + e_form_phase3_cl * FORM_DARATUMUMAB_PHASE3. Set to 1 to simulate the commercial (post-change) material.",
+      notes = "Additive (linear) shift on linear CL: FORMCL = 1 for the Phase 2 pre-change product and 1 - 0.0505 for the Phase 3 post-change product (Supplemental Table 5 footnote), encoded as 1 + cov_form_phase3_cl * FORM_DARATUMUMAB_PHASE3. Set to 1 to simulate the commercial (post-change) material.",
       source_name = "FORM"
     )
   )
@@ -89,16 +89,16 @@ Xu_2018_daratumumab <- function() {
 
     # Parallel Michaelis-Menten elimination with time-decaying Vmax
     lvmax <- log(0.843); label("Baseline maximum velocity of the saturable elimination Vmax (mg/h)") # Supplemental Table 5: Vmax 0.843 mg/hr, RSE 9.8%
-    lkdes <- log(0.0003); label("First-order rate constant for the decrease of Vmax KDES (1/h)") # Supplemental Table 5: KDES 0.0003 1/hr, RSE 17.3%
+    lvmax_exp_kdes <- log(0.0003); label("First-order rate constant for the decrease of Vmax KDES (1/h)") # Supplemental Table 5: KDES 0.0003 1/hr, RSE 17.3%
     lkm <- log(0.305); label("Michaelis-Menten constant KM (ug/mL)") # Supplemental Table 5: KM 0.305 ug/mL, RSE 13.2%
 
     # Covariate effects (Supplemental Table 5 and its TVCL / TVV1 footnote equations)
-    e_wt_cl <- 0.934; label("Power exponent of WT/78.6 on linear CL (unitless)") # Supplemental Table 5: WT on CL 0.934, RSE 9.4%
-    e_alb_cl <- -0.421; label("Power exponent of ALB/37.0 on linear CL (unitless)") # Supplemental Table 5: ALB on CL -0.421, RSE 26.1%
-    e_form_phase3_cl <- -0.0505; label("Additive fractional shift on linear CL for the Phase 3 post-change drug product vs the Phase 2 pre-change reference (fraction)") # Supplemental Table 5: FORM on CL -0.0505, RSE 130.5%
-    e_igg_cl <- 0.489; label("Additive fractional shift on linear CL for IgG MM vs the non-IgG MM reference (fraction)") # Supplemental Table 5: TPMM on CL 0.489, RSE 12.0%
-    e_wt_vc <- 0.525; label("Power exponent of WT/78.6 on V1 (unitless)") # Supplemental Table 5: WT on V1 0.525, RSE 17.2%
-    e_sexf_vc <- -0.146; label("Additive fractional shift on V1 for female sex vs the male reference (fraction)") # Supplemental Table 5: Sex on V1 -0.146, RSE 20.6%
+    cov_wt_cl <- 0.934; label("Power exponent of WT/78.6 on linear CL (unitless)") # Supplemental Table 5: WT on CL 0.934, RSE 9.4%
+    cov_alb_cl <- -0.421; label("Power exponent of ALB/37.0 on linear CL (unitless)") # Supplemental Table 5: ALB on CL -0.421, RSE 26.1%
+    cov_form_phase3_cl <- -0.0505; label("Additive fractional shift on linear CL for the Phase 3 post-change drug product vs the Phase 2 pre-change reference (fraction)") # Supplemental Table 5: FORM on CL -0.0505, RSE 130.5%
+    cov_igg_cl <- 0.489; label("Additive fractional shift on linear CL for IgG MM vs the non-IgG MM reference (fraction)") # Supplemental Table 5: TPMM on CL 0.489, RSE 12.0%
+    cov_wt_vc <- 0.525; label("Power exponent of WT/78.6 on V1 (unitless)") # Supplemental Table 5: WT on V1 0.525, RSE 17.2%
+    cov_sexf_vc <- -0.146; label("Additive fractional shift on V1 for female sex vs the male reference (fraction)") # Supplemental Table 5: Sex on V1 -0.146, RSE 20.6%
 
     # Inter-individual variability. Supplemental Table 5 reports IIV as %CV;
     # converted to log-normal variance with omega^2 = log(CV^2 + 1). No IIV
@@ -106,7 +106,7 @@ Xu_2018_daratumumab <- function() {
     etalcl ~ 0.11246 # Supplemental Table 5: IIV CL 34.5% CV -> log(0.345^2 + 1)
     etalvc ~ 0.11308 # Supplemental Table 5: IIV V1 34.6% CV -> log(0.346^2 + 1)
     etalvmax ~ 0.48106 # Supplemental Table 5: IIV Vmax 78.6% CV -> log(0.786^2 + 1)
-    etalkdes ~ 0.93610 # Supplemental Table 5: IIV KDES 124.5% CV -> log(1.245^2 + 1)
+    etalvmax_exp_kdes ~ 0.93610 # Supplemental Table 5: IIV KDES 124.5% CV -> log(1.245^2 + 1)
 
     # Residual error: 'ADD ERR, additive error term on the log-scale' 32.2 %CV
     # -> log-normal error in nlmixr2.
@@ -120,22 +120,22 @@ Xu_2018_daratumumab <- function() {
     #   TVV1 = 4.40 * (WT/78.6)^0.525 * SEXV1
     #     SEXV1 = 1 (male), 1 - 0.146 (female)
     cl <- exp(lcl + etalcl) *
-      (WT / 78.6)^e_wt_cl *
-      (ALB / 37.0)^e_alb_cl *
-      (1 + e_form_phase3_cl * FORM_DARATUMUMAB_PHASE3) *
-      (1 + e_igg_cl * (1 - MM_NIGG))
+      (WT / 78.6)^cov_wt_cl *
+      (ALB / 37.0)^cov_alb_cl *
+      (1 + cov_form_phase3_cl * FORM_DARATUMUMAB_PHASE3) *
+      (1 + cov_igg_cl * (1 - MM_NIGG))
     vc <- exp(lvc + etalvc) *
-      (WT / 78.6)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF)
+      (WT / 78.6)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF)
     vp <- exp(lvp)
     q <- exp(lq)
     vmax <- exp(lvmax + etalvmax)
-    kdes <- exp(lkdes + etalkdes)
+    vmax_exp_kdes <- exp(lvmax_exp_kdes + etalvmax_exp_kdes)
     km <- exp(lkm)
 
     # Vmax decays mono-exponentially from its baseline at rate KDES; t is the
     # time since the first daratumumab dose (dose the first infusion at t = 0).
-    vmax_t <- vmax * exp(-kdes * t)
+    vmax_t <- vmax * exp(-vmax_exp_kdes * t)
 
     Cc <- central / vc
 

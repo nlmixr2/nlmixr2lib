@@ -56,7 +56,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llambda")
+  paper_specific_parameters <- c("lada_total")
 
   compartmentData <- list(
     central = list(
@@ -109,14 +109,14 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     # modellib('Li_2025_modakafuspAlfa') and the vignette Errata.
     lcl     <- log(0.0553 * 24); label("Linear clearance of unbound drug from the central compartment (L/day)")      # Li 2025 Table 2: CL = 0.0553 (%RSE 8.97), tabulated as "L/day" but in fact L/h; x24 for the day time base
     lvc     <- log(5.08)     ; label("Central volume of distribution for a 80.8 kg patient (L)")                     # Li 2025 Table 2: Vc coefficient for a typical 80.8 kg patient = 5.08 L (%RSE 6.44)
-    e_wt_vc <- 0.509         ; label("Power exponent on (WT/80.8) for the central volume (unitless)")                # Li 2025 Table 2: Vc-weight exponent = 0.509 (%RSE 30.4); Table 2 footnote b
+    cov_wt_vc <- 0.509         ; label("Power exponent on (WT/80.8) for the central volume (unitless)")                # Li 2025 Table 2: Vc-weight exponent = 0.509 (%RSE 30.4); Table 2 footnote b
     lq      <- log(0.137 * 24); label("Intercompartmental clearance (L/day)")                                        # Li 2025 Table 2: Q = 0.137 (%RSE 16.4), tabulated as "L/day" but in fact L/h; x24 for the day time base
     lvp     <- log(4.01)     ; label("Peripheral volume of distribution (L)")                                        # Li 2025 Table 2: Vp = 4.01 L (%RSE 16.7)
     lvmax   <- log(4.77 * 24); label("Maximum rate of Michaelis-Menten elimination (nmol/day)")                      # Li 2025 Table 2: Vmax = 4.77 nmol/h (%RSE 13.6); x24 for the day time base
     lkm     <- log(1.26)     ; label("Unbound drug concentration producing half of Vmax (nM)")                       # Li 2025 Table 2: KM = 1.26 nM (%RSE 40.0). The PK-PD control stream hardcodes LTVKM = 0.229, i.e. exp(0.229) = 1.257 nM, confirming the Table 2 value.
 
-    lrtot_ada            <- log(1.35)  ; label("Total ADA target pool at a log3 ADA titer of 4, i.e. a reciprocal titer of 81 (nM)")  # Li 2025 Table 2: Rtot,ADA coefficient for ADA titer of 81 = 1.35 nM (%RSE 118)
-    e_ada_titer_rtot_ada <- 0.412      ; label("Power exponent on (titer/81) for the total ADA pool (unitless)")                      # Li 2025 Table 2: Rtot,ADA-Titer power = 0.412 (%RSE 4.29), also hardcoded as 0.412 in the PK-PD control stream. Table 2 footnote c prints 4.12, a decimal-point error falsified by Figure S5.
+    lada_total            <- log(1.35)  ; label("Total ADA target pool at a log3 ADA titer of 4, i.e. a reciprocal titer of 81 (nM)")  # Li 2025 Table 2: Rtot,ADA coefficient for ADA titer of 81 = 1.35 nM (%RSE 118)
+    cov_ada_titer_ada_total <- 0.412      ; label("Power exponent on (titer/81) for the total ADA pool (unitless)")                      # Li 2025 Table 2: Rtot,ADA-Titer power = 0.412 (%RSE 4.29), also hardcoded as 0.412 in the PK-PD control stream. Table 2 footnote c prints 4.12, a decimal-point error falsified by Figure S5.
     lkon_ada             <- fixed(log(3.6 * 24))    ; label("ADA association rate constant (1/(nM*day))")                            # Li 2025 Table 2: kon,ADA = 3.6 1/(nM*h), literature value from Chen 2016 (reference 14); x24
     lkoff_ada_max        <- fixed(log(3600 * 24))   ; label("ADA dissociation rate constant at the reference log3 titer of 4 (1/day)")  # Li 2025 Table 2: koff,ADA,max = 3600 1/h, literature value from Chen 2016 (reference 14); x24
     lkoff_ada_min        <- fixed(log(0.036 * 24))  ; label("ADA dissociation rate constant as the ADA titer approaches infinity (1/day)")  # Li 2025 Table 2: koff,ADA,min = 0.036 1/h, literature value from Chen 2016 (reference 14); x24
@@ -128,9 +128,9 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     # and are divided by 7 for the day time base, mirroring the source
     # stream's own "/24/7" conversion from weeks to its hourly time base.
     lrbase      <- log(17.4)        ; label("Baseline serum M-protein at a serum albumin of 36 g/L (g/L)")                    # Li 2025 Table 3: MP0 coefficient = 17.4 g/L (%RSE 4.40); Table 3 footnote a
-    e_alb_rbase <- -2.74            ; label("Power exponent on (ALB/36) for the baseline serum M-protein (unitless)")         # Li 2025 Table 3: ALB0 effect coefficient on MP0 = -2.74 (%RSE 28.7); Table 3 footnote a: TVMP0 = 17.4 * (ALB/3.6)^-2.74 with albumin in g/dL, equivalently (ALB/36) with albumin in g/L
-    lp          <- log(0.0303 / 7)  ; label("First-order serum M-protein growth rate constant (1/day)")                       # Li 2025 Table 3: kg = 0.0303 1/week (%RSE 18.5); /7 for the day time base
-    llambda     <- log(0.0568 / 7)  ; label("First-order rate constant for the appearance of resistance to treatment (1/day)")# Li 2025 Table 3: kr = 0.0568 1/week (%RSE 61.2); /7 for the day time base
+    cov_alb_rbase <- -2.74            ; label("Power exponent on (ALB/36) for the baseline serum M-protein (unitless)")         # Li 2025 Table 3: ALB0 effect coefficient on MP0 = -2.74 (%RSE 28.7); Table 3 footnote a: TVMP0 = 17.4 * (ALB/3.6)^-2.74 with albumin in g/dL, equivalently (ALB/36) with albumin in g/L
+    lkgrow          <- log(0.0303 / 7)  ; label("First-order serum M-protein growth rate constant (1/day)")                       # Li 2025 Table 3: kg = 0.0303 1/week (%RSE 18.5); /7 for the day time base
+    lk_resistance_on     <- log(0.0568 / 7)  ; label("First-order rate constant for the appearance of resistance to treatment (1/day)")# Li 2025 Table 3: kr = 0.0568 1/week (%RSE 61.2); /7 for the day time base
     lkkill_max   <- log(0.816 / 7)   ; label("Maximal serum M-protein kill rate constant (1/day)")                             # Li 2025 Table 3: kkill,max = 0.816 1/week (%RSE 42.6); /7 for the day time base
     lec50       <- log(447)         ; label("Unbound modakafusp alfa concentration producing half of kkill,max (ng/mL)")      # Li 2025 Table 3: EC50 = 447 ng/mL (%RSE 48.0), on the unbound-drug driver
 
@@ -142,15 +142,15 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     etalq        ~ 2.84   ; label("IIV variance on log Q")                 # Li 2025 Table 2: omega^2 for Q = 2.84 (402% CV)
     etalvp       ~ 1.04   ; label("IIV variance on log Vp")                # Li 2025 Table 2: omega^2 for Vp = 1.04 (135% CV)
     etalvmax     ~ 1.14   ; label("IIV variance on log Vmax")              # Li 2025 Table 2: omega^2 for Vmax = 1.14 (146% CV)
-    etalrtot_ada ~ 1.63   ; label("IIV variance on log Rtot,ADA")          # Li 2025 Table 2: omega^2 for Rtot,ADA = 1.63 (203% CV)
+    etalada_total ~ 1.63   ; label("IIV variance on log Rtot,ADA")          # Li 2025 Table 2: omega^2 for Rtot,ADA = 1.63 (203% CV)
 
     # ---- PD-layer inter-individual variability (Li 2025 Table 3). EC50 and
     # kkill,max were estimated as a 2x2 block; Table 3 footnote b gives the
     # covariance, which reproduces the printed correlation coefficient:
     # -0.374 / sqrt(1.57 * 1.11) = -0.283.
     etalrbase    ~ 0.343  ; label("IIV variance on log MP0")               # Li 2025 Table 3: omega^2 for MP0 = 0.343 (63.9% CV, %RSE 28.7)
-    etalp        ~ 1.01   ; label("IIV variance on log kg")                # Li 2025 Table 3: omega^2 for kg = 1.01 (132% CV, %RSE 29.9)
-    etallambda   ~ 1.25   ; label("IIV variance on log kr")                # Li 2025 Table 3: omega^2 for kr = 1.25 (157% CV, %RSE > 100)
+    etalkgrow        ~ 1.01   ; label("IIV variance on log kg")                # Li 2025 Table 3: omega^2 for kg = 1.01 (132% CV, %RSE 29.9)
+    etalk_resistance_on   ~ 1.25   ; label("IIV variance on log kr")                # Li 2025 Table 3: omega^2 for kr = 1.25 (157% CV, %RSE > 100)
     etalec50 + etalkkill_max ~ c(1.57,
                                 -0.374, 1.11)                              # Li 2025 Table 3: omega^2 for EC50 = 1.57 (195% CV) and for kkill,max = 1.11 (143% CV); footnote b covariance = -0.374 (174% RSE, correlation -0.282)
 
@@ -169,7 +169,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     # ---- PK layer (see modellib('Li_2025_modakafuspAlfa') for the annotated
     # version of these lines).
     cl      <- exp(lcl + etalcl)
-    vc      <- exp(lvc + etalvc) * (WT / 80.8)^e_wt_vc
+    vc      <- exp(lvc + etalvc) * (WT / 80.8)^cov_wt_vc
     q       <- exp(lq + etalq)
     vp      <- exp(lvp + etalvp)
     vmax    <- exp(lvmax + etalvmax)
@@ -183,17 +183,17 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     kel_ada    <- exp(lkel_ada)
     koff_max   <- exp(lkoff_ada_max)
     koff_min   <- exp(lkoff_ada_min)
-    rtot_ada   <- adaOn * exp(lrtot_ada + etalrtot_ada) * (3^ADA_TITER / 81)^e_ada_titer_rtot_ada
+    ada_total   <- adaOn * exp(lada_total + etalada_total) * (3^ADA_TITER / 81)^cov_ada_titer_ada_total
     koff_ada   <- koff_min * exp(log(koff_max / koff_min) * exp(-kdecay_ada * (ADA_TITER - 4)))
 
     cp         <- central / vc
     mmElim     <- vmax * cp / (km + cp)
-    adaFree    <- adaOn * (rtot_ada - complex)
+    ada_unbound    <- adaOn * (ada_total - complex)
 
     d/dt(central)     <- k21 * peripheral1 - (kel + k12) * central - mmElim -
-      kon_ada * central * adaFree + koff_ada * complex * vc
+      kon_ada * central * ada_unbound + koff_ada * complex * vc
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(complex)     <- kon_ada * cp * adaFree - koff_ada * complex - kel_ada * complex
+    d/dt(complex)     <- kon_ada * cp * ada_unbound - koff_ada * complex - kel_ada * complex
 
     # Unbound modakafusp alfa on the assay scale; this is the PD driver.
     # Li 2025 Results preferred the unbound driver over total drug and over a
@@ -204,9 +204,9 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     #   dMP/dt = kg*MP - kkill,max * exp(-kr*t) * (Cp/(EC50 + Cp)) * MP
     # The exponential term is the Claret time-dependent loss of drug effect as
     # resistance develops, so t is time since the start of treatment.
-    mp0      <- exp(lrbase + etalrbase) * (ALB / 36)^e_alb_rbase
-    kg       <- exp(lp + etalp)
-    kr       <- exp(llambda + etallambda)
+    mp0      <- exp(lrbase + etalrbase) * (ALB / 36)^cov_alb_rbase
+    kg       <- exp(lkgrow + etalkgrow)
+    kr       <- exp(lk_resistance_on + etalk_resistance_on)
     kkill_max <- exp(lkkill_max + etalkkill_max)
     ec50     <- exp(lec50 + etalec50)
 

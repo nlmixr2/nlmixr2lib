@@ -62,8 +62,8 @@ Aoyama_2017_meloxicam_pkpd <- function() {
     ld1_s1s1 <- log(2.99); label("Zero-order input duration DT (= first-order lag), CYP2C9*1/*1 group (h)") # Table 3 'DT (h)' *1/*1 2.99 (RSE 0.140%); footnote 'tlag = DT'
     ld1_s1s13 <- log(2.96); label("Zero-order input duration DT (= first-order lag), CYP2C9*1/*13 group (h)") # Table 3 'DT (h)' *1/*13 2.96 (RSE 0.242%)
     # Table 3 reports F, the ZERO-order fraction; logitffo = logit(1 - F).
-    logitffo_s1s1 <- qlogis(1 - 0.653); label("Logit of the first-order dose fraction 1 - F, CYP2C9*1/*1 group (unitless)") # Table 3 'F' *1/*1 0.653 (RSE 2.25%)
-    logitffo_s1s13 <- qlogis(1 - 0.713); label("Logit of the first-order dose fraction 1 - F, CYP2C9*1/*13 group (unitless)") # Table 3 'F' *1/*13 0.713 (RSE 8.79%)
+    logitf_first_order_s1s1 <- qlogis(1 - 0.653); label("Logit of the first-order dose fraction 1 - F, CYP2C9*1/*1 group (unitless)") # Table 3 'F' *1/*1 0.653 (RSE 2.25%)
+    logitf_first_order_s1s13 <- qlogis(1 - 0.713); label("Logit of the first-order dose fraction 1 - F, CYP2C9*1/*13 group (unitless)") # Table 3 'F' *1/*13 0.713 (RSE 8.79%)
 
     # PD shared by both groups (Eq. 7; Table 3).
     lkout <- log(0.912); label("First-order loss rate constant of percent serum TXB2 generation kout (1/h)") # Table 3 'kout (/h)' 0.912 (RSE 17.2%)
@@ -84,7 +84,7 @@ Aoyama_2017_meloxicam_pkpd <- function() {
     vp <- exp(lvp_s1s1 * (1 - s13) + lvp_s1s13 * s13)
     ka <- exp(lka_s1s1 * (1 - s13) + lka_s1s13 * s13)
     d1 <- exp(ld1_s1s1 * (1 - s13) + ld1_s1s13 * s13)
-    ffo <- expit(logitffo_s1s1 * (1 - s13) + logitffo_s1s13 * s13)
+    ffo <- expit(logitf_first_order_s1s1 * (1 - s13) + logitf_first_order_s1s13 * s13)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -2,7 +2,9 @@ names:
 - prob_stomatitis
 role: Probability (0..1) that a patient experiences stomatitis of any CTCAE grade,
   in a static landmark exposure-safety logistic model. The any-grade sibling of `prob_stomatitis_grade2`.
-example_models: Tang_2026_datopotamab_stomatitis.R
+example_models:
+- Tang_2026_datopotamab_stomatitis.R
+- Gupta_2022b_mobocertinib_stomatitis.R
 notes: A probability output in `[0, 1]`; follows the `prob_<endpoint>` shape. An any-grade
   event is not mutually exclusive with the grade 2 or worse event, so `prob_stomatitis
   >= prob_stomatitis_grade2` should hold for the same patient when both come from

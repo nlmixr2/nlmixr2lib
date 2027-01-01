@@ -73,7 +73,7 @@ str(mod_ui$population)
 | Units | dose mg, concentration ug/L (= ng/mL) | Methods; Table 4 |
 
 The covariate column is `RENALIMP_SEV = 1 - GRP`; the healthy-volunteer
-multiplier is applied as `e_healthy_fdepot^(1 - RENALIMP_SEV)`, which is
+multiplier is applied as `cov_healthy_fdepot^(1 - RENALIMP_SEV)`, which is
 the published equation with the published value.
 
 # Virtual cohort

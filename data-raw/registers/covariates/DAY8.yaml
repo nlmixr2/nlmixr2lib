@@ -1,7 +1,7 @@
 names:
 - DAY8
 type: binary
-scope: specific
+scope: general
 units: (binary)
 description: 'Binary within-subject landmark indicator: 1 = the observation falls
   on day 8 of treatment, 0 = the observation falls on day 1 of treatment. Time-varying
@@ -9,9 +9,15 @@ description: 'Binary within-subject landmark indicator: 1 = the observation fall
   first dosing day and the second intensive-sampling day of a first-in-human dose-escalation
   study.'
 reference_category: 0 (day 1 of treatment).
-example_models: Mukker_2026_tuvusertib_HR.R
-notes: 'Specific scope because the day-8 landmark is the DDRiver Solid Tumors 301
-  Part A1 second intensive PK-ECG sampling day, not a mechanistic threshold. Distinct
+example_models:
+- Mukker_2026_tuvusertib_HR.R
+- vandenBrink_2018_quinpirole_rat.R
+notes: 'General scope since the day-8 landmark now spans two unrelated studies and
+  species with the same day-8-versus-day-1 meaning: the DDRiver Solid Tumors 301 Part
+  A1 second intensive PK-ECG sampling day (Mukker 2026), and the day-8 repeat-treatment
+  experiment of van den Brink 2018, where it gates step changes in the neuroendocrine
+  PD parameters (ACTH baseline and release, prolactin baseline and placebo extent,
+  TSH baseline and potency) between the first and the eighth day of quinpirole. Distinct
   from `DAY4` and `DAY14` (same landmark-indicator family, different cutoffs and different
   source pharmacology), from `OCC` / `ooc<n>` (which carry per-occasion `eta` slots
   rather than a typical-value step), and from `CYCLE` (a dose-number counter, not

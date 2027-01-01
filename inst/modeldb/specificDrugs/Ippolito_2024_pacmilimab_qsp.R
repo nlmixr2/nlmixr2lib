@@ -42,7 +42,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
   vignette <- "Ippolito_2024_pacmilimab_qsp"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -56,15 +56,17 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     "k_cl_apd1",
     "k_cl_apdl1",
     "k_vas_deg",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_actla4",
-    "koff_ctla4_cd80",
-    "koff_pd1_apd1",
-    "koff_pdl1_apdl1",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "kc_nabp",
+    "k_unmask_probody",
+    "f_cvg_out",
+    "k_m1p0_tcr_nonsignal",
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   population <- list(
@@ -103,11 +105,11 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     avogadro_per_nmol <- fixed(6.0221409e+14); label("Avogadro constant (molecule/nmol)")  # physical constant; bridges the nanomole-denominated rate constants to the molecule-denominated surface densities
 
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Ippolito Table S2 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # Ippolito Table S2 (cell = 1 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # Ippolito Table S2 (day = 1 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # Ippolito Table S2 (cell = 1 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # Ippolito Table S2 (day = 1 day)
     vol_cell <- fixed(2.57244078451e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on cancer cell... (L/cell)")  # Ippolito Table S2 (vol_cell = 2572.44078451444 micrometer^3/cell)
     vol_tcell <- fixed(1.750157098e-13); label("Average volume of T cells Volume of a T cell calculated based on the average T cell d... (L/cell)")  # Ippolito Table S2 (vol_Tcell = 175.015709799539 micrometer^3/cell)
-    ve_t <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Ippolito Table S2 (Ve_T = 0.37 dimensionless)
+    void_frac_tumor <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Ippolito Table S2 (Ve_T = 0.37 dimensionless)
     k_c1_growth <- fixed(0.0075); label("Cancer cell growth rate (Ryu 2014, PMID: 24895040; Desai 2006, PMID: 16489089) (1/day)")  # Ippolito Table S2 (k_C1_growth = 0.0075 1/day)
     k_k_g <- fixed(3.9); label("Tumour vasculature growth rate (Desai 2006, PMID: 16489089) (1/day)")  # Ippolito Table S2 (k_K_g = 3.9 1/day)
     k_k_d <- fixed(0.0023); label("Tumour vasculature inhibition rate (Desai 2006, PMID: 16489089; Hahnfeldt 1999, PMID:... (1/day)")  # Ippolito Table S2 (k_K_d = 0.0023 1/day)
@@ -140,7 +142,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015, PMID: 259... (nmol/cell/day)")  # Ippolito Table S2 (k_IL2_sec = 3e-05 nanomole/cell/h)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID: 25430770) (nM)")  # Ippolito Table S2 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID: 3116143) (nM)")  # Ippolito Table S2 (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N0 = 2 dimensionless)
     n_costim <- fixed(3); label("numer of activated T cell generation by co-stimulatory signaling only (Marchingo 2014... (unitless)")  # Ippolito Table S2 (N_costim = 3 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8.5); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N_IL2_CD4 = 8.5 dimensionless)
@@ -162,7 +164,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_nt1_pro <- fixed(3.2e+08); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Ippolito Table S2 (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (cell)")  # Ippolito Table S2 (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Ippolito Table S2 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Ippolito Table S2 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Ippolito Table S2 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Ippolito Table S2 (k_C_T1 = 0.9 1/day)
     k_t_c <- fixed(1.2); label("Dependence of Teff killing rate on Teff/C ratio (Robertson-Tessi 2012, PMID: 22051568) (unitless)")  # Ippolito Table S2 (K_T_C = 1.2 dimensionless)
     k_t_treg <- fixed(11); label("Dependence of Teff killing rate on Teff/Treg ratio (Robertson-Tessi 2012, PMID: 22051... (unitless)")  # Ippolito Table S2 (K_T_Treg = 11 dimensionless)
@@ -172,13 +174,13 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death(Marino and Kirschner 2004, PMID: 15038983) (1/day)")  # Ippolito Table S2 (k_mAPC_death = 0.02 1/day)
     apc0_t <- fixed(4e+08); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC equal t... (cell/L)")  # Ippolito Table S2 (APC0_T = 4e+05 cell/milliliter)
     apc0_ln <- fixed(1.2e+09); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)- div... (cell/L)")  # Ippolito Table S2 (APC0_LN = 1200000 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_c = 2 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c0 = 1e-09 molarity)
-    c50 <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984,... (nmol/cell)")  # Ippolito Table S2 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMID: 7... (unitless)")  # Ippolito Table S2 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kout = 28.8 1/day)
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Ippolito Table S2 (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Ippolito Table S2 (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_P0_deg = 17.28 1/day)
@@ -195,9 +197,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Ippolito Table S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p0_TCR_off = 1 1/second)
     k_m1p0_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p0_TCR_p = 1 1/second)
-    phi_m1p0_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p0_TCR = 0.09 1/second)
+    k_m1p0_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Ippolito Table S2 (N_M1p0_TCR = 10 dimensionless)
-    tcr_p0_tot <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p0_tot = 103.813080670361 molecule/micrometer^2)
+    tcr_p0_total <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p0_tot = 103.813080670361 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Ippolito Table S2 (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Ippolito Table S2 (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_P1_deg = 17.28 1/day)
@@ -210,37 +212,37 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_m1p1_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Ippolito Table S2 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Ippolito Table S2 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
+    tcr_p1_total <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(5.04e+08); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (1/(nM*dm*day))")  # Ippolito Table S2 (kon_PD1_PDL1 = 0.0583333333333333 1/(micromolarity*nanometer*second))
     q_P_aPD1 <- fixed(0.791424); label("Volumetric flow rate of aPD1 between central and peripheral compartment(Ahamadi 2016,... (L/day)")  # Ippolito Table S2 (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Volumetric flow rate of aPD1 between central and tumor compartment(Wang 2019, PMID: 3... (L/day)")  # Ippolito Table S2 (q_T_aPD1 = 8.52e-05 milliliter/second)
     q_lymph_node_apd1 <- fixed(0.0002808); label("Volumetric flow rate of aPD1 between central and TDLN compartment(Meijer 2017, PMID: ... (L/day)")  # Ippolito Table S2 (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996, PMID: 8... (1/day)")  # Ippolito Table S2 (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment(Ahamadi 2016, PMID: 27863186) (L/day)")  # Ippolito Table S2 (k_cl_aPD1 = 0.315 liter/day)
-    gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamad... (unitless)")  # Ippolito Table S2 (gamma_C_aPD1 = 0.698 dimensionless)
-    gamma_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment(Aha... (unitless)")  # Ippolito Table S2 (gamma_P_aPD1 = 0.0789 dimensionless)
-    gamma_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coughlin... (unitless)")  # Ippolito Table S2 (gamma_T_aPD1 = 0.522 dimensionless)
-    gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019... (unitless)")  # Ippolito Table S2 (gamma_LN_aPD1 = 0.2 dimensionless)
+    f_volume_available_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamad... (unitless)")  # Ippolito Table S2 (gamma_C_aPD1 = 0.698 dimensionless)
+    f_volume_available_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment(Aha... (unitless)")  # Ippolito Table S2 (gamma_P_aPD1 = 0.0789 dimensionless)
+    f_volume_available_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coughlin... (unitless)")  # Ippolito Table S2 (gamma_T_aPD1 = 0.522 dimensionless)
+    f_volume_available_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019... (unitless)")  # Ippolito Table S2 (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aPDL1 <- fixed(0.75168); label("Volumetric flow rate of aPDL1 between central and peripheral compartment(Stroh 2017, ... (L/day)")  # Ippolito Table S2 (q_P_aPDL1 = 8.7e-06 liter/second)
     q_T_aPDL1 <- fixed(0.00736128); label("Volumetric flow rate of aPDL1 between central and tumor compartment(Wang 2019, PMID: ... (L/day)")  # Ippolito Table S2 (q_T_aPDL1 = 8.52e-05 milliliter/second)
     q_lymph_node_apdl1 <- fixed(0.0002808); label("Volumetric flow rate of aPDL1 between central and TDLN compartment(Meijer 2017, PMID:... (L/day)")  # Ippolito Table S2 (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996, PMID: ... (1/day)")  # Ippolito Table S2 (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.324); label("Clearance rate of aPDL1 from central compartment(Stroh 2017, PMID: 27981577) (L/day)")  # Ippolito Table S2 (k_cl_aPDL1 = 0.324 liter/day)
-    gamma_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh... (unitless)")  # Ippolito Table S2 (gamma_C_aPDL1 = 0.61 dimensionless)
-    gamma_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartment(St... (unitless)")  # Ippolito Table S2 (gamma_P_aPDL1 = 0.068 dimensionless)
-    gamma_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Coughli... (unitless)")  # Ippolito Table S2 (gamma_T_aPDL1 = 0.522 dimensionless)
-    gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 201... (unitless)")  # Ippolito Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
+    f_volume_available_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh... (unitless)")  # Ippolito Table S2 (gamma_C_aPDL1 = 0.61 dimensionless)
+    f_volume_available_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartment(St... (unitless)")  # Ippolito Table S2 (gamma_P_aPDL1 = 0.068 dimensionless)
+    f_volume_available_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Coughli... (unitless)")  # Ippolito Table S2 (gamma_T_aPDL1 = 0.522 dimensionless)
+    f_volume_available_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 201... (unitless)")  # Ippolito Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
     q_P_aCTLA4 <- fixed(0.4605984); label("Volumetric flow rate of aCTLA4 between central and peripheral compartment(Wang 2014, ... (L/day)")  # Ippolito Table S2 (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Volumetric flow rate of aCTLA4 between central and tumor compartment(Wang 2019, PMID:... (L/day)")  # Ippolito Table S2 (q_T_aCTLA4 = 8.52e-05 milliliter/second)
     q_lymph_node_actla4 <- fixed(0.0002808); label("Volumetric flow rate of aCTLA4 between central and TDLN compartment(Meijer 2017, PMID... (L/day)")  # Ippolito Table S2 (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 1996, PMID:... (1/day)")  # Ippolito Table S2 (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment(Wang 2014, PMID: 24737343) (L/day)")  # Ippolito Table S2 (k_cl_aCTLA4 = 0.3276 liter/day)
-    gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang... (unitless)")  # Ippolito Table S2 (gamma_C_aCTLA4 = 0.794 dimensionless)
-    gamma_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartment(W... (unitless)")  # Ippolito Table S2 (gamma_P_aCTLA4 = 0.062 dimensionless)
-    gamma_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Coughl... (unitless)")  # Ippolito Table S2 (gamma_T_aCTLA4 = 0.522 dimensionless)
-    gamma_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wang 20... (unitless)")  # Ippolito Table S2 (gamma_LN_aCTLA4 = 0.2 dimensionless)
+    f_volume_available_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang... (unitless)")  # Ippolito Table S2 (gamma_C_aCTLA4 = 0.794 dimensionless)
+    f_volume_available_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartment(W... (unitless)")  # Ippolito Table S2 (gamma_P_aCTLA4 = 0.062 dimensionless)
+    f_volume_available_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Coughl... (unitless)")  # Ippolito Table S2 (gamma_T_aCTLA4 = 0.522 dimensionless)
+    f_volume_available_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wang 20... (unitless)")  # Ippolito Table S2 (gamma_LN_aCTLA4 = 0.2 dimensionless)
     k_out_pdl1 <- fixed(50000); label("Expression rate of PDL1 on tumor cells (Mimura 2018, PMID: 29034543) (molecule/day)")  # Ippolito Table S2 (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells (Hsu 2018, PMID: 30442814) (1/day)")  # Ippolito Table S2 (k_in_PDL1 = 1 1/day)
     r_pdl1_ifng <- fixed(6); label("Number of folds increase of PDL1 expression by IFNg (Shin 2017, PMID: 27903500) (unitless)")  # Ippolito Table S2 (r_PDL1_IFNg = 6 dimensionless)
@@ -263,9 +265,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     koff_ctla4_cd86 <- fixed(449280); label("koff of CTLA4-CD86 binding calculated based on the measured kd and kon (Jansson 2005,... (1/day)")  # Ippolito Table S2 (koff_CTLA4_CD86 = 5.2 1/second)
     koff_cd80_pdl1 <- fixed(518745.6); label("koff of CD80-PDL1 binding calculated based on the measured kd and kon (Jansson 2005, ... (1/day)")  # Ippolito Table S2 (koff_CD80_PDL1 = 6.004 1/second)
     koff_ctla4_actla4 <- fixed(602.25984); label("koff of CTLA4-aCTLA4 binding calculated based on the measured kd and kon (Wang 2014, ... (1/day)")  # Ippolito Table S2 (koff_CTLA4_aCTLA4 = 0.0069706 1/second)
-    chi_pd1_apd1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PD1_aPD1 = 33.3333330953227 1/nanometer)
-    chi_pdl1_apdl1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PDL1_aPDL1 = 33.3333330953227 1/nanometer)
-    chi_ctla4_actla4 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_CTLA4_aCTLA4 = 33.3333330953227 1/nanometer)
+    crossarm_efficiency_pd1_apd1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PD1_aPD1 = 33.3333330953227 1/nanometer)
+    crossarm_efficiency_pdl1_apdl1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PDL1_aPDL1 = 33.3333330953227 1/nanometer)
+    crossarm_efficiency_ctla4_actla4 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_CTLA4_aCTLA4 = 33.3333330953227 1/nanometer)
     pd1_50 <- fixed(6e+10); label("PD1/PDL1 concentration for half-maximal T cell inactivation (estimated) (molecules/dm^2)")  # Ippolito Table S2 (PD1_50 = 6 molecule/micrometer^2)
     n_pd1 <- fixed(2); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (estimated) (unitless)")  # Ippolito Table S2 (n_PD1 = 2 dimensionless)
     cd28_cd8x_50 <- fixed(2e+12); label("CD28-CD80/CD28-CD86 concentration for half-maximal T cell co-estimulation (estimated) (molecules/dm^2)")  # Ippolito Table S2 (CD28_CD8X_50 = 200 molecule/micrometer^2)
@@ -336,7 +338,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     il10_50_phago <- fixed(0.27); label("Half-maximal IL-10 level for phagocytosis by macrophage (Bian 2016, PMID: 27578867) (nM)")  # Ippolito Table S2 (IL10_50_phago = 270 picomolarity)
     k_mac_c <- fixed(1); label("Association coefficient for macrophage and cancer cell (Gardner 2020, PMID: 33209523) (unitless)")  # Ippolito Table S2 (K_Mac_C = 1 dimensionless)
     keq_unmasking <- fixed(0.00571428571429); label("Probody unmasking equilibrium constant (Stroh 2019, PMID: 31250966) (unitless)")  # Ippolito Table S2 (K_M = 0.00571428571428571 dimensionless)
-    k_o <- fixed(1002.24); label("Probody unmasking rate (Stroh 2019, PMID: 31250966) (1/day)")  # Ippolito Table S2 (k_o = 0.0116 1/second)
+    k_unmask_probody <- fixed(1002.24); label("Probody unmasking rate (Stroh 2019, PMID: 31250966) (1/day)")  # Ippolito Table S2 (k_o = 0.0116 1/second)
     kon_cd80_cd80 <- fixed(1699200); label("kon of CD80 self-association (Ikemizu 2000, PMID: 10661405) (1/(nM*dm*day))")  # Wang 2022 Table S2 (absent from Ippolito Table S2) (kon_CD80_CD80 = 0.000196666666666667 1/(micromolarity*nanometer*second))
     koff_cd80_cd80 <- fixed(866.592); label("koff of CD80 self-association calculated based on the measured kd and kon (Ikemizu 20... (1/day)")  # Wang 2022 Table S2 (absent from Ippolito Table S2) (koff_CD80_CD80 = 0.01003 1/second)
 
@@ -356,11 +358,11 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     m_syn_T_APC <- vol_syn_t_apc
     m_syn_M_C <- vol_syn_m_c
     p_k_cell_clear <- k_cell_clear
-    p_cell <- cell
-    p_day <- day
+    p_cell <- unit_cell
+    p_day <- unit_day
     p_vol_cell <- vol_cell
     p_vol_Tcell <- vol_tcell
-    p_Ve_T <- ve_t
+    p_Ve_T <- void_frac_tumor
     p_k_C1_growth <- k_c1_growth
     p_k_K_g <- k_k_g
     p_k_K_d <- k_k_d
@@ -393,7 +395,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_IL2_sec <- k_il2_sec
     p_IL2_50 <- il2_50
     p_IL2_50_Treg <- il2_50_treg
-    p_N0 <- n0
+    p_N0 <- n_generations_tcr
     p_N_costim <- n_costim
     p_N_IL2_CD8 <- n_il2_cd8
     p_N_IL2_CD4 <- n_il2_cd4
@@ -415,7 +417,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_nT1_pro <- k_nt1_pro
     p_K_nT1_pro <- km_nt1_pro
     p_k_nT1_death <- k_nt1_death
-    p_k_T1 <- k_t1
+    p_k_T1 <- kdeath_tcell_exhaustion
     p_k_C_T1 <- k_c_t1
     p_K_T_C <- k_t_c
     p_K_T_Treg <- k_t_treg
@@ -425,13 +427,13 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_mAPC_death <- k_mapc_death
     p_APC0_T <- apc0_t
     p_APC0_LN <- apc0_ln
-    p_k_c <- k_c
+    p_k_c <- kdeg_cytokine
     p_c0 <- c0
-    p_c50 <- c50
+    p_c50 <- ec50_apc_maturation
     p_DAMPs <- damps
     p_n_sites_APC <- n_sites_apc
-    p_kin <- kin
-    p_kout <- kout
+    p_kin <- kint_mhc
+    p_kout <- kexternalization_mhc
     p_k_P0_up <- k_p0_up
     p_k_xP0_deg <- k_xp0_deg
     p_k_P0_deg <- k_antigen0_deg
@@ -448,9 +450,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_M1p0_TCR_on <- k_m1p0_tcr_on
     p_k_M1p0_TCR_off <- k_m1p0_tcr_off
     p_k_M1p0_TCR_p <- k_m1p0_tcr_p
-    p_phi_M1p0_TCR <- phi_m1p0_tcr
+    p_phi_M1p0_TCR <- k_m1p0_tcr_nonsignal
     p_N_M1p0_TCR <- n_m1p0_tcr
-    p_TCR_p0_tot <- tcr_p0_tot
+    p_TCR_p0_total <- tcr_p0_total
     p_k_P1_up <- k_p1_up
     p_k_xP1_deg <- k_xp1_deg
     p_k_P1_deg <- k_antigen1_deg
@@ -463,37 +465,37 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_M1p1_TCR_on <- k_m1p1_tcr_on
     p_k_M1p1_TCR_off <- k_m1p1_tcr_off
     p_k_M1p1_TCR_p <- k_m1p1_tcr_p
-    p_phi_M1p1_TCR <- phi_m1p1_tcr
+    p_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
     p_N_M1p1_TCR <- n_m1p1_tcr
-    p_TCR_p1_tot <- tcr_p1_tot
+    p_TCR_p1_total <- tcr_p1_total
     p_kon_PD1_PDL1 <- kon_pd1_pdl1
     p_q_P_aPD1 <- q_P_aPD1
     p_q_T_aPD1 <- q_T_aPD1
     p_q_LN_aPD1 <- q_lymph_node_apd1
     p_q_LD_aPD1 <- q_LD_aPD1
     p_k_cl_aPD1 <- k_cl_apd1
-    p_gamma_C_aPD1 <- gamma_c_apd1
-    p_gamma_P_aPD1 <- gamma_p_apd1
-    p_gamma_T_aPD1 <- gamma_t_apd1
-    p_gamma_LN_aPD1 <- gamma_ln_apd1
+    p_gamma_C_aPD1 <- f_volume_available_c_apd1
+    p_gamma_P_aPD1 <- f_volume_available_p_apd1
+    p_gamma_T_aPD1 <- f_volume_available_t_apd1
+    p_gamma_LN_aPD1 <- f_volume_available_ln_apd1
     p_q_P_aPDL1 <- q_P_aPDL1
     p_q_T_aPDL1 <- q_T_aPDL1
     p_q_LN_aPDL1 <- q_lymph_node_apdl1
     p_q_LD_aPDL1 <- q_LD_aPDL1
     p_k_cl_aPDL1 <- k_cl_apdl1
-    p_gamma_C_aPDL1 <- gamma_c_apdl1
-    p_gamma_P_aPDL1 <- gamma_p_apdl1
-    p_gamma_T_aPDL1 <- gamma_t_apdl1
-    p_gamma_LN_aPDL1 <- gamma_ln_apdl1
+    p_gamma_C_aPDL1 <- f_volume_available_c_apdl1
+    p_gamma_P_aPDL1 <- f_volume_available_p_apdl1
+    p_gamma_T_aPDL1 <- f_volume_available_t_apdl1
+    p_gamma_LN_aPDL1 <- f_volume_available_ln_apdl1
     p_q_P_aCTLA4 <- q_P_aCTLA4
     p_q_T_aCTLA4 <- q_T_aCTLA4
     p_q_LN_aCTLA4 <- q_lymph_node_actla4
     p_q_LD_aCTLA4 <- q_LD_aCTLA4
     p_k_cl_aCTLA4 <- k_cl_actla4
-    p_gamma_C_aCTLA4 <- gamma_c_actla4
-    p_gamma_P_aCTLA4 <- gamma_p_actla4
-    p_gamma_T_aCTLA4 <- gamma_t_actla4
-    p_gamma_LN_aCTLA4 <- gamma_ln_actla4
+    p_gamma_C_aCTLA4 <- f_volume_available_c_actla4
+    p_gamma_P_aCTLA4 <- f_volume_available_p_actla4
+    p_gamma_T_aCTLA4 <- f_volume_available_t_actla4
+    p_gamma_LN_aCTLA4 <- f_volume_available_ln_actla4
     p_k_out_PDL1 <- k_out_pdl1
     p_k_in_PDL1 <- k_in_pdl1
     p_r_PDL1_IFNg <- r_pdl1_ifng
@@ -516,9 +518,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_koff_CTLA4_CD86 <- koff_ctla4_cd86
     p_koff_CD80_PDL1 <- koff_cd80_pdl1
     p_koff_CTLA4_aCTLA4 <- koff_ctla4_actla4
-    p_Chi_PD1_aPD1 <- chi_pd1_apd1
-    p_Chi_PDL1_aPDL1 <- chi_pdl1_apdl1
-    p_Chi_CTLA4_aCTLA4 <- chi_ctla4_actla4
+    p_Chi_PD1_aPD1 <- crossarm_efficiency_pd1_apd1
+    p_Chi_PDL1_aPDL1 <- crossarm_efficiency_pdl1_apdl1
+    p_Chi_CTLA4_aCTLA4 <- crossarm_efficiency_ctla4_actla4
     p_PD1_50 <- pd1_50
     p_n_PD1 <- n_pd1
     p_CD28_CD8X_50 <- cd28_cd8x_50
@@ -589,7 +591,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_IL10_50_phago <- il10_50_phago
     p_K_Mac_C <- k_mac_c
     p_K_M <- keq_unmasking
-    p_k_o <- k_o
+    p_k_o <- k_unmask_probody
     p_kon_CD80_CD80 <- kon_cd80_cd80
     p_koff_CD80_CD80 <- koff_cd80_cd80
     p_k_cvg <- k_cvg
@@ -719,7 +721,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     x_syn_M_C_CD80m <- q_syn_M_C_CD80m/m_syn_M_C
     C_total <- 0 * p_cell + x_V_T_C1 + x_V_T_C2   # Wang 2022 Table S5 rule 2
     T_total <- 0 * p_cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # Wang 2022 Table S5 rule 3
-    T_total_LN <- 0 * p_cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Wang 2022 Table S5 rule 4
+    T_LN_total <- 0 * p_cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Wang 2022 Table S5 rule 4
     C_max <- x_V_T_K   # Wang 2022 Table S5 rule 6
     Tregs_ <- x_V_T_T0   # Wang 2022 Table S5 rule 7
     H_APC <- p_n_sites_APC * x_V_LN_mAPC/(p_n_sites_APC * x_V_LN_mAPC + x_V_LN_nT0 * p_n_T0_clones + p_cell)   # Wang 2022 Table S5 rule 10
@@ -897,8 +899,8 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     v213 <- p_k_TGFb_Msec * x_V_T_Mac_M2   # R213 Secretion of TGFb by macrophage in tumor
     v214 <- p_k_vas_Msec * x_V_T_Mac_M2   # R214 Secretion of angiogenic factor by macrophage in tumor
     v215 <- p_k_IL10_sec * x_V_T_Mac_M2   # R215 Secretion of IL-10 by macrophage in tumor
-    pTCR_p0_MHC_tot <- p_k_M1p0_TCR_off/(p_k_M1p0_TCR_off + p_phi_M1p0_TCR) * (p_k_M1p0_TCR_p/(p_k_M1p0_TCR_off + p_k_M1p0_TCR_p))^p_N_M1p0_TCR * (0.5 * (x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_tot + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on - p_TCR_p0_tot * sqrt(((x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_tot + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on)/p_TCR_p0_tot)^2 - 4 * x_A_s_M1p0/p_n_T0_clones/p_TCR_p0_tot)))   # Wang 2022 Table S5 rule 13
-    pTCR_p1_MHC_tot <- p_k_M1p1_TCR_off/(p_k_M1p1_TCR_off + p_phi_M1p1_TCR) * (p_k_M1p1_TCR_p/(p_k_M1p1_TCR_off + p_k_M1p1_TCR_p))^p_N_M1p1_TCR * (0.5 * (x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_tot + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on - p_TCR_p1_tot * sqrt(((x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_tot + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on)/p_TCR_p1_tot)^2 - 4 * x_A_s_M1p1/p_n_T1_clones/p_TCR_p1_tot)))   # Wang 2022 Table S5 rule 15
+    pTCR_p0_MHC_total <- p_k_M1p0_TCR_off/(p_k_M1p0_TCR_off + p_phi_M1p0_TCR) * (p_k_M1p0_TCR_p/(p_k_M1p0_TCR_off + p_k_M1p0_TCR_p))^p_N_M1p0_TCR * (0.5 * (x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_total + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on - p_TCR_p0_total * sqrt(((x_A_s_M1p0/p_n_T0_clones + p_TCR_p0_total + p_k_M1p0_TCR_off/p_k_M1p0_TCR_on)/p_TCR_p0_total)^2 - 4 * x_A_s_M1p0/p_n_T0_clones/p_TCR_p0_total)))   # Wang 2022 Table S5 rule 13
+    pTCR_p1_MHC_total <- p_k_M1p1_TCR_off/(p_k_M1p1_TCR_off + p_phi_M1p1_TCR) * (p_k_M1p1_TCR_p/(p_k_M1p1_TCR_off + p_k_M1p1_TCR_p))^p_N_M1p1_TCR * (0.5 * (x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_total + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on - p_TCR_p1_total * sqrt(((x_A_s_M1p1/p_n_T1_clones + p_TCR_p1_total + p_k_M1p1_TCR_off/p_k_M1p1_TCR_on)/p_TCR_p1_total)^2 - 4 * x_A_s_M1p1/p_n_T1_clones/p_TCR_p1_total)))   # Wang 2022 Table S5 rule 15
     H_PD1_C1 <- ((x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PD1_PDL2)/p_PD1_50)^p_n_PD1/(((x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PD1_PDL2)/p_PD1_50)^p_n_PD1 + 1)   # Wang 2022 Table S5 rule 27
     H_CD28_C1 <- ((x_syn_T_C1_CD28_CD80 + x_syn_T_C1_CD28_CD86 + 2 * x_syn_T_C1_CD28_CD80_CD28 + x_syn_T_C1_PDL1_CD80_CD28)/p_CD28_CD8X_50)^p_n_CD28_CD8X/(((x_syn_T_C1_CD28_CD80 + x_syn_T_C1_CD28_CD86 + 2 * x_syn_T_C1_CD28_CD80_CD28 + x_syn_T_C1_PDL1_CD80_CD28)/p_CD28_CD8X_50)^p_n_CD28_CD8X + 1)   # Wang 2022 Table S5 rule 28
     H_PD1_APC <- ((x_syn_T_APC_PD1_PDL1 + x_syn_T_APC_PD1_PDL2)/p_PD1_50)^p_n_PD1/(((x_syn_T_APC_PD1_PDL1 + x_syn_T_APC_PD1_PDL2)/p_PD1_50)^p_n_PD1 + 1)   # Wang 2022 Table S5 rule 39
@@ -1028,8 +1030,8 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     x_V_T_CCL2 <- q_V_T_CCL2/vol_V_T
     x_V_T_IL12 <- q_V_T_IL12/vol_V_T
     x_V_T_IL10 <- q_V_T_IL10/vol_V_T
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot + p_p0_50)   # Wang 2022 Table S5 rule 14
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot + p_p1_50)   # Wang 2022 Table S5 rule 16
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total + p_p0_50)   # Wang 2022 Table S5 rule 14
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total + p_p1_50)   # Wang 2022 Table S5 rule 16
     N_aTh <- p_N0 + p_N_costim * H_CD28_APC + p_N_IL2_CD4 * x_V_LN_IL2/(p_IL2_50 + x_V_LN_IL2)   # Wang 2022 Table S5 rule 43
     H_Mac_C <- 1 - (1 - H_SIRPa) * (1 - H_PD1_M)   # Wang 2022 Table S5 rule 63
     N_aT <- p_N0 + p_N_costim * H_CD28_APC + p_N_IL2_CD8 * x_V_LN_IL2/(p_IL2_50 + x_V_LN_IL2)   # Wang 2022 Table S5 rule 8

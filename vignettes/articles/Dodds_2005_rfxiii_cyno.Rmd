@@ -115,14 +115,14 @@ ev_ss     <- obs_a2(rxode2::et(times_ss, cmt = "A2"))
 sim_ss    <- rxode2::rxSolve(mod_typical, ev_ss)
 
 ss_ranges <- sapply(
-  sim_ss[, c("A2", "A2B2", "B", "total_a2_assay", "a2b2_assay", "b_assay")],
+  sim_ss[, c("A2", "A2B2", "B", "a2_assay_total", "a2b2_assay", "b_assay")],
   function(x) c(min = min(x), max = max(x), span = max(x) - min(x))
 )
 knitr::kable(signif(ss_ranges, 6),
              caption = "Numerical range of each state and output over 28 days of undosed simulation. All spans should sit at LSODA integrator precision (~1e-7 absolute / ~1e-6 relative).")
 
 ss_rel <- sapply(
-  sim_ss[, c("A2", "A2B2", "B", "total_a2_assay", "a2b2_assay", "b_assay")],
+  sim_ss[, c("A2", "A2B2", "B", "a2_assay_total", "a2b2_assay", "b_assay")],
   function(x) (max(x) - min(x)) / max(abs(x))
 )
 stopifnot(all(ss_rel < 1e-5))
@@ -134,7 +134,7 @@ The steady-state baseline values from Equations 4-6 (typical-value) are reported
 ss_vals <- data.frame(
   species = c("A2 (dimer)", "A2B2 (tetramer)", "B (monomer)"),
   amount_mg_per_kg = signif(c(sim_ss$A2[1], sim_ss$A2B2[1], sim_ss$B[1]), 4),
-  assay_reading_mg_per_L = signif(c(sim_ss$total_a2_assay[1],
+  assay_reading_mg_per_L = signif(c(sim_ss$a2_assay_total[1],
                                     sim_ss$a2b2_assay[1],
                                     sim_ss$b_assay[1]), 4)
 )
@@ -219,11 +219,11 @@ ev_single <- rxode2::et() |>
 sim_single <- rxode2::rxSolve(mod_typical, ev_single) |> as.data.frame()
 
 sim_single_long <- sim_single |>
-  dplyr::select(time, total_a2_assay, a2b2_assay, b_assay) |>
+  dplyr::select(time, a2_assay_total, a2b2_assay, b_assay) |>
   tidyr::pivot_longer(-time, names_to = "assay", values_to = "conc_mg_L") |>
   dplyr::mutate(
     assay = factor(assay,
-                   levels = c("total_a2_assay", "a2b2_assay", "b_assay"),
+                   levels = c("a2_assay_total", "a2b2_assay", "b_assay"),
                    labels = c("Total A2 assay (A2 + A2B2)",
                               "A2B2 tetramer assay",
                               "Free B assay")))
@@ -248,11 +248,11 @@ ev_multi <- rxode2::et() |>
 sim_multi <- rxode2::rxSolve(mod_typical, ev_multi) |> as.data.frame()
 
 sim_multi_long <- sim_multi |>
-  dplyr::select(time, total_a2_assay, a2b2_assay, b_assay) |>
+  dplyr::select(time, a2_assay_total, a2b2_assay, b_assay) |>
   tidyr::pivot_longer(-time, names_to = "assay", values_to = "conc_mg_L") |>
   dplyr::mutate(
     assay = factor(assay,
-                   levels = c("total_a2_assay", "a2b2_assay", "b_assay"),
+                   levels = c("a2_assay_total", "a2b2_assay", "b_assay"),
                    labels = c("Total A2 assay (A2 + A2B2)",
                               "A2B2 tetramer assay",
                               "Free B assay")))
@@ -287,8 +287,8 @@ sim_vpc <- rxode2::rxSolve(mod, ev_vpc) |> as.data.frame()
 
 vpc_long <- sim_vpc |>
   dplyr::filter(time > 0) |>
-  dplyr::select(id, time, total_a2_assay, a2b2_assay, b_assay) |>
-  tidyr::pivot_longer(c(total_a2_assay, a2b2_assay, b_assay),
+  dplyr::select(id, time, a2_assay_total, a2b2_assay, b_assay) |>
+  tidyr::pivot_longer(c(a2_assay_total, a2b2_assay, b_assay),
                       names_to = "assay", values_to = "conc_mg_L") |>
   dplyr::group_by(time, assay) |>
   dplyr::summarise(
@@ -299,7 +299,7 @@ vpc_long <- sim_vpc |>
   ) |>
   dplyr::mutate(
     assay = factor(assay,
-                   levels = c("total_a2_assay", "a2b2_assay", "b_assay"),
+                   levels = c("a2_assay_total", "a2b2_assay", "b_assay"),
                    labels = c("Total A2 assay (A2 + A2B2)",
                               "A2B2 tetramer assay",
                               "Free B assay")))
@@ -319,7 +319,7 @@ ggplot(vpc_long, aes(time, Q50)) +
 # Assumptions and deviations
 
 * **No subject-level covariates.** The published paper does not report any covariate effects in the final model. Body weight is baked into the mg/kg parameterisation throughout (Dodds 2005, Population/Statistical Model: "Many of the parameters described so far are, by construction, weight normalized."). The `covariateData` list is therefore empty.
-* **Paper-specific compartment and parameter names.** The state variables `A2`, `A2B2`, `B` and the structural parameters `ke_*`, `inf_*`, `vt_dimer`, `v_tetramer`, `v_monomer`, `k_assoc` are paper-mechanistic and do not match the canonical `central` / `peripheral` / `ka` / `cl` / `vc` family used by classical popPK models. Compartments are declared via `paper_specific_compartments` so `checkModelConventions()` accepts them. The structural parameter names follow the lowercase snake-case convention recommended for endogenous / mechanistic models in `inst/references/parameter-names.md`.
+* **Paper-specific compartment and parameter names.** The state variables `A2`, `A2B2`, `B` and the structural parameters `ke_*`, `inf_*`, `vt_dimer`, `v_tetramer`, `v_monomer`, `k_assoc` are paper-mechanistic and do not match the canonical `central` / `peripheral` / `ka` / `cl` / `vc` family used by classical popPK models. Compartments are declared via `paper_specific_compartments` so `checkModelConventions()` accepts them. The structural parameter names follow the lowercase snake-case convention recommended for endogenous / mechanistic models in `data-raw/registers/parameters/`.
 * **Dose unit is mg/kg, not mg.** Because every model parameter is weight-normalised, the dosing event `amt` must be in mg/kg (the body mass of the animal cancels through the system and never appears explicitly). The `units$dosing` field flags this; users must NOT multiply by body weight when constructing event tables.
 * **Single subjects share the same typical SS pre-dose baseline.** Per-subject baseline variability is implicit through the IIV on the three elimination rate constants (which moves the steady-state values via Equations 4-6 when an individual's `ke_*` differ from the typical values).
 * **IIV is log-normal.** The paper reports between-subject variances as NONMEM Omega values with units `%^2`, with BSV computed as `sqrt(variance) x 100%`. We encode them as variances on the log-scale eta (`ke_i = exp(lke + eta_i)`), which is the standard NONMEM exponential-IIV parameterisation. The reported BSV column (25.1%, 16.4%, 38.9%) equals `sqrt(0.0629)`, `sqrt(0.0268)`, `sqrt(0.151)`.

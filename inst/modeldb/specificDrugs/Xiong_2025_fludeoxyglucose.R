@@ -31,12 +31,7 @@ Xiong_2025_fludeoxyglucose <- function() {
   # paper-mechanistic phosphorylated 18F-FDG-6-phosphate compartment (Cp) in liver
   # or HCC tissue.
   paper_specific_compartments <- c("liver_fdg6p")
-  paper_specific_parameters <- c(
-    "kdephos_liver_hcc",
-    "kdephos_liver_norm",
-    "kphos_liver_hcc",
-    "kphos_liver_norm"
-  )
+  paper_specific_parameters <- c("kdephos_liver_hcc", "kdephos_liver_norm", "kphos_liver_hcc", "kphos_liver_norm")
 
   units <- list(
     time = "min",
@@ -171,7 +166,7 @@ Xiong_2025_fludeoxyglucose <- function() {
     label("Hexokinase phosphorylation rate constant k3, normal liver tissue (1/min)") # Table 1 DPMO-BO 'Liver tissues' k3 = 0.005 +/- 0.016 1/min
     kdephos_liver_norm <- fixed(0.168)
     label("Glucose-6-phosphatase dephosphorylation rate constant k4, normal liver tissue (1/min)") # Table 1 DPMO-BO 'Liver tissues' k4 = 0.168 +/- 0.065 1/min
-    fha_norm <- fixed(0.293)
+    f_hepatic_artery_norm <- fixed(0.293)
     label("Hepatic arterial blood-flow fraction fa, normal liver tissue (fraction)") # Table 1 DPMO-BO 'Liver tissues' fa = 29.3 +/- 18.1 % (0.293)
     fvasc_liver_norm <- fixed(0.024)
     label("Fractional blood volume vb, normal liver tissue (fraction)") # Table 1 DPMO-BO 'Liver tissues' vb = 0.024 +/- 0.012
@@ -185,7 +180,7 @@ Xiong_2025_fludeoxyglucose <- function() {
     label("Hexokinase phosphorylation rate constant k3, HCC lesion (1/min)") # Table 1 DPMO-BO 'HCC' k3 = 0.04 +/- 0.069 1/min
     kdephos_liver_hcc <- fixed(0.11)
     label("Glucose-6-phosphatase dephosphorylation rate constant k4, HCC lesion (1/min)") # Table 1 DPMO-BO 'HCC' k4 = 0.11 +/- 0.088 1/min
-    fq_hepatic_artery_hcc <- fixed(0.824)
+    f_hepatic_artery_hcc <- fixed(0.824)
     label("Hepatic arterial blood-flow fraction fa, HCC lesion (fraction)") # Table 1 DPMO-BO 'HCC' fa = 82.4 +/- 20.6 % (0.824)
     fvasc_liver_hcc <- fixed(0.062)
     label("Fractional blood volume vb, HCC lesion (fraction)") # Table 1 DPMO-BO 'HCC' vb = 0.062 +/- 0.059
@@ -209,7 +204,7 @@ Xiong_2025_fludeoxyglucose <- function() {
     keff_liver <- sel_norm * keff_liver_norm + TUMTP_HCC * keff_liver_hcc
     kphos_liver <- sel_norm * kphos_liver_norm + TUMTP_HCC * kphos_liver_hcc
     kdephos_liver <- sel_norm * kdephos_liver_norm + TUMTP_HCC * kdephos_liver_hcc
-    fha <- sel_norm * fha_norm + TUMTP_HCC * fq_hepatic_artery_hcc
+    fha <- sel_norm * f_hepatic_artery_norm + TUMTP_HCC * f_hepatic_artery_hcc
     fvasc_liver <- sel_norm * fvasc_liver_norm + TUMTP_HCC * fvasc_liver_hcc
 
     # Eq. 1: dual-input total blood 18F-FDG concentration Ci(t).

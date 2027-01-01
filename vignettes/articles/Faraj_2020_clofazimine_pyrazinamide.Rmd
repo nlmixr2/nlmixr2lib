@@ -85,7 +85,7 @@ consolidate the provenance of all equations and parameters.
 | `etalka` | `0.353^2` (0.1246) | Table 1 IIV ka = 35.3% CV (95.3% RSE, 38.3% shrinkage) |
 | `etaiov_fdepot_1..5` | `0.438^2` (0.1918) | Table 1 IOV F = 43.8% CV (26.1% RSE); Supp. Text 2 & 4 (5 occasions) |
 | `propSd` | `0.139` | Table 1 proportional residual error = 13.9% CV (0.08% RSE) |
-| `lndk` (`NDslope`) | `log(1.63)` L/(mg*day) | Table 1 CLO exposure-response (11.5% RSE, 90% CI 1.306-2.05) |
+| `lkkill_nonmultiplying` (`NDslope`) | `log(1.63)` L/(mg*day) | Table 1 CLO exposure-response (11.5% RSE, 90% CI 1.306-2.05) |
 | `lbmax` (`Bmax`, CLO) | `log(0.06e9)` CFU/mL | Table 1 CLO arm (35.1% RSE, 90% CI 0.03e9-0.10e9) |
 | `etalbmax` | `1.33^2` (1.7689) | Table 1 CLO Bmax IIV = 133% CV (13.7% RSE); Supp. Text 4 initial 1.73 |
 | `addSd_log_cfu` | `sqrt(1.28^2 + 0.49^2)` (1.371) | Table 1 CLO `eps_add` = 128% + `eps_repl` = 49%; Supp. Text 4 `$ERROR` |
@@ -100,16 +100,16 @@ consolidate the provenance of all equations and parameters.
 | `lvc` (`V/F`, 48 kg female) | `fixed(log(29))` L | Supp. Text 1 `$THETA(2)` (Wilkins 2006, fixed) |
 | `lka` (`ka`, fast absorber) | `fixed(log(3.56))` 1/h | Supp. Text 1 `$THETA(3)` (`KA1`); Results unimodal fast absorber |
 | `ld1` (`D1`) | `fixed(log(0.290))` h | Supp. Text 1 `$THETA(6)` (zero-order release duration) |
-| `e_wt_cl` | `fixed(0.0545)` L/(h*kg) | Supp. Text 1 `$THETA(10)` (`TVCL = 3.42 + 0.0545*(WT - 48)`) |
-| `e_wt_vc` | `fixed(0.433)` L/kg | Supp. Text 1 `$THETA(9)` (`TVV = 29 + 0.433*(WT - 48) + 4.55*SEX`) |
-| `e_sex_vc` | `fixed(4.55)` L | Supp. Text 1 `$THETA(11)` (`SEX = 1` male -> `1 - SEXF`) |
+| `cov_wt_cl` | `fixed(0.0545)` L/(h*kg) | Supp. Text 1 `$THETA(10)` (`TVCL = 3.42 + 0.0545*(WT - 48)`) |
+| `cov_wt_vc` | `fixed(0.433)` L/kg | Supp. Text 1 `$THETA(9)` (`TVV = 29 + 0.433*(WT - 48) + 4.55*SEX`) |
+| `cov_sex_vc` | `fixed(4.55)` L | Supp. Text 1 `$THETA(11)` (`SEX = 1` male -> `1 - SEXF`) |
 | `etalcl + etalvc` | `fixed(c(0.0351, 0.01, 0.0251))` | Supp. Text 1 `$OMEGA BLOCK(2)` |
 | `etald1` | `fixed(0.957)` | Supp. Text 1 `$OMEGA` IIV D1 |
 | `etaiov_cl_1..5` | `fixed(0.0238)` | Supp. Text 1 `$OMEGA BLOCK(1)` IOV CL/F (5 occasions) |
 | `etaiov_ka_1..5` | `fixed(0.623)` | Supp. Text 1 `$OMEGA BLOCK(1)` IOV ka (5 occasions) |
 | `addSd` | `fixed(1.89)` mg/L | Supp. Text 1 `$THETA(4)` combined2 additive error |
 | `propSd` | `fixed(0.0907)` | Supp. Text 1 `$THETA(5)` combined2 proportional error |
-| `lsdk` (`SDslope`) | `log(0.02)` L/(mg*day) | Table 1 PZA exposure-response (30.6% RSE, 90% CI 0.01-0.04) |
+| `lkkill_slow_multiplying` (`SDslope`) | `log(0.02)` L/(mg*day) | Table 1 PZA exposure-response (30.6% RSE, 90% CI 0.01-0.04) |
 | `lbmax` (`Bmax`, PZA) | `log(0.08e9)` CFU/mL | Table 1 PZA arm (54.7% RSE, 90% CI 0.04e9-0.20e9) |
 | `etalbmax` | `2.17^2` (4.7089) | Table 1 PZA Bmax IIV = 217% CV (16.3% RSE) |
 | `addSd_log_cfu` | `sqrt(0.985^2 + 0.39^2)` (1.059) | Table 1 PZA `eps_add` = 98.5% + `eps_repl` = 39%; Supp. Text 3 `$ERROR` |
@@ -120,13 +120,13 @@ consolidate the provenance of all equations and parameters.
 
 | Parameter | Value | Source location |
 |---|---|---|
-| `lkg` (`kG`) | `fixed(log(0.206))` 1/day | Table 1; Supp. Text 3 & 4 |
-| `lkfn` (`kFN`) | `fixed(log(8.98e-7))` 1/day | Table 1 (Supp. Text 3 & 4 use `8.97e-7`) |
-| `lksn` (`kSN`) | `fixed(log(0.186))` 1/day | Table 1; Supp. Text 3 & 4 |
-| `lksf` (`kSF`) | `fixed(log(0.0145))` 1/day | Table 1; Supp. Text 3 & 4 |
-| `lkns` (`kNS`) | `fixed(log(0.00123))` 1/day | Table 1; Supp. Text 3 & 4 (`N -> S`) |
-| `lkfslin` (`kFSlin`) | `fixed(log(0.00166))` 1/day^2 | Table 1; Supp. Text 3 & 4 |
-| `lf0` (`F0`) | `fixed(log(4.11))` CFU/mL | Table 1 (Supp. Text 3 & 4 use `4.1`) |
+| `lkgrow` (`kG`) | `fixed(log(0.206))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lk_fast_nonm` (`kFN`) | `fixed(log(8.98e-7))` 1/day | Table 1 (Supp. Text 3 & 4 use `8.97e-7`) |
+| `lk_slow_nonm` (`kSN`) | `fixed(log(0.186))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lk_slow_fast` (`kSF`) | `fixed(log(0.0145))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lk_nonm_slow` (`kNS`) | `fixed(log(0.00123))` 1/day | Table 1; Supp. Text 3 & 4 (`N -> S`) |
+| `lk_fast_slow_time_slope` (`kFSlin`) | `fixed(log(0.00166))` 1/day^2 | Table 1; Supp. Text 3 & 4 |
+| `lrbase_fast` (`F0`) | `fixed(log(4.11))` CFU/mL | Table 1 (Supp. Text 3 & 4 use `4.1`) |
 | `lrbase` (`S0`) | `fixed(log(9770))` CFU/mL | Table 1; Supp. Text 3 & 4 |
 
 # Virtual cohort

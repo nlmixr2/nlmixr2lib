@@ -4,8 +4,8 @@ role: Enzalutamide (androgen-receptor inhibitor) sibling-drug suffix, used when 
   is the co-administered PERPETRATOR of a drug-drug interaction rather than the substrate
   of interest, so the bare canonical names are reserved for the substrate. Drives
   `depot_enz` / `central_enz` / `peripheral1_enz` compartments, `lcl_enz` / `lvc_enz`
-  / `lq_enz` / `lvp_enz` / `lka_enz` / `lfdepot_enz` PK parameters, the `e_wt_cl_enz`
-  / `e_age_cl_enz` / `e_wt_vc_enz` / `e_age_vc_enz` covariate effects, and the `expSd_enz`
+  / `lq_enz` / `lvp_enz` / `lka_enz` / `lfdepot_enz` PK parameters, the `cov_wt_cl_enz`
+  / `cov_age_cl_enz` / `cov_wt_vc_enz` / `cov_age_vc_enz` covariate effects, and the `expSd_enz`
   residual on enzalutamide plasma concentration.
 source_aliases:
 - alias: e

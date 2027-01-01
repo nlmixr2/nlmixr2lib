@@ -35,7 +35,13 @@ LopezArguello_2023_avibactam_qsp <- function() {
     "noise_3",
     "noise_4",
     "noise_5",
-    "rate_influx_scaled"
+    "rate_influx_scaled",
+    "kacyl_pbp2",
+    "kacyl_pbp3",
+    "kacyl_pbp4",
+    "kacyl_pbp56",
+    "kacyl_pbp1a",
+    "kacyl_pbp1b"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -95,12 +101,12 @@ LopezArguello_2023_avibactam_qsp <- function() {
 
     # --- Second-order acylation rate constants (Table S1; units 1e-3 /min) ---
     # Fig. S8 lines 75-80 divide each tabulated value by 1000 to get 1/min.
-    k2_1a <- 0.163; label("Second-order acylation rate constant, PBP1a (1e-3/min)") # Table S1, avibactam PBP1a: 0.163
-    k2_1b <- 23;    label("Second-order acylation rate constant, PBP1b (1e-3/min)") # Table S1, avibactam PBP1b: 23
-    k2_2 <- 15.1;   label("Second-order acylation rate constant, PBP2 (1e-3/min)") # Table S1, avibactam PBP2: 15.1 -- shared estimate with avibactam (Table S1 footnote b: the apparent acylation rate constant for PBP2 by relebactam was shared with the estimate of avibactam)
-    k2_3 <- 0.923;  label("Second-order acylation rate constant, PBP3 (1e-3/min)") # Table S1, avibactam PBP3: 0.923
-    k2_4 <- 26.3;   label("Second-order acylation rate constant, PBP4 (1e-3/min)") # Table S1, avibactam PBP4: 26.3
-    k2_5 <- 24.5;   label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, avibactam PBP5/6: 24.5
+    kacyl_pbp1a <- 0.163; label("Second-order acylation rate constant, PBP1a (1e-3/min)") # Table S1, avibactam PBP1a: 0.163
+    kacyl_pbp1b <- 23;    label("Second-order acylation rate constant, PBP1b (1e-3/min)") # Table S1, avibactam PBP1b: 23
+    kacyl_pbp2 <- 15.1;   label("Second-order acylation rate constant, PBP2 (1e-3/min)") # Table S1, avibactam PBP2: 15.1 -- shared estimate with avibactam (Table S1 footnote b: the apparent acylation rate constant for PBP2 by relebactam was shared with the estimate of avibactam)
+    kacyl_pbp3 <- 0.923;  label("Second-order acylation rate constant, PBP3 (1e-3/min)") # Table S1, avibactam PBP3: 0.923
+    kacyl_pbp4 <- 26.3;   label("Second-order acylation rate constant, PBP4 (1e-3/min)") # Table S1, avibactam PBP4: 26.3
+    kacyl_pbp56 <- 24.5;   label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, avibactam PBP5/6: 24.5
 
     # --- Assay configuration (Fig. S8 lines 66-73) ---
     n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay (molecules/cell)") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
@@ -157,12 +163,12 @@ LopezArguello_2023_avibactam_qsp <- function() {
 
     # 2. Table S1 tabulates the acylation rate constants in 1e-3 /min; Fig. S8
     #    lines 75-80 rescale them to 1/min.
-    kacyl1a <- k2_1a / 1000
-    kacyl1b <- k2_1b / 1000
-    kacyl2 <- k2_2 / 1000
-    kacyl3 <- k2_3 / 1000
-    kacyl4 <- k2_4 / 1000
-    kacyl5 <- k2_5 / 1000
+    kacyl1a <- kacyl_pbp1a / 1000
+    kacyl1b <- kacyl_pbp1b / 1000
+    kacyl2 <- kacyl_pbp2 / 1000
+    kacyl3 <- kacyl_pbp3 / 1000
+    kacyl4 <- kacyl_pbp4 / 1000
+    kacyl5 <- kacyl_pbp56 / 1000
 
     # 3. Michaelis-Menten acylation rates (Fig. S8 lines 14-19). Main-text Eq 2
     #    writes MM as Vmax/(Km + Nperi) and carries the extra Nperi factor inside

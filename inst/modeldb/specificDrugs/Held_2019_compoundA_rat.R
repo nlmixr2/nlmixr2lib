@@ -33,7 +33,7 @@ Held_2019_compoundA_rat <- function() {
     "tnfa",
     "tnfa_periph"
   )
-  paper_specific_parameters <- c("lklps")
+  paper_specific_parameters <- c("lk_distribution_tnfa")
   units <- list(
     time = "h",
     dosing = "umol/kg (test-compound A into depot); ug/kg (LPS into lps)",
@@ -130,9 +130,9 @@ Held_2019_compoundA_rat <- function() {
     label("Oral bioavailability of test-compound A, F (fraction)") # Methods after Eq. 2: bioavailability F set to unity
 
     # ---- LPS challenge & TNF-alpha turnover PD (Table 3; Eqs. 3-5, 7) ------
-    lklps <- log(8.36)
+    lkel_lps <- log(8.36)
     label("First-order elimination rate constant of LPS from biophase, kLPS (1/h)") # Table 3: kLPS = 8.36 h^-1 (CV 29%, t1/2 5 min)
-    lks <- log(3.28)
+    lktr_signal <- log(3.28)
     label("First-order signal transduction rate constant across S1-S3, ks (1/h)") # Table 3: ks = 3.28 h^-1 (CV 8.1%, t1/2 13 min)
     lkm_lps <- log(0.0789)
     label("LPS biophase amount at half-maximal signal stimulation, Km,LPS (ug/kg)") # Table 3: Km,LPS = 0.0789 ug/kg (CV 19%)
@@ -144,7 +144,7 @@ Held_2019_compoundA_rat <- function() {
     label("Hill exponent for S3 stimulation of TNF-alpha release, gamma (unitless)") # Table 3: gamma = 3.79 (CV 2.5%); Monolix natural-scale pop estimate
     lkout <- log(5.65)
     label("First-order elimination rate constant of central TNF-alpha, kout (1/h)") # Table 3: kout = 5.65 h^-1 (CV 30%, t1/2 7 min)
-    lkt <- log(0.419)
+    lk_distribution_tnfa <- log(0.419)
     label("First-order inter-compartmental transfer rate constant of TNF-alpha, kt (1/h)") # Table 3: kt = 0.419 h^-1 (CV 37%, t1/2 100 min)
 
     # ---- Test-compound A inhibition PD (Table 5; Eq. 6) --------------------
@@ -156,7 +156,7 @@ Held_2019_compoundA_rat <- function() {
     # ---- Inter-individual variability (Tables 3-5; Appendix 1, diagonal) ---
     # Appendix 1: Vmax normal; kLPS, SC50, kout, IC50 log-normal; Imax logit-normal; no correlations.
     etalvmax ~ 0.115^2 # Table 4: Vmax IIV = 11.5% CV (IIV CV 22%); normal distribution vmax = exp(lvmax) * (1 + etalvmax)
-    etalklps ~ log(0.304^2 + 1) # Table 3: kLPS IIV = 30.4% (IIV CV 19%); log-normal omega^2 = log(CV^2 + 1)
+    etalkel_lps ~ log(0.304^2 + 1) # Table 3: kLPS IIV = 30.4% (IIV CV 19%); log-normal omega^2 = log(CV^2 + 1)
     etalsc50 ~ log(0.090^2 + 1) # Table 3: SC50 IIV = 9.0% (IIV CV 42%); log-normal omega^2 = log(CV^2 + 1)
     etalkout ~ log(0.148^2 + 1) # Table 3: kout IIV = 14.8% (IIV CV 34%); log-normal omega^2 = log(CV^2 + 1)
     etalogitimax ~ 0.251^2 # Table 5: Imax IIV = 25.1% (IIV CV 68%); logit-normal omega = 0.251 on logit scale (matches Fig 11 VPC)
@@ -180,13 +180,13 @@ Held_2019_compoundA_rat <- function() {
     km <- exp(lkm)
 
     # Individual LPS challenge and TNF-alpha turnover parameters (Eqs. 3-5, 7, Table 3, Appendix 1)
-    klps <- exp(lklps + etalklps)
-    ks <- exp(lks)
+    kel_lps <- exp(lkel_lps + etalkel_lps)
+    ktr_signal <- exp(lktr_signal)
     km_lps <- exp(lkm_lps)
     smax <- exp(lsmax)
     sc50 <- exp(lsc50 + etalsc50)
     kout <- exp(lkout + etalkout)
-    kt <- exp(lkt)
+    k_distribution_tnfa <- exp(lk_distribution_tnfa)
 
     # Individual test-compound A PD inhibition parameters (Eq. 6, Table 5, Appendix 1)
     imax <- expit(logitimax + etalogitimax)
@@ -202,12 +202,12 @@ Held_2019_compoundA_rat <- function() {
     f(depot) <- exp(lfdepot)
 
     # Eq. 3: LPS biophase compartment (IV bolus dose in ug/kg)
-    d/dt(lps) <- -klps * lps
+    d/dt(lps) <- -kel_lps * lps
 
     # Eq. 4: Three-compartment LPS signal transduction chain (S1 -> S2 -> S3)
-    d/dt(signal1) <- ks * (lps / (km_lps + lps) - signal1)
-    d/dt(signal2) <- ks * (signal1 - signal2)
-    d/dt(signal3) <- ks * (signal2 - signal3)
+    d/dt(signal1) <- ktr_signal * (lps / (km_lps + lps) - signal1)
+    d/dt(signal2) <- ktr_signal * (signal1 - signal2)
+    d/dt(signal3) <- ktr_signal * (signal2 - signal3)
 
     # Eq. 5: Sigmoidal LPS stimulation of TNF-alpha release (ng/L/h)
     stim <- smax * (signal3^hill) / (sc50^hill + signal3^hill)
@@ -216,8 +216,8 @@ Held_2019_compoundA_rat <- function() {
     inhib <- 1 - imax * Cc_nm / (ic50 + Cc_nm)
 
     # Eq. 7: Two-compartment TNF-alpha turnover (central R and peripheral Rt, ng/L)
-    d/dt(tnfa) <- stim * inhib - kout * tnfa + kt * (tnfa_periph - tnfa)
-    d/dt(tnfa_periph) <- kt * (tnfa - tnfa_periph)
+    d/dt(tnfa) <- stim * inhib - kout * tnfa + k_distribution_tnfa * (tnfa_periph - tnfa)
+    d/dt(tnfa_periph) <- k_distribution_tnfa * (tnfa - tnfa_periph)
 
     # Observations and residual error models
     TNFa <- tnfa

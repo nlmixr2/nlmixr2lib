@@ -29,7 +29,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "antibody-accessible cardiac amyloid transthyretin (ATTR), total of free and cliramitug-bound",
       units = "g",
       specimen = "tissue",
@@ -47,6 +47,8 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     regions = "Not applicable (model-based first-in-human projection)",
     notes = "Forward projection, not a fit to patient data. Human PK scaled from the rat (Michalon_2025_cliramitug_rat) with exponents 1 on V1 and V2, 0.75 on Cl and 2/3 on Q (0.3 kg rat, 70 kg human). Cardiac interstitial volume, biodistribution coefficient and heart exchange clearance from Shah and Betts (2012, 2013). ATTR elimination rate at full occupancy from a 14-day ex vivo patient-myocardium phagocytosis assay; KD from surface plasmon resonance. Disease progression (ATTR formation and spontaneous elimination) fitted by least squares to published LVWT data from untreated ATTR-CM patients (Arvidsson 2015) and the patisiran APOLLO trial (Solomon 2018). Predictions were later compared without recalibration to the NI006-101 phase Ib imaging results (Figure 6)."
   )
+
+  paper_specific_parameters <- c("lkelmax", "lvwt_healthy", "attr0")
 
   ini({
     # ---- Serum PK (Table S1 / Table 1 'Human value scaled from rat') ----
@@ -68,7 +70,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     lkin <- log(0.43); label("LVWT growth rate from ATTR formation, kgrowth (mm/year)") # Table S1 / Table S2, growth rate 0.43 mm/year
     lkout <- log(0.053); label("Spontaneous ATTR (excess LVWT) elimination rate, kel (1/year)") # Table S1 / Table S2, 0.053 1/year
     lvwt_healthy <- fixed(8.5); label("LVWT in healthy individuals (mm)") # Table S2, baseline LVWT in healthy individuals 8.5 mm
-    lvwt0 <- fixed(16.6); label("Initial LVWT of the simulated ATTR-CM patient (mm)") # Results 'Determination of a safe starting dose', baseline LVWT 16.6 mm (Solomon 2018, Clay 2006)
+    rbase_lvwt <- fixed(16.6); label("Initial LVWT of the simulated ATTR-CM patient (mm)") # Results 'Determination of a safe starting dose', baseline LVWT 16.6 mm (Solomon 2018, Clay 2006)
     attr0 <- fixed(1.36); label("Initial antibody-accessible cardiac ATTR mass (g)") # Table S1, initial ATTR mass 1.36 g (1% of 136 g excess LV mass)
 
     # ---- Molecular weights (Data S1) ----
@@ -91,7 +93,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     # LVWT above the healthy value is proportional to ATTR mass (main-text
     # equation: LVWT = 8.5 + ATTR mass * (16.6 - 8.5) / 1.36). g_per_mm is the
     # inverse slope, Table S1 'k = LVWT per ATTR mass' ~ 6 mm/g.
-    g_per_mm <- attr0 / (lvwt0 - lvwt_healthy)
+    g_per_mm <- attr0 / (rbase_lvwt - lvwt_healthy)
     # ATTR formation rate in g/day (Data S1 TTRkprod_mass, expressed as mass).
     kin_attr <- kin * g_per_mm
 
@@ -105,31 +107,31 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     # Quasi-equilibrium binding in the heart interstitium, in nM. mg/L times
     # 1e6/MW gives nM for the antibody; g/L times 1e9/MW for TTR monomers.
     ab_heart_nm <- heart_isf / v_heart * 1e6 / mw_ab
-    attr_nm <- total_target / v_heart * 1e9 / mw_ttr
-    free_heart_nm <- 0.5 * (ab_heart_nm - attr_nm - kd + sqrt((ab_heart_nm - attr_nm - kd)^2 + 4 * kd * ab_heart_nm))
-    bound_heart_nm <- ab_heart_nm - free_heart_nm
-    fbound <- bound_heart_nm / attr_nm
+    attr_nm <- target_total / v_heart * 1e9 / mw_ttr
+    heart_unbound_nm <- 0.5 * (ab_heart_nm - attr_nm - kd + sqrt((ab_heart_nm - attr_nm - kd)^2 + 4 * kd * ab_heart_nm))
+    heart_bound_nm <- ab_heart_nm - heart_unbound_nm
+    fbound <- heart_bound_nm / attr_nm
 
     # Free and ATTR-bound antibody amounts in the heart, back in mg
-    free_heart <- free_heart_nm * v_heart * mw_ab / 1e6
-    bound_heart <- bound_heart_nm * v_heart * mw_ab / 1e6
+    heart_unbound <- heart_unbound_nm * v_heart * mw_ab / 1e6
+    heart_bound <- heart_bound_nm * v_heart * mw_ab / 1e6
 
     # ATTR (and the antibody bound to it) is removed spontaneously at kout and
     # by phagocytosis at kelmax scaled by the fraction of ATTR bound.
     kelim_attr <- kout + kelmax * fbound
 
-    d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 - k1h * central + kh1 * free_heart
+    d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 - k1h * central + kh1 * heart_unbound
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(heart_isf) <- k1h * central - kh1 * free_heart - kelim_attr * bound_heart
-    d/dt(total_target) <- kin_attr - kelim_attr * total_target
+    d/dt(heart_isf) <- k1h * central - kh1 * heart_unbound - kelim_attr * heart_bound
+    d/dt(target_total) <- kin_attr - kelim_attr * target_total
 
-    total_target(0) <- attr0
+    target_total(0) <- attr0
 
     # Serum concentration (mg/L = ug/mL), ATTR occupancy (%) and LVWT (mm)
     Cc <- central / vc
     Cheart <- heart_isf / v_heart
     occupancy <- 100 * fbound
-    lvwt <- total_target / g_per_mm + lvwt_healthy
+    lvwt <- target_total / g_per_mm + lvwt_healthy
 
     # The paper simulates population-typical predictions only: no
     # between-subject variability and no residual error are attached.

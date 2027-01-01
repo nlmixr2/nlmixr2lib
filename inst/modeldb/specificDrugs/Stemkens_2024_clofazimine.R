@@ -170,11 +170,11 @@ Stemkens_2024_clofazimine <- function() {
     label("Bioavailability of a 100 mg dose (fraction)") # Text S3 $PK 'F1 = 1* IOVF *highdoseEFF'; Table 4 footnote b, apparent parameters
 
     # Covariate effects.
-    e_dose_high_fdepot <- 0.736
+    cov_dose_high_fdepot <- 0.736
     label("Bioavailability of a 300 mg dose relative to a 100 mg dose (fraction)") # Table 4 'Effect of high-dose on bioavailability' 73.6 (59.6-91.8); Text S3 THETA(6) 0.736
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # Table 4 footnote b; Text S3 'AlloCL = (WT/70)**0.75'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V and Vp (unitless)") # Table 4 footnote b; Text S3 'AlloV = (WT/70)**1'
 
     # Between-subject variability. Text S3 $OMEGA carries the log-scale
@@ -204,10 +204,10 @@ Stemkens_2024_clofazimine <- function() {
       (OCC == 2) * etaiov_fdepot_2 +
       (OCC == 3) * etaiov_fdepot_3
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc
@@ -222,7 +222,7 @@ Stemkens_2024_clofazimine <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # F1 = 1 * IOVF * highdoseEFF, evaluated per dose record.
-    f(depot) <- exp(lfdepot + iov_fdepot) * e_dose_high_fdepot^DOSE_HIGH
+    f(depot) <- exp(lfdepot + iov_fdepot) * cov_dose_high_fdepot^DOSE_HIGH
 
     Cc <- central / vc
     Cc ~ prop(propSd) + add(addSd)

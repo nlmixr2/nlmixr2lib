@@ -108,23 +108,23 @@ Park_2025_rosiglitazone_invitro <- function() {
     # selected by the MESH_COUNT covariate.
     lkamax_mesh125 <- fixed(log(0.011))
     label("125-mesh Weibull diffusion rate constant, Am (1/h)") # Table 1, 125 mesh, Am = 0.011
-    lra_mesh125 <- fixed(log(1 / 0.15))
+    lrate_weibull_mesh125 <- fixed(log(1 / 0.15))
     label("125-mesh Weibull rate-scaling parameter, ra = 1/alpha (1/h)") # Table 1, 125 mesh, alpha = 0.15
-    lgam1_mesh125 <- fixed(log(12.1))
+    lshape_weibull_mesh125 <- fixed(log(12.1))
     label("125-mesh Weibull shape magnitude, |beta| (unitless)") # Table 1, 125 mesh, beta = -12.1
 
     lkamax_mesh230 <- fixed(log(0.0024))
     label("230-mesh Weibull diffusion rate constant, Am (1/h)") # Table 1, 230 mesh, Am = 0.0024
-    lra_mesh230 <- fixed(log(1 / 0.49))
+    lrate_weibull_mesh230 <- fixed(log(1 / 0.49))
     label("230-mesh Weibull rate-scaling parameter, ra = 1/alpha (1/h)") # Table 1, 230 mesh, alpha = 0.49
-    lgam1_mesh230 <- fixed(log(8.05))
+    lshape_weibull_mesh230 <- fixed(log(8.05))
     label("230-mesh Weibull shape magnitude, |beta| (unitless)") # Table 1, 230 mesh, beta = -8.05
 
     lkamax_mesh686 <- fixed(log(0.00064))
     label("686-mesh Weibull diffusion rate constant, Am (1/h)") # Table 1, 686 mesh, Am = 0.00064
-    lra_mesh686 <- fixed(log(1 / 1.66))
+    lrate_weibull_mesh686 <- fixed(log(1 / 1.66))
     label("686-mesh Weibull rate-scaling parameter, ra = 1/alpha (1/h)") # Table 1, 686 mesh, alpha = 1.66
-    lgam1_mesh686 <- fixed(log(2.61))
+    lshape_weibull_mesh686 <- fixed(log(2.61))
     label("686-mesh Weibull shape magnitude, |beta| (unitless)") # Table 1, 686 mesh, beta = -2.61
 
     # Insert volume, fixed to 1 so the state value equals its concentration.
@@ -143,8 +143,8 @@ Park_2025_rosiglitazone_invitro <- function() {
     i686 <- (MESH_COUNT == 686)
 
     kamax <- exp(lkamax_mesh125) * i125 + exp(lkamax_mesh230) * i230 + exp(lkamax_mesh686) * i686
-    ra <- exp(lra_mesh125) * i125 + exp(lra_mesh230) * i230 + exp(lra_mesh686) * i686
-    gam1 <- exp(lgam1_mesh125) * i125 + exp(lgam1_mesh230) * i230 + exp(lgam1_mesh686) * i686
+    ra <- exp(lrate_weibull_mesh125) * i125 + exp(lrate_weibull_mesh230) * i230 + exp(lrate_weibull_mesh686) * i686
+    gam1 <- exp(lshape_weibull_mesh125) * i125 + exp(lshape_weibull_mesh230) * i230 + exp(lshape_weibull_mesh686) * i686
     vc <- exp(lvc)
 
     # Negative exponent: the transfer rate decays with time (beta = -gam1).

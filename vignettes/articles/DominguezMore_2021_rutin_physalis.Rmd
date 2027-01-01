@@ -1,0 +1,822 @@
+---
+title: "Rutin and Physalis peruviana extract in rats (Dominguez More 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rutin and Physalis peruviana extract in rats (Dominguez More 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20210412)
+```
+
+# Model and source
+
+Dominguez More et al. (2021) investigate how the matrix of a hydroethanolic
+extract of *Physalis peruviana* L. calyces modifies the pharmacokinetics of its
+major flavonoid marker rutin (quercetin-3-O-rutinoside) and its conjugated
+metabolites in male Wistar rats. Comparing pure rutin against the standardised
+extract (14.80 +/- 0.3 ug rutin per mg extract) across intravenous and oral
+doses, the authors built **two** independent population PK models on disjoint
+cohorts, packaged here as two separate model files documented by this single
+article.
+
+```{r models}
+iv <- rxode2::rxode2(readModelDb("DominguezMore_2021_rutin_rat"))
+po <- rxode2::rxode2(readModelDb("DominguezMore_2021_quercetin_rat"))
+```
+
+* Citation: `r iv$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics13040535>
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics13040535/s1>
+
+| Model file | Source | What it describes |
+|---|---|---|
+| `DominguezMore_2021_rutin_rat` | Table 4, Figure 3a, Eqs. 3-8 | Intravenous rutin in plasma (n = 25 rats). Two compartments, linear elimination, micro-constant parameterisation, extract-matrix covariate on `logit(V)` and `log(k)`. |
+| `DominguezMore_2021_quercetin_rat` | Table 5, Figure 3b, Eqs. 9-18 | Oral rutin conjugates (quercetin-3-O-glucuronide and quercetin-3-O-sulfate, assayed as quercetin after enzymatic deconjugation; n = 25 rats). Double first-order absorption with delayed second depot, two compartments, linear elimination, arm indicators on `log(ka1)`, `log(Tlag2)`, `log(V)`, and `log(k)`. |
+
+The two models share no parameters and were fitted to separate animal cohorts
+(intravenous versus oral dosing), so keeping them in separate files preserves
+the authors' independent-fit structure.
+
+# Population
+
+Fifty healthy male Wistar rats (7-11 weeks old, 250-300 g, fasted 12 h before
+dosing) were randomly allocated to 10 groups of n = 5 (Section 2.3, Table 1):
+
+| Group | Route | Treatment | Nominal dose (mg/kg) | Rutin-equivalent dose (mg/kg) | Model |
+|---|---|---|---|---|---|
+| 1 | i.v. | Pure rutin | 1.45 | 1.45 | `DominguezMore_2021_rutin_rat` |
+| 2 | i.v. | Pure rutin | 2.9 | 2.9 | `DominguezMore_2021_rutin_rat` |
+| 5 | i.v. | *P. peruviana* extract | 250 | 3.7 | `DominguezMore_2021_rutin_rat` |
+| 6 | i.v. | *P. peruviana* extract | 500 | 7.4 | `DominguezMore_2021_rutin_rat` |
+| 7 | i.v. | *P. peruviana* extract | 1000 | 14.8 | `DominguezMore_2021_rutin_rat` |
+| 3 | p.o. | Pure rutin | 75 | 75 | `DominguezMore_2021_quercetin_rat` |
+| 4 | p.o. | Pure rutin | 100 | 100 | `DominguezMore_2021_quercetin_rat` |
+| 8 | p.o. | *P. peruviana* extract | 500 | 7.4 | `DominguezMore_2021_quercetin_rat` |
+| 9 | p.o. | *P. peruviana* extract | 750 | 11.1 | `DominguezMore_2021_quercetin_rat` |
+| 10 | p.o. | *P. peruviana* extract | 1000 | 14.8 | `DominguezMore_2021_quercetin_rat` |
+
+Plasma was sampled at 0, 0.05, 0.166, 0.333, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8,
+and 12 h after intravenous dosing, and at 0, 0.083, 0.25, 0.30, 0.75, 1, 2, 3,
+4, 6, 8, 10, 12, and 24 h after oral gavage (Section 2.4). Free quercetin was
+never detected after intravenous dosing, and neither intact rutin nor free
+quercetin was quantifiable after oral dosing; oral plasma samples were
+deconjugated with beta-glucuronidase/arylsulfatase to quantify total quercetin
+representing Q3OG and Q3OS (Sections 2.5, 3.3.1, 3.3.2).
+
+```{r population}
+str(iv$meta$population, max.level = 1)
+str(po$meta$population, max.level = 1)
+```
+
+# Source trace
+
+Every equation and every `ini()` parameter in both model files is traced below
+to its location in Dominguez More et al. (2021). Negative coefficients in
+Tables 4 and 5 are typeset with Unicode minus (U+2212) in the published paper;
+all values below were verified against the article XML and Supplement Tables S1
+and S2.
+
+## Structure and equations
+
+| Element | Source |
+|---|---|
+| Two-compartment i.v. ODEs (`dX1/dt`, `dX2/dt`), micro-constant parameterisation | Eqs. 3-4, Figure 3a, Section 3.4 |
+| General covariate model `P_i = P_pop + beta + eta` on log or logit scale | Eq. 2, Section 2.6.2 |
+| `logit(V) = logit(Vpop) + beta_VGEXT * GEXT + eta_V` (i.v.) | Eq. 5, Table 4 |
+| `log(k) = log(kpop) + beta_kGEXT * GEXT + eta_k` (i.v.) | Eq. 6, Table 4 |
+| `log(k12) = log(k12_pop)`, `log(k21) = log(k21_pop)` (i.v., no IIV) | Eqs. 7-8, Table 4 |
+| Combined residual error model (i.v., AIC 4121) | Section 3.4, Table 4, Table S1 |
+| Double first-order absorption (`F1`, `ka1`, `1 - F1`, `Tlag2`, `ka2`) + 2-cmt ODEs (p.o.) | Eqs. 9-10, Figure 3b, Section 3.4 |
+| `log(ka1) = log(ka1_pop) + sum(beta_ka1 * arm) + eta_ka1` | Eq. 11, Table 5 |
+| `log(ka2) = log(ka2_pop) + eta_ka2` | Eq. 12, Table 5 |
+| `logit(F1) = logit(F1_pop) + eta_F1` | Eq. 13, Table 5 |
+| `log(Tlag2) = log(Tlag2_pop) + sum(beta_Tlag2 * arm)` (no `Omega_Tlag2` in Table 5) | Eq. 14, Table 5 |
+| `log(V) = log(Vpop) + sum(beta_V * arm) + eta_V` | Eq. 15, Table 5 |
+| `log(k) = log(kpop) + sum(beta_k * arm)` (no `Omega_k` in Table 5) | Eq. 16, Table 5 |
+| `log(k12) = log(k12_pop)`, `log(k21) = log(k21_pop)` (p.o., no IIV) | Eqs. 17-18, Table 5 |
+| Combined residual error model (p.o., AIC 2648) | Section 3.4, Table 5, Table S2 |
+
+## Parameters
+
+```{r source-trace-params, echo = FALSE}
+trace_tab <- tibble::tribble(
+  ~Model,          ~Parameter,                      ~Value,           ~Source,
+  "rutin_rat",     "logitvc",                       "logit(0.0646)",  "Table 4, Vpop = 0.0646 L/kg (SE 0.00662, RSE 10.2%); Eq. 5",
+  "rutin_rat",     "lkel",                          "log(1.47)",      "Table 4, kpop = 1.47 1/h (SE 0.0812, RSE 5.54%)",
+  "rutin_rat",     "lk12",                          "log(2.6)",       "Table 4, k12_pop = 2.6 1/h (SE 1.1, RSE 42.3%)",
+  "rutin_rat",     "lk21",                          "log(13.6)",      "Table 4, k21_pop = 13.6 1/h (SE 4.37, RSE 32.2%)",
+  "rutin_rat",     "cov_form_rutin_extract_vc",       "0.478",          "Table 4, beta_VGEXT (SE 0.128, RSE 26.8%); Eq. 5",
+  "rutin_rat",     "cov_form_rutin_extract_kel",      "0.395",          "Table 4, beta_kGEXT (SE 0.0622, RSE 15.8%); Eq. 6",
+  "rutin_rat",     "etalogitvc (var)",              "0.306^2",        "Table 4, Omega V = 0.306 (SD, SE 0.0469, RSE 15.3%)",
+  "rutin_rat",     "etalkel (var)",                 "0.147^2",        "Table 4, Omega k = 0.147 (SD, SE 0.0231, RSE 15.8%)",
+  "rutin_rat",     "cov(etalogitvc, etalkel)",      "-0.031532",      "Table 4, Corr(k, V) = -0.701 (SE 0.111, RSE 15.8%)",
+  "rutin_rat",     "addSd",                         "38.9",           "Table 4, a = 38.9 ng/mL (SE 6.47, RSE 16.6%)",
+  "rutin_rat",     "propSd",                        "0.128",          "Table 4, b = 0.128 (SE 0.00801, RSE 6.28%)",
+  "quercetin_rat", "lka",                           "log(0.104)",     "Table 5, ka1_pop = 0.104 1/h (SE 0.0129, RSE 12.5%)",
+  "quercetin_rat", "lka_depot2",                    "log(0.411)",     "Table 5, ka2_pop = 0.411 1/h (SE 0.0686, RSE 16.7%)",
+  "quercetin_rat", "logitfrel",                     "logit(0.565)",   "Table 5, F1_pop = 0.565 (SE 0.0275, RSE 4.87%); Eq. 13",
+  "quercetin_rat", "ltlag",                         "log(3.91)",      "Table 5, Tlag2_pop = 3.91 h (SE 0.021, RSE 0.538%)",
+  "quercetin_rat", "lvc",                           "log(13.2)",      "Table 5, Vpop = 13.2 L/kg (SE 1.14, RSE 8.68%)",
+  "quercetin_rat", "lkel",                          "log(1.42)",      "Table 5, kpop = 1.42 1/h (SE 0.119, RSE 8.35%)",
+  "quercetin_rat", "lk12",                          "log(0.279)",     "Table 5, k12_pop = 0.279 1/h (SE 0.0802, RSE 28.8%)",
+  "quercetin_rat", "lk21",                          "log(0.268)",     "Table 5, k21_pop = 0.268 1/h (SE 0.107, RSE 39.9%)",
+  "quercetin_rat", "cov_trt_rutin_75mgkg_ka",         "0.281",          "Table 5, beta_ka1D75 (SE 0.167, RSE 59.6%)",
+  "quercetin_rat", "cov_trt_extract_500mgkg_ka",      "1.94",           "Table 5, beta_ka1D500 (SE 0.166, RSE 8.54%)",
+  "quercetin_rat", "cov_trt_extract_750mgkg_ka",      "3.15",           "Table 5, beta_ka1D750 (SE 0.176, RSE 5.59%)",
+  "quercetin_rat", "cov_trt_extract_1000mgkg_ka",     "3.77",           "Table 5, beta_ka1D1000 (SE 0.175, RSE 4.64%)",
+  "quercetin_rat", "cov_trt_rutin_75mgkg_tlag",       "-0.0177",        "Table 5, beta_Tlag2D75 (SE 0.00556, RSE 31.3%)",
+  "quercetin_rat", "cov_trt_extract_500mgkg_tlag",    "0.149",          "Table 5, beta_Tlag2D500 (SE 0.0936, RSE 63%)",
+  "quercetin_rat", "cov_trt_extract_750mgkg_tlag",    "-0.695",         "Table 5, beta_Tlag2D750 (SE 0.0595, RSE 8.56%)",
+  "quercetin_rat", "cov_trt_extract_1000mgkg_tlag",   "-1.17",          "Table 5, beta_Tlag2D1000 (SE 0.254, RSE 21.7%)",
+  "quercetin_rat", "cov_trt_rutin_75mgkg_vc",         "0.251",          "Table 5, beta_VD75 (SE 0.0951, RSE 37.8%)",
+  "quercetin_rat", "cov_trt_extract_500mgkg_vc",      "-0.645",         "Table 5, beta_VD500 (SE 0.105, RSE 16.4%)",
+  "quercetin_rat", "cov_trt_extract_750mgkg_vc",      "0.245",          "Table 5, beta_VD750 (SE 0.118, RSE 48.2%)",
+  "quercetin_rat", "cov_trt_extract_1000mgkg_vc",     "1.09",           "Table 5, beta_VD1000 (SE 0.101, RSE 9.25%)",
+  "quercetin_rat", "cov_trt_rutin_75mgkg_kel",        "-0.225",         "Table 5, beta_kD75 (SE 0.0824, RSE 36.6%)",
+  "quercetin_rat", "cov_trt_extract_500mgkg_kel",     "-1.3",           "Table 5, beta_kD500 (SE 0.144, RSE 11.2%)",
+  "quercetin_rat", "cov_trt_extract_750mgkg_kel",     "-2.13",          "Table 5, beta_kD750 (SE 0.181, RSE 8.49%)",
+  "quercetin_rat", "cov_trt_extract_1000mgkg_kel",    "-3.57",          "Table 5, beta_kD1000 (SE 0.231, RSE 6.47%)",
+  "quercetin_rat", "etalka (var)",                  "0.189^2",        "Table 5, Omega ka1 = 0.189 (SD, SE 0.0429, RSE 22.7%)",
+  "quercetin_rat", "etalka_depot2 (var)",           "0.236^2",        "Table 5, Omega ka2 = 0.236 (SD, SE 0.0559, RSE 23.8%)",
+  "quercetin_rat", "etalogitfrel (var)",            "0.214^2",        "Table 5, Omega F1 = 0.214 (SD, SE 0.0769, RSE 36%)",
+  "quercetin_rat", "etalvc (var)",                  "0.0819^2",       "Table 5, Omega V = 0.0819 (SD, SE 0.0148, RSE 18.1%)",
+  "quercetin_rat", "addSd",                         "8.87",           "Table 5, a = 8.87 ng/mL (SE 2.49, RSE 28.1%)",
+  "quercetin_rat", "propSd",                        "0.0457",         "Table 5, b = 0.0457 (SE 0.0143, RSE 31.3%)"
+)
+knitr::kable(trace_tab, caption = "Source trace for every ini() value in both rat model files.")
+```
+
+# Intravenous rutin (`DominguezMore_2021_rutin_rat`)
+
+## Typical-value profiles (replicates Figures 2a and 2c)
+
+Doses are supplied in `ug/kg` and central volume is in `L/kg`, so `central / vc`
+yields `ug/L = ng/mL`, the assay concentration unit.
+
+```{r iv-typical}
+iv_arms <- tibble::tribble(
+  ~treatment,       ~amt_ugkg, ~FORM_RUTIN_EXTRACT, ~source_grp,
+  "RUT 1.45 mg/kg",   1450,    0L,                  "Pure rutin",
+  "RUT 2.9 mg/kg",    2900,    0L,                  "Pure rutin",
+  "EXT 250 mg/kg",    3700,    1L,                  "P. peruviana extract",
+  "EXT 500 mg/kg",    7400,    1L,                  "P. peruviana extract",
+  "EXT 1000 mg/kg",  14800,    1L,                  "P. peruviana extract"
+)
+
+iv_sample_times <- c(0, 0.05, 0.166, 0.333, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12)
+iv_dense_times  <- sort(unique(c(iv_sample_times, seq(0, 6, by = 0.02))))
+
+make_iv_events <- function(arms_tbl, times, n_per_arm = 1L) {
+  out <- vector("list", nrow(arms_tbl))
+  for (i in seq_len(nrow(arms_tbl))) {
+    ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+    doses <- tibble::tibble(
+      id = ids,
+      time = 0,
+      amt = arms_tbl$amt_ugkg[i],
+      evid = 1L,
+      cmt = "central",
+      FORM_RUTIN_EXTRACT = arms_tbl$FORM_RUTIN_EXTRACT[i],
+      treatment = arms_tbl$treatment[i],
+      source_grp = arms_tbl$source_grp[i]
+    )
+    obs <- tidyr::crossing(id = ids, time = times) |>
+      dplyr::mutate(
+        amt = NA_real_,
+        evid = 0L,
+        cmt = "central",
+        FORM_RUTIN_EXTRACT = arms_tbl$FORM_RUTIN_EXTRACT[i],
+        treatment = arms_tbl$treatment[i],
+        source_grp = arms_tbl$source_grp[i]
+      )
+    out[[i]] <- dplyr::bind_rows(doses, obs)
+  }
+  ev <- dplyr::bind_rows(out) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+iv_typ_events <- make_iv_events(iv_arms, iv_dense_times, n_per_arm = 1L)
+iv_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(iv),
+  events = iv_typ_events,
+  keep = c("treatment", "source_grp", "FORM_RUTIN_EXTRACT"),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(iv_typ$Cc),
+  all(iv_typ$Cc >= -1e-6 * max(iv_typ$Cc))
+)
+
+ggplot(
+  dplyr::filter(iv_typ, time >= 0.05, time <= 4),
+  aes(time, Cc, colour = treatment)
+) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~source_grp, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Rutin plasma concentration (ng/mL)",
+    colour = "Arm",
+    title = "Replicates Figures 2a and 2c: intravenous rutin profiles",
+    caption = "Typical-value predictions from DominguezMore_2021_rutin_rat (0.05-4 h)."
+  )
+```
+
+Equation 5 applies `beta_VGEXT = 0.478` on `logit(V)` rather than `log(V)`.
+With `Vpop = 0.0646 L/kg`, the logit form yields `V_ext = 0.1002 L/kg`, which
+is 3.8% lower than the log-scale alternative (`0.1042 L/kg`).
+
+```{r iv-logit-check}
+v_pop   <- 0.0646
+v_logit <- 1 / (1 + exp(-(log(v_pop / (1 - v_pop)) + 0.478)))
+v_log   <- v_pop * exp(0.478)
+k_ext   <- 1.47 * exp(0.395)
+
+logit_tab <- tibble::tibble(
+  Scale = c("logit (Eq. 5, encoded)", "log (alternative)"),
+  `V extract (L/kg)` = c(v_logit, v_log),
+  `CL extract = k*V (L/h/kg)` = c(v_logit * k_ext, v_log * k_ext)
+)
+knitr::kable(logit_tab, digits = 4,
+             caption = "Effect of logit vs log scaling on intravenous extract V and CL.")
+
+ext_vc <- iv_typ |>
+  dplyr::filter(FORM_RUTIN_EXTRACT == 1L) |>
+  dplyr::pull(vc) |>
+  dplyr::first()
+stopifnot(abs(ext_vc - v_logit) < 1e-9)
+```
+
+## PKNCA validation and comparison with Table 2
+
+PKNCA is evaluated on the typical-value profiles across all five intravenous
+arms and compared against Table 2 of Dominguez More et al. (2021). Because the
+dose is in `ug/kg` and concentration in `ng/mL`, `cl.obs` and volumes come out
+directly in `L/h/kg` and `L/kg`.
+
+```{r iv-pknca}
+iv_nca_conc <- iv_typ |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+iv_nca_dose <- iv_typ_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+iv_conc_obj <- PKNCA::PKNCAconc(
+  iv_nca_conc, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+iv_dose_obj <- PKNCA::PKNCAdose(
+  iv_nca_dose, amt ~ time | treatment + id,
+  doseu = "ug/kg", route = "intravascular"
+)
+
+iv_intervals <- data.frame(
+  start = 0, end = Inf,
+  auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, vz.obs = TRUE, vss.obs = TRUE, mrt.obs = TRUE
+)
+iv_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(iv_conc_obj, iv_dose_obj, intervals = iv_intervals)
+)
+
+iv_published <- tibble::tribble(
+  ~treatment,       ~aucinf.obs, ~cl.obs, ~vz.obs, ~vss.obs, ~half.life, ~mrt.obs,
+  "RUT 1.45 mg/kg", 14853.11,    0.10,    0.096,   0.11,     0.66,       1.08,
+  "RUT 2.9 mg/kg",  33933.58,    0.09,    0.068,   0.07,     0.54,       0.81,
+  "EXT 250 mg/kg",  16932.91,    0.23,    0.14,    0.18,     0.43,       0.78,
+  "EXT 500 mg/kg",  28821.05,    0.27,    0.15,    0.18,     0.39,       0.66,
+  "EXT 1000 mg/kg", 80696.50,    0.19,    0.099,   0.11,     0.36,       0.54
+)
+
+iv_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = iv_nca,
+  reference     = iv_published,
+  by            = "treatment",
+  units         = c(
+    aucinf.obs = "ng*h/mL", cl.obs = "L/h/kg", vz.obs = "L/kg",
+    vss.obs = "L/kg", half.life = "h", mrt.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  iv_cmp,
+  caption = "Simulated vs published Table 2 NCA for intravenous rutin. * differs by >20%."
+)
+```
+
+All five arms reproduce `AUC0-inf` within 18% of Table 2, and `CL` and `t1/2`
+agree across both pure rutin and the extract arms (pure rutin `CL = 0.095` vs
+0.09-0.10 L/h/kg; extract `CL = 0.219` vs 0.19-0.27 L/h/kg; a 2.3-fold increase
+in clearance and a 33% reduction in `t1/2`). The starred rows on `Vz` and `Vss`
+reflect within-treatment arm-to-arm scatter across the five-rat groups (for
+example, Table 2 reports `Vss = 0.11` and `0.07 L/kg` for pure rutin 1.45 and
+2.9 mg/kg, whereas the linear popPK model shares a single `Vss = 0.077 L/kg`
+across both doses, and similarly `Vss = 0.119 L/kg` across the three extract
+arms against 0.18, 0.18, and 0.11 L/kg in Table 2).
+
+We also confirm exact internal consistency between the ODE solve and the
+two-compartment closed-form expressions:
+
+```{r iv-identities}
+iv_nca_wide <- as.data.frame(iv_nca) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+iv_cf <- iv_typ |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    vc = dplyr::first(vc), kel = dplyr::first(kel),
+    k12 = dplyr::first(k12), k21 = dplyr::first(k21),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(iv_arms, by = "treatment") |>
+  dplyr::mutate(
+    cl_cf    = kel * vc,
+    auc_cf   = amt_ugkg / cl_cf,
+    vss_cf   = vc * (1 + k12 / k21),
+    beta     = (kel + k12 + k21 - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2,
+    thalf_cf = log(2) / beta
+  ) |>
+  dplyr::left_join(iv_nca_wide, by = "treatment")
+
+stopifnot(
+  max(abs(iv_cf$aucinf.obs / iv_cf$auc_cf   - 1)) < 5e-3,
+  max(abs(iv_cf$cl.obs     / iv_cf$cl_cf    - 1)) < 5e-3,
+  max(abs(iv_cf$vss.obs    / iv_cf$vss_cf   - 1)) < 5e-3,
+  max(abs(iv_cf$half.life  / iv_cf$thalf_cf - 1)) < 5e-3
+)
+
+iv_cf |>
+  dplyr::transmute(
+    Arm = treatment,
+    `CL closed form` = cl_cf, `CL PKNCA` = cl.obs,
+    `AUC closed form` = auc_cf, `AUC PKNCA` = aucinf.obs,
+    `t1/2 closed form` = thalf_cf, `t1/2 PKNCA` = half.life
+  ) |>
+  knitr::kable(digits = 4, caption = "Closed-form vs PKNCA on the intravenous solve.")
+```
+
+## Stochastic VPC (replicates Figure 6a)
+
+We simulate 100 virtual rats per arm (500 total; within the 200/arm cap) with
+disjoint IDs and full correlated IIV plus combined residual error.
+
+```{r iv-vpc}
+N_IV <- 100L
+iv_vpc_events <- make_iv_events(iv_arms, iv_sample_times, n_per_arm = N_IV)
+iv_vpc_sim <- rxode2::rxSolve(
+  iv,
+  events = iv_vpc_events,
+  keep = c("treatment", "source_grp", "FORM_RUTIN_EXTRACT"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(iv_vpc_sim$Cc))
+
+iv_vpc_pi <- iv_vpc_sim |>
+  dplyr::filter(time >= 0.05) |>
+  dplyr::group_by(treatment, source_grp, time) |>
+  dplyr::summarise(
+    lo = quantile(pmax(sim, 0) / 1000, 0.10),
+    md = quantile(pmax(sim, 0) / 1000, 0.50),
+    hi = quantile(pmax(sim, 0) / 1000, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(iv_vpc_pi, aes(time, md, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~source_grp, scales = "free_y") +
+  coord_cartesian(xlim = c(0, 6)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma rutin (ug/mL)",
+    colour = "Arm",
+    fill = "Arm",
+    title = "Replicates Figure 6a: intravenous rutin VPC (10th-50th-90th percentiles, n = 100/arm)"
+  )
+```
+
+```{r iv-vpc-check}
+# Thread-count-robust cohort check on median dose-normalised concentration at
+# t = 0.5 h: extract should show lower dose-normalised concentrations than pure
+# rutin (higher V and k). Typical ratio is ~0.46; checked across 2 and 16 threads.
+iv_dn <- iv_vpc_sim |>
+  dplyr::filter(abs(time - 0.5) < 1e-8) |>
+  dplyr::left_join(dplyr::select(iv_arms, treatment, amt_ugkg), by = "treatment") |>
+  dplyr::mutate(dn_cc = Cc / amt_ugkg) |>
+  dplyr::group_by(FORM_RUTIN_EXTRACT) |>
+  dplyr::summarise(med_dn = median(dn_cc), .groups = "drop")
+
+ratio_iv_05 <- iv_dn$med_dn[iv_dn$FORM_RUTIN_EXTRACT == 1L] /
+  iv_dn$med_dn[iv_dn$FORM_RUTIN_EXTRACT == 0L]
+stopifnot(ratio_iv_05 > 0.30, ratio_iv_05 < 0.65)
+cat(sprintf("Median dose-normalised Cc ratio (extract / pure rutin) at 0.5 h: %.3f\n", ratio_iv_05))
+```
+
+# Oral rutin metabolites (`DominguezMore_2021_quercetin_rat`)
+
+## Typical-value profiles (replicates Figures 2b, 2d, and 4b)
+
+Each oral dose is delivered as paired records into `depot` and `depot2`
+carrying the full rutin-equivalent dose (`ug/kg`). Inside the model, `f(depot)`
+and `f(depot2)` split the dose into `F1` and `1 - F1`, and `alag(depot2)`
+delays emptying of the second site by `Tlag2`. Because the model uses `alag()`,
+we pass `addlKeepsCov = FALSE` explicitly to `rxSolve()`.
+
+```{r po-typical}
+po_arms <- tibble::tribble(
+  ~treatment,       ~amt_ugkg, ~TRT_RUTIN_75MGKG, ~TRT_EXTRACT_500MGKG, ~TRT_EXTRACT_750MGKG, ~TRT_EXTRACT_1000MGKG, ~source_grp,
+  "RUT 75 mg/kg",     75000,   1L,                0L,                   0L,                   0L,                    "Pure rutin",
+  "RUT 100 mg/kg",   100000,   0L,                0L,                   0L,                   0L,                    "Pure rutin",
+  "EXT 500 mg/kg",     7400,   0L,                1L,                   0L,                   0L,                    "P. peruviana extract",
+  "EXT 750 mg/kg",    11100,   0L,                0L,                   1L,                   0L,                    "P. peruviana extract",
+  "EXT 1000 mg/kg",   14800,   0L,                0L,                   0L,                   1L,                    "P. peruviana extract"
+)
+
+po_sample_times <- c(0, 0.083, 0.25, 0.30, 0.75, 1, 2, 3, 4, 6, 8, 10, 12, 24)
+po_plot_times   <- sort(unique(c(po_sample_times, seq(0, 24, by = 0.05))))
+po_nca_times    <- sort(unique(c(po_plot_times, seq(24, 240, by = 0.5))))
+
+make_po_events <- function(arms_tbl, times, n_per_arm = 1L) {
+  out <- vector("list", nrow(arms_tbl))
+  for (i in seq_len(nrow(arms_tbl))) {
+    ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+    d1 <- tibble::tibble(
+      id = ids, time = 0, amt = arms_tbl$amt_ugkg[i], evid = 1L, cmt = "depot"
+    )
+    d2 <- tibble::tibble(
+      id = ids, time = 0, amt = arms_tbl$amt_ugkg[i], evid = 1L, cmt = "depot2"
+    )
+    obs <- tidyr::crossing(id = ids, time = times) |>
+      dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+    out[[i]] <- dplyr::bind_rows(d1, d2, obs) |>
+      dplyr::mutate(
+        TRT_RUTIN_75MGKG     = arms_tbl$TRT_RUTIN_75MGKG[i],
+        TRT_EXTRACT_500MGKG  = arms_tbl$TRT_EXTRACT_500MGKG[i],
+        TRT_EXTRACT_750MGKG  = arms_tbl$TRT_EXTRACT_750MGKG[i],
+        TRT_EXTRACT_1000MGKG = arms_tbl$TRT_EXTRACT_1000MGKG[i],
+        treatment            = arms_tbl$treatment[i],
+        source_grp           = arms_tbl$source_grp[i]
+      )
+  }
+  ev <- dplyr::bind_rows(out) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid", "cmt")]))
+  ev
+}
+
+po_typ_events <- make_po_events(po_arms, po_nca_times, n_per_arm = 1L)
+po_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(po),
+  events = po_typ_events,
+  keep = c("treatment", "source_grp"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(po_typ$Cc),
+  all(po_typ$Cc >= -1e-6 * max(po_typ$Cc))
+)
+
+ggplot(
+  dplyr::filter(po_typ, time <= 24),
+  aes(time, Cc, colour = treatment)
+) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~source_grp, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Quercetin plasma concentration (ng/mL)",
+    colour = "Arm",
+    title = "Replicates Figures 2b, 2d, and 4b: double-peak oral quercetin profiles",
+    caption = "Typical-value predictions from DominguezMore_2021_quercetin_rat (0-24 h)."
+  )
+```
+
+## Double-peak structure
+
+Every oral arm exhibits two distinct peaks (first-site absorption followed by
+delayed second-site absorption after `Tlag2`). In the pure-rutin arms the
+second peak dominates (`Tmax ~= 5.0 h`, between the 4 h and 6 h blood samples,
+giving Table 3's observed `Tmax = 6 h`), whereas in the extract arms faster
+initial absorption (`beta_ka1` = +1.94 to +3.77) elevates the first peak to
+0.65-1.55 h.
+
+```{r po-peaks}
+local_maxima <- function(d) {
+  d <- dplyr::arrange(dplyr::filter(d, time >= 0.05, time <= 24), time)
+  idx <- which(diff(sign(diff(d$Cc))) == -2) + 1L
+  tibble::tibble(peak_time = d$time[idx], peak_cc = d$Cc[idx])
+}
+
+po_peaks <- lapply(po_arms$treatment, function(arm) {
+  d <- dplyr::filter(po_typ, treatment == arm, time <= 24)
+  pk <- local_maxima(d)
+  tibble::tibble(
+    treatment = arm,
+    n_peaks = nrow(pk),
+    peak1_h = pk$peak_time[1],
+    peak1_ngmL = pk$peak_cc[1],
+    peak2_h = pk$peak_time[2],
+    peak2_ngmL = pk$peak_cc[2],
+    tmax_h = d$time[which.max(d$Cc)],
+    cmax_ngmL = max(d$Cc)
+  )
+}) |> dplyr::bind_rows()
+
+knitr::kable(po_peaks, digits = 2,
+             caption = "Simulated double-peak structure across the five oral arms.")
+
+# Deterministic structural checks on the 0.05 h grid
+stopifnot(
+  all(po_peaks$n_peaks == 2L),
+  po_peaks$peak1_h[po_peaks$treatment == "EXT 1000 mg/kg"] <
+    po_peaks$peak1_h[po_peaks$treatment == "EXT 750 mg/kg"],
+  po_peaks$peak1_h[po_peaks$treatment == "EXT 750 mg/kg"] <
+    po_peaks$peak1_h[po_peaks$treatment == "EXT 500 mg/kg"],
+  po_peaks$peak1_h[po_peaks$treatment == "EXT 500 mg/kg"] <
+    po_peaks$peak1_h[po_peaks$treatment == "RUT 100 mg/kg"]
+)
+```
+
+## PKNCA validation and comparison with Table 3
+
+Because `EXT 1000 mg/kg` has a terminal half-life of ~34 h, PKNCA is evaluated
+over the extended 0-240 h grid so `AUC0-inf`, `CL/F`, `Vz/F`, `t1/2`, and `MRT`
+are estimated cleanly without truncation bias.
+
+```{r po-pknca}
+po_nca_conc <- po_typ |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0, Cc = 0 per subject and arm
+po_nca_conc <- dplyr::bind_rows(
+  po_nca_conc,
+  po_nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+po_nca_dose <- po_typ_events |>
+  dplyr::filter(evid == 1L, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+
+po_conc_obj <- PKNCA::PKNCAconc(
+  po_nca_conc, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+po_dose_obj <- PKNCA::PKNCAdose(
+  po_nca_dose, amt ~ time | treatment + id,
+  doseu = "ug/kg", route = "extravascular"
+)
+
+po_intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+  half.life = TRUE, cl.obs = TRUE, vz.obs = TRUE, mrt.obs = TRUE
+)
+po_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(po_conc_obj, po_dose_obj, intervals = po_intervals)
+)
+
+po_published <- tibble::tribble(
+  ~treatment,       ~aucinf.obs, ~cmax,  ~tmax, ~cl.obs, ~vz.obs, ~half.life, ~mrt.obs,
+  "RUT 75 mg/kg",   4095.34,     462.78, 6.00,  18.36,   86.08,   3.25,       9.29,
+  "RUT 100 mg/kg",  5227.34,     627.51, 6.00,  19.26,   87.12,   3.13,       8.98,
+  "EXT 500 mg/kg",  3197.85,     254.55, 1.80,   2.32,   26.40,   7.87,      12.38,
+  "EXT 750 mg/kg",  3724.53,     266.72, 1.60,   2.99,   35.76,   8.26,      12.11,
+  "EXT 1000 mg/kg", 9074.85,     193.41, 0.60,   1.64,   79.98,  33.82,      49.06
+)
+
+po_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = po_nca,
+  reference     = po_published,
+  by            = "treatment",
+  units         = c(
+    aucinf.obs = "ng*h/mL", cmax = "ng/mL", tmax = "h",
+    cl.obs = "L/h/kg", vz.obs = "L/kg", half.life = "h", mrt.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  po_cmp,
+  caption = "Simulated vs published Table 3 NCA for oral quercetin conjugates. * differs by >20%."
+)
+```
+
+Every single arm reproduces `AUC0-inf`, `Cmax`, and `CL/F` within 16% of
+Table 3 (and `RUT 75`, `RUT 100`, `EXT 750`, and `EXT 1000` match `AUC0-inf`
+within 5%). The starred rows reflect three structural features of the fit:
+
+- **Flip-flop tail in pure rutin (`t1/2` and `Vz/F`).** In the pure-rutin arms,
+  first-site absorption (`ka1 = 0.104 1/h` at 100 mg/kg, `0.138 1/h` at 75 mg/kg;
+  absorption half-lives 6.66 h and 5.03 h) is slower than disposition (`kel` and
+  `k21`). Over the extended 0-240 h grid PKNCA therefore recovers the asymptotic
+  flip-flop slope (`t1/2 = 6.58 h` and `4.96 h`, inflating `Vz/F = (CL/F)/lambda_z`
+  proportionally), whereas Table 3 fitted the steeper 6-12 h observed window
+  (`t1/2 = 3.13-3.25 h`). Conversely, for `EXT 500` the 240 h asymptotic slope
+  (`5.35 h`) is shorter than Table 3's 0-12 h estimate (`7.87 h`).
+- **Sampling-grid discretisation and twin peaks (`Tmax`).** For `EXT 750` the
+  model's first peak occurs at `0.90 h` against Table 3's `1.60 +/- 1.28 h`
+  (large inter-rat SD reflecting a nearly matched twin peak). For `EXT 1000`,
+  the first peak occurs at `0.65 h` (`176 ng/mL`, matching Table 3's `0.60 h`)
+  while the second peak reaches `181 ng/mL` at `3.10 h`, forming the flat
+  plateau visible in Figure 4b (IDs 231-235). For pure rutin (75 and 100 mg/kg),
+  the continuous peak sits at 5.00-5.05 h, between the 4 h and 6 h samples
+  (within 17% of Table 3's 6 h).
+- **`MRT` agrees within 18%** across four of the five arms (`RUT 75`, `RUT 100`,
+  `EXT 750`, `EXT 1000`), and is 26.6% lower in `EXT 500` (9.09 vs 12.38 h),
+  matching the shorter asymptotic terminal slope noted above.
+
+We also verify the closed-form exposure identity `AUC0-inf = Dose / (k * V)`
+and the extract relative bioavailability (`Frel`, Eq. 1) against Table 3:
+
+```{r po-frel-and-identities}
+po_nca_wide <- as.data.frame(po_nca) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+po_cf <- po_typ |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(vc = dplyr::first(vc), kel = dplyr::first(kel), .groups = "drop") |>
+  dplyr::left_join(dplyr::select(po_arms, treatment, amt_ugkg), by = "treatment") |>
+  dplyr::mutate(
+    clf_cf = kel * vc,
+    auc_cf = amt_ugkg / clf_cf
+  ) |>
+  dplyr::left_join(po_nca_wide, by = "treatment")
+
+stopifnot(
+  max(abs(po_cf$aucinf.obs / po_cf$auc_cf - 1)) < 5e-3,
+  max(abs(po_cf$cl.obs     / po_cf$clf_cf - 1)) < 5e-3
+)
+
+ref_dn_auc <- po_cf$aucinf.obs[po_cf$treatment == "RUT 100 mg/kg"] /
+  po_cf$amt_ugkg[po_cf$treatment == "RUT 100 mg/kg"]
+
+frel_tab <- po_cf |>
+  dplyr::mutate(
+    sim_Frel = (aucinf.obs / amt_ugkg) / ref_dn_auc,
+    pub_Frel = c(1.0, 1.0, 7.9, 6.1, 11.2)[match(treatment, po_arms$treatment)]
+  ) |>
+  dplyr::transmute(
+    Arm = treatment,
+    `AUC0-inf closed form (ng*h/mL)` = auc_cf,
+    `AUC0-inf PKNCA (ng*h/mL)` = aucinf.obs,
+    `Simulated Frel` = sim_Frel,
+    `Published Table 3 Frel` = pub_Frel
+  )
+
+knitr::kable(frel_tab, digits = 2,
+             caption = "Oral exposure identity and extract relative bioavailability (Frel) vs Table 3.")
+
+ext_rows <- grepl("^EXT", frel_tab$Arm)
+stopifnot(
+  sum(ext_rows) == 3L,
+  all(abs(frel_tab$`Simulated Frel`[ext_rows] / frel_tab$`Published Table 3 Frel`[ext_rows] - 1) < 0.15)
+)
+```
+
+The model reproduces the extract's 6- to 11-fold bioavailability enhancement
+(`Frel = 7.0, 6.6, 11.9` vs Table 3's `7.9, 6.1, 11.2` for 500, 750, and
+1000 mg/kg extract).
+
+## Stochastic VPC (replicates Figure 6b)
+
+```{r po-vpc}
+N_PO <- 100L
+po_vpc_events <- make_po_events(po_arms, po_sample_times, n_per_arm = N_PO)
+po_vpc_sim <- rxode2::rxSolve(
+  po,
+  events = po_vpc_events,
+  keep = c("treatment", "source_grp"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(po_vpc_sim$Cc))
+
+po_vpc_pi <- po_vpc_sim |>
+  dplyr::filter(time >= 0.05) |>
+  dplyr::group_by(treatment, source_grp, time) |>
+  dplyr::summarise(
+    lo = quantile(pmax(sim, 0), 0.10),
+    md = quantile(pmax(sim, 0), 0.50),
+    hi = quantile(pmax(sim, 0), 0.90),
+    .groups = "drop"
+  )
+
+ggplot(po_vpc_pi, aes(time, md, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~source_grp, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Plasma quercetin (ng/mL)",
+    colour = "Arm",
+    fill = "Arm",
+    title = "Replicates Figure 6b: oral quercetin VPC (10th-50th-90th percentiles, n = 100/arm)"
+  )
+```
+
+```{r po-vpc-check}
+# Thread-count-robust cohort check: median peak concentration across simulated
+# rats matches Table 3 Cmax within 20% for every arm.
+po_sim_cmax <- po_vpc_sim |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_cmax = median(cmax), .groups = "drop") |>
+  dplyr::left_join(dplyr::select(po_published, treatment, pub_cmax = cmax), by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (med_cmax - pub_cmax) / pub_cmax)
+
+knitr::kable(po_sim_cmax, digits = 1,
+             caption = "Simulated cohort median Cmax vs Table 3 observed Cmax across oral arms.")
+
+# Measured on the sampling grid (which omits t = 5 h): within ~15% on every arm
+# across 2 and 16 solver threads; 25% bound catches transcription errors without
+# flaking across thread counts.
+stopifnot(max(abs(po_sim_cmax$pct_diff)) < 25)
+```
+
+# Assumptions and deviations
+
+1. **`V` is logit-transformed in the intravenous model (Eq. 5) and
+   log-transformed in the oral model (Eq. 15).** Encoding Eq. 5 directly on `V`
+   in `L/kg` (`Vpop = 0.0646 L/kg`, `beta_VGEXT = 0.478`) gives `V_ext = 0.1002 L/kg`,
+   matching the printed equation and the same group's companion rabbit model
+   (`DominguezMore_2024_rutin_rabbit`). Supplement Table S1 lists raw Monolix
+   output `V_pop = 6.46e-5` (dose in `mg/kg` and concentration in `ng/mL`, i.e.,
+   units of `1000 L/kg`), where a logit transform is numerically nearly linear
+   (`0.1042 L/kg`, a 3.8% difference); the printed Eq. 5 in `L/kg` governs.
+
+2. **Intravenous additive residual error `a = 38.9` is in `ng/mL`.** Table 4
+   lists `a = 38.9` without a unit, while Figures 4a, 5a, and 6a plot plasma
+   rutin in `ug/mL` for axis readability. The bioanalytical assay (Section 3.2,
+   100-10,000 ng/mL), Figure 2a/2c, Table 2, and Supplement Table S1's `V_pop`
+   scaling all confirm that Monolix was fitted to concentrations in `ng/mL`
+   (`38.9 ng/mL = 0.0389 ug/mL`, consistent with Figure 6a's narrow band near
+   zero at 4-12 h).
+
+3. **Random effects in the oral model follow Table 5 (`Omega_ka1`, `Omega_ka2`,
+   `Omega_F1`, `Omega_V`).** Printed Equations 14 and 16 retain `+ eta_Tlag2`
+   and `+ eta_k` notation, but Table 5 tabulates no random-effect standard
+   deviations for `Tlag2` or `k`, and the individual-fit panels in Figure 4b
+   confirm shared second-peak onset times and parallel terminal slopes within
+   each arm (consistent with the tiny 0.538% RSE on `Tlag2_pop`). Those two
+   parameters therefore carry no IIV in the packaged model.
+
+4. **Omega values in Tables 4 and 5 are standard deviations.** Both tables label
+   the random-effects section "Standard Deviation of the Random Effects", so
+   every tabulated `Omega` is squared to a variance in `ini()`, and the
+   intravenous `V`-`k` covariance is `-0.701 * 0.306 * 0.147 = -0.031532`.
+
+5. **Second-site absorption delay implemented via `alag(depot2)`.** Equation 9
+   gates the second absorption site with the step indicator `delta(t - Tlag2)`
+   (`0` for `t < Tlag2`, `1` for `t >= Tlag2`), which is mathematically
+   identical to `alag(depot2) <- tlag`. All `rxSolve()` calls for the oral
+   model pass `addlKeepsCov = FALSE` explicitly because the model uses `alag()`.
+
+6. **Canonical parameter mapping (`lka` / `lka_depot2` and `logitfrel`).** The
+   two oral absorption rates `ka1` and `ka2` map to `lka` and `lka_depot2`
+   (named for the compartments `depot` and `depot2` they drain) rather than
+   `lka_fast` / `lka_slow`, because `ka1_pop = 0.104 1/h` is slower than
+   `ka2_pop = 0.411 1/h` in the reference arm while faster in the extract arms.
+   `F1` maps to `logitfrel`, matching Eq. 13's logit-normal distribution.
+
+7. **Combined residual error.** Section 3.4 specifies a "combined residual error
+   model" for both fits without distinguishing Monolix's `combined1` versus
+   `combined2`; both models use `Cc ~ add(addSd) + prop(propSd)`.
+
+8. **Relation to the 2024 companion rabbit and human models.** This 2021 rat
+   study supplies the rat disposition data used in the two-species allometric
+   projection `DominguezMore_2024_rutin_human`. Unlike the 2024 oral rabbit
+   model (`DominguezMore_2024_quercetin_rabbit`), the 2021 rat oral model
+   reports apparent central volume `V/F` directly (`13.2 L/kg` for pure rutin
+   100 mg/kg) and reproduces observed oral concentrations and `AUC0-inf` across
+   all five arms without any unreported bioavailability scale factor.
+
+9. **Errata check.** No correction notice or erratum was recorded in the
+   published article metadata as of 2026-12-29.

@@ -58,16 +58,16 @@ table below collects them in one place for review.
 
 | Equation / parameter      | Value                                | Source location                       |
 |---------------------------|--------------------------------------|---------------------------------------|
-| Q0 (`lq0`)                | 13.7 (CV 36.0%)                      | Table 3                               |
+| Q0 (`lkin`)                | 13.7 (CV 36.0%)                      | Table 3                               |
 | Vc (`lvc`)                | 0.0416 L (CV 17.5%)                  | Table 3                               |
 | K12 (`lk12`)              | 2.61 1/h (CV 44.8%)                  | Table 3                               |
 | K21 (`lk21`)              | 0.73 1/h (CV 48.1%)                  | Table 3                               |
-| Vms (`lvms`)              | 192.0 (CV 56.3%)                     | Table 3                               |
-| Kms (`lkms`)              | 399 mg/L (CV 110%)                   | Table 3                               |
-| Vmr (`lvmr`)              | 16.9 (CV 457%)                       | Table 3                               |
-| Kmr (`lkmr`)              | 96.1 mg/L (CV 190%)                  | Table 3                               |
+| Vms (`lvmax_secretion`)              | 192.0 (CV 56.3%)                     | Table 3                               |
+| Kms (`lkm_secretion`)              | 399 mg/L (CV 110%)                   | Table 3                               |
+| Vmr (`lvmax_reabsorption`)              | 16.9 (CV 457%)                       | Table 3                               |
+| Kmr (`lkm_reabsorption`)              | 96.1 mg/L (CV 190%)                  | Table 3                               |
 | ka (`lka`)                | 1.19 1/h (CV 18.2%)                  | Table 3                               |
-| FVms_DN -> e_mal_nourish_vms | 0.906 -> -0.094 (CV 15.1%)        | Table 3 + Eq. 3 (multiplicative form) |
+| FVms_DN -> cov_mal_nourish_vms | 0.906 -> -0.094 (CV 15.1%)        | Table 3 + Eq. 3 (multiplicative form) |
 | IIV Q0  (CV)              | 25.7%                                | Table 3                               |
 | IIV Vc  (CV)              | 50.6%                                | Table 3                               |
 | IIV K12 (CV)              | 120.4%                               | Table 3                               |
@@ -255,8 +255,8 @@ highest at 100 mg).
 # Effect of malnutrition
 
 The covariate model is encoded as
-`vms_eff = vms * (1 + e_mal_nourish_vms * MAL_NOURISH)` with
-`e_mal_nourish_vms = -0.094` so that
+`vms_eff = vms * (1 + cov_mal_nourish_vms * MAL_NOURISH)` with
+`cov_mal_nourish_vms = -0.094` so that
 `MAL_NOURISH = 1` (UN) reduces `vms_eff` to 90.6% of its WN value,
 reproducing the paper's `FVms_DN = 0.906` multiplier (Eq. 3, Fig. 2
 caption). The expected consequences:

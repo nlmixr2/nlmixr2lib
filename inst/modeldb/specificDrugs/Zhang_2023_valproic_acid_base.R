@@ -81,8 +81,8 @@ Zhang_2023_valproic_acid_base <- function() {
     # for a multi-level formulation-specific Ka).
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    cov_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    cov_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Base
@@ -114,7 +114,7 @@ Zhang_2023_valproic_acid_base <- function() {
     # 1. Formulation-specific absorption rate constant. Syrup is the
     #    reference (both indicators 0); exactly one of the three
     #    formulation levels applies to any dose record.
-    ka <- exp(lka + e_form_tablet_ka * FORM_TABLET + e_form_vpa_sr_ka * FORM_VPA_SR)
+    ka <- exp(lka + cov_form_tablet_ka * FORM_TABLET + cov_form_vpa_sr_ka * FORM_VPA_SR)
 
     # 2. Individual PK parameters (no covariate effects in the base model)
     cl <- exp(lcl + etalcl)

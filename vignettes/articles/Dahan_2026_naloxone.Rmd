@@ -97,7 +97,7 @@ per-subject `utility` is `reversal - k * withdrawal`; the population utility
 | `lvc` (Vd)           | 128 L | Table 1, naloxone Vd (FDA 2022) |
 | `lkel` (ke)          | 0.0077 min-1 | Table 1, naloxone ke (FDA 2022) |
 | `lke0` (ke0N)        | 0.087 min-1 | Table 1, naloxone ke0 (van Lemmen 2025b) |
-| `lkd` (Ki)           | 1.5 ng/mL | Table 1, naloxone Ki (Moss 2020; Stolbach 2023); Equation 1 |
+| `lki_naloxone` (Ki)           | 1.5 ng/mL | Table 1, naloxone Ki (Moss 2020; Stolbach 2023); Equation 1 |
 | `le0` (EMAX)         | 19.9 L/min | Table 1, EMAX (Boom 2013); Equation 2 |
 | `lec50` (C50)        | 4.08 ng/mL | Methods text (Table 1 rounds to 4.1; Algera 2020) |
 | `hill` (gamma)       | 1 | Table 1, gamma (Boom 2013); Equation 3 |

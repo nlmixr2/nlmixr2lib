@@ -125,8 +125,8 @@ fig2 <- data.frame(conc = c(0, 50, 200, 600)) |> mutate(shrinkage = shrink(conc)
 knitr::kable(fig2, digits = 4, caption = "Typical tumor damage rate (1/week) vs abemaciclib concentration (ng/mL).")
 
 # Hazard statements in the Results text.
-thaz_low <- th[["e_cfb_haz"]]
-thaz_high <- th[["e_cfb_haz"]] * (1 + th[["e_mix_high_ts_hazard_cfb"]])
+thaz_low <- th[["cov_cfb_haz"]]
+thaz_high <- th[["cov_cfb_haz"]] * (1 + th[["cov_mix_high_ts_hazard_cfb"]])
 checks <- data.frame(
   statement = c(
     "Intercept of Figure 2 (fulvestrant alone, 1/week)",
@@ -140,7 +140,7 @@ checks <- data.frame(
   value = c(
     shrink(0), shrink(200) / shrink(50), log(2) / thaz_high, log(2) / thaz_low,
     1 - exp(th[["lhaz_base_nonmeasurable"]]) / exp(th[["lhaz_base_measurable"]]),
-    1 + th[["e_lmet_haz"]], 1 + th[["e_ecog_ge1_haz"]]
+    1 + th[["cov_lmet_haz"]], 1 + th[["cov_ecog_ge1_haz"]]
   )
 )
 knitr::kable(checks, digits = 3)
@@ -320,11 +320,11 @@ Figure 5 simulations, using the C3 capsule (the MONARCH 2 formulation).
 PFS event times are drawn from each subject's simulated survival curve
 (event at the first weekly grid time where `surv` falls below a uniform
 draw), with administrative censoring at 130 weeks. Now and then the solver
-cannot integrate a subject (about 1 in 2,000): a dosed subject whose
-zero-order input lasts millions of hours, or one that fails where the model
-switches the hazard off at a cumulative hazard of 50 (see the numerical guard
-below), which most subjects that reach it pass without trouble. Such subjects
-are counted, bounded and left out of the tumor-size and PFS summaries.
+cannot integrate a subject (about 1 in 3,000): a dosed subject whose
+zero-order input lasts millions of hours, a PK cause unrelated to the hazard
+(see the numerical guard below for how the hazard itself is kept finite).
+Such subjects are counted, bounded and left out of the tumor-size and PFS
+summaries.
 
 ```{r cohort-sim}
 horizon <- 130
@@ -364,14 +364,12 @@ simulate_arm <- function(arm, dose, n, seed) {
   rxode2::rxSetSeed(seed)
   # 130 weeks of twice-daily dosing: some subjects need more than the default
   # step budget. Even with 1e6 steps rxode2 now and then cannot solve a
-  # subject: 3 of 6,000 over ten seeds of all four arms (0 or 1 per arm), 1 for
-  # the seeds used here. They have two causes. Two are dosed subjects whose
-  # Box-Cox duration effect gives a zero-order input lasting 5e6 h or more, as
-  # in Chigutsa 2020. The third, a placebo subject, fails where the model
-  # switches the hazard off once the cumulative hazard passes 50; without that
-  # switch liblsoda solves it. Such failures are expected, so the render check
-  # for unsolved subjects is told to accept them; they are counted, bounded
-  # and dropped below.
+  # subject: 2 of 6,000 over ten seeds of all four arms (both 150 mg, from
+  # different seeds), none for the seeds used here. Both are dosed subjects
+  # whose Box-Cox duration effect gives a zero-order input lasting 5e6 h or
+  # more, as in Chigutsa 2020: a PK cause, not the hazard guard. Such failures
+  # are expected, so the render check for unsolved subjects is told to accept
+  # them; they are counted, bounded and dropped below.
   sim <- withr::with_options(
     list(nlmixr2lib.expectFailedSubjects = TRUE),
     rxode2::rxSolve(mod, ev, maxsteps = 1e6, returnType = "data.frame")
@@ -393,7 +391,8 @@ simulate_arm <- function(arm, dose, n, seed) {
 res <- Map(simulate_arm, arms$arm, arms$dose, arms$n, seed = 100 + seq_len(nrow(arms)))
 failed_subjects <- bind_rows(lapply(res, `[[`, "failed"))
 failed_subjects
-stopifnot(nrow(failed_subjects) <= 2L)
+# Measured 0 for these seeds; the margin of 1 is for a zero-order PK outlier.
+stopifnot(nrow(failed_subjects) <= 1L)
 pfs <- bind_rows(lapply(res, `[[`, "pfs"))
 stopifnot(!anyNA(bind_rows(lapply(res, `[[`, "sim"))$tumor_size))
 ```
@@ -503,11 +502,22 @@ tumor scan whereas this simulation starts the hazard at the first dose.
   term is removed from the hazard and the hazard drug effect does not wane,
   as in the control stream. Tumor size is still simulated for these subjects
   but has no meaning and is not observed.
-* **Numerical guard.** The growth-rate variance is very large (11400 %CV), so a
-  few simulated patients grow tens of mm per week and their hazard overflows.
-  The file stops integrating the cumulative hazard once it exceeds 50
-  (survival below 2e-22), which leaves every reported survival value
-  unchanged.
+* **Numerical guard on the hazard.** The published hazard is
+  `h = hbase * exp(log_hr)`, with
+  `log_hr = THAZ * CFB - SLOPE * CONC * exp(-DECAY * t)` and no cap. The
+  growth-rate variance is very large (11400 %CV), so a few simulated patients
+  grow tens of mm per week and that hazard overflows. For solver stability the
+  file applies two smooth saturations: the hazard ratio saturates at
+  `exp(25)` (`hazard = hbase * exp(log_hr) / (1 + exp(log_hr - 25))`), and the
+  hazard integrated into the cumulative hazard is multiplied by
+  `expit(70 - cumhaz)`, which bounds the cumulative hazard below about 100.
+  The relative deviation from the published hazard is at most about 1.4e-11
+  for stable or shrinking tumors (`log_hr <= 0`) and about 2.1e-9 from the
+  cumulative-hazard damping at `cumhaz = 50` (survival 1.9e-22). The guard
+  replaces a discontinuous switch-off of the hazard at `cumhaz > 50`, at
+  which the solver could fail. Over 6,000 simulated subjects (ten seeds of
+  the four arms below) no progression-free-survival draw differs between the
+  two forms in the 5,997 subjects both solve.
 * **Diarrhea and formulation covariates** of the PK layer are kept from
   Chigutsa 2020. The 2026 simulations do not describe diarrhea, and the
   cohort here sets `AE_DIARRHEA = 0`.

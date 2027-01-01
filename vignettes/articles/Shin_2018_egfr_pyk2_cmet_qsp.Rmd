@@ -1,0 +1,343 @@
+---
+title: "EGFR-PYK2-c-Met signalling network in TNBC (Shin 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{EGFR-PYK2-c-Met signalling network in TNBC (Shin 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Shin_2018_egfr_pyk2_cmet_qsp"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Shin_2018_egfr_pyk2_cmet_qsp"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1006192> (PMCID: PMC6007894, open access)
+* Supplementary materials: reactions and rate laws (S1 Table), ODEs and initial
+  conditions (S2 Table), best-fitted parameters (S3 Table), and the authors'
+  SBML model deposit (S30 supplementary file), which carries the exact simulated
+  parameter values packaged here.
+
+Shin 2018 builds a mechanistic kinetic model of the EGFR-PYK2-c-Met signalling
+network that drives proliferation and survival in triple-negative breast cancer
+(TNBC). Thirteen ODE states carry protein and mRNA concentrations; six further
+species (EGFR, STAT3, Cbl, PTP, ERK and free Stattic) are recovered by
+conservation from their total pools. Twenty-five reactions combine
+Michaelis-Menten catalysis, Hill transcription and mass-action binding into a set
+of interlocking positive feedbacks (EGFR-PYK2, PYK2-STAT3, PYK2-STAT3-c-Met) and
+EGFR negative feedbacks (Cbl-mediated ubiquitination, PTP dephosphorylation). The
+70 kinetic parameters were calibrated by genetic algorithm to MDA-MB-468
+time-course and PYK2-knockdown data, and the calibrated model was then used to
+predict and rank synergistic drug combinations.
+
+The model is deterministic: no between-subject variability and no residual error
+are reported, so one solve per experimental condition is the entire "cohort".
+
+# Population
+
+The "subject" here is an **experimental condition**, not an organism. The system
+is the **MDA-MB-468 human TNBC cell line** (Vanderbilt basal-like-1 subtype). EGF
+and HGF are applied ligand stimuli; gefitinib (EGFR inhibitor), PF-431396 (PYK2
+inhibitor; the paper's "PF396"), tepotinib / EMD1214063 (c-Met inhibitor) and
+Stattic (STAT3 inhibitor) are applied at per-condition concentrations. All of
+these enter the packaged model as covariates, defaulting to 0.
+
+```{r population}
+readModelDb("Shin_2018_egfr_pyk2_cmet_qsp")()$population[c("species", "disease_state")]
+```
+
+```{r loadmodel}
+mod <- rxode2::rxode2(readModelDb("Shin_2018_egfr_pyk2_cmet_qsp"))
+
+# All six input covariates default to 0 (unstimulated, drug-free). Helper that
+# builds an event table observing the network states over a set of times under
+# one experimental condition.
+conditions <- function(times, EGF = 0, HGF = 0, GEF = 0, PF = 0, EMD = 0, STAT = 0) {
+  data.frame(
+    id = 1L, time = times, evid = 0L, cmt = "pERK",
+    STIM_EGF_NM = EGF, STIM_HGF_NM = HGF,
+    CONC_GEFITINIB_UM = GEF, CONC_PF431396_NM = PF,
+    CONC_TEPOTINIB_NM = EMD, CONC_STATTIC_UM = STAT
+  )
+}
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Shin_2018_egfr_pyk2_cmet_qsp.R`. The table
+below collects the structural elements in one place for review.
+
+```{r sourcetrace, echo = FALSE}
+st <- tibble::tribble(
+  ~`Element`, ~`Source location`,
+  "25 reaction rate laws (v1-v25)", "S1 Table (reactions and reaction rates)",
+  "13 ODEs (d/dt states)", "S2 Table (ordinary differential equations)",
+  "6 conservation laws (EGFR, STAT3, Cbl, PTP, ERK, Stattic)", "S2 Table (algebraic equations)",
+  "13 initial conditions (basal steady state, nM)", "S2 Table (initial conditions column)",
+  "70 best-fitted kinetic parameter values", "S3 Table; digits from the SBML deposit (S30)",
+  "Drug inhibition terms 1/(1 + drug/Ki)", "S1 Table footnote (gefitinib on v1; PF396 on v3, v11; EMD on v9, v23)",
+  "Stattic-STAT3 reversible binding (v25)", "S1 Table footnote (ka25, kd25; Kd ~ 92 uM from Schust 2006)",
+  "EGF stimulus = 10 nM, HGF = 0", "SBML deposit input defaults; EGF time courses (Fig 1C-1G)",
+  "Biphasic c-Met response to EGF", "Fig 1G and Results (initial decrease then increase)",
+  "Gefitinib 1 uM, PF396 4 uM suppressing doses", "Results and Fig 3 (western-blot validation)",
+  "Switch-like dose-response, pSTAT3 more sensitive than pERK", "Fig 4D, 4E and Results"
+)
+knitr::kable(st, caption = "Source of every structural element and parameter block.")
+```
+
+# Basal steady state
+
+The initial conditions in S2 Table are the serum-starved basal steady state. With
+no EGF or HGF applied, the only drive is the constitutive `caEGF` / `caHGF` terms,
+and every state must hold at its initial value. This is the first check that the
+25 rate laws and the 6 conservation laws were transcribed consistently: an error
+in any term would make the "resting" network drift.
+
+```{r basal}
+basal_states <- c(
+  "pEGFR", "EGFRub", "PYK2m", "PYK2", "pPYK2", "pSTAT3",
+  "cMETm", "cMET", "pcMET", "pCbl", "aPTP", "pERK", "STAT3uStattic"
+)
+ev_basal <- conditions(times = c(0, 60, 240, 720, 1440), EGF = 0)
+sim_basal <- rxode2::rxSolve(mod, ev_basal, returnType = "data.frame")
+stopifnot(!anyNA(sim_basal[, basal_states]))
+
+# Each state at 24 h relative to its initial condition.
+ic <- sim_basal[sim_basal$time == 0, basal_states]
+last <- sim_basal[sim_basal$time == 1440, basal_states]
+drift <- as.numeric(abs(last - ic) / pmax(abs(ic), 1e-6))
+stopifnot(max(drift) < 1e-3)
+cat("max relative drift of any state over 24 h with no stimulus:",
+    signif(max(drift), 3), "\n")
+```
+
+# Replicating Figure 1: EGF-stimulation time courses
+
+Shin 2018 calibrated the model to the dynamic response of the network to EGF
+stimulation (Fig 1C-1G). Three published qualitative signatures are reproduced
+below from a single EGF = 10 nM solve:
+
+* phospho-ERK (pERK) and phospho-STAT3 (pSTAT3) rise and are sustained;
+* phospho-EGFR (pEGFR) rises sharply then declines (negative feedback via Cbl /
+  PTP);
+* c-Met shows the distinctive **biphasic** response the paper highlights --- an
+  initial decrease below basal followed by a pronounced increase above basal
+  (Fig 1G).
+
+```{r fig1-sim}
+tt <- c(0, 5, 15, 30, 60, 120, 240, 360, 480, 720, 960, 1200, 1440)
+ev_egf <- conditions(times = tt, EGF = 10)
+sim_egf <- rxode2::rxSolve(mod, ev_egf, returnType = "data.frame")
+stopifnot(!anyNA(sim_egf[, basal_states]))
+
+readouts <- c("pERK", "pSTAT3", "pEGFR", "pPYK2", "cMET")
+long_egf <-
+  sim_egf |>
+  dplyr::select(time, dplyr::all_of(readouts)) |>
+  tidyr::pivot_longer(-time, names_to = "species", values_to = "conc")
+```
+
+```{r fig1-plot, fig.cap = "Replicates Figure 1C-1G of Shin 2018: network response to EGF (10 nM) over 24 h (time in minutes). pERK/pSTAT3 activate and are sustained; pEGFR is transient; c-Met is biphasic."}
+ggplot(long_egf, aes(time, conc)) +
+  geom_line(linewidth = 0.8, colour = "#B2182B") +
+  geom_point(size = 1) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(x = "Time after EGF (min)", y = "Concentration (nM)") +
+  theme_bw()
+```
+
+```{r fig1-assert}
+cc <- sim_egf$cMET
+cmet_basal <- cc[sim_egf$time == 0]
+cmet_min <- min(cc)
+cmet_end <- cc[sim_egf$time == 1440]
+# Biphasic: dips below basal, then ends well above basal.
+stopifnot(
+  cmet_min < cmet_basal,
+  cmet_end > cmet_basal * 1.5
+)
+# pERK and pSTAT3 are strongly activated by 24 h (rise by more than an order of
+# magnitude from their basal values).
+perk_basal <- sim_egf$pERK[sim_egf$time == 0]
+pstat_basal <- sim_egf$pSTAT3[sim_egf$time == 0]
+stopifnot(
+  sim_egf$pERK[sim_egf$time == 1440] > 20 * perk_basal,
+  sim_egf$pSTAT3[sim_egf$time == 1440] > 20 * pstat_basal
+)
+# pEGFR is transient: its peak is well above its 24 h value.
+stopifnot(max(sim_egf$pEGFR) > 3 * sim_egf$pEGFR[sim_egf$time == 1440])
+cat("c-Met basal/min/24h (nM):",
+    paste(signif(c(cmet_basal, cmet_min, cmet_end), 3), collapse = " / "), "\n")
+```
+
+# Replicating Figure 3A: the pERK bounce-back and its loss under co-treatment
+
+A central mechanistic result (Fig 3A, 3C) is that **gefitinib as a single agent
+suppresses pERK only transiently** --- pERK is driven back down within a few hours
+but *bounces back* toward its stimulated level by 24 h --- while **combined
+gefitinib + PF396 abolishes this late recovery**, keeping pERK suppressed. The
+model reproduces this directly.
+
+```{r fig3-sim}
+tt3 <- c(0, 15, 30, 60, 120, 240, 360, 480, 720, 960, 1200, 1440)
+arms <- list(
+  "EGF only" = conditions(tt3, EGF = 10),
+  "+ gefitinib (1 uM)" = conditions(tt3, EGF = 10, GEF = 1),
+  "+ PF396 (50 nM)" = conditions(tt3, EGF = 10, PF = 50),
+  "+ gefitinib + PF396" = conditions(tt3, EGF = 10, GEF = 1, PF = 50)
+)
+sim3 <-
+  dplyr::bind_rows(lapply(names(arms), function(a) {
+    s <- rxode2::rxSolve(mod, arms[[a]], returnType = "data.frame")
+    data.frame(arm = a, time = s$time, pERK = s$pERK, pSTAT3 = s$pSTAT3)
+  }))
+sim3$arm <- factor(sim3$arm, levels = names(arms))
+stopifnot(!anyNA(sim3$pERK), !anyNA(sim3$pSTAT3))
+```
+
+```{r fig3-plot, fig.cap = "Replicates Figure 3A of Shin 2018: gefitinib monotherapy transiently suppresses pERK but it bounces back by 24 h, whereas the gefitinib + PF396 combination keeps pERK suppressed."}
+ggplot(sim3, aes(time, pERK, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time after EGF (min)", y = "pERK (nM)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig3-assert}
+gef <- sim3[sim3$arm == "+ gefitinib (1 uM)", ]
+combo <- sim3[sim3$arm == "+ gefitinib + PF396", ]
+gef_trough <- min(gef$pERK)
+gef_24h <- gef$pERK[gef$time == 1440]
+combo_24h <- combo$pERK[combo$time == 1440]
+# Gefitinib alone: deep transient trough, then a substantial bounce-back by 24 h.
+stopifnot(gef_trough < 10, gef_24h > 10 * gef_trough)
+# Combination: no bounce-back -- pERK at 24 h stays far below the gefitinib-alone
+# value and below its own early level.
+stopifnot(combo_24h < 0.1 * gef_24h, combo_24h < 5)
+cat("gefitinib pERK trough / 24h:", signif(gef_trough, 3), "/", signif(gef_24h, 3),
+    "nM; combination 24h:", signif(combo_24h, 3), "nM\n")
+```
+
+# Replicating Figure 4D-4E: switch-like dose-response, pSTAT3 more sensitive
+
+Shin 2018 shows that the steady-state (24 h) levels of pERK and pSTAT3 fall in a
+**switch-like** fashion as gefitinib or PF396 increases, and that **pSTAT3 is more
+sensitive than pERK** (its dose-response curve is shifted left; Fig 4D, 4E). We
+sweep gefitinib over a concentration grid and fit the paper's Hill description
+(Methods Eq 2) to the normalised steady-state outputs.
+
+```{r fig4-sim}
+gef_grid <- c(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.5, 2, 3, 5, 10)
+dr <-
+  dplyr::bind_rows(lapply(gef_grid, function(g) {
+    s <- rxode2::rxSolve(mod, conditions(c(0, 1440), EGF = 10, GEF = g),
+                         returnType = "data.frame")
+    s24 <- s[s$time == 1440, ]
+    data.frame(gefitinib = g, pERK = s24$pERK_norm, pSTAT3 = s24$pSTAT3_norm)
+  }))
+stopifnot(!anyNA(dr$pERK), !anyNA(dr$pSTAT3))
+
+# Monotonic non-increasing in gefitinib for both outputs.
+stopifnot(all(diff(dr$pERK) <= 1e-8), all(diff(dr$pSTAT3) <= 1e-8))
+
+# Hill fit (Eq 2): Y = (ymax - ymin) / (1 + (I/IC50)^H) + ymin.
+hill_ic50 <- function(dose, y) {
+  d <- dose[dose > 0]
+  yy <- y[dose > 0]
+  ymax <- max(y)
+  ymin <- min(y)
+  fit <- tryCatch(
+    stats::nls(
+      yy ~ (ymax - ymin) / (1 + (d / ic50)^H) + ymin,
+      start = list(ic50 = 0.7, H = 4),
+      control = stats::nls.control(maxiter = 1000, warnOnly = TRUE)
+    ),
+    error = function(e) NULL
+  )
+  if (is.null(fit)) return(c(ic50 = NA_real_, H = NA_real_))
+  stats::coef(fit)[c("ic50", "H")]
+}
+h_perk <- hill_ic50(dr$gefitinib, dr$pERK)
+h_stat <- hill_ic50(dr$gefitinib, dr$pSTAT3)
+cat(sprintf("Gefitinib IC50 (uM): pERK %.3f, pSTAT3 %.3f | Hill: pERK %.2f, pSTAT3 %.2f\n",
+            h_perk["ic50"], h_stat["ic50"], h_perk["H"], h_stat["H"]))
+```
+
+```{r fig4-plot, fig.cap = "Replicates Figure 4D-4E of Shin 2018: switch-like suppression of normalised pERK and pSTAT3 by gefitinib, with pSTAT3 (blue) shifted left of pERK (red) -- i.e. more sensitive."}
+dr_long <-
+  dr |>
+  tidyr::pivot_longer(-gefitinib, names_to = "output", values_to = "norm")
+ggplot(dr_long, aes(gefitinib, norm, colour = output)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+  scale_colour_manual(values = c(pERK = "#B2182B", pSTAT3 = "#2166AC")) +
+  labs(x = "Gefitinib (uM)", y = "Normalised steady-state activity", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig4-assert}
+# Switch-like: Hill coefficient well above 1 for both outputs.
+stopifnot(h_perk["H"] > 1.5, h_stat["H"] > 1.5)
+# pSTAT3 is more sensitive than pERK (lower IC50).
+stopifnot(h_stat["ic50"] < h_perk["ic50"])
+```
+
+# Assumptions and deviations
+
+* **Parameter digits from the SBML deposit.** The best-fitted values are published
+  to rounded precision in S3 Table; the authors' SBML model file (S30
+  supplementary file) carries the exact simulated values, which are the digits
+  used here. The two agree to S3-Table precision. Every `ini()` entry's trailing
+  comment cites its S3-Table name.
+
+* **Conserved species.** EGFR, STAT3, Cbl, PTP, ERK and free Stattic have no ODE
+  of their own; they are recovered algebraically from the conserved total pools
+  (`EGFRtot`, `STAT3tot`, ...) and the dynamic states, exactly as S2 Table
+  specifies. `PYK2tot` in reaction v3 is the total PYK2 protein (free +
+  phosphorylated).
+
+* **Drug and ligand inputs are covariates.** The applied concentrations of EGF,
+  HGF, gefitinib, PF-431396, tepotinib and Stattic enter as per-condition
+  covariates rather than dosing events, because the model has no PK layer --- the
+  applied concentration contacts the network directly and is constant in time.
+  Their units follow the S3-Table inhibition constants: gefitinib and Stattic in
+  uM, PF-431396 and tepotinib in nM, EGF and HGF in nM.
+
+* **PF396 monotherapy potency.** In the deposited model the fitted PYK2-inhibition
+  constant is `Ki3b` = 1 nM, so PF-431396 suppresses pERK/pSTAT3 strongly even at
+  tens of nM --- more completely than the western-blot narrative (Fig 3C), which
+  describes PF396 single-agent treatment as only partially effective on pERK. The
+  qualitative result validated here is the gefitinib-induced pERK bounce-back and
+  its abolition by co-treatment (Fig 3A), which the model reproduces cleanly.
+
+* **Two SBML parameters are not used by the base model.** The deposit also defines
+  `caSTAT3` (a constitutive STAT3-activation input, held at 0; used only for the
+  constitutive-active-STAT3 validation scenario of S1C-S1D Fig) and `kalEMD1` (a
+  value that no rate law references). Neither enters the 25 base reactions, so
+  neither is packaged.
+
+* **Patient-specific models not packaged.** Shin 2018 further generated 108
+  patient-specific models by re-scaling the total-protein pools and the mRNA
+  synthesis / degradation constants to each TCGA patient's expression profile.
+  That is a per-patient re-parameterisation of this one calibrated cell-line
+  model, driven by external expression data, and is not a distinct model.
+
+* **Deterministic.** No between-subject variability and no residual error are
+  reported, so the model carries none; a single solve per condition is the whole
+  cohort. The validation therefore uses exact numerical tolerances rather than
+  cohort quantiles.
+
+* **No NCA.** This is a mechanistic signalling-network model with no plasma
+  concentration and no dose-exposure profile, so PKNCA is not applicable; the
+  validation reproduces the published time-course and dose-response figures
+  instead.

@@ -84,6 +84,8 @@ Ahn_2020_PF06648671 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_abeta42", "pow_abeta40", "pow_abeta38", "pow_abeta37")
+
   ini({
     # Population PK (Table S4); PK parameters were held fixed while the PD
     # parameters were estimated (PPPD approach, Methods 'PK/PD modeling').

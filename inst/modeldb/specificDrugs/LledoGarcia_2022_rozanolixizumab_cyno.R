@@ -7,7 +7,7 @@ LledoGarcia_2022_rozanolixizumab_cyno <- function() {
   compartmentData <- list(
     central = list(analyte = "rozanolixizumab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "rozanolixizumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_igg = list(analyte = "endogenous immunoglobulin G", units = "g/L", specimen = "plasma", verified = TRUE)
+    igg_total = list(analyte = "endogenous immunoglobulin G", units = "g/L", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
@@ -39,7 +39,7 @@ LledoGarcia_2022_rozanolixizumab_cyno <- function() {
     lvp   <- log(0.0162);  label("Peripheral volume of distribution V2 (L)")                           # Table 1: V2 = 0.0162 L
     lcl   <- log(0.0709);  label("Clearance of free rozanolixizumab CLA (L/day)")                      # Table 1: CLA = 0.0709 L/day
     lkd   <- log(0.827);   label("Rozanolixizumab-FcRn equilibrium binding constant KD (nmol/L)")      # Table 1: KD = 0.827 nM (MDCK cells in vitro ~1 nM)
-    lrtot <- log(592.89);  label("Total FcRn concentration [FcRn] (nmol/L)")                           # Table 1: [FcRn] = 592.89 nmol/L (0.6 uM)
+    ltarget_total <- log(592.89);  label("Total FcRn concentration [FcRn] (nmol/L)")                           # Table 1: [FcRn] = 592.89 nmol/L (0.6 uM)
     lkdeg <- log(0.3389);  label("First-order degradation rate constant of FcRn and of the drug:FcRn complex Kdeg (1/day)") # Table 1: Kdeg = 0.3389 /day (CLB = 0.0366 L/day = Kdeg*V)
 
     # ---- PD: indirect response on total IgG ----
@@ -78,7 +78,7 @@ LledoGarcia_2022_rozanolixizumab_cyno <- function() {
     cl   <- exp(lcl)                          # L/day  (CLA, clearance of FREE drug)
     kdeg <- exp(lkdeg)                        # 1/day
     kd   <- exp(lkd)   * nm2mgl               # mg/L
-    rtot <- exp(lrtot) * nm2mgl               # mg/L
+    target_total <- exp(ltarget_total) * nm2mgl               # mg/L
 
     # Supplementary Text S1: CLB = Kdeg*V clears both free FcRn and the
     # drug:FcRn complex, so the total FcRn pool is constant and needs no ODE.
@@ -93,32 +93,31 @@ LledoGarcia_2022_rozanolixizumab_cyno <- function() {
     # Amount-scale form in the paper, divided through by V to give the
     # algebraically identical concentration-scale form; the free-drug root is
     # written in the numerically stable arrangement.
-    ctot  <- central / vc                     # mg/L, total (free + complexed) drug
-    disc  <- ctot - rtot - kd
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))   # mg/L, FAC(t)
-    cplx  <- ctot - cfree                     # mg/L
+    Cc_total  <- central / vc                     # mg/L, total (free + complexed) drug
+    disc  <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * Cc_total))   # mg/L, FAC(t)
+    cplx  <- Cc_total - Cc_unbound                     # mg/L
 
     # ---- PK ODEs (Supplementary Text S1, first two equations) ----
-    d/dt(central)     <- -cl * cfree - clb * cplx - q * cfree + (q / vp) * peripheral1
-    d/dt(peripheral1) <-  q * cfree - (q / vp) * peripheral1
+    d/dt(central)     <- -cl * Cc_unbound - clb * cplx - q * Cc_unbound + (q / vp) * peripheral1
+    d/dt(peripheral1) <-  q * Cc_unbound - (q / vp) * peripheral1
 
     # ---- PD ODE (Supplementary Text S2) ----
-    eff <- emax * cfree / (cfree + ec50)
-    total_igg(0) <- rbase
-    d/dt(total_igg) <- rbase * kout - kout * total_igg * (1 + eff)
+    eff <- emax * Cc_unbound / (Cc_unbound + ec50)
+    igg_total(0) <- rbase
+    d/dt(igg_total) <- rbase * kout - kout * igg_total * (1 + eff)
 
     # ---- Derived reporting quantities (not observations) ----
-    rb <- exp(lrtot) * kdeg * vc              # nmol/day; Table 1 footnote: RB = [FcRn]*Kdeg*V
-    Ctot <- ctot
-    pctChangeIgG <- 100 * (total_igg - rbase) / rbase
+    rb <- exp(ltarget_total) * kdeg * vc              # nmol/day; Table 1 footnote: RB = [FcRn]*Kdeg*V
+    pctChangeIgG <- 100 * (igg_total - rbase) / rbase
 
     # ---- Observations ----
     # Free rozanolixizumab concentration; the cynomolgus assay captured drug on
     # immobilised FcRn (Smith 2018 Methods), i.e. it reports FcRn-binding-competent
     # drug, and Figure 3a of the source paper labels its human counterpart
     # 'Free drug concentration (ug/mL)'.
-    Cc      <- cfree                          # ug/mL (= mg/L)
-    IgG_obs <- total_igg                      # g/L
+    Cc      <- Cc_unbound                          # ug/mL (= mg/L)
+    IgG_obs <- igg_total                      # g/L
 
     Cc      ~ prop(propSd)
     IgG_obs ~ prop(propSd_IgG_obs)

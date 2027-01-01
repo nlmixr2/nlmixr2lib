@@ -68,11 +68,11 @@ reported.
 | `lq` | log(12.68 L/h) | Table 3 |
 | `lvp` | log(9.96 L) | Table 3 |
 | `lfu` | log(0.94) | Table 3 |
-| `e_crcl_cl` | 0.92 on (eGFR / 80) | Table 3; Results display equation |
-| `e_wt_cl` | 0.67 on (WT / 74) | Table 3; Results display equation |
-| `e_conmed_ceftolozane_cl` | 0.57 (exp: x1.77) | Table 3; Results display equation and text '77% higher' |
+| `cov_crcl_cl` | 0.92 on (eGFR / 80) | Table 3; Results display equation |
+| `cov_wt_cl` | 0.67 on (WT / 74) | Table 3; Results display equation |
+| `cov_conmed_ceftolozane_cl` | 0.57 (exp: x1.77) | Table 3; Results display equation and text '77% higher' |
 | `etalcl` | log(0.3253^2 + 1) = 0.10046 | Table 3 'IIVCL (%)' 32.53 |
-| `propSd_Cu` | 0.30 | Table 3 'ProportionFree' 30.0% |
+| `propSd_Cc_unbound` | 0.30 | Table 3 'ProportionFree' 30.0% |
 | `addSd` | 0.18 mg/L | Table 3 'AdditiveTotal' |
 | `propSd` | 0.24 | Table 3 'ProportionTotal' 24.0% |
 
@@ -121,7 +121,7 @@ sim_typ <- as.data.frame(rxSolve(mod_typ, ev_typ, returnType = "data.frame")) |>
   left_join(scen, by = "id")
 
 sim_typ |>
-  select(id, time, partner, CRCL, `Unbound (Cu)` = Cu, `Total (Cc)` = Cc) |>
+  select(id, time, partner, CRCL, `Unbound (Cu)` = Cc_unbound, `Total (Cc)` = Cc) |>
   pivot_longer(c(`Unbound (Cu)`, `Total (Cc)`), names_to = "analyte", values_to = "conc") |>
   ggplot(aes(time - 48, conc, colour = factor(CRCL), linetype = analyte)) +
   geom_line() +
@@ -164,7 +164,7 @@ cf <- as.data.frame(rxSolve(mod_typ, ev_ci, returnType = "data.frame")) |>
 cf |>
   transmute(
     eGFR = CRCL, Partner = ifelse(CONMED_CEFTOLOZANE == 1, "ceftolozane", "piperacillin"),
-    `CL (L/h)` = signif(cl, 4), `Cu simulated` = signif(Cu, 4),
+    `CL (L/h)` = signif(cl, 4), `Cu simulated` = signif(Cc_unbound, 4),
     `Cu = rate/CL` = signif(cu_closed, 4), `Cc simulated` = signif(Cc, 4),
     `Cc = Cu/fu` = signif(cc_closed, 4)
   ) |>
@@ -172,7 +172,7 @@ cf |>
 stopifnot(
   # Same drawn (typical) parameters on both sides: pure numerical error.
   all(abs(cf$cl / cf$cl_closed - 1) < 1e-6),
-  all(abs(cf$Cu / cf$cu_closed - 1) < 0.005),
+  all(abs(cf$Cc_unbound / cf$cu_closed - 1) < 0.005),
   all(abs(cf$Cc / cf$cc_closed - 1) < 0.005)
 )
 ```
@@ -213,12 +213,12 @@ ev_coh <- do.call(rbind, lapply(seq_len(nrow(studies)), function(k) {
   e
 }))
 sim_coh <- as.data.frame(rxSolve(mod, ev_coh, returnType = "data.frame", keep = "study"))
-stopifnot(!anyNA(sim_coh$Cu))
+stopifnot(!anyNA(sim_coh$Cc_unbound))
 
 conc <- sim_coh |>
   left_join(select(studies, study, analyte, tau), by = "study") |>
   mutate(
-    conc = ifelse(analyte == "unbound", Cu, Cc),
+    conc = ifelse(analyte == "unbound", Cc_unbound, Cc),
     tad = time - 48
   ) |>
   filter(!is.na(conc)) |>
@@ -370,7 +370,7 @@ ev_pta <- do.call(rbind, lapply(seq_len(nrow(jobs)), function(j) {
 }))
 sim_pta <- as.data.frame(rxSolve(mod_typ, ev_pta, returnType = "data.frame", keep = "job")) |>
   mutate(id = as.integer(as.character(id)))
-stopifnot(!anyNA(sim_pta$Cu))
+stopifnot(!anyNA(sim_pta$Cc_unbound))
 
 # The supplied lcl column is honoured: clearance tracks the grid exactly.
 cl_chk <- sim_pta |>
@@ -391,7 +391,7 @@ stopifnot(all(abs(cl_chk$cl / cl_chk$cl_exp - 1) < 1e-6))
 grid_metrics <- sim_pta |>
   group_by(job, id) |>
   summarise(
-    f1 = mean(Cu > 1), f2 = mean(Cu > 2), cmin = min(Cu), .groups = "drop"
+    f1 = mean(Cc_unbound > 1), f2 = mean(Cc_unbound > 2), cmin = min(Cc_unbound), .groups = "drop"
   ) |>
   mutate(lm = lm_grid[(id - 1) %% length(lm_grid) + 1])
 

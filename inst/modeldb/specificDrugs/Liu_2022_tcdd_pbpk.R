@@ -56,7 +56,24 @@ Liu_2022_tcdd_pbpk <- function() {
     "cyp1a2_mrna",
     "cyp1a2"
   )
-  paper_specific_parameters <- c("kelim")
+  paper_specific_parameters <- c(
+    "kelim",
+    "ms_total",
+    "ahr_total",
+    "pa_fat",
+    "pa_rest",
+    "kdahr",
+    "kbahr",
+    "kd1a2",
+    "kb1a2",
+    "cluri",
+    "cyp1a2_1basal",
+    "cyp1a2_mrna_1basal",
+    "cyp1a2_1ec50",
+    "cyp1a2_1emax",
+    "ktranscription_1a2",
+    "ktranslation_1a2"
+  )
 
   compartmentData <- list(
     gi = list(analyte = "TCDD", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -108,7 +125,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # -------------------------------------------------------------------
     # Exposure. Constant daily dietary intake, oral (ng/kg bw/day).
     # -------------------------------------------------------------------
-    mstot <- fixed(0.02)
+    ms_total <- fixed(0.02)
     label("Daily oral dietary intake of TCDD; bw (ng/kg/day)") # DLC_human_cmd.m g.MSTOT PoD = 0.02 (RfD = 7e-4); paper Section 3.1
 
     # -------------------------------------------------------------------
@@ -157,7 +174,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # CYP1A2 adjusted from Emond so basal and maximally induced
     # steady-state levels match; paper Section 2.3). All FIXED.
     # -------------------------------------------------------------------
-    ahrtot <- fixed(0.35)
+    ahr_total <- fixed(0.35)
     label("Total hepatic AHR concentration (nM)") # DLC_human_cmd.m g.AHRtot = 0.35
     cyp1a2_1basal <- fixed(1600.0)
     label("Basal (and initial) free CYP1A2 protein concentration (nM)") # DLC_human_cmd.m g.CYP1A2_1BASAL = 1600
@@ -226,7 +243,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # =================================================================
     # Continuous dietary input (nmol/h), from ng/kg/day and time-varying BW.
     # =================================================================
-    ORAL_DOSE_RATE <- (mstot / mw) * BW / ORAL_DURATION
+    ORAL_DOSE_RATE <- (ms_total / mw) * BW / ORAL_DURATION
 
     # =================================================================
     # Blood is a quasi-steady-state algebraic compartment (no ODE).
@@ -259,10 +276,10 @@ Liu_2022_tcdd_pbpk <- function() {
       PAL * (liver_blood / VLB * fu - CFLL) + ka * gi * b
     d/dt(liver) <- PAL * (liver_blood / VLB * fu - CFLL) +
       (-kelim * CFLL * (cyp1a2 + Dioxin_CYP1A2 - cyp1a2_1basal) / cyp1a2_1basal -
-        kfAHR * CFLL * (ahrtot - Dioxin_AHR) + kbahr * Dioxin_AHR -
+        kfAHR * CFLL * (ahr_total - Dioxin_AHR) + kbahr * Dioxin_AHR -
         kf1A2 * CFLL * cyp1a2 + kb1a2 * Dioxin_CYP1A2) * VL
 
-    d/dt(dioxin_ahr) <- (kfAHR * CFLL * (ahrtot - Dioxin_AHR) - kbahr * Dioxin_AHR) * VL
+    d/dt(dioxin_ahr) <- (kfAHR * CFLL * (ahr_total - Dioxin_AHR) - kbahr * Dioxin_AHR) * VL
     d/dt(dioxin_cyp1a2) <- (kf1A2 * CFLL * cyp1a2 - kb1a2 * Dioxin_CYP1A2) * VL
 
     d/dt(cyp1a2_mrna) <- ktranscription_1a2 *
@@ -281,7 +298,7 @@ Liu_2022_tcdd_pbpk <- function() {
     Cc <- CA # arterial/venous blood (CA)
     Cfat <- fat / VF # CF
     Crest <- rest / VRB # CRB
-    Cliver_free <- liver / VL / pc_liver # CLfree
+    Cliver_unbound <- liver / VL / pc_liver # CLfree
     Cliver_total <- (liver + dioxin_ahr + dioxin_cyp1a2) / VL # CL
     Ccyp1a2 <- cyp1a2 # free CYP1A2 protein
   })

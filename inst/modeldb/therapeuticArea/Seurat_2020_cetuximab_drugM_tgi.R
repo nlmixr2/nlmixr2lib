@@ -37,7 +37,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     concentration = "mm (the output tumor_size is the sum of the longest diameters of target lesions, not a drug concentration)"
   )
 
-  paper_specific_parameters <- c("lres")
+  paper_specific_parameters <- c("int_drugm_cetuximab")
 
   compartmentData <- list(
     tumor_size = list(
@@ -93,7 +93,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     # Exposure models (Equations 1 and 2).
     lcl_cetuximab <- fixed(log(3.9))
     label("Cetuximab clearance CL_C at BSA 1.85 m^2 (L/week)") # Table 1 CLC = 3.9 L.week-1
-    e_bsa_cl_cetuximab <- fixed(0.75)
+    cov_bsa_cl_cetuximab <- fixed(0.75)
     label("Power exponent of BSA/1.85 on cetuximab clearance (unitless)") # Equation 1 (BSA/1.85)^0.75
     lcl_drugm <- fixed(log(5.0))
     label("Clearance of drug M CL_M (L/week)") # Table 1 CLM = 5.0 L.week-1
@@ -101,7 +101,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     # Tumor growth inhibition model (Equation 3).
     lrbase <- log(100)
     label("Typical baseline tumor size TS0 (mm)") # Table 1 TS0 = 100 mm (a)
-    lp <- fixed(log(0.001))
+    lkgrow <- fixed(log(0.001))
     label("Natural tumor growth rate KS (1/week)") # Table 1 KS = 0.001 week-1
     lkkill_soc <- fixed(log(0.015))
     label("Standard-of-care (chemotherapy, incl. placebo response) kill rate KDSoC (1/week)") # Table 1 KDSoC = 0.015 week-1
@@ -111,7 +111,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     # directly with ini(kkill_drugm = 0).
     kkill_drugm <- 0.00025
     label("Drug M kill rate per unit 2-week AUC, KDM (L/(mg*week^2))") # Table 1 KDM = 0.00025 L x mg-1.week-2 (a); Methods 'Scenarios': muKDM = 0.00025, or KDM = 0 under H0
-    lres <- fixed(log(0.2))
+    lkdecay_drug_effect <- fixed(log(0.2))
     label("Rate of resistance development KR (1/week)") # Table 1 KR = 0.2 week-1
     int_drugm_cetuximab <- 2
     label("Interaction: maximal fractional increase of the drug M effect by cetuximab exposure, INT (unitless)") # Table 1 INT synergy = 2 (a), additivity = 0
@@ -129,7 +129,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     # Table 1 Cov(eta KR, eta KDC) = 1 (a), rho = 0.82 = 1 / sqrt(1.5 * 1).
     # The KR variance was fixed in the refit and the covariance and KDC
     # variance estimated; a block cannot be partly fixed, so it is not fixed.
-    etalkkill_cetuximab + etalres ~ c(1.5, 1, 1) # Table 1 omega2 KDC = 1.5 (a), Cov = 1 (a), omega2 KR = 1
+    etalkkill_cetuximab + etalkdecay_drug_effect ~ c(1.5, 1, 1) # Table 1 omega2 KDC = 1.5 (a), Cov = 1 (a), omega2 KR = 1
     etakkill_drugm ~ 1 # Table 1 omega2 KDM = 1 (a)
     etaint_drugm_cetuximab ~ 0.16 # Table 1 omega2 INT synergy = 0.16 (a), additive random effect
 
@@ -140,17 +140,17 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
   model({
     # Equations 1 and 2: 2-week AUCs (mg*week/L), constant per subject and
     # used as regressors in the TGI model.
-    cl_cetuximab <- exp(lcl_cetuximab + e_bsa_cl_cetuximab * log(BSA / 1.85) + etalcl_cetuximab)
+    cl_cetuximab <- exp(lcl_cetuximab + cov_bsa_cl_cetuximab * log(BSA / 1.85) + etalcl_cetuximab)
     cl_drugm <- exp(lcl_drugm + etalcl_drugm)
     auc_c <- DOSE_CETUXIMAB_MGM2 * BSA / cl_cetuximab
     auc_m <- DOSE_DRUGM_MG / cl_drugm
 
     rbase <- exp(lrbase + etalrbase)
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     kkill_soc_i <- exp(lkkill_soc + etalkkill_soc)
     kkill_cetuximab_i <- exp(lkkill_cetuximab + etalkkill_cetuximab)
     kkill_drugm_i <- kkill_drugm * exp(etakkill_drugm)
-    res <- exp(lres + etalres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
     int_i <- int_drugm_cetuximab + etaint_drugm_cetuximab
     auc50_int <- exp(lauc50_int)
 
@@ -160,7 +160,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     kd <- kkill_soc_i + kkill_cetuximab_i * auc_c +
       kkill_drugm_i * auc_m * (1 + int_i * auc_c / (auc50_int + auc_c))
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- p * tumor_size - kd * exp(-res * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kd * exp(-kdecay_drug_effect * t) * tumor_size
 
     tumor_size ~ prop(propSd)
   })

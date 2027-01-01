@@ -1,0 +1,351 @@
+---
+title: "Influenza A within-host TV model (Hadjichrysanthou 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Influenza A within-host TV model (Hadjichrysanthou 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hadjichrysanthou_2016_influenza_tv_roche1"))$reference`
+* Article: [J R Soc Interface 2016;13(119):20160289](https://doi.org/10.1098/rsif.2016.0289)
+  (open access, PMC4938090). The per-volunteer parameter estimates are in
+  electronic supplementary material S5 (Table S5); the analytical derivations
+  of the infection-related quantities are in S3.
+
+Hadjichrysanthou et al. studied the simplest target-cell-limited models of
+influenza A virus infection within a human host. Their working model is the
+**TV model** (equations 2.5-2.7), the quasi-steady-state reduction of the
+classic TIV model in which free virus equilibrates with infected cells
+(`V = p I / c`):
+
+* `dT/dt = -beta V T`
+* `dV/dt = r beta V T - gamma V`
+* `T(0) = T0`, `V(0) = V0`
+
+`T` is the number of susceptible respiratory epithelial cells, `V` the
+infectious viral titre in nasal lavage fluid (TCID50/mL), `kinfect` the infection
+rate, `r` (equal to `p/c` of the TIV model) the virus produced per infected cell and `gamma` the death
+rate of infected cells (which, in the reduced model, sets the late viral
+decay). Because `kinfect` and `r` are strongly correlated the paper estimates
+`l = r beta` and `kinfect`; `T0` is fixed at 4 x 10^8 cells.
+
+The model was fitted **separately to each of 12 untreated (placebo) volunteers**
+of two experimental-infection trials with a random-walk Metropolis-Hastings
+sampler, so there is no population layer. Each volunteer's posterior medians
+are packaged as their own model:
+
+| Dataset | Volunteer | Model |
+|---------|-----------|-------|
+| Roche oseltamivir trial, A/Texas/36/91 H1N1 | 1-6 | `Hadjichrysanthou_2016_influenza_tv_roche1` ... `_roche6` |
+| GSK zanamivir trial, A/Texas/91 H1N1 | 1-6 | `Hadjichrysanthou_2016_influenza_tv_gsk1` ... `_gsk6` |
+
+The TIV and TVA (immune-response) variants discussed in the paper and its
+supplement S1 were not fitted with reported estimates, so they are not
+packaged.
+
+# Population
+
+Twelve healthy adult volunteers, six from the placebo group of the Roche
+oseltamivir experimental human influenza trial (Hayden et al., JAMA 1999) and
+six from the placebo group of the GlaxoSmithKline zanamivir trial. All were
+inoculated intranasally on day 0 (Roche: 10^6 TCID50 of A/Texas/36/91 H1N1);
+nasal lavage viral titres were measured on days 2-8. These 12 were retained
+from 191 screened volunteers because they had enough measurements (at least
+five) for the TV model to be identifiable. No demographics are reported per
+volunteer.
+
+# Source trace
+
+| Element | Value(s) | Source |
+|---------|----------|--------|
+| ODEs `dT/dt`, `dV/dt` | TV model | Equations 2.5, 2.6 |
+| Initial conditions | `T(0) = T0`, `V(0) = V0` | Equation 2.7 |
+| `l = r beta` reparameterisation | -- | Methods, 'Fitting procedure' |
+| `target0` | 4 x 10^8 cells (fixed) | Methods, 'Fitting procedure'; Table S5 |
+| `lvirus0`, `lkinfect`, `linfection_yield`, `lkel_virus` | per volunteer | Table S5 (posterior medians) |
+| `addSd` | 0.3 log10 (fixed, assumed) | Methods, 'Fitting procedure' |
+| `reproduction_basic = l T0 / gamma` | derived output | Results, 'Basic reproduction ratio' and 'Availability of data other than viral load' |
+| Detection limit used for duration and AUC | 10^0.7 TCID50/mL | Methods, 'Datasets used'; S3E (see Assumptions) |
+| Infection-related quantities | per volunteer | Table 4 |
+
+```{r param-table}
+stems <- c(sprintf("Hadjichrysanthou_2016_influenza_tv_roche%d", 1:6),
+           sprintf("Hadjichrysanthou_2016_influenza_tv_gsk%d", 1:6))
+volunteer <- c(sprintf("Roche %d", 1:6), sprintf("GSK %d", 1:6))
+
+params <- bind_rows(lapply(seq_along(stems), function(i) {
+  ini <- rxode2::rxode(readModelDb(stems[i]))$iniDf
+  est <- setNames(ini$est, ini$name)
+  data.frame(
+    volunteer = volunteer[i],
+    V0 = exp(est[["lvirus0"]]),
+    kinfect = exp(est[["lkinfect"]]),
+    l = exp(est[["linfection_yield"]]),
+    gamma = exp(est[["lkel_virus"]]),
+    T0 = est[["target0"]]
+  )
+}))
+params |>
+  mutate(across(c(V0, kinfect, l, gamma), \(x) signif(x, 3))) |>
+  rename("Volunteer" = volunteer, "V0 (TCID50/mL)" = V0,
+         "beta (mL/(TCID50*day))" = kinfect, "l (1/(cell*day))" = l,
+         "gamma (1/day)" = gamma, "T0 (cells)" = T0) |>
+  knitr::kable(caption = "Packaged parameter values (Table S5 posterior medians).")
+```
+
+# Simulation
+
+Each volunteer is simulated deterministically from inoculation to day 12 on a
+fine grid. There is no between-subject variability to sample (each model is
+one volunteer), so the solve is the individual prediction.
+
+```{r simulate}
+grid <- seq(0, 12, by = 0.001)
+sim <- bind_rows(lapply(seq_along(stems), function(i) {
+  mod <- rxode2::rxode(readModelDb(stems[i]))
+  ev <- data.frame(id = 1L, time = grid, evid = 0L, cmt = "virus", amt = 0)
+  out <- rxode2::rxSolve(mod, events = ev, atol = 1e-12, rtol = 1e-10,
+                         returnType = "data.frame")
+  out$volunteer <- volunteer[i]
+  out$dataset <- ifelse(i <= 6, "Roche (oseltamivir trial)", "GSK (zanamivir trial)")
+  out
+}))
+stopifnot(!anyNA(sim$virus), !anyNA(sim$target),
+          all(sim$virus > 0), all(sim$target > 0))
+```
+
+# Replicate published figures
+
+```{r figure3, fig.width = 8, fig.height = 5}
+sim |>
+  filter(time <= 8) |>
+  mutate(volunteer = factor(volunteer, levels = .env$volunteer)) |>
+  ggplot(aes(time, log10_viral_load)) +
+  geom_line() +
+  facet_wrap(~volunteer, nrow = 2) +
+  coord_cartesian(ylim = c(-5, 10)) +
+  labs(x = "Time since inoculation (days)",
+       y = "log10 viral load (TCID50/mL)",
+       caption = "Replicates the median curves of Figure 3 of Hadjichrysanthou 2016.")
+```
+
+The curves rise from the sub-detection initial titre, peak between days 1.8
+and 3.7 at between 10^4 and about 2 x 10^6 TCID50/mL (GSK volunteer 5 near 10^10) and decline
+exponentially, matching the median (black) lines of Figure 3.
+
+# Infection-related quantities (Table 4)
+
+Table 4 reports nine infection-related quantities per volunteer, computed both
+by numerical solution of the TV model at the Table S5 posterior medians ('NS')
+and from the paper's analytical approximations ('AS'). The NS values are a
+direct known answer for the packaged models. They are computed here from the
+same solve:
+
+* `R0 = l T0 / gamma` (the model output `reproduction_basic`);
+* peak viral load `PV` and time to peak;
+* duration of infection `td`: the time between the up-crossing and the
+  down-crossing of the detection limit;
+* area under the viral load curve `AV` between those two crossings;
+* fraction of dead cells `D = 1 - T(td2)/T0`, the fraction of target cells
+  lost while virus is above the detection limit (S3B).
+
+```{r table4}
+dl <- 10^0.7  # detection limit, TCID50/mL (see Assumptions and deviations)
+
+cross_time <- function(t, v, thr, rising) {
+  i <- if (rising) min(which(v >= thr)) else max(which(v >= thr))
+  j <- if (rising) i - 1 else i + 1
+  t[j] + (thr - v[j]) * (t[i] - t[j]) / (v[i] - v[j])
+}
+
+quant <- sim |>
+  group_by(volunteer) |>
+  summarise(
+    R0 = first(reproduction_basic),
+    PV = max(virus),
+    tpeak = time[which.max(virus)],
+    td1 = cross_time(time, virus, dl, TRUE),
+    td2 = cross_time(time, virus, dl, FALSE),
+    AV = {
+      keep <- virus >= dl
+      tt <- time[keep]; vv <- virus[keep]
+      sum(diff(tt) * (head(vv, -1) + tail(vv, -1)) / 2)
+    },
+    D = 1 - approx(time, target, td2)$y / first(target),
+    .groups = "drop"
+  ) |>
+  mutate(td = td2 - td1)
+
+table4_ns <- data.frame(
+  volunteer = volunteer,
+  R0 = c(2.3764, 4.0559, 5.9974, 2.8085, 1.6335, 4.3905,
+         3.0683, 5.2974, 3.6412, 4.5396, 2.0543, 1.9183),
+  AV = c(7.7769e4, 6.6616e4, 1.4972e4, 4.2186e4, 1.6271e5, 6.6905e4,
+         4.0336e5, 6.7209e5, 1.7133e5, 2.2585e4, 4.6104e9, 2.0410e6),
+  PV = c(1.0676e5, 7.5683e4, 1.4289e4, 5.2681e4, 2.6616e5, 7.2093e4,
+         3.7139e5, 7.8319e5, 1.9739e5, 2.0012e4, 7.6978e9, 2.0939e6),
+  tpeak = c(2.2369, 2.0584, 1.8299, 2.2267, 2.4222, 2.0627,
+            3.2494, 1.9805, 2.2544, 2.2452, 3.1775, 3.6680),
+  td = c(4.3051, 5.4530, 5.9046, 4.5206, 3.7942, 5.8110,
+         7.3740, 6.8742, 5.7490, 6.2417, 6.9649, 7.1460),
+  D = c(0.8750, 0.9813, 0.9975, 0.9257, 0.6595, 0.9869,
+        0.9449, 0.9949, 0.9708, 0.9888, 0.8110, 0.7730)
+)
+
+cmp <- quant |>
+  select(volunteer, R0, AV, PV, tpeak, td, D) |>
+  pivot_longer(-volunteer, names_to = "quantity", values_to = "simulated") |>
+  inner_join(
+    pivot_longer(table4_ns, -volunteer, names_to = "quantity", values_to = "reported"),
+    by = c("volunteer", "quantity")
+  ) |>
+  mutate(pct_diff = 100 * (simulated / reported - 1))
+
+cmp |>
+  mutate(volunteer = factor(volunteer, levels = .env$volunteer),
+         quantity = factor(quantity, levels = c("R0", "AV", "PV", "tpeak", "td", "D"))) |>
+  select(volunteer, quantity, pct_diff) |>
+  arrange(quantity, volunteer) |>
+  pivot_wider(names_from = quantity, values_from = pct_diff) |>
+  mutate(across(-volunteer, \(x) round(x, 2))) |>
+  rename("Volunteer" = volunteer, "R0" = R0, "AUC above limit" = AV,
+         "Peak viral load" = PV, "Time to peak" = tpeak,
+         "Duration" = td, "Fraction dead cells" = D) |>
+  knitr::kable(caption = "Percent difference, packaged model vs Table 4 numerical solution (NS).")
+
+# The solve and Table 4 use the same equations at the same parameter values;
+# the only differences are the 3-significant-figure rounding of Table S5 and
+# the grid resolution, so every quantity agrees to well under 1%.
+stopifnot(max(abs(cmp$pct_diff)) < 2)
+```
+
+Every quantity for every volunteer agrees with the paper's numerical solution
+to within 0.6%, the residual coming from Table S5 printing each estimate to three
+significant figures.
+
+The initial viral growth rate and the late viral decay rate are reported only
+from the analytical approximations: `r0 = l T0 - gamma` and `rd = gamma`.
+These closed forms are checked against the AS columns of Table 4:
+
+```{r growth-decay}
+table4_as <- data.frame(
+  volunteer = volunteer,
+  r0 = c(7.6915, 8.3454, 8.8971, 7.5676, 7.8186, 8.2828,
+         5.8292, 10.0341, 7.9745, 6.9450, 8.7712, 5.2350),
+  rd = c(5.5881, 2.7309, 1.7803, 4.1844, 12.3417, 2.4429,
+         2.8184, 2.3349, 3.0193, 1.9621, 8.3197, 5.7006)
+)
+gr <- params |>
+  transmute(volunteer, r0 = l * T0 - gamma, rd = gamma) |>
+  inner_join(table4_as, by = "volunteer", suffix = c("_model", "_table4"))
+knitr::kable(gr, digits = 3,
+             caption = "Initial viral growth and late decay rates (1/day).")
+stopifnot(
+  max(abs(gr$r0_model / gr$r0_table4 - 1)) < 0.01,
+  max(abs(gr$rd_model / gr$rd_table4 - 1)) < 0.01
+)
+```
+
+# Sensitivity directions (Table 2)
+
+Table 2 summarises how the infection-related quantities move when a parameter
+changes. The entries that carry no footnote are checked here on Roche
+volunteer 1 by halving `kinfect` (at fixed `r`), doubling `gamma` or dividing `V0`
+by 10. Halving `kinfect` or doubling `gamma` brings R0 down to about 1.2, which
+delays the peak past day 12, so these solves run to day 40.
+
+```{r table2}
+base_mod <- rxode2::rxode(readModelDb("Hadjichrysanthou_2016_influenza_tv_roche1"))
+grid_long <- seq(0, 40, by = 0.002)
+summ <- function(mod) {
+  ev <- data.frame(id = 1L, time = grid_long, evid = 0L, cmt = "virus", amt = 0)
+  s <- rxode2::rxSolve(mod, events = ev, atol = 1e-12, rtol = 1e-10,
+                       returnType = "data.frame")
+  stopifnot(!anyNA(s$virus), all(s$virus > 0), tail(s$virus, 1) < dl)
+  td2 <- cross_time(s$time, s$virus, dl, FALSE)
+  c(R0 = s$reproduction_basic[1], PV = max(s$virus),
+    tpeak = s$time[which.max(s$virus)],
+    D = 1 - approx(s$time, s$target, td2)$y / s$target[1])
+}
+ini0 <- base_mod$iniDf
+est0 <- setNames(ini0$est, ini0$name)
+b <- summ(base_mod)
+lo_beta <- summ(suppressMessages(
+  base_mod |> ini(lkinfect = est0[["lkinfect"]] + log(0.5),
+                  linfection_yield = est0[["linfection_yield"]] + log(0.5))
+))
+hi_gamma <- summ(suppressMessages(
+  base_mod |> ini(lkel_virus = est0[["lkel_virus"]] + log(2))
+))
+lo_v0 <- summ(suppressMessages(
+  base_mod |> ini(lvirus0 = est0[["lvirus0"]] + log(0.1))
+))
+knitr::kable(rbind(base = b, `beta / 2` = lo_beta, `gamma x 2` = hi_gamma,
+                   `V0 / 10` = lo_v0), digits = 4)
+stopifnot(
+  # decreasing beta at fixed r: R0, PV and D decrease, time to peak increases
+  lo_beta[["R0"]] < b[["R0"]], lo_beta[["PV"]] < b[["PV"]],
+  lo_beta[["D"]] < b[["D"]],
+  lo_beta[["tpeak"]] > b[["tpeak"]],
+  # increasing gamma: R0, PV and D decrease
+  hi_gamma[["R0"]] < b[["R0"]], hi_gamma[["PV"]] < b[["PV"]],
+  hi_gamma[["D"]] < b[["D"]],
+  # decreasing V0: R0 constant, time to peak increases (its PV and D entries
+  # carry footnote f, 'the variation is small', and are not asserted)
+  lo_v0[["R0"]] == b[["R0"]], lo_v0[["tpeak"]] > b[["tpeak"]]
+)
+```
+
+Halving `kinfect` is done at fixed `r`, so `l = r beta` is halved with it: the
+model is parameterised by `kinfect` and `l`, and halving `kinfect` alone would double
+`r` (which equals `l / beta`) and raise the peak.
+
+# PKNCA
+
+No drug is modelled (the data are from placebo volunteers), so there is no
+concentration-time profile for a non-compartmental analysis. The viral-load
+summaries a PKNCA run would report (peak, time to peak, area under the curve)
+are validated above against the paper's own numerical solutions in Table 4.
+
+# Assumptions and deviations
+
+* **Detection limit on the log10 scale.** The Methods and S3E state a
+  detection limit of 0.7 TCID50/mL ("0.05 TCID50/mL below the smallest
+  measurement value"). The Table 4 durations of infection are reproduced only
+  with a limit of 10^0.7 = 5.0 TCID50/mL: at 0.7 TCID50/mL every simulated
+  duration is 9-23% longer than Table 4, while at 10^0.7 all twelve agree to
+  within 0.2%. The viral loads were analysed on the log10 scale, so the limit
+  is 0.7 log10 TCID50/mL. It affects only the derived duration, AUC and
+  fraction of dead cells, not the model.
+* **One model per volunteer.** The paper fitted each volunteer separately and
+  reports no population estimates, so there is no typical value and no
+  between-subject variability; each model is one volunteer's posterior median
+  parameter set. Posterior medians were taken per parameter, so the set is
+  not necessarily the posterior mode of the joint distribution; Table 4 uses
+  the same set.
+* **Residual error.** The paper assumed, rather than estimated, log-normal
+  measurement error with SD 0.3 log10; it is carried as a fixed additive SD on
+  `log10_viral_load`.
+* **Sampling times.** Not needed by the model; the paper assumed Roche samples
+  every 0.5 day between days 1 and 3 and daily afterwards, and GSK samples
+  every 24 h. The observed viral loads are not published (available by
+  request from clinicalstudydatarequest.com), so the fits are compared with
+  the paper's own tabulated predictions rather than with data.
+* **Generation time** (Table 4) depends on an approximation in S3F and is not
+  reproduced.
+* **Units of `l`.** Table S5 labels `l` in 1/day; dimensional consistency of
+  `dV/dt = l V T - gamma V` with `T` in cells requires 1/(cell*day), which is
+  the unit used here (the value is unchanged).

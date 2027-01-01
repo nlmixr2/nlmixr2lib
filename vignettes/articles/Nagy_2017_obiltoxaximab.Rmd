@@ -453,7 +453,7 @@ stopifnot(max(abs(anchor_mod - anchor_pub)) < 0.06)
 
 All three rows now reproduce the paper: the largest gap is at the degenerate
 "no PTT bacteremia" row, where `log10(PTT) = 0` makes the bacteremia penalty
-`exp(0) = 1` regardless of `theta1` and `theta2`.
+`exp(0) = 1` regardless of `cov_bact_ptt_log10cfu_psurv` and `cov_bact_ptt_log10cfu_psurv_exp`.
 
 The same agreement holds across every panel of Supplementary Figure S2. The
 "digitised" columns below were read off the published figure by the
@@ -552,7 +552,7 @@ produces. These rows are reported for completeness and are not used as model
 gates.
 
 **The bacteremia term in `logit(psurv)` is exponential; an earlier revision of
-this vignette misdiagnosed the resulting mismatch as a misprinted `theta1`.**
+this vignette misdiagnosed the resulting mismatch as a misprinted `cov_bact_ptt_log10cfu_psurv`.**
 Nagy 2017's displayed `logit(psurv)` equation prints the bacteremia penalty as
 `(theta1 * log10 PTT)^theta2`, with no `exp()`, and this extraction encoded it
 that way. With that form

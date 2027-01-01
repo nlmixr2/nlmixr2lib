@@ -10,7 +10,9 @@ description: 'Per-subject latent mixture-model class indicator for a two-class m
   -- the assignment is a posterior latent-class index from a NONMEM mixture block.
   One assignment per subject, time-fixed.'
 reference_category: 0 (high-EC50 subpopulation).
-example_models: Barrett_2015_nitroprusside.R
+example_models:
+- Barrett_2015_nitroprusside.R
+- Pan_2020_ustekinumab.R
 notes: 'Registered as a new member of the `MIX_*` family on the standing instruction
   that mixture indicators from unrelated dichotomies register a new canonical name.
   Population probability of `MIX_LOW_EC50 = 1` is recorded per model in `covariateData[[MIX_LOW_EC50]]$notes`;

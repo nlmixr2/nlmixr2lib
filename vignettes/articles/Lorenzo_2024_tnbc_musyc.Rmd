@@ -1,0 +1,375 @@
+---
+title: "Triple-negative breast cancer chemotherapy synergy (Lorenzo 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Triple-negative breast cancer chemotherapy synergy (Lorenzo 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lorenzo 2024 built an organ-scale mechanistic model of triple-negative breast
+cancer (TNBC) response to neoadjuvant chemotherapy (NAC) and ran a global
+variance-based (Sobol) sensitivity analysis of it. That organ-scale model is a
+three-dimensional mechanically-coupled reaction-diffusion partial differential
+equation, discretised by isogeometric analysis and constrained by
+patient-specific MRI, and it is **not** reproduced here: it is not expressible
+in rxode2/nlmixr2, and the paper runs it only as an unfitted sensitivity
+analysis over parameter ranges rather than fitting it to data (see Errata).
+
+What the paper *does* fit, from original high-throughput time-resolved
+microscopy experiments (Section 2.2), is a set of in vitro drug-combination
+pharmacodynamic models: the drug-induced net proliferation (DIP) rate of four
+human TNBC cell lines exposed to two NAC drug pairs, described with the
+multi-dimensional synergy of combinations (MuSyC) formalism. Supplementary
+Tables S1 and S2 report the complete fitted MuSyC parameter sets (average and
+95% CI). Those eight fitted in vitro models are the extractable layer, and this
+article packages them.
+
+The paper contributes eight model files, one per cell line and drug pair, and
+this single vignette:
+
+* `Lorenzo_2024_doxorubicin_perfosfamide_<line>` --- doxorubicin + perfosfamide
+  (4-hydroperoxycyclophosphamide, used in vitro in lieu of the pro-drug
+  cyclophosphamide); Supplementary Table S1.
+* `Lorenzo_2024_paclitaxel_carboplatin_<line>` --- paclitaxel + carboplatin;
+  Supplementary Table S2.
+
+with `<line>` one of `hcc1143`, `sum149`, `mdamb231` (MDA-MB-231) and
+`mdamb468` (MDA-MB-468).
+
+Each model takes two static medium concentrations as covariates
+(`CONC_<DRUG>_NM`, nM) and computes the net proliferation rate `rho(d1, d2)`
+from the normalised MuSyC equation (paper Eqs 6-13). `rho` drives exponential
+growth of a single `tumor` state that starts from one relative cell, so over
+the 120 h assay the relative cell number is `exp(rho * t)` and the DIP rate is
+`rho` itself. The models are deterministic MuSyC fits with no between-subject
+variability and no residual error.
+
+* Citation: `r readModelDb("Lorenzo_2024_doxorubicin_perfosfamide_hcc1143")()$reference`
+* Article: [Eng Comput 40:1469-1499](https://doi.org/10.1007/s00366-023-01873-0)
+
+# Population
+
+The experiments are in vitro. Four human TNBC cell lines (HCC1143, SUM149,
+MDA-MB-231, MDA-MB-468) were seeded at roughly 400 cells per well of a 384-well
+plate and exposed for 120 h, with a media refresh at 72 h, to a dose-response
+grid of each drug pair delivered in combination. Viable cell counts over time
+gave DIP rates, which were fitted within the MuSyC framework. The model
+metadata are in, e.g.,
+`readModelDb("Lorenzo_2024_paclitaxel_carboplatin_hcc1143")()$population`.
+
+# Source trace
+
+| Element | Value / form | Source |
+|---|---|---|
+| Normalised concentration | `dhat_i = d_i / C_i` | Section 2.3.3.2, Eq (6) |
+| Normalised max effect | `Ehat_i = E_i / rho0` | Eq (7) |
+| Net proliferation rate | `rho = rho0 * num / den` with `g0`-`g3` | Eq (8) |
+| MuSyC `g0`-`g3` grouping functions | per `C_i`, `h_i`, `alpha_i` | Eqs (9)-(12) |
+| Combined max effect | `Ehat3 = (1 + beta) * min(Ehat1, Ehat2) - beta` | Eq (13) |
+| DOX + perfosfamide parameters (4 lines) | `rho0`, `Ehat1/2`, `C1/2`, `h1/2`, `alpha1/2`, `beta` | Supplementary Table S1 |
+| PTX + carboplatin parameters (4 lines) | same ten MuSyC parameters | Supplementary Table S2 |
+| Half-maximal concentrations `C1`, `C2` | molar in the tables; stored in nM (x1e9) | Tables S1-S2 footnote; model-file comments |
+| Tumour growth | `dN/dt = rho * N`, exponential (reduced Eq 1) | Section 2.3.1, Eq (1) |
+
+The MuSyC half-maximal effective concentrations `C1`/`C2` are reported in molar
+and converted to nM for the `CONC_<DRUG>_NM` covariates and the `ec50_<drug>`
+parameters; every model-file `ini()` comment carries both the molar table value
+and the stored nM value.
+
+# An independent MuSyC implementation
+
+The checks below re-implement the MuSyC rate equation (Eqs 6-13) in plain R from
+each model's parameter values and compare it with the `rho` the packaged
+`model()` block computes. The plain-R version does not read the `model()`
+block, so agreement checks the packaged equation against an independent
+transcription of the paper.
+
+```{r pairs}
+pairs <- list(
+  `doxorubicin + perfosfamide` = list(
+    cov = c("CONC_DOXORUBICIN_NM", "CONC_PERFOSFAMIDE_NM"),
+    ec = c("ec50_doxorubicin", "ec50_perfosfamide"),
+    hl = c("hill_doxorubicin", "hill_perfosfamide"),
+    models = c(
+      HCC1143 = "Lorenzo_2024_doxorubicin_perfosfamide_hcc1143",
+      SUM149 = "Lorenzo_2024_doxorubicin_perfosfamide_sum149",
+      `MDA-MB-231` = "Lorenzo_2024_doxorubicin_perfosfamide_mdamb231",
+      `MDA-MB-468` = "Lorenzo_2024_doxorubicin_perfosfamide_mdamb468"
+    )
+  ),
+  `paclitaxel + carboplatin` = list(
+    cov = c("CONC_PACLITAXEL_NM", "CONC_CARBOPLATIN_NM"),
+    ec = c("ec50_paclitaxel", "ec50_carboplatin"),
+    hl = c("hill_paclitaxel", "hill_carboplatin"),
+    models = c(
+      HCC1143 = "Lorenzo_2024_paclitaxel_carboplatin_hcc1143",
+      SUM149 = "Lorenzo_2024_paclitaxel_carboplatin_sum149",
+      `MDA-MB-231` = "Lorenzo_2024_paclitaxel_carboplatin_mdamb231",
+      `MDA-MB-468` = "Lorenzo_2024_paclitaxel_carboplatin_mdamb468"
+    )
+  )
+)
+
+modelTheta <- function(name) {
+  ini <- rxode2::rxode2(readModelDb(name))$iniDf
+  ini <- ini[!is.na(ini$ntheta), ]
+  setNames(ini$est, ini$name)
+}
+
+# Plain-R MuSyC net proliferation rate (Eqs 6-13), vectorised over d1, d2.
+musycRho <- function(th, ec, hl, d1, d2) {
+  C1 <- th[[ec[1]]]
+  C2 <- th[[ec[2]]]
+  h1 <- th[[hl[1]]]
+  h2 <- th[[hl[2]]]
+  a1 <- th[["musyc_alpha1"]]
+  a2 <- th[["musyc_alpha2"]]
+  E1 <- th[["musyc_emax1"]]
+  E2 <- th[["musyc_emax2"]]
+  beta <- th[["musyc_beta"]]
+  rho0 <- th[["musyc_rho0"]]
+  dh1 <- d1 / C1
+  dh2 <- d2 / C2
+  E3 <- (1 + beta) * pmin(E1, E2) - beta
+  g0 <- C1^h1 + C2^h2 + (C1 * a2 * dh1)^h1 + (C2 * a1 * dh2)^h2
+  g1 <- C1^h1 + C2^h2 + (C1 * a2 * dh1)^h1 + a2^h1 * (C2 * dh2)^h2
+  g2 <- C1^h1 + C2^h2 + a1^h2 * (C1 * dh1)^h1 + (C2 * a1 * dh2)^h2
+  g3 <- (C1 * a2)^h1 + (C2 * a1)^h2 +
+    a1^h2 * (C1 * a2 * dh1)^h1 + a2^h1 * (C2 * a1 * dh2)^h2
+  num <- g0 + g1 * dh1^h1 * E1 + g2 * dh2^h2 * E2 + g3 * dh1^h1 * dh2^h2 * E3
+  den <- g0 + g1 * dh1^h1 + g2 * dh2^h2 + g3 * dh1^h1 * dh2^h2
+  rho0 * num / den
+}
+
+# rho from the packaged model(), one id per (d1, d2) condition.
+solveRho <- function(name, cov, grid) {
+  ev <- do.call(rbind, lapply(seq_len(nrow(grid)), function(i) {
+    e <- data.frame(id = i, time = c(0, 120), evid = 0)
+    e[[cov[1]]] <- grid$d1[i]
+    e[[cov[2]]] <- grid$d2[i]
+    e
+  }))
+  s <- rxode2::rxSolve(readModelDb(name), ev, returnType = "data.frame")
+  if (!"id" %in% names(s)) s$id <- 1L
+  s$id <- as.integer(s$id)
+  vapply(seq_len(nrow(grid)), function(i) s$rho[s$id == i][1], numeric(1))
+}
+```
+
+```{r crosscheck}
+# A 2-D grid of normalised concentrations covering sub- to supra-C_i, plus the
+# drug-free and saturating corners, for every model.
+dhGrid <- expand.grid(f1 = c(0, 0.1, 0.5, 1, 2, 10, 1e8), f2 = c(0, 0.1, 0.5, 1, 2, 10, 1e8))
+
+crosschk <- lapply(names(pairs), function(pr) {
+  P <- pairs[[pr]]
+  lapply(names(P$models), function(cl) {
+    name <- P$models[[cl]]
+    th <- modelTheta(name)
+    grid <- data.frame(
+      d1 = dhGrid$f1 * th[[P$ec[1]]],
+      d2 = dhGrid$f2 * th[[P$ec[2]]]
+    )
+    plainR <- musycRho(th, P$ec, P$hl, grid$d1, grid$d2)
+    model <- solveRho(name, P$cov, grid)
+    data.frame(pair = pr, cell_line = cl, max_abs_diff = max(abs(plainR - model)))
+  }) |> bind_rows()
+}) |> bind_rows()
+knitr::kable(crosschk, digits = 14)
+# Same parameters, two implementations: the difference is pure numerics.
+stopifnot(all(crosschk$max_abs_diff < 1e-8))
+```
+
+# Analytical limits
+
+The MuSyC rate has four exact corner limits, independent of the Hill shape and
+of concentration units: the drug-free baseline `rho0`, each drug's saturating
+single-agent effect `rho0 * Ehat_i`, and the saturating combination
+`rho0 * Ehat3`. The single-agent half-maximal point (drug at `C_i`, the other
+absent) sits exactly halfway between the baseline and that drug's saturating
+rate. The packaged models are checked against all of these.
+
+```{r limits}
+bigFac <- 1e12 # concentration as a multiple of C_i that stands in for "infinite"
+
+limitChk <- lapply(names(pairs), function(pr) {
+  P <- pairs[[pr]]
+  lapply(names(P$models), function(cl) {
+    name <- P$models[[cl]]
+    th <- modelTheta(name)
+    C1 <- th[[P$ec[1]]]
+    C2 <- th[[P$ec[2]]]
+    rho0 <- th[["musyc_rho0"]]
+    E1 <- th[["musyc_emax1"]]
+    E2 <- th[["musyc_emax2"]]
+    beta <- th[["musyc_beta"]]
+    E3 <- (1 + beta) * min(E1, E2) - beta
+    grid <- data.frame(
+      d1 = c(0, bigFac * C1, 0, bigFac * C1, C1),
+      d2 = c(0, 0, bigFac * C2, bigFac * C2, 0)
+    )
+    got <- solveRho(name, P$cov, grid)
+    data.frame(
+      pair = pr, cell_line = cl,
+      baseline = got[1], exp_baseline = rho0,
+      drug1_sat = got[2], exp_drug1_sat = rho0 * E1,
+      drug2_sat = got[3], exp_drug2_sat = rho0 * E2,
+      combo_sat = got[4], exp_combo_sat = rho0 * E3,
+      drug1_half = got[5], exp_drug1_half = rho0 * (1 + E1) / 2
+    )
+  }) |> bind_rows()
+}) |> bind_rows()
+
+knitr::kable(limitChk, digits = 6)
+stopifnot(
+  all(abs(limitChk$baseline - limitChk$exp_baseline) < 1e-9),
+  all(abs(limitChk$drug1_half - limitChk$exp_drug1_half) < 1e-9),
+  # the saturating corners use a finite stand-in for infinity, so a small
+  # relative tolerance applies
+  all(abs(limitChk$drug1_sat - limitChk$exp_drug1_sat) < 1e-4 * abs(limitChk$exp_baseline)),
+  all(abs(limitChk$drug2_sat - limitChk$exp_drug2_sat) < 1e-4 * abs(limitChk$exp_baseline)),
+  all(abs(limitChk$combo_sat - limitChk$exp_combo_sat) < 1e-4 * abs(limitChk$exp_baseline))
+)
+```
+
+# Single-agent dose-response
+
+Each panel shows the single-agent net proliferation rate (the other drug
+absent) as a fraction of the drug-free baseline `rho0`, across concentrations
+spanning three decades either side of `C_i`. A value of 1 is no effect, 0 is
+growth arrest, and below 0 is net cell death. The curves are the packaged
+models' `rho`, read off a concentration sweep.
+
+```{r single-agent, fig.width = 7, fig.height = 5}
+decades <- 10^seq(-3, 3, length.out = 61)
+
+singleAgent <- lapply(names(pairs), function(pr) {
+  P <- pairs[[pr]]
+  drugs <- sub("ec50_", "", P$ec)
+  lapply(names(P$models), function(cl) {
+    name <- P$models[[cl]]
+    th <- modelTheta(name)
+    # drug 1 alone
+    g1 <- data.frame(d1 = decades * th[[P$ec[1]]], d2 = 0)
+    # drug 2 alone
+    g2 <- data.frame(d1 = 0, d2 = decades * th[[P$ec[2]]])
+    rho0 <- th[["musyc_rho0"]]
+    rbind(
+      data.frame(
+        pair = pr, cell_line = cl, drug = drugs[1],
+        mult = decades, rel = solveRho(name, P$cov, g1) / rho0
+      ),
+      data.frame(
+        pair = pr, cell_line = cl, drug = drugs[2],
+        mult = decades, rel = solveRho(name, P$cov, g2) / rho0
+      )
+    )
+  }) |> bind_rows()
+}) |> bind_rows()
+
+ggplot(singleAgent, aes(mult, rel, colour = drug)) +
+  geom_hline(yintercept = c(0, 1), linetype = "dashed", colour = "grey70") +
+  geom_line(linewidth = 0.7) +
+  scale_x_log10() +
+  facet_grid(pair ~ cell_line) +
+  labs(
+    x = "concentration as a multiple of that drug's C_i (log scale)",
+    y = "net proliferation rate / baseline rho0",
+    colour = "drug",
+    title = "Single-agent MuSyC dose-response per TNBC cell line"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Combination effect
+
+The heat map shows the combined net proliferation rate relative to baseline over
+the two-drug concentration plane for one representative cell line per drug pair.
+The saturating corner approaches `rho0 * Ehat3`, the MuSyC combined maximal
+effect.
+
+```{r combo, fig.width = 7, fig.height = 3.6}
+comboGrid <- expand.grid(f1 = 10^seq(-2, 2, length.out = 31), f2 = 10^seq(-2, 2, length.out = 31))
+
+comboDat <- lapply(names(pairs), function(pr) {
+  P <- pairs[[pr]]
+  cl <- "HCC1143"
+  name <- P$models[[cl]]
+  th <- modelTheta(name)
+  grid <- data.frame(d1 = comboGrid$f1 * th[[P$ec[1]]], d2 = comboGrid$f2 * th[[P$ec[2]]])
+  data.frame(
+    pair = pr, f1 = comboGrid$f1, f2 = comboGrid$f2,
+    rel = solveRho(name, P$cov, grid) / th[["musyc_rho0"]]
+  )
+}) |> bind_rows()
+
+ggplot(comboDat, aes(f1, f2, fill = rel)) +
+  geom_raster() +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_fill_viridis_c() +
+  facet_wrap(~pair) +
+  labs(
+    x = "drug 1 / C1 (log scale)", y = "drug 2 / C2 (log scale)",
+    fill = "rho / rho0", title = "Combination net proliferation rate (HCC1143)"
+  ) +
+  theme_bw()
+```
+
+# Why no PKNCA
+
+These are pharmacodynamic rate models driven by static exposure covariates:
+there is no dosing event, no plasma concentration-time profile, and no
+absorption or disposition to characterise. Non-compartmental analysis does not
+apply. The validation above is instead analytical --- an independent
+implementation of the MuSyC equation and its exact concentration limits ---
+which is the appropriate check for a closed-form synergy model whose in vitro
+dose-response surfaces the paper does not itself plot.
+
+# Assumptions and deviations
+
+* **Organ-scale model omitted.** The paper's primary model is a 3-D
+  mechanically-coupled reaction-diffusion PDE solved by isogeometric analysis
+  on patient MRI meshes (Sections 2.3-2.4, Eqs 1-5). It cannot be expressed in
+  rxode2/nlmixr2 and, moreover, the paper never fits it to data --- it runs a
+  Sobol global sensitivity analysis over the Table 1 parameter *ranges*
+  (~17,000 3-D simulations per scenario). Only the eight fitted in vitro MuSyC
+  pharmacodynamic models (Supplementary Tables S1-S2) are packaged here.
+* **No published in vitro figure.** Neither the main paper nor the supplement
+  plots the in vitro DIP-rate surfaces or cell-count curves (the raw microscopy
+  data live externally). Validation is therefore against the closed-form MuSyC
+  equation (Eqs 6-13), its exact concentration limits, and the single-drug Hill
+  behaviour, rather than a reproduced figure.
+* **Molar to nM conversion.** Tables S1-S2 report the half-maximal effective
+  concentrations `C1`, `C2` in molar. They are stored in nM (x1e9) to match the
+  `CONC_<DRUG>_NM` covariate family. Because the governing variable is the
+  normalised `dhat_i = d_i / C_i`, the net rate is essentially unit-invariant;
+  the concentration-limit values are exactly unit-invariant, and the mid-curve
+  shape differs by under 0.1% between a molar and an nM evaluation.
+* **Average values used.** Supplementary Tables S1-S2 report each MuSyC
+  parameter's average and 95% CI; the models use the average. Some synergy
+  parameters (`alpha1`, `alpha2`) were estimated at the fit bounds (reported as
+  `1.00e-4` or `1.00e4`); these are carried through as reported.
+* **Perfosfamide for cyclophosphamide.** The in vitro doxorubicin +
+  cyclophosphamide experiments used perfosfamide (4-hydroperoxycyclophosphamide),
+  the preactivated form, because cyclophosphamide itself requires hepatic
+  bioactivation. Drug 2 of that pair is therefore `CONC_PERFOSFAMIDE_NM`.
+* **Supplementary Table S4 copy-paste error (noted, not used).** In the
+  supplement, Table S4 (fixed values for the reduced paclitaxel + carboplatin
+  organ-scale model) duplicates the doxorubicin + cyclophosphamide values of
+  Table S3. Tables S3-S6 feed only the omitted organ-scale sensitivity analysis,
+  not the in vitro models packaged here, so this error does not affect any
+  packaged parameter; it is recorded for completeness.

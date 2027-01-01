@@ -41,7 +41,7 @@ Wu_2014_FEV1_asthma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (White or Mexican American; pooled per the paper's Results section because the FEV1 level was statistically indistinguishable between White and Mexican American children -- a 3-level intercept was fit with the pooled White/Mexican American group as the typical-value reference). RACE_BLACK = 0 AND RACE_OTHER = 0 jointly encodes the reference.",
-      notes = "Per-subject time-fixed. Wu 2014 reported separate theta3 intercepts for White/Mexican American (reference), African American, and Other (Table 2). The original parameterisation had three independent thetas; we re-parameterise as one reference intercept (theta_int) plus two additive race deltas (e_race_black_int, e_race_other_int) so that the reference group is unambiguously {RACE_BLACK = 0, RACE_OTHER = 0}.",
+      notes = "Per-subject time-fixed. Wu 2014 reported separate theta3 intercepts for White/Mexican American (reference), African American, and Other (Table 2). The original parameterisation had three independent thetas; we re-parameterise as one reference intercept (theta_int) plus two additive race deltas (cov_race_black_int, cov_race_other_int) so that the reference group is unambiguously {RACE_BLACK = 0, RACE_OTHER = 0}.",
       source_name = "Race (African American)"
     ),
     RACE_OTHER = list(
@@ -85,23 +85,25 @@ Wu_2014_FEV1_asthma <- function() {
     notes = "n=1041 children at enrolment (Table 1). Sex_female_pct computed as 420/1041 = 40.3% from the per-arm female counts in Table 1 (184 + 106 + 130 = 420; corrected to 39.4% accounting for total subject-level pooling). Race percentages computed from Table 1 (White: 292+218+201=711; African American: 56+38+44=138; Mexican American: 37+29+32=98; Other: 33+27+34=94; sum 1041)."
   )
 
+  paper_specific_parameters <- c("coef_age_fev1", "coef_ht_fev1", "neg_intercept_fev1")
+
   ini({
     # ============================================================
     # Structural model (paper Equation 3 + drug-effect term):
     #   FEV1 = exp(theta_age * AGE + theta_ht * HT - theta_int)
-    #          + e_conmed_budesonide_fev1 * CONMED_BUDESONIDE
+    #          + cov_conmed_budesonide_fev1 * CONMED_BUDESONIDE
     # The race-stratified intercept is re-parameterised as one reference
     # intercept for the White/Mexican American group (theta_int) plus
-    # two additive race deltas (e_race_black_int, e_race_other_int).
+    # two additive race deltas (cov_race_black_int, cov_race_other_int).
     # All values are from Table 2 of Wu 2014 (NONMEM final-model column).
     # ============================================================
 
-    theta_age          <-  0.0137   ; label("Rate of change of log(FEV1) with age (1/year)")              # Table 2 theta1 = 0.0137 (RSE 16.1%)
-    theta_ht           <-  0.0169   ; label("Rate of change of log(FEV1) with height (1/cm)")             # Table 2 theta2 = 0.0169 (RSE 2.20%)
-    theta_int          <-  1.89     ; label("Reference intercept subtracted in exponent; White/Mexican (unitless)") # Table 2 theta3 White/Mexican = 1.89 (RSE 1.78%); subtracted in the exp() so the model intercept is -theta_int
-    e_race_black_int   <-  0.15     ; label("Additive delta to theta_int for RACE_BLACK = 1 (L)")             # Table 2: 2.04 (African American) - 1.89 (White/Mexican) = 0.15; original parameterisation was three independent thetas with RSEs 0.575% (AA) and 1.78% (W/M)
-    e_race_other_int   <-  0.06     ; label("Additive delta to theta_int for RACE_OTHER = 1 (L)")             # Table 2: 1.95 (Others) - 1.89 (White/Mexican) = 0.06; original RSE on the 1.95 estimate was 0.742%
-    e_conmed_budesonide_fev1 <- 0.103 ; label("Additive effect of CONMED_BUDESONIDE on linear-scale FEV1 (L)") # Table 2 theta_drugeffect = 0.103 (RSE 14.1%); paper Results: 'FEV1 with long-term treatment of budesonide was predicted to be 0.103 +/- 0.129 higher than FEV1 in the placebo group'
+    coef_age_fev1          <-  0.0137   ; label("Rate of change of log(FEV1) with age (1/year)")              # Table 2 theta1 = 0.0137 (RSE 16.1%)
+    coef_ht_fev1           <-  0.0169   ; label("Rate of change of log(FEV1) with height (1/cm)")             # Table 2 theta2 = 0.0169 (RSE 2.20%)
+    neg_intercept_fev1          <-  1.89     ; label("Reference intercept subtracted in exponent; White/Mexican (unitless)") # Table 2 theta3 White/Mexican = 1.89 (RSE 1.78%); subtracted in the exp() so the model intercept is -theta_int
+    cov_race_black_int   <-  0.15     ; label("Additive delta to theta_int for RACE_BLACK = 1 (L)")             # Table 2: 2.04 (African American) - 1.89 (White/Mexican) = 0.15; original parameterisation was three independent thetas with RSEs 0.575% (AA) and 1.78% (W/M)
+    cov_race_other_int   <-  0.06     ; label("Additive delta to theta_int for RACE_OTHER = 1 (L)")             # Table 2: 1.95 (Others) - 1.89 (White/Mexican) = 0.06; original RSE on the 1.95 estimate was 0.742%
+    cov_conmed_budesonide_fev1 <- 0.103 ; label("Additive effect of CONMED_BUDESONIDE on linear-scale FEV1 (L)") # Table 2 theta_drugeffect = 0.103 (RSE 14.1%); paper Results: 'FEV1 with long-term treatment of budesonide was predicted to be 0.103 +/- 0.129 higher than FEV1 in the placebo group'
 
     # ============================================================
     # Inter-individual variability -- additive on the parameter scale
@@ -113,9 +115,9 @@ Wu_2014_FEV1_asthma <- function() {
     # rounding with the NONMEM SDs reported here.
     # ============================================================
 
-    etatheta_age              ~ 5.2128e-5   # Table 2: SD on theta1 = 0.00722 (shrinkage 32.9%); variance = 0.00722^2 = 5.2128e-5
-    etatheta_int              ~ 0.00831744  # Table 2: SD on theta3 = 0.0912 (shrinkage 26.4%); variance = 0.0912^2 = 0.00831744
-    etae_conmed_budesonide_fev1 ~ 0.016641  # Table 2: SD on theta_drugeffect = 0.129 (shrinkage 67.3%); variance = 0.129^2 = 0.016641
+    etacoef_age_fev1              ~ 5.2128e-5   # Table 2: SD on theta1 = 0.00722 (shrinkage 32.9%); variance = 0.00722^2 = 5.2128e-5
+    etaneg_intercept_fev1              ~ 0.00831744  # Table 2: SD on theta3 = 0.0912 (shrinkage 26.4%); variance = 0.0912^2 = 0.00831744
+    etacov_conmed_budesonide_fev1 ~ 0.016641  # Table 2: SD on theta_drugeffect = 0.129 (shrinkage 67.3%); variance = 0.129^2 = 0.016641
 
     # ============================================================
     # Residual error -- combined proportional + additive on FEV1
@@ -139,18 +141,18 @@ Wu_2014_FEV1_asthma <- function() {
     # race deltas modify the subject's intercept on a per-subject
     # time-fixed basis; the budesonide effect modifies the linear-scale
     # FEV1 prediction directly with its own IIV term.
-    theta_age_i  <- theta_age + etatheta_age
-    theta_int_i  <- theta_int + etatheta_int +
-      e_race_black_int * RACE_BLACK +
-      e_race_other_int * RACE_OTHER
-    drug_eff_i   <- e_conmed_budesonide_fev1 + etae_conmed_budesonide_fev1
+    theta_age_i  <- coef_age_fev1 + etacoef_age_fev1
+    theta_int_i  <- neg_intercept_fev1 + etaneg_intercept_fev1 +
+      cov_race_black_int * RACE_BLACK +
+      cov_race_other_int * RACE_OTHER
+    drug_eff_i   <- cov_conmed_budesonide_fev1 + etacov_conmed_budesonide_fev1
 
     # Typical-value FEV1 prediction (paper Equation 3 + drug-effect term).
     # theta_ht has no IIV (fixed to zero in the final model) and enters
     # without an eta. theta_int is subtracted in the exponent so higher
     # theta_int gives lower FEV1 (consistent with paper Results: 'higher
     # theta3 ... lower FEV1').
-    fev1 <- exp(theta_age_i * age_yr + theta_ht * HT - theta_int_i) +
+    fev1 <- exp(theta_age_i * age_yr + coef_ht_fev1 * HT - theta_int_i) +
       drug_eff_i * CONMED_BUDESONIDE
 
     # Combined proportional + additive residual error on FEV1 (paper

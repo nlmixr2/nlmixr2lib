@@ -81,6 +81,8 @@ Fidler_2018_olopatadine <- function() {
     notes = "Pooled ITT data from trials C-10-126 (NCT01479374) and C-12-053 (NCT01743027): 547 patients with 10,759 itching observations (3269 baseline; vehicle 117 patients, 0.1% 99, 0.2% 167, 0.7% 164). Itching scored 0-4 in 0.5-unit steps by each eye at 3, 5 and 7 min after each challenge. NONMEM 7.3, Laplacian estimation."
   )
 
+  paper_specific_parameters <- c("cov_dose_high_ocular_itch_bl_ocular_itch")
+
   ini({
     # Baseline cumulative log-odds (Table 5, column 'alpha_s'). The paper
     # models logit P(Y >= s), s = 0.5..4; the library convention is
@@ -109,7 +111,7 @@ Fidler_2018_olopatadine <- function() {
     label("Vehicle shift Vb of logit P(itching score >= s) at the instillation time, typical eye (unitless)") # Table 5: Vehicle linear shift (Vb) = -4.98 (RSE 5.65%)
     slope_placebo <- 0.06
     label("Vehicle time slope Vm of logit P(itching score >= s) (1/h)") # Table 5: Vehicle time shift (Vm) = 0.06 (RSE 14.07%)
-    e_ocular_itch_bl_logit_placebo <- 2.16
+    cov_ocular_itch_bl_logit_placebo <- 2.16
     label("Power exponent of the baseline itching score (OCULAR_ITCH_BL / 2.8) on Vb (unitless)") # Table 5: psi baseline on Vb = 2.16 (RSE 5.04%)
 
     # Vehicle differential-odds parameters v_s (Table 5 column 'vs'),
@@ -156,9 +158,9 @@ Fidler_2018_olopatadine <- function() {
 
     # Covariate shifts of the score distribution (Table 5 'Distribution
     # parameters'; Methods linear-shift equation).
-    e_ocular_itch_bl_ocular_itch <- 5.37
+    cov_ocular_itch_bl_ocular_itch <- 5.37
     label("Linear shift of logit P(itching score >= s) per unit of OCULAR_ITCH_BL above 2.8 (unitless)") # Table 5: psi baseline, distribution = 5.37 (RSE 3.96%)
-    e_dose_high_ocular_itch_bl_ocular_itch <- -0.64
+    cov_dose_high_ocular_itch_bl_ocular_itch <- -0.64
     label("Additional linear shift per unit of OCULAR_ITCH_BL above 2.8 on post-treatment records of the 0.7% arm (unitless)") # Table 5: psi Olopatadine 0.7 % shift on baseline, distribution = -0.64 (RSE 54.17%)
 
     # Between-subject random effect on the logit scale, shared by every
@@ -195,12 +197,12 @@ Fidler_2018_olopatadine <- function() {
     # into depot_kpd so that tad() is defined.
     tveh <- 0
     if (TRT_PHASE == 1) tveh <- tad(depot_kpd)
-    shift_veh <- logit_placebo * (OCULAR_ITCH_BL / 2.8)^e_ocular_itch_bl_logit_placebo
+    shift_veh <- logit_placebo * (OCULAR_ITCH_BL / 2.8)^cov_ocular_itch_bl_logit_placebo
     eff_veh <- TRT_PHASE * (shift_veh + slope_placebo * tveh)
 
     # Linear shift of the whole distribution by the eye's baseline itching,
     # steeper in the 0.7% arm after treatment.
-    shift_bl <- (e_ocular_itch_bl_ocular_itch + e_dose_high_ocular_itch_bl_ocular_itch * DOSE_HIGH * TRT_PHASE) * (OCULAR_ITCH_BL - 2.8)
+    shift_bl <- (cov_ocular_itch_bl_ocular_itch + cov_dose_high_ocular_itch_bl_ocular_itch * DOSE_HIGH * TRT_PHASE) * (OCULAR_ITCH_BL - 2.8)
 
     # logit P(grade <= k) = -logit P(score >= (k + 1) / 2). The paper's
     # vehicle and baseline terms enter logit P(score >= s) with a plus sign,

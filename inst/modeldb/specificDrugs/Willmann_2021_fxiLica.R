@@ -78,6 +78,8 @@ Willmann_2021_fxiLica <- function() {
     notes = "Baseline demographics from Willmann 2021 Supplementary Information Table S1. Only active-drug subjects contribute to the FXI-LICA PK fit (48 active). Placebo subjects (18) contributed FXI-activity data to inform baseline and residual variability. The paper's Discussion notes limited FXI-LICA phase I data and that a full covariate analysis is deferred pending the phase IIb ESRD study."
   )
 
+  paper_specific_parameters <- c("lcov_esrd_effect")
+
   ini({
     # ---------------------------------------------------------------------
     # PK STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S3
@@ -99,9 +101,9 @@ Willmann_2021_fxiLica <- function() {
     # uptake. These are fixed here (no IIV, values transcribed from
     # Table S2 for PK effects and Table S4 for the effect-site factor).
     # ---------------------------------------------------------------------
-    e_esrd_cl <- fixed(0.530) ; label("Borrowed fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - e_esrd_cl) (unitless)")     # Willmann 2021 Table S2: ESRD on CL = 0.530; carried into FXI-LICA ESRD simulations
-    e_esrd_vp <- fixed(0.379) ; label("Borrowed fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - e_esrd_vp) (unitless)")     # Willmann 2021 Table S2: ESRD on V3 = 0.379; carried into FXI-LICA ESRD simulations
-    le_esrd_effect <- fixed(log(0.329)) ; label("Borrowed log of the ESRD multiplicative factor keoPAT on the effect-site driving concentration (unitless)") # Willmann 2021 Table S4: keoPAT = 0.329; carried into FXI-LICA ESRD simulations
+    cov_esrd_cl <- fixed(0.530) ; label("Borrowed fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - cov_esrd_cl) (unitless)")     # Willmann 2021 Table S2: ESRD on CL = 0.530; carried into FXI-LICA ESRD simulations
+    cov_esrd_vp <- fixed(0.379) ; label("Borrowed fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - cov_esrd_vp) (unitless)")     # Willmann 2021 Table S2: ESRD on V3 = 0.379; carried into FXI-LICA ESRD simulations
+    lcov_esrd_effect <- fixed(log(0.329)) ; label("Borrowed log of the ESRD multiplicative factor keoPAT on the effect-site driving concentration (unitless)") # Willmann 2021 Table S4: keoPAT = 0.329; carried into FXI-LICA ESRD simulations
 
     # ---------------------------------------------------------------------
     # PD STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S4
@@ -157,10 +159,10 @@ Willmann_2021_fxiLica <- function() {
     # simulation scenario; when RRT_HEMODIAL_STATUS = 0 the factors
     # reduce to 1 and this arm matches the pure LICA-CS1 fit.
     # -------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (1 - e_esrd_cl * RRT_HEMODIAL_STATUS)
+    cl <- exp(lcl + etalcl) * (1 - cov_esrd_cl * RRT_HEMODIAL_STATUS)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (1 - e_esrd_vp * RRT_HEMODIAL_STATUS)
+    vp <- exp(lvp + etalvp) * (1 - cov_esrd_vp * RRT_HEMODIAL_STATUS)
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
     # Depot (first-order absorbed) fraction: F1 = plogis(logitfdepot),
@@ -182,7 +184,7 @@ Willmann_2021_fxiLica <- function() {
     # IONIS-FXIRX per Willmann 2021 Methods / Discussion): equals 1 for
     # healthy volunteers and 0.329 for ESRD subjects when the borrowed
     # factor is applied.
-    keo_esrd_factor <- exp(le_esrd_effect * RRT_HEMODIAL_STATUS)
+    keo_esrd_factor <- exp(lcov_esrd_effect * RRT_HEMODIAL_STATUS)
 
     kin <- rbase * kout
 
@@ -193,7 +195,8 @@ Willmann_2021_fxiLica <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot + q / vp * peripheral1 - (cl + q) / vc * central
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
-    d/dt(fxi)         <-  kin * (1 - imax * effect^hill / (ic50^hill + effect^hill)) - kout * fxi
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    d/dt(fxi)         <-  kin * (1 - imax * max(effect, 0)^hill / (ic50^hill + max(effect, 0)^hill)) - kout * fxi
     d/dt(effect)      <-  ke0 * (keo_esrd_factor * (central / vc) * 1000 - effect)
 
     # Initial conditions: pre-dose FXI activity sits at baseline.

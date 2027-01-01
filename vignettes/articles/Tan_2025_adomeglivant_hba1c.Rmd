@@ -337,9 +337,9 @@ or 24-compartment initial conditions would show up as drift.
 hold <- sapply(names(mods), function(m) {
   mod0 <- rxode2::zeroRe(readModelDb(mods[[m]]))
   mod0 <- if (m == "FFH") {
-    mod0 |> rxode2::ini(plac = 0, dp_bcf = 0, dp_bcf_drug = 0, dp_is = 0)
+    mod0 |> rxode2::ini(iplac = 0, dp_bcf = 0, dp_bcf_drug = 0, dp_is = 0)
   } else {
-    mod0 |> rxode2::ini(plac = 0)
+    mod0 |> rxode2::ini(iplac = 0)
   }
   s <- rxode2::rxSolve(mod0, events = typ, useLinCmt = FALSE, returnType = "data.frame")
   abs(s$Hba1c[2] / s$Hba1c[1] - 1)

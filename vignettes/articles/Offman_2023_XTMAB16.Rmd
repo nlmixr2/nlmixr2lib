@@ -55,10 +55,10 @@ Table S4 of Offman 2023. The table below collects them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL, ADA-negative) | log(0.00902 L/h) | Table S4, CL row |
-| `e_ada_pos_cl` | 1.274 | Table S4, CL row: "x 1.274 if subject is ADA positive" |
+| `cov_ada_pos_cl` | 1.274 | Table S4, CL row: "x 1.274 if subject is ADA positive" |
 | `lvc` (V at 72.4 kg) | log(2.30 L) | Table S4, V row |
 | `lvp` (V2 at 72.4 kg) | log(0.715 L) | Table S4, V2 row |
-| `e_wt_vc` (shared by V and V2) | 0.426 | Table S4, V and V2 rows: (Weight/72.4)^0.426 |
+| `cov_wt_vc` (shared by V and V2) | 0.426 | Table S4, V and V2 rows: (Weight/72.4)^0.426 |
 | `lq` | log(0.0119 L/h) | Table S4, Q row |
 | `etalcl` | 0.0246 (variance) | Table S4, IIV on CL; footnote a: variances |
 | `etalvc` | 0.00936 (variance) | Table S4, IIV on V |
@@ -99,7 +99,7 @@ typical <- tibble::tribble(
   "Vss at 72.4 kg (L)", 3.02, vc_ref + vp_ref,
   "t1/2, ADA-negative (h)", 243.3, terminal_half_life(cl_neg, vc_ref, vp_ref, q_ref),
   "t1/2, ADA-positive (h)", 194.0,
-  terminal_half_life(cl_neg * th[["e_ada_pos_cl"]], vc_ref, vp_ref, q_ref)
+  terminal_half_life(cl_neg * th[["cov_ada_pos_cl"]], vc_ref, vp_ref, q_ref)
 ) |>
   mutate(pct_diff = 100 * (model - paper) / paper)
 
@@ -475,7 +475,7 @@ stopifnot(
   and S7 for a 70 kg subject are reproduced to the printed digits, which
   they would not be with an allometric term on CL.
 - **Single weight exponent on both volumes.** Table S4 prints the same
-  exponent, 0.426, on V and V2; it is encoded as one parameter (`e_wt_vc`)
+  exponent, 0.426, on V and V2; it is encoded as one parameter (`cov_wt_vc`)
   applied to both.
 - **Log-normal IIV.** Table S4 reports the random effects as variances without
   stating the form; exponential (log-normal) IIV, the Phoenix NLME default for

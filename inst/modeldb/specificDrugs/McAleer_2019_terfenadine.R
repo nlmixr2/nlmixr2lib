@@ -64,7 +64,7 @@ McAleer_2019_terfenadine <- function() {
   )
 
   # Paper-mechanistic in-vitro organ-chip states. `liver` and `effect` are
-  # canonical (compartment-names.md); the recirculating medium, the PDMS
+  # canonical (data-raw/registers/compartments/); the recirculating medium, the PDMS
   # adsorption sink, the cardiomyocyte compartment and the fexofenadine
   # metabolite pool have no canonical PK role, so they are declared here.
   # Every state holds a concentration (umol/L); the published Phoenix deriv
@@ -72,12 +72,14 @@ McAleer_2019_terfenadine <- function() {
   # medium-equivalent concentration units.
   paper_specific_compartments <- c("media", "pdms", "cardiac", "fexo")
   paper_specific_parameters <- c(
-    "kc1",
-    "kc2",
-    "kl1",
-    "kl2",
-    "kp1",
-    "kp2"
+    "k_media_cardiac",
+    "k_cardiac_media",
+    "k_media_liver",
+    "k_liver_media",
+    "k_media_pdms",
+    "k_pdms_media",
+    "k_liver_fexo",
+    "k_cardiac_fexo"
   )
 
   population <- list(
@@ -111,14 +113,14 @@ McAleer_2019_terfenadine <- function() {
     # the model time unit is minutes. No between-chip IIV was reported, so
     # these are deterministic typical values (no eta partners).
     # ------------------------------------------------------------------
-    kp1 <- 0.0035097   ; label("Medium -> PDMS adsorption rate constant (1/min)")               # Supp Text 1 KP1
-    kp2 <- 0.000526081 ; label("PDMS -> medium desorption rate constant (1/min)")               # Supp Text 1 KP2
-    kc1 <- 0.00185601  ; label("Medium -> cardiac uptake rate constant (1/min)")                # Supp Text 1 KC1
-    kc2 <- 0.0780807   ; label("Cardiac -> medium saturable efflux maximal rate constant (1/min)") # Supp Text 1 KC2
-    kl1 <- 0.0256725   ; label("Medium -> liver uptake rate constant (1/min)")                  # Supp Text 1 KL1
-    kl2 <- 0.0429636   ; label("Liver -> medium efflux rate constant (1/min)")                  # Supp Text 1 KL2
-    kfl <- 0.0167355   ; label("Liver terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfl
-    kfc <- 0.000912019 ; label("Cardiac terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfc
+    k_media_pdms <- 0.0035097   ; label("Medium -> PDMS adsorption rate constant (1/min)")               # Supp Text 1 KP1
+    k_pdms_media <- 0.000526081 ; label("PDMS -> medium desorption rate constant (1/min)")               # Supp Text 1 KP2
+    k_media_cardiac <- 0.00185601  ; label("Medium -> cardiac uptake rate constant (1/min)")                # Supp Text 1 KC1
+    k_cardiac_media <- 0.0780807   ; label("Cardiac -> medium saturable efflux maximal rate constant (1/min)") # Supp Text 1 KC2
+    k_media_liver <- 0.0256725   ; label("Medium -> liver uptake rate constant (1/min)")                  # Supp Text 1 KL1
+    k_liver_media <- 0.0429636   ; label("Liver -> medium efflux rate constant (1/min)")                  # Supp Text 1 KL2
+    k_liver_fexo <- 0.0167355   ; label("Liver terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfl
+    k_cardiac_fexo <- 0.000912019 ; label("Cardiac terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfc
     ic50 <- 0.0699277  ; label("Cardiac terfenadine concentration at half-maximal efflux saturation (umol/L)") # Supp Text 1 IC50
     kin_fpd <- 0.147464    ; label("FPD effect production rate constant, driven by cardiac terfenadine (1/min)") # Supp Text 1 kon
     kout_fpd <- 0.00413283 ; label("FPD effect loss rate constant (1/min)")                         # Supp Text 1 koff
@@ -145,14 +147,14 @@ McAleer_2019_terfenadine <- function() {
     # --- Terfenadine PK (deposited Phoenix deriv block, heart:liver) ---
     # Medium is the dosing compartment. The heart-only chip is recovered by
     # setting kl1 = kl2 = kfl = 0 (the liver chamber is eliminated).
-    d/dt(media) <- -(kp1 + kc1 + kl1) * media +
-      kp2 * pdms + kc2 * cardiac_sat * cardiac + kl2 * liver
-    d/dt(pdms) <- kp1 * media - kp2 * pdms
-    d/dt(cardiac) <- kc1 * media - kc2 * cardiac_sat * cardiac - kfc * cardiac
-    d/dt(liver) <- kl1 * media - kl2 * liver - kfl * liver
+    d/dt(media) <- -(k_media_pdms + k_media_cardiac + k_media_liver) * media +
+      k_pdms_media * pdms + k_cardiac_media * cardiac_sat * cardiac + k_liver_media * liver
+    d/dt(pdms) <- k_media_pdms * media - k_pdms_media * pdms
+    d/dt(cardiac) <- k_media_cardiac * media - k_cardiac_media * cardiac_sat * cardiac - k_cardiac_fexo * cardiac
+    d/dt(liver) <- k_media_liver * media - k_liver_media * liver - k_liver_fexo * liver
 
     # --- Fexofenadine metabolite accumulation ---
-    d/dt(fexo) <- kfl * liver + kfc * cardiac
+    d/dt(fexo) <- k_liver_fexo * liver + k_cardiac_fexo * cardiac
 
     # --- FPD indirect-response PD, driven by cardiac terfenadine ---
     d/dt(effect) <- kin_fpd * cardiac - kout_fpd * effect

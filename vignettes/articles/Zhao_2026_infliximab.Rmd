@@ -75,11 +75,11 @@ collects them in one place for review.
 | `lvc` (V1) | 17.2 L/65 kg | Table 2, final model; RSE 16%; bootstrap 17.1 (10.831-23.629) |
 | `lvp` (V2) | 1.21 L/65 kg, FIXED | Table 2, final model, "1.21 (FIX)"; value from Chung et al. and Clemente-Bautista et al. per Results 3.3 |
 | `lq` (Q) | 0.0697 L/day/65 kg, FIXED | Table 2, final model, "0.0697 (FIX)"; same provenance |
-| `e_wt_cl_q` | 0.75, FIXED | Eq. 3 and Eq. 4, `(body weight/65 kg)^0.75`; Results 3.3, "fixed at 0.75 for all CL terms ... a priori" |
-| `e_wt_vc_vp` | 1, FIXED | Eq. 3 and Eq. 4 text, "if the parameter is volume of distribution, the exponential ... is 1"; Results 3.3 |
-| `e_alb_cl` | -0.758 | Table 2, "ALB on CL"; RSE 32%; bootstrap -0.754 (-1.270 to -0.246) |
+| `cov_wt_cl_q` | 0.75, FIXED | Eq. 3 and Eq. 4, `(body weight/65 kg)^0.75`; Results 3.3, "fixed at 0.75 for all CL terms ... a priori" |
+| `cov_wt_vc_vp` | 1, FIXED | Eq. 3 and Eq. 4 text, "if the parameter is volume of distribution, the exponential ... is 1"; Results 3.3 |
+| `cov_alb_cl` | -0.758 | Table 2, "ALB on CL"; RSE 32%; bootstrap -0.754 (-1.270 to -0.246) |
 | Albumin centring value | 40.5 g/L | Results 3.3, "from the reference value of 40.5 g/L"; Table 1 total-cohort median |
-| `e_crp_cl` | 0.0545 | Table 2, "CRP on CL"; RSE 36%; bootstrap 0.0541 (0.016-0.093) |
+| `cov_crp_cl` | 0.0545 | Table 2, "CRP on CL"; RSE 36%; bootstrap 0.0541 (0.016-0.093) |
 | CRP centring value | 3 mg/L | Results 3.3, "from the reference value of 3 mg/L"; Table 1 total-cohort median |
 | `etalcl` | 0.156 (= log(1 + 0.411^2)) | Table 2, "CL (%CV)" = 41.1%; RSE 12%, shrinkage 15%; bootstrap 39.8% (26.88-52.35%) |
 | `propSdSanquin` | 0.975 (= sqrt(0.951)) | Table 2, "Prop. RUV for Sanquin" = 0.951; RSE 27% |
@@ -109,13 +109,13 @@ tmod <- rxode2::zeroRe(mod)
 # Reference quantities from the PRINTED Table 2 values only. Nothing here reads
 # the model object, so these are an independent check of the encoding.
 printed <- list(cl = 0.779, vc = 17.2, vp = 1.21, q = 0.0697,
-                e_cl = 0.75, e_v = 1, wt_ref = 65,
+                e_cl = 0.75, cov_v = 1, wt_ref = 65,
                 alb_ref = 40.5, crp_ref = 3)
 
 printed_pars <- function(wt) {
   list(cl = printed$cl * (wt / printed$wt_ref)^printed$e_cl,
-       vc = printed$vc * (wt / printed$wt_ref)^printed$e_v,
-       vp = printed$vp * (wt / printed$wt_ref)^printed$e_v,
+       vc = printed$vc * (wt / printed$wt_ref)^printed$cov_v,
+       vp = printed$vp * (wt / printed$wt_ref)^printed$cov_v,
        q  = printed$q  * (wt / printed$wt_ref)^printed$e_cl)
 }
 
@@ -845,7 +845,7 @@ in the under-6 column alone). None of these touch a parameter used by the model.
 
 **A new canonical covariate column was registered.** `ASSAY_IFX` is an integer
 1-6 code naming which commercial infliximab ELISA measured a sample, added to
-`inst/references/covariate-columns.md` as a member of the accepted
+`data-raw/registers/covariates/` as a member of the accepted
 `ASSAY_<method>` family. An integer stratum rather than five or six paired
 binary indicators follows the guidance already recorded in the `ASSAY_CMIA`
 entry for datasets mixing more than two assays, and the `STUDY_TACRO_FRANCKE`

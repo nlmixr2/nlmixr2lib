@@ -95,7 +95,7 @@ Hoch_2014_etirinotecanPegol_ht29_mouse <- function() {
     # depot into tumor SN-38; the slower of the two rate constants is assigned to
     # the release (flip-flop), consistent with the slow loss of etirinotecan pegol
     # from tumor (abstract: t1/2 = 17 days).
-    lka <- log(0.0457); label("First-order release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3c (maintainer-estimated)
+    lkrel_sn38 <- log(0.0457); label("First-order release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3c (maintainer-estimated)
     lkel_sn38 <- log(0.235); label("Elimination rate constant of tumor SN-38 after etirinotecan pegol (1/day)") # back-solved from Figure 3c (maintainer-estimated)
     lv_tumor_sn38 <- log(15.3); label("Apparent dose-to-tumor-concentration ratio for SN-38 after etirinotecan pegol ((mg/kg)/(ug/g))") # back-solved from Figure 3c (maintainer-estimated)
 
@@ -122,7 +122,7 @@ Hoch_2014_etirinotecanPegol_ht29_mouse <- function() {
     tsmax <- exp(ltsmax)
     ec50 <- exp(lec50)
 
-    ka <- exp(lka)
+    krel_sn38 <- exp(lkrel_sn38)
     kel_sn38 <- exp(lkel_sn38)
     v_tumor_sn38 <- exp(lv_tumor_sn38)
     kel_sn38_irinotecan <- exp(lkel_sn38_irinotecan)
@@ -131,8 +131,8 @@ Hoch_2014_etirinotecanPegol_ht29_mouse <- function() {
     # Tumor SN-38 input functions (Online Resource 1 'Tumor Exposure Model').
     # Dose etirinotecan pegol into depot and irinotecan into
     # tumor_sn38_irinotecan, both in mg/kg irinotecan equivalents.
-    d/dt(depot) <- -ka * depot
-    d/dt(tumor_sn38) <- ka * depot - kel_sn38 * tumor_sn38
+    d/dt(depot) <- -krel_sn38 * depot
+    d/dt(tumor_sn38) <- krel_sn38 * depot - kel_sn38 * tumor_sn38
     d/dt(tumor_sn38_irinotecan) <- -kel_sn38_irinotecan * tumor_sn38_irinotecan
 
     # Total tumor SN-38 (ug/g). Only one drug is given per treatment arm.

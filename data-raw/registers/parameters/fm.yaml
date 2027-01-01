@@ -23,5 +23,18 @@ notes: 'Distinct from `kmet` (formation rate constant): `fm` is unitless and bou
   hold `fm`-scaled amounts but still predict the true concentration, because the same
   `fm` divides clearance and volume). Record which resolution the source used, because
   the two are not interchangeable when a downstream user changes `fm`.'
+former_names:
+- name: e_fmet
+  now: fm
+  models: 2
+  step: grandfathered-list
+- name: kf
+  now: fm
+  models: 1
+  step: grandfathered-list
+- name: fmet
+  now: fm
+  models: 1
+  step: short-names
 gloss: canonical fraction metabolised
 section: Paper-named mechanistic parameters

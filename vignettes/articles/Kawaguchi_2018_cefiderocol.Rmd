@@ -102,12 +102,12 @@ internal check on the transcription.
 | `lvp` (V2, L) | 5.41 | 5.41 | 5.41 | Table 2, row `V 2` |
 | `lq2` (Q3, L/h) | 0.109 | 0.109 | 0.109 | Table 2, row `Q 3` |
 | `lvp2` (V3, L) | 0.734 | 0.735 | 0.736 | Table 2, row `V 3` |
-| `e_crcl_cl` | 0.653 | 0.621 | 0.631 | Table 2, `Effect of renal function marker on CL`; footnotes a-c |
-| `e_wt_cl` | -- | -- | 0.531 | Table 2, `Effect of body wt on CL`; footnote a |
-| `e_wt_vc` | 0.798 | 0.789 | 0.800 | Table 2, `Effect of body wt on V 1`; footnotes a-c |
-| `e_wt_vp` | 0.698 | 0.673 | 0.689 | Table 2, `Effect of body wt on V 2`; footnotes a-c |
-| `e_infect_cl` | 1.26 | 1.15 | -- | Table 2, `Effect of disease status on CL`; footnotes b-c |
-| `e_infect_vc` | 1.36 | 1.36 | 1.35 | Table 2, `Effect of disease status on V 1`; footnotes a-c |
+| `cov_crcl_cl` | 0.653 | 0.621 | 0.631 | Table 2, `Effect of renal function marker on CL`; footnotes a-c |
+| `cov_wt_cl` | -- | -- | 0.531 | Table 2, `Effect of body wt on CL`; footnote a |
+| `cov_wt_vc` | 0.798 | 0.789 | 0.800 | Table 2, `Effect of body wt on V 1`; footnotes a-c |
+| `cov_wt_vp` | 0.698 | 0.673 | 0.689 | Table 2, `Effect of body wt on V 2`; footnotes a-c |
+| `cov_infect_cl` | 1.26 | 1.15 | -- | Table 2, `Effect of disease status on CL`; footnotes b-c |
+| `cov_infect_vc` | 1.36 | 1.36 | 1.35 | Table 2, `Effect of disease status on V 1`; footnotes a-c |
 | renal reference | 90.0 mL/min | 83.0 mL/min | 77.0 mL/min/1.73 m^2 | Table 1 overall medians; footnotes a-c denominators |
 | weight reference | 74.1 kg | 74.1 kg | 74.1 kg | Table 1 overall median |
 | `etalcl` | 0.318^2 | 0.326^2 | 0.330^2 | Table 2, `% CV for IIV for CL` |
@@ -209,7 +209,7 @@ stating plainly:
 * `CLCR` and `eGFRabs` are **absolute** rates (mL/min) that already carry body
   scale, so neither needs a body-weight term on CL.
 * `eGFRadj` is **BSA-normalized** (mL/min/1.73 m^2), so body size has been
-  divided out and must be restored -- hence the `e_wt_cl = 0.531` term that is
+  divided out and must be restored -- hence the `cov_wt_cl = 0.531` term that is
   unique to that arm. The Discussion says so directly: "eGFRabs and CLCR could
   accommodate the effect of body scale for describing the cefiderocol PK but
   eGFRadj could not."

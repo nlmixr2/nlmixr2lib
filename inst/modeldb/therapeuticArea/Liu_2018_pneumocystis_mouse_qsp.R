@@ -28,13 +28,13 @@ Liu_2018_pneumocystis_mouse_qsp <- function() {
   vignette <- "Liu_2018_pneumocystis_qsp"
 
   # The two Pneumocystis life-cycle stages are genuinely paper-mechanistic
-  # states with no canonical analogue in inst/references/compartment-names.md:
+  # states with no canonical analogue in data-raw/registers/compartments/:
   # `trophic` is the vegetative, actively proliferating trophic form and `asci`
   # the non-proliferating ascus (cyst) form that the echinocandins target. They
   # are NOT bacterial MTP subpopulations (`fbugs` / `sbugs` / `nbugs`), which
   # partition one organism by growth rate rather than by life-cycle stage.
   paper_specific_compartments <- c("trophic", "asci")
-  paper_specific_parameters <- c("kat")
+  paper_specific_parameters <- c("k_asci_trophic", "kstro", "kdtro", "k_trophic_asci", "kdasci", "trophic0", "asci0")
 
   units <- list(
     time = "day",
@@ -91,9 +91,9 @@ Liu_2018_pneumocystis_mouse_qsp <- function() {
     label("Trophic form proliferation rate KsTro (1/day)")  # Table 4
     kdtro <- fixed(1e-7)
     label("Trophic form second-order death rate KdTro (1/day/organism)")  # Table 4
-    kta <- fixed(0.1)
+    k_trophic_asci <- fixed(0.1)
     label("Trophic form to asci transformation rate KTA (1/day)")  # Table 4
-    kat <- fixed(0.1)
+    k_asci_trophic <- fixed(0.1)
     label("Asci to trophic form transformation rate KAT (1/day)")  # Table 4
     kdasci <- fixed(2e-12)
     label("Asci death rate KdAsci (1/day)")  # Table 4
@@ -138,8 +138,8 @@ Liu_2018_pneumocystis_mouse_qsp <- function() {
     # order reaction.' (Methods, 'Construction of the PD module in mice')
     # ==================================================================
     d/dt(trophic) <- kstro * trophic - kdtro * trophic * trophic -
-      kta * trophic + kat * asci
-    d/dt(asci) <- kta * trophic - kat * asci - kdasci * asci
+      k_trophic_asci * trophic + k_asci_trophic * asci
+    d/dt(asci) <- k_trophic_asci * trophic - k_asci_trophic * asci - kdasci * asci
 
     trophic(0) <- trophic0
     asci(0) <- asci0

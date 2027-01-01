@@ -32,8 +32,10 @@ Mead_2023_colistin_chicken <- function() {
     notes = "175 birds housed: 38 per drinking-water group (n = 114), 17 per gavage group (n = 34) and 27 untreated controls; n_subjects counts the 148 birds allocated to the treated groups (the number of birds and samples in the final fit is not reported). Fit in Phoenix NLME 8.3 (Laplace). Sex not reported."
   )
 
+  paper_specific_parameters <- c("lk_crop_emptying")
+
   ini({
-    lka <- log(0.221); label("Crop-to-small-intestine transit rate constant ka (1/h)") # Table 1, ka = 0.221 1/h
+    lk_crop_emptying <- log(0.221); label("Crop-to-small-intestine transit rate constant ka (1/h)") # Table 1, ka = 0.221 1/h
     lvc <- log(5.14); label("Apparent small-intestine content volume V; intestinal content, BW (g/kg)") # Table 1, V = 5.14 g intestinal content/kg BW
     lcl <- log(29.1); label("Intestinal clearance (luminal outflow) Cl; intestinal content, BW (g/kg/h)") # Table 1, Cl = 29.1 g intestinal content/kg BW/h
     lfdepot <- fixed(log(1)); label("Fraction of the crop dose reaching the small intestine (unitless)") # Results Eq. 1 text, F = 100% for the gut compartment (no absorption)
@@ -43,13 +45,13 @@ Mead_2023_colistin_chicken <- function() {
     propSd <- 0.362; label("Multiplicative residual error (fraction)") # Table 1, multiplicative residual error 36.2%
   })
   model({
-    ka <- exp(lka)
+    k_crop_emptying <- exp(lk_crop_emptying)
     vc <- exp(lvc)
     cl <- exp(lcl + etalcl)
     kel <- cl / vc
 
-    d / dt(depot) <- -ka * depot
-    d / dt(central) <- ka * depot - kel * central
+    d / dt(depot) <- -k_crop_emptying * depot
+    d / dt(central) <- k_crop_emptying * depot - kel * central
     f(depot) <- exp(lfdepot)
 
     # vc is in g content/kg BW; divide by 1000 to give mg colistin per kg content.

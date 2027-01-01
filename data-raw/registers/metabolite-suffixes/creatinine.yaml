@@ -20,7 +20,7 @@ source_aliases:
 - alias: Cr
   note: '`Cr`, `SCr` -- common clinical-chemistry abbreviations for serum creatinine;
     not adopted as the token because `SCR` is already a covariate column (serum creatinine
-    concentration) in `inst/references/covariate-columns.md` and reusing it would
+    concentration) in `data-raw/registers/covariates/` and reusing it would
     blur a covariate against a modelled state.'
   from: bullet
 example_models: Chen_2025_iohexol_creatinine.R

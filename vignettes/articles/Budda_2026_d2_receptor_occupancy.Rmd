@@ -1,0 +1,342 @@
+---
+title: "Dopamine D2 receptor occupancy (Budda 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dopamine D2 receptor occupancy (Budda 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Budda_2026_d2_receptor_binding"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Budda_2026_d2_receptor_binding"))$description`
+* Article: <https://doi.org/10.1002/cpt.70453>
+
+This article packages the **binding-kinetics / receptor-occupancy layer** of the
+Budda 2026 integrated mechanistic framework. In the paper that framework couples a
+whole-body CNS physiologically based PK platform (LeiCNS-PK3.0; Saleh 2021, already
+in this package as the `Saleh_2021_*_pbpk` family) to the receptor-occupancy ODEs
+reproduced here. The platform supplies the unbound brain concentration of each D2
+ligand; those concentrations then drive the occupancy layer. Because the two layers
+are separable, this model takes the brain ligand concentration as an exogenous
+time-varying covariate (`L_D2LIGAND_nM`) and encodes only the novel receptor layer
+(Supplement S3, Eqs 1-10). The upstream plasma-PK fits were per-subject with no
+population typical values, so that layer is not packaged here.
+
+# Population
+
+The receptor-occupancy layer itself has no fitted population: its binding-kinetic,
+receptor-density and receptor-trafficking constants are fixed literature point
+estimates (Table 2, Table S2, Supplementary S1). The clinical context is eight
+published PET studies (Table 1) comprising 66 participants (46 with schizophrenia,
+20 healthy), median age 33 years (28-38), whose plasma PK fed the upstream
+LeiCNS-PK3.0 driver for eight D2 ligands spanning lipophilicities (sulpiride,
+remoxipride, risperidone, raclopride, haloperidol, cariprazine, aripiprazole,
+brexpiprazole). Receptor occupancy was measured in caudate, putamen and striatum
+with [11C]-raclopride (cariprazine with [11C]-(+)-PHNO).
+
+The metadata are available programmatically via
+`readModelDb("Budda_2026_d2_receptor_binding")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Budda_2026_d2_receptor_binding.R`. The binding
+constants originate in Table 2 (raw units) and are converted to nM and per minute
+in Supplementary S1; the receptor-dynamics constants are derived in Supplementary S1
+from the Table 2 trafficking data; receptor density is Table S2 / Supplementary S1.
+
+| Equation / parameter | Value (putamen default) | Source location |
+|----------------------|-------------------------|-----------------|
+| `d/dt(complex_dopamine_int)` (Eq 1) | n/a | Supplement S3 Eq 1 |
+| `d/dt(target_int)` (Eq 2) | n/a | Supplement S3 Eq 2 |
+| `d/dt(target)` (Eq 3) | n/a | Supplement S3 Eq 3 |
+| `d/dt(dopamine)` (Eq 4) | n/a | Supplement S3 Eq 4 |
+| `d/dt(complex_dopamine)` (Eq 5) | n/a | Supplement S3 (printed Eq 6) |
+| `d/dt(complex)` (Eq 7) | n/a | Supplement S3 Eq 7 |
+| `ro = 100*complex/r_total` (Eq 10) | n/a | Supplement S3 Eq 10 |
+| `ro_dopamine = 100*complex_dopamine/r_total` (Eq 9) | n/a | Supplement S3 Eq 9 |
+| `kon`/`koff` per drug | Table 2 | Table 2; Suppl S1 nM conversion |
+| `kon_dopamine`, `koff_dopamine` | 3.14e-4, 2.0 | Table 2; Suppl S1 |
+| `kint_r`, `krec_r` | 0.0554, 0.0281 | Suppl S1 (Chun 2018, Vickery 1999) |
+| `kint_dr`, `krec_dr` | 1.75e-4, 0.16017 | Suppl S1 (Weinstein 2018, Chun 2018) |
+| `lbmax` (receptor density) | 14.4 nM (putamen) | Table S2 / Suppl S1 |
+| `dopamine_baseline` | 13.0 nM (putamen) | Table 2 / Suppl S1 |
+
+Units are consistent throughout in nM (concentration) and min (time): `kon` is
+`1/(nM*min)`, `koff` and all trafficking rates are `1/min`, so every binding term
+`kon*L*target` and every first-order term `k*state` has units `nM/min`, matching
+`d/dt(state)`.
+
+# The model in use
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Budda_2026_d2_receptor_binding"))
+
+# Drug -> D2_LIGAND_ID map (Table 1 order), with each drug's Kd = koff/kon read
+# back from the model's own fixed parameters.
+ini_df <- mod$iniDf
+getp <- function(nm) ini_df$est[ini_df$name == nm]
+drugs <- tibble::tribble(
+  ~drug,            ~id,
+  "sulpiride",      1L,
+  "remoxipride",    2L,
+  "risperidone",    3L,
+  "raclopride",     4L,
+  "haloperidol",    5L,
+  "cariprazine",    6L,
+  "aripiprazole",   7L,
+  "brexpiprazole",  8L
+) |>
+  mutate(
+    kon = vapply(drug, function(d) getp(paste0("kon_", d)), numeric(1)),
+    koff = vapply(drug, function(d) getp(paste0("koff_", d)), numeric(1)),
+    Kd = koff / kon
+  )
+knitr::kable(
+  drugs |> dplyr::select(drug, id, kon, koff, Kd),
+  digits = c(0, 0, 5, 3, 4),
+  caption = "Per-drug binding constants read from the packaged model; Kd = koff/kon (nM)."
+)
+```
+
+The Kd values reproduce those reported by Budda 2026 (Supplementary S1 "Dopamine Kd
+values vs drugs" sheet, context for Figure S6): sulpiride 61.8, remoxipride 192.4,
+risperidone 7.08, raclopride 0.0215, haloperidol 6.77, cariprazine 2.76,
+aripiprazole 0.208, brexpiprazole 0.0563 nM.
+
+# Validation 1 - equilibrium known-answer (the measurement instrument)
+
+With endogenous dopamine and receptor internalization switched off, the model
+reduces to a single bimolecular equilibrium `target + L <-> complex`, for which the
+steady-state occupancy has a closed form independent of the solver:
+
+$$ RO_L = 100 \cdot \frac{L}{L + K_d}, \qquad K_d = k_{off}/k_{on}. $$
+
+Holding the brain concentration `L_D2LIGAND_nM` constant and running each drug to
+equilibrium must reproduce this exactly. This is the known-answer test of the
+occupancy calculation itself: a hand-constructed answer the model must match.
+
+```{r known-answer}
+# Hold L constant; switch dopamine competition and internalization off.
+off <- c(kint_r = 0, kint_dr = 0, krec_r = 0, krec_dr = 0, dopamine_baseline = 0)
+
+solve_eq <- function(id, L) {
+  ev <- rxode2::et(seq(0, 1200, by = 10))
+  ev$D2_LIGAND_ID <- id
+  ev$L_D2LIGAND_nM <- L
+  s <- rxode2::rxSolve(mod, ev, params = off, returnType = "data.frame",
+                       addCov = TRUE)
+  tail(s$ro, 1)
+}
+
+L_grid <- c(0.1, 1, 10, 100)
+ka <- tidyr::expand_grid(drugs |> dplyr::select(drug, id, Kd), L = L_grid) |>
+  mutate(
+    ro_sim = mapply(solve_eq, id, L),
+    ro_analytic = 100 * L / (L + Kd),
+    abs_diff = abs(ro_sim - ro_analytic)
+  )
+
+cat(sprintf("Max |simulated - analytic| occupancy across 8 drugs x 4 concentrations: %.3g pp\n",
+            max(ka$abs_diff)))
+stopifnot(max(ka$abs_diff) < 1e-4)
+```
+
+```{r known-answer-plot, fig.width = 6, fig.height = 4.5}
+ggplot(ka, aes(ro_analytic, ro_sim, colour = drug)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_point(size = 2) +
+  labs(
+    x = "Analytic occupancy 100*L/(L+Kd) (%)",
+    y = "Simulated steady-state RO_L (%)",
+    colour = "Drug",
+    title = "Equilibrium known-answer: simulated vs closed-form D2 occupancy"
+  )
+```
+
+# Validation 2 - receptor mass conservation
+
+The *total* receptor pool is `target + complex + complex_dopamine + target_int +
+complex_dopamine_int` (the surface pool `r_total` of Eq 8 deliberately excludes the
+internalized pools). With internalization off, the internalized pools stay zero so
+total equals `r_total` and must hold at `bmax` for all time. With internalization on,
+the printed ODEs feed the internalized dopamine-complex pool (Eq 1) without a
+matching efflux term in the dopamine-complex equation (Eq 6 as printed), and the
+recycled flux returns to free receptor (Eq 3), so total receptor is not strictly
+conserved; because `kint_dr` is tiny (1.75e-4 /min) and the dopamine complex is
+minute (dopamine Kd = 6369 nM), the drift is negligible over a multi-hour window.
+Both are checked below.
+
+```{r mass-balance}
+run_total <- function(id, L, params) {
+  ev <- rxode2::et(seq(0, 600, by = 10))
+  ev$D2_LIGAND_ID <- id
+  ev$L_D2LIGAND_nM <- L
+  s <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame",
+                       addCov = TRUE)
+  s$target + s$complex + s$complex_dopamine + s$target_int + s$complex_dopamine_int
+}
+bmax <- exp(getp("lbmax"))
+
+# Internalization off: total receptor is conserved at bmax to machine precision.
+tot_off <- run_total(5, 10, off)
+cat(sprintf("Internalization OFF: max |total - bmax| = %.3g nM\n",
+            max(abs(tot_off - bmax))))
+stopifnot(max(abs(tot_off - bmax)) < 1e-6)
+
+# Full model (internalization + dopamine on): the printed-equation leak keeps
+# total-receptor drift far below 0.1% over 10 h.
+tot_on <- run_total(5, 10, c(dopamine_baseline = 13))
+cat(sprintf("Full model: max total-receptor drift over 10 h = %.3g%% of bmax\n",
+            100 * max(abs(tot_on - bmax)) / bmax))
+stopifnot(max(abs(tot_on - bmax)) / bmax < 1e-3)
+```
+
+# Validation 3 - endogenous dopamine competition is negligible
+
+Budda 2026 (Figure S3) reports that endogenous dopamine competition did not affect
+predicted occupancy. With dopamine's very weak affinity (Kd = 6369 nM) against tonic
+striatal levels (~13 nM), switching competition on versus off must shift drug
+occupancy by only a fraction of a percentage point.
+
+```{r dopamine-competition}
+dopa_delta <- function(id, L) {
+  ro_no <- solve_eq(id, L) # dopamine off (via `off`)
+  ev <- rxode2::et(seq(0, 1200, by = 10))
+  ev$D2_LIGAND_ID <- id
+  ev$L_D2LIGAND_nM <- L
+  s <- rxode2::rxSolve(mod, ev, params = c(kint_r = 0, kint_dr = 0, krec_r = 0,
+                                           krec_dr = 0, dopamine_baseline = 13),
+                       returnType = "data.frame", addCov = TRUE)
+  abs(tail(s$ro, 1) - ro_no)
+}
+deltas <- mapply(dopa_delta, drugs$id, MoreArgs = list(L = 5))
+cat(sprintf("Max occupancy shift from dopamine competition at L=5 nM: %.3g pp\n",
+            max(deltas)))
+stopifnot(max(deltas) < 0.5)
+```
+
+# Validation 4 - receptor internalization: equilibrium invariance and dynamic activity
+
+Budda 2026 (Figure S4, and Results) reports that including D2 receptor
+internalization affected simulated occupancy for remoxipride and haloperidol. In
+this model structure the effect is purely *dynamic*: because internalization and
+recycling scale the free-receptor and drug-complex pools in the same proportion,
+the *equilibrium* occupancy `RO_L = 100*L/(L+Kd)` is invariant to internalization
+under a constant concentration. The effect appears only while the brain
+concentration is changing, so in the paper it emerges under the real time-varying
+LeiCNS-PK3.0 drive. The first check confirms the equilibrium invariance (a structural
+known-answer); the second confirms the internalization pathway is active under a
+transient (the internalized pool fills).
+
+```{r internalization-equilibrium}
+ro_at <- function(id, L, params) {
+  ev <- rxode2::et(seq(0, 1200, by = 10))
+  ev$D2_LIGAND_ID <- id
+  ev$L_D2LIGAND_nM <- L
+  s <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame",
+                       addCov = TRUE)
+  tail(s$ro, 1)
+}
+intern_on <- c(dopamine_baseline = 0) # internalization at literature defaults, dopamine off
+chk <- drugs |>
+  mutate(
+    ro_no_intern = mapply(ro_at, id, MoreArgs = list(L = 5, params = off)),
+    ro_intern = mapply(ro_at, id, MoreArgs = list(L = 5, params = intern_on)),
+    diff = abs(ro_intern - ro_no_intern)
+  )
+knitr::kable(
+  chk |> dplyr::select(drug, ro_no_intern, ro_intern),
+  digits = 4,
+  caption = "Steady-state RO_L (%) at L = 5 nM: internalization off vs on are equal (equilibrium invariance)."
+)
+cat(sprintf("Max equilibrium occupancy change from internalization: %.3g pp\n",
+            max(chk$diff)))
+stopifnot(max(chk$diff) < 1e-4)
+```
+
+```{r internalization-dynamic}
+# Under a declining concentration the internalized unbound-receptor pool fills,
+# confirming the pathway is active (its dynamic consequences are what Figure S4
+# captures when the model is driven by a time-varying brain concentration).
+ev <- rxode2::et(seq(0, 600, by = 5))
+ev$D2_LIGAND_ID <- 5 # haloperidol
+ev$L_D2LIGAND_nM <- 20 * exp(-0.01 * seq(0, 600, by = 5)) # decaying brain conc
+sd <- rxode2::rxSolve(mod, ev, params = c(dopamine_baseline = 0),
+                      returnType = "data.frame", addCov = TRUE)
+cat(sprintf("Peak internalized unbound-receptor pool over the transient: %.3g nM\n",
+            max(sd$target_int)))
+stopifnot(!anyNA(sd$ro), max(sd$target_int) > 0)
+```
+
+# Occupancy-concentration relationship
+
+The headline use of the layer is to turn a brain ligand concentration into a D2
+occupancy. The curves below show steady-state `RO_L` across a concentration range
+for each drug (dopamine and internalization off), which is the sigmoid
+`100*L/(L+Kd)` ordered by each drug's Kd.
+
+```{r occupancy-curve, fig.width = 6, fig.height = 4.5}
+conc_grid <- 10^seq(-3, 3, length.out = 40)
+curve_df <- tidyr::expand_grid(drugs |> dplyr::select(drug, id), L = conc_grid) |>
+  mutate(ro = mapply(solve_eq, id, L))
+ggplot(curve_df, aes(L, ro, colour = drug)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(
+    x = "Unbound brain concentration L (nM)",
+    y = "Steady-state D2 occupancy RO_L (%)",
+    colour = "Drug",
+    title = "Concentration-occupancy relationship by drug"
+  )
+```
+
+# NCA
+
+No PKNCA analysis applies: this layer has no dose, absorption or disposition - the
+driving concentration is an exogenous covariate and the outputs are receptor
+occupancies. Validation is by the equilibrium known-answer, mass conservation, and
+the mechanistic scenario checks above.
+
+# Assumptions and deviations
+
+- **Scope.** Only the binding-kinetics / receptor-occupancy layer (Supplement S3,
+  Eqs 1-10) is packaged. The upstream LeiCNS-PK3.0 CNS-PBPK platform that supplies
+  the driving brain concentration is already available as the `Saleh_2021_*_pbpk`
+  family; the per-subject plasma-PK fits (no population typical values) are not
+  packaged.
+- **Driving concentration as a covariate.** `L_D2LIGAND_nM` is supplied exogenously.
+  In the paper it is the LeiCNS-PK3.0 brainECF, brainM or brainC unbound
+  concentration; here any time course can be supplied.
+- **Region defaults.** Receptor density and tonic dopamine default to human putamen
+  (`bmax` 14.4 nM, `dopamine_baseline` 13.0 nM). For caudate use 15.94 / 14.0 nM and
+  for whole striatum 13.94 / 13.4 nM (Table S2 / Table 2, Supplementary S1);
+  override `lbmax` and `dopamine_baseline` accordingly.
+- **Printed-equation mass balance.** As printed in Supplement S3, the dopamine-bound
+  receptor equation (Eq 6) gains no `-kint_dr*complex_dopamine` efflux term to match
+  the internalized-pool influx of Eq 1, and the recycled flux returns to free
+  receptor (Eq 3) rather than to the dopamine complex. The model reproduces the
+  printed equations exactly; the resulting non-conservation is negligible (Validation
+  2) because `kint_dr` and the dopamine complex are both very small.
+- **Drug internalization set to zero.** Every study compound is an antagonist or
+  partial agonist with negligible internalization capacity, so the printed system
+  has no drug-complex internalization terms; only unbound and dopamine-bound receptor
+  internalize.
+- **Species.** Binding constants are from human recombinant D2 receptor assays,
+  except raclopride (rat); see Table 2.
+- **No between-subject variability or residual error.** The paper did not model IIV
+  in this layer (its spread came from the upstream plasma-PK layer), so the model is
+  a deterministic typical-value mechanism, consistent with the no-IIV QSP precedents
+  in the package.
+- No correction or erratum notice was found for this article as of 2026-12-30.

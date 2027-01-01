@@ -1,5 +1,5 @@
 Li_2017_cediranib <- function() {
-  description <- "Two-compartment population PK model for oral cediranib (AZD2171) in adult cancer patients (Li 2017), with sequential zero- and first-order absorption (zero-order release into depot followed by first-order absorption to central), bioavailability fixed to 1, allometric power scaling on apparent clearance ((WT/73 kg)^0.517 and (Age/59 y)^-0.409) and on apparent central volume ((WT/73 kg)^0.65), correlated inter-individual variability between CL/F and Vc/F (correlation 0.839), independent IIV on Ka, and proportional residual error (rich-sampling estimate)."
+  description <- "Two-compartment population PK model for oral cediranib (AZD2171) in adult cancer patients (Li 2017), with sequential zero- and first-order absorption (zero-order release into depot followed by first-order absorption to central), bioavailability fixed to 1, allometric power scaling on apparent clearance ((WT/73 kg)^0.517 and (Age/59 y)^-0.409) and on apparent central volume ((WT/73 kg)^0.65), correlated inter-individual variability between CL/F and Vc/F (correlation 0.839), independent IIV on Ka, and additive residual error on log-transformed concentrations (rich-sampling estimate)."
   reference <- paste(
     "Li J, Al-Huniti N, Henningsson A, Tang W, Masson E. (2017).",
     "Population pharmacokinetic and exposure simulation analysis for cediranib (AZD2171)",
@@ -78,9 +78,9 @@ Li_2017_cediranib <- function() {
     # Covariate effects -- Li 2017 page 1727 final covariate equations:
     #   CL/F = 26.3 * (Age/59)^-0.409 * (WT/73)^0.517
     #   Vc/F = 489  * (WT/73)^0.65
-    e_age_cl <- -0.409 ; label("Age power exponent on CL/F; Age/59 y (unitless)")                              # Li 2017 Table 2 AGECL = -0.409
-    e_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTCL = 0.517
-    e_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTVc = 0.65
+    cov_age_cl <- -0.409 ; label("Age power exponent on CL/F; Age/59 y (unitless)")                              # Li 2017 Table 2 AGECL = -0.409
+    cov_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTCL = 0.517
+    cov_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTVc = 0.65
 
     # Inter-individual variability -- Li 2017 Table 2 reports IIV as %CV.
     # Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -94,7 +94,7 @@ Li_2017_cediranib <- function() {
     etalka          ~ 1.1879                                                                                   # Li 2017 Table 2 IIV Ka 151%
 
     # Residual unexplained variability -- Li 2017 reports an additive error on
-    # the log-transformed concentration (proportional in nlmixr2 linear space)
+    # the log-transformed concentration
     # with separate magnitudes for rich (26.5% CV) and sparse (47.3% CV)
     # sampling occasions. The library uses the rich-sampling value as the
     # representative analytical-method residual error; the sparse-sampling
@@ -102,15 +102,15 @@ Li_2017_cediranib <- function() {
     # uncaptured IOV; see Discussion page 1731) is documented as a deviation
     # in the validation vignette rather than embedded as an occasion-flagged
     # mixture that this single-occasion simulation library cannot exercise.
-    propSd <- 0.265 ; label("Proportional residual error; rich-sampling estimate (fraction)")                  # Li 2017 Table 2 residual variability for rich profile = 26.5% CV
+    expSd <- 0.265 ; label("Residual SD on the log scale, rich-sampling estimate (unitless)")                  # Li 2017 Table 2 residual variability for rich profile = 26.5% CV
   })
 
   model({
     # Individual PK parameters with Li 2017 covariate equations. Reference
     # subject: 73-kg, 59-year-old adult.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (AGE / 59) ^ e_age_cl * (WT / 73) ^ e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 73) ^ e_wt_vc
+    cl <- exp(lcl + etalcl) * (AGE / 59) ^ cov_age_cl * (WT / 73) ^ cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 73) ^ cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
     d1 <- exp(ld1)
@@ -134,6 +134,6 @@ Li_2017_cediranib <- function() {
     # to report in ng/mL (the unit used in the source paper's exposure
     # comparisons against in vitro VEGFR IC50 values).
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

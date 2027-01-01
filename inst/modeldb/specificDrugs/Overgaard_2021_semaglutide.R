@@ -89,20 +89,20 @@ Overgaard_2021_semaglutide <- function() {
     # Oral absorption: estimated in this analysis (ESM Table 1).
     lka <- log(2.09); label("Oral absorption rate constant at 30 min post-dose fasting (1/h)") # ESM Table 1, ka = 2.09 1/h
     lka_postdosefast_inf <- log(1.35); label("Oral absorption rate constant at long post-dose fasting (1/h)") # ESM Table 1, 'Absorption rate at long-term fasting' = 1.35
-    e_postdosefast_ka <- 0.112; label("Exponential rate of the post-dose fasting time effect on ka (1/min)") # ESM Table 1, 'Fasting time exponent for ka' = 0.112
+    cov_postdosefast_ka <- 0.112; label("Exponential rate of the post-dose fasting time effect on ka (1/min)") # ESM Table 1, 'Fasting time exponent for ka' = 0.112
     lfdepot <- log(0.00795); label("Oral bioavailability at reference conditions, mean over dose occasions (fraction)") # ESM Table 1, F = 0.795 %
-    e_postdosefast_fdepot <- 0.0266; label("Exponential rate of the post-dose fasting time effect on bioavailability (1/min)") # ESM Table 1, 'Fasting time exponent on bioavailability' = 0.0266
-    e_water240_fdepot <- 0.637; label("Bioavailability factor for dosing with 240 mL of water (unitless)") # ESM Table 1, 'Water volume factor on bioavailability (240 mL)' = 0.637
-    e_wt_fdepot <- 0.741; label("Power exponent of body weight on bioavailability (unitless)") # ESM Table 1, 'Weight exponent on bioavailability' = 0.741
+    cov_postdosefast_fdepot <- 0.0266; label("Exponential rate of the post-dose fasting time effect on bioavailability (1/min)") # ESM Table 1, 'Fasting time exponent on bioavailability' = 0.0266
+    cov_water240_fdepot <- 0.637; label("Bioavailability factor for dosing with 240 mL of water (unitless)") # ESM Table 1, 'Water volume factor on bioavailability (240 mL)' = 0.637
+    cov_wt_fdepot <- 0.741; label("Power exponent of body weight on bioavailability (unitless)") # ESM Table 1, 'Weight exponent on bioavailability' = 0.741
 
     # Disposition: fixed from the s.c./i.v. model (ESM Table 1, all 'fixed').
     lcl <- fixed(log(0.0348)); label("Clearance at 85 kg, without type 2 diabetes (L/h)") # ESM Table 1, CL = 0.0348 fixed
     lvc <- fixed(log(3.59)); label("Central volume at 85 kg (L)") # ESM Table 1, Vc = 3.59 fixed
     lq <- fixed(log(0.304)); label("Intercompartmental clearance at 85 kg (L/h)") # ESM Table 1, Q = 0.304 fixed
     lvp <- fixed(log(4.1)); label("Peripheral volume at 85 kg (L)") # ESM Table 1, Vp = 4.1 fixed
-    e_wt_cl <- fixed(1.01); label("Power exponent of body weight on CL and Q (unitless)") # ESM Table 1, 'Weight exponent on clearance' = 1.01 fixed
-    e_wt_vc <- fixed(0.923); label("Power exponent of body weight on Vc and Vp (unitless)") # ESM Table 1, 'Weight exponent on volume' = 0.923 fixed
-    e_diab_cl <- fixed(1.09); label("Type 2 diabetes factor on CL (unitless)") # ESM Table 1, 'Diabetes status factor on clearance' = 1.09 fixed
+    cov_wt_cl <- fixed(1.01); label("Power exponent of body weight on CL and Q (unitless)") # ESM Table 1, 'Weight exponent on clearance' = 1.01 fixed
+    cov_wt_vc <- fixed(0.923); label("Power exponent of body weight on Vc and Vp (unitless)") # ESM Table 1, 'Weight exponent on volume' = 0.923 fixed
+    cov_diab_cl <- fixed(1.09); label("Type 2 diabetes factor on CL (unitless)") # ESM Table 1, 'Diabetes status factor on clearance' = 1.09 fixed
 
     # Between-subject variability, omega^2 = log(1 + CV^2).
     # CL and Vc block fixed from the s.c./i.v. model: CV 15.2 % and 15.4 % (ESM Table 1),
@@ -118,16 +118,16 @@ Overgaard_2021_semaglutide <- function() {
 
   model({
     # Disposition (Eq. 2-5, 7-9).
-    cl <- exp(lcl + etalcl) * (WT / 85)^e_wt_cl * e_diab_cl^DIS_DIAB
-    q <- exp(lq + etalcl) * (WT / 85)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc
-    vp <- exp(lvp + etalvc) * (WT / 85)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 85)^cov_wt_cl * cov_diab_cl^DIS_DIAB
+    q <- exp(lq + etalcl) * (WT / 85)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc
+    vp <- exp(lvp + etalvc) * (WT / 85)^cov_wt_vc
 
     # Oral absorption rate constant (Eq. 1): exponential approach from ka at 30 min
     # post-dose fasting towards ka at long fasting.
     ka_ref <- exp(lka)
     ka_inf <- exp(lka_postdosefast_inf)
-    ka <- ((ka_ref - ka_inf) * exp(-e_postdosefast_ka * (DUR_POSTDOSE_FAST - 30)) + ka_inf) * exp(etalka)
+    ka <- ((ka_ref - ka_inf) * exp(-cov_postdosefast_ka * (DUR_POSTDOSE_FAST - 30)) + ka_inf) * exp(etalka)
 
     # Oral bioavailability (Eq. 6, 10-12), with subject (eta_F.i) and dose-occasion
     # (eta_F.j) random effects. F_ref is the MEAN over dose occasions (Section 4:
@@ -135,9 +135,9 @@ Overgaard_2021_semaglutide <- function() {
     # effect is centred by its log-normal mean: exp(eta_F.j - omega_IOV^2 / 2).
     # 1.060902 must equal the etaiov_lfdepot variance in ini().
     # fdepot_mean is the subject's bioavailability averaged over dose occasions.
-    f_fast <- (1 - exp(-e_postdosefast_fdepot * DUR_POSTDOSE_FAST)) / (1 - exp(-e_postdosefast_fdepot * 30))
-    fdepot_mean <- exp(lfdepot + etalfdepot) * (WT / 85)^e_wt_fdepot *
-      e_water240_fdepot^WATER_240ML * f_fast
+    f_fast <- (1 - exp(-cov_postdosefast_fdepot * DUR_POSTDOSE_FAST)) / (1 - exp(-cov_postdosefast_fdepot * 30))
+    fdepot_mean <- exp(lfdepot + etalfdepot) * (WT / 85)^cov_wt_fdepot *
+      cov_water240_fdepot^WATER_240ML * f_fast
     fdepot <- fdepot_mean * exp(etaiov_lfdepot - 1.060902 / 2)
 
     kel <- cl / vc

@@ -45,7 +45,7 @@ Minucci_2024_CART_qsp <- function() {
   vignette <- "Minucci_2024_CART_qsp"
   # CAR T-cell phenotype states and the endogenous-lymphocyte pool are
   # paper-mechanistic QSP compartments with no canonical analogue in
-  # inst/references/compartment-names.md (see that file's
+  # data-raw/registers/compartments/ (see that file's
   # "Paper-specific compartments" section). `tumor` is canonical.
   paper_specific_compartments <- c(
     "t_cd8_inf",
@@ -54,7 +54,8 @@ Minucci_2024_CART_qsp <- function() {
     "t_cd4_inf",
     "t_cd4_eff",
     "t_cd4_mem",
-    "endo"
+    "endo",
+    "log_car"
   )
   units <- list(
     time = "day",
@@ -112,7 +113,7 @@ Minucci_2024_CART_qsp <- function() {
       units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Drug-product characterisation covariate specific to CAR T-cell therapy; per-patient CD4:CD8 ratio of the infused product from Ying et al. 2021 as reproduced in Table S1 of the source paper. Registered as a scope: specific canonical in inst/references/covariate-columns.md; a drug-product characterisation covariate rather than a patient covariate, since CAR T-cell product composition has no analogue in traditional small-molecule / mAb popPK. Used only to split the total infused CAR T-cell dose between the t_cd8_inf and t_cd4_inf depot compartments; the value flows via the dose amt (computed as FCD8TDP * WT * dose_per_kg for CD8+, (1 - FCD8TDP) * WT * dose_per_kg for CD4+).",
+      notes = "Drug-product characterisation covariate specific to CAR T-cell therapy; per-patient CD4:CD8 ratio of the infused product from Ying et al. 2021 as reproduced in Table S1 of the source paper. Registered as a scope: specific canonical in data-raw/registers/covariates/; a drug-product characterisation covariate rather than a patient covariate, since CAR T-cell product composition has no analogue in traditional small-molecule / mAb popPK. Used only to split the total infused CAR T-cell dose between the t_cd8_inf and t_cd4_inf depot compartments; the value flows via the dose amt (computed as FCD8TDP * WT * dose_per_kg for CD8+, (1 - FCD8TDP) * WT * dose_per_kg for CD4+).",
       source_name = "fCD8Tdp"
     ),
     TUM_CELLS0 = list(
@@ -120,7 +121,7 @@ Minucci_2024_CART_qsp <- function() {
       units = "cells",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-patient fitted initial condition for the Tumor compartment. Values from Table S1 of Minucci 2024. This is a fit-derived per-patient parameter, not a measured baseline; the paper obtained it by trust-region optimisation against individual CAR T CK trajectories. Registered as a scope: specific canonical in inst/references/covariate-columns.md; distinct from the length/volume-based TUMSZ / TUM_SLD / TUM_VOL family because this column's currency is an absolute cell count.",
+      notes = "Per-patient fitted initial condition for the Tumor compartment. Values from Table S1 of Minucci 2024. This is a fit-derived per-patient parameter, not a measured baseline; the paper obtained it by trust-region optimisation against individual CAR T CK trajectories. Registered as a scope: specific canonical in data-raw/registers/covariates/; distinct from the length/volume-based TUMSZ / TUM_SLD / TUM_VOL family because this column's currency is an absolute cell count.",
       source_name = "N0_tumorCells"
     ),
     NDIV = list(
@@ -128,7 +129,7 @@ Minucci_2024_CART_qsp <- function() {
       units = "divisions",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-patient fitted CAR T-cell expansion parameter. Governs the effective amplification factor 2^NDIV applied to the T_inf -> T_eff flux (after T_act quasi-steady-state reduction; see the file header). Values from Table S1 of Minucci 2024. Registered as a scope: specific canonical in inst/references/covariate-columns.md.",
+      notes = "Per-patient fitted CAR T-cell expansion parameter. Governs the effective amplification factor 2^NDIV applied to the T_inf -> T_eff flux (after T_act quasi-steady-state reduction; see the file header). Values from Table S1 of Minucci 2024. Registered as a scope: specific canonical in data-raw/registers/covariates/.",
       source_name = "ndiv"
     ),
     FMEM = list(
@@ -136,7 +137,7 @@ Minucci_2024_CART_qsp <- function() {
       units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-patient fitted CAR T-cell persistence parameter. Values from Table S1 of Minucci 2024. Registered as a scope: specific canonical in inst/references/covariate-columns.md.",
+      notes = "Per-patient fitted CAR T-cell persistence parameter. Values from Table S1 of Minucci 2024. Registered as a scope: specific canonical in data-raw/registers/covariates/.",
       source_name = "fmem"
     )
   )
@@ -156,6 +157,22 @@ Minucci_2024_CART_qsp <- function() {
     notes = "Cellular-kinetic (CK) and pharmacodynamic (PD; B-cell aplasia) data were digitised from Ying et al. 2021 with WebPlotDigitizer (Rohatgi 2022). Of the 13 patients, only 6 had B-cell aplasia trajectories distinguishable enough to digitise. Individual-level fitted parameters (initial tumor burden N0_tumorCells, number of divisions ndiv, memory fraction fmem) live in the Minucci 2024 supplementary Table S1; global parameters (time per T-cell division tdivCD8T_h, drug-product lifespan CARTdpLifespan_d, effector lifespan CARTeffLifespan_d) were fitted jointly to all patient data."
   )
 
+  paper_specific_parameters <- c(
+    "lf_viable",
+    "lt_div_tumor_d",
+    "lm_ag_per_cell",
+    "lkdantigen_nm",
+    "lcd4t_activation_time_h",
+    "lcd8t_activation_time_h",
+    "lcart_dp_lifespan_d",
+    "lcart_eff_lifespan_d",
+    "lcd8t_mem_lifespan_d",
+    "lcd4t_mem_lifespan_d",
+    "lendo_lympho_per_l",
+    "lendo_lympho_lifespan_d",
+    "lf_lymphodepletion"
+  )
+
   ini({
     # ---- Structural / mechanistic parameters ----
     # All parameters come from Minucci 2024's Supplementary Material
@@ -166,7 +183,7 @@ Minucci_2024_CART_qsp <- function() {
     # estimates on these fitted globals).
 
     # Blood volume -- Methods 2.3.1 (Sharma & Sharma 2018 average adult)
-    lv <- fixed(log(5))
+    lvc <- fixed(log(5))
     label("Central (blood) volume (L)")
     # Table S1 V = 5
 
@@ -298,7 +315,7 @@ Minucci_2024_CART_qsp <- function() {
     NAv_per_nmol <- 6.022e14
 
     # ---- Global structural parameters back-transformed to natural scale ----
-    V                 <- exp(lv)
+    V                 <- exp(lvc)
     fViable           <- exp(lf_viable)
     Kd_nM             <- exp(lkdantigen_nm)
     mAg_per_cell      <- exp(lm_ag_per_cell)

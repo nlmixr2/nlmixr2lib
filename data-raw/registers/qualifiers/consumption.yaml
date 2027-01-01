@@ -1,0 +1,9 @@
+names:
+- consumption
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: consumption.'
+example_models:
+- Navid_2013_acetaminophen_pbpk.R
+- Yu_2024_endothelin1_qsp.R
+gloss: process word
+section: Processes

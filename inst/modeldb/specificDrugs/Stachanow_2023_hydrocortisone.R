@@ -39,10 +39,7 @@ Stachanow_2023_hydrocortisone <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkcbg",
-    "nsalb"
-  )
+  paper_specific_parameters <- c("nsalb")
 
   compartmentData <- list(
     depot = list(analyte = "hydrocortisone", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -75,11 +72,11 @@ Stachanow_2023_hydrocortisone <- function() {
     ltmax_abs <- log(21388); label("Maximum saturable absorption rate (nmol/h)") # Stachanow 2022 Table 1 'Vmax [nmol/h]' = 21,388
     lkt_abs <- fixed(log(4810)); label("Depot amount giving half-maximal absorption rate (nmol)") # Stachanow 2022 Table 1 'Km [nmol]' = 4,810 (held at the Michelet 2020 estimate)
     lfdepot <- fixed(log(1)); label("Oral bioavailability (fraction)") # Stachanow 2022 Table 1 'F [-]' = 1
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)**0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)**0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)'
 
     # Plasma protein binding (Melin 2017 binding model, carried into Stachanow 2022)
-    lkcbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG (nmol/L)") # Stachanow 2022 Table 1 'Kd [nM]' = 9.71
+    lkd_cbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG (nmol/L)") # Stachanow 2022 Table 1 'Kd [nM]' = 9.71
     nsalb <- fixed(4.15); label("Ratio of albumin-bound to unbound cortisol (unitless)") # Stachanow 2022 Table 1 'NSAlb [-]' = 4.15
     lbs_cbg <- fixed(log(1)); label("Cortisol binding sites per CBG molecule (unitless)") # Stachanow 2022 Supplementary control stream THETA(6) 'BS [-]' = 1 (from Melin 2017)
 
@@ -110,10 +107,10 @@ Stachanow_2023_hydrocortisone <- function() {
 
   model({
     # ---- Cortisol PK (Stachanow 2022 Supplementary equations and control stream) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
     tmax_abs <- exp(ltmax_abs + etaltmax_abs)
     kt_abs <- exp(lkt_abs + etalkt_abs)
     fdepot <- exp(lfdepot + etalfdepot)
@@ -125,14 +122,14 @@ Stachanow_2023_hydrocortisone <- function() {
     # CBG capacity: CBG (mg/L) / 52 kDa -> umol/L, x 1000 -> nmol/L; amounts
     # in nmol throughout, so the binding constants are scaled by vc.
     bmax <- TRANSCORTIN * 1000 / 52 * exp(lbs_cbg + etalbs_cbg)
-    kcbg <- exp(lkcbg)
-    kcbg_amt <- kcbg * vc
+    kd_cbg <- exp(lkd_cbg)
+    kcbg_amt <- kd_cbg * vc
     bmax_amt <- bmax * vc
 
     # Unbound amount in central: positive root of the quadratic for saturable
     # CBG binding plus linear albumin binding (bound_alb = nsalb * unbound).
     bterm <- central - kcbg_amt * (1 + nsalb) - bmax_amt
-    central_u <- (bterm + sqrt(bterm^2 + 4 * kcbg_amt * central * (1 + nsalb))) / (2 * (1 + nsalb))
+    central_unbound <- (bterm + sqrt(bterm^2 + 4 * kcbg_amt * central * (1 + nsalb))) / (2 * (1 + nsalb))
 
     rbase_cortisol <- exp(lrbase_cortisol + etalrbase_cortisol)
 
@@ -143,8 +140,8 @@ Stachanow_2023_hydrocortisone <- function() {
     ksyn <- rbase * kdeg
 
     d/dt(depot) <- -tmax_abs * depot / (kt_abs + depot)
-    d/dt(central) <- tmax_abs * depot / (kt_abs + depot) - kel * central_u - k12 * central_u + k21 * peripheral1
-    d/dt(peripheral1) <- k12 * central_u - k21 * peripheral1
+    d/dt(central) <- tmax_abs * depot / (kt_abs + depot) - kel * central_unbound - k12 * central_unbound + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * central_unbound - k21 * peripheral1
     central(0) <- rbase_cortisol * vc
     f(depot) <- fdepot
 

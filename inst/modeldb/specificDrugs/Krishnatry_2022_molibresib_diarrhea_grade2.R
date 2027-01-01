@@ -48,7 +48,7 @@ Krishnatry_2022_molibresib_diarrhea_grade2 <- function() {
     # binomial GLM; the intercept is the logit at zero exposure.
     logit_ref <- -2.400
     label("Logit of the Grade 2+ diarrhea probability at zero exposure (unitless)") # Table S3 'Diarrhea' block, row 'Molibresib Cmin', Intercept -2.400 (Loglik -63.8, OFV 127.7)
-    e_conc_logit <- 0.0104
+    cov_conc_logit <- 0.0104
     label("Log-odds of Grade 2+ diarrhea per ng/mL of molibresib Cmin (mL/ng)") # Table S3 'Diarrhea' block, row 'Molibresib Cmin', Slope 0.0104 (p = 0.019)
 
     # Bernoulli likelihood: the fixed additive residual below only gives
@@ -58,7 +58,7 @@ Krishnatry_2022_molibresib_diarrhea_grade2 <- function() {
   })
 
   model({
-    logit_diarrhea_grade2 <- logit_ref + e_conc_logit * CMIN_MOLIBRESIB
+    logit_diarrhea_grade2 <- logit_ref + cov_conc_logit * CMIN_MOLIBRESIB
     prob_diarrhea_grade2 <- expit(logit_diarrhea_grade2)
     prob_diarrhea_grade2 ~ add(addSd_prob_diarrhea_grade2)
   })

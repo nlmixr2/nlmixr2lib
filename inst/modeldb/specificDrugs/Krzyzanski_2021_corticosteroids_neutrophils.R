@@ -59,8 +59,8 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
   )
 
   paper_specific_parameters <- c(
-    "a2",
-    "lcosine_coefficient"
+    "e0_anc_fourier_cos2",
+    "le0_anc_fourier_cos1"
   )
 
   compartmentData <- list(
@@ -169,15 +169,15 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     # ---- Neutrophil PD parameters (Krzyzanski 2021 Table 3, Eqs. 13-18) ----
     # Note: Table 3 misprints ng/L for ng/mL on SC50ANCDEX and SC50ANCBET;
     # Table 7 and Figure 10 simulations confirm ng/mL.
-    la0 <- log(4900)
+    le0 <- log(4900)
     label("Mean circadian baseline ANC a0ANC (cells/uL)") # Table 3 'a0ANC' = 4900 (RSE 3.1%)
-    lcosine_coefficient <- log(112)
+    le0_anc_fourier_cos1 <- log(112)
     label("Cosine coefficient of 24-h ANC baseline harmonic a1ANC (cells/uL)") # Table 3 'a1ANC' = 112 (RSE 28.3%)
-    lsine_coefficient <- log(178)
+    le0_anc_fourier_sin1 <- log(178)
     label("Sine coefficient of 24-h ANC baseline harmonic b1ANC (cells/uL)") # Table 3 'b1ANC' = 178 (RSE 21.1%)
-    a2 <- -237
+    e0_anc_fourier_cos2 <- -237
     label("Cosine coefficient of 12-h ANC baseline harmonic a2ANC (cells/uL)") # Table 3 'a2ANC' = -237 (RSE 11.1%); negative, kept linear
-    b2 <- -59.7
+    e0_anc_fourier_sin2 <- -59.7
     label("Sine coefficient of 12-h ANC baseline harmonic b2ANC (cells/uL)") # Table 3 'b2ANC' = -59.7 (RSE 53.3%); negative, kept linear
     lkout <- log(0.0924)
     label("First-order neutrophil removal rate constant koutANC (1/h)") # Table 3 'koutANC' = 0.0924 (RSE 3.7%)
@@ -192,10 +192,10 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
 
     # ---- Inter-individual variability (Table 3) ----------------------------
     # IIV variance for b1ANC was fixed at 0 (Table 3 '0*') and is omitted.
-    etala0 ~ 0.0277 # Table 3 'a0ANC' IIV omega^2 = 0.0277 (RSE 27.0%, 16.6% CV)
-    etalcosine_coefficient ~ 0.581 # Table 3 'a1ANC' IIV omega^2 = 0.581 (RSE 50.8%, 76.2% CV)
-    etaa2 ~ 0.135 # Table 3 'a2ANC' IIV omega^2 = 0.135 (RSE 58.0%, 37.7% CV); applied multiplicatively as a2 * exp(etaa2)
-    etab2 ~ 1.12 # Table 3 'b2ANC' IIV omega^2 = 1.12 (RSE 51.0%, 103% CV); applied multiplicatively as b2 * exp(etab2)
+    etale0 ~ 0.0277 # Table 3 'a0ANC' IIV omega^2 = 0.0277 (RSE 27.0%, 16.6% CV)
+    etale0_anc_fourier_cos1 ~ 0.581 # Table 3 'a1ANC' IIV omega^2 = 0.581 (RSE 50.8%, 76.2% CV)
+    etae0_anc_fourier_cos2 ~ 0.135 # Table 3 'a2ANC' IIV omega^2 = 0.135 (RSE 58.0%, 37.7% CV); applied multiplicatively as a2 * exp(etaa2)
+    etae0_anc_fourier_sin2 ~ 1.12 # Table 3 'b2ANC' IIV omega^2 = 1.12 (RSE 51.0%, 103% CV); applied multiplicatively as b2 * exp(etab2)
     etalkout ~ 0.0316 # Table 3 'koutANC' IIV omega^2 = 0.0316 (RSE 41.8%, 17.8% CV)
     etalsc50_dex ~ 0.156 # Table 3 'SC50ANCDEX' IIV omega^2 = 0.156 (RSE 55.6%, 39.5% CV)
     etalsc50_bet ~ 0.114 # Table 3 'SC50ANCBET' IIV omega^2 = 0.114 (RSE 67.9%, 37.8% CV)
@@ -206,12 +206,12 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     # Shared BOV across 3 occasions (OCC = 1, 2, 3); occasions 2-3 fixed to
     # match occasion 1 (NONMEM OMEGA BLOCK(1) SAME). BOV on a1ANC, a2ANC, and
     # b2ANC was fixed at 0 (Table 3 '0*') and is omitted.
-    etaiov_la0_1 ~ 0.134 # Table 3 'a0ANC' BOV omega^2 = 0.134 (RSE 8.7%, 36.6% CV)
-    etaiov_la0_2 ~ fixed(0.134) # Table 3 'a0ANC' BOV shared across occasions
-    etaiov_la0_3 ~ fixed(0.134) # Table 3 'a0ANC' BOV shared across occasions
-    etaiov_lb1_1 ~ 0.539 # Table 3 'b1ANC' BOV omega^2 = 0.539 (RSE 14.0%, 73.4% CV)
-    etaiov_lb1_2 ~ fixed(0.539) # Table 3 'b1ANC' BOV shared across occasions
-    etaiov_lb1_3 ~ fixed(0.539) # Table 3 'b1ANC' BOV shared across occasions
+    etaiov_le0_1 ~ 0.134 # Table 3 'a0ANC' BOV omega^2 = 0.134 (RSE 8.7%, 36.6% CV)
+    etaiov_le0_2 ~ fixed(0.134) # Table 3 'a0ANC' BOV shared across occasions
+    etaiov_le0_3 ~ fixed(0.134) # Table 3 'a0ANC' BOV shared across occasions
+    etaiov_le0_anc_fourier_sin1_1 ~ 0.539 # Table 3 'b1ANC' BOV omega^2 = 0.539 (RSE 14.0%, 73.4% CV)
+    etaiov_le0_anc_fourier_sin1_2 ~ fixed(0.539) # Table 3 'b1ANC' BOV shared across occasions
+    etaiov_le0_anc_fourier_sin1_3 ~ fixed(0.539) # Table 3 'b1ANC' BOV shared across occasions
 
     # ---- Residual error (Eq. 7; Table 3) -----------------------------------
     # Additive on log(ANC), i.e., lnorm(expSd) with expSd = sqrt(0.0271).
@@ -224,8 +224,8 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
     oc3 <- (OCC == 3)
-    iov_a0 <- oc1 * etaiov_la0_1 + oc2 * etaiov_la0_2 + oc3 * etaiov_la0_3
-    iov_b1 <- oc1 * etaiov_lb1_1 + oc2 * etaiov_lb1_2 + oc3 * etaiov_lb1_3
+    iov_e0 <- oc1 * etaiov_le0_1 + oc2 * etaiov_le0_2 + oc3 * etaiov_le0_3
+    iov_e0_anc_fourier_sin1 <- oc1 * etaiov_le0_anc_fourier_sin1_1 + oc2 * etaiov_le0_anc_fourier_sin1_2 + oc3 * etaiov_le0_anc_fourier_sin1_3
 
     # ---- 2. PK parameters switched by TRT_BETAMETHASONE --------------------
     cl <- exp(lcl_bet) * TRT_BETAMETHASONE + exp(lcl_dex) * (1 - TRT_BETAMETHASONE)
@@ -243,11 +243,11 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     k21 <- q / vp
 
     # ---- 3. Neutrophil PD parameters (Eqs. 13-18) --------------------------
-    a0 <- exp(la0 + etala0 + iov_a0)
-    cosine_coefficient <- exp(lcosine_coefficient + etalcosine_coefficient)
-    sine_coefficient <- exp(lsine_coefficient + iov_b1)
-    a2_i <- a2 * exp(etaa2)
-    b2_i <- b2 * exp(etab2)
+    e0 <- exp(le0 + etale0 + iov_e0)
+    e0_anc_fourier_cos1 <- exp(le0_anc_fourier_cos1 + etale0_anc_fourier_cos1)
+    e0_anc_fourier_sin1 <- exp(le0_anc_fourier_sin1 + iov_e0_anc_fourier_sin1)
+    e0_anc_fourier_cos2_i <- e0_anc_fourier_cos2 * exp(etae0_anc_fourier_cos2)
+    e0_anc_fourier_sin2_i <- e0_anc_fourier_sin2 * exp(etae0_anc_fourier_sin2)
     kout <- exp(lkout + etalkout)
     sc50_dex <- exp(lsc50_dex + etalsc50_dex)
     sc50_bet <- exp(lsc50_bet + etalsc50_bet)
@@ -272,15 +272,15 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     # ---- 5. Neutrophil ODE (Eqs. 13-16) ------------------------------------
     w1 <- 2 * pi / 24
     w2 <- 4 * pi / 24
-    h1 <- cosine_coefficient * cos(w1 * t) + sine_coefficient * sin(w1 * t)
-    h2 <- a2_i * cos(w2 * t) + b2_i * sin(w2 * t)
-    dh1dt <- -w1 * cosine_coefficient * sin(w1 * t) + w1 * sine_coefficient * cos(w1 * t)
-    dh2dt <- -w2 * a2_i * sin(w2 * t) + w2 * b2_i * cos(w2 * t)
-    anc_bas <- a0 + h1 + h2
+    h1 <- e0_anc_fourier_cos1 * cos(w1 * t) + e0_anc_fourier_sin1 * sin(w1 * t)
+    h2 <- e0_anc_fourier_cos2_i * cos(w2 * t) + e0_anc_fourier_sin2_i * sin(w2 * t)
+    dh1dt <- -w1 * e0_anc_fourier_cos1 * sin(w1 * t) + w1 * e0_anc_fourier_sin1 * cos(w1 * t)
+    dh2dt <- -w2 * e0_anc_fourier_cos2_i * sin(w2 * t) + w2 * e0_anc_fourier_sin2_i * cos(w2 * t)
+    anc_bas <- e0 + h1 + h2
     kin_anc <- dh1dt + dh2dt + kout * anc_bas
 
     d/dt(anc) <- kin_anc * (1 + smax * Cc / (sc50 + Cc)) - kout * anc
-    anc(0) <- a0 + cosine_coefficient + a2_i
+    anc(0) <- e0 + e0_anc_fourier_cos1 + e0_anc_fourier_cos2_i
 
     # ---- 6. Observation and residual error (Eq. 7) -------------------------
     anc ~ lnorm(expSd_anc)

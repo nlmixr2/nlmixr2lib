@@ -35,7 +35,7 @@ Zhu_2021_ropeginterferon <- function() {
       specimen = "serum",
       verified = FALSE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "interferon alfa receptor (total, free plus drug-bound)",
       units = "ug/L (= ng/mL, drug-equivalent binding capacity)",
       specimen = "serum",
@@ -149,7 +149,7 @@ Zhu_2021_ropeginterferon <- function() {
     lkd    <- fixed(log(0.142)) ; label("Equilibrium dissociation constant KD (ng/mL)")                     # Zhu 2021 Table 2: KD 0.142 ng/mL (Fixed); Results: 'The KD was fixed at 0.142 ng/ml'
 
     # ----- Covariate effect -----
-    e_wt_cl <- 0.927 ; label("Power exponent of (WT/70) on CL/F (unitless)")  # Zhu 2021 Table 2: 'Impact of body weight' 0.927 (RSE 43%); Equation 15
+    cov_wt_cl <- 0.927 ; label("Power exponent of (WT/70) on CL/F (unitless)")  # Zhu 2021 Table 2: 'Impact of body weight' 0.927 (RSE 43%); Equation 15
 
     # ----- Between-subject variability -----
     # Table 2 reports BSV as CV% for exponential etas (Equation 9);
@@ -170,7 +170,7 @@ Zhu_2021_ropeginterferon <- function() {
     ka    <- exp(lka + etalka)
     tlag  <- exp(ltlag)
     # Equation 15: CL/F = 0.778 * (WT/70)^0.927
-    cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl    <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc    <- exp(lvc + etalvc)
     rbase_target <- exp(lrbase_target)
     kint  <- exp(lkint)
@@ -180,24 +180,24 @@ Zhu_2021_ropeginterferon <- function() {
     ksyn  <- rbase_target * kdeg
 
     # ----- Quasi-equilibrium free drug (Equation 6) -----
-    ctot  <- central / vc
-    disc  <- ctot - total_target - kd
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))
+    Cc_total  <- central / vc
+    disc  <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * Cc_total))
 
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ----- ODEs (Equations 2-4) -----
     # central holds the total drug amount Atotal; Afree = cfree * vc and
     # Atotal - Afree = (ctot - cfree) * vc is the bound amount.
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * cfree - kint * (ctot - cfree) * vc
-    d/dt(total_target) <-  ksyn - kdeg * total_target - (kint - kdeg) * (ctot - cfree)
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - kint * (Cc_total - Cc_unbound) * vc
+    d/dt(target_total) <-  ksyn - kdeg * target_total - (kint - kdeg) * (Cc_total - Cc_unbound)
     alag(depot)        <- tlag
 
     # ----- Observation -----
     # The sandwich immunoassay measures total serum drug; the model is
     # fit to Ctotal.
-    Cc <- ctot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)
   })
 }

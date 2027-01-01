@@ -72,18 +72,18 @@ from **Methods section 2.4**.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL) | 0.0785 L/h | Table 2, parent model (RSE 8.49%; bootstrap 0.0656-0.0920) |
-| `e_wt_cl` (beta Cl_W) | 1.81 | Table 2, parent model (RSE 0.302%; bootstrap 1.21-3.40) |
+| `cov_wt_cl` (beta Cl_W) | 1.81 | Table 2, parent model (RSE 0.302%; bootstrap 1.21-3.40) |
 | `lvc` (V1) | 0.124 L | Table 2, parent model (RSE 1.11%; bootstrap 0.0181-0.575) |
 | `lq` (Q) | 3.84 L/h | Table 2, parent model (RSE 0.386%; bootstrap 0.616-32.4) |
 | `lvp` (V2) | 0.672 L | Table 2, parent model (RSE 10.8%; bootstrap 0.246-0.976) |
-| `e_ht_birth_vp` (beta V2_BL) | 6.46 | Table 2, parent model (RSE 24.8%; bootstrap 1.90-10.6) |
+| `cov_ht_birth_vp` (beta V2_BL) | 6.46 | Table 2, parent model (RSE 24.8%; bootstrap 1.90-10.6) |
 | `lclrat_gluc` (t1) | 7.53 | Table 2, parent-metabolite (RSE 19.4%; bootstrap 3.30-9.44) |
-| `e_ga_clrat_gluc` (beta t1_GA) | 6.88 | Table 2, parent-metabolite (RSE 1.33%; bootstrap 2.64-12.2) |
+| `cov_ga_clrat_gluc` (beta t1_GA) | 6.88 | Table 2, parent-metabolite (RSE 1.33%; bootstrap 2.64-12.2) |
 | `lclrat_sulf` (t2) | 111 | Table 2, parent-metabolite (RSE 20.1%; bootstrap 36.8-128) |
 | `lclrat_cysmer` (t3) | 4.56 | Table 2, parent-metabolite (RSE 2.13%; bootstrap 2.42-5.77) |
 | `lcle_gluc` (CL E gluc) | 0.0324 L/h | Table 2, parent-metabolite (RSE 26.3%; bootstrap 0.0168-0.0823) |
 | `lcle_sulf` (CL E sulf) | 0.0173 L/h | Table 2, parent-metabolite (RSE 7.66%; bootstrap 0.0132-0.0217) |
-| `e_ga_cle_sulf` (beta CLE sulf_GA) | 6.26 | Table 2, parent-metabolite (RSE 1.78%; bootstrap 2.22-10.8) |
+| `cov_ga_cle_sulf` (beta CLE sulf_GA) | 6.26 | Table 2, parent-metabolite (RSE 1.78%; bootstrap 2.22-10.8) |
 | `lcle_cysmer` (CL E ox) | 0.00445 L/h | Table 2, parent-metabolite (RSE 26.5%; bootstrap 0.00232-0.0162) |
 | `etalcl` | 0.409 SD -> 0.167281 var | Table 2 omega CL; footnote "omega inter-subject variability expressed as standard deviation" |
 | `etalvp` | 0.325 SD -> 0.105625 var | Table 2 omega V2 (same footnote) |

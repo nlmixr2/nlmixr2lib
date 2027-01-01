@@ -1,0 +1,431 @@
+---
+title: "P. vivax lactate dehydrogenase dynamics (Cao 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{P. vivax lactate dehydrogenase dynamics (Cao 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cao_2024_vivax_pvldh_invivo"))$reference`
+* Article: <https://doi.org/10.1038/s42003-024-05956-6> (open access; PMC10959993)
+* Code and data deposit: <https://doi.org/10.26188/23256413.v1>
+
+Cao et al. characterised the dynamics of *Plasmodium vivax* lactate
+dehydrogenase (PvLDH), a glycolytic enzyme widely used as a rapid-diagnostic
+biomarker and a measure of total-body parasite biomass. They built two
+age-structured models of parasite maturation and PvLDH turnover and fitted them
+with Bayesian hierarchical inference: an **ex vivo** model (two short-term
+cultures of Indonesian field isolates) and a **within-host (in vivo)** model
+(eight volunteers experimentally infected with blood-stage *P. vivax* and
+treated with chloroquine). The package ships both as separate models that share
+one vignette:
+
+* `Cao_2024_vivax_pvldh_invivo` -- the within-host model (the paper's headline
+  result: in vivo intraerythrocytic PvLDH and an in vivo PvLDH half-life of
+  about 21.9 h).
+* `Cao_2024_vivax_pvldh_exvivo` -- the ex vivo culture model.
+
+Both models track the number of parasites `P(a, t)` as a function of parasite
+age `a` (hours since red-cell invasion) and time `t`. In the authors'
+formulation `a` and `t` advance together in one-hour steps, so a parasite moves
+up exactly one age bin per hour until it ruptures at the end of the asexual life
+cycle. That one-hour age-shift difference equation is the exact solution of
+**unit-velocity advection in age**,
+
+$$\frac{\partial P}{\partial t} + \frac{\partial P}{\partial a} = -(\delta + k_d)\,P,$$
+
+so the packaged models encode it with rxode2's `grid()` declaration, which
+expands the age axis into `n_grid` finite-volume cells (method of lines). The
+schizont-to-ring renewal $P(1,t) = \rho\,P(a_L, t-1)e^{-\delta-\bar{k_d}}$
+becomes a zero-inflow boundary at $a = 0$ plus a source of $\rho\times$(the
+rupture flux at $a = a_L$) into the first age cell; dead non-ruptured red cells
+$P_d(a,t)$ accumulate per age bin. See
+[Assumptions and deviations](#assumptions-and-deviations) for the numerical
+consequences of the finite grid.
+
+# Population
+
+```{r population}
+rxode2::rxode(readModelDb("Cao_2024_vivax_pvldh_invivo"))$population[c("species", "n_subjects", "disease_state")]
+```
+
+The within-host model was fitted to twice-daily parasitemia (18S qPCR) and
+whole-blood PvLDH (Quansys 5-plex ELISA, calibrated to the in-house ELISA scale
+via `log(ELISA) = 0.96 log(Quansys) + 2.04`) from eight malaria-naive adults
+inoculated on day 0 with about 564 *P. vivax*-infected red cells (Indian
+isolate) and treated with a standard 3-day oral chloroquine course on day 9
+(n = 1) or day 10 (n = 7). The ex vivo model was fitted to parasite counts and
+media / red-cell-pellet PvLDH (in-house ELISA) from two Indonesian isolates
+cultured for 54 h.
+
+# Source trace
+
+Structural equations and fixed constants come from the paper (Tables 1-2,
+Eqs. 2-20). The final population-mean parameter values are **posterior medians**
+computed from the authors' deposited posterior samples
+(doi:10.26188/23256413.v1): the tables in the paper give only the prior
+distributions, and the fitted population means are shown only as marginal
+posterior densities (Supplementary Figs. S1, S3). Each `ini()` value carries an
+in-file comment pointing to its source.
+
+| Parameter (within-host) | Value | Source |
+|---|---|---|
+| `lpvldh_decay` (lambda) | log(0.0316) /h | posterior median; text "21.9 h half-life" |
+| `lpvldh_max` (c1), `lpvldh_age50` (c2) | log(0.01475) ng, log(38.2) h | posterior medians; Fig. 4a |
+| `lexpansion` (rho) | log(10.23) | posterior median; Table 2 |
+| `ldeath` (delta), `ldeadcell_clear` (r) | log(0.00254), log(0.766) /h | posterior medians |
+| `lage_mean` (mu), `lage_sd` (sigma) | log(38.0) h, log(9.25) h | posterior medians |
+| `lkkill_max`, `lec50` | log(0.209) /h, log(14.67) ng/mL | posterior medians; Abd Rahman priors |
+| `hill` (gamma), `inoculum` (Pc0), aL | 2.5, 564, 48 h | Table 2 / Methods (fixed) |
+| chloroquine PK (`*_cq`) | Abd Rahman 2020 | deposit `CQ_PKmodel.m` |
+| `expSd_parasitemia`, `expSd_pvldh` | 1.40, 0.83 | posterior medians (epsilon_Pc, epsilon_L) |
+
+| Parameter (ex vivo) | Value | Source |
+|---|---|---|
+| `pvldh_decay` (lambda') | 0.0106 /h | posterior median; text "65.3 h half-life" |
+| `pvldh_max` (c1'), `pvldh_age50` (c2') | 7.1e-4 ng, 44.3 h | posterior medians; Fig. 2a |
+| `preceding_frac` (q) | 0.093 | posterior median |
+| `death` (delta'), `deadcell_rupture` (r') | 0.0150, 0.00964 /h | posterior medians |
+| `age_mean` (mu'), `age_sd` (sigma'), `media0` (Lm0) | 7.45 h, 11.3 h, 1.11 ng | posterior medians |
+| `inoculum` (Pc0'), aL' | 7.084e6, 72 h | Methods / Table 1 (fixed) |
+
+# Within-host model: parasitemia and PvLDH over an infection
+
+A single typical-value (population-mean) solve runs an infection from
+inoculation through chloroquine treatment on day 10. Chloroquine is dosed into
+`cq_depot` (620 mg then 310 mg at 6, 24 and 48 h for a > 60 kg adult); the
+effect-site concentration drives the Emax killing term.
+
+```{r invivo-solve}
+mod_iv <- readModelDb("Cao_2024_vivax_pvldh_invivo")
+mod_iv <- rxode2::zeroRe(mod_iv) # typical-value (population-mean) prediction
+
+drug_time <- 249 # day 10.4 post-inoculation (h)
+cq_dose <- c(620, 310, 310, 310)
+cq_time <- drug_time + c(0, 6, 24, 48)
+tgrid <- seq(0, 380, by = 2)
+
+ev <- rxode2::et(amt = cq_dose[1], time = cq_time[1], cmt = "cq_depot")
+for (k in 2:4) ev <- rxode2::et(ev, amt = cq_dose[k], time = cq_time[k], cmt = "cq_depot")
+ev <- rxode2::et(ev, tgrid, cmt = "parasitemia")
+ev <- rxode2::et(ev, tgrid, cmt = "pvldh")
+ev_iv <- as.data.frame(ev)
+# Two endpoints: observation rows carry dvid 1 (parasitemia) / 2 (pvldh);
+# rxSolve still returns both columns on every row.
+ev_iv$dvid <- ifelse(ev_iv$evid == 0L, match(ev_iv$cmt, c("parasitemia", "pvldh")), NA_integer_)
+ev_iv$WT <- 70
+ev_iv$HCT <- 40
+
+sim_iv_full <- rxode2::rxSolve(mod_iv, ev_iv, returnType = "data.frame", addlKeepsCov = FALSE)
+sim_iv_full <- sim_iv_full[!duplicated(sim_iv_full$time), ]
+sim_iv <- sim_iv_full[, c("time", "parasitemia", "pvldh", "cq_eff_ngml")]
+stopifnot(!anyNA(sim_iv$parasitemia), !anyNA(sim_iv$pvldh))
+stopifnot(all(sim_iv$parasitemia >= -1e-6 * max(sim_iv$parasitemia)))
+```
+
+## Structural check against the authors' difference equations
+
+The exact solution of unit-velocity age advection is the authors' one-hour
+age-shift map, so the packaged PDE should reproduce their difference-equation
+simulation. The map below is a direct transcription of the deposited
+`within_host_model.m`, driven by the **same** effect-site chloroquine
+concentration the packaged model produced (`cq_eff_ngml`), which isolates the
+parasite-dynamics comparison from the (identical) PK.
+
+```{r invivo-discrete}
+within_host_map <- function(sim_time, cq_ngml, pars, bw, H) {
+  aL <- 48L
+  cc <- pars[["c1"]] * (1:aL)^2 / ((1:aL)^2 + pars[["c2"]]^2)
+  Vb <- 80 * bw; Ve <- 200 * bw; Vp <- 80 * bw * (1 - H)
+  temp <- dnorm(seq(0.5, aL - 0.5, by = 1), pars[["mu"]], pars[["sigma"]])
+  P <- pars[["Pc0"]] * temp / sum(temp)
+  Pd <- numeric(aL); Lp <- 0
+  out <- data.frame(time = sim_time, Pc = NA_real_, Lh = NA_real_)
+  out$Pc[1] <- sum(P) / Vb
+  out$Lh[1] <- (Lp + sum(P * cc) + sum(Pd * cc)) / Vb
+  for (i in 2:length(sim_time)) {
+    kd <- 0.5 * (pars[["kkill_max"]] * cq_ngml[i - 1]^pars[["g"]] / (pars[["EC50"]]^pars[["g"]] + cq_ngml[i - 1]^pars[["g"]]) +
+      pars[["kkill_max"]] * cq_ngml[i]^pars[["g"]] / (pars[["EC50"]]^pars[["g"]] + cq_ngml[i]^pars[["g"]]))
+    Pn <- numeric(aL)
+    Pn[2:aL] <- P[1:(aL - 1)] * exp(-pars[["delta"]] - kd)
+    Pn[1] <- pars[["rho"]] * P[aL] * exp(-pars[["delta"]] - kd)
+    Pd <- Pd * exp(-pars[["r"]]) + P * (1 - exp(-pars[["delta"]] - kd))
+    Lp <- Lp * exp(-pars[["lambda"]]) + cc[aL] * P[aL] * exp(-pars[["delta"]] - kd) * Vp / Ve
+    P <- Pn
+    out$Pc[i] <- sum(P) / Vb
+    out$Lh[i] <- (Lp + sum(P * cc) + sum(Pd * cc)) / Vb
+  }
+  out
+}
+
+pars_iv <- list(
+  mu = 38.0065, sigma = 9.25492, rho = 10.2253, Pc0 = 564,
+  c1 = 0.0147546, c2 = 38.1986, delta = 0.00253524, lambda = 0.0316113,
+  r = 0.765633, kkill_max = 0.208845, EC50 = 14.67, g = 2.5
+)
+# the authors' map is defined on an integer-hour grid
+hgrid <- 0:380
+cq_h <- approx(sim_iv$time, sim_iv$cq_eff_ngml, xout = hgrid, rule = 2)$y
+ref_iv <- within_host_map(hgrid, cq_h, pars_iv, bw = 70, H = 0.40)
+
+cmp_iv <- merge(ref_iv, sim_iv[, c("time", "parasitemia", "pvldh")], by = "time")
+# agreement over the pre-treatment growth and post-treatment decline where the
+# curves carry signal (parasitemia above 1 parasite/mL)
+sig <- cmp_iv$time >= 4 & cmp_iv$Pc > 1
+pc_err <- 100 * abs(cmp_iv$parasitemia - cmp_iv$Pc) / cmp_iv$Pc
+lh_err <- 100 * abs(cmp_iv$pvldh - cmp_iv$Lh) / pmax(cmp_iv$Lh, 1e-9)
+c(
+  parasitemia_median_pct = round(median(pc_err[sig]), 1),
+  pvldh_median_pct = round(median(lh_err[sig]), 1)
+)
+```
+
+The packaged PDE tracks the authors' difference-equation simulation to a few
+percent on the median; the larger deviations are confined to the sharp
+synchronous-rupture extrema, which the finite upwind grid smooths (and which
+the posterior-averaged biology smooths in the published figures -- see
+[Assumptions and deviations](#assumptions-and-deviations)).
+
+```{r invivo-fig3, fig.width = 7, fig.height = 4, fig.cap = "Reproduces the pattern of Figure 3 of Cao 2024: synchronous stepwise growth of P. vivax parasitemia and whole-blood PvLDH during the pre-treatment phase, then decline after chloroquine on day 10. Lines: packaged grid() model; dashed: the authors' difference-equation map."}
+plot_iv <- bind_rows(
+  data.frame(time = sim_iv$time, value = sim_iv$parasitemia, output = "Parasitemia (per mL)", src = "grid() model"),
+  data.frame(time = sim_iv$time, value = sim_iv$pvldh, output = "Whole-blood PvLDH (ng/mL)", src = "grid() model"),
+  data.frame(time = ref_iv$time, value = ref_iv$Pc, output = "Parasitemia (per mL)", src = "difference-equation map"),
+  data.frame(time = ref_iv$time, value = ref_iv$Lh, output = "Whole-blood PvLDH (ng/mL)", src = "difference-equation map")
+) |>
+  filter(value > 0)
+ggplot(plot_iv, aes(time / 24, value, colour = src, linetype = src)) +
+  geom_line() +
+  geom_vline(xintercept = drug_time / 24, linetype = 3, colour = "grey40") +
+  facet_wrap(~output, scales = "free_y") +
+  scale_y_log10() +
+  scale_colour_manual(values = c("grid() model" = "#1b6ca8", "difference-equation map" = "#c23a22")) +
+  labs(x = "Days post-inoculation", y = NULL, colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Life-cycle stage fractions
+
+The model also predicts the oscillating fractions of ring, trophozoite and
+schizont stages (Fig. 3e,f), defined by age windows 1-18 h (ring), 19-42 h
+(trophozoite) and 43-48 h (schizont) over the 48 h cycle.
+
+```{r invivo-stages, fig.width = 7, fig.height = 3.4, fig.cap = "Model-predicted ring / trophozoite / schizont fractions during the pre-treatment phase (within-host model, typical values), reproducing the oscillation in Figure 3e,f."}
+long <- sim_iv_full |>
+  dplyr::select(time, dplyr::matches("^parasite_[0-9]+$")) |>
+  tidyr::pivot_longer(-time, names_to = "cell", names_prefix = "parasite_", values_to = "n") |>
+  dplyr::mutate(age = (as.integer(cell) - 0.5) * 48 / 192)
+frac <- long |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    ring = sum(n[age <= 18]) / sum(n),
+    troph = sum(n[age > 18 & age <= 42]) / sum(n),
+    schizont = sum(n[age > 42]) / sum(n),
+    .groups = "drop"
+  )
+stopifnot(all(is.finite(frac$ring)))
+frac |>
+  dplyr::filter(time <= 240) |>
+  tidyr::pivot_longer(-time, names_to = "stage", values_to = "fraction") |>
+  ggplot(aes(time / 24, fraction, colour = stage)) +
+  geom_line() +
+  labs(x = "Days post-inoculation", y = "Fraction of parasites", colour = NULL) +
+  theme_bw()
+```
+
+# Ex vivo model: parasite count and PvLDH in culture
+
+```{r exvivo-solve}
+mod_ev <- rxode2::zeroRe(readModelDb("Cao_2024_vivax_pvldh_exvivo"))
+tg_ev <- seq(0, 72, by = 1)
+ev2 <- rxode2::et(tg_ev, cmt = "parasite_count")
+ev2 <- rxode2::et(ev2, tg_ev, cmt = "media_pvldh")
+ev2 <- rxode2::et(ev2, tg_ev, cmt = "pellet_pvldh")
+ev2 <- as.data.frame(ev2)
+ev2$dvid <- ifelse(ev2$evid == 0L, match(ev2$cmt, c("parasite_count", "media_pvldh", "pellet_pvldh")), NA_integer_)
+sim_ev <- rxode2::rxSolve(mod_ev, ev2, returnType = "data.frame")
+sim_ev <- sim_ev[!duplicated(sim_ev$time), c("time", "parasite_count", "media_pvldh", "pellet_pvldh")]
+stopifnot(!anyNA(sim_ev$media_pvldh), !anyNA(sim_ev$pellet_pvldh))
+```
+
+```{r exvivo-discrete}
+exvivo_map <- function(sim_time, pars) {
+  aL <- 72L
+  cc <- pars[["c1"]] * (1:aL)^2 / ((1:aL)^2 + pars[["c2"]]^2)
+  temp <- dnorm(seq(-aL + 0.5, aL - 0.5, by = 1), pars[["mu"]], pars[["sigma"]])
+  temp1 <- temp[1:aL] * pars[["q"]] + temp[(aL + 1):(2 * aL)]
+  P <- pars[["Pc0"]] * temp1 / sum(temp1)
+  Pd <- numeric(aL); Lm <- pars[["Lm0"]]
+  out <- data.frame(time = sim_time, Pc = NA_real_, Lm = NA_real_, Lpe = NA_real_)
+  out[1, -1] <- c(sum(P), Lm, sum(cc * (P + Pd)))
+  for (i in 2:length(sim_time)) {
+    Pn <- numeric(aL)
+    Pn[i:aL] <- P[(i - 1):(aL - 1)] * exp(-pars[["delta"]]) # no reinvasion: front advances, no new rings
+    Pdn <- Pd * exp(-pars[["r"]]) + P * (1 - exp(-pars[["delta"]]))
+    Lm <- Lm * exp(-pars[["lambda"]]) + sum(cc * Pd * (1 - exp(-pars[["r"]]))) + cc[aL] * P[aL] * exp(-pars[["delta"]])
+    P <- Pn; Pd <- Pdn
+    out[i, -1] <- c(sum(P), Lm, sum(cc * (P + Pd)))
+  }
+  out
+}
+pars_ev <- list(
+  mu = 7.44621, sigma = 11.2815, q = 0.0927248, Pc0 = 7084000,
+  c1 = 0.000709577, c2 = 44.2772, delta = 0.0149680, r = 0.0096430, lambda = 0.0105983, Lm0 = 1.10617
+)
+ref_ev <- exvivo_map(0:72, pars_ev)
+cmp_ev <- merge(ref_ev, sim_ev, by = "time")
+# agreement over the 54 h culture window (the data range)
+win <- cmp_ev$time >= 5 & cmp_ev$time <= 54
+c(
+  media_median_pct = round(median((100 * abs(cmp_ev$media_pvldh - cmp_ev$Lm) / cmp_ev$Lm)[win]), 1),
+  pellet_median_pct = round(median((100 * abs(cmp_ev$pellet_pvldh - cmp_ev$Lpe) / cmp_ev$Lpe)[win]), 1)
+)
+```
+
+```{r exvivo-fig1, fig.width = 8, fig.height = 3.2, fig.cap = "Reproduces the pattern of Figure 1 of Cao 2024: parasite count, media PvLDH and pellet (intracellular) PvLDH over a 54 h ex vivo culture. Lines: packaged grid() model; dashed: the authors' difference-equation map."}
+plot_ev <- bind_rows(
+  data.frame(time = sim_ev$time, value = sim_ev$parasite_count, output = "Parasite count", src = "grid() model"),
+  data.frame(time = sim_ev$time, value = sim_ev$media_pvldh, output = "Media PvLDH (ng)", src = "grid() model"),
+  data.frame(time = sim_ev$time, value = sim_ev$pellet_pvldh, output = "Pellet PvLDH (ng)", src = "grid() model"),
+  data.frame(time = ref_ev$time, value = ref_ev$Pc, output = "Parasite count", src = "difference-equation map"),
+  data.frame(time = ref_ev$time, value = ref_ev$Lm, output = "Media PvLDH (ng)", src = "difference-equation map"),
+  data.frame(time = ref_ev$time, value = ref_ev$Lpe, output = "Pellet PvLDH (ng)", src = "difference-equation map")
+) |>
+  filter(time <= 54)
+ggplot(plot_ev, aes(time, value, colour = src, linetype = src)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y") +
+  scale_colour_manual(values = c("grid() model" = "#1b6ca8", "difference-equation map" = "#c23a22")) +
+  labs(x = "Culture time (h)", y = NULL, colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Intraerythrocytic PvLDH and key estimates
+
+The accumulation of PvLDH inside a single infected red cell as it ages,
+$c(a) = c_1 a^2/(a^2 + c_2^2)$, is the paper's central biological estimate
+(Figs. 2a, 4a). The scalar checks below reproduce the headline numbers.
+
+```{r scalars}
+getp <- function(ini, nm) ini$est[match(nm, ini$name)]
+ini_iv <- mod_iv$iniDf
+
+c1 <- exp(getp(ini_iv, "lpvldh_max")); c2 <- exp(getp(ini_iv, "lpvldh_age50"))
+lambda <- exp(getp(ini_iv, "lpvldh_decay")); rho <- exp(getp(ini_iv, "lexpansion"))
+delta <- exp(getp(ini_iv, "ldeath"))
+
+checks <- data.frame(
+  quantity = c(
+    "in vivo PvLDH half-life (h)",
+    "in vivo intraerythrocytic PvLDH at a = 48 h (ng)",
+    "parasite multiplication factor PMF = rho exp(-delta aL)"
+  ),
+  model = c(
+    round(log(2) / lambda, 1),
+    signif(c1 * 48^2 / (48^2 + c2^2), 2),
+    round(rho * exp(-delta * 48), 2)
+  ),
+  paper = c("21.9", "9.0e-3 to 9.4e-3", "~9")
+)
+knitr::kable(checks)
+stopifnot(abs(log(2) / lambda - 21.9) < 1.0)
+```
+
+```{r cofa, fig.width = 6, fig.height = 3.6, fig.cap = "Intraerythrocytic PvLDH per infected red cell as a function of parasite age (within-host and ex vivo c(a)), reproducing Figures 4a and 2a of Cao 2024."}
+ini_ev <- mod_ev$iniDf
+c1e <- getp(ini_ev, "pvldh_max"); c2e <- getp(ini_ev, "pvldh_age50")
+age <- seq(0, 72, by = 0.5)
+bind_rows(
+  data.frame(age = age[age <= 48], c = c1 * age[age <= 48]^2 / (age[age <= 48]^2 + c2^2), model = "within-host (in vivo)"),
+  data.frame(age = age, c = c1e * age^2 / (age^2 + c2e^2), model = "ex vivo")
+) |>
+  ggplot(aes(age, c, colour = model)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Parasite age (h)", y = "Intraerythrocytic PvLDH (ng)", colour = NULL) +
+  theme_bw()
+```
+
+# Observation-level uncertainty
+
+Neither model carries a classical concentration-time NCA; the fitted residual
+error is log-normal (`log(obs) ~ N(log(pred), expSd)`). For the within-host
+model the residual SDs are large (`expSd_parasitemia = 1.40`,
+`expSd_pvldh = 0.83`), reflecting noisy qPCR parasitemia and ELISA PvLDH; a
+95% observation interval spans roughly a factor of
+`r round(exp(1.96 * 1.40), 0)`-fold around the typical parasitemia curve and
+`r round(exp(1.96 * 0.83), 1)`-fold around PvLDH. This is shown as a ribbon on
+the whole-blood PvLDH prediction.
+
+```{r ruv, fig.width = 6, fig.height = 3.6, fig.cap = "Typical within-host whole-blood PvLDH with a 95% log-normal residual band (expSd_pvldh = 0.83)."}
+sd_pvldh <- getp(ini_iv, "expSd_pvldh")
+sim_iv |>
+  filter(pvldh > 0) |>
+  mutate(lo = pvldh * exp(-1.96 * sd_pvldh), hi = pvldh * exp(1.96 * sd_pvldh)) |>
+  ggplot(aes(time / 24, pvldh)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "#1b6ca8", alpha = 0.2) +
+  geom_line(colour = "#1b6ca8") +
+  scale_y_log10() +
+  labs(x = "Days post-inoculation", y = "Whole-blood PvLDH (ng/mL)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Parameter provenance.** The paper's Tables 1-2 list only prior
+  distributions; the fitted population means are shown graphically
+  (Supplementary Figs. S1, S3). The typical values here are posterior medians of
+  the population-mean parameters, computed by the maintainers from the authors'
+  deposited posterior samples (doi:10.26188/23256413.v1). The medians reproduce
+  the headline numbers: in vivo PvLDH half-life 21.9 h, in vivo intraerythrocytic
+  PvLDH 9.0e-3 ng at the end of the cycle, ex vivo 5.1e-4 ng.
+* **Continuous-time encoding.** The authors' hour-indexed difference equations
+  are the exact solution of unit-velocity age advection with constant
+  coefficients over a one-hour step, so the packaged ODE/PDE model is a faithful
+  continuous-time counterpart rather than an approximation. The hour-averaged
+  drug-killing term $\bar{k_d}$ is replaced by the instantaneous $k_d(t)$, its
+  exact continuous analogue.
+* **Finite grid (numerical).** The age axis is discretised into `n_grid = 192`
+  first-order upwind finite-volume cells. Upwind advection introduces numerical
+  dispersion that smooths the sharp synchronous-rupture peaks of a single
+  typical-value realisation; the median agreement with the authors' exact
+  difference-equation map is a few percent, with the largest deviations confined
+  to those peak instants. The published figures are posterior-median envelopes
+  over thousands of draws with varying initial-age parameters, which desynchronise
+  the rupture waves and smooth the peaks far more than the finite grid does.
+  Raising `n_grid` sharpens the peaks at the cost of solve time.
+* **Between-subject variability.** The within-host model carries **diagonal**
+  log-normal between-subject variability, with SDs estimated by the maintainers
+  as the median per-draw between-volunteer SD of the log individual parameters
+  (`thetaInd`). The published hierarchical model used a full 10x10 between-subject
+  correlation (a Cholesky factor `L`) that was not saved in the deposit's
+  posterior samples, so only the diagonal variances are carried; a simulated
+  cohort will therefore not reproduce the published joint parameter distribution.
+  The ex vivo model carries **no** between-isolate variability: only two isolates
+  were cultured, so its hierarchical SDs are not meaningfully estimable (a point
+  the paper's own reviewer raised).
+* **Chloroquine PK.** The parasite-killing term is driven by an effect-site
+  chloroquine concentration from the Abd Rahman et al. (2020) population-PK model
+  (plasma estimates), included here as a fixed forcing function exactly as the
+  authors simulated it. The desethylchloroquine metabolite in the authors'
+  `CQ_PKmodel.m` is a downstream sink that does not feed the effect site, so it
+  is omitted; the effect-site concentration is unchanged. Chloroquine PK is not
+  re-estimated and has no variability.
+* **PvLDH scale.** Whole-blood PvLDH is on the in-house-ELISA scale used for the
+  ex vivo priors; the volunteer-study Quansys measurements were calibrated to it
+  with `log(ELISA) = 0.96 log(Quansys) + 2.04` before fitting.
+* **Gametocytes** are not modelled (sexual commitment < 1% per cycle); PvLDH
+  release is assumed to occur only on rupture of viable or dead pRBC.

@@ -1,0 +1,9 @@
+names:
+- hydrolysis
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: hydrolysis.'
+example_models:
+- Li_2026_cilazapril_pbpk.R
+- Luo_2024_benazepril_pbpk.R
+gloss: process word
+section: Processes

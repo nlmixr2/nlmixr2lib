@@ -66,14 +66,14 @@ Additional file 1. The table collects the provenance in one place.
 | `lvc` (Vclo-p/F) | 19.4 L | Table 1, clozapine |
 | `lka` (Kaclo) | 0.00801 1/min | Table 1, clozapine |
 | `lq` (Qclo/F) | 2.01 L/min | Table 1, clozapine |
-| `lvecf` (Vclo-b/F) | 0.214 L (fixed) | Table 1, clozapine |
+| `lv_brain_ecf` (Vclo-b/F) | 0.214 L (fixed) | Table 1, clozapine |
 | `lktr` (Ktr1) | 0.0125 1/min | Table 1, clozapine |
 | `lfdepot` (Fclo) | 1 (fixed) | Table 1, clozapine |
 | `lcl_norcloz` (CLmet/F) | 0.419 L/min | Table 1, norclozapine |
 | `lvc_norcloz` (Vmet-p/F) | 2.95 L | Table 1, norclozapine |
 | `lka_norcloz` (Kamet) | 0.00277 1/min | Table 1, norclozapine |
 | `lq_norcloz` (Qmet/F) | 0.388 L/min | Table 1, norclozapine |
-| `lvecf_norcloz` (Vmet-b/F) | 0.25 L (fixed) | Table 1, norclozapine |
+| `lv_brain_ecf_norcloz` (Vmet-b/F) | 0.25 L (fixed) | Table 1, norclozapine |
 | `lktr_norcloz` (Ktr2) | 0.00517 1/min | Table 1, norclozapine |
 | `lfdepot_norcloz` (Fmet) | 1 (fixed) | Table 1, norclozapine |
 | BAV (omega SD) Qclo, Fclo, Ktr1, CLmet, Vmet-p, Kamet | 0.193, 0.259, 0.05, 0.111, 0.168, 0.371 | Table 1, "BAV" |

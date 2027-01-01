@@ -38,7 +38,7 @@ The model is a three-parameter biexponential (Bateman) curve (Eq. 3):
 $$A(t) = \frac{k_e k_a}{c\,(k_a - k_e)}\left(e^{-k_e t} - e^{-k_a t}\right) + \varepsilon,
 \qquad \mathrm{TIA} = \frac{1}{c},$$
 
-with independent log-normal random effects on `ka`, `ke` and `c` for each
+with independent log-normal random effects on `kuptake_kidney`, `ke` and `c` for each
 kidney. Activity is normalized to the first measurement (~4 h), so `A(t)` is
 unitless and the TIA is in hours. The packaged model gives a unit impulse
 into `depot` and sets `f(depot) = ke / c`. The `kidney` state then equals
@@ -67,11 +67,11 @@ str(ui$population)
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Bateman time-activity curve, `TIA = 1/c` | n/a | Eq. 3 (Methods, "Nonlinear Mixed Model Formulation") |
-| Log-normal random effects on `ka`, `ke`, `c`; independent | n/a | Eq. 3 and following text |
-| `lka` | log(0.667) 1/h | Supplemental Table 2, `ka_fixed` |
+| Log-normal random effects on `kuptake_kidney`, `ke`, `c`; independent | n/a | Eq. 3 and following text |
+| `lkuptake_kidney` | log(0.667) 1/h | Supplemental Table 2, `ka_fixed` |
 | `lkel` | log(0.012) 1/h | Supplemental Table 2, `ke_fixed` |
 | `ltiainv_kidney` | log(0.01062) 1/h | Supplemental Table 2, `c_fixed` printed as 1.062 (see Assumptions) |
-| `etalka` | 0.7532^2 = 0.56731 | Supplemental Table 2, `sigma_ka` |
+| `etalkuptake_kidney` | 0.7532^2 = 0.56731 | Supplemental Table 2, `sigma_ka` |
 | `etalkel` | 0.2932^2 = 0.08597 | Supplemental Table 2, `sigma_ke` |
 | `etaltiainv_kidney` | 0.3539^2 = 0.12524 | Supplemental Table 2, `sigma_c` |
 | `addSd` | fixed(0) | Eq. 3 additive `e ~ N(0, s2_err)`; value not reported |
@@ -87,14 +87,14 @@ error, and a tight bound is appropriate.
 ```{r closed-form}
 mod <- readModelDb("Devasia_2021_lu177dotatate")
 mod_typ <- rxode2::zeroRe(mod)
-th <- c(ka = 0.667, kel = 0.012, c = 0.01062)
-eq3 <- function(t, ka, ke, c) ke * ka / (c * (ka - ke)) * (exp(-ke * t) - exp(-ka * t))
+th <- c(kuptake_kidney = 0.667, kel = 0.012, c = 0.01062)
+eq3 <- function(t, kuptake_kidney, ke, c) ke * kuptake_kidney / (c * (kuptake_kidney - ke)) * (exp(-ke * t) - exp(-kuptake_kidney * t))
 
 t_grid <- c(0.5, 1, 2, 4, 8, 24, 48, 72, 96, 120, 168, 240, 336)
 ev_typ <- rxode2::et(amt = 1, cmt = "depot") |> rxode2::et(t_grid)
 typ <- rxode2::rxSolve(mod_typ, ev_typ, rtol = 1e-10, atol = 1e-12,
                        returnType = "data.frame")
-cf <- eq3(typ$time, th[["ka"]], th[["kel"]], th[["c"]])
+cf <- eq3(typ$time, th[["kuptake_kidney"]], th[["kel"]], th[["c"]])
 rel_err <- max(abs(typ$kidney / cf - 1))
 rel_err
 stopifnot(rel_err < 1e-6)
@@ -106,7 +106,7 @@ a4
 stopifnot(length(a4) == 1, a4 > 0.9, a4 < 1.1)
 
 # TIA = integral of A(t) = 1 / c, in hours of normalized activity.
-c(TIA_numeric = integrate(eq3, 0, Inf, ka = th[["ka"]], ke = th[["kel"]], c = th[["c"]])$value,
+c(TIA_numeric = integrate(eq3, 0, Inf, kuptake_kidney = th[["kuptake_kidney"]], ke = th[["kel"]], c = th[["c"]])$value,
   TIA_1_over_c = 1 / th[["c"]])
 
 # Typical effective half-life ln(2)/ke; the paper reports a mean Teff of
@@ -118,13 +118,13 @@ log(2) / th[["kel"]]
 
 Supplemental Table 1 lists every patient's kidney activities (MBq) and the
 biexponential parameters fitted to each kidney's data after normalization to
-the first activity. Solving the packaged model with each kidney's `ka`, `ke`
+the first activity. Solving the packaged model with each kidney's `kuptake_kidney`, `ke`
 and `c` should reproduce that kidney's normalized observations. This check
 confirms the parameterization, the normalization and the 1/h scale of `c`.
 
 ```{r supp-table-1}
 ind <- tibble::tribble(
-  ~patient, ~kidney, ~ka,   ~ke,   ~c,
+  ~patient, ~kidney, ~kuptake_kidney,   ~ke,   ~c,
   1,  "L", 0.488, 0.013, 0.011,
   1,  "R", 0.460, 0.014, 0.011,
   2,  "L", 0.535, 0.014, 0.012,
@@ -174,7 +174,7 @@ stopifnot(nrow(obs) == 72, !anyNA(obs$id))
 
 # One solve per kidney with that kidney's printed parameters.
 ind_params <- ind |>
-  transmute(id, lka = log(ka), lkel = log(ke), ltiainv_kidney = log(c))
+  transmute(id, lkuptake_kidney = log(kuptake_kidney), lkel = log(ke), ltiainv_kidney = log(c))
 ev_ind <- bind_rows(
   ind |> transmute(id, time = 0, amt = 1, evid = 1L, cmt = "depot"),
   obs |> transmute(id, time, amt = 0, evid = 0L, cmt = "kidney")
@@ -389,7 +389,7 @@ median, which explains most of the small gap.
   unit "MBq-1 h-1". The packaged value is 0.01062 1/h, i.e. the printed value
   divided by 100. Two independent facts from the paper fix this scale.
   (1) Supplemental Table 1 lists the 20 individual fits on the same normalized
-  data with `c` in h-1: 0.004-0.018 (geometric mean 0.0102). (2) With `ka`
+  data with `c` in h-1: 0.004-0.018 (geometric mean 0.0102). (2) With `kuptake_kidney`
   0.667 and `ke` 0.012, `c = 0.01062` gives a typical normalized activity of
   1.02 at the 4-h first scan, as normalized data must. The printed 1.062 gives
   0.0102. The authors renormalized every virtual curve to its 4-h value, so
@@ -411,9 +411,9 @@ median, which explains most of the small gap.
   clinical dataset". They are the population fixed effects and random-effect
   SDs of the mixed model. They sit close to, but are shrunk relative to, the
   spread of the individual fits (for example `sigma_ka` 0.75 vs. an SD of 0.98
-  for log individual `ka`). No standard errors are printed.
+  for log individual `kuptake_kidney`). No standard errors are printed.
 - **Parameter ranges.** For the virtual patients the authors truncated the
-  sampled kidney parameters to `ka` 0.200-4.600 1/h, `ke` 0.005-0.022 1/h and
+  sampled kidney parameters to `kuptake_kidney` 0.200-4.600 1/h, `ke` 0.005-0.022 1/h and
   `c` 0.500-1.800 (printed scale) "to ensure that simulated data were
   reflective of the clinical data". The packaged model does not truncate: its
   random effects are plain log-normal.

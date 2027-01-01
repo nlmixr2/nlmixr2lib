@@ -55,7 +55,7 @@ Claret_2014_DCR_PFS_nsclc <- function() {
         "/ 320 = 0.691; Western bevacizumab + chemotherapy (4 + 133 + 128) / 309 = 0.858;",
         "Chinese bevacizumab + chemotherapy (2 + 67 + 69) / 145 = 0.952.",
         "Additive on the log-time scale:",
-        "mu_pfs = mu_pfs_int + e_dcr_mu_pfs * RESP_DCR + e_bev_mu_pfs * DRUG_BEV.",
+        "mu_pfs = mu_pfs_int + cov_dcr_mu_pfs * RESP_DCR + cov_bev_mu_pfs * DRUG_BEV.",
         "Note the DCR effect on PFS (1.378) is markedly larger than on OS (0.939), consistent",
         "with the week-8 response assessment being a much more direct read-out of progression",
         "than of death.",
@@ -179,6 +179,8 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("mean_log_time_pfs_int")
+
   ini({
     # ------------------------------------------------------------------
     # Accelerated failure time (AFT) log-normal survival regression,
@@ -218,13 +220,13 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     # and standard errors only.
     # ------------------------------------------------------------------
 
-    mu_pfs_int <- 0.466; label("Intercept of the log-normal AFT location parameter for PFS in a reference patient: progressive disease at week 8 and chemotherapy alone (month)")  # Table 3 Intercept = 0.466 (SE 0.0477, z 9.8, P < .00001)
+    mean_log_time_pfs_int <- 0.466; label("Intercept of the log-normal AFT location parameter for PFS in a reference patient: progressive disease at week 8 and chemotherapy alone (month)")  # Table 3 Intercept = 0.466 (SE 0.0477, z 9.8, P < .00001)
 
-    e_dcr_mu_pfs <- 1.378; label("Additive effect of week-8 disease control (RESP_DCR) on the PFS log-normal AFT location parameter; median PFS is exp(1.378) = 3.97-fold longer with disease control (unitless)")  # Table 3 DCR = 1.378 (SE 0.0525, z 26.2, P < .00001)
+    cov_dcr_mu_pfs <- 1.378; label("Additive effect of week-8 disease control (RESP_DCR) on the PFS log-normal AFT location parameter; median PFS is exp(1.378) = 3.97-fold longer with disease control (unitless)")  # Table 3 DCR = 1.378 (SE 0.0525, z 26.2, P < .00001)
 
-    e_bev_mu_pfs <- 0.232; label("Additive effect of bevacizumab treatment (DRUG_BEV) on the PFS log-normal AFT location parameter, over and above the effect captured by disease control; median PFS is exp(0.232) = 1.26-fold longer (unitless)")  # Table 3 Bevacizumab = 0.232 (SE 0.0429, z 5.4, P < .00001)
+    cov_bev_mu_pfs <- 0.232; label("Additive effect of bevacizumab treatment (DRUG_BEV) on the PFS log-normal AFT location parameter, over and above the effect captured by disease control; median PFS is exp(0.232) = 1.26-fold longer (unitless)")  # Table 3 Bevacizumab = 0.232 (SE 0.0429, z 5.4, P < .00001)
 
-    lsigma_pfs <- -0.641; label("log(scale) of the PFS log-normal AFT distribution; sigma_pfs = exp(-0.641) = 0.527 is the standard deviation of log(PFS) (unitless)")  # Table 3 "Log (scale)" = -0.641 (SE 0.0282, z -22.7, P < .00001); minus sign recovered from z = estimate/SE
+    lsd_log_time_pfs <- -0.641; label("log(scale) of the PFS log-normal AFT distribution; sigma_pfs = exp(-0.641) = 0.527 is the standard deviation of log(PFS) (unitless)")  # Table 3 "Log (scale)" = -0.641 (SE 0.0282, z -22.7, P < .00001); minus sign recovered from z = estimate/SE
   })
 
   model({
@@ -235,7 +237,7 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     #    deliberately absent -- they were eliminated in backward selection;
     #    see covariatesDataExcluded.
     # ------------------------------------------------------------------
-    mu_pfs <- mu_pfs_int + e_dcr_mu_pfs * RESP_DCR + e_bev_mu_pfs * DRUG_BEV
+    mu_pfs <- mean_log_time_pfs_int + cov_dcr_mu_pfs * RESP_DCR + cov_bev_mu_pfs * DRUG_BEV
 
     # Median PFS in months, exp(mu_pfs), because the log-normal median is
     # exp of the AFT location parameter. This is the quantity the paper's
@@ -245,7 +247,7 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     # ------------------------------------------------------------------
     # 2. AFT scale on the log-time axis.
     # ------------------------------------------------------------------
-    sigma_pfs <- exp(lsigma_pfs)
+    sd_log_time_pfs <- exp(lsd_log_time_pfs)
 
     # ------------------------------------------------------------------
     # 3. Log-normal survivor function S(t) = 1 - Phi((log t - mu)/sigma),
@@ -257,10 +259,10 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     # ------------------------------------------------------------------
     del_t <- 1e-6
     t_pos <- t + del_t
-    z_pfs <- (log(t_pos) - mu_pfs) / sigma_pfs
+    z_pfs <- (log(t_pos) - mu_pfs) / sd_log_time_pfs
 
     sur_pfs    <- 1 - pnorm(z_pfs)
-    pdf_pfs    <- exp(-0.5 * z_pfs * z_pfs) / (t_pos * sigma_pfs * sqrt(2 * pi))
+    pdf_pfs    <- exp(-0.5 * z_pfs * z_pfs) / (t_pos * sd_log_time_pfs * sqrt(2 * pi))
     hazard_pfs <- pdf_pfs / (sur_pfs + 1e-30)
 
     # Cumulative hazard, for users assembling a joint or competing-risk

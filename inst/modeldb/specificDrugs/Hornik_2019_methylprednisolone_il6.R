@@ -119,6 +119,8 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     notes = "Prospective randomized trial NCT00934843 (Methods). 290 methylprednisolone concentrations (1.07-12,700 ng/mL, none below the 1 ng/mL LLOQ); median IL-6 baseline 9.5 pg/mL (0.7-83.3). PK and PD were fit sequentially: individual PK estimates were fixed when the PD parameters were estimated."
   )
 
+  paper_specific_parameters <- c("pct_cpb_noint")
+
   ini({
     # --- Population PK (Table 2; Data S3 control stream) -------------------
     # Typical values for a 3.2 kg neonate. The paper labels them CL/F, Vc/F,
@@ -129,11 +131,11 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     lvc <- log(8.92); label("Central volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vc/F (L, 3.2 kg)' = 8.92
     lq <- log(0.10); label("Intercompartmental clearance for a 3.2 kg neonate (L/h)") # Table 2 'Q/F (L/hour, 3.2 kg)' = 0.10
     lvp <- log(16.81); label("Peripheral volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vp/F (L, 3.2 kg)' = 16.81
-    lka <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
+    lkmet_methylprednisolonesuccinate_methylprednisolone <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
 
-    e_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
-    e_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
-    e_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
+    cov_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
+    cov_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
+    cov_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
 
     # IIV reported as %CV (Table 2); omega^2 = log(1 + CV^2). No IIV on Vp or
     # Kf (Data S3 V3 = TVV3, KA = THETA(5)).
@@ -149,31 +151,31 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     lrbase <- log(7.9); label("Baseline IL-6 concentration before the first dose, IL-6base (pg/mL)") # Table 3 'IL-6 base, pg/mL' = 7.9
     lkout <- log(0.171); label("First-order IL-6 elimination rate constant, Rout (1/h)") # Table 3 'R out, 1/hour' = 0.171
     lhill <- log(2.53); label("Hill coefficient of the methylprednisolone inhibition (unitless)") # Table 3 'HILL' = 2.53
-    lcpbe <- log(48.6); label("Fold increase in IL-6 production during CPB for RACHS-1 below 4, CPBE (unitless)") # Table 3 'CPBE' = 48.6
+    lemax_cpb <- log(48.6); label("Fold increase in IL-6 production during CPB for RACHS-1 below 4, CPBE (unitless)") # Table 3 'CPBE' = 48.6
     pct_cpb_noint <- 21.4; label("Percentage of the CPB effect on IL-6 production that does not interact with methylprednisolone, PER (%)") # Table 3 'Percent of CPB effect not interacting with MP' = 21.4
     lthalf_cpb <- log(9.08); label("Half-life of the post-CPB withdrawal of the CPB effect on IL-6 production, CPBH (h)") # Table 3 'CPB effect half-life, hour' = 9.08
-    e_rachs1_cpbe <- 2.59; label("Multiplicative factor on CPBE for RACHS-1 of 4 or higher (unitless)") # Table 3 'RACHS-1 >= 4 on CPBE' = 2.59; Results CPBE = 48.6 x 2.59^(RACHS-1 >= 4)
+    cov_rachs1_emax_cpb <- 2.59; label("Multiplicative factor on CPBE for RACHS-1 of 4 or higher (unitless)") # Table 3 'RACHS-1 >= 4 on CPBE' = 2.59; Results CPBE = 48.6 x 2.59^(RACHS-1 >= 4)
 
     # IIV reported as %CV (Table 3); omega^2 = log(1 + CV^2). Data S2 carries
     # ETA(3) on BASE and ETA(6) on CPBEFFECT; the other PD etas are held at 0.
     etalrbase ~ 0.698147 # Table 3 'IIV, IL-6 base' 100.5 %CV
-    etalcpbe ~ 0.529979 # Table 3 'IIV, CPBE' 83.6 %CV
+    etalemax_cpb ~ 0.529979 # Table 3 'IIV, CPBE' 83.6 %CV
 
-    propSd_il6 <- 0.541; label("Proportional residual error, IL-6 (fraction)") # Table 3 'Proportional error,%' = 54.1; Data S2 Y = EFF*EXP(ERR(1)) under FOCE-I
+    expSd_il6 <- 0.541; label("Residual SD on the log scale, IL-6 (unitless)") # Table 3 'Proportional error,%' = 54.1; Data S2 Y = EFF*EXP(ERR(1)) under FOCE-I
   })
   model({
     # --- PK (Data S3 $PK; Table 2 footnote) ---------------------------------
-    allom_clq <- (WT / 3.2)^e_wt_cl_q
-    allom_v <- (WT / 3.2)^e_wt_vc_vp
+    allom_clq <- (WT / 3.2)^cov_wt_cl_q
+    allom_v <- (WT / 3.2)^cov_wt_vc_vp
 
     # CL = (3.88 x (1 - POSTCPB) + 3.88 x POSTCPB x (CPBtime/156.5)^-0.47) x (WT/3.2)^1.24
     cl <- exp(lcl + etalcl) *
-      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^e_t_cpb_cl) *
+      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^cov_t_cpb_cl) *
       allom_clq
     vc <- exp(lvc + etalvc) * allom_v
     q <- exp(lq + etalq) * allom_clq
     vp <- exp(lvp) * allom_v
-    ka <- exp(lka)
+    kmet_methylprednisolonesuccinate_methylprednisolone <- exp(lkmet_methylprednisolonesuccinate_methylprednisolone)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -181,8 +183,8 @@ Hornik_2019_methylprednisolone_il6 <- function() {
 
     # The prodrug dose (mg) enters depot and is converted to methylprednisolone
     # at rate Kf with F1 = 1 (Data S3; Discussion).
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot) <- -kmet_methylprednisolonesuccinate_methylprednisolone * depot
+    d/dt(central) <- kmet_methylprednisolonesuccinate_methylprednisolone * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # mg / L -> ng/mL (Data S3 S2 = V2/1000)
@@ -210,8 +212,8 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     if (RACHS1 >= 4) {
       rachs1_high <- 1
     }
-    cpbe <- exp(lcpbe + etalcpbe) * e_rachs1_cpbe^rachs1_high
-    cpbfx <- cpbe * cpbv # Eq. 6 CPBFX
+    emax_cpb <- exp(lemax_cpb + etalemax_cpb) * cov_rachs1_emax_cpb^rachs1_high
+    cpbfx <- emax_cpb * cpbv # Eq. 6 CPBFX
 
     # --- IL-6 indirect response (Eqs. 3-5; Data S2 $DES) ---------------------
     imax <- exp(limax)
@@ -233,6 +235,6 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     d/dt(il6) <- kin * ((1 + cpbfx * (1 - fnoint)) * (1 - dfx) + cpbfx * fnoint) - kout * il6
 
     Cc ~ prop(propSd)
-    il6 ~ prop(propSd_il6)
+    il6 ~ lnorm(expSd_il6)
   })
 }

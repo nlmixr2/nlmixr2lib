@@ -59,7 +59,7 @@ Bardol_2025_clonidine_midazolam_comfortb <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months (see the PAGE entry in inst/references/covariate-columns.md). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on each drug's clearance, with parameters fixed to published literature values: clonidine PMA50 = 61.6 weeks, Hill = 2.42 (Larsson et al.); midazolam PMA50 = 73.6 weeks, Hill = 3 (Anderson et al.) (Table 2). Time-varying.",
+      notes = "WEEKS, not the register-default months (see the PAGE entry in data-raw/registers/covariates/). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on each drug's clearance, with parameters fixed to published literature values: clonidine PMA50 = 61.6 weeks, Hill = 2.42 (Larsson et al.); midazolam PMA50 = 73.6 weeks, Hill = 3 (Anderson et al.) (Table 2). Time-varying.",
       source_name = "PMA"
     ),
     PRIOR_SURG = list(
@@ -125,8 +125,8 @@ Bardol_2025_clonidine_midazolam_comfortb <- function() {
 
     # Fixed allometric exponents shared by both drugs, centred at 70 kg
     # (Methods: 0.75 for clearances, 1 for volumes).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Methods 'Pharmacometric Modeling'
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Methods 'Pharmacometric Modeling'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Methods 'Pharmacometric Modeling'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Methods 'Pharmacometric Modeling'
 
     # Sigmoidal PMA maturation of clearance, fixed per drug (Table 2).
     pma_tm50 <- fixed(61.6); label("Clonidine postmenstrual age at 50% of mature clearance (week)") # Table 2 'PMA_50clon 61.6 FIX'
@@ -174,15 +174,15 @@ Bardol_2025_clonidine_midazolam_comfortb <- function() {
     # PAGE (postmenstrual age) carried in weeks.
     # --- Clonidine PK ---
     maturation_cl <- PAGE^pma_hill / (pma_tm50^pma_hill + PAGE^pma_hill)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # --- Midazolam PK ---
     maturation_cl_midazolam <-
       PAGE^pma_hill_midazolam / (pma_tm50_midazolam^pma_hill_midazolam + PAGE^pma_hill_midazolam)
-    cl_midazolam <- exp(lcl_midazolam + etalcl_midazolam) * (WT / 70)^e_wt_cl * maturation_cl_midazolam
-    vc_midazolam <- exp(lvc_midazolam + etalvc_midazolam) * (WT / 70)^e_wt_vc
+    cl_midazolam <- exp(lcl_midazolam + etalcl_midazolam) * (WT / 70)^cov_wt_cl * maturation_cl_midazolam
+    vc_midazolam <- exp(lvc_midazolam + etalvc_midazolam) * (WT / 70)^cov_wt_vc
     k12_midazolam <- cl_midazolam / vc_midazolam
 
     # --- Propofol K-PD ---

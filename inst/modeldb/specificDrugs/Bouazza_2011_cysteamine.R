@@ -84,8 +84,8 @@ Bouazza_2011_cysteamine <- function() {
     lvc <- log(82.4); label("Apparent volume of distribution V/F (L)") # Table 2: V/F = 82.4 L/70 kg (RSE 11%)
 
     # Allometric exponents, fixed (Methods 'Modeling strategy'; Table 2 footnote)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Table 2 footnote: PWR = 0.75 for CL
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)") # Table 2 footnote: PWR = 1 for V
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Table 2 footnote: PWR = 0.75 for CL
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)") # Table 2 footnote: PWR = 1 for V
 
     # Structural PD, indirect response with stimulated removal (Table 2)
     lrbase <- log(1.59); label("Baseline (predose) WBC cystine R0, half-cystine per protein (nmol/mg)") # Table 2: Ro = 1.59 nmol half-cystine/mg protein (RSE 9%)
@@ -104,8 +104,8 @@ Bouazza_2011_cysteamine <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     rbase <- exp(lrbase + etalrbase)

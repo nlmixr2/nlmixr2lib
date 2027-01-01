@@ -82,6 +82,8 @@ JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299 <- function() {
     notes = "One experiment, 40 mice, two mice per dose group (Methods). Ampicillin was given as the innovator ampicillin-sulbactam (Unasyn) in this experiment. Untreated controls grew 2.05 log10 CFU/g in 24 h (Results). Limit of detection 2 log10 CFU/g."
   )
 
+  paper_specific_parameters <- c("growth")
+
   ini({
     # Jimenez-Toro 2020 Table 2, E. faecalis ATCC 51299. Hill equation
     # E = -Emax * D^N / (D^N + ED50^N), D = daily ampicillin dose (mg/kg/day),

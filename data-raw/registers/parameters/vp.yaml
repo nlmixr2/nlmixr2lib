@@ -2,5 +2,26 @@ names:
 - vp
 type: bare-pk
 role: Apparent first-peripheral volume (volume).
+former_names:
+- name: vabt
+  now: vp
+  models: 1
+  step: short-names
+- name: vnt
+  now: vp_ctgfn
+  models: 1
+  step: short-names
+- name: vpih
+  now: vp_1he
+  models: 1
+  step: short-names
+- name: vptd
+  now: vp_tdm1
+  models: 1
+  step: short-names
+- name: vwt
+  now: vp_ctgf
+  models: 1
+  step: short-names
 gloss: canonical bare first peripheral volume
 section: Bare structural PK parameters

@@ -41,7 +41,7 @@ EudyByrne_2021_buprenorphine <- function() {
       units = "ng/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Paper equation (Results / Model development): EFFECTdrug = EMAX * C2 / (EC50 + C2) + 1, with `C2` the buprenorphine concentration and EC50 = 0.942 ng/mL. Observed BBORN concentrations ranged from < 0.1 ng/mL (LLQ) to 0.6 ng/mL, mean 0.249 (SD 0.101) ng/mL; BPHORE observed mean 0.275 (SD 0.243) ng/mL, LLQ 0.05 ng/mL (paper Methods). This is an EXTERNAL input to the PD model -- the upstream Moore 2018 PK model (2-compartment, PNA covariate on CL) is not packaged in nlmixr2lib. Not in inst/references/covariate-columns.md because it is a paper-specific PD driver rather than a demographic column.",
+      notes = "Paper equation (Results / Model development): EFFECTdrug = EMAX * C2 / (EC50 + C2) + 1, with `C2` the buprenorphine concentration and EC50 = 0.942 ng/mL. Observed BBORN concentrations ranged from < 0.1 ng/mL (LLQ) to 0.6 ng/mL, mean 0.249 (SD 0.101) ng/mL; BPHORE observed mean 0.275 (SD 0.243) ng/mL, LLQ 0.05 ng/mL (paper Methods). This is an EXTERNAL input to the PD model -- the upstream Moore 2018 PK model (2-compartment, PNA covariate on CL) is not packaged in nlmixr2lib. Not in data-raw/registers/covariates/ because it is a paper-specific PD driver rather than a demographic column.",
       source_name = "C2 (Eudy-Byrne 2021 Results / Model development, equation for EFFECTdrug)"
     ),
     PNA = list(
@@ -49,7 +49,7 @@ EudyByrne_2021_buprenorphine <- function() {
       units = "months",
       type = "continuous",
       reference_category = NULL,
-      notes = "Canonical PNA in inst/references/covariate-columns.md is in MONTHS. The Eudy-Byrne 2021 paper reports NOWSM in units of 1/DAY (Table S3), so inside model() PNA (months) is converted to days via `pna_days <- PNA * 30.4375` before use in the exponential decay term. Observed BBORN age at last dose 21.1 (SD 11.6) days = 0.693 (SD 0.381) months; BPHORE 25.5 (SD 9.2) days = 0.838 (SD 0.302) months (Table S2).",
+      notes = "Canonical PNA in data-raw/registers/covariates/ is in MONTHS. The Eudy-Byrne 2021 paper reports NOWSM in units of 1/DAY (Table S3), so inside model() PNA (months) is converted to days via `pna_days <- PNA * 30.4375` before use in the exponential decay term. Observed BBORN age at last dose 21.1 (SD 11.6) days = 0.693 (SD 0.381) months; BPHORE 25.5 (SD 9.2) days = 0.838 (SD 0.302) months (Table S2).",
       source_name = "PNA (Eudy-Byrne 2021 Results / Model development, NOWST equation)"
     )
   )
@@ -153,7 +153,7 @@ EudyByrne_2021_buprenorphine <- function() {
 
     # -------------------------------------------------------------------
     # Natural NAS-withdrawal course with postnatal age. The canonical PNA
-    # covariate is in MONTHS (inst/references/covariate-columns.md), but
+    # covariate is in MONTHS (data-raw/registers/covariates/), but
     # NOWSM is estimated in 1/DAY per Table S3. Convert PNA (months) to
     # days using the standard 30.4375 days/month factor. Same pattern used
     # by Zhao 2018 (see PNA canonical notes).

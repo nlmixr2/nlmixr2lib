@@ -1,0 +1,10 @@
+names:
+- passive
+type_qualifier: pathway
+role: The passive, non-carrier-mediated component of a permeability or clearance.
+example_models:
+- Balla_2021_procainamide_rat_pbpk.R
+- Bukkems_2022_doravirine_placentaperfusion_closedopen.R
+- Kervezee_2014_quinidine_rat.R
+gloss: pathway word
+section: Pathways

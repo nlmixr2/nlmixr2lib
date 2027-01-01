@@ -294,8 +294,8 @@ sit close to it, and it does:
 
 ```{r et-closed-form}
 cav_healthy <- nca_tab$cav[nca_tab$treatment == "180 ug, healthy PK" & nca_tab$week == "Week 48"]
-closed <- function(circ0, emax, ec50_ugL, gamma, conc) {
-  circ0 * (1 - emax * conc / (ec50_ugL + conc))^(1 / gamma)
+closed <- function(circ0, emax, ec50_ugL, pow_feedback, conc) {
+  circ0 * (1 - emax * conc / (ec50_ugL + conc))^(1 / pow_feedback)
 }
 ss_plt <- closed(764, 0.197, 4.010, 0.23, cav_healthy)
 ss_wbc <- closed(8.74, 0.0952, 1.940, 0.16, cav_healthy)

@@ -63,46 +63,23 @@ Koride_2019_plateletHomeostasis_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "AMK",
-    "KAMR",
-    "KBJ1",
-    "KBJ2",
-    "KJ1",
-    "KTM",
-    "KTp",
-    "PMK",
+    "yield_platelet_megakaryocyte",
     "basalIL6",
-
     "basalMB",
     "basalT",
-    "dAMR",
-    "dIL6",
-    "dMK",
     "dPaging",
     "dPimmune",
-    "dT",
-    "dTB",
-    "dTBM",
     "fConsume",
-    "gJ1",
-    "gJ2",
-    "gMK",
     "ic50MBil6",
     "ic50MBtpo",
     "ic50MKdiff",
     "ic50MKprolif",
-
     "ic50TPOil6",
     "ic50TPOplt",
-    "kMB",
-    "kMK",
-    "kPJ1",
-    "kPJ2",
-    "kT1",
-    "kT2",
-    "kTc",
-    "kTcM",
-    "wT"
+    "k_tpo_liver_blood",
+    "k_tpo_blood_marrow",
+    "f_tpo_consumption_aged_platelet",
+    "k_differentiation_megakaryocyte"
   )
   units <- list(
     time = "day",
@@ -235,53 +212,53 @@ Koride_2019_plateletHomeostasis_qsp <- function() {
 
     # ---- Thrombopoietin production / disposition (Table S1) --------------
     basalT <- 0.23 ; label("Basal rate of TPO production (ng/mL/day)") # Table S1 basalT = 0.23
-    kPJ2 <- 0.01 ; label("Maximum rate of TPO production via the aged-platelet JAK2 pathway (ng/mL/day)") # Table S1 kPJ2 = 0.01
-    KAMR <- 47 ; label("Aged-platelet concentration for half-maximal hepatic TPO production / AMR uptake (cells/nL)") # Table S1 K = 47
-    gamma <- 2 ; label("Hill coefficient for aged-platelet uptake by the Ashwell-Morell receptor (unitless)") # Table S1 gamma = 2 (Fixed)
-    kPJ1 <- 0.03 ; label("Maximum rate of TPO production via the IL-6 JAK1 pathway (ng/mL/day)") # Table S1 kPJ1 = 0.03
-    KJ1 <- 0.3 ; label("IL-6 concentration for half-maximal TPO production (ng/mL)") # Table S1 KJ1 = 0.3
-    kT1 <- 7.1 ; label("TPO transit rate constant from liver to blood (1/day)") # Table S1 kT1 = 7.1 (Fit)
-    dTB <- 0.25 ; label("TPO decay rate constant in blood (1/day)") # Table S1 dTB = 0.25
-    dT <- 0.005 ; label("TPO decay rate constant in liver (1/day)") # Table S1 dT = 0.005
-    dTBM <- 0.05 ; label("TPO decay rate constant in bone marrow (1/day)") # Table S1 dTBM = 0.05
-    kT2 <- 0.34 ; label("TPO transit rate constant from blood to bone marrow (1/day)") # Table S1 kT2 = 0.34
-    kTc <- 0.15 ; label("Rate constant of TPO consumption by platelets (1/day)") # Table S1 kTc = 0.15
-    KTp <- 3 ; label("TPO concentration for half-maximal consumption by platelets (ng/mL)") # Table S1 KTp = 3
-    beta <- 2 ; label("Hill coefficient for TPO consumption by platelets (unitless)") # Table S1 beta = 2 (Fixed)
-    wT <- 0.06 ; label("Fraction of aged platelets consuming blood TPO (unitless)") # Table S1 wT = 0.06 (Fixed)
-    kTcM <- 0.5 ; label("Rate constant of TPO consumption by precursors (1/day)") # Table S1 kTcM = 0.5
-    KTM <- 0.04 ; label("TPO concentration for half-maximal consumption by precursors (ng/mL)") # Table S1 KTM = 0.04
+    kprod_tpo_platelet_jak2 <- 0.01 ; label("Maximum rate of TPO production via the aged-platelet JAK2 pathway (ng/mL/day)") # Table S1 kPJ2 = 0.01
+    km_platelet_uptake_ashwell_morell <- 47 ; label("Aged-platelet concentration for half-maximal hepatic TPO production / AMR uptake (cells/nL)") # Table S1 K = 47
+    hill_platelet_uptake_ashwell_morell <- 2 ; label("Hill coefficient for aged-platelet uptake by the Ashwell-Morell receptor (unitless)") # Table S1 gamma = 2 (Fixed)
+    kprod_tpo_il6_jak1 <- 0.03 ; label("Maximum rate of TPO production via the IL-6 JAK1 pathway (ng/mL/day)") # Table S1 kPJ1 = 0.03
+    km_il6_jak1_tpo <- 0.3 ; label("IL-6 concentration for half-maximal TPO production (ng/mL)") # Table S1 KJ1 = 0.3
+    k_tpo_liver_blood <- 7.1 ; label("TPO transit rate constant from liver to blood (1/day)") # Table S1 kT1 = 7.1 (Fit)
+    kdeg_tpo_blood <- 0.25 ; label("TPO decay rate constant in blood (1/day)") # Table S1 dTB = 0.25
+    kdeg_tpo_liver <- 0.005 ; label("TPO decay rate constant in liver (1/day)") # Table S1 dT = 0.005
+    kdeg_tpo_marrow <- 0.05 ; label("TPO decay rate constant in bone marrow (1/day)") # Table S1 dTBM = 0.05
+    k_tpo_blood_marrow <- 0.34 ; label("TPO transit rate constant from blood to bone marrow (1/day)") # Table S1 kT2 = 0.34
+    kdeg_tpo_platelet <- 0.15 ; label("Rate constant of TPO consumption by platelets (1/day)") # Table S1 kTc = 0.15
+    km_tpo_consumption_platelet <- 3 ; label("TPO concentration for half-maximal consumption by platelets (ng/mL)") # Table S1 KTp = 3
+    hill_thrombopoietin_consumption <- 2 ; label("Hill coefficient for TPO consumption by platelets (unitless)") # Table S1 beta = 2 (Fixed)
+    f_tpo_consumption_aged_platelet <- 0.06 ; label("Fraction of aged platelets consuming blood TPO (unitless)") # Table S1 wT = 0.06 (Fixed)
+    kdeg_tpo_precursor <- 0.5 ; label("Rate constant of TPO consumption by precursors (1/day)") # Table S1 kTcM = 0.5
+    km_tpo_consumption_precursor <- 0.04 ; label("TPO concentration for half-maximal consumption by precursors (ng/mL)") # Table S1 KTM = 0.04
     fConsume <- 0.1 ; label("Fraction of precursors consuming bone-marrow TPO (unitless)") # Table S1 f = 0.1 (Fixed)
 
     # ---- Megakaryoblast production / maturation (Table S1) ---------------
     basalMB <- 0.05 ; label("Basal rate of megakaryoblast production from stem cells (cells/nL/day)") # Table S1 basalMB = 0.05 (Fit)
-    gJ1 <- 0.06 ; label("Maximum rate of megakaryoblast production via the IL-6 JAK1 pathway (cells/nL/day)") # Table S1 gJ1 = 0.06
-    KBJ1 <- 0.1 ; label("IL-6 concentration for half-maximal megakaryoblast production (ng/mL)") # Table S1 KBJ1 = 0.1
-    gJ2 <- 0.2 ; label("Maximum rate of megakaryoblast production via the TPO JAK2 pathway (cells/nL/day)") # Table S1 gJ2 = 0.2
-    KBJ2 <- 0.12 ; label("TPO concentration for half-maximal megakaryoblast production (ng/mL)") # Table S1 KBJ2 = 0.12
-    alpha <- 1 ; label("Hill coefficient for megakaryoblast production via the TPO JAK2 pathway (unitless)") # Table S1 alpha = 1 (Fit; alpha = 6 gives an oscillatory steady state)
-    kMB <- 0.4 ; label("Megakaryoblast transit rate constant (1/day)") # Table S1 kMB = 0.4
+    kprod_megakaryoblast_il6_jak1 <- 0.06 ; label("Maximum rate of megakaryoblast production via the IL-6 JAK1 pathway (cells/nL/day)") # Table S1 gJ1 = 0.06
+    km_il6_jak1_megakaryoblast <- 0.1 ; label("IL-6 concentration for half-maximal megakaryoblast production (ng/mL)") # Table S1 KBJ1 = 0.1
+    kprod_megakaryoblast_tpo_jak2 <- 0.2 ; label("Maximum rate of megakaryoblast production via the TPO JAK2 pathway (cells/nL/day)") # Table S1 gJ2 = 0.2
+    km_tpo_jak2_megakaryoblast <- 0.12 ; label("TPO concentration for half-maximal megakaryoblast production (ng/mL)") # Table S1 KBJ2 = 0.12
+    hill_tpo_jak2_megakaryoblast <- 1 ; label("Hill coefficient for megakaryoblast production via the TPO JAK2 pathway (unitless)") # Table S1 alpha = 1 (Fit; alpha = 6 gives an oscillatory steady state)
+    ktr_megakaryoblast <- 0.4 ; label("Megakaryoblast transit rate constant (1/day)") # Table S1 kMB = 0.4
 
     # ---- Megakaryocyte proliferation / differentiation (Table S1) --------
-    gMK <- 0.2 ; label("Megakaryocyte proliferation rate constant (1/day)") # Table S1 gMK = 0.2
-    AMK <- 0.03 ; label("TPO concentration for half-maximal (anti)proliferation of megakaryocytes (ng/mL)") # Table S1 AMK = 0.03
-    delta <- 2 ; label("Hill coefficient for megakaryocyte proliferation (unitless)") # Table S1 delta = 2 (Fixed)
-    dMK <- 0.1325 ; label("Megakaryocyte decay rate constant (1/day)") # Table S1 dMK = 0.1325 (Fit)
+    kgrow_megakaryocyte <- 0.2 ; label("Megakaryocyte proliferation rate constant (1/day)") # Table S1 gMK = 0.2
+    km_tpo_megakaryocyte_proliferation <- 0.03 ; label("TPO concentration for half-maximal (anti)proliferation of megakaryocytes (ng/mL)") # Table S1 AMK = 0.03
+    hill_megakaryocyte_proliferation <- 2 ; label("Hill coefficient for megakaryocyte proliferation (unitless)") # Table S1 delta = 2 (Fixed)
+    kdeath_megakaryocyte <- 0.1325 ; label("Megakaryocyte decay rate constant (1/day)") # Table S1 dMK = 0.1325 (Fit)
     emax_megakaryocyte_differentiation <- 1 ; label("Rate constant of megakaryocyte differentiation under the influence of TPO (1/day)") # Table S1 Emax = 1 (Fixed)
-    kMK <- 0.5 ; label("Megakaryocyte transit rate constant (1/day)") # Table S1 kMK = 0.5
-    kd <- 2 ; label("Megakaryocyte differentiation rate constant (1/day)") # Table S1 kd = 2
+    ktr_megakaryocyte <- 0.5 ; label("Megakaryocyte transit rate constant (1/day)") # Table S1 kMK = 0.5
+    k_differentiation_megakaryocyte <- 2 ; label("Megakaryocyte differentiation rate constant (1/day)") # Table S1 kd = 2
     km_tpo_megakaryocyte_differentiation <- 0.09 ; label("TPO concentration for half-maximal megakaryocyte differentiation (ng/mL)") # Table S1 KBM = 0.09
     hill_megakaryocyte_differentiation <- 2 ; label("Hill coefficient for megakaryocyte differentiation (unitless)") # Table S1 epsilon = 2 (Fixed)
-    PMK <- 350 ; label("Platelets produced per megakaryocyte per day, corrected for volume (unitless)") # Table S1 PMK = 350
+    yield_platelet_megakaryocyte <- 350 ; label("Platelets produced per megakaryocyte per day, corrected for volume (unitless)") # Table S1 PMK = 350
 
     # ---- Platelet aging / clearance (Table S1) ---------------------------
     dPaging <- 0.4 ; label("Rate constant of platelet aging (1/day)") # Table S1 dPaging = 0.4 (Fixed)
-    dAMR <- 0.3 ; label("Maximum rate of aged-platelet uptake by the hepatic Ashwell-Morell receptor (cells/nL/day)") # Table S1 dAMR = 0.3
+    vmax_platelet_uptake_ashwell_morell <- 0.3 ; label("Maximum rate of aged-platelet uptake by the hepatic Ashwell-Morell receptor (cells/nL/day)") # Table S1 dAMR = 0.3
     dPimmune <- 0.4 ; label("Rate constant of immune clearance of platelets (1/day)") # Table S1 dPimmune = 0.4
 
     # ---- Interleukin-6 (Table S1) ----------------------------------------
     basalIL6 <- 0.01 ; label("Basal rate of IL-6 production (ng/mL/day)") # Table S1 basalIL6 = 0.01 (Fixed)
-    dIL6 <- 0.033 ; label("IL-6 decay rate constant (1/day)") # Table S1 dIL6 = 0.033 (Fixed)
+    kdeg_il6 <- 0.033 ; label("IL-6 decay rate constant (1/day)") # Table S1 dIL6 = 0.033 (Fixed)
 
     # ---- JAK-inhibitor apparent IC50s, ng/mL (Table 1) -------------------
     # Default values are the lead compound PF842 (abrocitinib). Tofacitinib
@@ -326,42 +303,42 @@ Koride_2019_plateletHomeostasis_qsp <- function() {
 
     # Megakaryocyte differentiation flux (TPO-stimulated), shared by the
     # late-megakaryocyte loss and new-platelet production terms.
-    mkDiffFlux <- kd * MK2 * (1 + emax_megakaryocyte_differentiation * TBMdiff^hill_megakaryocyte_differentiation / (km_tpo_megakaryocyte_differentiation^hill_megakaryocyte_differentiation + TBMdiff^hill_megakaryocyte_differentiation))
+    mkDiffFlux <- k_differentiation_megakaryocyte * MK2 * (1 + emax_megakaryocyte_differentiation * TBMdiff^hill_megakaryocyte_differentiation / (km_tpo_megakaryocyte_differentiation^hill_megakaryocyte_differentiation + TBMdiff^hill_megakaryocyte_differentiation))
 
     # ---- Megakaryoblast maturation chain (Suppl. eqns; Eq. 1) ------------
     d/dt(MB) <- basalMB +
-      gJ1 * (IL6mb / (KBJ1 + IL6mb)) +
-      gJ2 * (TBMmb^alpha / (KBJ2^alpha + TBMmb^alpha)) -
-      kMB * MB
-    d/dt(MB1) <- kMB * MB - kMB * MB1
-    d/dt(MB2) <- kMB * MB1 - kMB * MB2
+      kprod_megakaryoblast_il6_jak1 * (IL6mb / (km_il6_jak1_megakaryoblast + IL6mb)) +
+      kprod_megakaryoblast_tpo_jak2 * (TBMmb^hill_tpo_jak2_megakaryoblast / (km_tpo_jak2_megakaryoblast^hill_tpo_jak2_megakaryoblast + TBMmb^hill_tpo_jak2_megakaryoblast)) -
+      ktr_megakaryoblast * MB
+    d/dt(MB1) <- ktr_megakaryoblast * MB - ktr_megakaryoblast * MB1
+    d/dt(MB2) <- ktr_megakaryoblast * MB1 - ktr_megakaryoblast * MB2
 
     # ---- Megakaryocyte chain: proliferation, transit, differentiation ----
-    d/dt(MK) <- gMK * MK * (1 - TBMprolif^delta / (AMK^delta + TBMprolif^delta)) +
-      kMB * MB2 - kMK * MK - dMK * MK
-    d/dt(MK1) <- kMK * MK - kMK * MK1
-    d/dt(MK2) <- kMK * MK1 - mkDiffFlux
+    d/dt(MK) <- kgrow_megakaryocyte * MK * (1 - TBMprolif^hill_megakaryocyte_proliferation / (km_tpo_megakaryocyte_proliferation^hill_megakaryocyte_proliferation + TBMprolif^hill_megakaryocyte_proliferation)) +
+      ktr_megakaryoblast * MB2 - ktr_megakaryocyte * MK - kdeath_megakaryocyte * MK
+    d/dt(MK1) <- ktr_megakaryocyte * MK - ktr_megakaryocyte * MK1
+    d/dt(MK2) <- ktr_megakaryocyte * MK1 - mkDiffFlux
 
     # ---- Platelets (Suppl. eqns) -----------------------------------------
-    d/dt(Pnew) <- PMK * mkDiffFlux - dPaging * Pnew
+    d/dt(Pnew) <- yield_platelet_megakaryocyte * mkDiffFlux - dPaging * Pnew
     d/dt(Paged) <- dPaging * Pnew -
-      dAMR * (Paged^gamma / (KAMR^gamma + Paged^gamma)) -
+      vmax_platelet_uptake_ashwell_morell * (Paged^hill_platelet_uptake_ashwell_morell / (km_platelet_uptake_ashwell_morell^hill_platelet_uptake_ashwell_morell + Paged^hill_platelet_uptake_ashwell_morell)) -
       dPimmune * Paged
 
     # ---- Thrombopoietin: liver, blood, bone marrow (Suppl. eqns) ---------
     d/dt(TL) <- basalT +
-      kPJ1 * (IL6tpo / (KJ1 + IL6tpo)) +
-      kPJ2 * (Paged_tpo^gamma / (KAMR^gamma + Paged_tpo^gamma)) -
-      kT1 * TL - dT * TL
-    d/dt(TB) <- kT1 * TL - kT2 * TB -
-      kTc * (TB^beta / (KTp^beta + TB^beta)) * (Pnew + wT * Paged) -
-      dTB * TB
-    d/dt(TBM) <- kT2 * TB -
-      kTcM * (TBM^beta / (KTM^beta + TBM^beta)) * fConsume * (MKtot + MBtot) -
-      dTBM * TBM
+      kprod_tpo_il6_jak1 * (IL6tpo / (km_il6_jak1_tpo + IL6tpo)) +
+      kprod_tpo_platelet_jak2 * (Paged_tpo^hill_platelet_uptake_ashwell_morell / (km_platelet_uptake_ashwell_morell^hill_platelet_uptake_ashwell_morell + Paged_tpo^hill_platelet_uptake_ashwell_morell)) -
+      k_tpo_liver_blood * TL - kdeg_tpo_liver * TL
+    d/dt(TB) <- k_tpo_liver_blood * TL - k_tpo_blood_marrow * TB -
+      kdeg_tpo_platelet * (TB^hill_thrombopoietin_consumption / (km_tpo_consumption_platelet^hill_thrombopoietin_consumption + TB^hill_thrombopoietin_consumption)) * (Pnew + f_tpo_consumption_aged_platelet * Paged) -
+      kdeg_tpo_blood * TB
+    d/dt(TBM) <- k_tpo_blood_marrow * TB -
+      kdeg_tpo_precursor * (TBM^hill_thrombopoietin_consumption / (km_tpo_consumption_precursor^hill_thrombopoietin_consumption + TBM^hill_thrombopoietin_consumption)) * fConsume * (MKtot + MBtot) -
+      kdeg_tpo_marrow * TBM
 
     # ---- Interleukin-6 (Suppl. eqns) -------------------------------------
-    d/dt(IL6) <- basalIL6 - dIL6 * IL6
+    d/dt(IL6) <- basalIL6 - kdeg_il6 * IL6
 
     # ---- Derived outputs --------------------------------------------------
     PLT <- Pnew + Paged # total circulating platelet count (cells/nL)

@@ -50,6 +50,8 @@ Yoshida_2018_coproporphyrin_I_rifampin <- function() {
     notes = "Demographics inferred from Yoshida 2018 Methods and the cited source clinical study Lai et al. 2016. Yoshida 2018 reports kinetic profiles of CPI 'in the presence of rifampin' as the input data for the model-based analysis; the rifampin-CPI fit (Table 2 left column) does not report IIV, consistent with a typical-value fit of the n=12 cohort."
   )
 
+  paper_specific_parameters <- c("logitf_nonhepatic")
+
   ini({
     # Structural parameters -- Table 2, RIF-CPI interaction column.
     # The one-compartment CPI model has only four structural parameters
@@ -65,14 +67,14 @@ Yoshida_2018_coproporphyrin_I_rifampin <- function() {
     # apparent elimination rate constant decomposed into hepatic and
     # non-hepatic components via fNH.
 
-    logitfnh <- qlogis(0.129)
+    logitf_nonhepatic <- qlogis(0.129)
     label("Logit of the non-hepatic fraction fNH of overall CPI clearance; bounded to [0,1] (unitless)")
     # Table 2, RIF-CPI: fNH = 12.9 % (RSE 6.66%), estimated; the
     # complementary 1 - fNH = 87.1 % is the OATP1B-mediated hepatic
     # fraction subject to perpetrator inhibition. Logit-transformed
     # in ini() to enforce 0 <= fNH <= 1 in any downstream re-fitting.
 
-    lkiu     <- log(0.0203)
+    lki_oatp_rif     <- log(0.0203)
     label("Rifampin unbound OATP1B inhibition constant Ki,u (umol/L)")
     # Table 2, RIF-CPI: Ki,u = 0.0203 uM (RSE 17.0%); conditional on
     # the Simcyp v16r1 default rifampin portal-vein concentration
@@ -92,8 +94,8 @@ Yoshida_2018_coproporphyrin_I_rifampin <- function() {
     # RIF-CPI fit; all etas omitted intentionally).
     rbase <- exp(lrbase)
     kdeg  <- exp(lkdeg)
-    fnh   <- expit(logitfnh)
-    kiu   <- exp(lkiu)
+    f_nonhepatic   <- expit(logitf_nonhepatic)
+    ki_oatp_rif   <- exp(lki_oatp_rif)
 
     # Synthesis rate is anchored to the steady-state identity at no
     # inhibitor: Ksyn = kdeg * Baseline.
@@ -102,7 +104,7 @@ Yoshida_2018_coproporphyrin_I_rifampin <- function() {
     # Competitive OATP1B inhibition reduces the hepatic component of
     # kdeg only; the non-hepatic fraction fNH is unaffected by the
     # perpetrator. CP_RIF_UM = 0 collapses kdeg_eff to kdeg.
-    kdeg_eff <- kdeg * (fnh + (1 - fnh) / (1 + CP_RIF_UM / kiu))
+    kdeg_eff <- kdeg * (f_nonhepatic + (1 - f_nonhepatic) / (1 + CP_RIF_UM / ki_oatp_rif))
 
     # ODE: one-compartment turnover. central is the plasma CPI
     # concentration in nmol/L; no volume of distribution appears

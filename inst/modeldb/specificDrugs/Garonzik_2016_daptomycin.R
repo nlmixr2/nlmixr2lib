@@ -72,7 +72,7 @@ Garonzik_2016_daptomycin <- function() {
         "than silent interpolation; if a user wants intermediate HS levels",
         "they must add the corresponding factive value or interpolate",
         "outside the model. In-vitro experimental indicator -- not in",
-        "inst/references/covariate-columns.md (the canonical register is",
+        "data-raw/registers/covariates/ (the canonical register is",
         "for human pop-PK covariates and does not apply to this in-vitro",
         "PD model)."
       ),
@@ -110,6 +110,20 @@ Garonzik_2016_daptomycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lfact_hs10",
+    "lfact_hs30",
+    "lfact_hs50",
+    "lfact_hs70",
+    "cfu0_log10",
+    "fri_log10",
+    "frr_log10",
+    "pow_lag",
+    "cfum_log10",
+    "ratio_kgrow_intermediate_susceptible",
+    "ratio_kgrow_resistant_susceptible"
+  )
+
   ini({
     # ---- Active daptomycin fraction at each HS level (Garonzik 2016 Table 2) ----
     # Each factive is bounded in (0, 1); log-transform keeps positivity and is
@@ -130,7 +144,7 @@ Garonzik_2016_daptomycin <- function() {
 
     # ---- Bacterial life-cycle structural parameters ----
     lmtt_lag    <- log(75.5);                label("Mean transit time for lag phase (h)")                       # Garonzik 2016 Table 2 (MTT_lag)
-    beta_lag    <- fixed(10.0);              label("Sigmoidicity constant for lag-phase function (unitless)") # Garonzik 2016 Table 2 (beta; reported with 0% SE = FIXED)
+    pow_lag    <- fixed(10.0);              label("Sigmoidicity constant for lag-phase function (unitless)") # Garonzik 2016 Table 2 (beta; reported with 0% SE = FIXED)
     lmtt_k12    <- log(20.2);                label("Mean transit time S1 -> S2; k12 = 1/MTT_K12 (h)")          # Garonzik 2016 Table 2 (MTT_K12)
     ic50_k12_log10 <- 7.81;                  label("CFU/mL for 50% inhibition of k12 transition; log10 IC50_K12 (log10 CFU/mL)")        # Garonzik 2016 Table 2 (Log10IC50_K12)
     imax_k12    <- fixed(0.99);              label("Maximum inhibition of k12 at high CFU/mL (unitless)") # Garonzik 2016 Table 2 (IMAX_K12)
@@ -138,8 +152,8 @@ Garonzik_2016_daptomycin <- function() {
     cfum_log10  <- 9.20;                     label("CFU/mL at which probability of successful replication is 50%; log10 CFU_M (log10 CFU/mL)") # Garonzik 2016 Table 2 (Log10 CFU_M)
 
     # ---- Subpopulation k12 ratios (relative to susceptible) ----
-    fr_k12i     <- fixed(1.00);              label("Ratio k12_intermediate / k12_susceptible (unitless)") # Garonzik 2016 Table 2 (FR_K12i; FIXED -- estimated close to 1)
-    fr_k12r     <- 0.0442;                   label("Ratio k12_resistant / k12_susceptible (unitless)")           # Garonzik 2016 Table 2 (FR_K12r)
+    ratio_kgrow_intermediate_susceptible     <- fixed(1.00);              label("Ratio k12_intermediate / k12_susceptible (unitless)") # Garonzik 2016 Table 2 (FR_K12i; FIXED -- estimated close to 1)
+    ratio_kgrow_resistant_susceptible     <- 0.0442;                   label("Ratio k12_resistant / k12_susceptible (unitless)")           # Garonzik 2016 Table 2 (FR_K12r)
 
     # ---- Stimulation of probability of death (per subpopulation) ----
     smax_s      <- fixed(0.99);              label("Maximum stimulation of death probability, susceptible (unitless)") # Garonzik 2016 Table 2 footnote: "Smax_s was estimated to be very close to 1 so was fixed to 0.99"
@@ -179,10 +193,10 @@ Garonzik_2016_daptomycin <- function() {
     cfu_m   <- 10 ^ cfum_log10
     ic50_k12 <- 10 ^ ic50_k12_log10
 
-    klag    <- 1 / exp(lmtt_lag)
+    kgrow_lag    <- 1 / exp(lmtt_lag)
     k12_s   <- 1 / exp(lmtt_k12)
-    k12_i   <- fr_k12i * k12_s
-    k12_r   <- fr_k12r * k12_s
+    k12_i   <- ratio_kgrow_intermediate_susceptible * k12_s
+    k12_r   <- ratio_kgrow_resistant_susceptible * k12_s
     k21     <- exp(lk21)
 
     sc50    <- exp(lsc50)
@@ -214,7 +228,7 @@ Garonzik_2016_daptomycin <- function() {
     plateau   <- 1 - cfu_total / (cfu_total + cfu_m)        # Eq 5
     rep_term  <- 2 * plateau                                 # Eq 6
 
-    lag_term  <- 1 - exp(-(klag * t) ^ beta_lag)             # Eq 3
+    lag_term  <- 1 - exp(-(kgrow_lag * t) ^ pow_lag)             # Eq 3
     inhib_growth <- 1 - imax_k12 * cfu_total / (cfu_total + ic50_k12)
     k12es_s   <- lag_term * k12_s * inhib_growth             # Eq 7 (susceptible)
     k12es_i   <- lag_term * k12_i * inhib_growth             # Eq 7 (intermediate)

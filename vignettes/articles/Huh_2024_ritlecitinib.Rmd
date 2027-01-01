@@ -40,7 +40,7 @@ into a SALT-score time course.
 SALT is a **continuous bounded outcome** on 0-100 (100 = complete scalp hair
 loss). Huh 2024 follows Hutmacher et al. by transforming the non-boundary data
 with an Aranda-Ordaz function and treating the 0 and 100 records as censored
-when building the likelihood. With `y` the SALT score and `alpha` the estimated
+when building the likelihood. With `y` the SALT score and `aranda_ordaz_shape` the estimated
 transformation factor,
 
 $$
@@ -116,15 +116,15 @@ location in the source.
 | `kin1 = kout1`, `kin2 = kout2` | -- | Huh 2024 Section 3.2 ("Separate ... estimation was not supported") |
 | `base_nonatau` | 1.92 | Table 2, "BASE for non-AT/AU" |
 | `base_atau` | 11.6 | Table 2, "BASE for AT/AU" |
-| `e_study_b7981032_base` | -0.645 | Table 2, "B7981032 effect on BASE for non-AT/AU"; multiplicative form confirmed by Section 3.2 ("0.68") |
+| `cov_study_b7981032_base` | -0.645 | Table 2, "B7981032 effect on BASE for non-AT/AU"; multiplicative form confirmed by Section 3.2 ("0.68") |
 | `pmax_nonatau` | 0 (fixed) | Table 2, "Pmax for non-AT/AU: 0 fix"; Section 3.2 |
 | `pmax_atau` | 2.75 | Table 2, "Pmax for AT/AU" |
 | `thalfrec_pbo` | 1.93 wk (fixed) | Table 2, "kout1 half-life (wk): 1.93 fix" and footnote b |
 | `emax` | 15.8 | Table 2, "Emax" |
 | `ec50` | 53.6 ng/mL | Table 2, "EC50 (ng/mL)" |
 | `thalfrec_drug` | 7.80 wk | Table 2, "kout2 half-life (wk)" |
-| `e_atau_thalfrec_drug` | -0.601 | Table 2, "AT/AU effect on kout2 half-life (wk)"; multiplicative form confirmed by Section 3.2 ("3.11 weeks") |
-| `alpha` | 1.19 | Table 2, "Transformation factor" |
+| `cov_atau_thalfrec_drug` | -0.601 | Table 2, "AT/AU effect on kout2 half-life (wk)"; multiplicative form confirmed by Section 3.2 ("3.11 weeks") |
+| `aranda_ordaz_shape` | 1.19 | Table 2, "Transformation factor" |
 | `addSd` | 1.18 | Table 2, "Residual error" |
 | `var(etalbase)` | 0.225 | Table 2, "omega^2 BASE" |
 | `var(etapmax)` | 7.62 | Table 2, "omega^2 Pmax" |
@@ -260,8 +260,8 @@ solvePD <- function(cav, atau, b7981032 = 0, trt = 1,
   rxode2::rxSolve(model, ev, omega = NA, sigma = NA, returnType = "data.frame")
 }
 
-backTransform <- function(x, alpha = 1.19) {
-  100 * (1 - (alpha * exp(x) + 1)^(-1 / alpha))
+backTransform <- function(x, aranda_ordaz_shape = 1.19) {
+  100 * (1 - (aranda_ordaz_shape * exp(x) + 1)^(-1 / aranda_ordaz_shape))
 }
 
 # --- 1. Untreated hold ------------------------------------------------------
@@ -588,7 +588,7 @@ Individual profiles across withdrawal, the shape Figure 5B of the paper shows:
 solInt %>%
   dplyr::filter(id %in% head(responders, 12)) %>%
   ggplot2::ggplot(ggplot2::aes(x = time, y = salt, group = id)) +
-  ggplot2::geom_line(colour = "darkgreen", alpha = 0.8) +
+  ggplot2::geom_line(colour = "darkgreen", aranda_ordaz_shape = 0.8) +
   ggplot2::geom_vline(xintercept = 96, linetype = "dashed", colour = "red") +
   ggplot2::geom_hline(yintercept = 20, linetype = "dotted") +
   ggplot2::labs(x = "Time (weeks)", y = "SALT score") +
@@ -790,15 +790,15 @@ ggplot2::ggplot(loadAdj, ggplot2::aes(x = time, y = adj, colour = loading)) +
 * **Baseline back-transforms do not reproduce exactly.** With the published
   `alpha = 1.19`, the inverse transform maps `BASE = 1.92` to 84.4% and
   `BASE = 0.68` to 63.8%, where Section 3.2 quotes 87.4% and 67.3%. The two
-  parenthetical values are jointly consistent with `alpha` of about 0.97 rather
+  parenthetical values are jointly consistent with `aranda_ordaz_shape` of about 0.97 rather
   than 1.19. The AT/AU value (11.6 -> 100%) reproduces exactly. The model uses
   the printed Table 2 value of `alpha = 1.19`; no parameter was tuned to close
   the gap.
 * **Maximal-effect SALT for AT/AU does not reproduce.** Section 3.2 quotes 0.33
   for the AT/AU group at maximal effect. Under Equations 1-4 the transformed
   score at maximal effect is `11.6 - 2.75 - 15.8 = -6.95`, which back-transforms
-  to 0.096 for any `alpha` (the inverse is approximately `100 * exp(x)` in this
-  regime, so `alpha` cancels). Recovering 0.33 would require a transformed score
+  to 0.096 for any `aranda_ordaz_shape` (the inverse is approximately `100 * exp(x)` in this
+  regime, so `aranda_ordaz_shape` cancels). Recovering 0.33 would require a transformed score
   of -5.71. The non-AT/AU value reproduces (`1.92 - 0 - 15.8 = -13.88` ->
   effectively 0, as the paper states). Both figures are prose illustrations, not
   model parameters.

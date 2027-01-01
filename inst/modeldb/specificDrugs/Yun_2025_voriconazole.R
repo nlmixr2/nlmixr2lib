@@ -229,9 +229,9 @@ Yun_2025_voriconazole <- function() {
     # Covariate effects on CL (Section 3.3 equation: CL = 6.96 * exp(eta) *
     # {1, 0.673, 0.581} * (RBP/23.9)^0.428). Child-Pugh factors are encoded as
     # log-scale shifts so the published fractions stay visible inside log().
-    e_hepimp_mod_cl <- log(0.673); label("Log-scale CL shift for Child-Pugh B vs A (unitless)") # Yun 2025 Table 2: Child-Pugh B on CL = 0.673 (95% CI 0.514-0.881)
-    e_hepimp_sev_cl <- log(0.581); label("Log-scale CL shift for Child-Pugh C vs A (unitless)") # Yun 2025 Table 2: Child-Pugh C on CL = 0.581 (95% CI 0.457-0.739)
-    e_rbp4_cl <- 0.428; label("Power exponent of RBP4 / 23.9 on CL (unitless)") # Yun 2025 Table 2: RBP on CL = 0.428 (95% CI 0.288-0.568)
+    cov_hepimp_mod_cl <- log(0.673); label("Log-scale CL shift for Child-Pugh B vs A (unitless)") # Yun 2025 Table 2: Child-Pugh B on CL = 0.673 (95% CI 0.514-0.881)
+    cov_hepimp_sev_cl <- log(0.581); label("Log-scale CL shift for Child-Pugh C vs A (unitless)") # Yun 2025 Table 2: Child-Pugh C on CL = 0.581 (95% CI 0.457-0.739)
+    cov_rbp4_cl <- 0.428; label("Power exponent of RBP4 / 23.9 on CL (unitless)") # Yun 2025 Table 2: RBP on CL = 0.428 (95% CI 0.288-0.568)
 
     # IIV on CL only: Supplementary Table S4 model02 = model01 - IIVVC and the
     # final model28 builds on it, so the printed eta_VC is not in the final
@@ -248,8 +248,8 @@ Yun_2025_voriconazole <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + e_hepimp_mod_cl * HEPIMP_MOD + e_hepimp_sev_cl * HEPIMP_SEV + etalcl) *
-      (RBP4 / 23.9)^e_rbp4_cl
+    cl <- exp(lcl + cov_hepimp_mod_cl * HEPIMP_MOD + cov_hepimp_sev_cl * HEPIMP_SEV + etalcl) *
+      (RBP4 / 23.9)^cov_rbp4_cl
     vc <- exp(lvc)
 
     # Oral doses go to depot (F = 1; Table S4 model04 '+F' was not significant);

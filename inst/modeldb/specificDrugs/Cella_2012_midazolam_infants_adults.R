@@ -110,7 +110,7 @@ Cella_2012_midazolam_infants_adults <- function() {
     lq  <- log(1.34);        label("Inter-compartmental clearance (L/min)")                     # Cella 2012 Table 2
     lvp <- log(16.5);        label("Peripheral volume of distribution (L)")                    # Cella 2012 Table 2
 
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent of WT on CL (unitless)")                   # Cella 2012 Methods + Mahmood 1996 ref [46] (fixed at classic 0.75)
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent of WT on CL (unitless)")                   # Cella 2012 Methods + Mahmood 1996 ref [46] (fixed at classic 0.75)
 
     # Inter-individual variability (Table 2 reports CV%; omega^2 = log(CV^2 + 1))
     #   CL : 39.9% CV -> log(0.399^2 + 1) = 0.14773
@@ -128,7 +128,7 @@ Cella_2012_midazolam_infants_adults <- function() {
     # Vp: constant population-typical absolute volume (no covariate effect).
     # Q and Ka: constant population-typical values (no covariate effect).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc) * WT
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)

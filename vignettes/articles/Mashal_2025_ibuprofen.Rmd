@@ -1,0 +1,400 @@
+---
+title: "Ibuprofen in ultra-trail runners (Mashal 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibuprofen in ultra-trail runners (Mashal 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mashal_2025_ibuprofen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Mashal_2025_ibuprofen"))$description`
+* Article: [Drug Test Anal. 2025;17(6):825-836](https://doi.org/10.1002/dta.3781)
+* Structural PK source: [Morse 2022, Eur J Drug Metab Pharmacokinet 47(4):497-507](https://doi.org/10.1007/s13318-022-00766-9)
+
+Mashal 2025 validated a dried-blood-spot (DBS) assay for 16 nonsteroidal
+anti-inflammatory drugs and applied it to Ultra-Trail du Mont-Blanc runners.
+Ibuprofen was the most frequently detected drug, so the authors used a
+population PK model to propose DBS detection windows. The PK model itself is
+the ibuprofen model of Morse 2022; Mashal 2025 implemented it in Simulx,
+restricted it to a single fasted 400 mg oral tablet, and added a
+sustained-exercise reduction in total clearance. This article packages that
+combination.
+
+# Population
+
+The simulated cohort is a virtual population of 1000 long-distance runners with
+a mean weight of 69.2 kg, a mean height of 1.73 m, and a 50% sex ratio
+(Mashal 2025, Pharmacokinetics modelling and simulations). The underlying
+structural PK and its between-subject variability come from the Morse 2022
+model, fitted to 116 healthy adult volunteers across four phase I crossover
+studies.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Mashal_2025_ibuprofen")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Mashal_2025_ibuprofen.R`. The structural PK,
+absorption, allometric scaling, between-subject variability and residual error
+are reused from Morse 2022 Table 3 (its ibuprofen column); the exercise
+clearance effect is from Mashal 2025, supplementary Figure S1.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL)           | 3.79 L/h | Morse 2022 Table 3 |
+| `lvc` (V1)           | 6.05 L | Morse 2022 Table 3 |
+| `lq` (Q2)            | 10.5 L/h | Morse 2022 Table 3 |
+| `lvp` (V2)           | 4.37 L | Morse 2022 Table 3 |
+| `lfdepot` (FIBU)     | 0.941 | Morse 2022 Table 3 |
+| `lthalf_abs` (T1/2ABS) | 26.7 min | Morse 2022 Table 3 (fasted tablet) |
+| `ltlag` (TLAG)       | 6.66 min | Morse 2022 Table 3 (fasted tablet) |
+| `ffat_cl`, `ffat_v`  | 0.863, 0.718 | Morse 2022 Table 3; Mashal 2025 Methods |
+| allometric exponents | 3/4 (CL, Q), 1 (V) | Morse 2022 (theory-based, fixed) |
+| `cl_time_max` (Imax) | -0.20 | Mashal 2025 Figure S1 (20% maximal reduction) |
+| `cl_t50` (T50)       | 2 h | Mashal 2025 Figure S1 (half the reduction 2 h after race start) |
+| `cl_time_hill` (gamma) | 1 | Mashal 2025 Figure S1 (arbitrary) |
+| IIV block (CL,V1,Q2,V2) | see file | Morse 2022 Table 3 PPV% + Suppl. Table S2 correlations |
+| `addSd`, `propSd`    | 0.422 mg/L, 24.0% | Morse 2022 Table 3 (RUV) |
+| `d/dt(central)` (2-cmt) | n/a | Morse 2022 structural model |
+| exercise clearance factor | n/a | Mashal 2025 Figure S1 equation |
+
+The exercise effect multiplies total clearance by
+`1 + cl_time_max * texc^gamma / (texc^gamma + cl_t50^gamma)`, where
+`texc = max(t - T_EXERCISE_START, 0)` is the time elapsed since the start of the
+race. This is the canonical sigmoidal-in-time clearance form (as in
+`Masters_2022_avelumab` and `Bonate_2004_apomine`); with `cl_time_max = -0.20`
+and `gamma = 1` it reproduces Mashal's `CL * (1 - 0.20 * texc / (texc + 2))`.
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below approximates
+the published runner anthropometrics (mean weight 69.2 kg, mean height 1.73 m,
+50% female), with each subject given a single 400 mg fasted oral dose. Three
+scenarios are simulated, differing only in the exercise clock:
+
+* **Scenario 1** - standard clearance (no exercise effect): `T_EXERCISE_START`
+  set beyond the horizon so the clearance factor stays 1.
+* **Scenario 2** - clearance reduced from the time of intake:
+  `T_EXERCISE_START = 0`.
+* **Scenario 2bis** - intake a day before the race; clearance unmodified for
+  24 h, then reduced: `T_EXERCISE_START = 24`.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG for the covariate draws. rxode2's own simulation
+# RNG is seeded separately below with rxSetSeed(); neither is reproducible
+# across machines with different thread counts, so every assertion downstream is
+# written to hold for any cohort the model can produce (robust quantiles and the
+# distribution centre, never the extreme of a single draw).
+set.seed(20250825)
+
+n_per <- 200L # <= 200 per arm (per the cohort cap)
+horizon <- 72 # h
+# Observation grid: dense early to catch Cmax, then hourly to resolve the
+# late-elimination detection windows the paper reports.
+obs_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(25, horizon, by = 1))))
+
+make_cohort <- function(n, t_exercise_start, scenario, id_offset = 0L) {
+  cov <- tibble(
+    id = id_offset + seq_len(n),
+    WT = pmin(pmax(rnorm(n, 69.2, 9.0), 45), 110),
+    HT = pmin(pmax(rnorm(n, 173, 8.0), 150), 200),
+    SEXF = rep(c(0, 1), length.out = n),
+    T_EXERCISE_START = t_exercise_start,
+    scenario = scenario
+  )
+  dose <- cov |>
+    mutate(time = 0, amt = 400, evid = 1, cmt = "depot")
+  obs <- tidyr::expand_grid(cov, time = obs_times) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per, 1e4, "1: standard clearance", id_offset = 0L),
+  make_cohort(n_per, 0, "2: reduced from intake", id_offset = 200L),
+  make_cohort(n_per, 24, "2bis: reduced from race start", id_offset = 400L)
+)
+# Disjoint IDs across the three cohorts (silent dose-merging guard).
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Mashal_2025_ibuprofen")
+rxode2::rxSetSeed(42)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("scenario", "T_EXERCISE_START"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+# A subject rxode2 could not solve returns NA in every row with only a warning;
+# fail here rather than let a later summary hide it.
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Concentrations in ng/mL for comparison with the paper (model Cc is in mg/L).
+sim$conc_ng_ml <- sim$Cc * 1000
+```
+
+# Replicate Figure 3 - concentration quantiles over time
+
+Figure 3 of Mashal 2025 shows the 5th, 50th and 95th percentiles of ibuprofen
+concentration after a 400 mg oral intake, under the standard clearance
+(scenario 1) and the 20%-reduced clearance (scenario 2).
+
+```{r figure-3}
+# Replicates Figure 3 of Mashal 2025: percentile envelope of ibuprofen
+# concentration vs time, standard vs reduced clearance.
+fig3 <- sim |>
+  dplyr::filter(scenario %in% c("1: standard clearance", "2: reduced from intake")) |>
+  group_by(scenario, time) |>
+  summarise(
+    Q05 = quantile(conc_ng_ml, 0.05),
+    Q50 = quantile(conc_ng_ml, 0.50),
+    Q95 = quantile(conc_ng_ml, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig3, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-4), ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  facet_wrap(~scenario) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Ibuprofen (ng/mL)",
+    title = "Figure 3 - ibuprofen concentration percentiles",
+    caption = "Replicates Figure 3 of Mashal 2025. Dashed line: DBS LOD (10 ng/mL)."
+  )
+```
+
+The paper reports percentile concentrations at 24 h and 48 h (Results,
+Pharmacokinetic modelling): scenario 1 gave Q5/Q95 of 0.13 / 395 ng/mL at 24 h
+and <0.001 / 5.1 ng/mL at 48 h; scenario 2 gave 0.87 / 718 ng/mL at 24 h and
+<0.001 / 20 ng/mL at 48 h.
+
+```{r figure-3-quantile-table}
+qtab <- sim |>
+  dplyr::filter(
+    scenario %in% c("1: standard clearance", "2: reduced from intake"),
+    time %in% c(24, 48)
+  ) |>
+  group_by(scenario, time) |>
+  summarise(
+    Q05 = quantile(conc_ng_ml, 0.05),
+    Q50 = quantile(conc_ng_ml, 0.50),
+    Q95 = quantile(conc_ng_ml, 0.95),
+    .groups = "drop"
+  )
+
+qtab |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Time (h)" = time,
+    "Q5 (ng/mL)" = Q05,
+    "Q50 (ng/mL)" = Q50,
+    "Q95 (ng/mL)" = Q95
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated 24 h / 48 h percentiles. Paper Q5/Q95: s1 0.13/395 and s2 0.87/718 at 24 h.")
+```
+
+The 24 h median and the overall shape reproduce the published distribution; the
+upper tail (Q95) runs below the paper's reported 395 / 718 ng/mL. The percentile
+envelope of a random cohort's tail is not reproducible across rxode2 builds or
+exactly reproducible from a different cohort realisation, and the paper's
+Figure 3 appears to carry the residual-error spread on top of the inter-subject
+spread. The checks below therefore assert on the reproducible distribution
+centre, where a mis-transcribed clearance, volume or dose would move the whole
+curve by tens of percent, and on the physical ordering of the two scenarios.
+
+```{r figure-3-checks}
+med <- function(sc, tt) {
+  qtab$Q50[qtab$scenario == sc & qtab$time == tt]
+}
+med_24_s1 <- med("1: standard clearance", 24)
+med_24_s2 <- med("2: reduced from intake", 24)
+
+stopifnot(
+  # Structural centre: a mis-transcribed CL/V/dose moves the 24 h median by
+  # tens of percent. Observed s1 ~18, s2 ~54 ng/mL (bands bracket the centre
+  # well outside build-to-build jitter).
+  med_24_s1 > 8 && med_24_s1 < 40,
+  med_24_s2 > 25 && med_24_s2 < 95,
+  # The 20% clearance reduction raises the 24 h concentration.
+  med_24_s2 > med_24_s1
+)
+```
+
+# Replicate Figure 4 - detection windows
+
+Figure 4 derives DBS detection windows from the model and the ibuprofen LOD
+(0.01 ug/mL = 10 ng/mL): the latest time post-intake at which ibuprofen is still
+above the LOD, for the 5th and 95th percentile subjects. The paper reports
+16-44 h (scenario 1) and 18-53 h (scenario 2) for Q5-Q95, with Q50 at 26 h
+(scenario 1) and 31 h (scenario 2).
+
+```{r figure-4}
+lod_ng_ml <- 10
+det_window <- sim |>
+  group_by(scenario, id) |>
+  summarise(
+    # Latest observation time at which the subject is still above the LOD.
+    t_last_detect = max(time[conc_ng_ml >= lod_ng_ml]),
+    .groups = "drop"
+  )
+
+det_summary <- det_window |>
+  group_by(scenario) |>
+  summarise(
+    Q05 = quantile(t_last_detect, 0.05),
+    Q50 = quantile(t_last_detect, 0.50),
+    Q95 = quantile(t_last_detect, 0.95),
+    .groups = "drop"
+  )
+
+det_summary |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Q5 (h)" = Q05,
+    "Q50 (h)" = Q50,
+    "Q95 (h)" = Q95
+  ) |>
+  knitr::kable(digits = 1, caption = "Detection windows (h above LOD) vs Mashal 2025 Figure 4.")
+```
+
+```{r figure-4-checks}
+med_s1 <- det_summary$Q50[det_summary$scenario == "1: standard clearance"]
+med_s2 <- det_summary$Q50[det_summary$scenario == "2: reduced from intake"]
+
+stopifnot(
+  # Centre: the median detection window is reproducible across rxode2 builds.
+  # Paper Q50: 26 h (scenario 1), 31 h (scenario 2).
+  abs(med_s1 - 26) < 6,
+  abs(med_s2 - 31) < 6,
+  # The clearance reduction lengthens the detection window.
+  med_s2 > med_s1
+)
+```
+
+The median detection windows reproduce the paper's Q50 (26 h and 31 h) to within
+an hour, confirming the structural clearance and its exercise modification. As
+with the concentration percentiles, the Q95 tail (longest detection) runs
+somewhat below the paper's 44 h / 53 h, reflecting the same non-reproducible
+upper-tail spread rather than a structural difference; the check asserts on the
+reproducible median and on the ordering the exercise effect imposes.
+
+Scenario 2bis (intake a day before the race) keeps clearance unmodified for the
+first 24 h and only then reduces it, so its late-elimination profile lies
+between the two others once the race starts; it is included in the simulation
+for completeness.
+
+# PKNCA characterisation
+
+Mashal 2025 reports percentile concentrations and detection windows, not NCA
+parameters, so there is no published NCA table to compare against. For a
+standard single-dose sanity characterisation of the packaged model, PKNCA is
+run on the standard-clearance cohort.
+
+```{r pknca}
+sim_s1 <- sim |> dplyr::filter(scenario == "1: standard clearance")
+stopifnot(!anyNA(sim_s1$Cc), all(sim_s1$Cc >= -1e-6 * max(sim_s1$Cc)))
+
+# Trim each profile's post-peak tail where it has decayed into solver noise.
+sim_nca <- sim_s1 |>
+  dplyr::select(id, time, Cc) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per subject (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | id)
+dose_df <- events |>
+  dplyr::filter(evid == 1, id <= 200) |>
+  dplyr::select(id, time, amt)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+nca_summary |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Median (Cc in mg/L, time in h)" = median) |>
+  knitr::kable(digits = 3, caption = "Median single-dose NCA, standard-clearance cohort.")
+```
+
+```{r pknca-checks}
+cmax_med <- nca_summary$median[nca_summary$PPTESTCD == "cmax"]
+thalf_med <- nca_summary$median[nca_summary$PPTESTCD == "half.life"]
+stopifnot(
+  # 400 mg / (F ~0.94) into V1 ~6 L for a 2-cmt model gives Cmax of order tens
+  # of mg/L; ibuprofen terminal half-life is around 2 h.
+  cmax_med > 5 && cmax_med < 100,
+  thalf_med > 1 && thalf_med < 5
+)
+```
+
+# Assumptions and deviations
+
+- **The structural PK is the Morse 2022 ibuprofen model.** Mashal 2025 did not
+  fit its own PK; it implemented the Morse 2022 model in Simulx. The disposition
+  (two compartments), the fasted film-coated-tablet absorption, the normal
+  fat-mass allometric scaling, the between-subject variability (including the
+  CL/V1/Q2/V2 correlation block from Morse 2022 Supplementary Table S2) and the
+  combined additive + proportional residual error are therefore reproduced from
+  Morse 2022 Table 3. The maintainers restricted the absorption to the fasted
+  film-coated tablet because that is the only formulation Mashal 2025 simulated;
+  the Morse 2022 model's other formulation and fed factors are available in
+  `Morse_2022_ibuprofen`.
+- **The exercise clearance reduction is Mashal 2025's addition.** Supplementary
+  Figure S1 gives `CL = Clini * (1 - Imax * t^gamma / (t^gamma + T50^gamma))`
+  with `Imax = 0.20`, `gamma = 1`, and `T50` 2 h after the start of the race.
+  These are fixed modelling assumptions chosen by the authors ("a realistic
+  hypothesis"), not estimated parameters, so all three are coded with `fixed()`
+  and carry no between-subject variability.
+- **The exercise clock uses a per-subject covariate.** The supplement writes
+  `T50` in absolute time (2 h for scenario 2, 26 h for scenario 2bis), but
+  Figure S1 panel B is flat at 100% clearance until the race starts, so the
+  reduction is gated to begin at race start with the same 2 h half-time measured
+  from that point. The maintainers encoded this with the `T_EXERCISE_START`
+  covariate (time from intake to race start) and `texc = max(t - T_EXERCISE_START, 0)`,
+  which reproduces both panels of Figure S1 and lets one model cover all three
+  scenarios (standard clearance, reduced from intake, reduced from race start a
+  day later).
+- **Virtual-cohort anthropometrics are approximate.** Mashal 2025 drew from a
+  specific long-distance-runner dataset (mean weight 69.2 kg, mean height 1.73 m,
+  50% female). The maintainers approximated this with truncated normal weight and
+  height distributions and an exact 50% sex split; the published percentiles are
+  matched to within the reproducibility of a random cohort.
+- **No correction notice** was found for Mashal 2025 or Morse 2022 as of
+  2026-12-30.

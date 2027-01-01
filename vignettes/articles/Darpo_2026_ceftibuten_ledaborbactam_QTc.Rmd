@@ -1,0 +1,313 @@
+---
+title: "Ceftibuten and ledaborbactam etzadroxil concentration-QTc (Darpo 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftibuten and ledaborbactam etzadroxil concentration-QTc (Darpo 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Darpo_2026_cisCeftibuten_QTcF")()$reference`
+* Article: <https://doi.org/10.1093/jac/dkag365>
+
+Ceftibuten (an oral third-generation cephalosporin) and ledaborbactam
+etzadroxil (the oral prodrug of the boronic-acid beta-lactamase inhibitor
+ledaborbactam) are being developed as an oral fixed-dose combination for
+complicated urinary tract infections. Darpo et al. (2026) analysed continuous
+Holter ECGs from the single-ascending-dose cohorts of two placebo-controlled
+phase 1 studies in healthy adults: ceftibuten 400, 800 and 1200 mg
+(NCT04314206) and ledaborbactam etzadroxil 100-1000 mg (NCT04243863).
+
+The concentration-QTc analysis is a linear mixed-effects model (Supplementary
+Information, 'Model details'):
+
+DeltaQTcF_ijk = alpha * TRT_j + beta_k * t_k + eta_mu,i + (theta + eta_c,i) *
+CONC_ijk + gamma * BQTc_i + eps_ijk
+
+with treatment (`TRT`, active = 1) and nominal time as fixed effects, centred
+baseline QTcF as a covariate, and correlated subject-level random intercept
+and concentration slope. The model-predicted placebo-corrected change from
+baseline is
+
+DeltaDeltaQTcF = alpha + theta * CONC.
+
+For each study the authors fitted a two-analyte model and two single-analyte
+models and selected by AIC. Supplementary Table S2 prints the treatment-specific
+intercept `alpha` and slope `theta` for the four single-analyte models; the
+two-analyte models are not reported numerically. Each single-analyte model is
+packaged as its own file:
+
+| Model file | Analyte | Concentration column | Selected by AIC |
+|------------|---------|----------------------|-----------------|
+| `Darpo_2026_cisCeftibuten_QTcF` | cis-ceftibuten | `CP_CEFTIBUTEN_CIS_MGL` (mg/L) | no (presented for clinical relevance) |
+| `Darpo_2026_transCeftibuten_QTcF` | trans-ceftibuten | `CP_CEFTIBUTEN_TRANS_NGML` (ng/mL) | yes (primary ceftibuten model) |
+| `Darpo_2026_ledaborbactam_QTcF` | ledaborbactam (active drug) | `CP_LEDABORBACTAM_NGML` (ng/mL) | not stated |
+| `Darpo_2026_ledaborbactamEtzadroxil_QTcF` | ledaborbactam etzadroxil (prodrug) | `CP_LEDABORBACTAM_ETZADROXIL_NGML` (ng/mL) | not stated |
+
+Each concentration column carries the units in which the paper prints its
+slope, so no rescaling happens inside the models. All four are PD-only: the
+paper reports the pharmacokinetics only descriptively, and the user supplies
+the plasma concentration. The output `QTcF` is DeltaDeltaQTcF (ms) for an
+actively treated subject.
+
+# Population
+
+```{r population}
+pops <- lapply(
+  c(
+    ceftibuten = "Darpo_2026_cisCeftibuten_QTcF",
+    ledaborbactam = "Darpo_2026_ledaborbactam_QTcF"
+  ),
+  function(m) readModelDb(m)()$population
+)
+str(lapply(pops, `[`, c("n_subjects", "age_range", "sex_female_pct", "dose_range")))
+```
+
+The ceftibuten study randomised 36 healthy adults 3:1 to ceftibuten (9 per dose
+level) or placebo (3 per dose level); all were evaluable. The ledaborbactam
+etzadroxil study randomised 48 healthy adults 3:1 (6 active and 2 placebo per
+dose level); one actively treated participant without a pre-dose ECG was
+excluded, leaving 47 (35 active, 12 placebo). Supplementary Table S1 gives the
+demographics: mean age 24-34 years, 56-67% women, BMI 23-27 kg/m^2. Baseline
+QTcF means were 401.7-406.6 ms (ceftibuten study) and 388.4-409.7 ms
+(ledaborbactam etzadroxil study).
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Model equation and DeltaDeltaQTcF definition | linear in concentration | Supplementary Information 'Model details' |
+| cis-ceftibuten `e0`, `slope` | -0.33 ms; -0.11 ms per mg/L | Table S2, column 'Cis-ceftibuten' |
+| trans-ceftibuten `e0`, `slope` | -0.59 ms; -0.0016 ms per ug/L | Table S2, column 'Trans-ceftibuten' |
+| ledaborbactam `e0`, `slope` | 2.46 ms; -0.00019 ms per ng/mL | Table S2, column 'Ledaborbactam' |
+| ledaborbactam etzadroxil `e0`, `slope` | 1.79 ms; 0.00031 ms per ng/mL | Table S2, column 'Ledaborbactam etzadroxil' |
+| Geometric-mean Cmax per dose | see gate below | Results 'PK profile'; Table S2 |
+| Predicted DeltaDeltaQTcF at geometric-mean Cmax | see gate below | Table S2 |
+| Random effects, residual error, time effects, gamma | not reported | typical-value models, `addSd = fixed(0)` |
+
+```{r load-models}
+models <- c(
+  cis = "Darpo_2026_cisCeftibuten_QTcF",
+  trans = "Darpo_2026_transCeftibuten_QTcF",
+  led = "Darpo_2026_ledaborbactam_QTcF",
+  etz = "Darpo_2026_ledaborbactamEtzadroxil_QTcF"
+)
+conc_col <- c(
+  cis = "CP_CEFTIBUTEN_CIS_MGL",
+  trans = "CP_CEFTIBUTEN_TRANS_NGML",
+  led = "CP_LEDABORBACTAM_NGML",
+  etz = "CP_LEDABORBACTAM_ETZADROXIL_NGML"
+)
+mods <- lapply(models, readModelDb)
+
+# Typical-value DeltaDeltaQTcF at a vector of concentrations. The models are
+# algebraic in the concentration column, so each concentration is one
+# observation row at its own solver time.
+predict_ddqtcf <- function(key, conc) {
+  ev <- data.frame(id = 1L, time = seq_along(conc), evid = 0L, amt = 0)
+  ev[[conc_col[[key]]]] <- conc
+  out <- as.data.frame(rxode2::rxSolve(mods[[key]], events = ev))
+  stopifnot(nrow(out) == length(conc), !anyNA(out$QTcF))
+  out$QTcF
+}
+```
+
+# Virtual cohort
+
+No virtual cohort is simulated. The paper reports neither the random-effect
+covariance nor the residual variance, so the packaged models are typical-value
+models and a stochastic cohort would add no information. The validation below
+evaluates the models at the concentrations the paper reports.
+
+# Simulation and validation gate: Table S2
+
+Supplementary Table S2 prints the model-predicted DeltaDeltaQTcF at the
+dose-specific geometric-mean Cmax for each analyte. The Cmax values are those
+of Results 'PK profile' (ug/mL), converted to each model's column units. This
+is a deterministic gate with no free parameter: the only admissible difference
+is rounding of the printed slope (half a unit in its last printed digit, times
+the concentration), of the printed Cmax (half a unit in its last printed digit,
+times the slope), of the printed intercept (0.005 ms) and of the printed
+prediction (0.005 ms).
+
+```{r tableS2-gate}
+tableS2 <- data.frame(
+  key = c("cis", "cis", "cis", "trans", "trans", "trans", "led", "led", "etz", "etz"),
+  dose_mg = c(400, 800, 1200, 400, 800, 1200, 800, 1000, 800, 1000),
+  cmax_ugml = c(16.9, 27.5, 35.8, 0.8, 1.5, 1.8, 24.0, 26.5, 1.16, 1.84),
+  paper = c(-2.16, -3.30, -4.19, -1.81, -2.94, -3.43, -2.06, -2.53, 2.18, 2.25)
+)
+# ug/mL -> column units: mg/L for cis (x1), ng/mL for the others (x1000)
+unit_factor <- c(cis = 1, trans = 1000, led = 1000, etz = 1000)
+# half a unit in the last printed digit of each slope
+slope_round <- c(cis = 0.005, trans = 0.00005, led = 0.000005, etz = 0.000005)
+slope <- c(cis = -0.11, trans = -0.0016, led = -0.00019, etz = 0.00031)
+# half a unit in the last printed digit of each Cmax, in column units
+cmax_round <- c(cis = 0.05, trans = 50, led = 50, etz = 5)
+
+gate <- tableS2 |>
+  mutate(
+    conc = cmax_ugml * unit_factor[key],
+    model = mapply(predict_ddqtcf, key, conc),
+    diff = model - paper,
+    tolerance = slope_round[key] * conc + abs(slope[key]) * cmax_round[key] + 0.005 + 0.005
+  )
+
+gate |>
+  mutate(
+    Analyte = c(cis = "cis-ceftibuten", trans = "trans-ceftibuten",
+                led = "ledaborbactam", etz = "ledaborbactam etzadroxil")[key],
+    across(c(model, diff, tolerance), \(x) round(x, 3))
+  ) |>
+  select(Analyte, dose_mg, conc, paper, model, diff, tolerance) |>
+  rename(
+    "Dose (mg)" = dose_mg, "Concentration (column units)" = conc,
+    "Paper (ms)" = paper, "Packaged model (ms)" = model,
+    "Difference (ms)" = diff, "Rounding tolerance (ms)" = tolerance
+  ) |>
+  knitr::kable(caption = "Replicates the predicted DeltaDeltaQTcF row of Supplementary Table S2 of Darpo 2026.")
+
+ok <- gate$key != "etz"
+stopifnot(all(abs(gate$diff[ok]) <= gate$tolerance[ok]))
+```
+
+The cis-ceftibuten, trans-ceftibuten and ledaborbactam predictions all agree
+with the paper within the rounding of the printed slope, Cmax and intercept.
+
+The two ledaborbactam etzadroxil rows do not. With the printed intercept and
+slope, the prediction at the printed Cmax is 2.15 ms at 800 mg (paper 2.18) and
+2.36 ms at 1000 mg (paper 2.25), and no single slope within the rounding of
+0.00031 reproduces both, even allowing for the rounding of the printed Cmax.
+Reproducing the printed predictions with the printed
+parameters requires concentrations of about 1260 and 1480 ng/mL rather than the
+1160 and 1840 ng/mL geometric means of Results 'PK profile', so the table most
+likely evaluated the prodrug model at concentrations other than those
+geometric means; the paper does not say which. The packaged model keeps the
+printed intercept and slope. The discrepancy is at most 0.11 ms, which is
+immaterial for a QTc assessment, and the check below bounds it.
+
+```{r etz-bound}
+etz <- subset(gate, key == "etz")
+implied_conc <- (etz$paper - 1.79) / 0.00031
+knitr::kable(
+  data.frame(
+    "Dose (mg)" = etz$dose_mg,
+    "Printed Cmax (ng/mL)" = etz$conc,
+    "Concentration implied by the printed prediction (ng/mL)" = round(implied_conc),
+    check.names = FALSE
+  ),
+  caption = "Ledaborbactam etzadroxil: concentrations at which the packaged model returns the Table S2 predictions."
+)
+stopifnot(all(abs(etz$diff) < 0.15))
+```
+
+# Replicate published figures
+
+## Figures 4c-d and 5c-d -- model-predicted DeltaDeltaQTcF against concentration
+
+The red solid lines of Figures 4c-d and 5c-d are the model-predicted mean
+DeltaDeltaQTcF over the observed concentration range. The plot below draws the
+packaged typical-value line for each analyte from zero to the highest
+concentration at which the paper excluded an effect above 10 ms (Table S2),
+with the Table S2 predictions as points. The 90% confidence bands of the
+figures need the covariance of the intercept and slope estimates, which the
+paper does not print, so they are not reproduced.
+
+```{r figure-lines, fig.width = 8, fig.height = 6}
+upper_ugml <- c(cis = 44, trans = 2.2, led = 30.3, etz = 2.6)
+analyte_lab <- c(
+  cis = "cis-ceftibuten (mg/L)", trans = "trans-ceftibuten (ng/mL)",
+  led = "ledaborbactam (ng/mL)", etz = "ledaborbactam etzadroxil (ng/mL)"
+)
+lines <- bind_rows(lapply(names(models), function(k) {
+  conc <- seq(0, upper_ugml[[k]] * unit_factor[[k]], length.out = 101)
+  data.frame(key = k, conc = conc, QTcF = predict_ddqtcf(k, conc))
+}))
+lines$panel <- analyte_lab[lines$key]
+gate$panel <- analyte_lab[gate$key]
+
+ggplot(lines, aes(conc, QTcF)) +
+  geom_line(colour = "firebrick") +
+  geom_point(data = gate, aes(conc, paper), shape = 21, fill = "white") +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey50") +
+  geom_hline(yintercept = 0, colour = "grey80") +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Plasma concentration (column units)",
+    y = "Typical DeltaDeltaQTcF (ms)",
+    caption = "Points: Table S2 predictions at the geometric-mean Cmax. Dashed line: 10 ms threshold."
+  ) +
+  theme_bw()
+```
+
+Over every range the typical prediction stays far below the 10 ms threshold:
+
+```{r range-summary}
+lines |>
+  group_by(key) |>
+  summarise(
+    upper_conc = max(conc),
+    pred_at_upper = QTcF[which.max(conc)],
+    max_pred = max(QTcF)
+  ) |>
+  mutate(Analyte = analyte_lab[key]) |>
+  select(Analyte, upper_conc, pred_at_upper, max_pred) |>
+  rename(
+    "Highest concentration with > 10 ms excluded" = upper_conc,
+    "DeltaDeltaQTcF there (ms)" = pred_at_upper,
+    "Largest DeltaDeltaQTcF on the range (ms)" = max_pred
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(max(lines$QTcF) < 3)
+```
+
+# PKNCA validation
+
+Not applicable. The packaged models are PD-only concentration-effect models
+with no dosing compartment or PK states, so there is no simulated
+concentration-time profile on which to run NCA. The paper's descriptive
+exposure (geometric-mean Cmax per dose group, Results 'PK profile') is used in
+the gate above and recorded in each model's covariate notes.
+
+# Assumptions and deviations
+
+- **Typical-value models.** The fitted models include a subject-level random
+  intercept and random slope with an unstructured covariance and a residual
+  variance, none of which is reported. No etas are declared and the additive
+  residual SD is `fixed(0)`. Simulations therefore reproduce the typical
+  (population mean) DeltaDeltaQTcF only.
+- **Time effects and baseline QTcF are not represented.** The nominal-time
+  effects `beta_k` and the centred-baseline coefficient `gamma` are not
+  printed. They cancel in the paper's placebo-corrected prediction
+  DeltaDeltaQTcF = alpha + theta * CONC, which is what the packaged models
+  return; the change from baseline DeltaQTcF itself cannot be reconstructed.
+- **Output applies to actively treated subjects.** The intercept `e0` is the
+  treatment effect `alpha`; for a placebo subject DeltaDeltaQTcF is zero by
+  definition, and the model should not be evaluated with the concentration set
+  to zero to represent placebo.
+- **Two-analyte models not packaged.** The full models with both ceftibuten
+  isomers, and with ledaborbactam and its prodrug together, were fitted but
+  not reported numerically; only the four single-analyte models are packaged.
+  The paper selected trans-ceftibuten as the primary ceftibuten model by AIC
+  and does not state which ledaborbactam model was selected.
+- **Ledaborbactam etzadroxil Table S2 predictions.** As shown above, the
+  printed prodrug predictions at 800 and 1000 mg are not reproduced by the
+  printed parameters at the printed geometric-mean Cmax (differences of
+  -0.03 and +0.11 ms). The printed parameters are kept unchanged.
+- **Concentration units.** trans-ceftibuten's slope is printed in ms per ug/L;
+  the column `CP_CEFTIBUTEN_TRANS_NGML` is in ng/mL, which is the same unit.
+  cis-ceftibuten's column is in mg/L (= ug/mL).
+- **Errata.** One correction has been published (J Antimicrob Chemother
+  2027;82(1):dkag428, doi:10.1093/jac/dkag428). It corrects only the legend
+  key of Figure 1b (heart rate after ledaborbactam etzadroxil) and changes no
+  value used by these models (checked 2026-12-30).

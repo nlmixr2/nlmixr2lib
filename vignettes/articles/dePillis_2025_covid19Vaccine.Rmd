@@ -74,7 +74,7 @@ from the Monolix structural model the authors deposited with the paper.
 | NLME | `d/dt(depot_antigen) = u(t) - k1 V / (k2 + V)`, `V(0) = 0` | -- | Eq. 6; dose as a 1-day unit pulse per the deposited model (`Tk0 = 1`, `p = 1`) |
 | NLME | `vmax` (k1) | 10 mL/day (fixed) | Deposited `4ParamModel.txt` |
 | NLME | `km` (k2) | 50 mL (fixed) | Deposited `4ParamModel.txt` |
-| NLME | `r1`, `r2`, `r3`, `r4` typical (naive, mRNA-1273) | 0.089, 0.028, 0.002, 0.010 | Table 3 r10, r20, r30, r40 |
+| NLME | `r1`, `kprod_neutralizing_antibody_boost`, `kgrow_neutralizing_antibody`, `kdeg_neutralizing_antibody_logistic` typical (naive, mRNA-1273) | 0.089, 0.028, 0.002, 0.010 | Table 3 r10, r20, r30, r40 |
 | NLME | A0 typical (naive) | 0.00003 | Table 3 A00 |
 | NLME | Convalesced effects on logit r1, r2, r3, r4, A0 | -3.670, -5.860, -1.440, -2.100, 16.500 | Table 3 beta11, beta21, beta31, beta41, beta01 |
 | NLME | BNT162b2 effects on logit r1, r2, r3 | -0.905, 1.760, -0.862 | Table 3 beta12, beta22, beta32 |
@@ -215,14 +215,14 @@ sim <- rxode2::rxSolve(nlme, ev_coh, returnType = "data.frame") |>
 
 ```{r fig3-compare}
 indiv <- sim |>
-  distinct(id, SARS_SEROPOS, kin_neutralizing_antibody, r2, r3, r4, nab0) |>
+  distinct(id, SARS_SEROPOS, kin_neutralizing_antibody, kprod_neutralizing_antibody_boost, kgrow_neutralizing_antibody, kdeg_neutralizing_antibody_logistic, rbase_neutralizing_antibody) |>
   mutate(group = ifelse(SARS_SEROPOS == 1, "Convalesced", "Naive")) |>
-  pivot_longer(c(nab0, kin_neutralizing_antibody, r2, r3, r4), names_to = "parameter", values_to = "value") |>
+  pivot_longer(c(rbase_neutralizing_antibody, kin_neutralizing_antibody, kprod_neutralizing_antibody_boost, kgrow_neutralizing_antibody, kdeg_neutralizing_antibody_logistic), names_to = "parameter", values_to = "value") |>
   mutate(logit_value = qlogis(value))
 
 fig3_ref <- data.frame(
   group = rep(c("Naive", "Convalesced"), each = 5),
-  parameter = rep(c("nab0", "kin_neutralizing_antibody", "r2", "r3", "r4"), 2),
+  parameter = rep(c("rbase_neutralizing_antibody", "kin_neutralizing_antibody", "kprod_neutralizing_antibody_boost", "kgrow_neutralizing_antibody", "kdeg_neutralizing_antibody_logistic"), 2),
   fig3_median = c(-10.5, -2.9, -2.3, -7.0, -4.6, 7.0, -6.3, -8.7, -8.2, -6.65)
 )
 
@@ -230,8 +230,8 @@ th <- nlme$theta
 iiv_sd <- sqrt(diag(nlme$omega))
 typical_logit <- function(parameter, seropos, tozinameran) {
   base <- th[[paste0("logit", parameter)]]
-  e_c <- th[[paste0("e_sars_seropos_", parameter)]]
-  e_d_name <- paste0("e_trt_tozinameran_", parameter)
+  e_c <- th[[paste0("cov_sars_seropos_", parameter)]]
+  e_d_name <- paste0("cov_trt_tozinameran_", parameter)
   e_d <- if (e_d_name %in% names(th)) th[[e_d_name]] else 0
   base + e_c * seropos + e_d * tozinameran
 }

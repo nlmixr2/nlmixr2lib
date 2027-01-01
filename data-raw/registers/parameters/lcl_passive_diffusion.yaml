@@ -1,0 +1,43 @@
+names:
+- lcl_passive_diffusion
+- cl_passive_diffusion
+type: log-transformed-pk
+role: 'Log-transformed (`lcl_passive_diffusion`) and bare (`cl_passive_diffusion`)
+  non-saturable passive-diffusion cellular uptake clearance in an in-vitro transporter
+  uptake assay, sitting beside a saturable Michaelis-Menten uptake term:
+  `v_uptake = vmax * S / (km + S) + cl_passive_diffusion * S` (Hirano et al. 2004
+  formulation). Expressed per cell count (uL/min per 10^6 cells, or per mg cellular
+  protein), NOT per whole subject, so it must not be pooled or confused with a
+  whole-body or organ-level clearance.'
+source_aliases:
+- alias: Pdif
+  note: '`Pdif` -- Bauer 2018 Figure 5c panel annotation (`0.103 +/- 0.030 uL/min/10^6
+    cells`) and Supplementary Methods Eq. 1 ("non-saturable uptake clearance").'
+  from: bullet
+- alias: P_dif
+  note: '`P_dif` -- Bauer 2018 Supplementary Methods Eq. 1 (citing Hirano et al.
+    2004, J Pharmacol Exp Ther 311:139-146).'
+  from: bullet
+example_models:
+- Bauer_2018_erlotinib_oatp2b1_invitro.R
+notes: 'Ratified 2026-12-29 under the base-stem reuse ruling: because `P_dif` is an
+  uptake clearance (volume per time per 10^6 cells, where multiplying uL/min/10^6
+  cells by substrate concentration in uM = pmol/uL yields velocity in pmol/min/10^6
+  cells), it shares the canonical `lcl` stem with a qualifying suffix rather than
+  introducing an isolated `pdif` abbreviation. Two load-bearing distinctions from
+  other `lcl_*` entries: (1) units are cellular (per 10^6 cells or per mg protein),
+  not whole-body or organ-scaled; and (2) it specifically represents the linear,
+  NON-SATURABLE passive-diffusion component sitting in parallel with a saturable
+  carrier-mediated uptake arm (`vmax`, `km`), rather than total uptake clearance or
+  in-vivo membrane permeability (`lperm_cells`, `perm_skin`, `lclin_<tissue>`).'
+former_names:
+- name: ldcot
+  now: lcl_passive_diffusion
+  models: 1
+  step: short-names
+- name: p_clint_pd
+  now: cl_passive_diffusion_hepatic_perpetrator
+  models: 1
+  step: short-stems
+gloss: canonical non-saturable passive-diffusion cellular uptake clearance
+section: Log-transformed structural PK parameters

@@ -208,7 +208,7 @@ Kim_2026_midazolam_ecmo <- function() {
     # 1-OH-midazolam (metabolite) disposition -- Table 1, 'On ECMO
     # Support' column. Two compartments; CL_1-OH is the terminal
     # elimination. Its typical value applies at the reference ECMO
-    # flow rate (see e_q_ecmo_cl_1ohm below).
+    # flow rate (see cov_q_ecmo_cl_1ohm below).
     # ================================================================
     lcl_1ohm <- log(49.7)
     label("1-OH-midazolam clearance at the reference ECMO flow rate (L/h)")  # Table 1 On ECMO: CL_1-OH MDZ = 49.7 L/h (RSE 14.7%; bootstrap 35.06-63.77)
@@ -235,7 +235,7 @@ Kim_2026_midazolam_ecmo <- function() {
     #   predicted 1.000 1.158 1.316 1.474 1.631
     #   published 1.00  1.16  1.34  1.47  1.63
     # ================================================================
-    e_q_ecmo_cl_1ohm <- 0.336
+    cov_q_ecmo_cl_1ohm <- 0.336
     label("ECMO flow-rate proportional coefficient on 1-OH-midazolam CL (unitless)")  # Table 1 On ECMO: theta ECMO flow rate on CL1-OH MDZ = 0.336 (RSE 93.5%; bootstrap 0.30-0.51)
 
     # ================================================================
@@ -282,7 +282,7 @@ Kim_2026_midazolam_ecmo <- function() {
     # ------------------------------------------------------------
     # Reference ECMO flow rate for the covariate centering.
     # FIGURE-DERIVED, not paper-reported: back-solved from Fig. 1A
-    # (see ini() comment on e_q_ecmo_cl_1ohm).
+    # (see ini() comment on cov_q_ecmo_cl_1ohm).
     # ------------------------------------------------------------
     q_ecmo_ref <- 2.7   # L/min
 
@@ -299,7 +299,7 @@ Kim_2026_midazolam_ecmo <- function() {
     # rate acts only on the metabolite's clearance; nothing in the
     # parent's disposition depends on flow.
     # ------------------------------------------------------------
-    ecmo_factor <- 1 + e_q_ecmo_cl_1ohm * (Q_ECMO - q_ecmo_ref) / q_ecmo_ref
+    ecmo_factor <- 1 + cov_q_ecmo_cl_1ohm * (Q_ECMO - q_ecmo_ref) / q_ecmo_ref
     cl_1ohm <- exp(lcl_1ohm + etalcl_1ohm) * ecmo_factor
     vc_1ohm <- exp(lvc_1ohm + etalvc_1ohm)
     vp_1ohm <- exp(lvp_1ohm)

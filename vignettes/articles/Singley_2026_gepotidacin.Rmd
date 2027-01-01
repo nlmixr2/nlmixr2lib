@@ -75,7 +75,7 @@ each model records these facts, e.g.
 | `lka` (Ka at 2.7 mg) | 0.886 /h | Table S1 'Kapop' |
 | `lcl` (CL) | 0.101 L/h | Table S1 'CLpop' |
 | `lvc` (V) | 0.018 L | Table S1 'Vpop' |
-| `e_dose_ka` | -0.437 | Table S1 'Dose effect on Kapop'; Figure S1 'Deff' |
+| `cov_dose_ka` | -0.437 | Table S1 'Dose effect on Kapop'; Figure S1 'Deff' |
 | Ka dose dependence | `Ka = Kapop * (Dose/2.7)^Deff * exp(eta)` | Figure S1 equation |
 | `etalcl` | 38.9% CV | Table S1 'IIV on CL' |
 | `etalka` | 20.3% CV (variance 0.04) | Table S1 'IIV on Ka'; Figure S1 |
@@ -537,7 +537,7 @@ stopifnot(all(abs(sm / sp - 1) < 0.12))
 ## fAUC/MIC through the coupled PK/PD models
 
 Each PK/PD model integrates the free concentration of the typical PK over the
-first 24 h (`fauc_0_24`), divides by the isolate MIC (`fauc_mic`), and
+first 24 h (`auc_0_24_unbound`), divides by the isolate MIC (`aucmic_unbound`), and
 evaluates the Imax model at t = 24 h. The dose-ranging regimens of the efficacy
 studies are simulated below through the two pooled models; every per-isolate
 curve uses the pooled model of its species with that isolate's E0, Imax, IC50
@@ -564,24 +564,24 @@ sim_pd <- dplyr::bind_rows(lapply(c("Ecoli", "Kpneumoniae"), function(sp) {
   rxode2::rxSolve(mod, events = ev, params = prm) |>
     as.data.frame() |>
     dplyr::filter(time == 24) |>
-    dplyr::select(id, fauc_0_24, fauc_mic, dlog10cfu, log_cfu)
+    dplyr::select(id, auc_0_24_unbound, aucmic_unbound, dlog10cfu, log_cfu)
 })) |>
   dplyr::left_join(pd_grid, by = "id")
 
 # The coupled models reproduce Table S2's fAUC0-24 (deterministic; same check as
 # above, now through the PK/PD files).
 chk_auc <- sim_pd |>
-  dplyr::distinct(dose_mgkg, fauc_0_24) |>
+  dplyr::distinct(dose_mgkg, auc_0_24_unbound) |>
   dplyr::left_join(
     published_s2 |> dplyr::mutate(dose_mgkg = as.numeric(treatment)),
     by = "dose_mgkg"
   ) |>
   dplyr::filter(dose_mgkg >= 12.5)
-stopifnot(all(abs(chk_auc$fauc_0_24 / chk_auc$auclast - 1) < 0.05))
+stopifnot(all(abs(chk_auc$auc_0_24_unbound / chk_auc$auclast - 1) < 0.05))
 
 # The simulated 24 h change matches the closed-form Imax equation.
 stopifnot(all(abs(sim_pd$dlog10cfu -
-  (sim_pd$e0 - sim_pd$imax * sim_pd$fauc_mic / (sim_pd$ic50 + sim_pd$fauc_mic))) < 1e-6))
+  (sim_pd$e0 - sim_pd$imax * sim_pd$aucmic_unbound / (sim_pd$ic50 + sim_pd$aucmic_unbound))) < 1e-6))
 
 curve_x <- 10^seq(-1.5, 3, length.out = 200)
 curves <- pd_grid |>
@@ -598,7 +598,7 @@ ggplot() +
   geom_line(data = dplyr::filter(curves, pooled), aes(x, effect), linewidth = 1) +
   geom_point(
     data = dplyr::filter(sim_pd, !grepl("^pooled", isolate)),
-    aes(fauc_mic, dlog10cfu, colour = isolate), size = 0.8
+    aes(aucmic_unbound, dlog10cfu, colour = isolate), size = 0.8
   ) +
   facet_wrap(~species, ncol = 1) +
   scale_x_log10() +
@@ -621,10 +621,10 @@ ev <- dplyr::bind_rows(lapply(seq_along(pd_doses), function(i) {
 rxode2::rxSolve(mod, events = ev, keep = "dose_mgkg") |>
   as.data.frame() |>
   dplyr::filter(time == 24) |>
-  dplyr::select(dose_mgkg, fauc_0_24, fauc_mic, dlog10cfu, log_cfu) |>
+  dplyr::select(dose_mgkg, auc_0_24_unbound, aucmic_unbound, dlog10cfu, log_cfu) |>
   dplyr::rename(
-    "Dose (mg/kg q6h)" = dose_mgkg, "fAUC0-24 (ug*h/mL)" = fauc_0_24,
-    "fAUC0-24/MIC" = fauc_mic, "Change (log10 CFU)" = dlog10cfu,
+    "Dose (mg/kg q6h)" = dose_mgkg, "fAUC0-24 (ug*h/mL)" = auc_0_24_unbound,
+    "fAUC0-24/MIC" = aucmic_unbound, "Change (log10 CFU)" = dlog10cfu,
     "Burden at 24 h (log10 CFU)" = log_cfu
   ) |>
   knitr::kable(digits = 2, caption = "E. coli ATCC 25922 (MIC 1 ug/mL): predicted 24 h response by dose.")

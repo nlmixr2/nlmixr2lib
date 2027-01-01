@@ -65,14 +65,14 @@ Wu_2012_sirolimus <- function() {
     # are amounts in mg per the same Table 1 caption and equation text).
     # Reading Vm as 4.56 mg/h gives sensible absorption kinetics across the
     # 1-60 mg dose range (saturation onset near Km = 13.8 mg).
-    lvmax <- log(4.56); label("Maximum oral absorption rate Vm (mg/h)")  # Table 1 NONMEM Vm = 4.56 (37.7% RSE); units inferred from equation mass balance (paper unit print is inconsistent)
-    lkm   <- log(13.8); label("Amount in intestinal lumen at 50% of Vm (mg)")  # Table 1 NONMEM Km = 13.8 mg (50.3% RSE)
+    lvmax_absorption <- log(4.56); label("Maximum oral absorption rate Vm (mg/h)")  # Table 1 NONMEM Vm = 4.56 (37.7% RSE); units inferred from equation mass balance (paper unit print is inconsistent)
+    lkm_absorption   <- log(13.8); label("Amount in intestinal lumen at 50% of Vm (mg)")  # Table 1 NONMEM Km = 13.8 mg (50.3% RSE)
 
     # Covariate effect: CL1/F = th1 * (35.1 / HCT)^th2. Reference hematocrit is
     # the population median 35.1% (Table 1 footnote). Positive exponent means
     # CL DECREASES with INCREASING hematocrit (Discussion: HCT 35.1 -> 44.7
     # drops CL from 12.9 to 12.4 L/h, ~4% change).
-    e_hct_cl <- 0.14; label("Power exponent on (35.1/HCT) for CL1/F (unitless)")  # Table 1 NONMEM theta2 = 0.14 (55.4% RSE)
+    cov_hct_cl <- 0.14; label("Power exponent on (35.1/HCT) for CL1/F (unitless)")  # Table 1 NONMEM theta2 = 0.14 (55.4% RSE)
 
     # IIV - Wu 2012 Methods "Eq. 1: P_ij = PTV_j * exp(eta_ij)" (log-normal).
     # Table 1 reports IIV as a percentage; converted via omega^2 = log(1 + CV^2).
@@ -95,12 +95,12 @@ Wu_2012_sirolimus <- function() {
   model({
     # Individual PK parameters (apparent values; F folded into CL/V).
     # Hematocrit centered on the population median 35.1%.
-    cl   <- exp(lcl + etalcl) * (35.1 / HCT)^e_hct_cl
+    cl   <- exp(lcl + etalcl) * (35.1 / HCT)^cov_hct_cl
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)
-    vmax <- exp(lvmax)
-    km   <- exp(lkm)
+    vmax_absorption <- exp(lvmax_absorption)
+    km_absorption   <- exp(lkm_absorption)
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -109,8 +109,8 @@ Wu_2012_sirolimus <- function() {
     # Wu 2012 ODE system (Results, page 2). depot = A1 (intestinal lumen,
     # amount in mg), central = A2 (apparent central, mg), peripheral1 = A3
     # (apparent peripheral, mg). Initial dose enters depot.
-    d/dt(depot)       <- -vmax * depot / (km + depot)
-    d/dt(central)     <-  vmax * depot / (km + depot) - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot)       <- -vmax_absorption * depot / (km_absorption + depot)
+    d/dt(central)     <-  vmax_absorption * depot / (km_absorption + depot) - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                                                k12 * central - k21 * peripheral1
 
     # Concentration: A2 (mg) / V1 (L) = mg/L; * 1000 -> ng/mL (paper unit

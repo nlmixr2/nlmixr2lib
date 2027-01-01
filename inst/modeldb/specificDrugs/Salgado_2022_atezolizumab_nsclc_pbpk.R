@@ -40,7 +40,7 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
       specimen = "tumor",
       verified = TRUE
     ),
-    total_target_tumor = list(
+    target_tumor_total = list(
       analyte = "PD-L1 (total: free + antibody-bound)",
       units = "nM",
       specimen = "tumor",
@@ -52,7 +52,7 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target_lnode = list(
+    target_lnode_total = list(
       analyte = "PD-L1 (total: free + antibody-bound)",
       units = "nM",
       specimen = "tissue",
@@ -63,9 +63,9 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
   # Total-target concentration states in the tumor and the TDLN (Salgado
   # 2022 Eqs. A3 and A5, R_T,PT and R_T,TDLN); the registered location
   # suffixes for target states do not include a tumor or a lymph node.
-  paper_specific_compartments <- c("total_target_tumor", "total_target_lnode")
+  paper_specific_compartments <- c("target_tumor_total", "target_lnode_total")
   paper_specific_parameters <- c(
-    "dln",
+    "pow_fcrn_bound_fraction",
     "f_fcrn_base",
     "r0_lnode",
     "r0_tumor"
@@ -97,10 +97,10 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
     # for calibrating each organ-specific tumor model ... (sigma_V, R01,
     # R02, Kd, dln, CLp)'. No standard errors are reported.
     lcl <- log(0.0083); label("Systemic antibody clearance from plasma CLp (L/h)") # Table 2 row 'NSCLC [23]' CLp = 0.0083 L/h
-    sigma_v <- 0.80; label("Tumor vascular reflection coefficient sigma_V (unitless)") # Table 1 row 'NSCLC [23]' sigma_V = 0.80
+    reflection_vascular <- 0.80; label("Tumor vascular reflection coefficient sigma_V (unitless)") # Table 1 row 'NSCLC [23]' sigma_V = 0.80
     r0_tumor <- 7; label("Baseline target concentration in the primary-tumor interstitium R01 (nM)") # Table 2 row 'NSCLC [23]' R01 = 7 nM
     r0_lnode <- 7; label("Baseline target concentration in the TDLN interstitium R02 (nM)") # Table 2 row 'NSCLC [23]' R02 = 7 nM
-    dln <- 21; label("Shape factor for the tumor-to-TDLN lymphatic distance in the FcRn-salvage fraction (unitless)") # Table 2 row 'NSCLC [23]' dln = 21; derivation in Appendix B
+    pow_fcrn_bound_fraction <- 21; label("Shape factor for the tumor-to-TDLN lymphatic distance in the FcRn-salvage fraction (unitless)") # Table 2 row 'NSCLC [23]' dln = 21; derivation in Appendix B
 
     # Antibody-specific literature parameters (Table 2 footnote references)
     kd <- fixed(0.43); label("Equilibrium dissociation constant of the antibody for its target Kd (nM)") # Table 2 row 'NSCLC [23]' Kd = 0.43 nM (literature, refs 30-32)
@@ -112,7 +112,7 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
     v_isf_tumor <- fixed(0.175); label("Primary-tumor interstitial fluid volume VISF,PT, 20% of organ volume (L)") # Table 1 row 'NSCLC [23]' VISF,PT = 0.175 L (footnote b)
 
     # Parameters shared by every organ system (Table 1 and Table 2 footnotes)
-    sigma_l <- fixed(0.2); label("Lymphatic reflection coefficient sigma_L (unitless)") # Table 1 footnote: sigma_L = 0.2 (ref 27)
+    reflection_lymph <- fixed(0.2); label("Lymphatic reflection coefficient sigma_L (unitless)") # Table 1 footnote: sigma_L = 0.2 (ref 27)
     q_tumor_lymph_node <- fixed(0.004); label("Afferent lymph flow from the tumor to the TDLN Laff (L/h)") # Table 1 footnote: Laff = 0.004 L/h (ref 28)
     q_lymph_node_plasma <- fixed(0.004); label("Efferent lymph flow from the TDLN to plasma Leff (L/h)") # Table 1 footnote: Leff = 0.004 L/h (ref 28)
     lv_lnode <- fixed(log(0.0000584)); label("TDLN interstitial fluid volume VISF,TDLN, 20% of an average lymph node (L)") # Table 1 footnote: VISF,TDLN = 0.0000584 L (ref 28)
@@ -152,14 +152,14 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
     # 4 * C * Kd)). When C - RT - Kd < 0 the printed form subtracts two
     # nearly equal numbers; the algebraically identical rationalized form
     # 2 * C * Kd / (sqrt(...) - (C - RT - Kd)) is used there instead.
-    b_tumor <- Ctumor - total_target_tumor - kd
+    b_tumor <- Ctumor - target_tumor_total - kd
     disc_tumor <- sqrt(b_tumor^2 + 4 * Ctumor * kd)
     if (b_tumor >= 0) {
       cf_tumor <- 0.5 * (b_tumor + disc_tumor)
     } else {
       cf_tumor <- 2 * Ctumor * kd / (disc_tumor - b_tumor)
     }
-    b_lnode <- Clnode - total_target_lnode - kd
+    b_lnode <- Clnode - target_lnode_total - kd
     disc_lnode <- sqrt(b_lnode^2 + 4 * Clnode * kd)
     if (b_lnode >= 0) {
       cf_lnode <- 0.5 * (b_lnode + disc_lnode)
@@ -168,33 +168,33 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
     }
 
     # Antibody-target complex concentrations (nM), Eqs. A8 and A9
-    complex_tumor <- total_target_tumor * cf_tumor / (kd + cf_tumor)
-    complex_lnode <- total_target_lnode * cf_lnode / (kd + cf_lnode)
+    complex_tumor <- target_tumor_total * cf_tumor / (kd + cf_tumor)
+    complex_lnode <- target_lnode_total * cf_lnode / (kd + cf_lnode)
 
     # Fraction of antibody surviving lymphatic transit through FcRn salvage,
     # Eq. A10 (FcRnb1 leaving the tumor, FcRnb2 leaving the TDLN)
-    fcrnb_tumor <- f_fcrn_base + (fcrn / (cf_tumor + kd_fcrn + fcrn))^dln
-    fcrnb_lnode <- f_fcrn_base + (fcrn / (cf_lnode + kd_fcrn + fcrn))^dln
+    fcrnb_tumor <- f_fcrn_base + (fcrn / (cf_tumor + kd_fcrn + fcrn))^pow_fcrn_bound_fraction
+    fcrnb_lnode <- f_fcrn_base + (fcrn / (cf_lnode + kd_fcrn + fcrn))^pow_fcrn_bound_fraction
 
     # Eq. A1: plasma (single tumor / TDLN channel; the sum over channels
     # applies only when metastases are added)
-    d/dt(central) <- -(1 - sigma_v) * q_lymph_organ * Cc - cl * Cc +
+    d/dt(central) <- -(1 - reflection_vascular) * q_lymph_organ * Cc - cl * Cc +
       q_lymph_node_plasma * cf_lnode * fcrnb_lnode
     # Eq. A2: total antibody in the primary-tumor interstitium
-    d/dt(is_tumor) <- (1 - sigma_v) * q_lymph_organ * Cc -
-      (1 - sigma_l) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
+    d/dt(is_tumor) <- (1 - reflection_vascular) * q_lymph_organ * Cc -
+      (1 - reflection_lymph) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
       kint * complex_tumor * v_isf_tumor
     # Eq. A3: total target in the primary tumor (IC = R01)
-    d/dt(total_target_tumor) <- ksyn_tumor -
-      kdeg * (total_target_tumor - complex_tumor) - kint * complex_tumor
-    total_target_tumor(0) <- r0_tumor
+    d/dt(target_tumor_total) <- ksyn_tumor -
+      kdeg * (target_tumor_total - complex_tumor) - kint * complex_tumor
+    target_tumor_total(0) <- r0_tumor
     # Eq. A4: total antibody in the TDLN interstitium
-    d/dt(lnode) <- (1 - sigma_l) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
+    d/dt(lnode) <- (1 - reflection_lymph) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
       q_lymph_node_plasma * cf_lnode * fcrnb_lnode - kint * complex_lnode * v_lnode
     # Eq. A5: total target in the TDLN (IC = R02)
-    d/dt(total_target_lnode) <- ksyn_lnode -
-      kdeg * (total_target_lnode - complex_lnode) - kint * complex_lnode
-    total_target_lnode(0) <- r0_lnode
+    d/dt(target_lnode_total) <- ksyn_lnode -
+      kdeg * (target_lnode_total - complex_lnode) - kint * complex_lnode
+    target_lnode_total(0) <- r0_lnode
 
     Cc ~ prop(propSd)
     Ctumor ~ prop(propSd_Ctumor)

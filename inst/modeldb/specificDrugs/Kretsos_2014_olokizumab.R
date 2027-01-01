@@ -53,7 +53,7 @@ Kretsos_2014_olokizumab <- function() {
     lvp      <- log(2.09);     label("Peripheral volume of distribution V2 (L)")                     # Kretsos 2014 Table 1 Final: V2 = 2.09 L (%RSE 8.37)
     lka      <- log(0.162);    label("SC first-order absorption rate ka (1/day)")                    # Kretsos 2014 Table 1 Final: ka = 0.162 day^-1 (%RSE 16.5)
     lfdepot  <- log(0.756);    label("SC bioavailability F (fraction)")                              # Kretsos 2014 Table 1 Final: F  = 75.6% (%RSE 4.81); held at 0.756 in the supplement PD NONMEM stream (F1=0.756) but estimated in the upstream PK fit
-    lendo    <- log(0.0741);   label("Endogenous anti-IL-6 baseline offset on observed OKZ (ug/mL)") # Kretsos 2014 Table 1 Final: endogenous anti-IL-6 = 0.0741 ug/mL (%RSE 6.94); paper Methods (p.6): "The effect of endogenous anti-IL-6 levels was included as an additive term in the error model"
+    lrbase_anti_il6_endogenous    <- log(0.0741);   label("Endogenous anti-IL-6 baseline offset on observed OKZ (ug/mL)") # Kretsos 2014 Table 1 Final: endogenous anti-IL-6 = 0.0741 ug/mL (%RSE 6.94); paper Methods (p.6): "The effect of endogenous anti-IL-6 levels was included as an additive term in the error model"
 
     # === Structural PD parameters (Kretsos 2014 Table 1, Final column) ===
     le0      <- log(3.32);     label("Baseline CRP E0 (ug/mL)")                                      # Kretsos 2014 Table 1 Final: baseline CRP = 3.32 ug/mL (%RSE 15.3)
@@ -72,7 +72,7 @@ Kretsos_2014_olokizumab <- function() {
     etalvc    ~ 0.0161    # CV 12.7% on log V1    -> (0.127)^2 = 0.0161; Kretsos 2014 Table 1 Final IIV on V1
     etalvp    ~ 0.1832    # CV 42.8% on log V2    -> (0.428)^2 = 0.1832; Kretsos 2014 Table 1 Final IIV on V2
     etalka    ~ 0.6823    # CV 82.6% on log ka    -> (0.826)^2 = 0.6823; Kretsos 2014 Table 1 Final IIV on ka
-    etalendo  ~ 0.1069    # CV 32.7% on log endo  -> (0.327)^2 = 0.1069; Kretsos 2014 Table 1 Final IIV on endogenous anti-IL-6
+    etalrbase_anti_il6_endogenous  ~ 0.1069    # CV 32.7% on log endo  -> (0.327)^2 = 0.1069; Kretsos 2014 Table 1 Final IIV on endogenous anti-IL-6
     etale0    ~ 1.0506    # CV 102.5% on log E0   -> (1.025)^2 = 1.0506; Kretsos 2014 Table 1 Final IIV on E0
     etalec50  ~ 0.6100    # CV 78.1% on log EC50  -> (0.781)^2 = 0.6100; Kretsos 2014 Table 1 Final IIV on EC50
     etahill ~ 1.0302    # CV 101.5% on log hill-> (1.015)^2 = 1.0302; Kretsos 2014 Table 1 Final IIV on hill
@@ -93,7 +93,7 @@ Kretsos_2014_olokizumab <- function() {
     vp      <- exp(lvp  + etalvp)
     ka      <- exp(lka  + etalka)
     fdepot  <- exp(lfdepot)                  # no IIV on F per Table 1
-    endo    <- exp(lendo + etalendo)         # per-subject endogenous anti-IL-6 baseline (additive offset on observed OKZ)
+    rbase_anti_il6_endogenous    <- exp(lrbase_anti_il6_endogenous + etalrbase_anti_il6_endogenous)         # per-subject endogenous anti-IL-6 baseline (additive offset on observed OKZ)
 
     # === Individual structural PD parameters ===
     e0      <- exp(le0    + etale0)
@@ -130,10 +130,11 @@ Kretsos_2014_olokizumab <- function() {
 
     # === Observations and error models ===
     # PK: observed OKZ = model concentration + per-subject endogenous anti-IL-6 offset (additive in the error model)
-    Cc  <- ccent + endo
+    Cc  <- ccent + rbase_anti_il6_endogenous
 
     # PD: CRP follows a sigmoid Imax suppression of the baseline driven by the effect compartment
-    crp <- e0 * (1 - emax * effect^hill_i / (ec50^hill_i + effect^hill_i))
+    # effect can dip just below zero in the solve, and a fractional hill_i then gives NaN.
+    crp <- e0 * (1 - emax * max(effect, 0)^hill_i / (ec50^hill_i + max(effect, 0)^hill_i))
 
     Cc  ~ prop(propSd)
     crp ~ prop(propSd_crp)

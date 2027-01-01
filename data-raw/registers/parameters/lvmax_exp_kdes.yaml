@@ -22,6 +22,11 @@ notes: Third member of the `_exp_kdes` role-token family after `cl_exp_kdes` and
   `vmax` as the value at t = 0. A model can carry `cl_exp_kdes` and `vmax_exp_kdes`
   together, as the founding example does, which is why the two decay constants must
   not share a name.
+former_names:
+- name: lkdes
+  now: lvmax_exp_kdes
+  models: 3
+  step: short-stems
 gloss: canonical log-transformed decay-rate constant of a time-varying Michaelis-Menten
   Vmax
 section: Log-transformed structural PK parameters

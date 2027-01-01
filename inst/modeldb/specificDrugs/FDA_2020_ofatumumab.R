@@ -31,7 +31,7 @@ FDA_2020_ofatumumab <- function() {
     depot = list(analyte = "ofatumumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "ofatumumab", units = "mg", specimen = "plasma", verified = TRUE),
-    total_target = list(analyte = "CD20 receptor", units = "mg/L", specimen = "not applicable", verified = TRUE)
+    target_total = list(analyte = "CD20 receptor", units = "mg/L", specimen = "not applicable", verified = TRUE)
   )
 
   covariateData <- list(
@@ -113,7 +113,7 @@ FDA_2020_ofatumumab <- function() {
     lq          <- log(0.0462);                label("Intercompartmental clearance Q at 70 kg (L/day)")                        # Table 2-1, p. 12
     lvc         <- log(2.8);                   label("Central volume of distribution Vc at 70 kg (L)")                         # Table 2-1, p. 12
     lvp         <- fixed(log(2.8));            label("Peripheral volume of distribution Vp (L)")                               # Table 2-1, p. 12 (fixed)
-    lkep        <- log(1.01);                  label("Complex elimination rate constant ke(P) at 70 kg with PFS (1/day)")      # Table 2-1, p. 12
+    lkint        <- log(1.01);                  label("Complex elimination rate constant ke(P) at 70 kg with PFS (1/day)")      # Table 2-1, p. 12
 
     # ---- TMDD-QSS receptor and binding parameters ---------------------------
     # R0, ksyn0, ksyn_inf, and KD are reported in nmol/L (or nmol/L/day) in
@@ -125,22 +125,22 @@ FDA_2020_ofatumumab <- function() {
     #   ksyn_inf     = 0.0431 * 0.149 = 0.0064219 mg/L/day
     #   KD           = 0.167  * 0.149 = 0.024883 mg/L
     lrbase_target <- log(1.6688);              label("Baseline CD20 receptor concentration R0 in drug-eq; Table 2-1: 11.2 nmol/L (mg/L)")          # Table 2-1, p. 12
-    lksyn0        <- log(0.07301);             label("Target synthesis rate at t=0 ksyn0 in drug-eq; Table 2-1: 0.49 nmol/L/day (mg/L/day)")       # Table 2-1, p. 12
-    lksyninf      <- log(0.0064219);           label("Asymptotic target synthesis rate ksyn_inf in drug-eq; Table 2-1: 0.0431 nmol/L/day (mg/L/day)") # Table 2-1, p. 12
-    lkdes         <- log(2.65);                label("Time-decay rate constant on target synthesis rate kdes (1/year)")                              # Table 2-1, p. 12
+    lksyn_target_initial        <- log(0.07301);             label("Target synthesis rate at t=0 ksyn0 in drug-eq; Table 2-1: 0.49 nmol/L/day (mg/L/day)")       # Table 2-1, p. 12
+    lksyn_target_asymptotic      <- log(0.0064219);           label("Asymptotic target synthesis rate ksyn_inf in drug-eq; Table 2-1: 0.0431 nmol/L/day (mg/L/day)") # Table 2-1, p. 12
+    lkdecay_ksyn_target         <- log(2.65);                label("Time-decay rate constant on target synthesis rate kdes (1/year)")                              # Table 2-1, p. 12
     lkd           <- fixed(log(0.024883));     label("Equilibrium dissociation constant KD in drug-eq; Table 2-1: 0.167 nmol/L (mg/L)")              # Table 2-1, p. 12 (fixed)
     lkoff         <- fixed(log(5.53));         label("Drug-target dissociation rate constant koff (1/day)")                                          # Table 2-1, p. 12 (fixed)
 
     # ---- Covariate effects (FDA Review Table 2-1, p. 12; PDF p. 352) --------
-    e_wt_ka       <- -0.768; label("Power exponent of (WT/70) on ka (unitless)")                           # Table 2-1, p. 12
-    e_sexf_fdepot <- -0.152; label("Female sex shift on logit SC bioavailability F (unitless)")            # Table 2-1, p. 12
-    e_wt_cl       <-  1.47;  label("Power exponent of (WT/70) on CL (unitless)")                           # Table 2-1, p. 12
-    e_wt_q        <-  2.33;  label("Power exponent of (WT/70) on Q (unitless)")                            # Table 2-1, p. 12
-    e_wt_vc       <-  0.767; label("Power exponent of (WT/70) on Vc (unitless)")                           # Table 2-1, p. 12
-    e_wt_kep      <-  0.936; label("Power exponent of (WT/70) on ke(P) (unitless)")                        # Table 2-1, p. 12
-    e_ai_kep      <-  0.495; label("Exponential effect of autoinjector on ke(P) (unitless)")               # Table 2-1, p. 12
-    e_wt_ksyn0    <- -0.387; label("Power exponent of (WT/70) on ksyn0 (unitless)")                        # Table 2-1, p. 12
-    e_iv_ksyn0    <-  1.68;  label("Exponential effect of IV administration on ksyn0 (unitless)")          # Table 2-1, p. 12
+    cov_wt_ka       <- -0.768; label("Power exponent of (WT/70) on ka (unitless)")                           # Table 2-1, p. 12
+    cov_sexf_fdepot <- -0.152; label("Female sex shift on logit SC bioavailability F (unitless)")            # Table 2-1, p. 12
+    cov_wt_cl       <-  1.47;  label("Power exponent of (WT/70) on CL (unitless)")                           # Table 2-1, p. 12
+    cov_wt_q        <-  2.33;  label("Power exponent of (WT/70) on Q (unitless)")                            # Table 2-1, p. 12
+    cov_wt_vc       <-  0.767; label("Power exponent of (WT/70) on Vc (unitless)")                           # Table 2-1, p. 12
+    cov_wt_kint      <-  0.936; label("Power exponent of (WT/70) on ke(P) (unitless)")                        # Table 2-1, p. 12
+    cov_ai_kint      <-  0.495; label("Exponential effect of autoinjector on ke(P) (unitless)")               # Table 2-1, p. 12
+    cov_wt_ksyn_target_initial    <- -0.387; label("Power exponent of (WT/70) on ksyn0 (unitless)")                        # Table 2-1, p. 12
+    cov_iv_ksyn_target_initial    <-  1.68;  label("Exponential effect of IV administration on ksyn0 (unitless)")          # Table 2-1, p. 12
 
     # ---- Inter-individual variability (FDA Review Table 2-1, p. 12) ---------
     # Monolix reports IIV as SD of the random effect; variances are SD^2.
@@ -149,7 +149,7 @@ FDA_2020_ofatumumab <- function() {
     #   cov(ka, CL)   = -0.169 * 0.829 * 0.57 = -0.07985757
     #   cov(ka, kdes) =  0.239 * 0.829 * 1.09 =  0.21596279
     #   cov(CL, kdes) =  0.802 * 0.57  * 1.09 =  0.49828260
-    etalka + etalcl + etalkdes ~ c(
+    etalka + etalcl + etalkdecay_ksyn_target ~ c(
       0.829^2,
       -0.07985757, 0.57^2,
        0.21596279, 0.49828260, 1.09^2
@@ -158,9 +158,9 @@ FDA_2020_ofatumumab <- function() {
     etalogitfdepot ~ 0.252^2  # Table 2-1, p. 12; IIV SD on logit F = 0.252
     etalq          ~ 0.425^2  # Table 2-1, p. 12; IIV SD on Q = 0.425
     etalvc         ~ 0.2^2    # Table 2-1, p. 12; IIV SD on Vc = 0.2
-    etalkep        ~ 1.07^2   # Table 2-1, p. 12; IIV SD on ke(P) = 1.07
+    etalkint        ~ 1.07^2   # Table 2-1, p. 12; IIV SD on ke(P) = 1.07
     etalrbase_target ~ 0.434^2  # Table 2-1, p. 12; IIV SD on R0 = 0.434
-    etalksyn0      ~ 0.159^2  # Table 2-1, p. 12; IIV SD on ksyn0 = 0.159
+    etalksyn_target_initial      ~ 0.159^2  # Table 2-1, p. 12; IIV SD on ksyn0 = 0.159
 
     # ---- Residual error (FDA Review Table 2-1, p. 12; PDF p. 352) -----------
     addSd  <- 0.0322; label("Additive residual error for ofatumumab plasma concentration (mg/L)")      # Table 2-1, p. 12
@@ -169,49 +169,48 @@ FDA_2020_ofatumumab <- function() {
 
   model({
     # ---- Individual structural parameters -----------------------------------
-    ka           <- exp(lka + etalka) * (WT / 70)^e_wt_ka
-    logit_f      <- logitfdepot + etalogitfdepot + e_sexf_fdepot * SEXF
+    ka           <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
+    logit_f      <- logitfdepot + etalogitfdepot + cov_sexf_fdepot * SEXF
     fdepot       <- expit(logit_f)
-    cl           <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    q            <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vc           <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl           <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    q            <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vc           <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp           <- exp(lvp)
-    kep          <- exp(lkep + etalkep) * (WT / 70)^e_wt_kep * exp(e_ai_kep * DEVICE_AI)
+    kint          <- exp(lkint + etalkint) * (WT / 70)^cov_wt_kint * exp(cov_ai_kint * DEVICE_AI)
     rbase_target <- exp(lrbase_target + etalrbase_target)
-    ksyn0        <- exp(lksyn0 + etalksyn0) * (WT / 70)^e_wt_ksyn0 * exp(e_iv_ksyn0 * ROUTE_IV)
-    ksyninf      <- exp(lksyninf)
-    kdes         <- exp(lkdes + etalkdes)
+    ksyn_target_initial        <- exp(lksyn_target_initial + etalksyn_target_initial) * (WT / 70)^cov_wt_ksyn_target_initial * exp(cov_iv_ksyn_target_initial * ROUTE_IV)
+    ksyn_target_asymptotic      <- exp(lksyn_target_asymptotic)
+    kdecay_ksyn_target         <- exp(lkdecay_ksyn_target + etalkdecay_ksyn_target)
     kd           <- exp(lkd)
     koff         <- exp(lkoff)
 
     # ---- TMDD-QSS algebra ---------------------------------------------------
     # All concentrations on a single drug-equivalent mg/L scale (MW = 149 kDa).
     kon    <- koff / kd
-    ks     <- (kep + koff) / kon
+    ks     <- (kint + koff) / kon
 
     # Monotonically declining time effect on target synthesis rate ksyn(t).
     # t is in days; kdes is in 1/year (/ 365.25 converts days to years).
-    ksyn_t <- ksyninf + (ksyn0 - ksyninf) * exp(-kdes * t / 365.25)
+    ksyn_t <- ksyn_target_asymptotic + (ksyn_target_initial - ksyn_target_asymptotic) * exp(-kdecay_ksyn_target * t / 365.25)
     kdeg_t <- ksyn_t / rbase_target
 
     # Total central and peripheral drug concentrations (mg/L)
-    ltot   <- central / vc
+    Cc_total   <- central / vc
     lp     <- peripheral1 / vp
-    rtot   <- total_target
 
     # QSS quadratic for free drug concentration lc (mg/L)
-    qsscore <- ltot - rtot - ks
-    lc      <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * ltot * ks))
-    bound   <- ltot - lc
+    qsscore <- Cc_total - target_total - ks
+    lc      <- 0.5 * (qsscore + sqrt(qsscore * qsscore + 4 * Cc_total * ks))
+    bound   <- Cc_total - lc
 
     # ---- ODE system ---------------------------------------------------------
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * lc - q * (lc - lp) - kep * vc * bound
+    d/dt(central)      <-  ka * depot - cl * lc - q * (lc - lp) - kint * vc * bound
     d/dt(peripheral1)  <-  q * (lc - lp)
-    d/dt(total_target) <-  ksyn_t - kdeg_t * rtot - (kep - kdeg_t) * bound
+    d/dt(target_total) <-  ksyn_t - kdeg_t * target_total - (kint - kdeg_t) * bound
 
     # ---- Initial conditions -------------------------------------------------
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # ---- Bioavailability ----------------------------------------------------
     # F applies to SC dosing into depot. For IV dosing, dose into 'central'
@@ -220,7 +219,7 @@ FDA_2020_ofatumumab <- function() {
 
     # ---- Observation variable and residual error ----------------------------
     # Total ofatumumab plasma concentration (mg/L)
-    Cc <- ltot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)
   })
 }

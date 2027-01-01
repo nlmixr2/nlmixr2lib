@@ -66,7 +66,7 @@ table below collects all parameters and equations in one place for review.
 | `lkdeg` (`kdeg`) | `log(1.27)` (`1.27 1/h`, CV 7.86%, estimated) | Table 2, row `kdeg (h-1)` |
 | `lvc` (`V`) | `fixed(log(0.000944))` (`0.000944 L`, fixed) | Table 2, row `V (L)`, footnote a (Shah & Betts 2012 mouse plasma volume) |
 | `lrbase_target` (`R0`) | `fixed(log(0.794))` (`7.94e-10 M = 0.794 nmol/L`, fixed) | Table 2, row `Ro (M)`, footnote b (Ahlberg et al. 2019) |
-| `lk2` (`koff`) | `fixed(log(0.00127))` (`0.00127 1/h`, fixed) | Table 2, row `koff(h-1)`, footnote c (average mAb value) |
+| `lkoff` (`koff`) | `fixed(log(0.00127))` (`0.00127 1/h`, fixed) | Table 2, row `koff(h-1)`, footnote c (average mAb value) |
 | `lkd` (`KD`) | `fixed(log(0.0063))` (`6.3e-12 M = 0.0063 nmol/L`, fixed) | Table 2, row `KD (M)`, footnote d (KinExA, 6.3 +/- 0.1 pM) |
 | `k1` (`kon`) | `k2 / kd` (`0.2016 L/(nmol*h)`) | Figure 3 caption and Methods ("kon = koff/KD") |
 | `ksyn` | `kdeg * rbase_target` (`1.008 nmol/(L*h)`) | Methods ("ksyn was defined as R0 x kdeg") |

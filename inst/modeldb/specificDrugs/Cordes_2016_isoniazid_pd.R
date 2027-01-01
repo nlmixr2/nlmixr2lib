@@ -152,7 +152,7 @@ Cordes_2016_isoniazid_pd <- function() {
     lkgrow <- fixed(log(0.0428))
     label("Log M. tuberculosis growth rate with no immune contribution (log10 CFU/day)")
 
-    lkimm <- fixed(log(0.0219))
+    lkkill_immune <- fixed(log(0.0219))
     label("Log immune-system-mediated M. tuberculosis killing rate (log10 CFU/day)")
 
     # Cordes 2016 Materials and Methods: 'beta0 is replaced by
@@ -222,8 +222,8 @@ Cordes_2016_isoniazid_pd <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrow)
-    kimm <- exp(lkimm)
+    kgrow <- exp(lkgrow)
+    kkill_immune <- exp(lkkill_immune)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
@@ -237,7 +237,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # Cordes 2016 equation 3, with beta* = beta0 * d (Materials and
     # Methods). knet is the net rate of change of the burden in
     # log10 CFU/day; its negative is the early bactericidal activity.
-    knet <- kgrowth - kimm * f_immune - gamma
+    knet <- kgrow - kkill_immune * f_immune - gamma
 
     # Integrating the linear state at ln(10) * knet * bact makes
     # log10(bact) move by exactly knet per day, which is the paper's

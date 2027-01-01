@@ -28,7 +28,7 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
-  paper_specific_parameters <- c("ph_ew")
+  paper_specific_parameters <- c("ph_ew", "sa_capillaries", "lperm_capillaries", "lfnifu_lesion")
 
   compartmentData <- list(
     depot = list(analyte = "moxifloxacin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -85,9 +85,9 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
     # 3. Species-related lung physiology for the rabbit (Table S3).
     # =====================================================================
     q_lung     <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")              # Table S3 rabbit blood flow rate = 5.5211 mL/sec
-    v_pb      <- fixed(3.135)         ; label("Volume of pulmonary blood VPB (mL)")             # Table S3 rabbit volume of pulmonary blood = 3.135 mL
-    v_ew      <- fixed(2.577)         ; label("Volume of lung extracellular water VEW (mL)")    # Table S3 rabbit extracellular volume of lung tissue = 2.577 mL
-    v_iw      <- fixed(11.288)        ; label("Volume of lung intracellular water VIW (mL)")    # Table S3 rabbit intracellular volume of lung tissue = 11.288 mL
+    v_pulmonary_blood      <- fixed(3.135)         ; label("Volume of pulmonary blood VPB (mL)")             # Table S3 rabbit volume of pulmonary blood = 3.135 mL
+    v_lung_extracellular_water      <- fixed(2.577)         ; label("Volume of lung extracellular water VEW (mL)")    # Table S3 rabbit extracellular volume of lung tissue = 2.577 mL
+    v_lung_intracellular_water      <- fixed(11.288)        ; label("Volume of lung intracellular water VIW (mL)")    # Table S3 rabbit intracellular volume of lung tissue = 11.288 mL
     sa_cells  <- fixed(3.36)          ; label("Surface area of lung cells SAcells (m^2)")       # Table S3 rabbit surface area of lung cells = 3.36 m^2
     sa_capillaries <- fixed(3.10)     ; label("Surface area of lung capillaries SAcap (m^2)")   # Table S3 rabbit surface area of capillaries in lung = 3.10 m^2
     ph_plasma <- fixed(7.389)         ; label("Plasma pH (unitless)")                           # Table S3 rabbit pH plasma = 7.389
@@ -162,9 +162,9 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
     #    out at the PB concentration) and the capillary flux leaves PB and
     #    enters EW (see vignette). lung_ew holds the UNBOUND EW
     #    concentration; vp_lung and lung_iw hold TOTAL concentrations.
-    d/dt(vp_lung) <- (q_lung * (cblood - vp_lung) - jcap) / v_pb
-    d/dt(lung_ew) <- fu_ew / v_ew * (jcap - jcells)
-    d/dt(lung_iw) <- jcells / v_iw
+    d/dt(vp_lung) <- (q_lung * (cblood - vp_lung) - jcap) / v_pulmonary_blood
+    d/dt(lung_ew) <- fu_ew / v_lung_extracellular_water * (jcap - jcells)
+    d/dt(lung_iw) <- jcells / v_lung_intracellular_water
 
     # 5. Infected lung, equations (10) and (11).
     d/dt(lesion) <- rate_lesion * (lung_ew * fni_ew - fnifu_lesion * lesion)
@@ -174,8 +174,8 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
     Cc <- central / vc
 
     c_lung_ew <- lung_ew / fu_ew
-    c_lung <- (vp_lung * v_pb + c_lung_ew * v_ew + lung_iw * v_iw) /
-      (v_pb + v_ew + v_iw)
+    c_lung <- (vp_lung * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water + lung_iw * v_lung_intracellular_water) /
+      (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water)
     c_lesion <- lesion
     c_caseum <- caseum
   })

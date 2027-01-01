@@ -161,17 +161,17 @@ Du_2025_repotrectinib_anemia_grade2 <- function() {
     # No baseline hazard (Cox model; relative hazard only), no IIV, no
     # residual error, no observation endpoint.
     # ==================================================================
-    e_cav_haz          <- 0.000653 ; label("Log hazard ratio per ng/mL of Cavgc (mL/ng)")  # Du 2025 Table S14 Gr2+ Anemia 'Repo cumulative half- daily Cavg [ng/mL]' 0.000653, SE 0.000571; HR 1.001 (0.9995, 1.002)
-    e_age_haz          <- 0.01198 ; label("Log hazard ratio per year of age (1/year)")  # Du 2025 Table S14 Gr2+ Anemia 'Age [yr]' 0.01198, SE 0.007569; HR 1.012 (0.9971, 1.027)
-    e_wt_haz           <- -0.02578 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")  # Du 2025 Table S14 Gr2+ Anemia 'Body Weight [kg]' -0.02578, SE 0.008393; HR 0.9746 (0.9587, 0.9907)
-    e_male_haz         <- -0.05612 ; label("Log hazard ratio, male vs female (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Sex [Male:Female]' -0.05612, SE 0.2179; HR 0.9454 (0.6169, 1.449)
-    e_race_asian_haz   <- 0.2999 ; label("Log hazard ratio, Asian vs White (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Race [Asian:White]' 0.2999, SE 0.2483; HR 1.35 (0.8297, 2.196)
-    e_race_other_haz   <- -0.9747 ; label("Log hazard ratio, other race vs White (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Race [Others:White]' -0.9747, SE 0.5346; HR 0.3773 (0.1323, 1.076)
-    e_ecog0_haz        <- -0.6483 ; label("Log hazard ratio, ECOG performance status 0 vs 1 (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Baseline Performance Status [0:1]' -0.6483, SE 0.2315; HR 0.523 (0.3322, 0.8232)
-    e_tki_naive_haz    <- -0.2308 ; label("Log hazard ratio, TKI-naive vs TKI-pretreated (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'TKI-pretreatment [TKI-Naive:TKI pretreated]' -0.2308, SE 0.2098; HR 0.7939 (0.5263, 1.198)
-    e_tum_ntrk_mut_haz <- -0.1005 ; label("Log hazard ratio, NTRK-fusion-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Genetic mutation [NTRK:ROS1]' -0.1005, SE 0.4117; HR 0.9044 (0.4036, 2.027)
-    e_tum_alk_mut_haz  <- 0.5169 ; label("Log hazard ratio, ALK-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Genetic mutation [ALK:ROS1]' 0.5169, SE 0.4811; HR 1.677 (0.6531, 4.305)
-    e_tumtp_other_haz  <- 0.86 ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Tumor type [Others:NSCLC]' 0.86, SE 0.4389; HR 2.363 (0.9997, 5.586)
+    cov_cav_haz          <- 0.000653 ; label("Log hazard ratio per ng/mL of Cavgc (mL/ng)")  # Du 2025 Table S14 Gr2+ Anemia 'Repo cumulative half- daily Cavg [ng/mL]' 0.000653, SE 0.000571; HR 1.001 (0.9995, 1.002)
+    cov_age_haz          <- 0.01198 ; label("Log hazard ratio per year of age (1/year)")  # Du 2025 Table S14 Gr2+ Anemia 'Age [yr]' 0.01198, SE 0.007569; HR 1.012 (0.9971, 1.027)
+    cov_wt_haz           <- -0.02578 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")  # Du 2025 Table S14 Gr2+ Anemia 'Body Weight [kg]' -0.02578, SE 0.008393; HR 0.9746 (0.9587, 0.9907)
+    cov_male_haz         <- -0.05612 ; label("Log hazard ratio, male vs female (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Sex [Male:Female]' -0.05612, SE 0.2179; HR 0.9454 (0.6169, 1.449)
+    cov_race_asian_haz   <- 0.2999 ; label("Log hazard ratio, Asian vs White (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Race [Asian:White]' 0.2999, SE 0.2483; HR 1.35 (0.8297, 2.196)
+    cov_race_other_haz   <- -0.9747 ; label("Log hazard ratio, other race vs White (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Race [Others:White]' -0.9747, SE 0.5346; HR 0.3773 (0.1323, 1.076)
+    cov_ecog0_haz        <- -0.6483 ; label("Log hazard ratio, ECOG performance status 0 vs 1 (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Baseline Performance Status [0:1]' -0.6483, SE 0.2315; HR 0.523 (0.3322, 0.8232)
+    cov_tki_naive_haz    <- -0.2308 ; label("Log hazard ratio, TKI-naive vs TKI-pretreated (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'TKI-pretreatment [TKI-Naive:TKI pretreated]' -0.2308, SE 0.2098; HR 0.7939 (0.5263, 1.198)
+    cov_tum_ntrk_mut_haz <- -0.1005 ; label("Log hazard ratio, NTRK-fusion-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Genetic mutation [NTRK:ROS1]' -0.1005, SE 0.4117; HR 0.9044 (0.4036, 2.027)
+    cov_tum_alk_mut_haz  <- 0.5169 ; label("Log hazard ratio, ALK-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Genetic mutation [ALK:ROS1]' 0.5169, SE 0.4811; HR 1.677 (0.6531, 4.305)
+    cov_tumtp_other_haz  <- 0.86 ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")  # Du 2025 Table S14 Gr2+ Anemia 'Tumor type [Others:NSCLC]' 0.86, SE 0.4389; HR 2.363 (0.9997, 5.586)
   })
 
   model({
@@ -182,17 +182,17 @@ Du_2025_repotrectinib_anemia_grade2 <- function() {
     isEcog0   <- 1 - ECOG_GE1
     isTkiNaive <- 1 - PRIOR_TKI
 
-    lhr <- e_cav_haz * CAV +
-      e_age_haz * (AGE - 56) +
-      e_wt_haz * (WT - 69) +
-      e_male_haz * isMale +
-      e_race_asian_haz * RACE_ASIAN +
-      e_race_other_haz * RACE_OTHER +
-      e_ecog0_haz * isEcog0 +
-      e_tki_naive_haz * isTkiNaive +
-      e_tum_ntrk_mut_haz * TUM_NTRK_MUT +
-      e_tum_alk_mut_haz * TUM_ALK_MUT +
-      e_tumtp_other_haz * TUMTP_OTHER
+    lhr <- cov_cav_haz * CAV +
+      cov_age_haz * (AGE - 56) +
+      cov_wt_haz * (WT - 69) +
+      cov_male_haz * isMale +
+      cov_race_asian_haz * RACE_ASIAN +
+      cov_race_other_haz * RACE_OTHER +
+      cov_ecog0_haz * isEcog0 +
+      cov_tki_naive_haz * isTkiNaive +
+      cov_tum_ntrk_mut_haz * TUM_NTRK_MUT +
+      cov_tum_alk_mut_haz * TUM_ALK_MUT +
+      cov_tumtp_other_haz * TUMTP_OTHER
 
     hr <- exp(lhr)
   })

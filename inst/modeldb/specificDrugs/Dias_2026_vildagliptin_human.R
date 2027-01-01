@@ -97,8 +97,8 @@ Dias_2026_vildagliptin_human <- function() {
     lv_liver <- fixed(log(0.856)); label("Rat liver compartment volume V4 per kg (L/kg)") # Table 1: V4 = 0.856 L/kg
 
     # Allometric exponents (Methods 'Allometry', after Equation 2).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on every clearance (unitless)") # Methods 'Allometry': b = 0.75 for clearance parameters
-    e_wt_vc <- fixed(1); label("Allometric exponent on every volume (unitless)") # Methods 'Allometry': b = 1 for volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on every clearance (unitless)") # Methods 'Allometry': b = 0.75 for clearance parameters
+    cov_wt_vc <- fixed(1); label("Allometric exponent on every volume (unitless)") # Methods 'Allometry': b = 1 for volumes
 
     # Oral absorption from Landersdorfer 2012 (Methods 'Allometry').
     lktr <- fixed(log(1.26)); label("First absorption step depot to transit, Ka1 (1/h)") # Methods 'Allometry': Ka1 = 1.26 h-1 (Landersdorfer 2012)
@@ -114,8 +114,8 @@ Dias_2026_vildagliptin_human <- function() {
     # Equation 2 on the absolute rat parameter (per-kg value x wt_rat).
     # wt_rat = 0.35 kg reproduces Table S2; see covariateData$WT.
     wt_rat <- 0.35
-    scale_cl <- wt_rat * (WT / wt_rat)^e_wt_cl
-    scale_v <- wt_rat * (WT / wt_rat)^e_wt_vc
+    scale_cl <- wt_rat * (WT / wt_rat)^cov_wt_cl
+    scale_v <- wt_rat * (WT / wt_rat)^cov_wt_vc
 
     cl <- exp(lcl) * scale_cl
     vc <- exp(lvc) * scale_v
@@ -144,10 +144,10 @@ Dias_2026_vildagliptin_human <- function() {
     f(depot) <- exp(lfdepot)
 
     # Unbound concentrations (mg/L x 1000 = ng/mL) and Equation 3.
-    Cu <- central / vc * 1000
+    Cc_unbound <- central / vc * 1000
     Cmuscle <- muscle / v_muscle * 1000
     Cliver <- liver / v_liver * 1000
-    inh_plasma <- imax * Cu / (Cu + ic50)
+    inh_plasma <- imax * Cc_unbound / (Cc_unbound + ic50)
     inh_muscle <- imax * Cmuscle / (Cmuscle + ic50)
     inh_liver <- imax * Cliver / (Cliver + ic50)
   })

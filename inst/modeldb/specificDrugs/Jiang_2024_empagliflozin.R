@@ -297,8 +297,8 @@ Jiang_2024_empagliflozin <- function() {
     # peripheral volume; these are exponents of a power model on WT/70 (see
     # covariateData$WT for the algebraic equivalence and for the
     # centering-weight assumption).
-    e_wt_cl <- 0.64; label("Exponent of body weight on apparent clearance (unitless)")                 # Jiang 2024 Table 2: beta_CL_logWT = 0.64 (RSE 24.5%; bootstrap 0.64 [0.366-0.926])
-    e_wt_vp <- 0.57; label("Exponent of body weight on apparent peripheral volume (unitless)")         # Jiang 2024 Table 2: beta_V2_logWT = 0.57 (RSE 30.3%; bootstrap 0.54 [0.221-0.851])
+    cov_wt_cl <- 0.64; label("Exponent of body weight on apparent clearance (unitless)")                 # Jiang 2024 Table 2: beta_CL_logWT = 0.64 (RSE 24.5%; bootstrap 0.64 [0.366-0.926])
+    cov_wt_vp <- 0.57; label("Exponent of body weight on apparent peripheral volume (unitless)")         # Jiang 2024 Table 2: beta_V2_logWT = 0.57 (RSE 30.3%; bootstrap 0.54 [0.221-0.851])
 
     # ---------------------------------------------------------------------
     # Interindividual variability. Table 2 footnote b: "The IIV and IOV are
@@ -361,9 +361,9 @@ Jiang_2024_empagliflozin <- function() {
     # form of Jiang 2024's log-transformed-weight covariate model:
     # exp(beta * log(WT/70)) == (WT/70)^beta. Reference weight 70 kg (see
     # covariateData$WT -- the source does not report the centering value).
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q  <- exp(lq)
     ka <- exp(lka + etalka + iov_ka)
 

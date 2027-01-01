@@ -18,6 +18,8 @@ example_models:
 - Toshimoto_2017_irinotecan_pbpk.R
 - Wang_2019_methotrexate.R
 - Scholl_2018_egc.R
+- Schulte_2021_methotrexate.R
+- Schulte_2021_methotrexate_rs2306283.R
 notes: Paired with `SNP_SLCO1B1_RS2306283_HOM`. **Direction of effect is opposite
   to most transporter variants:** c.388A>G INCREASES OATP1B1 uptake activity (161
   percent of wild type in heterozygotes, 221 percent in homozygotes per Toshimoto

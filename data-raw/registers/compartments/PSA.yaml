@@ -1,5 +1,12 @@
 names:
 - PSA
-role: Prostate-specific antigen PD output (oncology).
+- psa
+role: Prostate-specific antigen PD output (oncology). Lowercase `psa` is the same quantity
+  where a model writes it in lower case.
+example_models:
+- Siebinga_2024_lu177psmaIT.R
+- Snelder_2019_leuprorelin.R
+- vanHasselt_2015_eribulin.R
+- Wilbaux_2015_prostate.R
 gloss: canonical prostate-specific antigen
 section: Standard clinical PD-output biomarkers

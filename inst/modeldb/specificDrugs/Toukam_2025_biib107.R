@@ -56,6 +56,8 @@ Toukam_2025_biib107 <- function() {
     notes = "Baseline demographics from Toukam 2025 Table 2. ADA was assessed but not included in the final covariate model (no significant effect on PK or EC50). Renal function: 91.9% normal (CrCl >=90 mL/min), 8.1% mild impairment (60 <= CrCl < 90 mL/min)."
   )
 
+  paper_specific_parameters <- c("a4sat_e0", "a4sat_emax", "la4sat_ec50", "a4sat_gamma")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters (Toukam 2025 Table 3, final population PK
@@ -76,10 +78,10 @@ Toukam_2025_biib107 <- function() {
     # Allometric exponents on body weight (reference 70 kg). Toukam 2025
     # Table 3: exponent on CL was estimated at 1.07 (RSE 39.7%); exponents
     # on V2, V3, and Q were fixed at 1, 1, and 0.75 respectively.
-    e_wt_cl <- 1.07;          label("Allometric exponent on CL (unitless)")  # Toukam 2025 Table 3 (Exponent on CL 1.07 estimated)
-    e_wt_vc <- fixed(1);      label("Allometric exponent on V2 (unitless)")      # Toukam 2025 Table 3 (Exponent on V2 1 FIXED)
-    e_wt_vp <- fixed(1);      label("Allometric exponent on V3 (unitless)")      # Toukam 2025 Table 3 (Exponent on V3 1 FIXED)
-    e_wt_q  <- fixed(0.75);   label("Allometric exponent on Q (unitless)")       # Toukam 2025 Table 3 (Exponent on Q 0.75 FIXED)
+    cov_wt_cl <- 1.07;          label("Allometric exponent on CL (unitless)")  # Toukam 2025 Table 3 (Exponent on CL 1.07 estimated)
+    cov_wt_vc <- fixed(1);      label("Allometric exponent on V2 (unitless)")      # Toukam 2025 Table 3 (Exponent on V2 1 FIXED)
+    cov_wt_vp <- fixed(1);      label("Allometric exponent on V3 (unitless)")      # Toukam 2025 Table 3 (Exponent on V3 1 FIXED)
+    cov_wt_q  <- fixed(0.75);   label("Allometric exponent on Q (unitless)")       # Toukam 2025 Table 3 (Exponent on Q 0.75 FIXED)
 
     # Inter-individual variability on log-transformed parameters. Paper
     # reports CV%; converted via omega^2 = log(CV^2 + 1). IIV was retained
@@ -129,10 +131,10 @@ Toukam_2025_biib107 <- function() {
     # and Q only).
     # ------------------------------------------------------------------
     ka   <- exp(lka + etalka)
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp   <- exp(lvp)          * (WT / 70)^e_wt_vp
-    q    <- exp(lq)           * (WT / 70)^e_wt_q
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp   <- exp(lvp)          * (WT / 70)^cov_wt_vp
+    q    <- exp(lq)           * (WT / 70)^cov_wt_q
     vmax <- exp(lvmax)
     km   <- exp(lkm)
 

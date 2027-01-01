@@ -81,15 +81,15 @@ they are collected here for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lfdepot` (F1) | 100% fixed | Table 2, row `F1 (%)` |
-| `e_age_fdepot` | -0.68 | Table 2, row `theta age F1` (RSE 19%) |
-| `e_day2_fdepot` | -0.29 | Table 2, row `theta day F1` (RSE 54%) |
+| `cov_age_fdepot` | -0.68 | Table 2, row `theta age F1` (RSE 19%) |
+| `cov_day2_fdepot` | -0.29 | Table 2, row `theta day F1` (RSE 54%) |
 | `lka` | 3.2 /h fixed | Table 2; Methods "Structural and statistical model" (mean of published AS estimates) |
 | `lcl` (AS CL/F) | 146 L/h | Table 2, row `CL (L/h)` (RSE 20%) |
 | `lvc` (AS VC/F) | 139 L | Table 2, row `VC (L)` (RSE 23%) |
 | `lcl_dihydroart` (CLM/F) | 11 L/h at 12.2 kg | Table 2, row `CLM (L/h)` (RSE 15%) |
 | `lvc_dihydroart` (VM/F) | 11 L at 12.2 kg | Table 2, row `VM (L)` (RSE 20%) |
-| `e_wt_cl_dihydroart` | 0.75 fixed | Table 2 footnote d; Methods "Covariate analysis" |
-| `e_wt_vc_dihydroart` | 1 fixed | Table 2 footnote d; Methods "Covariate analysis" |
+| `cov_wt_cl_dihydroart` | 0.75 fixed | Table 2 footnote d; Methods "Covariate analysis" |
+| `cov_wt_vc_dihydroart` | 1 fixed | Table 2 footnote d; Methods "Covariate analysis" |
 | `etalfdepot` | CV 56% | Table 2, BSV column for F1 (RSE 16%) |
 | `etalvc_dihydroart` | CV 60% | Table 2, BSV column for VM (RSE 29%) |
 | `propSd` / `addSd` (AS) | 79% / 0.0023 nmol/mL | Table 2, `sigma prop,AS` / `sigma add,AS` |
@@ -110,9 +110,9 @@ they are collected here for review.
 | `lvp` | 60 L at 12.2 kg | Table 3, row `VP (L)` (RSE 9%) |
 | `lka_day1` | 0.17 /h | Table 3, row `Ka (h-1) DAY = 1` (RSE 17%) |
 | `lka_day2` | 0.40 /h | Table 3, row `Ka (h-1) DAY > 1` (RSE 22%) |
-| `e_age_ka` | -0.67 | Table 3, row `theta AGE Ka` (RSE 18%) |
-| `e_wt_cl_q` | 0.75 fixed | Table 3 footnote d; Methods "Covariate analysis" |
-| `e_wt_vc_vp` | 1 fixed | Table 3 footnote d; Methods "Covariate analysis" |
+| `cov_age_ka` | -0.67 | Table 3, row `theta AGE Ka` (RSE 18%) |
+| `cov_wt_cl_q` | 0.75 fixed | Table 3 footnote d; Methods "Covariate analysis" |
+| `cov_wt_vc_vp` | 1 fixed | Table 3 footnote d; Methods "Covariate analysis" |
 | `etalfdepot` | CV 28% | Table 3, BSV column for F1 (RSE 15%) |
 | `etalcl` | CV 39% | Table 3, BSV column for CL (RSE 17%) |
 | `etalka` | CV 91% | Table 3, BSV column for Ka (RSE 12%) |
@@ -483,7 +483,7 @@ sim_as |>
 ```
 
 The sawtooth in the median is the day effect on bioavailability: the second and
-third doses deliver 71% of the first, which is the `e_day2_fdepot = -0.29`
+third doses deliver 71% of the first, which is the `cov_day2_fdepot = -0.29`
 coefficient made visible.
 
 ```{r figure-4}

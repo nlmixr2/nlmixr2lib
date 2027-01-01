@@ -116,7 +116,7 @@ Hibma_2026_elranatamab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "elranatamab (free)", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "soluble BCMA (total: free + elranatamab-bound)",
       units = "nmol",
       specimen = "plasma",
@@ -170,9 +170,9 @@ Hibma_2026_elranatamab <- function() {
     lkd <- log(3.138); label("Equilibrium dissociation constant of elranatamab:sBCMA (nM)") # Table 2 Kd 3.138 (RSE 3.312%)
 
     # --- Covariate effects (Section 3.3 equations; Table 2) ---
-    e_sexf_cl <- -0.492; label("Fractional change in elranatamab CL for females, linear (unitless)") # Table 2 'Sex on CLelranatamab' -0.492 (RSE 12.533%)
-    e_wt_vc <- 1.017; label("Power exponent of baseline body weight on elranatamab Vc (unitless)") # Table 2 'BWT on Vc,elranatamab' 1.017 (RSE 22.351%)
-    e_age_ka <- -1.459; label("Power exponent of baseline age on ka (unitless)") # Table 2 'Age on ka' -1.459 (RSE 20.025%); printed CI '(2.031; -0.886)' drops the minus sign on the lower bound
+    cov_sexf_cl <- -0.492; label("Fractional change in elranatamab CL for females, linear (unitless)") # Table 2 'Sex on CLelranatamab' -0.492 (RSE 12.533%)
+    cov_wt_vc <- 1.017; label("Power exponent of baseline body weight on elranatamab Vc (unitless)") # Table 2 'BWT on Vc,elranatamab' 1.017 (RSE 22.351%)
+    cov_age_ka <- -1.459; label("Power exponent of baseline age on ka (unitless)") # Table 2 'Age on ka' -1.459 (RSE 20.025%); printed CI '(2.031; -0.886)' drops the minus sign on the lower bound
 
     # --- Inter-individual variability ---
     # Table 2 reports IIV as 'CV (%)'. That CV is 100 * sqrt(omega^2) (the
@@ -207,7 +207,7 @@ Hibma_2026_elranatamab <- function() {
     propSd <- 0.347; label("Proportional residual error, free elranatamab (fraction)") # Table 2 'Residual error free elranatamab' 0.347 (RSE 2.61%)
     propSd_Cc_total <- 0.422; label("Proportional residual error, total elranatamab (fraction)") # Table 2 'Residual error total elranatamab' 0.422 (RSE 3.038%)
     propSd_Ctarget <- 0.518; label("Proportional residual error, free sBCMA (fraction)") # Table 2 'Residual error free sBCMA' 0.518 (RSE 3.503%)
-    propSd_Ctotal_target <- 0.347; label("Proportional residual error, total sBCMA (fraction)") # Table 2 'Residual error total sBCMA' 0.347 (RSE 4.028%)
+    propSd_Ctarget_total <- 0.347; label("Proportional residual error, total sBCMA (fraction)") # Table 2 'Residual error total sBCMA' 0.347 (RSE 4.028%)
   })
 
   model({
@@ -219,11 +219,11 @@ Hibma_2026_elranatamab <- function() {
     mg_to_nmol <- 1000 / mw_elra
 
     # --- Individual parameters (Section 3.3 equations) ---
-    cl <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 71.45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 71.45)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
-    ka <- exp(lka + etalka) * (AGE / 66)^e_age_ka
+    ka <- exp(lka + etalka) * (AGE / 66)^cov_age_ka
     fdepot <- exp(lfdepot + etalfdepot)
 
     cl_target <- exp(lcl_target + etalcl_target)
@@ -253,12 +253,12 @@ Hibma_2026_elranatamab <- function() {
     # cancellation of the printed form when drug has washed out (A1 -> 0).
     a1 <- central * mg_to_nmol
     kdv <- kd * vc * vc_target / vc_complex
-    sb <- kdv + a1 + total_target
-    x_complex <- 2 * a1 * total_target /
-      (sb + sqrt(sb * sb - 4 * a1 * total_target))
+    sb <- kdv + a1 + target_total
+    x_complex <- 2 * a1 * target_total /
+      (sb + sqrt(sb * sb - 4 * a1 * target_total))
 
     cf_elra <- (a1 - x_complex) / vc # free elranatamab (nM)
-    cf_sbcma <- (total_target - x_complex) / vc_target # free sBCMA (nM)
+    cf_sbcma <- (target_total - x_complex) / vc_target # free sBCMA (nM)
     c_complex <- x_complex / vc_complex # elranatamab-sBCMA complex (nM)
 
     # --- ODEs (Section 2.4 equations dA1/dt-dA4/dt) ---
@@ -270,10 +270,10 @@ Hibma_2026_elranatamab <- function() {
       (-k12 * (a1 - x_complex) + k21 * peripheral1 * mg_to_nmol -
         cl * cf_elra - cl_complex * c_complex) / mg_to_nmol
     d/dt(peripheral1) <- (k12 * (a1 - x_complex)) / mg_to_nmol - k21 * peripheral1
-    d/dt(total_target) <- ksyn - cl_target * cf_sbcma - cl_complex * c_complex
+    d/dt(target_total) <- ksyn - cl_target * cf_sbcma - cl_complex * c_complex
 
     f(depot) <- fdepot
-    total_target(0) <- rbase_target * vc_target
+    target_total(0) <- rbase_target * vc_target
 
     # --- Observations ---
     # Ct,elra = Cf,elra + Ccomplex and Ct,sBCMA = Cf,sBCMA + Ccomplex
@@ -281,11 +281,11 @@ Hibma_2026_elranatamab <- function() {
     Cc <- cf_elra * mw_elra
     Cc_total <- (cf_elra + c_complex) * mw_elra
     Ctarget <- cf_sbcma
-    Ctotal_target <- cf_sbcma + c_complex
+    Ctarget_total <- cf_sbcma + c_complex
 
     Cc ~ prop(propSd)
     Cc_total ~ prop(propSd_Cc_total)
     Ctarget ~ prop(propSd_Ctarget)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

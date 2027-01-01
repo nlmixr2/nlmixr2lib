@@ -267,15 +267,15 @@ Goutelle_2025_rifampicin <- function() {
     label("Maximal fractional increase in 25-deacetylrifampicin clearance from baseline, MAX_25-dRIF (unitless)") # Table 2 MAX25-dRIF = 2.11 (RSE 13.5%)
 
     # Covariate power exponents (Table 2 and footnote c)
-    e_ibw_vc <- 0.90
+    cov_ibw_vc <- 0.90
     label("Power exponent of ideal body weight (IBW/70) on V/F (unitless)") # Table 2 beta_V_IBW = 0.90 (RSE 37.7%)
-    e_tbili_cl <- -0.29
+    cov_tbili_cl <- -0.29
     label("Power exponent of plasma bilirubin (BILI/5) on CL_RIF/F (unitless)") # Table 2 beta_CLRIF_BILI = -0.29 (RSE 22.1%)
-    e_ibw_cl <- 1.33
+    cov_ibw_cl <- 1.33
     label("Power exponent of ideal body weight (IBW/70) on CL_RIF/F (unitless)") # Table 2 beta_CLRIF_IBW = 1.33 (RSE 27.4%)
-    e_tbili_cl_desacetylrif <- -0.80
+    cov_tbili_cl_desacetylrif <- -0.80
     label("Power exponent of plasma bilirubin (BILI/5) on CL_25-dRIF/F (unitless)") # Table 2 beta_CL25-dRIF_BILI = -0.80 (RSE 14.4%)
-    e_ibw_cl_desacetylrif <- 2.00
+    cov_ibw_cl_desacetylrif <- 2.00
     label("Power exponent of ideal body weight (IBW/70) on CL_25-dRIF/F (unitless)") # Table 2 beta_CL25-dRIF_IBW = 2.00 (RSE 24.9%)
 
     # Inter-individual variability (log-scale variances). Monolix Table 2 reports
@@ -335,13 +335,13 @@ Goutelle_2025_rifampicin <- function() {
     # 2. Individual baseline PK parameters with IBW (ref 70 kg) and TBILI (ref 5 umol/L) scaling.
     #    V/F is shared between rifampicin and 25-deacetylrifampicin (Table 2, Figure S2).
     ka <- exp(lka)
-    vc <- exp(lvc + etalvc) * (IBW / 70)^e_ibw_vc
+    vc <- exp(lvc + etalvc) * (IBW / 70)^cov_ibw_vc
     cl_base <- exp(lcl + etalcl + iov_cl) *
-      (TBILI / 5)^e_tbili_cl *
-      (IBW / 70)^e_ibw_cl
+      (TBILI / 5)^cov_tbili_cl *
+      (IBW / 70)^cov_ibw_cl
     cl_desacetylrif_base <- exp(lcl_desacetylrif + etalcl_desacetylrif + iov_cl_desacetylrif) *
-      (TBILI / 5)^e_tbili_cl_desacetylrif *
-      (IBW / 70)^e_ibw_cl_desacetylrif
+      (TBILI / 5)^cov_tbili_cl_desacetylrif *
+      (IBW / 70)^cov_ibw_cl_desacetylrif
 
     # 3. Time-dependent auto-induction (Figure S2).
     #    Auto-induction accelerates the RIF -> 25-dRIF metabolic pathway and

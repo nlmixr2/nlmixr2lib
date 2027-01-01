@@ -66,15 +66,15 @@ exact location in Wasmann et al. (2020).
 | `lq` | `log(60.3)` | `Q = 60.3 L/h` (19%) [41.2-85.8] | Table 2 (Final model), p. 1009 |
 | `lvc` | `log(150)` | `Vc; 70kg = 150 L` (12%) [119-187] | Table 2 (Final model), p. 1009; Results eq. 2 |
 | `lvp` | `log(96.2)` | `Vp; 70kg = 96.2 L` (12%) [73.7-118] | Table 2 (Final model), p. 1009; Results eq. 3 |
-| `e_wt_cl` | `0.54` | `theta1 = 0.54` (26%) [0.26-0.78] | Table 2 (Final model), p. 1009; Results eq. 1 |
-| `e_wt_vc` | `0.77` | `theta2 = 0.77` (24%) [0.40-1.12] | Table 2 (Final model), p. 1009; Results eq. 2 |
-| `e_wt_vp` | `1.16` | `theta3 = 1.16` (18%) [0.779-1.56] | Table 2 (Final model), p. 1009; Results eq. 3 |
+| `cov_wt_cl` | `0.54` | `theta1 = 0.54` (26%) [0.26-0.78] | Table 2 (Final model), p. 1009; Results eq. 1 |
+| `cov_wt_vc` | `0.77` | `theta2 = 0.77` (24%) [0.40-1.12] | Table 2 (Final model), p. 1009; Results eq. 2 |
+| `cov_wt_vp` | `1.16` | `theta3 = 1.16` (18%) [0.779-1.56] | Table 2 (Final model), p. 1009; Results eq. 3 |
 | `etalvc` | `0.08344461` | `IIV Vc = 29.5%` (16%) [22.2-42.6]; `omega^2 = log(0.295^2 + 1)` | Table 2 (Final model) & footnote a, p. 1009 |
 | `propSd` | `0.164` | `sigma_prop = 16.4%` (5.1%) [15.1-18.2] | Table 2 (Final model), p. 1009 |
-| `cl` | `exp(lcl) * (WT / 70)^e_wt_cl` | `CL_i = 5.83 * (TBW_i / 70)^0.54` | Results, p. 1008; Table 2 |
+| `cl` | `exp(lcl) * (WT / 70)^cov_wt_cl` | `CL_i = 5.83 * (TBW_i / 70)^0.54` | Results, p. 1008; Table 2 |
 | `q` | `exp(lq)` | `Q = 60.3 L/h` (no weight scaling) | Table 2 (Final model), p. 1009 |
-| `vc` | `exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | `Vc,i = 150 * (TBW_i / 70)^0.77 * exp(eta_Vc)` | Results, p. 1008; Table 2 |
-| `vp` | `exp(lvp) * (WT / 70)^e_wt_vp` | `Vp,i = 96.2 * (TBW_i / 70)^1.16` | Results, p. 1008; Table 2 |
+| `vc` | `exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | `Vc,i = 150 * (TBW_i / 70)^0.77 * exp(eta_Vc)` | Results, p. 1008; Table 2 |
+| `vp` | `exp(lvp) * (WT / 70)^cov_wt_vp` | `Vp,i = 96.2 * (TBW_i / 70)^1.16` | Results, p. 1008; Table 2 |
 | `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-cmt IV ODEs | Two-compartment model with first-order elimination | Results, p. 1008 |
 | `Cc` | `central / vc`, `~ prop(propSd)` | Proportional residual error model | Results, p. 1008; Table 2 |
 

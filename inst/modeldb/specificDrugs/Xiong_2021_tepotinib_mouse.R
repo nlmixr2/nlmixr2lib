@@ -77,7 +77,7 @@ Xiong_2021_tepotinib_mouse <- function() {
     lkc50 <- log(23.9); label("Plasma tepotinib concentration at half-maximal kill rate KC50 (ng/mL)") # Table S2 'KC50' = 23.9 ng/mL (CV 44.4%)
     ldamage_transit <- log(0.136); label("Damaged-cell transit rate constant K1 (1/h)") # Table S2 'K1' = 0.136 1/h (CV 85.9%)
     lrbase_tumor <- log(239); label("Tumour volume at the start of treatment TV0 (mm^3)") # Table S2 'TV0' = 239 mm^3 (CV 7.4%)
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Phoenix code 'fixef(psi (freeze) = c(, 20, ))'
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Phoenix code 'fixef(psi (freeze) = c(, 20, ))'
 
     # The Phoenix code declares an additive error on tumour volume
     # ('error(EEps = 1)', the initial value); its estimate is not reported.
@@ -110,7 +110,7 @@ Xiong_2021_tepotinib_mouse <- function() {
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     cycling_cells(0) <- rbase_tumor
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
-      ((1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)) -
+      ((1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)) -
       kill * cycling_cells
     d/dt(damaged_cells1) <- kill * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)

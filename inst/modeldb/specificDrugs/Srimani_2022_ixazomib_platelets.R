@@ -86,6 +86,8 @@ Srimani_2022_ixazomib_platelets <- function() {
     notes = "Safety population: all 720 treated patients (361 ixazomib, 359 placebo). Platelets were measured through the first six treatment cycles. Demographics from Srimani 2022 Supplementary Table 4."
   )
 
+  paper_specific_parameters <- c("slp_ixa", "k_ixa", "slp_len")
+
   ini({
     # Ixazomib PK -- Gupta 2017 Table 3, fixed (Srimani 2022 Methods).
     lka <- fixed(log(0.34)); label("Ixazomib first-order absorption rate constant (1/h)") # Gupta 2017 Table 3: Ka = 0.34/h
@@ -97,16 +99,16 @@ Srimani_2022_ixazomib_platelets <- function() {
     lq2 <- fixed(log(26.1)); label("Ixazomib intercompartmental clearance to peripheral2 (L/h)") # Gupta 2017 Table 3: Q4 = 26.1 L/h
     lvp2 <- fixed(log(205)); label("Ixazomib second peripheral volume (L)") # Gupta 2017 Table 3: V4 = 205 L
     ltlag <- fixed(log(13 / 60)); label("Ixazomib absorption lag time (h)") # Gupta 2017 Table 3: TLAG = 13 min
-    e_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
+    cov_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
     etalcl + etalfdepot ~ fixed(c(0.17697, 0.22550, 0.42726)) # Gupta 2017 Table 3: CL 44%CV, F 73%CV, rho 0.82
     etalvp2 ~ fixed(0.48492) # Gupta 2017 Table 3: V4 79%CV
 
     # Platelet PK/PD model -- Srimani 2022 Table 3. NONMEM time unit is the
     # hour: exp(-3.20) * 168 = 6.85/week against the printed 6.88/week.
-    lkprp <- -3.20; label("Log platelet maturation rate constant kprp (1/h)") # Table 3 kprp = -3.20 (6.88/week)
+    lktr <- -3.20; label("Log platelet maturation rate constant kprp (1/h)") # Table 3 kprp = -3.20 (6.88/week)
     lkin <- -3.21; label("Log zero-order production rate kIn of the normalised proliferating pool, also the circulating-platelet loss rate (1/h)") # Table 3 kIn = -3.21 (6.78/week)
     rbase <- 203; label("Typical baseline platelet count (10^9/L)") # Table 3 BL = 203
-    e_plt_base_rbase <- 0.837; label("Linear coefficient W of the centred observed baseline on the individual baseline (unitless)") # Table 3 W = 0.837
+    cov_plt_base_rbase <- 0.837; label("Linear coefficient W of the centred observed baseline on the individual baseline (unitless)") # Table 3 W = 0.837
     slp_ixa <- 0.000859; label("Ixazomib effect slope on the precursor loss rate (1/h/(ng/mL))") # Table 3 slpIXA = 0.000859 (0.144/week/(ng/ml))
     k_ixa <- 0.0000818; label("Scaling of the cumulative ixazomib AUC to a concentration in the ixazomib effect (1/h)") # Table 3 kIXA = 0.0000818 (0.0137/week)
     lkel <- log(0.0483); label("Log elimination rate constant of the lenalidomide K-PD compartment (1/h)") # Table 3 kLEN = 0.0483 (8.11/week), reported untransformed
@@ -128,7 +130,7 @@ Srimani_2022_ixazomib_platelets <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)
-    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^e_bsa_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag)
 
@@ -161,20 +163,20 @@ Srimani_2022_ixazomib_platelets <- function() {
     # Friberg chain without feedback (Equations 15-18), normalised so the
     # drug-free steady state has circ = 1. The paper lists no separate kout;
     # normalisation to baseline with production kIn implies kout = kIn.
-    kprp <- exp(lkprp)
+    ktr <- exp(lktr)
     kin <- exp(lkin)
     kout <- kin
-    prol(0) <- kin / kprp
-    transit1(0) <- kin / kprp
-    transit2(0) <- kin / kprp
+    prol(0) <- kin / ktr
+    transit1(0) <- kin / ktr
+    transit2(0) <- kin / ktr
     circ(0) <- 1
-    d/dt(prol) <- kin - (kprp + e_len + e_ixa) * prol
-    d/dt(transit1) <- kprp * (prol - transit1)
-    d/dt(transit2) <- kprp * (transit1 - transit2)
-    d/dt(circ) <- kprp * transit2 - kout * circ
+    d/dt(prol) <- kin - (ktr + e_len + e_ixa) * prol
+    d/dt(transit1) <- ktr * (prol - transit1)
+    d/dt(transit2) <- ktr * (transit1 - transit2)
+    d/dt(circ) <- ktr * transit2 - kout * circ
 
     # Individual baseline (Equation 19); 197 is the safety-dataset median.
-    bl_i <- rbase + (PLT_BASE - 197) * e_plt_base_rbase +
+    bl_i <- rbase + (PLT_BASE - 197) * cov_plt_base_rbase +
       sqrt((propSd_PLT * rbase)^2 + addSd_PLT^2) * etarbase
     PLT <- bl_i * circ
 

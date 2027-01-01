@@ -28,7 +28,7 @@ Mondick_2018_empagliflozin_t2dm <- function() {
   # `glu_urine` follows the naming already established for cumulative excreted
   # urinary glucose in Lu_2014_sglt_qsp.R (same analyte, same role).
   paper_specific_compartments <- c("glu_urine")
-  paper_specific_parameters <- c("lgmax")
+  paper_specific_parameters <- c("lemax_reabsorption_glucose")
 
   covariateData <- list(
     BMI = list(
@@ -157,13 +157,13 @@ Mondick_2018_empagliflozin_t2dm <- function() {
     ld1   <- log(0.607) ; label("Duration of the zero-order input into the depot D1 (h)")             # Suppl Table 1, 0.607 h (%RSE 15.1)
     ltlag <- log(0.189) ; label("Absorption lag time ALAG1 (h)")                                      # Suppl Table 1, 0.189 h (%RSE 5.59)
 
-    e_bmi_cl <-  0.554 ; label("Power exponent on (BMI/25) for CL/F (unitless)")  # Suppl Table 1, BMI effect on CL/F 0.554 (%RSE 32.6)
-    e_bmi_vc <- -0.241 ; label("Power exponent on (BMI/25) for Vc/F (unitless)")  # Suppl Table 1, BMI effect on Vc/F -0.241 (%RSE 223)
-    e_bmi_q  <-  1.77  ; label("Power exponent on (BMI/25) for Q/F (unitless)")   # Suppl Table 1, BMI effect on Q/F 1.77 (%RSE 16.4)
-    e_bmi_vp <-  0.775 ; label("Power exponent on (BMI/25) for Vp/F (unitless)")  # Suppl Table 1, BMI effect on Vp/F 0.775 (%RSE 49.9)
+    cov_bmi_cl <-  0.554 ; label("Power exponent on (BMI/25) for CL/F (unitless)")  # Suppl Table 1, BMI effect on CL/F 0.554 (%RSE 32.6)
+    cov_bmi_vc <- -0.241 ; label("Power exponent on (BMI/25) for Vc/F (unitless)")  # Suppl Table 1, BMI effect on Vc/F -0.241 (%RSE 223)
+    cov_bmi_q  <-  1.77  ; label("Power exponent on (BMI/25) for Q/F (unitless)")   # Suppl Table 1, BMI effect on Q/F 1.77 (%RSE 16.4)
+    cov_bmi_vp <-  0.775 ; label("Power exponent on (BMI/25) for Vp/F (unitless)")  # Suppl Table 1, BMI effect on Vp/F 0.775 (%RSE 49.9)
 
     # ---- Population PD: Suppl Table 2, "Patients with type 2 diabetes" ------
-    lgmax <- log(330)  ; label("Maximum reabsorbed glucose concentration Gmax (mg/dL)")                            # Suppl Table 2 T2DM, 330 mg/dL (95% CI 311, 350)
+    lemax_reabsorption_glucose <- log(330)  ; label("Maximum reabsorbed glucose concentration Gmax (mg/dL)")                            # Suppl Table 2 T2DM, 330 mg/dL (95% CI 311, 350)
     lkm   <- log(105)  ; label("Plasma glucose concentration at half-maximal reabsorption KM (mg/dL)")             # Suppl Table 2 T2DM, 105 mg/dL (95% CI 82.1, 123)
     lic50 <- log(4.61) ; label("Empagliflozin concentration at half-maximal reabsorption inhibition IC50 (nmol/L)")  # Suppl Table 2 T2DM, 4.61 nmol/L (95% CI 2.81, 7.20)
 
@@ -173,10 +173,10 @@ Mondick_2018_empagliflozin_t2dm <- function() {
     logitfrac <- log(0.999 / (1 - 0.999)) ; label("Logit of the fraction of filtered glucose reabsorbed below RTG, FRAC (unitless)")  # Suppl Table 2 T2DM, FRAC 0.999 (95% CI 0.998, 0.999)
 
     # Full covariate model on Gmax and Imax, referenced to a 58-year-old male.
-    e_sexf_gmax <-  1.12    ; label("Multiplicative factor on Gmax for female sex (unitless)")  # Suppl Table 2 T2DM, 1.12 (95% CI 1.06, 1.20)
-    e_age_gmax  <- -0.0554  ; label("Power exponent on (AGE/58) for Gmax (unitless)")           # Suppl Table 2 T2DM, -0.0554 (95% CI -0.125, 0.0699)
-    e_sexf_imax <-  0.984   ; label("Multiplicative factor on Imax for female sex (unitless)")  # Suppl Table 2 T2DM, 0.984 (95% CI 0.898, 1.05)
-    e_age_imax  <- -0.170   ; label("Power exponent on (AGE/58) for Imax (unitless)")           # Suppl Table 2 T2DM, -0.170 (95% CI -0.284, 0.00908)
+    cov_sexf_emax_reabsorption_glucose <-  1.12    ; label("Multiplicative factor on Gmax for female sex (unitless)")  # Suppl Table 2 T2DM, 1.12 (95% CI 1.06, 1.20)
+    cov_age_emax_reabsorption_glucose  <- -0.0554  ; label("Power exponent on (AGE/58) for Gmax (unitless)")           # Suppl Table 2 T2DM, -0.0554 (95% CI -0.125, 0.0699)
+    cov_sexf_imax <-  0.984   ; label("Multiplicative factor on Imax for female sex (unitless)")  # Suppl Table 2 T2DM, 0.984 (95% CI 0.898, 1.05)
+    cov_age_imax  <- -0.170   ; label("Power exponent on (AGE/58) for Imax (unitless)")           # Suppl Table 2 T2DM, -0.170 (95% CI -0.284, 0.00908)
 
     # ---- Interindividual variability ---------------------------------------
     # PK IIV from Suppl Table 1 (the T1DM PK layer, reused here per the paper).
@@ -189,7 +189,7 @@ Mondick_2018_empagliflozin_t2dm <- function() {
 
     # PD IIV block, T2DM column. Correlation check:
     # -0.0131 / sqrt(0.00895 * 1.35) = -0.119, the tabulated CORR.
-    etalgmax + etalogitfrac ~ c(0.00895,
+    etalemax_reabsorption_glucose + etalogitfrac ~ c(0.00895,
                                 -0.0131, 1.35)  # Suppl Table 2 T2DM, IIV Gmax 0.00895; cov -0.0131; IIV FRAC 1.35
 
     # ---- Residual error ----------------------------------------------------
@@ -209,10 +209,10 @@ Mondick_2018_empagliflozin_t2dm <- function() {
     mwEmpa      <- 450.91   # g/mol
     glucoseConv <- 18.016   # (mg/dL) per (mmol/L)
 
-    cl   <- exp(lcl + etalcl)     * (BMI / 25)^e_bmi_cl
-    vc   <- exp(lvc)              * (BMI / 25)^e_bmi_vc
-    q    <- exp(lq + etalq)       * (BMI / 25)^e_bmi_q
-    vp   <- exp(lvp + etalvp)     * (BMI / 25)^e_bmi_vp
+    cl   <- exp(lcl + etalcl)     * (BMI / 25)^cov_bmi_cl
+    vc   <- exp(lvc)              * (BMI / 25)^cov_bmi_vc
+    q    <- exp(lq + etalq)       * (BMI / 25)^cov_bmi_q
+    vp   <- exp(lvp + etalvp)     * (BMI / 25)^cov_bmi_vp
     ka   <- exp(lka + etalka)
     d1   <- exp(ld1 + etald1)
     tlag <- exp(ltlag + etaltlag)
@@ -231,17 +231,17 @@ Mondick_2018_empagliflozin_t2dm <- function() {
     Cc <- central / vc * 1e6 / mwEmpa
 
     # Reference age is 58 years for the T2DM model (Suppl Table 2 footnote).
-    gmax <- exp(lgmax + etalgmax) * e_sexf_gmax^SEXF * (AGE / 58)^e_age_gmax
+    emax_reabsorption_glucose <- exp(lemax_reabsorption_glucose + etalemax_reabsorption_glucose) * cov_sexf_emax_reabsorption_glucose^SEXF * (AGE / 58)^cov_age_emax_reabsorption_glucose
     km   <- exp(lkm)
     ic50 <- exp(lic50)
-    imax <- expit(logitimax) * e_sexf_imax^SEXF * (AGE / 58)^e_age_imax
+    imax <- expit(logitimax) * cov_sexf_imax^SEXF * (AGE / 58)^cov_age_imax
     frac <- expit(logitfrac + etalogitfrac)
 
     iPG  <- GLU * glucoseConv
     egfr <- CRCL * BSA / 1.73 * 0.6
 
     inhib  <- imax * Cc / (ic50 + Cc)
-    reabsG <- gmax * iPG / (km + iPG) * (1 - inhib)
+    reabsG <- emax_reabsorption_glucose * iPG / (km + iPG) * (1 - inhib)
 
     if (iPG < reabsG) {
       ugeRate <- egfr * iPG * (1 - frac)
@@ -252,7 +252,7 @@ Mondick_2018_empagliflozin_t2dm <- function() {
     d/dt(glu_urine) <- ugeRate
 
     UGE <- glu_urine
-    RTG <- gmax * (1 - inhib) - km
+    RTG <- emax_reabsorption_glucose * (1 - inhib) - km
 
     Cc  ~ prop(propSd)
     UGE ~ prop(propSd_UGE)

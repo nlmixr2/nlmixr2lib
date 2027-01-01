@@ -8,7 +8,7 @@ Li_2020_voclosporin_4p5mgkg <- function() {
     "dose- and day-specific fits comparing voclosporin and cyclosporine",
     "disposition. Deterministic typical-value model: no between-subject",
     "variability was estimated and residual error magnitude was not reported",
-    "(propSd set to 0)."
+    "(expSd set to 0)."
   )
   reference <- paste(
     "Li Y, Palmisano M, Sun D, Zhou S. Pharmacokinetic Disposition Difference",
@@ -66,7 +66,7 @@ Li_2020_voclosporin_4p5mgkg <- function() {
     lq <- log(14.6); label("Apparent inter-compartmental clearance (L/h)")                    # Table 2, Voclosporin 4.5 mg/kg: Q/F = 14.6 L/h
 
     # Residual error: Methods reports ln-transformed concentration data; magnitude not reported.
-    propSd <- fixed(0); label("Proportional residual error; not published (fraction)")        # Not reported in Li 2020 (mean-profile fit)
+    expSd <- fixed(0); label("Residual SD on the log scale; not published (unitless)")        # Methods: concentrations ln-transformed before modeling; magnitude not reported in Li 2020 (mean-profile fit)
   })
 
   model({
@@ -86,6 +86,6 @@ Li_2020_voclosporin_4p5mgkg <- function() {
 
     # Dose in mg and volume in L give mg/L = ug/mL; x1000 yields ng/mL.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

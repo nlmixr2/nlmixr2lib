@@ -116,11 +116,11 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     label("Basal plasma glucose concentration G00 (mg/dL)") # Theoretical, after Eq. 5: G00 = 105.12 mg/dL
 
     # GLUT4 translocation (Eqs. 7 and 8)
-    lalpha <- log(0.153)
+    lslope_glut4_stimulation <- log(0.153)
     label("Transit coefficient alpha from plasma insulin above basal to GLUT4 stimulation; signal units per ng/mL per min (1/(ng/mL)/min)") # Table S1: alpha = 0.153 +/- 0.56
-    ltab <- fixed(log(3))
+    lmtt_glut4_inactive <- fixed(log(3))
     label("Time for intracellular GLUT4 to translocate to the cell surface TAB (min)") # Table S1: TAB = 3 FIX
-    ltba <- fixed(log(20))
+    lmtt_glut4_active <- fixed(log(20))
     label("Residence time of GLUT4 on the cell surface TBA (min)") # Table S1: TBA = 20 FIX
 
     # Indirect-response pharmacodynamics (Eq. 5) -- GT-model estimates
@@ -150,9 +150,9 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     vc <- exp(lvc)
     rbase_insulin <- exp(lrbase_insulin)
     rbase_glucose <- exp(lrbase_glucose)
-    alpha <- exp(lalpha)
-    tab <- exp(ltab)
-    tba <- exp(ltba)
+    slope_glut4_stimulation <- exp(lslope_glut4_stimulation)
+    mtt_glut4_inactive <- exp(lmtt_glut4_inactive)
+    mtt_glut4_active <- exp(lmtt_glut4_active)
     ec50 <- exp(lec50)
     emax <- exp(lemax)
     hill <- exp(lhill)
@@ -174,8 +174,8 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     # Eqs. 7 and 8: plasma insulin above basal drives GLUT4 into the
     # intracellular pool, which translocates to the surface (TAB) and is
     # internalised again (TBA).
-    d/dt(glut4_inactive) <- alpha * (Cc - rbase_insulin) - glut4_inactive / tab
-    d/dt(glut4_active) <- glut4_inactive / tab - glut4_active / tba
+    d/dt(glut4_inactive) <- slope_glut4_stimulation * (Cc - rbase_insulin) - glut4_inactive / mtt_glut4_inactive
+    d/dt(glut4_active) <- glut4_inactive / mtt_glut4_inactive - glut4_active / mtt_glut4_active
 
     # Eq. 5 with SIG = G4B. The signal is non-negative analytically; max()
     # keeps a round-off-negative value out of the fractional power.

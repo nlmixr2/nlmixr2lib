@@ -73,7 +73,7 @@ vandenHeuvel_2026_oxaliplatin <- function() {
     # Saturable plasma protein binding (Appendix $ERROR block)
     lbmax_pb <- fixed(log(0.95)); label("Maximum binding capacity Bmax at ALB = 29 g/L (mg/L)") # Table 5 Bmax = 0.95 'Fixed' (labelled umol/L); Appendix code THETA(7) = 0.95, used without unit conversion
     lkd_pb <- fixed(log(0.0663)); label("Binding dissociation constant Kd (mg/L)") # Appendix code THETA(9) = 0.0663 FIX; Table 5 prints Kd = 0.0633 'Fixed' (labelled umol/L)
-    e_alb_bmax_pb <- 0.0798; label("Linear effect of serum albumin on Bmax, centred on 29 g/L (L/g)") # Table 5 AlbBmax = 0.0798 (RSE 10.7%); Appendix code ALBBMAX = 1 + THETA(8) * (ALB - 29)
+    cov_alb_bmax_pb <- 0.0798; label("Linear effect of serum albumin on Bmax, centred on 29 g/L (L/g)") # Table 5 AlbBmax = 0.0798 (RSE 10.7%); Appendix code ALBBMAX = 1 + THETA(8) * (ALB - 29)
 
     # IIV (Appendix $OMEGA; Table 5 'CV%' = sqrt(omega) * 100)
     etalcl + etalvc ~ c(0.017, 0.0693, 0.283) # Appendix $OMEGA BLOCK(2) 0.017 / 0.0693 0.283; Table 5 CL 13%, V2 53.2%, correlation printed as 101.1%
@@ -84,8 +84,8 @@ vandenHeuvel_2026_oxaliplatin <- function() {
     # Residual error (Appendix $SIGMA variances; SD = sqrt(variance))
     propSd <- 0.2383; label("Proportional residual error on total oxaliplatin Cc (fraction)") # Appendix $SIGMA 0.0568 'PROP ERR BOUND' -> sqrt = 0.2383; Table 5 'Bound Proportional' 23.8%
     addSd <- 0.1830; label("Additive residual error on total oxaliplatin Cc (mg/L)") # Appendix $SIGMA 0.0335 'ADD ERR BOUND' -> sqrt = 0.1830; Table 5 'Bound Additive' 0.2 ug/mL
-    propSd_Cu <- 0.1735; label("Proportional residual error on unbound oxaliplatin Cu (fraction)") # Appendix $SIGMA 0.0301 'PROP ERR UNBOUND' -> sqrt = 0.1735; Table 5 'Unbound Proportional' 17.3%
-    addSd_Cu <- 0.1273; label("Additive residual error on unbound oxaliplatin Cu (mg/L)") # Appendix $SIGMA 0.0162 'ADD ERR UNBOUND' -> sqrt = 0.1273; Table 5 'Unbound Additive' 0.1 ug/mL
+    propSd_Cc_unbound <- 0.1735; label("Proportional residual error on unbound oxaliplatin Cu (fraction)") # Appendix $SIGMA 0.0301 'PROP ERR UNBOUND' -> sqrt = 0.1735; Table 5 'Unbound Proportional' 17.3%
+    addSd_Cc_unbound <- 0.1273; label("Additive residual error on unbound oxaliplatin Cu (mg/L)") # Appendix $SIGMA 0.0162 'ADD ERR UNBOUND' -> sqrt = 0.1273; Table 5 'Unbound Additive' 0.1 ug/mL
   })
 
   model({
@@ -100,7 +100,7 @@ vandenHeuvel_2026_oxaliplatin <- function() {
 
     # Saturable binding capacity with the linear albumin term
     # (Appendix $ERROR: BMAX * ALBBMAX, ALBBMAX = 1 + THETA(8) * (ALB - 29))
-    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (1 + e_alb_bmax_pb * (ALB - 29))
+    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (1 + cov_alb_bmax_pb * (ALB - 29))
     kd_pb <- exp(lkd_pb)
 
     kel <- cl / vc
@@ -115,11 +115,11 @@ vandenHeuvel_2026_oxaliplatin <- function() {
 
     # Cu: unbound (ultrafiltrate) concentration, CU = F in the code.
     # Cc: total plasma concentration, CTOT = CU + CBOUND.
-    Cu <- central / vc
-    Cbound <- bmax_pb * Cu / (kd_pb + Cu)
-    Cc <- Cu + Cbound
+    Cc_unbound <- central / vc
+    Cc_bound <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound)
+    Cc <- Cc_unbound + Cc_bound
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

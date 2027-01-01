@@ -17,7 +17,13 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lfsc")
+  paper_specific_parameters <- c(
+    "lratio_f_subcutaneous_intramuscular",
+    "lrat_transit_im",
+    "lrat_slowfast_im",
+    "lrat_transit_screl",
+    "lrat_slowfast_screl"
+  )
 
   compartmentData <- list(
     depot1 = list(
@@ -133,7 +139,7 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     lthalf_tr_screl    <- log(0.937);   label("Log SC-relative multiplier on t1/2,tr; log(SC / IM) (unitless)")      # Table 1: t1/2,tr,SC relative = 0.937
     lrat_transit_screl <- log(1.965);   label("Log SC-relative multiplier on RAT-transit; log(SC / IM) (unitless)")  # Table 1: RAT-SC relative = 1.965
     lrat_slowfast_screl <- log(2.53);   label("Log SC-relative multiplier on RAT-slowfast; log(SC / IM) (unitless)") # Table 1: RAT2-SC relative = 2.53
-    lfsc               <- log(0.957);   label("Log SC relative bioavailability F_SC; log(SC / IM) (unitless)")        # Table 1: F_SC_relative = 0.957
+    lratio_f_subcutaneous_intramuscular               <- log(0.957);   label("Log SC relative bioavailability F_SC; log(SC / IM) (unitless)")        # Table 1: F_SC_relative = 0.957
 
     # ==========================================================================
     # Inter-individual variability
@@ -232,7 +238,7 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # F_SC applies uniformly to all three absorption pathways; IM has F = 1
     # (fixed reference). Encoded as exp(lfsc * ROUTE_SC) which is 1 when
     # ROUTE_SC = 0 (IM) and F_SC = exp(lfsc) = 0.957 when ROUTE_SC = 1.
-    f_route <- exp(lfsc * ROUTE_SC)
+    f_route <- exp(lratio_f_subcutaneous_intramuscular * ROUTE_SC)
 
     # ---- Disposition ---------------------------------------------------------
     kel <- exp(lkel)

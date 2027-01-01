@@ -17,8 +17,6 @@ Park_2023_bevacizumab_pfs <- function() {
     concentration = "probability (the model output `sur` is the progression-free survival probability, not a drug concentration)"
   )
 
-  paper_specific_parameters <- c("llambda")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of progression or death",
@@ -90,8 +88,8 @@ Park_2023_bevacizumab_pfs <- function() {
     # Park 2023 Table 3, progression-free-survival rows. The log-logistic scale
     # lambda is in months (Figures 3 and 6 are drawn in months, and the
     # drug-free median PFS of Figure 6, about 8.3 months, equals lambda).
-    llambda <- log(8.28); label("Log-logistic scale lambda of the baseline hazard; equals the drug-free median progression-free survival time (month)") # Table 3 PFS lambda = 8.28 (RSE 7.97%, 95% CI 6.986-9.574)
-    lgamma <- log(3.94); label("Log-logistic shape gamma of the baseline hazard (unitless)") # Table 3 PFS gamma = 3.94 (RSE 9.19%, 95% CI 3.230-4.650)
+    lhaz_time <- log(8.28); label("Log-logistic scale lambda of the baseline hazard; equals the drug-free median progression-free survival time (month)") # Table 3 PFS lambda = 8.28 (RSE 7.97%, 95% CI 6.986-9.574)
+    lhaz_shape <- log(3.94); label("Log-logistic shape gamma of the baseline hazard (unitless)") # Table 3 PFS gamma = 3.94 (RSE 9.19%, 95% CI 3.230-4.650)
     lemax <- log(0.451); label("Maximum fractional reduction of the hazard by bevacizumab (fraction)") # Table 3 PFS EMAX = 0.451 (RSE 28.82%, 95% CI 0.196-0.706)
     lec50 <- log(77.7); label("Steady-state trough concentration at half-maximal hazard reduction (ug/mL)") # Table 3 PFS EC50 = 77.7 ug/mL (RSE 5.08%, 95% CI 69.958-85.442)
     lhill <- fixed(log(20)); label("Hill coefficient of the hazard-reduction sigmoid (unitless)") # Table 3 PFS HILL = 20 with no RSE; Results: tested over 1-100 and fixed at 20
@@ -99,12 +97,12 @@ Park_2023_bevacizumab_pfs <- function() {
     # The control stream writes LAMDA = THETA(1)*EXP(ETA(1)) but Table 3
     # reports no variance and the Discussion states that typical predictions
     # were made, so the random effect is carried at zero.
-    etallambda ~ fixed(0) # Supplementary (OS) control file LAMDA = THETA(1)*EXP(ETA(1)); OMEGA not reported
+    etalhaz_time ~ fixed(0) # Supplementary (OS) control file LAMDA = THETA(1)*EXP(ETA(1)); OMEGA not reported
   })
 
   model({
-    lambda <- exp(llambda + etallambda)
-    gamma <- exp(lgamma)
+    haz_time <- exp(lhaz_time + etalhaz_time)
+    haz_shape <- exp(lhaz_shape)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
@@ -116,8 +114,8 @@ Park_2023_bevacizumab_pfs <- function() {
     # (1 - EFF), with DEL = 1e-6 added to time so the hazard is finite at t = 0
     # when gamma < 1.
     del <- 1e-6
-    tscaled <- (t + del) / lambda
-    hazard <- (gamma / lambda) * tscaled^(gamma - 1) / (1 + tscaled^gamma) * (1 - eff)
+    tscaled <- (t + del) / haz_time
+    hazard <- (haz_shape / haz_time) * tscaled^(haz_shape - 1) / (1 + tscaled^haz_shape) * (1 - eff)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
@@ -125,6 +123,6 @@ Park_2023_bevacizumab_pfs <- function() {
 
     # Supplementary control file MEDTTE: solving
     # (1 + (t / lambda)^gamma)^-(1 - eff) = 0.5 for t.
-    medtte <- lambda * (2^(1 / (1 - eff)) - 1)^(1 / gamma)
+    medtte <- haz_time * (2^(1 / (1 - eff)) - 1)^(1 / haz_shape)
   })
 }

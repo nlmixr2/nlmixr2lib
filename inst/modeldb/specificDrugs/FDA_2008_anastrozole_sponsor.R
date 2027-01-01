@@ -116,8 +116,8 @@ FDA_2008_anastrozole_sponsor <- function() {
     lka       <- log(2.80)       ; label("First-order absorption rate constant ka (1/h)")                              # Table 6 (p. 62) & Table 4 (p. 87): theta(5) = 2.80 1/h (SE 0.334, RSE 11.9%)
 
     # Covariate effects
-    e_sexf_cl <- -0.466          ; label("Fractional change in CL/F for girls relative to boys (unitless)")            # Table 6 (p. 62) & Table 4 (p. 87): theta(7) = -0.466 (SE 0.0654, RSE 14.0%)
-    e_bsa_vc  <- 52.3            ; label("Linear slope of BSA centered at 1.58 m^2 on V/F (L/m^2)")                    # Table 6 (p. 62) & Table 4 (p. 87): theta(6) = 52.3 L/m^2 (SE 4.22, RSE 8.07%)
+    cov_sexf_cl <- -0.466          ; label("Fractional change in CL/F for girls relative to boys (unitless)")            # Table 6 (p. 62) & Table 4 (p. 87): theta(7) = -0.466 (SE 0.0654, RSE 14.0%)
+    cov_bsa_vc  <- 52.3            ; label("Linear slope of BSA centered at 1.58 m^2 on V/F (L/m^2)")                    # Table 6 (p. 62) & Table 4 (p. 87): theta(6) = 52.3 L/m^2 (SE 4.22, RSE 8.07%)
 
     # Inter-individual variability (exponential; diagonal OMEGA)
     etalcl    ~ 0.143            # Table 6 (p. 62) & Table 4 (p. 87): eta(1) variance = 0.143 (CV 37.8%, SE 0.0336, RSE 23.5%)
@@ -131,8 +131,8 @@ FDA_2008_anastrozole_sponsor <- function() {
     # 1. Individual PK parameters (Sponsor Final Model COVMOD207)
     # CL/F = theta(1) * (1 + theta(7) * SEXF) * exp(eta_CL)
     # V/F  = (theta(2) + theta(6) * (BSA - 1.58)) * exp(eta_V)
-    cl  <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF)
-    vc  <- (exp(lvc) + e_bsa_vc * (BSA - 1.58)) * exp(etalvc)
+    cl  <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF)
+    vc  <- (exp(lvc) + cov_bsa_vc * (BSA - 1.58)) * exp(etalvc)
     q   <- exp(lq)
     vss <- exp(lvss)
     ka  <- exp(lka)

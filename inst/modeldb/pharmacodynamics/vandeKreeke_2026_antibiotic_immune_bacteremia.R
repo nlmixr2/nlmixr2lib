@@ -142,6 +142,20 @@ vandeKreeke_2026_antibiotic_immune_bacteremia <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lknp_max",
+    "lbn50_phag",
+    "lknd_max",
+    "lbn50_dig",
+    "lkmp_max",
+    "lm50_phag",
+    "lbm50_phag",
+    "lkmd_max",
+    "lm50_dig",
+    "lbm50_dig",
+    "kgmin"
+  )
+
   ini({
     # ---- Bacteria (Table 1) --------------------------------------------------
     lkgrow <- fixed(log(0.9)); label("Net bacterial growth rate without antibiotic, kgrw (1/h)") # Table 1: kgrw = 0.9 /h (clinical value, footnote a; mouse calibration used 0.5885)
@@ -173,7 +187,7 @@ vandeKreeke_2026_antibiotic_immune_bacteremia <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     bmax <- exp(lbmax)
     knp_max <- exp(lknp_max)
     n50_phag <- exp(ln50_phag)
@@ -226,7 +240,7 @@ vandeKreeke_2026_antibiotic_immune_bacteremia <- function() {
 
     # Eq. 7: Regoes 2004 net growth rate under antibiotic.
     cmic <- (Cc / MIC)^hill
-    kg <- kgrowth - (kgrowth - kgmin) * cmic / (cmic - kgmin / kgrowth)
+    kg <- kgrow - (kgrow - kgmin) * cmic / (cmic - kgmin / kgrow)
 
     # Eq. 1 and Fig. 1. The intracellular pools have no printed equation; each
     # gains bacteria by phagocytosis and loses them by digestion (Fig. 1).

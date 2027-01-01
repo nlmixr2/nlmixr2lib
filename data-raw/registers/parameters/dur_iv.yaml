@@ -6,5 +6,18 @@ example_models:
 - AlSallami_2016_unfractionatedHeparin.R
 - Ashraf_2018_s_ketamine_ticlopidine.R
 - Cheng_2020_goldNanoparticles_mouse_pbpk.R
+former_names:
+- name: tau
+  now: dur_iv
+  models: 1
+  step: one-meaning
+- name: ldur
+  now: ldur_iv
+  models: 6
+  step: short-names
+- name: tinf
+  now: dur_iv
+  models: 1
+  step: short-names
 gloss: canonical duration of an intravenous input
 section: Paper-named mechanistic parameters

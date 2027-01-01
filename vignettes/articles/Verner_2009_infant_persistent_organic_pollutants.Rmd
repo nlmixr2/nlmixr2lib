@@ -95,7 +95,7 @@ PCB-180, PCB-138, HCB and p,p'-DDE). The `population` metadata records
 The illustrative simulations are driven by:
 
 * **Infant growth** - a 50th-percentile infant body-weight and body-height
-  profile (CDC; Kuczmarski et al. 2000), selected by `SEXF` (1 = female,
+  profile (CDC; Kuczmarski et al. 2000), selected by `sexf_infant` (1 = female,
   the Figure 2 scenario; 0 = male).
 * **Maternal exposure** - the maternal delivery blood lipid-adjusted
   concentration `CMAT_LA` (ug/kg lipids), which sets both the infant
