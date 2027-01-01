@@ -44,7 +44,7 @@ Each reference is loaded just in time. Most tasks load only the "Always" set plu
 - `references/replicate-author-structure.md` — standing default policy on multi-model handling (N files vs 1 file, always 1 vignette per paper) with worked examples.
 
 **Always — load by phase:**
-- `data-raw/registers/compartments/`, `data-raw/registers/parameters/`, `data-raw/registers/covariates/` — Phase 3, and the authoritative answer to "does this name already exist?". One YAML file per entry; all three are installed with the package, so `checkModelConventions()` parses them at runtime and a name absent from them fails the convention check. Search them; do not read them whole (1,307 + 1,373 + 3,972 entries).
+- `data-raw/registers/compartments/`, `data-raw/registers/parameters/`, `data-raw/registers/covariates/` — Phase 3, and the authoritative answer to "does this name already exist?". One YAML file per entry; all three are installed with the package, so `checkModelConventions()` parses them at runtime and a name absent from them fails the convention check unless the model declares it as its own (`paper_specific_parameters`, `paper_specific_compartments`, or a complete `covariateData` entry). Search them; do not read them whole (each holds hundreds to thousands of entries).
 - `references/compartment-names.md`, `references/parameter-names.md`, `references/model-file-template.md` — Phase 3 (drafting the model file). These are the naming CONVENTIONS — the spelling rule, transform prefixes, covariate-effect forms, paper-specific declarations — not the list of registered names; the registers above are the list. `parameter-names.md` is also the canonical home for author-surname normalization and fixed-parameter encoding rules.
 - `references/verification-checklist.md` — Phase 4 (verifying the first-pass implementation).
 - `references/vignette-template.md` — Phase 5 (drafting the validation vignette).
@@ -309,7 +309,7 @@ Follow `references/compartment-names.md` and `references/parameter-names.md` str
 
 Two different things, and do not confuse them:
 
-- **What is already registered** is `data-raw/registers/parameters/` and `data-raw/registers/compartments/` — one YAML file per entry, 1,373 and 1,307 of them. These are authoritative, they are what `checkModelConventions()` enforces at runtime, and they are the only place a name's existence can be checked. Grep them before proposing anything: `grep -rl '^- <name>$' data-raw/registers/parameters/`.
+- **What is already registered** is `data-raw/registers/parameters/` and `data-raw/registers/compartments/` — one YAML file per entry. These are authoritative, they are what `checkModelConventions()` enforces at runtime, and they are the only place a name's existence can be checked. Grep them before proposing anything: `grep -rl '^- <name>$' data-raw/registers/parameters/`.
 - **How to spell and mint a name** is `references/parameter-names.md` and `references/compartment-names.md` — the spelling rule, transform prefixes, covariate-effect forms, paper-specific declarations, fixed-parameter encoding, author-surname normalization. These carry conventions, not the list; they name example entries only to illustrate a rule, and a name absent from them may still be registered.
 
 Check the register for existence and the reference for form. A name that is in the register needs no sidecar however unfamiliar it looks, and a name that is absent is new however natural it looks. Treat the registers the same way as `data-raw/registers/covariates/`:
