@@ -101,7 +101,8 @@ Hallik_2020_dobutamine_lvo <- function() {
     rmax_lvo <- exp(lrmax_lvo + etalrmax_lvo)
     ec50_lvo <- exp(lec50_lvo)
     hill_lvo <- exp(lhill_lvo)
-    lvo <- rbase_lvo + (rmax_lvo - rbase_lvo) * Cc^hill_lvo / (ec50_lvo^hill_lvo + Cc^hill_lvo)
+    # Cc can dip just below zero in the solve, and a fractional hill_lvo then gives NaN.
+    lvo <- rbase_lvo + (rmax_lvo - rbase_lvo) * max(Cc, 0)^hill_lvo / (ec50_lvo^hill_lvo + max(Cc, 0)^hill_lvo)
 
     Cc ~ prop(propSd)
     lvo ~ prop(propSd_lvo)

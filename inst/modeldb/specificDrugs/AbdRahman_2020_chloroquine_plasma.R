@@ -279,7 +279,8 @@ AbdRahman_2020_chloroquine_plasma <- function() {
     # secondary parameter. See vignette source trace.
     # -----------------------------------------------------------------------
     ce    <- effect
-    kkill <- emax * ce^hill / (ec50^hill + ce^hill)
+    # ce can dip just below zero in the solve, and a fractional hill then gives NaN.
+    kkill <- emax * max(ce, 0)^hill / (ec50^hill + max(ce, 0)^hill)
 
     d/dt(effect) <- ke0 * (Cc - effect)
     d/dt(parasitemia_log10) <- (kgrow - kkill) / log(10)

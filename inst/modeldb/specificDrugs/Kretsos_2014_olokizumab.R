@@ -133,7 +133,8 @@ Kretsos_2014_olokizumab <- function() {
     Cc  <- ccent + rbase_anti_il6_endogenous
 
     # PD: CRP follows a sigmoid Imax suppression of the baseline driven by the effect compartment
-    crp <- e0 * (1 - emax * effect^hill_i / (ec50^hill_i + effect^hill_i))
+    # effect can dip just below zero in the solve, and a fractional hill_i then gives NaN.
+    crp <- e0 * (1 - emax * max(effect, 0)^hill_i / (ec50^hill_i + max(effect, 0)^hill_i))
 
     Cc  ~ prop(propSd)
     crp ~ prop(propSd_crp)

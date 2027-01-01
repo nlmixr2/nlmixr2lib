@@ -104,7 +104,8 @@ Hallik_2020_dobutamine_ftoe_cerebral <- function() {
     rmax_ftoe_cerebral <- exp(lrmax_ftoe_cerebral + etalrmax_ftoe_cerebral)
     ec50_ftoe_cerebral <- exp(lec50_ftoe_cerebral)
     hill_ftoe_cerebral <- exp(lhill_ftoe_cerebral)
-    ftoe_cerebral <- rbase_ftoe_cerebral + (rmax_ftoe_cerebral - rbase_ftoe_cerebral) * Cc^hill_ftoe_cerebral / (ec50_ftoe_cerebral^hill_ftoe_cerebral + Cc^hill_ftoe_cerebral)
+    # Cc can dip just below zero in the solve, and a fractional hill_ftoe_cerebral then gives NaN.
+    ftoe_cerebral <- rbase_ftoe_cerebral + (rmax_ftoe_cerebral - rbase_ftoe_cerebral) * max(Cc, 0)^hill_ftoe_cerebral / (ec50_ftoe_cerebral^hill_ftoe_cerebral + max(Cc, 0)^hill_ftoe_cerebral)
 
     Cc ~ prop(propSd)
     ftoe_cerebral ~ prop(propSd_ftoe_cerebral)

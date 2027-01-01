@@ -339,8 +339,9 @@ Volkova_2025_SLE_ifn_qsp <- function() {
 
     # Feedback from IFNGS on IFN1 production and IC loss; drug effects
     fb_ifngs <- ifngs / ifngs_bl
-    inh_litifilimab <- imax_litifilimab * cc_litifilimab_ugl^hill_litifilimab /
-      (ic50_litifilimab^hill_litifilimab + cc_litifilimab_ugl^hill_litifilimab)
+    # cc_litifilimab_ugl can dip just below zero in the solve, and a fractional hill_litifilimab then gives NaN.
+    inh_litifilimab <- imax_litifilimab * max(cc_litifilimab_ugl, 0)^hill_litifilimab /
+      (ic50_litifilimab^hill_litifilimab + max(cc_litifilimab_ugl, 0)^hill_litifilimab)
     stim_daxdilimab <- emax_daxdilimab * cc_daxdilimab_nm / (ec50_daxdilimab + cc_daxdilimab_nm)
 
     # ---- Drug PK (Equations 8-10, 12-14, 16-17, 18-20) --------------------
