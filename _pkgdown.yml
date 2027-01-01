@@ -13280,6 +13280,8 @@ navbar:
         href: articles/Liu_2026_riluzole.html
       - text: "Riluzole (Nguyen 2021)"
         href: articles/Nguyen_2021_riluzole.html
+      - text: "Rilvegostomig (Abegesah 2026)"
+        href: articles/Abegesah_2026_rilvegostomig.html
       - text: "Rilzabrutinib qsp (Yan 2026)"
         href: articles/Yan_2026_rilzabrutinib.html
       - text: "Rimegepant (Comisar 2025)"
@@ -17329,6 +17331,7 @@ articles:
   - articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi
   - articles/Abe_2009_linezolid
   - articles/Abegesah_2025_durvalumab
+  - articles/Abegesah_2026_rilvegostomig
   - articles/Aborig_2019_goldNanoparticle
   - articles/AbouAuda_2024_gentamicin
   - articles/Abouelhassan_2024_sulbactam_elf_pneumonia
