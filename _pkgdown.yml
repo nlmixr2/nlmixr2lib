@@ -8656,6 +8656,8 @@ navbar:
         href: articles/Lin_2026_levetiracetam.html
       - text: "Levetiracetam (Majid 2016)"
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
+      - text: "Levetiracetam (Ruijs 2022)"
+        href: articles/Ruijs_2022_levetiracetam.html
       - text: "Levetiracetam (Shin 2017)"
         href: articles/Shin_2017_levetiracetam.html
       - text: "Levetiracetam (Silva 2020)"
@@ -21664,7 +21666,7 @@ articles:
   - articles/Ruehs_2021_vericiguat
   - articles/Ruehs_2023_vericiguat_qtc
   - articles/Ruhs_2012_methotrexate
-  - articles/RuizGarcia_2021_glasdegib_exposure_safety
+  - articles/Ruijs_2022_levetiracetam
   - articles/RuizMartinez_2022_nivolumab_qsp
   - articles/Ruiz_2025_thrombin_generation
   - articles/Rump_2022_radioiodine_pbpk
