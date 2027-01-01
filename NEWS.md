@@ -814,6 +814,8 @@
 
 - Add Shenje 2019 prednisolone plasma and pericardial fluid ([doi:10.1016/j.ijcha.2018.12.008](https://doi.org/10.1016/j.ijcha.2018.12.008)) -- South African adults with tuberculous pericarditis requiring pericardiocentesis (adds `pericardial fluid` to the specimen vocabulary).
 
+- Add Gregoire 2026 amikacin tracheal aspirate and plasma ([doi:10.1186/s13054-026-05965-3](https://doi.org/10.1186/s13054-026-05965-3)) -- nebulised amikacin in intubated, mechanically ventilated ICU adults (adds `tracheal aspirate` to the specimen vocabulary).
+
 - Add Uno 2018 talaporfin ([doi:10.3390/bioengineering6010001](https://doi.org/10.3390/bioengineering6010001)) -- beagle dog.
 
 - Add Reisman 2019 omaveloxolone monkey PBMC Nrf2 target gene pharmacodynamic model ([doi:10.2147/DDDT.S193889](https://doi.org/10.2147/DDDT.S193889)) -- healthy cynomolgus monkeys (registers `CP_OMAVELOXOLONE_NGML`).
