@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2014 entecavir population PK and HBV DNA response models fitted by the sponsor (`FDA_2014_entecavir_pk`, `FDA_2014_entecavir_pd`; [NDA 21-797 S-18 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21797%20entecavir%20clinpharm%20bpca.pdf)) -- children aged 2 to <18 years and adults with chronic hepatitis B (registers `HBV_VLOAD`, `AUC_ENTECAVIR`, `DOSE_ENTECAVIR_UG`).
+- Add FDA 2019 ivabradine parent + S18982 pediatric population PK and the resting heart-rate PK/PD model, both fitted by the sponsor (`FDA_2019_ivabradine_pk`, `FDA_2019_ivabradine_hr`, [NDA 209964 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/209964%20ivabradine%20clinpharm%20bpca.pdf)) -- children aged 6 months to 18 years with dilated cardiomyopathy; adults in phase 2/3 studies (registers metabolite suffix `s18982`).
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
