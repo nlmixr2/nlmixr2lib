@@ -44,8 +44,7 @@ example_models:
 - Zou_2026_pembrolizumab_qol_mbma.R
 - Raaijmakers_2025_mavium_intracellular.R
 - Raaijmakers_2025_mavium_extracellular.R
-- Glauche_2018_imatinib_dasatinib.R
-- Yiew_2020_crystalloidColloid_cat.R
+- DeVos_2025_TB_mbl.R
 notes: 'Several models now use the `TRT` canonical with different integer codings:
   Novakovic 2017 (3 levels, placebo reference), Struemper 2025 (12 levels, pembrolizumab
   reference), Stringer 2014 (4 levels, placebo reference), Zou 2026 (2 levels, pembrolizumab
