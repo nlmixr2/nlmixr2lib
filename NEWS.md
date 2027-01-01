@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Georgiou 2017 gadoxetate ([doi:10.1097/RLI.0000000000000316](https://doi.org/10.1097/RLI.0000000000000316)) — healthy volunteers (liver DCE-MRI tracer-kinetic uptake and efflux).
+- Add Yin 2017 QX-314 + bupivacaine nerve block ([doi:10.1371/journal.pone.0174421](https://doi.org/10.1371/journal.pone.0174421)) -- weighted modification exposure-response model of sensory and motor sciatic nerve-block duration in rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

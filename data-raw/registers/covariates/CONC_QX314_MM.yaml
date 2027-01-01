@@ -1,0 +1,29 @@
+names:
+- CONC_QX314_MM
+type: continuous
+scope: specific
+units: mM
+description: 'Applied peri-sciatic injectate concentration of the quaternary lidocaine
+  derivative QX-314 (mmol/L) presented locally at the rat sciatic nerve in Yin 2017.
+  This is the formulation concentration of the 0.2 mL test solution injected in the
+  vicinity of the nerve, the experimental design variable of the study, not a systemic
+  plasma concentration of an absorbed drug. It is the main active-ingredient exposure
+  axis of the weighted modification exposure-response model for the duration of
+  sensory and motor nerve blockade. Member of the CONC_<DRUG>_<UNITS> applied /
+  in-vitro drug-concentration family (drug identity fixed in the canonical name, unit
+  suffix mandatory). Units: mM (mmol/L).'
+example_models:
+- Yin_2017_QX314_bupivacaine_sensory_rat.R
+- Yin_2017_QX314_bupivacaine_motor_rat.R
+notes: 'Reference: enters the weighted modification model as the standardized
+  concentration X1 = CONC_QX314_MM / 20.728, where 20.728 mmol/L is the mean applied
+  QX-314 concentration over the 103 fitted combination records of the S1 original
+  data; X1 then feeds the weight-index polynomial B1*X1 + B2*X2 + B12*X1*X2. Reference
+  values observed: Yin 2017 used 5, 10, 15, 20, 25, 35 and 45 mmol/L QX-314 in
+  combination with bupivacaine (Methods, Drug preparation). Set to 0 for a bupivacaine-
+  only or saline presentation. Specific scope because the canonical name is bound to
+  QX-314 as the peri-neural active ingredient. Distinct from the systemic CP_* and
+  CAV plasma-concentration families: this is the applied local injectate concentration
+  with no PK absorption / distribution modelled.'
+gloss: canonical for applied peri-sciatic QX-314 injectate concentration in the Yin 2017 nerve-block exposure-response model
+section: Drug exposure metrics
