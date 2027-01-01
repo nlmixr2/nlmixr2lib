@@ -2376,6 +2376,8 @@ navbar:
         href: articles/Ferron_2013_cabazitaxel.html
       - text: "Cabazitaxel (Janssen 2017)"
         href: articles/Janssen_2017_cabazitaxel_phenotyping.html
+      - text: "Cabazitaxel docetaxel tgi (Pourzanjani 2024)"
+        href: articles/Pourzanjani_2024_mcrpc_tgi.html
       - text: "Cabotegravir (Gurski 2026)"
         href: articles/Gurski_2026_cabotegravir.html
       - text: "Cabotegravir (Han 2022)"
@@ -5444,6 +5446,8 @@ navbar:
         href: articles/FDA_2019_entrectinib.html
       - text: "Envafolimab (Cui 2024)"
         href: articles/Cui_2024_envafolimab.html
+      - text: "Enzalutamide tgi (Pourzanjani 2024)"
+        href: articles/Pourzanjani_2024_mcrpc_tgi.html
       - text: "Epcoritamab (Li 2025)"
         href: articles/Li_2025_epcoritamab.html
       - text: "Epcoritamab (Li 2026)"
@@ -8866,6 +8870,8 @@ navbar:
         href: articles/Siebinga_2023_lu177psma617.html
       - text: "Lu177psma617 qsp (Italia 2026)"
         href: articles/Italia_2026_lu177psma617_qsp.html
+      - text: "Lu177psma617 tgi (Pourzanjani 2024)"
+        href: articles/Pourzanjani_2024_mcrpc_tgi.html
       - text: "Lu177psmaIT (Siebinga 2024)"
         href: articles/Siebinga_2024_lu177psmaIT.html
       - text: "Lu177psmaIT pbpk (Golzaryan 2025)"
@@ -20936,6 +20942,7 @@ articles:
   - articles/Potts_2009_dexmedetomidine
   - articles/Poulin_2002_vss_pbpk
   - articles/Pouliquen_2015_mepolizumab
+  - articles/Pourzanjani_2024_mcrpc_tgi
   - articles/Pouzin_2022_tusamitamab
   - articles/Pouzin_2023_tusamitamab
   - articles/Powderly_2021_budigalimab
