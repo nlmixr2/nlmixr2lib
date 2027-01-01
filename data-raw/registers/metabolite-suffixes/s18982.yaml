@@ -1,0 +1,18 @@
+names:
+- s18982
+role: S18982, the N-demethylated active metabolite of the cardiac If-current inhibitor
+  ivabradine (parent code S16257), formed by CYP3A4 both pre-systemically and from
+  circulating parent. It is equipotent with the parent in lowering heart rate and
+  circulates at about 40% of the parent's exposure. Carries `depot_s18982`, `central_s18982`,
+  `effect_s18982`, the `Cc_s18982` observation, `lka_s18982` / `lfdepot_s18982` /
+  `lcl_s18982` / `lke0_s18982` / `lec50_s18982`, the `CONC_S18982_NGML` concentration
+  covariate and the `addSd_s18982` / `propSd_s18982` residuals.
+example_models:
+- FDA_2019_ivabradine_pk.R
+- FDA_2019_ivabradine_hr.R
+notes: 'Same token-construction rule as [[thrx195518]]: the Servier compound code
+  lowercased. S18982 has no INN and is named by this code throughout the literature
+  and the regulatory reviews, and the digits are the compound''s identity, not a chain
+  index, so the token is not a member of the numbered `m<n>` family.'
+gloss: canonical S18982 ivabradine metabolite suffix
+section: Miscellaneous metabolite suffixes
