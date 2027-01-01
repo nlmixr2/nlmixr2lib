@@ -10960,6 +10960,8 @@ navbar:
         href: articles/Luu_2017_nusinersen.html
       - text: "Nusinersen qsp (Paris 2023)"
         href: articles/Paris_2023_nusinersen_qsp.html
+      - text: "Nutlin qsp (Puszynski 2014)"
+        href: articles/Puszynski_2014_nutlin.html
       - text: "Nutlin3a (Zhang 2011)"
         href: articles/Zhang_2011_nutlin3a.html
       - text: "ObeticholicAcid pbpk (Edwards 2016)"
@@ -21283,7 +21285,7 @@ articles:
   - articles/Purohit_2026_linezolid
   - articles/Purwonugroho_2012_vancomycin
   - articles/Puszkiel_2021_tamoxifen
-  - articles/Pypendop_2021_butorphanol_cat
+  - articles/Puszynski_2014_nutlin
   - articles/Qi_2008_dopamine_qsp
   - articles/Qi_2014_sapropterin
   - articles/Qi_2019_vestronidaseAlfa

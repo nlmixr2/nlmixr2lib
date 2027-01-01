@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2014 baclofen ([doi:10.1155/2014/402126](https://doi.org/10.1155/2014/402126)) -- male Sprague-Dawley rats pretreated with distilled water, Oyaksungisan, or Achyranthes bidentata radix extract (registers `CONMED_OYAKSUNGISAN` and `CONMED_ACHYRANTHES`).
+- Add Puszynski 2014 Nutlin ([doi:10.1371/journal.pcbi.1003991](https://doi.org/10.1371/journal.pcbi.1003991)) — in vitro single-cell p53-Mdm2-PTEN QSP network (RKO and SJSA-1 cell lines).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
