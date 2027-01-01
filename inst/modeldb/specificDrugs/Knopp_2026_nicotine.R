@@ -26,11 +26,11 @@ Knopp_2026_nicotine <- function() {
       source_name = "WT"
     ),
     PH_BUCCAL = list(
-      description = "Buccal / saliva pH at the absorption site",
+      description = "pH at the buccal absorption site, measured in saliva (the artificial-saliva dissolution medium).",
       units = "pH units",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying; measured in the artificial-saliva dissolution medium (Fig. 1B dynamic pH profiles) and taken to represent the in vivo buccal/saliva pH during pouch use. Drives the fraction absorbed through the Eq. 2 sigmoid; supply one value per dissolution interval and interpolate last-observation-carried-forward.",
+      notes = "Single-paper covariate column (not a shared register entry): the buccal-site pH is measured in the artificial-saliva dissolution medium (Fig. 1B dynamic pH profiles) and taken to represent the in vivo buccal/saliva pH during pouch use. Drives the fraction absorbed through the Eq. 2 sigmoid; supply one value per dissolution interval and interpolate last-observation-carried-forward. The 'buccal' site word is the registered place word (a_buccal).",
       source_name = "pH"
     )
   )
