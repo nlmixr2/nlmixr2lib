@@ -574,6 +574,8 @@ navbar:
         href: articles/Thakkar_2017_amifampridine.html
       - text: "Amikacin (Alabdulkarim 2026)"
         href: articles/Alabdulkarim_2026_amikacin.html
+      - text: "Amikacin (Coste 2023)"
+        href: articles/Coste_2023_amikacin.html
       - text: "Amikacin (DArcy 2012)"
         href: articles/DArcy_2012_amikacin.html
       - text: "Amikacin (Delattre 2010)"
@@ -18532,6 +18534,7 @@ articles:
   - articles/Cosson_2025_crovalimab
   - articles/Costa_2026_efavirenz_oxidative_stress
   - articles/Costa_2026_lamivudine
+  - articles/Coste_2023_amikacin
   - articles/Cote_2014_cypermethrin_tk
   - articles/Cote_2024_lambdacyhalothrin
   - articles/Couffignal_2014_imipenem
