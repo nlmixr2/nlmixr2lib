@@ -7040,6 +7040,20 @@ navbar:
         href: articles/Koga_2013_glycyrrhizin.html
       - text: "GlycyrrhizicAcidDiethylEster rat (Koga 2013)"
         href: articles/Koga_2013_glycyrrhizin.html
+      - text: "Golcadomide (Zheng 2027)"
+        href: articles/Zheng_2027_golcadomide.html
+      - text: "Golcadomide febrile neutropenia (Zheng 2027)"
+        href: articles/Zheng_2027_golcadomide.html
+      - text: "Golcadomide neutropenia grade3 (Zheng 2027)"
+        href: articles/Zheng_2027_golcadomide.html
+      - text: "Golcadomide pet cr (Zheng 2027)"
+        href: articles/Zheng_2027_golcadomide.html
+      - text: "Golcadomide pet cr highrisk (Zheng 2027)"
+        href: articles/Zheng_2027_golcadomide.html
+      - text: "Golcadomide teae dosemod (Zheng 2027)"
+        href: articles/Zheng_2027_golcadomide.html
+      - text: "Golcadomide thrombocytopenia grade4 (Zheng 2027)"
+        href: articles/Zheng_2027_golcadomide.html
       - text: "GoldNanoparticle mouse pbpk (Aborig 2019)"
         href: articles/Aborig_2019_goldNanoparticle.html
       - text: "GoldNanoparticle mouse pbpk (Bachler 2015)"
@@ -22970,6 +22984,7 @@ articles:
   - articles/Zheng_2023_gdf15_obesity
   - articles/Zheng_2024_methylglyoxal
   - articles/Zheng_2024_quetiapine
+  - articles/Zheng_2027_golcadomide
   - articles/Zhi_2018_cefathiamidine
   - articles/Zhong_2026_abatacept
   - articles/Zhou_2010_digoxin

@@ -1,0 +1,17 @@
+names:
+- prob_thrombocytopenia_grade4
+role: Probability (0..1) that a patient experiences thrombocytopenia of CTCAE grade
+  4 as a reported adverse event during treatment, in a static landmark exposure-safety
+  logistic model. The life-threatening-severity sibling of `prob_thrombocytopenia_grade3`.
+example_models:
+- Zheng_2027_golcadomide_thrombocytopenia_grade4.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Kept
+  apart from `prob_thrombocytopenia_grade3` (grade 3 or worse) and `prob_thrombocytopenia`
+  (ungraded) because the grade threshold defines a different endpoint at a materially
+  lower event rate, mirroring `prob_neutropenia_grade4` beside `prob_neutropenia_grade3`.
+  Distinct from `prob_plt_decrease`, the LABORATORY-derived endpoint read off platelet
+  counts. In the founding source the regimen is golcadomide added to R-CHOP, whose
+  own myelotoxicity sets the zero-exposure intercept (anchored by a placebo/R-CHOP
+  control arm).'
+gloss: canonical life-threatening-thrombocytopenia probability output
+section: Paper-specific PD-endpoint output states
