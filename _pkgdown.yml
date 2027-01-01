@@ -1790,6 +1790,8 @@ navbar:
         href: articles/Kathman_2022_bentracimab.html
       - text: "Bentracimab pk (Kathman 2022)"
         href: articles/Kathman_2022_bentracimab.html
+      - text: "Benzalkonium (Garcia 2018)"
+        href: articles/Garcia_2018_benzalkonium.html
       - text: "Benzathine benzylpenicillin g (Hand 2019)"
         href: articles/Hand_2019_benzathine_benzylpenicillin_g.html
       - text: "Benzathine benzylpenicillin g (Kado 2020)"
@@ -19036,6 +19038,7 @@ articles:
   - articles/GarciaHervalejo_2026_teicoplanin
   - articles/GarciaMartinez_2022_daptomycin
   - articles/GarciaPrats_2019_linezolid
+  - articles/Garcia_2018_benzalkonium
   - articles/Garcia_2025_garadacimab
   - articles/Gardiner_2016_DPP1_NSP
   - articles/Gardiner_2018_flucloxacillin

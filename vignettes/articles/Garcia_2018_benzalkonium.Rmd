@@ -1,0 +1,447 @@
+---
+title: "Benzalkonium chloride inactivation of E. coli (Garcia 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benzalkonium chloride inactivation of E. coli (Garcia 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Garcia_2018_benzalkonium"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Garcia_2018_benzalkonium"))$description`
+* Article: <https://doi.org/10.3389/fmicb.2018.01259>
+* Model code and data (Matlab / AMIGO2): <https://doi.org/10.5281/zenodo.1207617>
+
+Garcia and Cabo modelled the disinfection of *Escherichia coli* by
+benzalkonium chloride (BAC), the most common quaternary ammonium compound.
+BAC is not degraded or volatilised during a treatment; it disappears from the
+medium only because the cells take it up. The model therefore couples two
+states:
+
+$$
+\frac{dN}{dt} = -k_{kill} N^{x} C^{n}, \qquad
+\frac{dC}{dt} = \alpha \frac{dN}{dt}, \qquad
+\alpha = 10^{-a} \left(\frac{C_0}{N_0}\right)^{b}
+$$
+
+with $N$ the viable count (CFU/mL), $C$ the extracellular BAC concentration
+(ppm = mg/L), and $t$ in minutes. The specific uptake $\alpha$ (BAC taken up
+per inactivated cell) depends on the initial dose $C_0$ and inoculum $N_0$.
+With $b > 0$ it falls as the inoculum rises: this is the inoculum effect the
+paper sets out to quantify.
+
+# Population
+
+The system is *in vitro*: *E. coli* CECT 4622 suspended in 0.85% NaCl, mixed
+1:1 with BAC solution in 2 mL glass vials and left at 25 C without shaking.
+Viable counts (triplicate plating) and extracellular BAC (on the 0.2 um
+filtrate) were sampled for up to 20 min. The model was fitted to six
+experiments, about 9 and 7 log10 CFU/mL crossed with 100, 200 and 300 ppm
+(Figure 2 / Figure 4). It was validated on two further experiments at about
+8 log10 CFU/mL, with 250 ppm (interpolation) and 75 ppm (extrapolation)
+(Figure 5). The detection limit is 100 CFU/mL (2 log10); lower counts are
+reported as "<= 2".
+
+The same information is available programmatically via
+`readModelDb("Garcia_2018_benzalkonium")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(bacteria)` | `-kkill * N^x * C^n` | Equation 1 / 6; kill constant as `10^-k` per the erratum in the Zenodo README and `BAC_Ecoli_model.m` |
+| `d/dt(benzalkonium)` | `-alpha * kkill * N^x * C^n` | Equation 1 (sign); Equation 6 prints `+`; code `dBB=+alpha*dNN` with `dNN < 0` |
+| `alpha` | `10^-a * (C0/N0)^b` | Equation 5; code `alpha=(B0/N0)^b/10^a` |
+| `log_cfu` | `log10(max(N, 100))` | Methods 2.2.1 (detection limit 100 cells); code `inputs.exps.obs` floors log10(N) at 2 |
+| `lkkill` | `log(10^-3.75787)` | Table 1: k = 3.75 +/- 0.13 (deposit: 3.75787) |
+| `rational_x` | 1.25036 | Table 1: x = 1.25 +/- 0.15 (deposit: 1.25036) |
+| `dilution_n` | 1.69638 | Table 1: n = 1.69 +/- 0.20 (deposit: 1.69638) |
+| `uptake_a` | 1.17631 | Table 1: a = 1.18 +/- 0.04 (deposit: 1.17631) |
+| `uptake_b` | 0.833426 | Table 1: b = 0.83 +/- 0.01 (deposit: 0.833426) |
+| `addSd_log_cfu` | 0.17628 (fixed) | Methods 2.2.2 (sigma_N from replicates); value computed by `BAC_Ecoli_model.m` from the deposited counts |
+| `addSd_benzalkonium` | 5.108333 (fixed) | Methods 2.2.2 (sigma_C from replicates); `mean(C_stds)` in `BAC_Ecoli_model.m` |
+| `linoc`, `conc_benzalkonium_initial` | 10^9 CFU/mL, 100 mg/L (fixed) | Experimental design inputs (Results 3.1.1); defaults are Experiment 1 |
+
+# Experimental data
+
+The deposit's `BAC_Ecoli_model.m` lists the replicate viable counts and BAC
+concentrations behind Figures 2, 4 and 5. Below are the per-time means the
+authors fitted: log10 of each replicate count, floored at 2, then averaged.
+
+```{r data}
+obs <- data.frame(
+  exp = c(1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
+          5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8),
+  time = c(0, 1, 5, 10, 15, 20, 0, 1, 5, 10, 15, 20, 0, 1, 5, 10, 0, 0.5, 1,
+           2, 5, 10, 0, 1, 2, 5, 10, 0, 0.5, 1, 2, 5, 10, 0, 1, 2, 5, 10, 0,
+           1, 2, 5, 10),
+  log_cfu = c(8.7028, 7.9514, 6.1776, 5.2058, 3.9985, 4.3076, 6.7757, 4.7664,
+              3.6371, 2.6908, 2.2007, 2.0000, 8.6622, 6.5767, 2.2500, 2.1193,
+              6.4783, 3.1982, 2.4004, 2.0000, 2.0000, 2.0000, 9.1595, 4.9160,
+              5.4050, 4.4491, 2.0000, 7.0565, 2.0000, 2.0000, 2.0000, 2.0000,
+              2.0000, 8.1922, 2.5227, 2.0000, 2.0000, 2.0000, 8.4170, 7.2712,
+              5.9185, 4.8741, 4.4607),
+  bac = c(94.38, 9.05, 12.32, 11.73, 10.54, 11.43, 97.41, 41.29, 43.98, 46.4,
+          49.25, 48.03, 208.39, 41.63, 34.34, 41.25, 203.635, 137.69, 133.32,
+          128.43, 129.26, 128.315, 321.99, 69.49, 58.96, 49.61, 26.21, 304.8,
+          206.82, 204.31, 192.28, 185.76, 195.29, 238.54, 87.83, 95.91, 85.73,
+          89.91, 72.32, 23.27, 26.22, 26.81, 24.93)
+)
+
+# Experiment labels: 1-6 are the fit experiments of Figure 4 (odd = high
+# inoculum, even = low), 7-8 the validation experiments of Figure 5.
+design <- obs |>
+  group_by(exp) |>
+  summarise(log10_N0 = first(log_cfu), C0 = first(bac), .groups = "drop") |>
+  mutate(
+    dose_label = paste(c(100, 100, 200, 200, 300, 300, 250, 75)[exp], "ppm"),
+    inoculum = ifelse(exp %% 2 == 1 & exp <= 6, "about 9 log10",
+                      ifelse(exp <= 6, "about 7 log10", "about 8 log10"))
+  )
+knitr::kable(design, digits = 2)
+```
+
+The model's initial conditions are each experiment's measured first point,
+as in the authors' code (`exp_y0`).
+
+# Simulation: the fit experiments (Figure 4)
+
+The paper compares the final model with an alternative that keeps the
+specific uptake constant ($b = 0$, so $\alpha = 10^{-a}$). The deposit's
+`BAC_Ecoli_main.m` gives that model's unrounded estimates (Table 1, right
+column: k = 3.22, x = 1.34, n = 1.08, a = 6.74). Both are simulated here by
+overriding the packaged parameters.
+
+```{r simulate-fit}
+mod <- readModelDb("Garcia_2018_benzalkonium")
+
+par_const <- c(lkkill = log(10^-3.2177), rational_x = 1.34233,
+               dilution_n = 1.07536, uptake_a = 6.74427, uptake_b = 0)
+
+# Observation rows sit on the `benzalkonium` state (an ODE state that is also
+# an endpoint); rxode2 returns log_cfu and bacteria on the same rows.
+make_events <- function(exps, grid = NULL) {
+  bind_rows(lapply(exps, function(i) {
+    t_obs <- obs$time[obs$exp == i]
+    t_all <- sort(unique(c(t_obs, grid)))
+    data.frame(id = i, time = t_all, evid = 0L, cmt = "benzalkonium")
+  }))
+}
+design_params <- function(exps, extra = NULL) {
+  p <- data.frame(
+    id = exps,
+    linoc = log(10^design$log10_N0[exps]),
+    conc_benzalkonium_initial = design$C0[exps]
+  )
+  if (!is.null(extra)) p <- cbind(p, as.data.frame(as.list(extra)))
+  p
+}
+solve_design <- function(exps, grid = NULL, extra = NULL) {
+  rxode2::rxSolve(mod, events = make_events(exps, grid),
+                  params = design_params(exps, extra),
+                  rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+}
+
+grid <- seq(0, 20, by = 0.05)
+sim_final <- solve_design(1:6, grid) |> mutate(model = "alpha = 10^-a (C0/N0)^b")
+sim_const <- solve_design(1:6, grid, par_const) |> mutate(model = "alpha constant (b = 0)")
+sims <- bind_rows(sim_final, sim_const) |>
+  rename(exp = id) |>
+  filter(time <= ifelse(exp %in% c(1, 2), 20, 10))
+stopifnot(!anyNA(sims$log_cfu), !anyNA(sims$benzalkonium))
+```
+
+```{r fig4, fig.width = 8, fig.height = 9, fig.cap = "Replicates Figure 4 of Garcia 2018: viable counts (left) and extracellular BAC (right) for the six fit experiments; points are the deposited per-time means."}
+lab <- function(d) {
+  d |>
+    left_join(design, by = "exp") |>
+    mutate(
+      dose_label = factor(dose_label, levels = c("100 ppm", "200 ppm", "300 ppm")),
+      output = factor(output, levels = c("log_cfu", "benzalkonium"))
+    )
+}
+long_sim <- sims |>
+  select(exp, time, model, log_cfu, benzalkonium) |>
+  pivot_longer(c(log_cfu, benzalkonium), names_to = "output") |>
+  lab()
+long_obs <- obs |>
+  filter(exp <= 6) |>
+  rename(benzalkonium = bac) |>
+  pivot_longer(c(log_cfu, benzalkonium), names_to = "output") |>
+  lab()
+out_labels <- c(log_cfu = "E. coli (log10 CFU/mL)", benzalkonium = "BAC (ppm)")
+ggplot(long_sim, aes(time, value, colour = inoculum)) +
+  geom_line(aes(linetype = model)) +
+  geom_point(data = long_obs, shape = 8) +
+  facet_wrap(dose_label ~ output, ncol = 2, scales = "free_y",
+             labeller = labeller(output = out_labels)) +
+  labs(x = "Contact time (min)", y = NULL, colour = "Inoculum", linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+# Goodness of fit against Table 1
+
+Table 1 reports the root-mean-square error (RMSE) of each model over all 33
+sampling times of the six fit experiments, together with its coefficient of
+variation, CV(RMSE) = RMSE / mean of the data. The packaged parameters
+reproduce the printed values of the final model to the printed precision.
+
+```{r table1}
+fit_obs <- obs |> filter(exp <= 6)
+gof <- function(sim) {
+  s <- sim |>
+    rename(exp = id) |>
+    inner_join(fit_obs, by = c("exp", "time"))
+  stopifnot(nrow(s) == nrow(fit_obs))
+  c(rmse_N = sqrt(mean((s$log_cfu.y - s$log_cfu.x)^2)),
+    rmse_C = sqrt(mean((s$bac - s$benzalkonium)^2)),
+    cv_N = sqrt(mean((s$log_cfu.y - s$log_cfu.x)^2)) / mean(s$log_cfu.y),
+    cv_C = sqrt(mean((s$bac - s$benzalkonium)^2)) / mean(s$bac))
+}
+par_table1 <- c(lkkill = log(10^-3.75), rational_x = 1.25, dilution_n = 1.69,
+                uptake_a = 1.18, uptake_b = 0.83)
+g_final <- gof(solve_design(1:6))
+g_const <- gof(solve_design(1:6, extra = par_const))
+g_rounded <- gof(solve_design(1:6, extra = par_table1))
+
+gof_tab <- data.frame(
+  criterion = c("RMSE E. coli (log10 CFU/mL)", "RMSE BAC (ppm)",
+                "CV(RMSE) E. coli", "CV(RMSE) BAC"),
+  table1_final = c(0.54, 9.70, 0.13, 0.09),
+  sim_final = unname(g_final),
+  sim_final_rounded_values = unname(g_rounded),
+  table1_constant = c(0.79, 60.09, 0.28, 0.57),
+  sim_constant = unname(g_const)
+)
+gof_tab |>
+  rename(
+    "Criterion" = criterion,
+    "Table 1, final model" = table1_final,
+    "Simulated, final model" = sim_final,
+    "Simulated, Table 1 rounded values" = sim_final_rounded_values,
+    "Table 1, constant alpha" = table1_constant,
+    "Simulated, constant alpha" = sim_constant
+  ) |>
+  knitr::kable(digits = 3)
+
+# Deterministic solve against the paper's own fit statistics: the residuals
+# use the same data and the same parameter values, so the only slack is the
+# printed rounding (2 decimals).
+stopifnot(
+  abs(g_final[["rmse_N"]] - 0.54) < 0.006,
+  abs(g_final[["rmse_C"]] - 9.70) < 0.02,
+  abs(g_final[["cv_N"]] - 0.13) < 0.006,
+  abs(g_final[["cv_C"]] - 0.09) < 0.006,
+  abs(g_const[["rmse_N"]] - 0.79) < 0.006,
+  abs(g_const[["rmse_C"]] - 60.09) < 0.02
+)
+```
+
+Two points come out of this table:
+
+* **Unrounded estimates.** With the values as printed in Table 1 (two
+  decimals) the RMSE rises from 0.54 to about 0.64 log10 CFU/mL and from 9.7
+  to about 11 ppm. The reason is that $b$ multiplies $\log_{10}(C_0/N_0)$,
+  which is about -7 here: rounding $b$ from 0.8334 to 0.83 changes $\alpha$
+  by about 5%. The model therefore carries the deposit's unrounded final
+  estimates. They round to the Table 1 values and reproduce Table 1's own
+  fit statistics.
+* **CV(RMSE) of the constant-alpha model.** Its RMSE values match Table 1,
+  and so does its BAC CV(RMSE). Its E. coli CV(RMSE) is 0.19 here against a
+  printed 0.28. The printed 0.28 is not consistent with the printed RMSE of
+  0.79: the mean of the E. coli data is about 4.2 log10, and 0.79 / 4.2 is
+  0.19. The other three CV(RMSE) values match.
+
+# Mass balance
+
+Assumption 1 of the paper is that BAC leaves the medium only by uptake into
+cells. Then $C_0 - C(t) = \alpha \left(N_0 - N(t)\right)$ at every time, and
+Equation 2 of the paper is its end-of-experiment form. Both sides come from
+the same solve, so the only difference is integration error.
+
+```{r mass-balance}
+mb <- sim_final |>
+  rename(exp = id) |>
+  left_join(design, by = "exp") |>
+  mutate(
+    uptake = C0 - benzalkonium,
+    predicted_uptake = alpha * (10^log10_N0 - bacteria),
+    rel_err = (uptake - predicted_uptake) / C0
+  )
+stopifnot(!anyNA(mb$rel_err), max(abs(mb$rel_err)) < 1e-6)
+
+mb |>
+  group_by(exp) |>
+  summarise(
+    `log10 N0` = first(log10_N0), `C0 (ppm)` = first(C0),
+    `alpha (ppm per CFU/mL)` = first(alpha),
+    `uptake at end (ppm)` = last(uptake),
+    `alpha x N0 (ppm)` = first(alpha) * 10^first(log10_N0),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = c(0, 2, 1, 10, 1, 1))
+```
+
+At 100 ppm the paper notes a total uptake of about 80 ppm for 9 logs and
+50 ppm for 7 logs (Results 3.1.3): the inoculum changes 100-fold but the
+uptake does not. The model's final uptakes for Experiments 1 and 2 show the
+same pattern.
+
+# Validation experiments (Figure 5, top row)
+
+The two experiments at about 8 log10 CFU/mL were not used in the fit.
+
+```{r fig5-top, fig.width = 8, fig.height = 3.5, fig.cap = "Replicates the top row of Figure 5 of Garcia 2018: model prediction for the interpolation (250 ppm) and extrapolation (75 ppm) experiments."}
+sim_val <- solve_design(7:8, seq(0, 10, by = 0.02)) |> rename(exp = id)
+stopifnot(!anyNA(sim_val$log_cfu), !anyNA(sim_val$benzalkonium))
+val_long <- sim_val |>
+  select(exp, time, log_cfu, benzalkonium) |>
+  pivot_longer(c(log_cfu, benzalkonium), names_to = "output") |>
+  left_join(design, by = "exp")
+val_obs <- obs |>
+  filter(exp >= 7) |>
+  rename(benzalkonium = bac) |>
+  pivot_longer(c(log_cfu, benzalkonium), names_to = "output") |>
+  left_join(design, by = "exp")
+ggplot(val_long, aes(time, value, colour = dose_label)) +
+  geom_line() +
+  geom_point(data = val_obs, shape = 8) +
+  facet_wrap(~output, scales = "free_y", labeller = labeller(output = out_labels)) +
+  labs(x = "Contact time (min)", y = NULL, colour = "BAC dose") +
+  theme_bw()
+```
+
+As in the paper, the BAC plateau is predicted closely in both experiments.
+At 75 ppm the model over-predicts the surviving cells, which the authors call
+the safe direction for dose selection.
+
+# Dose optimisation (Figure 5, bottom row)
+
+Equations 7-8 seek the smallest BAC dose $C_0$ that brings the viable count
+to at most 100 CFU/mL by the end of the contact time. Residual BAC
+$C^*$ increases with $C_0$, so minimising $(C^*)^2$ means finding the root
+of $N(T; C_0) = 100$.
+
+```{r optimise}
+opt_dose <- function(log10_n0, t_end) {
+  f <- function(c0) {
+    s <- rxode2::rxSolve(
+      mod,
+      events = data.frame(id = 1, time = t_end, evid = 0L, cmt = "benzalkonium"),
+      params = c(linoc = log(10^log10_n0), conc_benzalkonium_initial = c0),
+      returnType = "data.frame"
+    )
+    stopifnot(!anyNA(s$bacteria))
+    log10(max(s$bacteria, 1e-30)) - 2
+  }
+  uniroot(f, c(0.5, 5000), tol = 1e-6)$root
+}
+opt <- expand.grid(log10_n0 = seq(6, 10, by = 0.25),
+                   t_end = c(5, 30, 1440)) |>
+  rowwise() |>
+  mutate(dose = opt_dose(log10_n0, t_end)) |>
+  ungroup() |>
+  mutate(contact = factor(c(`5` = "5 min", `30` = "30 min", `1440` = "24 h")[as.character(t_end)],
+                          levels = c("5 min", "30 min", "24 h")))
+```
+
+```{r fig5-bottom, fig.width = 7, fig.height = 4, fig.cap = "Replicates the bottom row of Figure 5 of Garcia 2018: minimum BAC dose that leaves at most 100 CFU/mL, by inoculum and contact time. Vertical lines bound the inocula used in the fit."}
+ggplot(opt, aes(log10_n0, dose, colour = contact)) +
+  geom_line() +
+  geom_vline(xintercept = c(7, 9)) +
+  coord_cartesian(ylim = c(0, 1000)) +
+  labs(x = "Inoculum (log10 CFU/mL)", y = "Optimal BAC dose (ppm)",
+       colour = "Contact time") +
+  theme_bw()
+```
+
+The values below were read from the published Figure 5 by the maintainers;
+reading accuracy is roughly +/- 15 ppm.
+
+```{r optimise-compare}
+digitised <- data.frame(
+  log10_n0 = c(7, 9, 9.5, 7, 9, 9.5, 9, 9.5),
+  t_end = c(5, 5, 5, 30, 30, 30, 1440, 1440),
+  figure5 = c(120, 345, 600, 45, 195, 405, 100, 290)
+)
+cmp <- digitised |>
+  rowwise() |>
+  mutate(simulated = opt_dose(log10_n0, t_end)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (simulated - figure5) / figure5)
+cmp |>
+  rename(
+    "Inoculum (log10 CFU/mL)" = log10_n0,
+    "Contact time (min)" = t_end,
+    "Figure 5 (ppm, digitised)" = figure5,
+    "Simulated (ppm)" = simulated,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+# Deterministic model, so the only slack is the reading of the figure.
+stopifnot(all(abs(cmp$pct_diff) < 12))
+```
+
+The dose rises steeply with the inoculum, roughly exponentially. This is the
+paper's headline result: a dose proportional to the inoculum would
+under-treat dense populations.
+
+# Assumptions and deviations
+
+* **Kill rate constant (erratum).** Equation 6 and Table 1 print the
+  inactivation rate as $k N^x C^n$ with $k = 3.75$. The authors' deposited
+  code uses $10^{-k} N^x C^n$, and the deposit's README states that
+  Equation 6 is in error. The model follows the code: `kkill = 10^-k`. Read
+  literally, $k = 3.75$ would inactivate the whole population within
+  microseconds.
+* **Signs in Equations 4 and 6.** Equation 4 prints
+  $\log_{10}\alpha = a + b \log_{10}(C_0/N_0)$; Equation 5, the
+  constant-alpha column of Table 1 and the code all use $-a$, which the
+  model follows. Equation 6 prints $dC/dt = +\alpha k N^x C^n$; Equation 1
+  and the code have BAC decreasing, which the model follows.
+* **Unrounded estimates.** Each structural value is the unrounded final
+  estimate from `BAC_Ecoli_model.m` (`inputs.model.par`, the values the
+  authors' script simulates as the "final set of parameters"). Table 1
+  prints them rounded. The section above shows why: they reproduce Table 1's
+  RMSE and the rounded values do not. The in-file comments give both.
+* **Residual error.** The fit used fixed measurement standard deviations
+  estimated beforehand from replicates (Methods 2.2.2), but the paper does
+  not print them. The two values are those computed by the deposited script:
+  the mean of its 18 BAC replicate SDs (5.11 ppm), and the mean replicate SD
+  of the floored log10 counts over the 33 fit sampling times (0.176 log10).
+  Both are carried as `fixed()` additive errors.
+* **Detection limit.** The authors' observation function floors log10(N) at
+  2, and `log_cfu` does the same. The unfloored viable count is the
+  `bacteria` state.
+* **Non-negativity guard.** The inactivation rate uses `max(state, 0)`
+  inside the non-integer powers. Analytically both states stay positive, but
+  at high dose-to-inoculum ratios the viable count falls to about 1e-9
+  CFU/mL, inside the solver's absolute tolerance, and an undershoot would
+  otherwise make the power NaN. The guard has no effect while the states are
+  positive.
+* **Design inputs.** The inoculum $N_0$ and the dose $C_0$ are fixed `ini()`
+  entries (`linoc`, `conc_benzalkonium_initial`) rather than doses. They set
+  both the initial conditions and $\alpha$, which must stay at its initial
+  value for the whole experiment. To simulate an experiment, override them
+  through `params`.
+* **Not reproduced.** The leave-one-out cross-validation (Table 2) prints
+  only two-decimal estimates. Given the sensitivity to $b$ shown above, they
+  cannot reproduce its validation RMSEs to a useful precision, so they are
+  not re-run here. The uptake regressions of Figure 3 were preliminary; the
+  final $a$ and $b$ come from the joint fit and are the ones packaged.
+* **No PKNCA analysis.** This is a static *in vitro* disinfection model with
+  no pharmacokinetics. Its validation is the goodness-of-fit reproduction,
+  the mass-balance identity, the validation experiments and the
+  dose-optimisation curve above.
