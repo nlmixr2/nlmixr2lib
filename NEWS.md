@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kassir 2023 NSCLC tumor growth inhibition and overall survival models (`Kassir_2023_alectinib_crizotinib_tgi` and `Kassir_2023_atezolizumab_os`, [Cancer Chemother Pharmacol 2023;92(3):205-210](https://doi.org/10.1007/s00280-023-04558-z)) -- bi-exponential TGI model fitted to first-line ALK-positive NSCLC patients in the phase 3 ALEX trial (alectinib vs crizotinib, N = 286) and updated log-normal AFT overall survival model re-estimated across six phase 2/3 atezolizumab NSCLC trials, promoting `TRT_ALECTINIB`, `METASTATIC_SITE_COUNT`, and `KG` to general scope.
+- Add Jones 2023 deferoxamine nanochelator ([doi:10.1021/acsomega.3c02570](https://doi.org/10.1021/acsomega.3c02570)) — rat-reference mechanistic PK of a renally cleared iron-chelating nanoparticle, allometrically scaled to mouse and human.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
