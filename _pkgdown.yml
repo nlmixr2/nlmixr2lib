@@ -9022,6 +9022,8 @@ navbar:
         href: articles/Yoneyama_2020_luvadaxistat.html
       - text: "Luvometinib (Tan 2023)"
         href: articles/Tan_2023_luvometinib.html
+      - text: "Lv2019cart invitro (Shah 2026)"
+        href: articles/Shah_2026_lv2019_cart.html
       - text: "Lysergide (Dolder 2017)"
         href: articles/Dolder_2017_lysergide.html
       - text: "Lysergide (Holze 2021)"
@@ -21476,6 +21478,7 @@ articles:
   - articles/Shah_2019_factorviii
   - articles/Shah_2023_benzylpenicillin
   - articles/Shah_2025_clarithromycin
+  - articles/Shah_2026_lv2019_cart
   - articles/Shah_2026_rrmm_mbma
   - articles/Shahraz_2024_falbikitug
   - articles/Shahraz_2026_savolitinib
