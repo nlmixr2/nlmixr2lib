@@ -183,7 +183,7 @@ Neant_2023_covid19_news2_lowvl <- function() {
     # Between-subject variability. Table S2 reports SDs of the random effects;
     # the variances below are their squares.
     etalreproduction_basic ~ fixed(0.25) # Table S2: SD of the R0 random effect 0.50, held at 50% per Methods; 0.50^2
-    etaldelta ~ 0.0324 # Table S2: SD 0.18 (RSE 41.90%), shared by delta<65 and delta>=65; 0.18^2
+    etalkdeath_infected ~ 0.0324 # Table S2: SD 0.18 (RSE 41.90%), shared by delta<65 and delta>=65; 0.18^2
     etalprod_virus ~ 1.8225 # Table S2: SD 1.35 (RSE 19.30%); 1.35^2
     etalke0 ~ 2.7225 # Table S2: SD 1.65 (RSE 13.80%), shared by ke0<65 and ke0>=65; 1.65^2
     etalhill ~ 1.3225 # Table S2: SD 1.15 (RSE 224%); 1.15^2
@@ -205,7 +205,7 @@ Neant_2023_covid19_news2_lowvl <- function() {
     # Individual parameters; age >= 65 years selects the second typical value
     # of delta and ke0 (Table S2), with one random effect shared by both strata.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
-    delta <- exp(lkdeath_infected_agelt65 * (1 - AGE_GE65) + lkdeath_infected_agege65 * AGE_GE65 + etaldelta)
+    delta <- exp(lkdeath_infected_agelt65 * (1 - AGE_GE65) + lkdeath_infected_agege65 * AGE_GE65 + etalkdeath_infected)
     prod_virus <- exp(lprod_virus + etalprod_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)

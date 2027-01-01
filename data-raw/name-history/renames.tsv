@@ -22356,3 +22356,14 @@ greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	gam_ery	hill_oxyg
 greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	del_SO2	diff_so2_arteriovenous	Arteriovenous oxygen saturation difference (%)
 greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	pdelta	amp_self_renewal	Amplitude of the tanh feedback on the stem cell self-renewal probability around 0.5
 greek-abbreviations		Schirm_2020_erythropoiesis_iron	parameter	thet_E	sf_self_renewal_feedback_erythroid	Weight of the erythroid pool ratio in the self-renewal feedback
+shared-etas		Goncalves_2021_sarscov2_macaque	random effect	etalbeta	etalkinfect	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Goncalves_2021_sarscov2_macaque	random effect	etalp	etalprod_virus	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Iyaniwura_2025_vebicorvir	random effect	etalogiteps	etalogitefficacy	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Neant_2021_covid19_mortality	random effect	etalphi	etalkkill_immune	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Neant_2023_covid19_news2	random effect	etaldelta	etalkdeath_infected	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Neant_2023_covid19_news2_highvl	random effect	etaldelta	etalkdeath_infected	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Neant_2023_covid19_news2_lowvl	random effect	etaldelta	etalkdeath_infected	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Neant_2023_covid19_news2_soc	random effect	etaldelta	etalkdeath_infected	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		Rhodes_2018_h56ic31_mouse_qsp	random effect	etalbeta_tem	etalk_tem_cm	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		OlssonGisleskog_2021_nicotine_transdermal	random effect	etalogitffo	etalogitf_first_order	random effect shared by the stratum values of the renamed parameter, renamed with them
+shared-etas		vanEijk_2022_paclitaxel	random effect	etalra	etalrate_weibull	random effect shared by the stratum values of the renamed parameter, renamed with them
