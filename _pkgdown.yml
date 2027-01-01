@@ -15560,6 +15560,8 @@ navbar:
         href: articles/Tosca_2023_men1611_trastuzumab.html
       - text: "Trastuzumab mouse pbpk (Campanile 2026)"
         href: articles/Campanile_2026_mRNA_antibodies_pbpk.html
+      - text: "Trastuzumab mouse qsp (Cho 2025)"
+        href: articles/Cho_2025_trastuzumab_mouse_qsp.html
       - text: "Trastuzumab mpbpk (Pressly 2023)"
         href: articles/Pressly_2023_trastuzumab_tmdd_tutorial.html
       - text: "Trastuzumab mpbpk fcrn (Pressly 2023)"
@@ -17982,6 +17984,7 @@ articles:
   - articles/Chiu_2022_pfas_toxicokinetics
   - articles/Cho_2017_melphalan
   - articles/Cho_2021_isoniazid
+  - articles/Cho_2025_trastuzumab_mouse_qsp
   - articles/Cho_2026_alverine_mouse
   - articles/Choe_2012_busulfan
   - articles/Choi_2011_remifentanil
