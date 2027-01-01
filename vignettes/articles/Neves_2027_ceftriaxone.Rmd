@@ -1,0 +1,378 @@
+---
+title: "Ceftriaxone (Neves 2027)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftriaxone (Neves 2027)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Neves_2027_ceftriaxone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Neves_2027_ceftriaxone"))$description`
+* Article: <https://doi.org/10.1002/bcp.70709>
+
+Neves et al. fitted a two-compartment model to total plasma ceftriaxone in 12
+healthy adults, then used it, with allometric weight scaling and a renal
+maturation function, to extrapolate exposure-matched doses to children from
+birth to 12 years and to optimise a paediatric sampling design. Their central
+finding is that allometry and maturation alone predict paediatric doses about
+half (or less) of those in the product label, and that observed paediatric
+clearance and volume are about three-fold higher than extrapolated. The packaged
+model is the adult model with its extrapolation covariates (Table 2).
+
+# Population
+
+Twelve healthy adult volunteers (6 men, 6 women; median age 31 years, range
+18-46; median weight 73 kg, range 64-82; median creatinine clearance 115.8
+mL/min/1.73 m^2; Table 1) received a single 1 g intravenous dose of ceftriaxone
+(infused over 3 min) at the University of Sao Paulo, Brazil, with total plasma
+concentrations sampled to 48 h. The data come from an earlier study by the same
+group (Neves 2018, J Pharm Pharm Sci). The same information is available
+programmatically via `readModelDb("Neves_2027_ceftriaxone")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 70 kg) | log(0.969 L/h) | Table 2, theta1 |
+| `lvc` (V1, 70 kg) | log(5.76 L) | Table 2, theta2 |
+| `lq` (Q, 70 kg) | log(1.35 L/h) | Table 2, theta3 |
+| `lvp` (V2, 70 kg) | log(3.07 L) | Table 2, theta4 |
+| `e_wt_cl` | 0.75 (fixed) | Table 2 CL and Q equations; Methods equation 1 |
+| `e_wt_vc` | 1 (fixed) | Table 2 V1 and V2 equations |
+| `tmat50_cl` | 47.7 weeks (fixed) | Methods equation 2 and text (Rhodin 2009) |
+| `h_pma_cl` | 3.4 (fixed) | Methods equation 2 and text |
+| `etalcl` | 0.0768 (variance) | Table 2, omega1^2 |
+| `etalvc` | 0.0664 (variance) | Table 2, omega2^2 |
+| `propSd` | 0.180 | Table 2, sigma1 |
+| `addSd` | 0.614 mg/L | Table 2, sigma2 |
+| `CL = theta1 * (WT/70)^0.75 * MF` | n/a | Table 2; Methods equation 1 |
+| `MF = PMA^3.4 / (47.7^3.4 + PMA^3.4)` | n/a | Table 2; Methods equation 2 |
+| Two-compartment, first-order elimination | n/a | Results, 'Population pharmacokinetic modelling' |
+
+# Adult visual predictive check (Figure 2)
+
+A virtual cohort of 200 adults with weights uniform over the observed range
+(64-82 kg) and ages uniform over 18-46 years receives 1 g over 3 min.
+
+```{r adult-cohort}
+set.seed(2027)
+n_adult <- 200
+obs_times <- c(0, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12,
+               16, 18, 24, 32, 40, 48)
+adults <- tibble(
+  id = seq_len(n_adult),
+  WT = runif(n_adult, 64, 82),
+  AGE = runif(n_adult, 18, 46)
+) |>
+  mutate(PAGE = 40 + 52.18 * AGE)
+
+ev_adult <- bind_rows(
+  adults |> mutate(time = 0, evid = 1L, amt = 1000, dur = 0.05),
+  tidyr::crossing(adults, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, dur = 0)
+) |>
+  mutate(cmt = "central", treatment = "1 g IV") |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+mod <- readModelDb("Neves_2027_ceftriaxone")
+rxode2::rxSetSeed(2027)
+sim_adult <- rxode2::rxSolve(mod, events = ev_adult,
+                             keep = c("treatment")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_adult$Cc), all(sim_adult$Cc >= -1e-6 * max(sim_adult$Cc)))
+```
+
+```{r figure-2, fig.width = 7, fig.height = 4}
+sim_adult |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "red") +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Total ceftriaxone (mg/L)",
+       title = "Simulated 90% prediction interval, 1 g IV in healthy adults",
+       caption = "Replicates the layout of Figure 2 (right panel) of Neves 2027; dashed line = LLOQ 1 mg/L.")
+```
+
+# PKNCA validation
+
+The paper reports no NCA table of its own, so the NCA is checked against the
+model's own clearance: for each simulated adult, `AUC0-inf * CL` must equal the
+1 g dose, and the terminal half-life must equal `log(2) / beta` computed from
+that subject's micro-constants.
+
+```{r pknca-adult}
+sim_nca <- sim_adult |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_adult |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_adult <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                            intervals = intervals))
+
+indiv <- sim_adult |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  mutate(
+    a = kel + k12 + k21,
+    beta = (a - sqrt(a^2 - 4 * kel * k21)) / 2,
+    thalf_true = log(2) / beta
+  ) |>
+  select(id, cl, thalf_true)
+
+chk <- as.data.frame(nca_adult) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(indiv, by = "id") |>
+  mutate(
+    auc_err = 100 * (aucinf.obs * cl / 1000 - 1),
+    thalf_err = 100 * (half.life / thalf_true - 1)
+  )
+stopifnot(nrow(chk) == n_adult, !anyNA(chk$auc_err), !anyNA(chk$thalf_err))
+# Same drawn parameters on both sides, so the difference is trapezoid and
+# extrapolation error only; a wrong dose, unit or clearance moves these by
+# tens of percent.
+stopifnot(
+  abs(median(chk$auc_err)) < 2,
+  quantile(abs(chk$auc_err), 0.9) < 4,
+  abs(median(chk$thalf_err)) < 5
+)
+
+summary(nca_adult)
+```
+
+Median simulated adult half-life is
+`r round(median(chk$half.life), 1)` h and median AUC0-inf is
+`r round(median(chk$aucinf.obs))` mg*h/L.
+
+# Extrapolation to children
+
+## Predicted paediatric clearance and volume (Discussion)
+
+The Discussion quotes values the model predicts for children. Volume per kg is
+weight-independent under isometric scaling, and the paper's "volume of
+distribution" of 138 mL/kg for the Schaad children matches the terminal-phase
+volume `Vz = CL / beta` (Vss = (V1 + V2) / WT is 126 mL/kg).
+
+```{r peds-typical}
+th <- list(cl = 0.969, vc = 5.76, q = 1.35, vp = 3.07)
+typ_child <- function(WT, PAGE) {
+  mf <- PAGE^3.4 / (47.7^3.4 + PAGE^3.4)
+  cl <- th$cl * (WT / 70)^0.75 * mf
+  vc <- th$vc * WT / 70
+  q <- th$q * (WT / 70)^0.75
+  vp <- th$vp * WT / 70
+  kel <- cl / vc; k12 <- q / vc; k21 <- q / vp
+  a <- kel + k12 + k21
+  beta <- (a - sqrt(a^2 - 4 * kel * k21)) / 2
+  tibble(WT = WT, PAGE = PAGE, CL = cl, V1 = vc, Vss = vc + vp, Vz = cl / beta)
+}
+
+# The packaged model's own typical-value parameters, to confirm the hand
+# formula above is the model.
+mod_typ <- rxode2::zeroRe(mod)
+ev_chk <- data.frame(id = 1:2, time = 0, evid = 0, amt = 0, cmt = "central",
+                     WT = c(10, 16), PAGE = c(40 + 52.18, 40 + 52.18 * 47 / 12))
+sim_chk <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_chk))
+hand <- typ_child(ev_chk$WT, ev_chk$PAGE)
+stopifnot(max(abs(sim_chk$cl / hand$CL - 1)) < 1e-8,
+          max(abs(sim_chk$vc / hand$V1 - 1)) < 1e-8)
+
+schaad <- bind_rows(
+  typ_child(9.5, 40 + 52.18 * 11 / 12) |> mutate(group = "Infant, 11 months"),
+  typ_child(16, 40 + 52.18 * 47 / 12) |> mutate(group = "Child, 47 months")
+) |>
+  mutate(CL_mL_min_kg = CL * 1000 / 60 / WT, Vz_mL_kg = Vz * 1000 / WT,
+         Vss_mL_kg = Vss * 1000 / WT)
+wang <- typ_child(10, 40 + 52.18)
+
+claims <- tibble::tribble(
+  ~claim, ~paper, ~model, ~deviation,
+  "Schaad infant: CL (mL/min/kg)", 0.35, schaad$CL_mL_min_kg[1], FALSE,
+  "Schaad child: CL (mL/min/kg)", 0.35, schaad$CL_mL_min_kg[2], FALSE,
+  "Schaad: volume (mL/kg), as Vz", 138, schaad$Vz_mL_kg[1], FALSE,
+  "1 year, 10 kg: CL (L/h)", 0.215, wang$CL, FALSE,
+  "1 year, 10 kg: Vss (L)", 1.26, wang$Vss, FALSE,
+  "14 kg child: CL (L/h)", 0.223, typ_child(14, 40 + 52.18 * 2.5)$CL, TRUE,
+  "14 kg child: V1 (L)", 0.823, typ_child(14, 40 + 52.18 * 2.5)$V1, TRUE
+) |>
+  mutate(pct_diff = 100 * (model / paper - 1))
+stopifnot(all(abs(claims$pct_diff[!claims$deviation]) < 10))
+
+claims |>
+  mutate(model = signif(model, 3), pct_diff = round(pct_diff, 1)) |>
+  rename("Discussion value" = claim, "Paper" = paper, "Model" = model,
+         "% difference" = pct_diff, "Known deviation" = deviation) |>
+  knitr::kable(caption = "Typical-value predictions quoted in the Discussion of Neves 2027.")
+```
+
+The two "14 kg child" rows (compared there with Hartman 2021) do not follow
+from Table 2: 0.823 L is exactly V1 for a 10-kg child (5.76 x 10 / 70), and
+0.223 L/h would need a maturation factor of 0.77 at 14 kg, i.e. a
+postmenstrual age of about 68 weeks. The model gives 1.15 L and about 0.29 L/h
+for a 14-kg child; these rows are shown but not gated. The 1-year, 10-kg
+clearance of 0.215 L/h is 6% above the model's 0.203 L/h at a postmenstrual
+age of 92 weeks; it implies a postmenstrual age of about 117 weeks.
+
+## Exposure-matched doses (Figure 3, Table S1)
+
+The paper picked paediatric doses (on a 2.5 mg/kg grid) that bring the
+steady-state daily exposure into line with adults given 1 g once daily. With
+typical values, the day-15 `AUC0-24` for representative children at those
+doses should therefore be close to the adult's. Representative weights are
+approximate WHO medians for each band.
+
+```{r exposure-matching}
+bands <- tibble::tribble(
+  ~band, ~age_wk, ~WT, ~dose_mgkg, ~smpc_mgkg,
+  "Term neonate (1 week)", 1, 3.5, 12.5, 20,
+  "Infant 1-3 months", 8.7, 5.0, 12.5, 50,
+  "Infant 3-6 months", 19.6, 6.8, 15, 50,
+  "Child 1 year", 52.2, 10, 17.5, 50,
+  "Child 6 years", 313, 20, 17.5, 50,
+  "Child 11 years", 574, 45, 15, 50,
+  "Adult 70 kg", 1565, 70, 1000 / 70, 1000 / 70
+) |>
+  mutate(id = seq_len(n()), PAGE = 40 + age_wk, amt = dose_mgkg * WT)
+
+ss_times <- 336 + c(0, 0.05, 0.1, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24)
+ev_ss <- bind_rows(
+  bands |> mutate(time = 0, evid = 1L, dur = 0.05, addl = 14L, ii = 24),
+  tidyr::crossing(bands, time = ss_times) |>
+    mutate(evid = 0L, amt = 0, dur = 0, addl = 0L, ii = 0)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+sim_ss <- rxode2::rxSolve(mod_typ, events = ev_ss, keep = c("band")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ss$Cc))
+
+conc_ss <- PKNCA::PKNCAconc(sim_ss |> select(id, time, Cc, band),
+                            Cc ~ time | band + id)
+dose_ss <- PKNCA::PKNCAdose(
+  ev_ss |> filter(evid == 1) |> select(id, time, amt, band),
+  amt ~ time | band + id
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_ss, dose_ss,
+  intervals = data.frame(start = 336, end = 360, auclast = TRUE, cmax = TRUE)
+))
+ss <- as.data.frame(nca_ss) |>
+  select(band, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(bands, by = "band")
+adult_auc <- ss$auclast[ss$band == "Adult 70 kg"]
+ss <- ss |>
+  mutate(
+    ratio_matched = auclast / adult_auc,
+    ratio_smpc = ratio_matched * smpc_mgkg / dose_mgkg,
+    ratio_smpc_3fold = if_else(band == "Adult 70 kg", NA_real_, ratio_smpc / 3)
+  ) |>
+  arrange(id)
+stopifnot(nrow(ss) == nrow(bands))
+# Day-15 AUC0-24 at steady state equals Dose / CL, so the adult value is
+# fixed by Table 2 alone.
+stopifnot(abs(adult_auc / (1000 / (0.969 * (1565 + 40)^3.4 /
+  (47.7^3.4 + (1565 + 40)^3.4))) - 1) < 0.01)
+peds <- ss$band != "Adult 70 kg"
+# Exposure matching: each matched dose lands within 25% of the adult AUC
+# (one 2.5 mg/kg dose step is 14-20%).
+stopifnot(all(abs(log(ss$ratio_matched[peds])) < log(1.25)))
+# Label doses from 3 months of age give more than twice the adult exposure
+# under allometry + maturation alone (paper: extrapolated doses are about
+# half or less of the label doses).
+older <- ss$band %in% c("Infant 3-6 months", "Child 1 year",
+                        "Child 6 years", "Child 11 years")
+stopifnot(sum(older) == 4, sum(peds) == 6, all(ss$ratio_smpc[older] > 2))
+
+ss |>
+  select(band, WT, dose_mgkg, cmax, auclast, ratio_matched, smpc_mgkg,
+         ratio_smpc, ratio_smpc_3fold) |>
+  mutate(across(c(cmax, auclast), round),
+         across(c(ratio_matched, ratio_smpc, ratio_smpc_3fold), ~ round(.x, 2)),
+         across(c(dose_mgkg, smpc_mgkg), ~ round(.x, 1))) |>
+  rename("Band" = band, "WT (kg)" = WT, "Matched dose (mg/kg)" = dose_mgkg,
+         "Cmax,ss (mg/L)" = cmax, "AUC0-24,ss (mg*h/L)" = auclast,
+         "AUC ratio, matched dose" = ratio_matched,
+         "Label dose (mg/kg)" = smpc_mgkg,
+         "AUC ratio, label dose" = ratio_smpc,
+         "AUC ratio, label dose, CL and V x3" = ratio_smpc_3fold) |>
+  knitr::kable(caption = "Typical-value steady-state (day 15) exposure relative to a 70-kg adult on 1 g q24h. Replicates the dose logic of Figure 3, Table S1 and Figure 6 of Neves 2027.")
+```
+
+The last column scales clearance and both volumes by three, the adjustment
+the paper found brings label-dose exposure back to the adult range (Figure 6).
+Because AUC = Dose / CL, that scaling divides the label-dose ratio by three.
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+sim_ss |>
+  filter(time >= 336) |>
+  mutate(time = time - 336) |>
+  ggplot(aes(time, Cc, colour = band)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after the day-15 dose (h)", y = "Total ceftriaxone (mg/L)",
+       colour = NULL,
+       title = "Typical day-15 profiles at the exposure-matched doses",
+       caption = "Compare Figure 3B of Neves 2027.")
+```
+
+# Assumptions and deviations
+
+- **Residual error read as standard deviations.** Table 2 prints sigma1 = 0.180
+  ("Proportional error") and sigma2 = 0.614 with units of mg/L. A unit of mg/L
+  marks the additive term as an SD (a variance would be in (mg/L)^2), and the
+  proportional term is read on the same scale (18%).
+- **Reference weight.** Methods equation 1 writes the allometric reference as
+  `WT_median`; Table 2 writes 70 kg. The Table 2 form is used.
+- **Postmenstrual age** is supplied in weeks, as the Rhodin constants require.
+  The maturation factor is not normalised, so it is 0.9999 rather than 1 in
+  adults; for adults the cohort above uses 40 + 52.18 x age in years.
+- **Dose administration.** Methods describe the adult dose as a bolus; Results
+  and Figure S1 state an infusion over 3 min, which the simulations use.
+- **Protein binding** is not part of this model: Cc is total ceftriaxone. The
+  free-concentration PTA analysis in the paper (constant 95% binding, or the
+  nonlinear binding model of van den Broek 2023 used in Appendix A of the
+  supplement) is not reproduced. The Appendix A model is a modified version of
+  another group's model whose modified parameter values are not printed, so it
+  is not packaged here.
+- **Representative children** in the exposure-matching table use approximate
+  WHO median weights and term birth; the paper's cohort of 450 children spread
+  evenly across age and weight bands is not reconstructed.
+- **Discussion values for a 14-kg child** (0.223 L/h and 0.823 L) do not follow
+  from Table 2 and are shown as known deviations (see the table above).
+- No erratum or correction notice was found for this article as of 2026-12-30.
