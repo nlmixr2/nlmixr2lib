@@ -14170,6 +14170,10 @@ navbar:
         href: articles/Yin_2023_soticlestat.html
       - text: "Soticlestat (Yin 2024)"
         href: articles/Yin_2024_soticlestat.html
+      - text: "Soticlestat ddQTcF M1 (Yin 2025)"
+        href: articles/Yin_2025_soticlestat.html
+      - text: "Soticlestat ddQTcF parent (Yin 2025)"
+        href: articles/Yin_2025_soticlestat.html
       - text: "Sotorasib qsp (Sayama 2021)"
         href: articles/Sayama_2021_krasG12C_qsp.html
       - text: "Sotrovimab (Sager 2023)"
@@ -22524,6 +22528,7 @@ articles:
   - articles/Yin_2023_soticlestat
   - articles/Yin_2024_erlotinib
   - articles/Yin_2024_soticlestat
+  - articles/Yin_2025_soticlestat
   - articles/Yin_2026_ceftazidime
   - articles/Ying_2024_dioxin_pbpk
   - articles/Yip_2021_carbamazepine

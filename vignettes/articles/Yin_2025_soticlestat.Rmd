@@ -1,0 +1,395 @@
+---
+title: "Soticlestat concentration-QTc (Yin 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Soticlestat concentration-QTc (Yin 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Yin_2025_soticlestat_ddQTcF_parent")()$reference`
+* Article: <https://doi.org/10.1111/bcp.16255>
+
+Yin et al. (2025) analysed the concentration-QTc relationship of soticlestat
+(TAK-935), an oral cholesterol 24-hydroxylase inhibitor, and of its N-oxide
+metabolite M-I. The data came from a randomised, double-blind,
+placebo-controlled phase 1 study in healthy Japanese adults (NCT04461483). The
+analysis was used in place of a thorough QT study. The paper reports two final
+models, and this package carries one file for each:
+
+| Model file | Driving concentration | Treatment-specific intercept (ms) | Slope (ms per ng/mL) | AIC |
+|---|---|---|---|---|
+| `Yin_2025_soticlestat_ddQTcF_parent` | soticlestat (`CP_SOTICLESTAT_NGML`) | 0.69 | 0.00013 | 3213.6 |
+| `Yin_2025_soticlestat_ddQTcF_M1` | M-I (`CP_SOTICLESTAT_M1_NGML`) | 0.64 | -0.0000306 | 3210.1 |
+
+Both are Garnett-type linear mixed-effects models of the change from
+time-matched baseline in QTcF (DeltaQTcF), fitted with SAS `PROC MIXED`
+(Supporting Information File S2):
+
+DeltaQTcF = alpha * TRT + beta_k * t_k + eta_mu + (theta + eta_c) * C + eps
+
+`TRT` is 1 for soticlestat and 0 for placebo, `t_k` are categorical
+nominal-time effects (fitted with `NOINT`, so they carry the placebo response),
+and `C` is the time-matched plasma concentration (0 for placebo). The paper
+reports alpha and theta (Table S4) and the model-predicted placebo-corrected
+DeltaQTcF (DeltaDeltaQTcF, Table 2). It does not report the time effects, the
+random-effect covariance or the residual variance. The time effects are common
+to both arms at a given time point, so they cancel from the placebo-corrected
+contrast:
+
+DeltaDeltaQTcF = alpha * ON_TREATMENT + theta * C
+
+This contrast is what the packaged models return, as the output `QTcF` in ms.
+They are typical-value only and PD-only. The concentration is supplied as a
+time-varying covariate, for example from observed data or, for the parent
+drug, from the `Cc` output (ng/mL) of `Yin_2024_soticlestat`.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Yin_2025_soticlestat_ddQTcF_parent")()$population
+str(pop[c("n_subjects", "age_range", "weight_range", "sex_female_pct",
+          "race_ethnicity", "disease_state")])
+```
+
+The study enrolled 33 healthy, non-smoking Japanese men aged 20-55 years with
+a body mass index of 18.5-25.0 kg/m^2. Part 1 (single ascending dose) had
+three cohorts of 8, randomised 3:1 to a single fasted oral dose of soticlestat
+(200, 600 or 1200 mg) or placebo. Part 2 (multiple dose) had 9 participants,
+randomised 2:1 to soticlestat or placebo twice daily for 21 days, up-titrated
+weekly from 100 to 200 to 300 mg b.i.d. Mean ages were 38.0 years (Part 1) and
+34.9 years (Part 2). Group-mean body weights were 59-66 kg and group-mean
+baseline QTcF was 389.5-407.3 ms (Table S1). ECGs were extracted from
+continuous 12-lead Holter recordings at the PK sampling times. The baseline
+was time-matched from day -1.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model equation (DeltaQTcF on TRT, time, concentration) | -- | Methods, 'Endpoint definitions and statistical analyses', equation; File S2 SAS code |
+| Placebo-corrected contrast (time effects cancel) | -- | Derived from the Methods equation; Table 2 footnote |
+| Parent model `e_on_treatment_e0` | 0.69 ms (t = 0.45) | Table S4, 'Individual Analyte, Soticlestat only' |
+| Parent model `slope` | 0.00013 ms/(ng/mL) (p = 0.8287) | Table S4; Discussion |
+| M-I model `e_on_treatment_e0` | 0.64 ms (t = 0.43) | Table S4, 'Individual Analyte, M-I only' |
+| M-I model `slope` | -0.0000306 ms/(ng/mL) (p = 0.9947) | Table S4; Discussion |
+| `addSd` (both) | fixed(0); not reported | -- |
+| Random intercept / slope (both) | not reported; omitted | Methods; Table 2 footnote |
+| Model-predicted DeltaDeltaQTcF at geometric-mean Cmax | answer key | Table 2 |
+| Safety margins | answer key | Table 3; Results |
+
+# Models
+
+```{r models}
+mod_parent <- readModelDb("Yin_2025_soticlestat_ddQTcF_parent")
+mod_m1 <- readModelDb("Yin_2025_soticlestat_ddQTcF_M1")
+
+# Evaluate a model at a vector of concentrations for an active-arm (or
+# placebo) subject. The model has no states, so the concentrations are laid
+# out as successive records of one subject and the record time is only an
+# index.
+predict_ddqtcf <- function(model, conc, cov_name, on_treatment = 1) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc) - 1,
+    evid = 0,
+    amt = 0,
+    ON_TREATMENT = on_treatment
+  )
+  ev[[cov_name]] <- conc
+  sim <- as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))
+  stopifnot(nrow(sim) == length(conc), !anyNA(sim$QTcF))
+  sim$QTcF
+}
+```
+
+# Structural verification
+
+These are exact identities of the encoding, so they are asserted at machine
+precision. A placebo subject (`ON_TREATMENT = 0`, concentration 0) must return
+exactly 0 ms, since the output is the contrast against placebo. An active
+subject must return `e_on_treatment_e0 + slope * C`.
+
+```{r structural}
+conc_grid <- c(0, 100, 1000, 5000, 10000)
+
+stopifnot(
+  identical(predict_ddqtcf(mod_parent, 0, "CP_SOTICLESTAT_NGML", 0), 0),
+  identical(predict_ddqtcf(mod_m1, 0, "CP_SOTICLESTAT_M1_NGML", 0), 0),
+  isTRUE(all.equal(
+    predict_ddqtcf(mod_parent, conc_grid, "CP_SOTICLESTAT_NGML"),
+    0.69 + 0.00013 * conc_grid,
+    tolerance = 1e-12
+  )),
+  isTRUE(all.equal(
+    predict_ddqtcf(mod_m1, conc_grid, "CP_SOTICLESTAT_M1_NGML"),
+    0.64 - 0.0000306 * conc_grid,
+    tolerance = 1e-12
+  ))
+)
+```
+
+# Replicate Table 2: DeltaDeltaQTcF at geometric-mean Cmax
+
+Table 2 of Yin 2025 gives the model-predicted DeltaDeltaQTcF at the
+geometric-mean Cmax of each dose group and at the 10-ms threshold
+concentration.
+
+```{r table2}
+key <- tibble::tribble(
+  ~analyte, ~treatment, ~cmax, ~published,
+  "Soticlestat", "200 mg single dose", 413.2, 0.74,
+  "Soticlestat", "600 mg single dose", 3001.0, 1.08,
+  "Soticlestat", "1200 mg single dose", 9278.5, 1.88,
+  "Soticlestat", "300 mg b.i.d.", 1945.2, 0.94,
+  "Soticlestat", "10 ms threshold", 7300, 1.63,
+  "M-I", "200 mg single dose", 147.9, 0.64,
+  "M-I", "600 mg single dose", 527.3, 0.63,
+  "M-I", "1200 mg single dose", 816.8, 0.62,
+  "M-I", "300 mg b.i.d.", 361.7, 0.63,
+  "M-I", "10 ms threshold", 1153, 0.61
+)
+
+key$packaged <- NA_real_
+is_parent <- key$analyte == "Soticlestat"
+key$packaged[is_parent] <- predict_ddqtcf(
+  mod_parent, key$cmax[is_parent], "CP_SOTICLESTAT_NGML"
+)
+key$packaged[!is_parent] <- predict_ddqtcf(
+  mod_m1, key$cmax[!is_parent], "CP_SOTICLESTAT_M1_NGML"
+)
+key$difference <- key$packaged - key$published
+
+# Rounding budget: the intercepts are printed to 0.01 ms (+/- 0.005), the
+# predictions to 0.01 ms (+/- 0.005), and the parent slope to two significant
+# figures (0.00013, i.e. +/- 0.000005 ms per ng/mL, which is +/- 0.046 ms at
+# 9278.5 ng/mL). The M-I slope has three significant figures, so its share is
+# negligible.
+key$budget <- ifelse(
+  is_parent,
+  0.005 + 0.005 + 0.000005 * key$cmax,
+  0.005 + 0.005 + 0.00000005 * key$cmax
+)
+stopifnot(
+  all(abs(key$difference) <= key$budget),
+  # The prose below names the parent 1200 mg row as the largest gap.
+  which.max(abs(key$difference)) == 3L,
+  abs(max(abs(key$difference)) - 0.016) < 0.0005
+)
+
+key |>
+  dplyr::rename(
+    Analyte = analyte,
+    Treatment = treatment,
+    "Geometric-mean Cmax (ng/mL)" = cmax,
+    "Published DeltaDeltaQTcF (ms)" = published,
+    "Packaged model (ms)" = packaged,
+    "Difference (ms)" = difference,
+    "Rounding budget (ms)" = budget
+  ) |>
+  knitr::kable(digits = c(0, 0, 1, 2, 3, 3, 3))
+```
+
+Every row agrees with Table 2 to within the rounding of the printed values.
+The largest gap, 0.016 ms on the parent 1200 mg row, comes from the slope
+being printed to two significant figures.
+
+As an independent check on the slope, a straight line fitted through the five
+published parent predictions gives back the Table S4 values.
+
+```{r backsolve}
+fit <- stats::lm(published ~ cmax, data = key[is_parent, ])
+coef_fit <- stats::coef(fit)
+coef_fit
+stopifnot(
+  abs(coef_fit[["(Intercept)"]] - 0.69) < 0.01,
+  abs(coef_fit[["cmax"]] - 0.00013) < 0.000005
+)
+```
+
+The back-solved slope is about 0.000128 ms per ng/mL. That rounds to the
+printed 0.00013 and confirms that the slope is per ng/mL, the unit of the
+concentrations in Table 2.
+
+# Replicate Figures 4 and 5: predicted DeltaDeltaQTcF against concentration
+
+The solid lines of Figure 4 and Figure 5 of Yin 2025 are the model-predicted
+mean DeltaDeltaQTcF over the observed concentration range. The confidence
+bands cannot be rebuilt here, because the paper does not report the
+covariance of the fixed effects.
+
+```{r figure5, fig.width = 7, fig.height = 3.5}
+curve_parent <- data.frame(conc = seq(0, 10000, by = 100))
+curve_parent$QTcF <- predict_ddqtcf(
+  mod_parent, curve_parent$conc, "CP_SOTICLESTAT_NGML"
+)
+curve_parent$analyte <- "Soticlestat (parent)"
+
+curve_m1 <- data.frame(conc = seq(0, 1200, by = 10))
+curve_m1$QTcF <- predict_ddqtcf(mod_m1, curve_m1$conc, "CP_SOTICLESTAT_M1_NGML")
+curve_m1$analyte <- "M-I (N-oxide metabolite)"
+
+ggplot(dplyr::bind_rows(curve_parent, curve_m1), aes(conc, QTcF)) +
+  geom_line() +
+  geom_point(
+    data = key |>
+      dplyr::mutate(analyte = ifelse(
+        analyte == "Soticlestat", "Soticlestat (parent)",
+        "M-I (N-oxide metabolite)"
+      )),
+    aes(cmax, published),
+    colour = "firebrick"
+  ) +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  facet_wrap(~analyte, scales = "free_x") +
+  labs(
+    x = "Plasma concentration (ng/mL)",
+    y = "Predicted DeltaDeltaQTcF (ms)",
+    caption = paste(
+      "Line: packaged model. Points: Table 2 of Yin 2025.",
+      "Dashed: 10 ms threshold of regulatory concern."
+    )
+  ) +
+  theme_bw()
+```
+
+The predicted mean effect stays below 2 ms across the whole observed range for
+both analytes. The 10-ms threshold concentrations in Table 2 (7300 ng/mL for
+soticlestat and 1153 ng/mL for M-I) are where the upper bound of the 90%
+confidence interval reaches 10 ms. The point estimates there are only 1.63 and
+0.61 ms.
+
+# Replicate Table 3: safety margins
+
+The safety margins in Table 3 are threshold concentrations divided by
+steady-state Cmax. They are arithmetic on printed values, not model outputs.
+They are reproduced here because they are the paper's conclusion and because
+the check exposes two inconsistencies in the table (see Errata).
+
+```{r table3}
+tab3 <- tibble::tribble(
+  ~analyte, ~scenario, ~cmax, ~cmax_ss, ~threshold, ~margin,
+  "Soticlestat", "300 mg + itraconazole", 1527, 2153, 7300, 3.4,
+  "Soticlestat", "300 mg + mefenamic acid", 1517, 2139, 7300, 3.4,
+  "Soticlestat", "300 mg, mild hepatic impairment", 1435, 2023, 7300, 3.6,
+  "Soticlestat", "300 mg, moderate hepatic impairment", 3666, 5169.1, 7300, NA,
+  "Soticlestat", "100 mg, moderate hepatic impairment", 1222, 1279.4, 7300, 5.7,
+  "M-I", "300 mg + itraconazole", 27.85, 38.99, 1153, 29.6,
+  "M-I", "300 mg + mefenamic acid", 297.8, 416.9, 1153, 2.8,
+  "M-I", "300 mg, mild hepatic impairment", 166.6, 233.2, 1153, 4.9,
+  "M-I", "300 mg, moderate hepatic impairment", 116.0, 162.4, 1153, NA,
+  "M-I", "100 mg, moderate hepatic impairment", 38.67, 48.22, 1153, 23.9
+)
+# Table 3 footnote a: Rac = 1.41 (soticlestat) and 1.40 (M-I).
+tab3$rac <- ifelse(tab3$analyte == "Soticlestat", 1.41, 1.40)
+tab3$cmax_ss_calc <- tab3$cmax * tab3$rac
+tab3$margin_calc <- tab3$threshold / tab3$cmax_ss
+tab3$margin_from_rac <- tab3$threshold / tab3$cmax_ss_calc
+
+dose_reduced <- grepl("^100 mg", tab3$scenario)
+
+# Every row except the dose-reduced one matches Cmax * Rac to 0.1%.
+stopifnot(all(
+  abs(tab3$cmax_ss_calc[!dose_reduced] / tab3$cmax_ss[!dose_reduced] - 1) < 0.001
+))
+# Every printed margin is threshold / printed Cmax,ss, rounded to 0.1.
+has_margin <- !is.na(tab3$margin)
+stopifnot(all(
+  abs(tab3$margin_calc[has_margin] - tab3$margin[has_margin]) <= 0.05 + 1e-9
+))
+# The dose-reduced rows did not use Rac 1.41 / 1.40 (see Errata).
+stopifnot(all(
+  abs(tab3$cmax_ss_calc[dose_reduced] / tab3$cmax_ss[dose_reduced] - 1) > 0.1
+))
+
+tab3 |>
+  dplyr::select(analyte, scenario, cmax, cmax_ss, cmax_ss_calc, margin,
+                margin_calc, margin_from_rac) |>
+  dplyr::rename(
+    Analyte = analyte,
+    Scenario = scenario,
+    "Cmax (ng/mL)" = cmax,
+    "Published Cmax,ss (ng/mL)" = cmax_ss,
+    "Cmax x Rac (ng/mL)" = cmax_ss_calc,
+    "Published margin" = margin,
+    "Threshold / published Cmax,ss" = margin_calc,
+    "Threshold / (Cmax x Rac)" = margin_from_rac
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 2, 2, 1, 2, 2))
+```
+
+The therapeutic-dose margins in the Results (about 3.8-fold for soticlestat and
+3.2-fold for M-I) are the threshold concentrations divided by the
+geometric-mean Cmax at 300 mg b.i.d. in Table 2:
+
+```{r margins-therapeutic}
+margin_parent <- 7300 / 1945.2
+margin_m1 <- 1153 / 361.7
+c(soticlestat = margin_parent, M_I = margin_m1)
+stopifnot(
+  abs(margin_parent - 3.8) < 0.05,
+  abs(margin_m1 - 3.2) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+* **Typical-value, placebo-corrected form only.** The fitted models are on
+  DeltaQTcF and include categorical nominal-time fixed effects, a random
+  intercept and random slope per subject with an unstructured covariance, and
+  a residual variance. None of these estimates is printed. The packaged models
+  therefore return the placebo-corrected contrast DeltaDeltaQTcF =
+  alpha * ON_TREATMENT + theta * C, in which the time effects cancel. This is
+  the quantity the paper reports in Table 2 and Figures 4-5. `addSd` is fixed
+  to 0 and no etas are declared.
+* **Random-effect structure.** The Methods state random effects on intercept
+  and slope. The Table 2 footnote mentions only a random intercept. The
+  difference does not affect the typical-value contrast.
+* **Placebo arm.** For placebo, `ON_TREATMENT = 0` and the concentration is 0,
+  so the model returns 0 ms by construction. That is the reference against
+  which DeltaDeltaQTcF is defined.
+* **Combined parent + M-I model not packaged.** A third candidate model, with
+  both concentrations as explanatory variables, was evaluated during model
+  selection and rejected because its AIC was higher (3236.1; Table S4:
+  intercept 0.48 ms, slopes -0.000367 and 0.0039 ms per ng/mL). It was not
+  carried forward to the paper's results, so it is not packaged.
+* **No PK model in this paper.** The PK parameters in Table 1 are
+  non-compartmental. To drive `Yin_2025_soticlestat_ddQTcF_parent` from a
+  dosing regimen, use a soticlestat population PK model, such as
+  `Yin_2024_soticlestat`, whose `Cc` is in ng/mL. No population PK model of
+  M-I is in the package.
+* **Metabolite covariate name.** The paper calls the N-oxide metabolite "M-I".
+  The covariate is `CP_SOTICLESTAT_M1_NGML`, which qualifies the metabolite
+  code with the parent drug, as in `CP_FRUQUINTINIB_M11_NGML`.
+
+## Errata
+
+* **Table 3, dose-reduced moderate-hepatic-impairment rows.** Footnote a
+  defines Cmax,ss = Cmax x Rac with Rac = 1.41 (soticlestat) and 1.40 (M-I).
+  The other eight rows follow it. The two dose-reduced rows do not.
+  1222 x 1.41 = 1723 ng/mL, but 1279.4 is printed, a ratio of 1.047. That is
+  the day-7 Rac(Cmax) of 100 mg b.i.d. in Table 1, which is arguably the right
+  accumulation ratio for a 100 mg b.i.d. regimen, but it is not the ratio the
+  footnote states. For M-I, 38.67 x 1.40 = 54.1 ng/mL, but 48.22 is printed, a
+  ratio of 1.247, which matches no accumulation ratio printed in the paper.
+  With the footnote's Rac, the margins are 4.2 (soticlestat) and 21.3 (M-I)
+  instead of the printed 5.7 and 23.9. Both stay well above the 2-fold
+  criterion, so the conclusion is unchanged. The packaged models are not
+  affected.
+* **Table 3, dose-reduced Cmax.** The Cmax values for the 100 mg rows (1222
+  and 38.67 ng/mL) are one third of the observed 300 mg values (3666 and
+  116.0 ng/mL). That scaling assumes dose proportionality, but the paper
+  reports greater-than-dose-proportional soticlestat exposure (Results, 'Safety
+  and PK data'). Again, the packaged models are not affected.
+* No published erratum or correction was found (Europe PMC search,
+  2026-12-30).
