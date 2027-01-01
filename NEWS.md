@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Nagard 2023 adavosertib concentration-QTcF model ([doi:10.1007/s00280-023-04555-2](https://doi.org/10.1007/s00280-023-04555-2)) -- adults with advanced solid tumors.
+- Add Czuppon 2023 antibiotic resistance emergence QSP models, one per density-regulation and drug-action scenario ([doi:10.1371/journal.pcbi.1011364](https://doi.org/10.1371/journal.pcbi.1011364)) -- theoretical within-host bacterial population (ciprofloxacin / E. coli parameterisation).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 

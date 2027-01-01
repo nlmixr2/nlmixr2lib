@@ -1,0 +1,572 @@
+---
+title: "Antibiotic resistance emergence under biostatic and biocidal drugs (Czuppon 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antibiotic resistance emergence under biostatic and biocidal drugs (Czuppon 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Czuppon, Day, Debarre and Blanquart (2023) analyse a stochastic model of a
+within-host bacterial population made of an antibiotic-sensitive and a resistant
+strain, treated with an antibiotic at a constant concentration `c` for seven
+days. They cross two ways in which bacterial density regulates growth (density
+lowers the birth rate, *birth competition*, or raises the death rate, *death
+competition*) with two modes of drug action (the drug lowers the birth rate,
+*biostatic*, or raises the death rate, *biocidal*), giving the four scenarios of
+their Table 1. The library packages each scenario as its own model:
+
+| Scenario (Table 1) | Model |
+|---|---|
+| birth competition, biocidal (main scenario) | `Czuppon_2023_antibiotic_resistance_birth_biocidal_qsp` |
+| birth competition, biostatic | `Czuppon_2023_antibiotic_resistance_birth_biostatic_qsp` |
+| death competition, biocidal | `Czuppon_2023_antibiotic_resistance_death_biocidal_qsp` |
+| death competition, biostatic | `Czuppon_2023_antibiotic_resistance_death_biostatic_qsp` |
+
+* Citation: `r rxode2::rxode2(readModelDb("Czuppon_2023_antibiotic_resistance_birth_biocidal_qsp"))$reference`
+* Article: [PLoS Comput Biol 19:e1011364 (2023)](https://doi.org/10.1371/journal.pcbi.1011364),
+  with the S1 Appendix (model details, Table B default parameters).
+* Authors' code and simulation results: <https://github.com/pczuppon/AMRWithinHost> (MIT licence).
+
+Each model carries:
+
+* the deterministic dynamics of the two strain densities (S1 Appendix Eq. A.3 and
+  Table A), `bact_sensitive` and `bact_resistant`, which are cell counts divided by
+  the population-size scale `K` (`popscale`);
+* the antibiotic response curve of main-text Eq. (2) (the Regoes 2004
+  pharmacodynamic function), driven by the concentration in `central`, which has no
+  elimination: the paper neglects pharmacokinetics. A dose of amount `c` at time 0
+  starts treatment and a replacement record (`evid = 5`, `amt = 0`) ends it;
+* the branching-process survival probability of the lineage of one resistant cell
+  present at the start of treatment (S1 Appendix Eq. B.3, Kendall 1948), as two
+  auxiliary states and the output `survival_resistant_lineage`. This is the paper's
+  main result (Fig 3).
+
+The stochastic simulations themselves (Gillespie algorithm) cannot be written as an
+ODE model; this article compares the packaged models with the authors' published
+simulation results instead.
+
+# Population and biological context
+
+There is no study population: the paper is theoretical and fits no data. The
+default parameters describe an Enterobacterales infection. The antibiotic response
+constants (`mic_S = 0.017`, `kappa = 1.1`, `psi_min = -6.5 log10 per hour`) are the
+ciprofloxacin estimates for *Escherichia coli* of Regoes et al. 2004; the birth rate
+of the sensitive strain (2.5 per day, a doubling time of 6-7 h) and the death rate
+(0.5 per day) follow estimates from a murine *Salmonella enterica* infection, and the
+resistant birth rate of 2.25 per day is a ~6% fitness cost. The competition rate is
+1 per day per unit density and `K = 1000`. At the start of treatment the sensitive
+strain sits at its carrying capacity `x_S(0) = (beta_S - delta_S) / gamma` and one
+resistant cell is present (`x_R(0) = 1 / K`).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `kbirth_sensitive` (`beta_S`) | 2.5 /day | S1 Table B; main text, Parameterization; Fig 2 caption |
+| `kbirth_resistant` (`beta_R`) | 2.25 /day | S1 Table B |
+| `kdeath_sensitive`, `kdeath_resistant` (`delta_S`, `delta_R`) | 0.5 /day | S1 Table B |
+| `kcomp_sensitive`, `kcomp_resistant` (`gamma_S`, `gamma_R`) | 1 /day | S1 Table B (`gamma = 1.0`); Fig 3 caption |
+| `mic` (`mic_S`) | 0.017 | S1 Table B; Fig 3 caption |
+| `mic_fold_resistant` (`mic_R / mic_S`) | 10 | Fig 3 middle column; S1 Figs F-G column headers (5, 10, 20) |
+| `psimin` (`psi_min`) | -156 x log(10) /day | S1 Table B; Fig 2 caption; code `log(10)*(-6.5)*24` |
+| `hill` (`kappa`) | 1.1 | S1 Table B |
+| `popscale` (`K`) | 1000 | S1 Table B |
+| `n_resistant0` (`X_R(0)`) | 1 | S1 Table B |
+| `u_mut` (`eta`) | 0 | S1 Table B (`1/(50K)`, `1/(10K)` in S1 Section F) |
+| `psi_max,j = beta_j - delta_j` | derived | main text after Eq. (2) |
+| Antibiotic response `alpha_j(c)` | -- | main text Eq. (2) |
+| Birth and death rates of the four scenarios | -- | main text Table 1; S1 Table A |
+| Strain ODEs | -- | S1 Eq. (A.1), (A.3) |
+| Initial conditions | -- | S1 Table B |
+| Survival probability `phi(t)` | -- | S1 Eq. (B.3), sign of the exponent as in the authors' code (see Assumptions) |
+| Mutation flux `eta * lambda_S * x_S` | -- | S1 Section F, Fig F caption |
+
+# Antibiotic response curve (Fig 2)
+
+```{r models}
+scenarios <- c(
+  birth_biocidal = "Czuppon_2023_antibiotic_resistance_birth_biocidal_qsp",
+  birth_biostatic = "Czuppon_2023_antibiotic_resistance_birth_biostatic_qsp",
+  death_biocidal = "Czuppon_2023_antibiotic_resistance_death_biocidal_qsp",
+  death_biostatic = "Czuppon_2023_antibiotic_resistance_death_biostatic_qsp"
+)
+mods <- lapply(scenarios, function(nm) rxode2::rxode2(readModelDb(nm)))
+theta <- setNames(mods$birth_biocidal$iniDf$est, mods$birth_biocidal$iniDf$name)
+theta[c("kbirth_sensitive", "kbirth_resistant", "kdeath_sensitive", "mic", "psimin", "hill")]
+```
+
+The event-table helper doses `c` into `central` at time 0, observes `central`, and
+optionally ends treatment with a replacement record.
+
+```{r helpers}
+make_events <- function(conc, obs_times, end_treat = NA) {
+  n <- length(conc)
+  dose <- data.frame(id = seq_len(n), time = 0, amt = conc, evid = 1, cmt = "central")
+  obs <- expand.grid(id = seq_len(n), time = obs_times)
+  obs$amt <- 0
+  obs$evid <- 0
+  obs$cmt <- "central"
+  ev <- rbind(dose, obs[, names(dose)])
+  if (!is.na(end_treat)) {
+    ev <- rbind(ev, data.frame(id = seq_len(n), time = end_treat, amt = 0, evid = 5, cmt = "central"))
+  }
+  ev[order(ev$id, ev$time, ev$evid == 5), ]
+}
+
+solve_at <- function(mod, conc, obs_times, params = NULL, end_treat = NA) {
+  ev <- make_events(conc, obs_times, end_treat)
+  if (is.null(params)) {
+    params <- data.frame(id = seq_along(conc))
+  }
+  sim <- rxode2::rxSolve(mod, ev, params = params, returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
+  if (is.null(sim$id)) {
+    # rxSolve() drops the id column for a single subject
+    sim$id <- 1L
+  }
+  sim$conc <- conc[sim$id]
+  sim
+}
+
+# Main-text Eq. (2), written out to check the model's kdrug_* outputs
+alpha_eq2 <- function(conc, psimax, mic, psimin, hill) {
+  r <- (conc / mic)^hill
+  (psimax - psimin) * r / (r - psimin / psimax)
+}
+```
+
+```{r fig2}
+conc_grid <- 10^seq(-4, log10(2), length.out = 61)
+sim0 <- solve_at(mods$birth_biocidal, conc_grid, obs_times = 0.5)
+stopifnot(!anyNA(sim0$kdrug_sensitive), !anyNA(sim0$kdrug_resistant))
+
+psimax_s <- theta[["kbirth_sensitive"]] - theta[["kdeath_sensitive"]]
+psimax_r <- theta[["kbirth_resistant"]] - theta[["kdeath_resistant"]]
+mic_r <- theta[["mic"]] * theta[["mic_fold_resistant"]]
+stopifnot(
+  # The packaged response curve is Eq. (2) exactly
+  max(abs(sim0$kdrug_sensitive - alpha_eq2(sim0$conc, psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]]))) < 1e-9,
+  max(abs(sim0$kdrug_resistant - alpha_eq2(sim0$conc, psimax_r, mic_r, theta[["psimin"]], theta[["hill"]]))) < 1e-9,
+  # Eq. (2) identities: zero at c = 0, psi_max at the MIC, psi_max - psi_min as c -> Inf
+  abs(alpha_eq2(0, psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]])) < 1e-12,
+  abs(alpha_eq2(theta[["mic"]], psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]]) - psimax_s) < 1e-12,
+  abs(alpha_eq2(1e9, psimax_s, theta[["mic"]], theta[["psimin"]], theta[["hill"]]) / (psimax_s - theta[["psimin"]]) - 1) < 1e-6
+)
+
+fig2 <- bind_rows(
+  data.frame(conc = sim0$conc, rate = psimax_s - sim0$kdrug_sensitive, curve = "sensitive, biocidal"),
+  data.frame(conc = sim0$conc, rate = psimax_r - sim0$kdrug_resistant, curve = "resistant (10 x MIC), biocidal"),
+  data.frame(
+    conc = sim0$conc,
+    rate = pmax(theta[["kbirth_sensitive"]] - sim0$kdrug_sensitive, 0) - theta[["kdeath_sensitive"]],
+    curve = "sensitive, biostatic"
+  )
+)
+ggplot(fig2, aes(conc, rate, colour = curve)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_vline(xintercept = theta[["mic"]], linetype = "dashed") +
+  scale_x_log10() +
+  labs(x = "antibiotic concentration c", y = "growth rate (1/day)", colour = NULL) +
+  theme_bw()
+```
+
+Replicates Fig 2 of Czuppon 2023 (the biostatic curve bottoms out at `-delta_S`,
+the biocidal curves at `psi_min`).
+
+# Deterministic dynamics
+
+## Sensitive strain against its closed form (S1 Eq. A.2)
+
+Under birth competition and a biocidal drug, the sensitive strain alone follows the
+logistic solution of S1 Eq. (A.2). Setting `popscale` very large makes the one
+resistant cell negligible, so the packaged ODE must reproduce Eq. (A.2) to solver
+precision. The concentrations stay at or near `mic_S`, so the density stays well
+above the solver's absolute tolerance.
+
+```{r a2}
+t_grid <- seq(0, 7, by = 0.25)
+xs0 <- psimax_s / theta[["kcomp_sensitive"]]
+sim_a2 <- solve_at(
+  mods$birth_biocidal, c(0.005, 0.01, 0.02), obs_times = t_grid,
+  params = data.frame(id = 1:3, popscale = 1e12)
+)
+sim_a2 <- sim_a2 |>
+  mutate(
+    r = theta[["kbirth_sensitive"]] - theta[["kdeath_sensitive"]] - kdrug_sensitive,
+    xs_eqA2 = xs0 / (theta[["kcomp_sensitive"]] * xs0 / r + (1 - theta[["kcomp_sensitive"]] * xs0 / r) * exp(-r * time))
+  )
+stopifnot(!anyNA(sim_a2$bact_sensitive))
+max_rel_a2 <- max(abs(sim_a2$bact_sensitive / sim_a2$xs_eqA2 - 1))
+max_rel_a2
+stopifnot(max_rel_a2 < 1e-6)
+```
+
+## Sensitive strain under the four scenarios (S1 Fig A)
+
+```{r figA}
+figA <- bind_rows(lapply(names(mods), function(sc) {
+  s <- solve_at(mods[[sc]], c(0.001, 0.01, 0.1), obs_times = seq(0, 7, by = 0.05))
+  s$scenario <- sc
+  s
+}))
+stopifnot(!anyNA(figA$bact_sensitive), all(figA$bact_sensitive >= -1e-6 * max(figA$bact_sensitive)))
+
+ggplot(figA, aes(time, pmax(bact_sensitive * theta[["popscale"]], 1e-3), colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ paste("c =", conc)) +
+  scale_y_log10() +
+  labs(x = "time (days)", y = "sensitive population size", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# S1 Appendix Section A: far below the MIC the four scenarios coincide; above
+# the MIC the biocidal scenarios decline fastest and biostatic + birth
+# competition slowest.
+end_a <- figA |> filter(time == 7) |> select(scenario, conc, bact_sensitive)
+low <- end_a$bact_sensitive[end_a$conc == 0.001]
+high <- setNames(end_a$bact_sensitive[end_a$conc == 0.1], end_a$scenario[end_a$conc == 0.1])
+stopifnot(
+  max(low) / min(low) < 1.01,
+  high[["birth_biostatic"]] > high[["death_biostatic"]],
+  high[["death_biostatic"]] > max(high[["birth_biocidal"]], high[["death_biocidal"]])
+)
+```
+
+Replicates S1 Appendix Fig A.
+
+## A treatment course (deterministic analogue of Fig 1)
+
+Seven days of a biocidal drug at `c = 0.02` (just above `mic_S`), then no drug.
+
+```{r fig1}
+course <- solve_at(mods$birth_biocidal, 0.02, obs_times = seq(0, 60, by = 0.1), end_treat = 7)
+stopifnot(!anyNA(course$bact_resistant))
+course_long <- bind_rows(
+  data.frame(time = course$time, n = course$bact_sensitive * theta[["popscale"]], strain = "sensitive"),
+  data.frame(time = course$time, n = course$bact_resistant * theta[["popscale"]], strain = "resistant")
+)
+ggplot(course_long, aes(time, n, colour = strain)) +
+  annotate("rect", xmin = 0, xmax = 7, ymin = 0, ymax = Inf, alpha = 0.15) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(resistant = "darkorange", sensitive = "black")) +
+  labs(x = "time (days)", y = "population size", colour = NULL) +
+  theme_bw()
+
+t_peak <- course$time[which.max(course$bact_resistant)]
+t_peak
+# Fig 1: the resistant strain peaks about two days after the end of treatment,
+# when the population reaches carrying capacity, and is then slowly replaced.
+stopifnot(t_peak > 7, t_peak < 12, tail(course$bact_resistant, 1) < max(course$bact_resistant))
+```
+
+## Resistant population size at the end of treatment (Fig 4, deterministic lines)
+
+The dotted lines of Fig 4 are the deterministic resistant population size at the
+end of a seven-day course, `K x_R(7)`.
+
+```{r fig4}
+conc_fig4 <- 10^seq(-4, log10(0.6), length.out = 50)
+fig4 <- bind_rows(lapply(names(mods), function(sc) {
+  s <- solve_at(mods[[sc]], conc_fig4, obs_times = 7)
+  s$scenario <- sc
+  s
+}))
+stopifnot(!anyNA(fig4$bact_resistant), all(fig4$bact_resistant >= -1e-6 * max(fig4$bact_resistant)))
+# At high concentrations the resistant strain is driven to ~0 and the solver
+# can return values a hair below zero; floor them at one hundredth of a cell
+# for the log axis only.
+ggplot(fig4, aes(conc, pmax(bact_resistant * theta[["popscale"]], 0.01), colour = scenario)) +
+  geom_line(linewidth = 1, linetype = "dotted") +
+  geom_vline(xintercept = theta[["mic"]], linetype = "dashed") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "antibiotic concentration c", y = "resistant size at end of treatment", colour = NULL) +
+  theme_bw()
+
+argmax_fig4 <- fig4 |>
+  group_by(scenario) |>
+  summarise(c_max = conc[which.max(bact_resistant)])
+argmax_fig4
+# Main text: 'The largest resistant subpopulation is reached for an antibiotic
+# concentration close to the MIC of the sensitive strain in all ... scenarios'.
+stopifnot(all(argmax_fig4$c_max > theta[["mic"]] / 3), all(argmax_fig4$c_max < 3 * theta[["mic"]]))
+```
+
+# Survival probability of the resistant strain
+
+## Against the authors' closed forms
+
+For three of the four scenarios the authors give closed forms for the survival
+probability up to the end of treatment (S1 Appendix Section B, and the scripts
+`surv_prob_*.py` that draw the Fig 3 lines). They assume the resistant cells do not
+feed back on the sensitive strain, which the packaged models match when `popscale`
+is very large. The ODE encoding of Eq. (B.3) must then agree to solver precision.
+
+```{r closed_forms}
+p <- as.list(theta)
+rho_s_cidal <- function(cc) p$kbirth_sensitive - p$kdeath_sensitive - alpha_eq2(cc, psimax_s, p$mic, p$psimin, p$hill)
+rho_r_cidal <- function(cc) p$kbirth_resistant - p$kdeath_resistant - alpha_eq2(cc, psimax_r, mic_r, p$psimin, p$hill)
+alpha_r <- function(cc) alpha_eq2(cc, psimax_r, mic_r, p$psimin, p$hill)
+alpha_s <- function(cc) alpha_eq2(cc, psimax_s, p$mic, p$psimin, p$hill)
+
+# Birth competition, biocidal (S1 Section B.3.2; Eq. 3 as tau -> Inf)
+phi_birth_biocidal <- function(cc, tau) {
+  rs <- rho_s_cidal(cc)
+  rr <- rho_r_cidal(cc)
+  s <- rr - rs
+  dr <- p$kdeath_resistant + alpha_r(cc)
+  s * rs * rr / (s * rs * rr + dr * (xs0 * p$kcomp_sensitive * rr * (1 - exp(-s * tau)) + s * (rs - xs0 * p$kcomp_sensitive) * (1 - exp(-rr * tau))))
+}
+# Death competition, biocidal (S1 Section B.2.2)
+phi_death_biocidal <- function(cc, tau) {
+  rs <- rho_s_cidal(cc)
+  rr <- rho_r_cidal(cc)
+  s <- rr - rs
+  dr <- p$kdeath_resistant + alpha_r(cc)
+  g0 <- p$kcomp_sensitive * xs0
+  s * rs * rr / (s * rs * rr + g0 * rr * (dr + rs) * (1 - exp(-s * tau)) - dr * s * (g0 - rs) * (1 - exp(-rr * tau)))
+}
+# Death competition, biostatic (S1 Eq. B.8)
+phi_death_biostatic <- function(cc, tau) {
+  rs <- max(p$kbirth_sensitive - alpha_s(cc), 0) - p$kdeath_sensitive
+  rr <- max(p$kbirth_resistant - alpha_r(cc), 0) - p$kdeath_resistant
+  s <- rr - rs
+  g0 <- p$kcomp_sensitive * xs0
+  if (p$kbirth_resistant > alpha_r(cc)) {
+    s * rs * rr / (s * rs * rr + g0 * rr * (p$kdeath_resistant + rs) * (1 - exp(-s * tau)) - p$kdeath_resistant * s * (g0 - rs) * (1 - exp(-rr * tau)))
+  } else {
+    rs * exp(-p$kdeath_resistant * tau) / (rs - g0 * (1 - exp(rs * tau)))
+  }
+}
+
+conc_cf <- c(1e-4, 1e-3, 0.004, 0.01, 0.02, 0.04, 0.06, 0.1, 0.2)
+big_k <- data.frame(id = seq_along(conc_cf), popscale = 1e12)
+cf <- bind_rows(
+  data.frame(scenario = "birth_biocidal", conc = conc_cf, closed = sapply(conc_cf, phi_birth_biocidal, tau = 7)),
+  data.frame(scenario = "death_biocidal", conc = conc_cf, closed = sapply(conc_cf, phi_death_biocidal, tau = 7)),
+  data.frame(scenario = "death_biostatic", conc = conc_cf, closed = sapply(conc_cf, phi_death_biostatic, tau = 7))
+)
+cf$ode <- unlist(lapply(c("birth_biocidal", "death_biocidal", "death_biostatic"), function(sc) {
+  solve_at(mods[[sc]], conc_cf, obs_times = 7, params = big_k)$survival_resistant_lineage
+}))
+stopifnot(!anyNA(cf$ode))
+cf$rel_diff <- cf$ode / cf$closed - 1
+knitr::kable(cf, digits = 6)
+stopifnot(max(abs(cf$rel_diff)) < 1e-6)
+```
+
+The infinite-treatment limit of the main scenario is main-text Eq. (3); a 100-day
+course is long enough to reach it.
+
+```{r eq3}
+eq3 <- function(cc) {
+  rs <- rho_s_cidal(cc)
+  rr <- rho_r_cidal(cc)
+  s <- rr - rs
+  s * rs * rr / (s * rr * rs + (p$kdeath_resistant + alpha_r(cc)) * rs * (p$kcomp_sensitive * xs0 + s))
+}
+conc_eq3 <- c(0.01, 0.02, 0.04, 0.06, 0.1)
+ode_100 <- solve_at(mods$birth_biocidal, conc_eq3, obs_times = 100, params = data.frame(id = 1:5, popscale = 1e12))
+cbind(conc = conc_eq3, ode = ode_100$survival_resistant_lineage, eq3 = eq3(conc_eq3))
+stopifnot(max(abs(ode_100$survival_resistant_lineage / eq3(conc_eq3) - 1)) < 1e-6)
+```
+
+## Against the authors' stochastic simulations (Fig 3)
+
+The symbols of Fig 3 are survival probabilities estimated from the authors'
+Gillespie simulations of the full stochastic model (finite `K = 1000`, the resistant
+strain competing with the sensitive one), published as
+`Fig3_Survival_proba/{birth,death}/surv_*.txt` in their repository. They are
+reproduced here verbatim.
+
+```{r gillespie}
+gill_conc <- c(1e-04, 2e-04, 4e-04, 6e-04, 0.001, 0.002, 0.004, 0.006, 0.01, 0.02, 0.04, 0.06, 0.1, 0.2, 0.4, 0.6)
+gill_p <- list(
+  birth_biostatic_5 = c(0.09687, 0.09884, 0.10448, 0.10941, 0.12292, 0.1564, 0.24217, 0.32474, 0.41606, 0.39706, 0.26277, 0.14351, 0.02997, 0.02915, 0.02915, 0.02915),
+  birth_biostatic_10 = c(0.09701, 0.09924, 0.10557, 0.11104, 0.12619, 0.16472, 0.26019, 0.35155, 0.45146, 0.46073, 0.3971, 0.33071, 0.20027, 0.02997, 0.02915, 0.02915),
+  birth_biostatic_20 = c(0.09702, 0.09949, 0.10585, 0.11181, 0.12818, 0.16846, 0.26939, 0.36395, 0.46652, 0.48766, 0.4607, 0.42904, 0.36284, 0.20027, 0.02997, 0.02915),
+  birth_biocidal_5 = c(0.09718, 0.09942, 0.10439, 0.11, 0.12113, 0.15227, 0.22313, 0.29223, 0.38389, 0.43244, 0.3404, 0.2011, 0.01024, 0, 0, 0),
+  birth_biocidal_10 = c(0.0975, 0.1001, 0.10638, 0.11319, 0.12627, 0.16431, 0.25175, 0.33728, 0.45118, 0.53847, 0.52676, 0.46411, 0.30783, 0.01112, 0, 0),
+  birth_biocidal_20 = c(0.09777, 0.10044, 0.10702, 0.11447, 0.12879, 0.16975, 0.26707, 0.36109, 0.48401, 0.59211, 0.62311, 0.60522, 0.53922, 0.3263, 0.01124, 0),
+  death_biostatic_5 = c(0.02112, 0.0217, 0.02304, 0.02436, 0.02852, 0.0395, 0.07011, 0.11147, 0.19544, 0.34501, 0.28156, 0.1826, 0.01279, 0.00563, 0.00563, 0.00563),
+  death_biostatic_10 = c(0.02114, 0.02181, 0.02332, 0.02482, 0.0294, 0.04214, 0.07641, 0.12305, 0.21543, 0.37517, 0.35669, 0.32134, 0.23483, 0.01279, 0.00563, 0.00563),
+  death_biostatic_20 = c(0.02114, 0.02185, 0.02346, 0.02505, 0.02983, 0.04285, 0.07974, 0.12846, 0.22468, 0.38946, 0.38643, 0.37189, 0.33856, 0.23483, 0.01279, 0.00563),
+  death_biocidal_5 = c(0.02082, 0.02148, 0.02308, 0.02452, 0.02743, 0.03891, 0.06925, 0.10545, 0.18286, 0.29031, 0.29339, 0.18919, 0.00977, 0, 0, 0),
+  death_biocidal_10 = c(0.02094, 0.02166, 0.02336, 0.02496, 0.02845, 0.04167, 0.07639, 0.11994, 0.2102, 0.34784, 0.42584, 0.41206, 0.2913, 0.01122, 0, 0),
+  death_biocidal_20 = c(0.02105, 0.02167, 0.02356, 0.02514, 0.02907, 0.0426, 0.08004, 0.12708, 0.22315, 0.37578, 0.49037, 0.52007, 0.49389, 0.31871, 0.01132, 0)
+)
+gill <- bind_rows(lapply(names(gill_p), function(k) {
+  parts <- strsplit(k, "_")[[1]]
+  data.frame(
+    scenario = paste(parts[1], parts[2], sep = "_"), mic_fold = as.numeric(parts[3]),
+    conc = gill_conc, p_sim = gill_p[[k]]
+  )
+}))
+
+folds <- c(5, 10, 20)
+conc_line <- 10^seq(-4, log10(0.6), length.out = 45)
+fig3_lines <- bind_rows(lapply(names(mods), function(sc) {
+  grid <- expand.grid(conc = conc_line, mic_fold = folds)
+  s <- solve_at(
+    mods[[sc]], grid$conc, obs_times = 7,
+    params = data.frame(id = seq_len(nrow(grid)), mic_fold_resistant = grid$mic_fold)
+  )
+  data.frame(scenario = sc, conc = grid$conc, mic_fold = grid$mic_fold, p_ode = s$survival_resistant_lineage)
+}))
+gill$p_ode <- NA_real_
+for (sc in names(mods)) {
+  for (fold in folds) {
+    idx <- which(gill$scenario == sc & gill$mic_fold == fold)
+    s <- solve_at(
+      mods[[sc]], gill$conc[idx], obs_times = 7,
+      params = data.frame(id = seq_along(idx), mic_fold_resistant = fold)
+    )
+    gill$p_ode[idx] <- s$survival_resistant_lineage
+  }
+}
+stopifnot(!anyNA(fig3_lines$p_ode), !anyNA(gill$p_ode))
+
+ggplot(fig3_lines, aes(conc, p_ode, colour = sub(".*_", "", scenario))) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = gill, aes(y = p_sim), shape = 2) +
+  geom_vline(xintercept = theta[["mic"]], linetype = "dashed") +
+  facet_grid(sub("_.*", " competition", scenario) ~ paste0("mic_R = ", mic_fold, " x mic_S"), scales = "free_y") +
+  scale_x_log10() +
+  scale_colour_manual(values = c(biostatic = "steelblue", biocidal = "darkorange")) +
+  labs(x = "antibiotic concentration c", y = "survival probability", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+gill_summary <- gill |>
+  group_by(scenario) |>
+  summarise(n = n(), max_abs_diff = max(abs(p_ode - p_sim)), .groups = "drop")
+knitr::kable(gill_summary, digits = 4)
+stopifnot(max(abs(gill$p_ode - gill$p_sim)) < 0.01)
+```
+
+Replicates Fig 3 of Czuppon 2023: lines are the packaged models, triangles the
+authors' simulations. The largest difference over the 192 simulated points is
+`r signif(max(abs(gill$p_ode - gill$p_sim)), 2)`, which is about three binomial
+standard errors of a simulated probability near 0.5 estimated from 100,000 runs,
+plus the small effect of the finite population (`K = 1000`) that the
+branching-process approximation ignores.
+
+## Concentration maximizing survival (main-text Eqs. 4 and 5)
+
+Under birth competition and a biocidal drug the concentration that maximizes the
+survival probability for an infinitely long treatment solves main-text Eq. (4).
+The maximum of the packaged survival probability after a 100-day course must sit at
+that root.
+
+```{r eq4}
+dalpha <- function(cc, psimax, mic) {
+  r <- (cc / mic)^p$hill
+  (psimax - p$psimin) * (-p$psimin / psimax) * p$hill * r / cc / (r - p$psimin / psimax)^2
+}
+eq4_gap <- function(cc) {
+  rs <- rho_s_cidal(cc)
+  rr <- rho_r_cidal(cc)
+  s <- rr - rs
+  dr <- p$kdeath_resistant + alpha_r(cc)
+  lhs <- dalpha(cc, psimax_s, p$mic) / dalpha(cc, psimax_r, mic_r) - 1
+  rhs <- p$kbirth_resistant * s / (rr * dr) + p$kbirth_resistant * s^2 / (xs0 * p$kcomp_sensitive * rr * dr)
+  lhs - rhs
+}
+neg_surv_100 <- function(cc) {
+  -solve_at(mods$birth_biocidal, cc, obs_times = 100, params = data.frame(id = 1, popscale = 1e12))$survival_resistant_lineage
+}
+c_ode <- optimize(neg_surv_100, c(0.005, 0.1), tol = 1e-7)$minimum
+c_eq4 <- uniroot(eq4_gap, c(0.005, 0.1), tol = 1e-10)$root
+c(ode_argmax = c_ode, eq4_root = c_eq4)
+stopifnot(abs(c_ode / c_eq4 - 1) < 1e-3)
+```
+
+Under death competition and a biostatic drug, Eq. (5) bounds the maximizing
+concentration from above by the lowest concentration that stops sensitive
+replication, `beta_S = alpha_S(c)`, independent of the resistant MIC.
+
+```{r eq5}
+c_tilde <- uniroot(function(cc) p$kbirth_sensitive - alpha_s(cc), c(p$mic, 1), tol = 1e-12)$root
+argmax_ds <- sapply(folds, function(fold) {
+  optimize(function(cc) {
+    -solve_at(
+      mods$death_biostatic, cc, obs_times = 7,
+      params = data.frame(id = 1, mic_fold_resistant = fold)
+    )$survival_resistant_lineage
+  }, c(0.005, 0.1), tol = 1e-7)$minimum
+})
+c(c_tilde = c_tilde, setNames(argmax_ds, paste0("argmax_mic_fold_", folds)))
+stopifnot(all(argmax_ds <= c_tilde * (1 + 1e-4)), all(argmax_ds > 0.9 * c_tilde))
+```
+
+# Exposure check with PKNCA
+
+The models have no pharmacokinetics: the concentration is held at `c` for the
+course and removed at its end. PKNCA confirms the exposure the event table
+delivers, `AUC(0-7) = 7 c` and `Cmax = c`.
+
+```{r pknca}
+expo <- solve_at(mods$birth_biocidal, c(0.01, 0.1), obs_times = seq(0, 7, by = 0.5)) |>
+  mutate(treatment = paste0("c = ", conc))
+stopifnot(!anyNA(expo$Cc), all(expo$Cc >= -1e-6 * max(expo$Cc)))
+conc_obj <- PKNCA::PKNCAconc(expo, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = c(1, 2), time = 0, amt = c(0.01, 0.1), treatment = c("c = 0.01", "c = 0.1"))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 7, cmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, options = list(auc.method = "linear")))
+nca_res <- as.data.frame(nca$result)
+nca_res[, c("treatment", "PPTESTCD", "PPORRES")]
+auc <- nca_res$PPORRES[nca_res$PPTESTCD == "auclast"]
+stopifnot(max(abs(auc / (7 * c(0.01, 0.1)) - 1)) < 1e-9)
+```
+
+# Assumptions and deviations
+
+- **What is packaged.** The paper's model is stochastic. The packaged models are its
+  deterministic rates (main-text Table 1, S1 Eq. A.3) plus the branching-process
+  survival probability of S1 Eq. (B.3), which is deterministic given the sensitive
+  strain's trajectory. The carriage-time analysis (S1 Section E, a timescale
+  separation of the stochastic model) and the conditional resistant size at the end
+  of treatment (the solid lines of Fig 4) are not reproduced.
+- **Sign in S1 Eq. (B.3).** The exponent in Eq. (B.3) is printed as
+  `integral of (lambda_R - mu_R)`. Kendall's survival formula, the authors' code
+  (`surv_prob_*.py`, exponent `(a_R - b_R + d_R) t + ...`, i.e. `mu_R - lambda_R`)
+  and the paper's own closed forms (Eq. 3) all use `mu_R - lambda_R`: with the printed
+  sign a pure-death lineage would survive with probability `1 / (2 - exp(-delta t))`
+  instead of `exp(-delta t)`. The models use `mu_R - lambda_R`, and the closed-form
+  checks above confirm it.
+- **Survival states use the branching approximation.** As in S1 Section B, the
+  resistant birth and death rates entering the survival probability use the
+  sensitive density only; the resistant lineage is assumed too small to affect
+  competition. The strain ODEs themselves include both strains. The survival
+  probability is meaningful for the standing-variation setting (`n_resistant0 = 1`,
+  `u_mut = 0`) the paper uses for its main results.
+- **Resistant MIC.** Table B lists no default for `mic_R`. Fig 3 and S1 Figs F-G use
+  5, 10 and 20 times `mic_S`; the models default to 10 (the intermediate column, also
+  used for Figs 4 and 5 in the authors' scripts). Set `mic_fold_resistant` to change it.
+- **Concentration units.** The paper gives no units for `c` or `mic_S`; the
+  concentration is in the units of `mic`.
+- **Treatment is an event, not a parameter.** Table B lists the treatment duration
+  `tau = 7` days as a parameter. Here treatment starts with a dose into `central` and
+  ends with a replacement record (`evid = 5`, `amt = 0`).
+- **Number of simulations.** The Fig 3 caption says 10^6 stochastic simulations per
+  point; the authors' simulation program (`sim_birth.cpp`, `repeats = 100000`) runs
+  10^5. The comparison tolerance above is set for 10^5.
+- **Sensitivity analyses not packaged.** The S1 Appendix also explores a commensal
+  parameter set (Section G, `beta_S = 11` per day, reachable by changing
+  `kbirth_sensitive`), an alternative interaction of drug and density regulation
+  (Section H), alternative antibiotic response curves (Section I) and a model with an
+  explicit immune response (Section J). These are robustness checks of the main
+  results and are not packaged.
