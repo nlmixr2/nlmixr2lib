@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jain 2014 carboplatin + ABT-737 ([doi:10.1371/journal.pone.0081582](https://doi.org/10.1371/journal.pone.0081582)) — IGROV-1 ovarian-carcinoma mouse xenograft QSP (age-structured arrested-cell PDE).
+- Add Clapham 2014 within-host DENV-1 viral dynamics ([doi:10.1098/rsif.2014.0094](https://doi.org/10.1098/rsif.2014.0094)) -- hospitalised adult dengue patients (primary DF, secondary DF, secondary DHF groups).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
