@@ -1,0 +1,378 @@
+---
+title: "DNA double strand break rejoining kinetics (Shuryak 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DNA double strand break rejoining kinetics (Shuryak 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Shuryak and Brenner (2016) proposed a *radiation-dependent* (RD) mechanistic
+model of DNA double strand break (DSB) rejoining in yeast (*Saccharomyces
+cerevisiae*) and compared it with the established two-lesion kinetic (TLK)
+model. The RD model splits DSBs into three classes -- quickly-rejoinable,
+slowly-rejoinable and unrejoinable -- and lets radiation convert each class to
+the next at a rate proportional to the dose rate. This reproduces the observed
+*increase* in the slowly-rejoinable / unrejoinable fraction with increasing
+dose and dose rate, which the TLK model cannot. The RD model is packaged here
+as two independent fits, one per radiation quality:
+
+* `Shuryak_2016_dsb_rejoining_sparse_qsp` -- sparsely-ionizing radiation
+  (30 MeV electrons and Co-60 gamma-rays, LET ~0.2 keV/um), fitted jointly to
+  the high- and low-dose-rate single- and split-dose data.
+* `Shuryak_2016_dsb_rejoining_dense_qsp` -- densely-ionizing radiation
+  (3.5 MeV alpha-particles, LET ~113 keV/um), fitted separately.
+
+* Article: <https://doi.org/10.1371/journal.pone.0146407>
+* Open-access supplements (S1 Appendix: digitized data; S2 Appendix: analytic
+  solution) accompany the article.
+
+```{r models}
+mod_sparse <- readModelDb("Shuryak_2016_dsb_rejoining_sparse_qsp")
+mod_dense <- readModelDb("Shuryak_2016_dsb_rejoining_dense_qsp")
+mod_sparse
+```
+
+Only the RD model (this paper's contribution) is packaged. The TLK comparator
+belongs to its own primary source (reference 34 in the paper) and is not
+reproduced here.
+
+# Biological context
+
+The data are DSB-rejoining measurements in petite-mutant diploid *S.
+cerevisiae* (strain 211*B) held under non-growth conditions, so that rejoining
+proceeds without cell proliferation. Because the yeast genome is small, DSBs
+can be measured directly (neutral sucrose-gradient sedimentation) at doses
+relevant for clonogenic survival -- hundreds of Gy, far above the supra-lethal
+doses needed in mammalian cells. The model therefore operates in a dose range
+(100--2400 Gy) that looks unusual for pharmacology but is the physiological
+range for yeast DSB studies. There is no drug and no subject-level random
+effect: the model is a deterministic maximum-likelihood fit.
+
+The same metadata is available programmatically via
+`readModelDb("Shuryak_2016_dsb_rejoining_sparse_qsp")()$population`.
+
+# Source trace
+
+The RD system is Equation 1 of the paper (and its closed-form solution,
+S2 Appendix Eq A1). Radiation with dose rate `R` (`rad_dose_rate`) acts over
+the exposure window `0 <= t < rad_dose / rad_dose_rate`; afterwards only
+rejoining occurs.
+
+| Equation / parameter | Sparse value | Dense value | Source |
+|----------------------|-------------|------------|--------|
+| `d/dt(dsb_quick)`, `d/dt(dsb_slow)`, `d/dt(dsb_unrej)` | n/a | n/a | Eq 1 |
+| `yield_quick` (k1, 1/Gy) | 0.0608 | 0 | Table 1 |
+| `yield_slow` (k2, 1/Gy) | 0.00783 | 0.145 | Table 1 |
+| `yield_unrej` (k3, 1/Gy) | 0 | 0 | Table 1 |
+| `krej_quick` (v1, 1/h) | 1.07 | 0 | Table 1 |
+| `krej_slow` (v2, 1/h) | 0.0444 | 0.0461 | Table 1 |
+| `kconv_quick` (q1, 1/Gy) | 0.00122 | 0 | Table 1 |
+| `kconv_slow` (q2, 1/Gy) | 0.000267 | 0.000629 | Table 1 |
+
+**Units / dimensional check.** Time is in hours and dose in Gy. In every ODE
+term the production `yield_i * R` has units `(1/Gy)(Gy/h) = DSB/h`; the loss
+`krej_i * dsb` is `(1/h)(DSB) = DSB/h`; the conversion `kconv_i * R * dsb` is
+`(1/Gy)(Gy/h)(DSB) = DSB/h`. All terms are `DSB/h`, matching
+`d/dt(dsb) = DSB/h`.
+
+```{r helper}
+# Solve the RD model for a set of (dose, dose rate, rejoining time) points and
+# return total DSB/cell. Radiation ends at texp = dose / dose rate; the
+# observation is read at model time texp + rejoining time.
+predict_dsb <- function(mod, dose, R, rejoin) {
+  vapply(seq_along(dose), function(i) {
+    texp <- dose[i] / R[i]
+    tt <- texp + rejoin[i]
+    ev <- rxode2::et(sort(unique(c(texp, tt))))
+    s <- rxode2::rxSolve(
+      mod, ev,
+      params = c(rad_dose = dose[i], rad_dose_rate = R[i]),
+      atol = 1e-9, rtol = 1e-9, method = "lsoda", returnType = "data.frame"
+    )
+    s$dsb_total[which.min(abs(s$time - tt))]
+  }, numeric(1))
+}
+```
+
+# Known-answer point predictions
+
+The Results section quotes three RD best-fit predictions. The packaged models
+reproduce them to the paper's printed precision.
+
+```{r point-predictions}
+pt <- tibble::tribble(
+  ~scenario,                              ~model,       ~dose, ~R,   ~rejoin, ~published,
+  "2400 Gy HDR electrons, 72 h",          "sparse",     2400,  7800, 72,      28.4,
+  "1650 Gy LDR gamma-rays, 22 h",         "sparse",     1650,  33,   22,      4.0,
+  "600 Gy HDR alpha-particles, 72 h",     "dense",      600,   1400, 72,      17.0
+)
+pt$predicted <- c(
+  predict_dsb(mod_sparse, pt$dose[1], pt$R[1], pt$rejoin[1]),
+  predict_dsb(mod_sparse, pt$dose[2], pt$R[2], pt$rejoin[2]),
+  predict_dsb(mod_dense,  pt$dose[3], pt$R[3], pt$rejoin[3])
+)
+knitr::kable(pt, digits = 2, caption = "RD predictions vs. values quoted in Results.")
+
+# Deterministic known-answer gate: agreement is limited only by the printed
+# precision of the published predictions (2-3 significant figures).
+stopifnot(all(abs(pt$predicted - pt$published) / pt$published < 0.02))
+```
+
+```{r embed-data, include = FALSE}
+sparse_single <-
+structure(list(rejoin_h = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6,
+6, 6, 6, 6, 6, 6, 6, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
+16, 16, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
+24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 48, 48,
+48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48,
+48, 48, 48, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72,
+72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72), dose_Gy = c(300,
+300, 300, 300, 600, 600, 600, 600, 600, 900, 900, 900, 900, 900,
+1000, 1000, 1000, 1200, 1200, 1200, 1200, 1200, 1500, 1500, 1500,
+1600, 1800, 1800, 1800, 2100, 2100, 2400, 2400, 300, 300, 600,
+900, 900, 1200, 1200, 1500, 1500, 1800, 1800, 1800, 2100, 2100,
+2100, 2400, 2400, 2400, 300, 300, 300, 900, 900, 900, 1500, 1500,
+1500, 300, 300, 300, 900, 900, 900, 1500, 1500, 1500, 2400, 2400,
+2400, 300, 300, 600, 900, 900, 900, 1200, 1200, 1200, 1200, 1200,
+1200, 1500, 1500, 1500, 1500, 1500, 1500, 1800, 1800, 1800, 2100,
+2100, 2100, 2100, 2400, 2400, 2400, 300, 600, 600, 600, 900,
+900, 1200, 1200, 1500, 1500, 1500, 1800, 2100, 2100, 2400, 2400,
+2400, 2400, 2400, 2400, 2400, 300, 600, 600, 900, 900, 1200,
+1200, 1500, 1500, 1500, 1500, 1800, 1800, 1800, 2100, 2100, 2100,
+2100, 2100, 2400, 2400, 2400, 2400, 2400, 2400, 2400), dsb = c(16.9,
+20.8, 21.5, 25.7, 38.8, 38.8, 41.9, 42.6, 50.4, 48.3, 51.5, 53.2,
+58.5, 63.1, 56.4, 59.9, 68.7, 52.5, 58.1, 65.6, 83.9, 85.6, 94.8,
+103.6, 105, 90.2, 120.5, 121.9, 128.3, 145.2, 147, 153, 158.9,
+6, 12.3, 11.3, 25.4, 33.5, 29.6, 31, 46.2, 52.5, 61.7, 69.8,
+71.9, 77.9, 86, 89.9, 95.9, 97.6, 107.8, 3, 6.6, 9.8, 18.3, 21.5,
+24.1, 42.6, 59.5, 76.9, 0, 2, 4.4, 2.5, 11.8, 21.7, 14.2, 22.7,
+30.7, 67.2, 78.7, 88.5, 4.9, 0, 4.2, 4.9, 7.4, 10.6, 5.3, 11.3,
+11.6, 12.3, 13, 14.8, 19, 19.7, 20.8, 26.8, 28.5, 31.4, 24, 29.3,
+31, 41.2, 42.3, 55.7, 59.6, 52.2, 52.9, 92, 1.8, 1.4, 1.8, 3.5,
+4.6, 6.3, 10.2, 16.2, 14.4, 15.5, 16.6, 19.7, 21.1, 23.3, 22.6,
+23.6, 29.6, 30.7, 31.7, 34.2, 34.9, 1.8, 4.9, 5.3, 2.1, 8.8,
+9.2, 11.6, 8.1, 11.3, 19.7, 13.4, 8.5, 11.6, 18.7, 13.7, 15.2,
+20.1, 23.3, 26.1, 24.7, 25.7, 27.1, 31.7, 32.4, 34.5, 35.6)), class = "data.frame", row.names = c(NA,
+-147L))
+dense_hdr <-
+structure(list(rejoin_h = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 3, 3, 3, 3,
+5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 12, 12, 12, 12, 12, 12, 12,
+12, 12, 12, 12, 12, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
+24, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 72, 72, 72,
+72, 72, 72, 72, 72, 72, 72, 72, 72), dose_Gy = c(100, 100, 100,
+100, 100, 180, 180, 180, 180, 180, 270, 270, 270, 270, 360, 360,
+360, 360, 360, 360, 200, 300, 400, 600, 200, 300, 400, 600, 200,
+300, 400, 600, 200, 200, 200, 300, 300, 300, 400, 400, 400, 600,
+600, 600, 200, 200, 200, 300, 300, 300, 400, 400, 400, 600, 600,
+600, 200, 200, 200, 300, 300, 300, 400, 400, 400, 600, 600, 600,
+200, 200, 200, 300, 300, 300, 400, 400, 400, 600, 600, 600, 200,
+200, 200, 300, 300, 300, 400, 400, 400, 600, 600, 600), dsb = c(10.3,
+14.2, 15.1, 17.2, 19.1, 18.7, 22.6, 23.2, 26.8, 29.7, 35.2, 38.4,
+38.8, 48.3, 45.6, 46, 46.6, 47, 49.8, 52.2, 29.8, 44.3, 59.3,
+88.4, 28, 41.1, 54.9, 83.1, 27.1, 39.8, 53.3, 79.4, 24, 22.3,
+25.9, 34.7, 32.2, 37.4, 47.1, 43.7, 50.8, 70.2, 65.1, 75.7, 19.4,
+18, 20.9, 28.9, 26.8, 31.1, 39.2, 36.4, 42.3, 58.4, 52.2, 63,
+6.8, 8.5, 10.6, 10.6, 14.3, 18.5, 17.5, 21.6, 25.5, 31.4, 38.6,
+45.7, 1.8, 3.6, 5.8, 3.4, 6.2, 9.4, 5.2, 9.6, 14.2, 9.4, 17.1,
+26.4, 1.5, 3.9, 6.8, 3.1, 6.8, 11.1, 4.9, 10.7, 17, 9.6, 19.7,
+30.9)), class = "data.frame", row.names = c(NA, -92L))
+sparse_ldr <-
+structure(list(dose_Gy = c(1250, 1250, 1250, 1250, 1650, 1650,
+1650, 1650, 1650, 1650, 1650, 1650, 1650, 1650, 1650, 1860, 1860,
+1860, 1860, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400,
+2400), doserate = c(32.89, 32.89, 32.89, 32.89, 33, 33, 33, 33,
+33, 33, 33, 33, 33, 33, 33, 33.21, 33.21, 33.21, 33.21, 33, 33,
+33, 33, 33, 33, 33, 33, 33, 33), rejoin_h = c(0, 0, 34, 34, 0,
+0, 0, 0, 0, 0, 0, 22, 22, 22, 22, 16, 16, 16, 16, 0, 0, 0, 0,
+0, 0, 0, 0, 0, 0), dsb = c(8.4, 9.3, 1.2, 3.5, 8.3, 7.8, 8.1,
+8.5, 9, 10.3, 10.6, 4.2, 5.6, 6, 6.4, 5.8, 6.2, 6.6, 8, 8.1,
+8.1, 8.3, 10.6, 10.9, 11.7, 12.5, 13.6, 14.9, 16.5)), class = "data.frame", row.names = c(NA,
+-29L))
+```
+
+The remaining sections overlay the RD model on the digitized data (S1 Appendix,
+186 sparsely-ionizing and 92 densely-ionizing points digitized by the authors
+from Frankenberg-Schwager et al.).
+
+# Figure 2 -- sparse-ionizing dose dependence
+
+High-dose-rate (7800 Gy/h) single-electron exposures: DSB/cell versus dose at
+each rejoining time. The upward curvature at long times (the RD model's
+signature) is reproduced.
+
+```{r figure-2}
+grid_dose <- seq(300, 2400, by = 25)
+sparse_curve <- do.call(rbind, lapply(sort(unique(sparse_single$rejoin_h)), function(Tr) {
+  data.frame(rejoin_h = Tr, dose_Gy = grid_dose,
+             dsb = predict_dsb(mod_sparse, grid_dose, rep(7800, length(grid_dose)), rep(Tr, length(grid_dose))))
+}))
+ggplot(sparse_single, aes(dose_Gy, dsb)) +
+  geom_point(alpha = 0.5) +
+  geom_line(data = sparse_curve, colour = "firebrick") +
+  facet_wrap(~ rejoin_h, labeller = label_both) +
+  labs(x = "Dose (Gy)", y = "DSB per cell",
+       title = "Figure 2 -- sparse-ionizing (HDR electrons), dose dependence",
+       caption = "Points: digitized data (S1). Line: RD model. Replicates Figure 2 of Shuryak 2016.")
+```
+
+# Figure 3 -- sparse-ionizing time dependence
+
+The same HDR electron data as a function of rejoining time at each dose.
+
+```{r figure-3}
+grid_t <- seq(0, 72, by = 1)
+sel_dose <- c(300, 900, 1500, 2400)
+sparse_tcurve <- do.call(rbind, lapply(sel_dose, function(D) {
+  data.frame(dose_Gy = D, rejoin_h = grid_t,
+             dsb = predict_dsb(mod_sparse, rep(D, length(grid_t)), rep(7800, length(grid_t)), grid_t))
+}))
+ggplot(subset(sparse_single, dose_Gy %in% sel_dose), aes(rejoin_h, dsb)) +
+  geom_point(alpha = 0.5) +
+  geom_line(data = sparse_tcurve, colour = "firebrick") +
+  facet_wrap(~ dose_Gy, labeller = label_both) +
+  labs(x = "Rejoining time (h)", y = "DSB per cell",
+       title = "Figure 3 -- sparse-ionizing (HDR electrons), time dependence",
+       caption = "Points: digitized data (S1). Line: RD model. Replicates Figure 3 of Shuryak 2016.")
+```
+
+# Figure 4 -- low-dose-rate gamma-rays
+
+The RD model describes both high and low dose rate with one parameter set.
+Here the low-dose-rate (~33 Gy/h) Co-60 gamma data are overlaid on RD
+predictions. (The paper's point about the TLK model is that, fit to the same
+sparse data, it strongly over-predicts these low-dose-rate points; the RD model
+does not.)
+
+```{r figure-4}
+sparse_ldr$pred <- predict_dsb(mod_sparse, sparse_ldr$dose_Gy, sparse_ldr$doserate, sparse_ldr$rejoin_h)
+ggplot(sparse_ldr, aes(pred, dsb, colour = factor(dose_Gy))) +
+  geom_abline(slope = 1, intercept = 0, linetype = 2) +
+  geom_point(size = 2) +
+  labs(x = "RD predicted DSB per cell", y = "Observed DSB per cell", colour = "Dose (Gy)",
+       title = "Figure 4 -- low-dose-rate gamma-rays (RD model vs data)",
+       caption = "Dashed line: identity. Replicates the LDR comparison of Figure 4 of Shuryak 2016.")
+```
+
+# Figure 5 -- densely-ionizing dose dependence
+
+High-dose-rate (1400 Gy/h) alpha-particle exposures.
+
+```{r figure-5}
+grid_dose_d <- seq(100, 600, by = 10)
+dense_curve <- do.call(rbind, lapply(sort(unique(dense_hdr$rejoin_h)), function(Tr) {
+  data.frame(rejoin_h = Tr, dose_Gy = grid_dose_d,
+             dsb = predict_dsb(mod_dense, grid_dose_d, rep(1400, length(grid_dose_d)), rep(Tr, length(grid_dose_d))))
+}))
+ggplot(dense_hdr, aes(dose_Gy, dsb)) +
+  geom_point(alpha = 0.5) +
+  geom_line(data = dense_curve, colour = "steelblue") +
+  facet_wrap(~ rejoin_h, labeller = label_both) +
+  labs(x = "Dose (Gy)", y = "DSB per cell",
+       title = "Figure 5 -- densely-ionizing (HDR alpha-particles), dose dependence",
+       caption = "Points: digitized data (S1). Line: RD model. Replicates Figure 5 of Shuryak 2016.")
+```
+
+# Goodness of fit (Table 2)
+
+Linear regression of observed DSB on RD-predicted DSB over the full digitized
+datasets reproduces the paper's Table 2 goodness-of-fit statistics (R-squared,
+and the intercept and slope of observed vs. predicted).
+
+```{r gof}
+gof <- function(obs, pred) {
+  fit <- lm(obs ~ pred)
+  c(r2 = summary(fit)$r.squared, intercept = unname(coef(fit)[1]), slope = unname(coef(fit)[2]))
+}
+p_sparse_hdr <- predict_dsb(mod_sparse, sparse_single$dose_Gy,
+                            rep(7800, nrow(sparse_single)), sparse_single$rejoin_h)
+p_dense_hdr <- predict_dsb(mod_dense, dense_hdr$dose_Gy,
+                           rep(1400, nrow(dense_hdr)), dense_hdr$rejoin_h)
+p_sparse_ldr <- predict_dsb(mod_sparse, sparse_ldr$dose_Gy,
+                            sparse_ldr$doserate, sparse_ldr$rejoin_h)
+
+gof_tab <- rbind(
+  "Sparse HDR, single dose" = gof(sparse_single$dsb, p_sparse_hdr),
+  "Dense HDR, single dose"  = gof(dense_hdr$dsb, p_dense_hdr),
+  "Sparse LDR, single dose" = gof(sparse_ldr$dsb, p_sparse_ldr)
+)
+published_r2 <- c(0.951, 0.958, 0.660)  # Table 2, RD model
+gof_show <- cbind(gof_tab, published_R2 = published_r2)
+knitr::kable(gof_show, digits = 3, caption = "RD goodness of fit vs. Table 2 of Shuryak 2016.")
+
+# Deterministic GOF gate: R-squared matches Table 2 to within rounding of the
+# published 3-significant-figure values.
+stopifnot(all(abs(gof_tab[, "r2"] - published_r2) < 0.005))
+# Observed-vs-predicted regression has slope ~1 and intercept ~0 for the HDR
+# fits (Table 2: sparse s=1.02 i=-1.02; dense s=1.00 i=-0.06).
+stopifnot(
+  abs(gof_tab["Sparse HDR, single dose", "slope"] - 1.02) < 0.02,
+  abs(gof_tab["Dense HDR, single dose", "slope"] - 1.00) < 0.02
+)
+```
+
+# Dose-rate dependence (Figure 6)
+
+A hallmark of the RD model is that the yields of slowly-rejoinable and
+unrejoinable DSBs depend on *both* dose and dose rate. Holding the total dose
+fixed and varying the dose rate shows the residual (unrejoined) DSB at long
+time increasing with dose rate -- the quadratic dose-response component that
+vanishes at low dose rate (S2 Appendix Eqs A3-A4).
+
+```{r figure-6}
+rates <- c(33, 100, 300, 1000, 3000, 7800)
+dr <- data.frame(
+  rate = rates,
+  dsb = vapply(rates, function(R) predict_dsb(mod_sparse, 1500, R, 240), numeric(1))
+)
+ggplot(dr, aes(rate, dsb)) +
+  geom_line(colour = "firebrick") + geom_point() +
+  scale_x_log10() +
+  labs(x = "Dose rate (Gy/h, log scale)", y = "Residual DSB per cell at 240 h",
+       title = "Figure 6 -- dose-rate dependence of residual DSB (1500 Gy, RD model)",
+       caption = "Residual unrejoined DSB increases with dose rate. Replicates the RD trend of Figure 6 of Shuryak 2016.")
+# Monotone increase in residual DSB with dose rate is a structural property of
+# the RD model (deterministic, not a sampled cohort), so a strict check is
+# appropriate here.
+stopifnot(all(diff(dr$dsb) > 0))
+```
+
+# Assumptions and deviations
+
+- **Radiation as a scenario input, not a dosing event.** The total dose
+  (`rad_dose`, Gy) and dose rate (`rad_dose_rate`, Gy/h) are carried as model
+  parameters; radiation is "on" over the window `0 <= t < rad_dose /
+  rad_dose_rate` and "off" afterwards. This reproduces every single-continuous-
+  exposure scenario in the paper (all of Figures 2--6 and the Table 1 / Table 2
+  fits). The split-dose protocol (two exposures separated by an interval; 10
+  points, not plotted in the paper and judged too few for firm conclusions) is
+  not encoded in the packaged single-exposure model; it is reproduced by
+  extending the model with a second exposure window.
+- **No residual-error or IIV parameter.** The paper fits the RD model by
+  maximum likelihood under a constant-variance Gaussian assumption but does not
+  report an estimated measurement variance or any between-cell random effect.
+  The model is therefore packaged deterministically, consistent with the
+  maintainers' convention for mechanistic models with no reported variability.
+- **Boundary parameters.** Several parameters are reported as exactly 0 at the
+  best fit because all parameters were restricted to be non-negative: `k3` (both
+  fits), and `k1`, `v1`, `q1` for the densely-ionizing fit. These are kept at 0.
+- **Digitized data.** The data overlaid in the figures were digitized by the
+  original authors (GetData Graph Digitizer) from Frankenberg-Schwager et al.
+  and are reproduced from the paper's S1 Appendix.
+- **TLK comparator not packaged.** Only the RD model (this paper's own
+  contribution) is distributed. The two-lesion kinetic (TLK) model used for
+  comparison is an earlier model from another source and is not reproduced here.
+- No correction or erratum to the article was found as of 2026-12-30.
