@@ -134,6 +134,14 @@ navbar:
         href: articles/MorentinGutierrez_2019_AZD7687.html
       - text: "AZD7687 rat (MorentinGutierrez 2019)"
         href: articles/MorentinGutierrez_2019_AZD7687.html
+      - text: "AavFviii auc d10 (Lundgren 2022)"
+        href: articles/Lundgren_2022_aav_fviii_immunogenicity.html
+      - text: "AavFviii auc d5 (Lundgren 2022)"
+        href: articles/Lundgren_2022_aav_fviii_immunogenicity.html
+      - text: "AavFviii kfviii d10 (Lundgren 2022)"
+        href: articles/Lundgren_2022_aav_fviii_immunogenicity.html
+      - text: "AavFviii kfviii d5 (Lundgren 2022)"
+        href: articles/Lundgren_2022_aav_fviii_immunogenicity.html
       - text: "Abacavir (Archary 2019)"
         href: articles/Archary_2019_abacavir.html
       - text: "Abacavir (Chandasana 2024b)"
@@ -20663,6 +20671,7 @@ articles:
   - articles/Lu_2022_patritumab
   - articles/Lu_2024_desflurane
   - articles/Lues_2015_varoglutamstat
+  - articles/Lundgren_2022_aav_fviii_immunogenicity
   - articles/Luo_2016_efavirenz
   - articles/Luo_2017_pertuzumab_glycoengineering
   - articles/Luo_2021_ceftiofur

@@ -1,0 +1,27 @@
+names:
+- prob_fviii_inhibitor
+role: Probability (0..1) that an animal develops a neutralizing anti-factor-VIII (FVIII)
+  inhibitor after liver-directed AAV-FVIII gene therapy, output by a static (per-animal,
+  no time dimension) simple logistic regression of a landmark FVIII exposure metric.
+  An inhibitor is defined by a detectable anti-FVIII IgG titer and/or Bethesda titer
+  with loss of FVIII activity (Lundgren 2022).
+example_models:
+- Lundgren_2022_aavFviii_kfviii_d5.R
+- Lundgren_2022_aavFviii_kfviii_d10.R
+- Lundgren_2022_aavFviii_auc_d5.R
+- Lundgren_2022_aavFviii_auc_d10.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and is
+  validated by `probOutputRegex` rather than enumeration. Written as `prob_fviii_inhibitor
+  <- expit(logit_fviii_inhibitor)`. The four Lundgren 2022 models that found it share
+  this one output but differ in the single exposure predictor driving it (day-5 vs day-10
+  FVIII production rate kFVIII, day-5 vs day-10 cumulative exposure AUCFVIII). A cumulative
+  (ever-develops) incidence over the study follow-up, so its value reflects the FVIII-naive
+  hemophilia A mouse host and the assays and sampling schedule of the founding study.
+  Distinct from the measured antibody states it summarizes (anti-FVIII IgG ELISA titer,
+  Bethesda inhibitor titer), which are inputs, not this probability output. Because
+  the source likelihood is Bernoulli and estimates no residual error, the founding models
+  expose a small placeholder additive residual so the nlmixr2 observation machinery
+  accepts the model; that placeholder is flagged as non-source-derived in the model
+  file and vignette.'
+gloss: canonical probability of anti-FVIII inhibitor development after AAV-FVIII gene therapy
+section: Paper-specific PD-endpoint output states

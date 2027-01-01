@@ -1,0 +1,23 @@
+names:
+- KFVIII_D10
+type: continuous
+scope: specific
+units: IU/day
+description: Per-animal apparent FVIII production/exposure RATE at day 10 after AAV-FVIII
+  gene therapy (kFVIII). Back-calculated from the measured plasma FVIII activity C
+  (IU/mL) at day 10 via kFVIII = C * CL / (1 - exp(-ke * t)), with the literature mouse
+  PK constants CL = 3.857 mL/day and ke = 2.373 /day (Lundgren 2022 Equation 3, supplemental
+  Table 2). The K prefix marks a RATE (IU/day), distinguishing it from the cumulative-exposure
+  AUC_FVIII_<day> family (IU).
+example_models:
+- Lundgren_2022_aavFviii_kfviii_d10.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit. Lundgren 2022 Figure
+  4Bii fits the day-10 kFVIII against inhibitor incidence by simple logistic regression
+  (beta1 Odds = 1.704, ID50 = 11.12 IU/day). For the 5 animals whose FVIII activity
+  had dropped by day 10 the paper substituted the day-5 value. Landmark-specific by
+  design: the day-5 and day-10 logistic fits differ precisely in the landmark, so KFVIII_D5
+  and KFVIII_D10 must stay separate columns rather than one shared kFVIII (maintainers''
+  ruling, option A). See KFVIII_D5 for the day-5 sibling and AUC_FVIII_D10 for the
+  paired cumulative-exposure metric.'
+gloss: canonical for the day-10 FVIII production/exposure rate after AAV-FVIII gene therapy
+section: Drug exposure metrics
