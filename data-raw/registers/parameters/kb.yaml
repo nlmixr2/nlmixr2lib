@@ -7,5 +7,6 @@ role: Background first-order loss rate constant from the central compartment in 
   central excess volume). Appears in the Li 2017 septic-sheep fluid-kinetic
   differential equations but is reported in no table, is not separately identifiable
   from `k10`, and is held fixed at zero in the published simulations.
+example_models: Li_2017_crystalloid_sheep.R
 gloss: canonical bare background loss (kb) rate constant
 section: Bare structural PK parameters

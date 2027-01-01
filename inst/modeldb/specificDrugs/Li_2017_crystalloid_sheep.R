@@ -70,15 +70,15 @@ Li_2017_crystalloid_sheep <- function() {
     # Linear covariate effects (main paper Table 4). Values are the Table 4 final
     # estimates, which are authoritative over the worked display equation (eq 4); see
     # the Errata for the eq 4 transcription discrepancies.
-    e_score_adrenergic_alpha1_k12 <- 0.45
+    cov_score_adrenergic_alpha1_k12 <- 0.45
     label("Linear slope of the alpha1-adrenergic score on k12 (unitless)") # Table 4: tvk12, Alpha1 stimulation = 0.45
-    e_score_adrenergic_alpha1_k10 <- 1.93
+    cov_score_adrenergic_alpha1_k10 <- 1.93
     label("Linear slope of the alpha1-adrenergic score on k10 (unitless)") # Table 4: tvk10, Alpha1 stimulation = 1.93
-    e_score_adrenergic_beta1_vc <- 0.12
+    cov_score_adrenergic_beta1_vc <- 0.12
     label("Linear slope of the beta1-adrenergic score on Vc (unitless)") # Table 4: tvVc, Beta1 stimulation = 0.12
-    e_score_adrenergic_beta1_k12 <- -0.32
+    cov_score_adrenergic_beta1_k12 <- -0.32
     label("Linear slope of the beta1-adrenergic score on k12 (unitless)") # Table 4: tvk12, Beta1 stimulation = -0.32
-    e_score_adrenergic_beta1_k10 <- -0.33
+    cov_score_adrenergic_beta1_k10 <- -0.33
     label("Linear slope of the beta1-adrenergic score on k10 (unitless)") # Table 4: tvk10, Beta1 stimulation = -0.33
 
     # Coupled Emax model for the change in stroke volume driven by plasma dilution
@@ -90,22 +90,23 @@ Li_2017_crystalloid_sheep <- function() {
     ec50 <- 9
     label("Fractional plasma dilution giving half-maximal effect EC50 (unitless)") # Table 4 tvE50 = 9
 
-    # Residual error on plasma dilution. The paper used an additive within-subject
-    # residual (ELS) structure but did not tabulate its SD; held at 0 (see Errata).
-    addSd_plasma_dilution <- fixed(0)
+    # Residual error on the Hb-derived fractional plasma dilution (the Cc output). The
+    # paper used an additive within-subject residual (ELS) structure but did not
+    # tabulate its SD; held at 0 (see Errata).
+    addSd <- fixed(0)
     label("Additive residual SD on fractional plasma dilution (unitless)") # Table 3 note: additive within-subject residual; SD not reported
   })
 
   model({
     # Covariate-adjusted central volume and micro-constants. Scores enter raw (control
     # = 0 reference), multiplicatively, per the paper's final linear covariate model.
-    vc <- exp(lvc) * (1 + e_score_adrenergic_beta1_vc * SCORE_ADRENERGIC_BETA1)
+    vc <- exp(lvc) * (1 + cov_score_adrenergic_beta1_vc * SCORE_ADRENERGIC_BETA1)
     k12cov <- k12 *
-      (1 + e_score_adrenergic_alpha1_k12 * SCORE_ADRENERGIC_ALPHA1) *
-      (1 + e_score_adrenergic_beta1_k12 * SCORE_ADRENERGIC_BETA1)
+      (1 + cov_score_adrenergic_alpha1_k12 * SCORE_ADRENERGIC_ALPHA1) *
+      (1 + cov_score_adrenergic_beta1_k12 * SCORE_ADRENERGIC_BETA1)
     k10cov <- k10 *
-      (1 + e_score_adrenergic_alpha1_k10 * SCORE_ADRENERGIC_ALPHA1) *
-      (1 + e_score_adrenergic_beta1_k10 * SCORE_ADRENERGIC_BETA1)
+      (1 + cov_score_adrenergic_alpha1_k10 * SCORE_ADRENERGIC_ALPHA1) *
+      (1 + cov_score_adrenergic_beta1_k10 * SCORE_ADRENERGIC_BETA1)
 
     # Two-volume kinetic ODE system. States are the EXCESS fluid volumes (mL) above
     # baseline: central = vc - Vc (plasma), peripheral1 = vt - Vt (interstitium). The
@@ -114,11 +115,14 @@ Li_2017_crystalloid_sheep <- function() {
     d/dt(peripheral1) <- k12cov * central - k21 * peripheral1
     d/dt(urine) <- k10cov * central
 
-    # Observation: Hb-derived fractional plasma dilution (dimensionless).
-    plasma_dilution <- central / vc
-    plasma_dilution ~ add(addSd_plasma_dilution)
+    # Observation: Hb-derived fractional plasma dilution (dimensionless), central / vc.
+    # Named Cc by package convention for a central/vc output (the quantity is the
+    # fractional expansion of the central fluid space, not a drug concentration); the
+    # sibling Hahn_2026_crystalloid_sheep.R uses the same name for the same quantity.
+    Cc <- central / vc
+    Cc ~ add(addSd)
 
     # Coupled PD: change in stroke volume (mL/beat) as an Emax function of dilution.
-    delta_sv <- e0 + emax * plasma_dilution / (ec50 + plasma_dilution)
+    delta_sv <- e0 + emax * Cc / (ec50 + Cc)
   })
 }
