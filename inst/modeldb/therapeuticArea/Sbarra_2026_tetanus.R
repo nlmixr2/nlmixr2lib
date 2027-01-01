@@ -44,11 +44,10 @@ Sbarra_2026_tetanus <- function() {
   )
 
   covariateData <- list(
-    # NOTE (pending operator confirmation via sidecar): canonical name for the
-    # ecological, time-invariant, between-subject high-vs-low malaria-
-    # transmission district indicator. Proposed as a new site-specific member
-    # of the TRANSM_HIGH family (whose existing TRANSM_HIGH_2015/16/17 members
-    # are time-varying calendar periods and are explicitly not reusable here).
+    # Single-paper column, defined by this entry and not registered: a
+    # site-specific member of the TRANSM_HIGH family. The registered
+    # TRANSM_HIGH_2015/16/17 members are time-varying calendar periods at
+    # another site and do not apply here.
     TRANSM_HIGH_TORORO = list(
       description = "Malaria-transmission district: 1 = Tororo (high-transmission district), 0 = Jinja (low-transmission district, reference). Ecological, time-invariant, between-subject.",
       units = "(binary)",
@@ -107,7 +106,7 @@ Sbarra_2026_tetanus <- function() {
     label("Shared age-0 tetanus antitoxin IgG intercept (IU/mL)") # Back-solved: ln(0.1) + (ln(2)/15.8)*30.2 from Jinja half-life 15.8 y and seroreversion age 30.2 y (Results); reproduces Tororo seroreversion 5.4 y
     lkdecay <- -3.126523
     label("Tetanus antitoxin IgG waning rate with age, low-transmission (Jinja) reference (1/year)") # ln(ln(2)/15.8); Jinja half-life 15.8 y (95% CI 8.8-28.5), Results and Figure 3
-    e_transm_high_tororo_kdecay <- 1.730391
+    cov_transm_high_tororo_kdecay <- 1.730391
     label("High-transmission district (Tororo) effect on log waning rate (unitless)") # ln(15.8/2.8) = ln(ratio of Jinja to Tororo half-lives); Tororo half-life 2.8 y (95% CI 2.6-3.1), Results and Figure 3
 
     expSd <- fixed(0.001)
@@ -116,7 +115,7 @@ Sbarra_2026_tetanus <- function() {
   model({
     # District-specific waning rate: the low-transmission (Jinja) rate times
     # the high-transmission (Tororo) multiplier when TRANSM_HIGH_TORORO = 1.
-    kdecay <- exp(lkdecay + e_transm_high_tororo_kdecay * TRANSM_HIGH_TORORO)
+    kdecay <- exp(lkdecay + cov_transm_high_tororo_kdecay * TRANSM_HIGH_TORORO)
     rbase <- exp(lrbase)
 
     # Age is the time axis (years). Mono-exponential decay integrates the

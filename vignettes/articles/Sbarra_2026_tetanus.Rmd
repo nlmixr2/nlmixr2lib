@@ -65,7 +65,7 @@ from the printed district half-lives and ages at seroreversion, using
 | Structure: `log(concentration) = beta0 + beta_age(age x district) + idRE` | n/a | Methods (district-stratified log-linear decay); code `JT_03_decay_by_age_site.R` |
 | `lrbase` (shared age-0 log intercept) | `-0.977709` | Back-solved from Jinja half-life 15.8 y and seroreversion age 30.2 y: `ln(0.1) + (ln(2)/15.8) * 30.2` |
 | `lkdecay` (low-transmission / Jinja log waning rate) | `-3.126523` | `ln(ln(2)/15.8)`; Jinja half-life 15.8 y (95% CI 8.8--28.5), Results and Figure 3 |
-| `e_transm_high_tororo_kdecay` (Tororo effect on log rate) | `1.730391` | `ln(15.8/2.8)`; Tororo half-life 2.8 y (95% CI 2.6--3.1), Results and Figure 3 |
+| `cov_transm_high_tororo_kdecay` (Tororo effect on log rate) | `1.730391` | `ln(15.8/2.8)`; Tororo half-life 2.8 y (95% CI 2.6--3.1), Results and Figure 3 |
 | `expSd` (residual) | `0.001` (fixed placeholder) | Not published; see Assumptions and deviations |
 
 The overall (district-pooled) fit reported in the main text and Figure 1A --
