@@ -1,0 +1,30 @@
+names:
+- GLU_BL
+type: continuous
+scope: specific
+units: mg/dL
+description: 'Baseline (pre-dose) blood / plasma glucose concentration measured
+  immediately before glucagon administration, time-fixed per subject. Distinct from
+  the fasting resting state: in the founding glucagon studies the baseline was taken
+  after insulin-induced hypoglycaemia, so it sits in the 30-60 mg/dL range rather
+  than at a fasting level. Used as the per-subject centring covariate on the glucose
+  indirect-response production rate (`kin`) and maximal effect (`emax`), and as the
+  initial condition of the glucose turnover state when the system is initialised to
+  the observed baseline rather than to the usual `kin / kout` steady state.'
+source_aliases:
+- alias: baseline glucose
+  note: '`baseline glucose` / `BLGLU` -- FDA NDA 210134 glucagon review Tables 9-10
+    (`EXP(0.00383 * (baseline glucose - 54.00))` on KIN; `1 - 0.00308 * (baseline
+    glucose - 57.6)` on Emax).'
+  from: bullet
+example_models:
+- FDA_2019_glucagon_pkpd.R
+- FDA_2019_glucagon_dr.R
+notes: Joins the `<ANALYTE>_BL` baseline-covariate family (`INS_BL`, `GLN_BL`) on
+  the registered `GLU` glucose stem. Distinct from `GLU` (a time-varying glucose
+  regressor) and from `FPG` (fasting plasma glucose, typically reported in mmol/L);
+  `GLU_BL` is the non-fasting pre-dose baseline used for centring and initialisation.
+  Each model documents the centring value and any unit interpretation in
+  `covariateData[[GLU_BL]]$notes`.
+gloss: canonical for baseline pre-dose blood glucose concentration
+section: Drug exposure metrics

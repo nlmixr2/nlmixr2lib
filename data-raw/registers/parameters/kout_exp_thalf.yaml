@@ -1,0 +1,23 @@
+names:
+- kout_exp_thalf
+type: paper-named-param
+role: 'Half-life (time) with which the exponentially decaying change in an
+  indirect-response elimination rate `kout` relaxes toward its asymptote in the
+  `kout_exp_` family, `kout(t) = kout * (1 + kout_exp_famp * exp(-log(2) /
+  kout_exp_thalf * t))`. The half-life counterpart of the rate `kout_exp_kdes`:
+  `kout_exp_kdes = log(2) / kout_exp_thalf`.'
+source_aliases:
+- alias: Half-life of insulin effect
+  note: '`Half-life of insulin effect (h)` -- FDA NDA 210134 glucagon review Table 9
+    = 0.0548 h (the waning of the insulin carryover on glucose `Kout`).'
+  from: bullet
+example_models:
+- FDA_2019_glucagon_pkpd.R
+notes: 'Companion to [[kout_exp_famp]]. Mirrors the registered [[lcl_exp_thalf]]
+  half-life form: use it where the source estimated the half-life so the printed
+  estimate keeps its published value, converting to a rate inside `model()` via
+  `log(2) / kout_exp_thalf`. The founding source reported no random effect on it,
+  so it is kept on the linear scale in `ini()` (the `l` prefix resolves to this
+  entry where a log scale is wanted).'
+gloss: canonical transition half-life of a time-varying indirect-response elimination rate
+section: Paper-named mechanistic parameters

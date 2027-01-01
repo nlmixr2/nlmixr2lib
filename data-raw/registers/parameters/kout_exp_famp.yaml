@@ -1,0 +1,26 @@
+names:
+- kout_exp_famp
+type: paper-named-param
+role: 'Dimensionless amplitude of an exponentially decaying multiplicative change in
+  an indirect-response elimination rate `kout` over time after an event, `kout(t) =
+  kout * (1 + kout_exp_famp * exp(-kout_exp_kdes * t))`, so `kout(0) = kout * (1 +
+  kout_exp_famp)` and `kout(inf) = kout`. The `kout` counterpart of the registered
+  `cl_exp_famp` / `emax_exp_famp` fractional-amplitude family. The decay rate is
+  `kout_exp_kdes = log(2) / kout_exp_thalf`. Positive when the rate starts elevated
+  and relaxes downward (the glucagon carryover of insulin-driven glucose elimination).
+  Usually carried on the log scale (`lkout_exp_famp`) when the source reports a
+  log-normal IIV on it.'
+source_aliases:
+- alias: Insulin effect on Kout
+  note: '`Ins_eff` -- FDA NDA 210134 glucagon review Eq. (p. 37) `Kout_t = Kout_ss *
+    (1 + Ins_eff * exp(-k * t))` and Table 9 ''Insulin effect on Kout'' = 4.48.'
+  from: bullet
+example_models:
+- FDA_2019_glucagon_pkpd.R
+notes: 'Companion to [[kout_exp_thalf]]; the two together describe an exponentially
+  waning multiplicative perturbation of an indirect-response elimination rate, the
+  elimination-rate analogue of the `cl_exp_` / `emax_exp_` families. Carried on the
+  log scale as `lkout_exp_famp` (the `l` prefix is resolved to this entry) so a printed
+  log-normal between-subject variability maps one-to-one onto `etalkout_exp_famp`.'
+gloss: canonical amplitude of a time-decaying change in an indirect-response elimination rate
+section: Paper-named mechanistic parameters
