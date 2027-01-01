@@ -6286,6 +6286,8 @@
 
 - Add Tan 2025 pazopanib population PK, grade >= 2 liver-toxicity time-to-event and mRCC / STS tumor size models ([doi:10.1007/s40262-025-01504-5](https://doi.org/10.1007/s40262-025-01504-5)) -- real-world adults with metastatic renal cell carcinoma or soft tissue sarcoma.
 
+- Add Yeung 2025 indomethacin popPK re-estimates and exposure-response models for IVH, PDA and urine output ([doi:10.1111/cts.70251](https://doi.org/10.1111/cts.70251)) -- preterm neonates in two US neonatal intensive care units.
+
 - Add van der Walt 2025 avelumab joint PK-ADA model ([doi:10.1007/s10928-025-09971-w](https://doi.org/10.1007/s10928-025-09971-w)) -- adults with advanced solid tumors (NSCLC, gastric/GEJ cancer, urothelial carcinoma, Merkel cell carcinoma).
 
 - Add Yun 2025 voriconazole ([doi:10.3389/fphar.2025.1543323](https://doi.org/10.3389/fphar.2025.1543323)) -- Chinese adults with liver cirrhosis (Child-Pugh A-C); registers the `RBP4` (serum retinol-binding protein) covariate.
