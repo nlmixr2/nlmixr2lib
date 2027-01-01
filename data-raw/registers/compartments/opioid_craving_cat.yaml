@@ -8,7 +8,9 @@ source_aliases:
 - alias: 'Y'
   note: '`Y` -- Lohmer 2026 Supplementary Material (categories m = 1-4).'
   from: header
-example_models: Lohmer_2026_buprenorphine_craving.R
+example_models:
+- Lohmer_2026_buprenorphine_craving.R
+- Laffont_2022_buprenorphine_craving.R
 notes: Category 1 = 0 mm, 2 = 1-5 mm, 3 = 6-20 mm and the unlisted category 4 = >20
   mm, which Lohmer 2026 treats as clinically significant craving. The same 1-4 coding
   is used by the dropout covariate `OPIOID_CRAVING_CAT`, so a simulated category can
