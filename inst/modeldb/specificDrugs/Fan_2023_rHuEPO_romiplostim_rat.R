@@ -66,8 +66,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     "bfue",
     "cfue",
     "nor",
-    "ret",
-    "rbc"
+    "ret"
   )
   paper_specific_parameters <- c(
     "lyield_mk_plt",
@@ -112,7 +111,12 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     ),
     nor = list(analyte = "normoblasts", units = "1e12 cells/L", specimen = "tissue", verified = TRUE),
     ret = list(analyte = "reticulocytes", units = "1e12 cells/L", specimen = "blood cell", verified = TRUE),
-    rbc = list(analyte = "mature red blood cells", units = "1e12 cells/L", specimen = "blood cell", verified = TRUE),
+    erythrocytes = list(
+      analyte = "mature red blood cells",
+      units = "1e12 cells/L",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
     mk1 = list(analyte = "megakaryocyte precursor cells", units = "1e12 cells/L", specimen = "tissue", verified = TRUE),
     mk2 = list(analyte = "megakaryocyte precursor cells", units = "1e12 cells/L", specimen = "tissue", verified = TRUE),
     mk3 = list(analyte = "megakaryocyte precursor cells", units = "1e12 cells/L", specimen = "tissue", verified = TRUE),
@@ -398,7 +402,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     d/dt(cfue) <- 2^n_doublings_bfue_cfue * bfue / t_ep - cfue / t_ep
     d/dt(nor) <- 2^n_doublings_cfue_normoblast * cfue / t_ep - nor / t_ep
     d/dt(ret) <- nor / t_ep - ret / t_ret
-    d/dt(rbc) <- ret / t_ret - rbc / mtt_rbc
+    d/dt(erythrocytes) <- ret / t_ret - erythrocytes / mtt_rbc
 
     # -------------------------------------------------------------------
     # Megakaryocytic precursor aging chain, n = 10 (eqs 21-22). Carboplatin
@@ -440,7 +444,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     cfue(0) <- cfue0
     nor(0) <- nor0
     ret(0) <- ret0
-    rbc(0) <- mrbc0
+    erythrocytes(0) <- mrbc0
     mk1(0) <- mk0
     mk2(0) <- mk0
     mk3(0) <- mk0
@@ -466,7 +470,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # Observations (eqs 19-20, 25)
     # -------------------------------------------------------------------
     # Measured RBC count includes reticulocytes (eq 19).
-    RBC <- ret + rbc
+    RBC <- ret + erythrocytes
     # Hemoglobin from the RBC count; the 10 converts MCH to pg/cell (eq 20).
     HGB <- mch * RBC / 10
     # Platelets are the total across the 10 aging compartments (eq 25).

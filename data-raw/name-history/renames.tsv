@@ -21916,3 +21916,6 @@ net-growth		Lee_2023_streptomycin	parameter	psimax	kgrow_net_max	maximum net bac
 net-growth		Lee_2023_streptomycin	parameter	psimin	kgrow_net_min	minimum net bacterial growth rate; psi is a Greek letter
 net-growth		Lee_2023_tobramycin	parameter	psimax	kgrow_net_max	maximum net bacterial growth rate; psi is a Greek letter
 net-growth		Lee_2023_tobramycin	parameter	psimin	kgrow_net_min	minimum net bacterial growth rate; psi is a Greek letter
+red-cell-count		Cao_2025_ferricCarboxymaltose_rat	state	rbc	erythrocytes	the mature red-cell count state; rbc is drug in red cells
+red-cell-count		Fan_2023_rHuEPO_romiplostim_rat	state	rbc	erythrocytes	the mature red-cell count state; rbc is drug in red cells
+red-cell-count		Singh_2015_phi1_mouse_qsp	state	rbc_m	erythrocytes	the mature red-cell count state, under the registered name

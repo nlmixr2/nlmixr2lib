@@ -13,6 +13,24 @@
   files[!startsWith(basename(files), "_")]
 }
 
+# Stop when two entry files differ only by letter case: a checkout on a
+# case-insensitive file system (Windows, macOS) holds one of them, so the
+# register built there would silently lack the other's names.
+.yamlDbCheckFileCase <- function(files) {
+  stems <- basename(files)
+  folded <- tolower(stems)
+  clash <- stems[folded %in% folded[duplicated(folded)]]
+  if (length(clash)) {
+    stop(
+      "entry files that differ only by letter case: ",
+      paste(.collateSort(clash), collapse = ", "),
+      "; put their names in one file",
+      call. = FALSE
+    )
+  }
+  invisible(files)
+}
+
 .yamlDbAscii <- function(x) {
   subs <- c(
     "\u2192" = "->",
@@ -199,7 +217,7 @@ buildYamlDb <- function(dir, write = FALSE, packageDirectory = ".") {
   .yamlDbRequireYaml()
   checkmate::assert_directory_exists(dir)
   schema <- .yamlDbSchema(dir)
-  files <- .yamlDbEntryFiles(dir)
+  files <- .yamlDbCheckFileCase(.yamlDbEntryFiles(dir))
   entries <- list()
   patterns <- list()
   byStem <- list()
