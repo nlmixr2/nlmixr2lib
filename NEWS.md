@@ -35,7 +35,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Belubbi 2023 basmisanil intravenous disposition model ([doi:10.3390/pharmaceutics15010191](https://doi.org/10.3390/pharmaceutics15010191)) -- healthy adult volunteers given an intravenous microdose.
+- Add Wang 2023 rifaximin ([doi:10.1186/s12917-022-03564-2](https://doi.org/10.1186/s12917-022-03564-2)) -- lactating CD-1 mice with intramammary dosing and E. coli mastitis (mammary-gland PK and an AUC24/MIC sigmoid Emax model).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
