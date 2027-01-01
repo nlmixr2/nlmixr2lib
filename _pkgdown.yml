@@ -7496,6 +7496,8 @@ navbar:
         href: articles/vonAu_2026_insecticide_toxicokinetics.html
       - text: "Imidacloprid hazteca (vonAu 2026)"
         href: articles/vonAu_2026_insecticide_toxicokinetics.html
+      - text: "Imiglucerase (Vigan 2014)"
+        href: articles/Vigan_2014_imiglucerase.html
       - text: "Iminobiotin (Admiraal 2023)"
         href: articles/Admiraal_2023_iminobiotin.html
       - text: "Iminobiotin (Vos 2025)"
@@ -22320,6 +22322,7 @@ articles:
   - articles/Viberg_2006_cefuroxime
   - articles/Viberg_2012_AZD6088_rat
   - articles/Vicente_2026_infliximab
+  - articles/Vigan_2014_imiglucerase
   - articles/Villesen_2007_morphine_oxycodone
   - articles/Vinnard_2017_isoniazid
   - articles/Vinnard_2017_pyrazinamide
