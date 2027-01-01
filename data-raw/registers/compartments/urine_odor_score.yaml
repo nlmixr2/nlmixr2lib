@@ -1,0 +1,25 @@
+names:
+- urine_odor_score
+role: 'Self-reported intensity of a sulfurous urinary odour, an ordinal score from
+  0 (no odour) to 4 (strong or above; the source''s grades 4 strong, 5 very strong
+  and 6 intolerable/offensive merged). Ordinal PD output of a cumulative-logit model
+  (`logite0` plus `logitstep1` to `logitstep3`) whose observation is the rxode2 ordinal
+  endpoint `urine_odor_score ~ c(p0, p1, p2, p3)`, so simulated category `k` is odour
+  score `k - 1` and category 5 is score 4+.'
+source_aliases:
+- alias: odor score
+  note: '`odor score`, `DV` -- Facius 2019 Methods (seven levels 0-6) and Supplementary
+    Material S4 (`P0` ... `P4`, predicted grade `PR`).'
+  from: bullet
+example_models: Facius_2019_asparagus.R
+notes: Holds an ordinal category, not a concentration; the per-grade probabilities
+  are `p0` to `p4` and the expected score is the algebraic output `urine_odor_score_mean`.
+  Named like `digit_abduction_score`, the `<x>_score` form for an instrument reading. The instrument is not tied to its challenge -- in the founding
+  model the odour follows eating asparagus spears, which belongs in the model description,
+  not the name -- so a study of urinary odour from another cause uses the same name.
+  US spelling as in the source. A dataset coding the raw 0-6 score must cap it at
+  4 and add 1 for the rxode2 category. The rating mixes production of the odorous
+  metabolites with the rater's ability to smell them, so it is not a measure of metabolite
+  concentration.
+gloss: canonical self-reported urinary odour score ordinal output
+section: Paper-specific PD-endpoint output states
