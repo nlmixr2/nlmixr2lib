@@ -21,6 +21,7 @@ example_models:
 - Ouerdani_2025_ibrutinib.R
 - Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
 - He_2021_schisandrinA_cyp3a.R
+- Daryaee_2017_CC292_rat.R
 notes: Distinct from `kirrev`, which is a SECOND-order constant (1 / (concentration
   * time)) for a one-step irreversible loss entering as `kirrev * Cc * state`; `kinact`
   acts on the complex alone and has units of 1/time. Distinct from `kdeg` (turnover

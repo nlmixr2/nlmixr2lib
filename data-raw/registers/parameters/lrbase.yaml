@@ -7,7 +7,10 @@ role: 'Log-transformed baseline (pre-treatment steady-state) value of a PD, turn
   initial condition is set as `<state>(0) <- rbase`. Per-output forms are suffixed:
   `lrbase_tumor`, `lrbase_anc`, `lrbase_sst2` (`Sadiq_2024_tozorakimab.R`, the endogenous
   decoy receptor sST2, renamed from the deprecated `lbl_sst2` 2026-12-01). The baseline
-  of the molecule the drug binds (a TMDD target or ligand) is NOT `lrbase` but `lrbase_target`.'
+  of the molecule the drug binds (a TMDD target or ligand) is NOT `lrbase` but `lrbase_target`.
+  For a disease-progression state that begins ABOVE its healthy baseline, the healthy
+  baseline is `lrbase` (the floor of a progression term `(state - rbase)`) while the
+  disease-onset initial value of the state is `lrbase_onset`.'
 example_models:
 - Zhang_2022_ormutivimab.R
 - Hansson_2013_sunitinib_dbp.R
