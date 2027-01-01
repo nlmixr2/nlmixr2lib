@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kumar 2026 human bilirubin metabolism QSP model and coupled nilotinib, fasiglifam (TAK-875), nelfinavir, and atazanavir drug-induced hyperbilirubinemia models ([doi:10.1002/psp4.70037](https://doi.org/10.1002/psp4.70037)) -- healthy adults, genetic/hemolytic bilirubin disorders, and patients with CML, HIV, NSCLC, or T2DM.
+- Add Thrasher 2026 oral fentanyl (`Thrasher_2026_fentanyl_oral`) and 8 mg intranasal naloxone (`Thrasher_2026_naloxone_in8mg`) population PK models ([doi:10.1002/cpt.70186](https://doi.org/10.1002/cpt.70186)) -- the oral-fentanyl and high-dose-antagonist input layers of the FDA mechanistic opioid-overdose rescue model, in healthy adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
