@@ -1,0 +1,22 @@
+names:
+- 5hmt
+role: '5-hydroxymethyl tolterodine (5-HMT; desfesoterodine; Pfizer code DD 01), the
+  active CYP2D6-formed metabolite of tolterodine and the active moiety released from
+  the prodrug fesoterodine.'
+source_aliases:
+- alias: DD 01
+  note: '`DD 01` / `DD01` -- sponsor code used in the FDA clinical pharmacology review
+    of the Detrol / Detrol LA pediatric submission (NDA 21-228 / 20-771).'
+  from: header
+- alias: 5-HMT
+  note: '`5-HMT` -- the usual literature abbreviation.'
+  from: header
+example_models:
+- FDA_2004_tolterodine_study018.R
+- FDA_2004_tolterodine_study044.R
+- FDA_2004_tolterodine_pooled.R
+notes: Used as a metabolite suffix when the parent tolterodine is also modelled. The
+  fesoterodine models, which model 5-HMT alone as the observed species, keep the
+  bare parent names.
+gloss: canonical 5-hydroxymethyl tolterodine suffix
+section: Metabolite / sibling-drug / payload suffixes
