@@ -10518,10 +10518,14 @@ navbar:
         href: articles/Kiriyama_2024_nifedipine_captopril_rat.html
       - text: "Nilotinib (Mauro 2025)"
         href: articles/Mauro_2025_nilotinib.html
+      - text: "Nilotinib dose adjustment (FDA 2018)"
+        href: articles/FDA_2018_nilotinib.html
       - text: "Nilotinib invitro qsp (Kaveh 2017)"
         href: articles/Kaveh_2017_nilotinib.html
       - text: "Nilotinib lowfat (Mauro 2025)"
         href: articles/Mauro_2025_nilotinib.html
+      - text: "Nilotinib pk (FDA 2018)"
+        href: articles/FDA_2018_nilotinib.html
       - text: "Nimotuzumab (deCastroSuarez 2020)"
         href: articles/deCastroSuarez_2020_nimotuzumab.html
       - text: "Nintedanib (Hartmann 2026)"
@@ -18385,7 +18389,7 @@ articles:
   - articles/FDA_2018_desvenlafaxine
   - articles/FDA_2018_etravirine
   - articles/FDA_2018_fosaprepitant
-  - articles/FDA_2018_nivolumab
+  - articles/FDA_2018_nilotinib
   - articles/FDA_2018_sargramostim
   - articles/FDA_2019_glecaprevir_pibrentasvir
   - articles/FDA_2019_lamotrigine

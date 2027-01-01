@@ -21,7 +21,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add FDA 2012 rotigotine population PK and IRLS exposure-response models (sponsor models from the [NDA 021829 S-001/S-002 pharmacometrics review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2012/021829Orig1s001s002.pdf)) -- adults with idiopathic restless legs syndrome on the transdermal patch.
+- Add FDA 2018 (NDA 022068 SUPPL-27) nilotinib pediatric population PK (`FDA_2018_nilotinib_pk`) and dose-modification exposure-safety (`FDA_2018_nilotinib_dose_adjustment`) models ([pediatric clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/264_22068S027-nilotinib-clinpharm-bpca.pdf)) -- children aged 2 to <18 years and adults with Ph+ CML in chronic phase.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 

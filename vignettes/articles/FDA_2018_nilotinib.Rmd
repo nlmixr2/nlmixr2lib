@@ -1,0 +1,396 @@
+---
+title: "Nilotinib pediatric population PK and dose-modification exposure-safety (FDA 2018, NDA 022068 S-027)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nilotinib pediatric population PK and dose-modification exposure-safety (FDA 2018, NDA 022068 S-027)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Pediatric Clinical Pharmacology Review (BPCA) of NDA 022068
+Supplement 027 (nilotinib, Tasigna; Novartis; reviewers Liang Li and
+Olanrewaju Okusanya; decision date 22 March 2018) evaluated the pediatric
+regimen of 230 mg/m^2 orally twice daily, rounded to the nearest 50 mg
+(maximum single dose 400 mg), for children with Ph+ chronic myeloid leukemia
+in chronic phase (CML-CP). Two models with complete printed estimates are
+packaged:
+
+* `FDA_2018_nilotinib_pk` -- the final pediatric population PK model
+  (review Section 4.3, Table 10, reprinting the Applicant's Population PK
+  Report Table 5-9). **Fitted by the Applicant** (Novartis) in NONMEM; the
+  FDA reviewer's independent analysis "indicated that the results were
+  consistent to the Applicant's analysis".
+* `FDA_2018_nilotinib_dose_adjustment` -- logistic regression of the
+  probability of an adverse event leading to dose modification on the natural
+  log of dose intensity in the imatinib/dasatinib resistant or intolerant
+  pediatric cohort (review Table 3, Cohort 1, reprinting the Applicant's
+  Summary of Clinical Pharmacology Table 3-9). **Fitted by the Applicant.**
+
+Not packaged, because the review does not print enough to rebuild them:
+
+* Table 3, Cohort 2 (newly diagnosed patients): its third coefficient,
+  `RCE5C` = -2.20, is not defined anywhere in the review (neither the
+  variable's meaning nor its coding), so the linear predictor cannot be
+  evaluated.
+* Table 9, the adult population PK model from Trial AMN107A2101 (n = 493)
+  that served as the starting point: its relative bioavailability `TVF1`
+  combines a dose term, an "MD" term and a sex term whose equation is not
+  printed, and "MD" is not defined.
+* The MMR, AESI, AST/ALT, bilirubin and QTcF exposure-response figures
+  (Figures 1-6): logistic or linear fits shown as curves only, with no
+  printed coefficients.
+
+Other nilotinib models in the library describe different data:
+`Mauro_2025_nilotinib` and `Mauro_2025_nilotinib_lowfat` are bioequivalence
+crossovers in healthy adults, and `Kaveh_2017_nilotinib_invitro_qsp` is an
+in vitro model. None shares this model's population or estimates.
+
+# Population
+
+The population PK analysis pooled 1155 serum nilotinib concentrations from
+107 patients: 14 pediatric patients in Trial CAMN107A2120, 58 in Trial
+CAMN107A2203 (72 pediatric patients, 2 to <18 years), and 35 adults on
+400 mg twice daily (17 from Trial AMN107A2101 and 18 from Trial 2303)
+(Section 4.3). Table 11 gives the medians used below:
+
+| Age group | Median age (y) | Median BSA (m^2) | Dose (mg BID) | Median normalised bilirubin |
+|---|---|---|---|---|
+| 2 to <12 y | 10.1 | 0.98 | 250 | 0.75 |
+| 12 to <18 y | 15.3 | 1.54 | 350 | 0.86 |
+| >=18 y (reference) | 52 | 1.82 | 400 | 0.80 |
+
+The exposure-safety analysis used 41 resistant/intolerant and 25 newly
+diagnosed pediatric patients, all on one dose level. In the pooled safety
+population (Table 2), 24 of 44 resistant/intolerant patients (54.5%) had an
+adverse event requiring dose adjustment or interruption.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, lag then zero-order input into central, first-order elimination | Section 4.3 text |
+| `lcl` | log(24.4) L/h at normalised bilirubin 0.5 (BSA 1.73 m^2) | Table 10, exp(THETA(1)) |
+| `lvc` | log(87.1) L at BSA 1.73 m^2 | Table 10, exp(THETA(2)) |
+| `lq` | log(333) L/h at BSA 1.73 m^2 | Table 10, exp(THETA(3)) |
+| `lvp` | log(603) L at BSA 1.73 m^2 | Table 10, exp(THETA(4)) |
+| `ld1` | log(3.87) h | Table 10, exp(THETA(5)) |
+| `ltlag` | fixed(log(0.7)) h | Table 10, THETA(6) (RSE NA) |
+| `e_bsa_cl` | 0.678 (CL and Q) | Table 10, THETA(7) |
+| `e_bsa_vc` | 0.565 (V1 and V2) | Table 10, THETA(8) |
+| `e_tbilir_cl` | -0.221 | Table 10, THETA(9) |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.359^2, 0.951^2, 0.40^2, 0.756^2 | Table 10, OMEGA(1,1)-(4,4) |
+| `propSd` | 0.37 | Table 10, SIGMA(1,1) |
+| `addSd` | 32.1 ng/mL | Table 10, SIGMA(2,2) |
+| `logit_ref` | 7.32 | Table 3, Cohort 1 Intercept |
+| `e_logdose_logit` | -1.22 per unit ln(DI) | Table 3, Cohort 1 Log DI |
+
+# Population PK model
+
+## Known-answer gate: Table 11 exposure ratios
+
+Table 11 gives the Applicant's model-based ratios of steady-state AUC in each
+pediatric age group to adults, computed "at median values for BSA and
+normalized bilirubin" with the Table 11 doses. At steady state
+AUC(0-tau) = Dose / CL, so the ratios follow from the typical CL alone.
+The steady state is simulated here and its AUC computed with PKNCA.
+
+```{r typical-ss}
+mod <- rxode2::rxode2(readModelDb("FDA_2018_nilotinib_pk"))
+mod_typ <- rxode2::zeroRe(mod)
+
+groups <- tibble::tibble(
+  id = 1:3,
+  group = c("2 to <12 y", "12 to <18 y", "Adult"),
+  BSA = c(0.98, 1.54, 1.82),
+  TBILIR = c(0.75, 0.86, 0.80),
+  dose = c(250, 350, 400)
+)
+
+tau <- 12
+n_dose <- 40 # 20 days of twice-daily dosing; the terminal half-life is about a day
+t_last <- (n_dose - 1) * tau
+obs_times <- sort(unique(c(seq(0, t_last + tau, by = 0.5), t_last + c(0.7, 4.57))))
+
+make_events <- function(cov) {
+  dose_rows <- cov |>
+    mutate(time = 0, amt = dose, rate = -2, evid = 1L, addl = n_dose - 1L, ii = tau, cmt = "central")
+  obs_rows <- cov |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, addl = 0L, ii = 0, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, rate, evid, addl, ii, cmt, BSA, TBILIR)
+}
+
+ev_typ <- make_events(groups)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, addlKeepsCov = FALSE, returnType = "data.frame") |>
+  left_join(groups |> select(id, group, dose, bsa = BSA), by = "id")
+stopifnot(!anyNA(sim_typ$Cc))
+```
+
+```{r typical-nca}
+conc_ss <- sim_typ |>
+  filter(time >= t_last, time <= t_last + tau) |>
+  select(id, group, time, Cc)
+dose_ss <- groups |> mutate(time = t_last) |> select(id, group, time, dose)
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, dose ~ time | group + id)
+intervals <- data.frame(start = t_last, end = t_last + tau, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, options = list(auc.method = "linear")))
+nca_typ_wide <- as.data.frame(nca_typ$result) |>
+  select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# AUC(0-tau) at steady state must equal dose / CL for the typical subject
+# (same parameters on both sides: pure numerical error).
+cl_typ <- sim_typ |> group_by(group) |> summarise(cl = first(cl), dose = first(dose), .groups = "drop")
+gate_closed <- nca_typ_wide |>
+  left_join(cl_typ, by = "group") |>
+  mutate(auc_closed = 1000 * dose / cl, pct_diff = 100 * (auclast / auc_closed - 1))
+gate_closed
+stopifnot(all(abs(gate_closed$pct_diff) < 0.5))
+```
+
+```{r table11}
+auc_adult <- nca_typ_wide$auclast[nca_typ_wide$group == "Adult"]
+ratios <- nca_typ_wide |>
+  filter(group != "Adult") |>
+  mutate(
+    ratio_model = auclast / auc_adult,
+    ratio_table11 = c(`2 to <12 y` = 0.939, `12 to <18 y` = 0.992)[group],
+    pct_diff = 100 * (ratio_model / ratio_table11 - 1)
+  )
+ratios |>
+  select(group, ratio_model, ratio_table11, pct_diff) |>
+  dplyr::rename(
+    "Age group" = group,
+    "AUCss ratio, packaged model" = ratio_model,
+    "AUCss ratio, Table 11" = ratio_table11,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Steady-state AUC ratio, pediatric group to adult, at the Table 11 median covariates and doses.")
+# The Table 11 inputs are printed rounded (BSA to 0.01 m^2, bilirubin to
+# 0.01), which alone moves a ratio by about 0.5%. A wrong exponent or a
+# wrong reference moves it by several percent.
+stopifnot(all(abs(ratios$pct_diff) < 1.5))
+```
+
+The ratio is independent of the BSA reference (1.73 m^2) and of the typical
+CL, which cancel. The review's Section 3.2 pins those: the median
+model-predicted BSA-normalised CL is 13.0 L/h/m^2 in the 12 to <18 year
+group. The typical subject at that group's median BSA and bilirubin gives:
+
+```{r cl-per-bsa}
+cl_bsa <- sim_typ |>
+  group_by(group) |>
+  summarise(cl_per_m2 = first(cl) / first(bsa), .groups = "drop")
+cl_bsa
+cl_12_18 <- cl_bsa$cl_per_m2[cl_bsa$group == "12 to <18 y"]
+stopifnot(abs(cl_12_18 / 13.0 - 1) < 0.03)
+```
+
+## Virtual cohort and comparison with the observed exposure
+
+A stochastic cohort of 150 subjects per age group, at that group's median BSA
+and normalised bilirubin (Table 11), is dosed to steady state. The review
+reports observed steady-state troughs (Section 3.2: geometric mean Cmin
+1040 ng/mL for 6 to <12 years and 1180 ng/mL for 12 to <18 years) and
+Trial 2120 NCA (Table 7: steady-state AUC geometric means 15129 ng*h/mL for
+1 to <10 years and 14383 ng*h/mL for 10 to <18 years; Table 4: adult AUCss
+17103 ng*h/mL, n = 17). The age bands of those summaries are not the
+Table 11 bands, and the trough is the lowest observed concentration rather
+than the value at 12 h, so this is a plausibility check, not a gate.
+
+```{r cohort}
+rxode2::rxSetSeed(20180322)
+n_per <- 150
+cohort <- groups |>
+  select(-id) |>
+  tidyr::crossing(rep = seq_len(n_per)) |>
+  mutate(id = row_number()) |>
+  select(id, group, BSA, TBILIR, dose)
+ev_coh <- make_events(cohort |> select(-group))
+sim_coh <- rxode2::rxSolve(mod, events = ev_coh, addlKeepsCov = FALSE, returnType = "data.frame") |>
+  left_join(cohort |> select(id, group), by = "id")
+stopifnot(!anyNA(sim_coh$Cc))
+stopifnot(all(sim_coh$Cc >= -1e-6 * max(sim_coh$Cc)))
+```
+
+```{r cohort-plot, fig.cap = "Steady-state dosing interval (last of 40 twice-daily doses): median and 5th-95th percentiles of the simulated concentrations (no residual error) by age group."}
+sim_coh |>
+  filter(time >= t_last) |>
+  mutate(tad = time - t_last) |>
+  group_by(group, tad) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Nilotinib (ng/mL)", colour = NULL, fill = NULL)
+```
+
+```{r cohort-nca}
+conc_c <- sim_coh |>
+  filter(time >= t_last, time <= t_last + tau) |>
+  select(id, group, time, Cc)
+dose_c <- cohort |> mutate(time = t_last) |> select(id, group, time, dose)
+nca_c <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_c, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(dose_c, dose ~ time | group + id),
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+geo <- function(x) exp(mean(log(x)))
+sim_sum <- as.data.frame(nca_c$result) |>
+  select(group, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  group_by(group) |>
+  summarise(auclast = geo(auclast), cmin = geo(cmin), .groups = "drop")
+published <- tibble::tribble(
+  ~group, ~auclast, ~cmin,
+  "2 to <12 y", 15129, 1040,
+  "12 to <18 y", 14383, 1180,
+  "Adult", 17103, NA_real_
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_sum,
+  reference = published,
+  by = "group",
+  params = c("auclast", "cmin"),
+  units = c(auclast = "ng*h/mL", cmin = "ng/mL")
+)
+knitr::kable(cmp, caption = "Geometric means of the simulated steady-state AUC(0-12h) and Cmin versus the observed summaries (Table 7 and Table 4 AUCss; Section 3.2 Cmin).")
+attr(cmp, "footnote")
+```
+
+The simulated troughs are within about 6% of the observed geometric means,
+and the simulated adult and 2 to <12 year AUCs within 2% and 7% of the
+observed values. The 12 to <18 year AUC is 26% above the Trial 2120 NCA
+geometric mean for 10 to <18 years. That reference is 7 patients of unknown
+BSA and dose, whose AUC is also below the younger group's, while a
+BSA-scaled dose with a BSA exponent below 1 on CL predicts the opposite
+(AUC proportional to BSA^0.32 at 230 mg/m^2). The NCA-based Table 4 ratio
+for that group (0.841, n = 7) is likewise below the Applicant's model-based
+Table 11 ratio (0.992), which the packaged model reproduces to within 0.4%
+above. The difference is therefore between the Applicant's model and the
+7-patient NCA summary, not a transcription error.
+
+# Exposure-safety model: AEs leading to dose modification
+
+## Transcription checks
+
+Table 3 prints each coefficient with its standard error and a 95% Wald
+interval. Recomputing the interval from the estimate and SE checks the
+transcription of both numbers:
+
+```{r wald}
+tab3 <- tibble::tribble(
+  ~term, ~est, ~se, ~lo, ~hi,
+  "Intercept", 7.32, 28.1, -47.8, 62.5,
+  "Log DI", -1.22, 4.60, -10.2, 7.79
+)
+tab3 <- tab3 |> mutate(lo_calc = est - 1.96 * se, hi_calc = est + 1.96 * se)
+knitr::kable(tab3, digits = 2)
+stopifnot(all(abs(tab3$lo_calc - tab3$lo) < 0.15), all(abs(tab3$hi_calc - tab3$hi) < 0.15))
+```
+
+The table also prints the odds ratio between the first and third quartiles
+of dose intensity, 0.894 (95% CI 0.389-2.05, SE 0.424 on the log scale).
+The point estimate and the interval give two independent values of the
+quartile ratio Q3/Q1, which must agree:
+
+```{r quartiles}
+mod_ae <- readModelDb("FDA_2018_nilotinib_dose_adjustment")
+ini_ae <- rxode2::rxode2(mod_ae)$theta
+slope <- ini_ae[["e_logdose_logit"]]
+log_q3q1_from_or <- log(0.894) / slope
+log_q3q1_from_se <- (log(2.05) - log(0.389)) / (2 * 1.96) / 4.60
+c(from_point_estimate = exp(log_q3q1_from_or), from_interval = exp(log_q3q1_from_se))
+stopifnot(abs(log_q3q1_from_or / log_q3q1_from_se - 1) < 0.05)
+```
+
+Both give Q3/Q1 of about 1.10: dose intensity varied by only about 10%
+across the middle half of the cohort, which is why the slope is so
+imprecise.
+
+## Dose-intensity unit
+
+The review does not print the unit of dose intensity (DI). The quartile
+ratio above is unit-free, so it does not settle it. The logit scale does
+narrow it: an observed rate of 54.5% puts the logit near 0.18, which with
+the printed coefficients needs ln(DI) near 5.9, that is DI in the hundreds.
+A log10 DI or a per-kg DI would predict a probability near 0.98. Among the
+units with values in the hundreds, mg/m^2/day (planned 460 mg/m^2/day) is
+adopted because the pediatric dose is prescribed per m^2; a dose intensity
+in mg/day (several hundred mg/day in this cohort) would also be compatible
+with the printed numbers.
+
+```{r ae-curve, fig.cap = "Predicted probability of an AE leading to dose modification across dose intensity (Table 3, Cohort 1), with the planned 460 mg/m^2/day marked."}
+di_grid <- data.frame(id = 1, time = 0, DOSE_NILOTINIB_MGM2D = seq(250, 600, by = 10))
+ae_sim <- rxode2::rxSolve(rxode2::zeroRe(rxode2::rxode2(mod_ae)), events = di_grid, returnType = "data.frame")
+ae_sim$DOSE_NILOTINIB_MGM2D <- di_grid$DOSE_NILOTINIB_MGM2D
+stopifnot(!anyNA(ae_sim$prob_dose_adjustment))
+p460 <- ae_sim$prob_dose_adjustment[ae_sim$DOSE_NILOTINIB_MGM2D == 460]
+p460
+# Closed form at 460 mg/m^2/day: expit(7.32 - 1.22 * log(460)).
+stopifnot(abs(p460 - plogis(7.32 - 1.22 * log(460))) < 1e-8)
+ggplot(ae_sim, aes(DOSE_NILOTINIB_MGM2D, prob_dose_adjustment)) +
+  geom_line() +
+  geom_vline(xintercept = 460, linetype = "dashed") +
+  geom_hline(yintercept = 24 / 44, linetype = "dotted") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Dose intensity (mg/m^2/day)", y = "P(AE leading to dose modification)")
+```
+
+At the planned 460 mg/m^2/day the model gives `r round(100 * p460, 1)`%,
+against 54.5% observed (dotted line); the slope is not statistically
+significant, as the review states.
+
+# Assumptions and deviations
+
+* **Who fitted the models.** Both models were fitted by the Applicant
+  (Novartis). The FDA reviewer reproduced the population PK conclusions
+  independently but printed only the Applicant's estimates.
+* **Reference BSA for CL.** Table 10 labels the typical CL only "at
+  normalized BIL = 0.5"; the other structural parameters are labelled "at
+  BSA = 1.73 m^2". CL is taken at 1.73 m^2 as well, which reproduces the
+  review's median BSA-normalised CL of 13.0 L/h/m^2 for 12 to <18 years
+  (gate above). A reference of 1 m^2 would give about 19 L/h/m^2.
+* **IIV scale.** Table 10 prints "SD(eta), CV" in percent; the value is read
+  as the SD of eta (the shrinkage footnote divides by sqrt(OMEGA)), so the
+  variances are (value/100)^2. If the percentages were instead
+  sqrt(exp(omega^2) - 1), the V1 variance would be 0.64 rather than 0.90.
+  No covariances are printed; IIV is diagonal.
+* **Residual error.** The Table 10 shrinkage footnote writes the residual SD
+  as sqrt(sigma1^2 F^2 + sigma2^2), so the proportional (37%) and additive
+  (32.1 ng/mL) terms are SDs combined in variance, as in nlmixr2's default
+  combined error.
+* **Absorption.** The review states a lag time followed by a zero-order
+  absorption of duration D1, with no first-order rate constant. The dose is
+  therefore a zero-order input into the central compartment (dose records
+  with `cmt = "central"` and `rate = -2`). No bioavailability term is in the
+  pediatric model; all parameters are apparent (CL/F, V/F).
+* **Covariates.** BSA and normalised bilirubin are time-varying in the
+  source model; the simulations here hold them at the Table 11 medians. The
+  BSA formula is not stated in the review.
+* **Exposure-safety model.** The dose-intensity unit (mg/m^2/day) and the
+  natural logarithm are inferred as explained above; the review defines
+  neither. The binomial likelihood is represented by a fixed placeholder
+  additive SD of 0.001 on the probability so that the model has an error
+  term; it is not from the source.
+* **Cohort 2 and Table 9 omitted** for the reasons given in the first
+  section.
