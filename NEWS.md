@@ -1128,6 +1128,8 @@
 
 - Add Otani 2024 bortezomib + lenalidomide + dexamethasone (VRd) serum M-protein two-population TGI model ([doi:10.1002/psp4.13225](https://doi.org/10.1002/psp4.13225)) -- newly diagnosed multiple myeloma patients in CoMMpass IA16 (registers covariates `RISS_II`, `RISS_III`, `RESP_VGPR`, `RESP_PR`, `TUM_T4_14`; compartment `resistant_cells` and K-PD drug suffixes `bortezomib`, `lenalidomide`, `dexamethasone`; parameter `logitfres` / `fres`).
 
+- Add Brekkan 2019 bivariate FEV1/PRO hidden Markov model of COPD remission and exacerbation ([doi:10.1007/s10928-019-09658-z](https://doi.org/10.1007/s10928-019-09658-z)) -- methodology reference (simulated hypothetical COPD trial; no drug, no patients).
+
 - Add Leisegang 2024 satralizumab anti-drug antibody hidden Markov model ([doi:10.1002/psp4.13230](https://doi.org/10.1002/psp4.13230)) -- adults and adolescents with neuromyelitis optica spectrum disorder.
 
 - Add Brooks 2024 linezolid pediatric population PK and proportional-odds ordinal anemia models ([doi:10.1093/cid/ciae497](https://doi.org/10.1093/cid/ciae497)) -- children and adolescents with rifampicin-resistant tuberculosis (adds `AUC_LINEZOLID_TOTAL` and registers `anemia_grade`).
