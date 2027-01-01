@@ -3444,6 +3444,8 @@ navbar:
         href: articles/Zhu_2026_ciprofol.html
       - text: "Cis43ls (Tran 2026)"
         href: articles/Tran_2026_cis43ls.html
+      - text: "CisCeftibuten QTcF (Darpo 2026)"
+        href: articles/Darpo_2026_ceftibuten_ledaborbactam_QTc.html
       - text: "Cisplatin (Boer 2015)"
         href: articles/Boer_2015_cisplatin.html
       - text: "Cisplatin (FDA 2008)"
@@ -8374,6 +8376,10 @@ navbar:
         href: articles/Hayato_2022_lecanemab.html
       - text: "Lecanemab suvr (Hayato 2022)"
         href: articles/Hayato_2022_lecanemab.html
+      - text: "Ledaborbactam QTcF (Darpo 2026)"
+        href: articles/Darpo_2026_ceftibuten_ledaborbactam_QTc.html
+      - text: "LedaborbactamEtzadroxil QTcF (Darpo 2026)"
+        href: articles/Darpo_2026_ceftibuten_ledaborbactam_QTc.html
       - text: "Ledipasvir adolescent (FDA 2017)"
         href: articles/FDA_2017_ledipasvir_sofosbuvir.html
       - text: "Ledipasvir adult (FDA 2017)"
@@ -15646,6 +15652,8 @@ navbar:
         href: articles/Nakai_2025_tranexamicAcid.html
       - text: "TranexamicAcid (Stitt 2026)"
         href: articles/Stitt_2026_tranexamicAcid.html
+      - text: "TransCeftibuten QTcF (Darpo 2026)"
+        href: articles/Darpo_2026_ceftibuten_ledaborbactam_QTc.html
       - text: "Trastuzumab (Bruno 2005)"
         href: articles/Bruno_2005_trastuzumab.html
       - text: "Trastuzumab (HourcadePotelleret 2014)"
@@ -18287,6 +18295,7 @@ articles:
   - articles/Darlow_2022_flomoxef
   - articles/Darlow_2025_posaconazole_olorofim_aspergillosis
   - articles/Darpo_2014_racSotalol
+  - articles/Darpo_2026_ceftibuten_ledaborbactam_QTc
   - articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder
   - articles/Darwish_2024_trofinetide_exposure_response
   - articles/Darwish_2025a_trofinetide
