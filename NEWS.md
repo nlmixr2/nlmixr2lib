@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Lewis 2023 vancomycin and daptomycin ([doi:10.1186/s12882-023-03314-y](https://doi.org/10.1186/s12882-023-03314-y)) -- anuric adults on home hemodialysis (Monte Carlo simulation models).
+- Add Ruehs 2023 vericiguat concentration-QTc models (`Ruehs_2023_vericiguat_ddQTcF_singleBaseline` and `Ruehs_2023_vericiguat_ddQTcF_modeledBaseline`, [doi:10.1007/s40262-023-01282-y](https://doi.org/10.1007/s40262-023-01282-y)) -- adults with chronic coronary syndromes.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
