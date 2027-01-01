@@ -2498,6 +2498,8 @@ navbar:
         href: articles/Skip_2014_metal_toxicokinetics.html
       - text: "Cafedrine theodrenaline ephedrine (Dings 2026)"
         href: articles/Dings_2026_cafedrine_theodrenaline_ephedrine.html
+      - text: "Caffeine (Engbers 2021)"
+        href: articles/Engbers_2021_caffeine.html
       - text: "Caffeine 32c6h (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
       - text: "Caffeine ear acetone (Szederkenyi 2024)"
@@ -18866,6 +18868,7 @@ articles:
   - articles/Emoto_2016_sirolimus
   - articles/Encinas_2021_bilastine
   - articles/Engbers_2020_ibuprofen
+  - articles/Engbers_2021_caffeine
   - articles/Engel_2026_cabotegravir_medroxyprogesterone_mouse
   - articles/Erameh_2026_lassa_fever
   - articles/Ernest_2022_bamlanivimab_etesevimab

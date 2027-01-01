@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Encinas 2021 bilastine ([PAGE 29 Abstr 9618](https://www.page-meeting.org/?abstract=9618)) -- healthy adult volunteers receiving ophthalmic and intravenous bilastine.
+- Add Engbers 2021 caffeine ([PAGE 29 Abstr 9692](https://www.page-meeting.org/?abstract=9692)) -- preterm infants with apnea of prematurity.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
