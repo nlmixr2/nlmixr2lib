@@ -36,6 +36,12 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
   # precedent).
   paper_specific_etas <- c("eta_study_reff")
 
+  # Output `bdnf_smd` (endpoint first, statistic as a suffix, as in the
+  # `<x>_cfb` shape): the standardized mean difference (Hedges' g) in peripheral BDNF,
+  # exercise arm minus control arm, in pooled within-study SD units; positive =
+  # higher BDNF with exercise (the source's own orientation, S6 Table).
+  paper_specific_compartments <- c("bdnf_smd")
+
   # The JAGS coefficients beta.1 and beta.2 of the MBNMAdose dpoly(degree = 2)
   # dose-response function; specific to this polynomial parameterisation.
   paper_specific_parameters <- c("beta1_exercise", "beta2_exercise")
@@ -53,7 +59,7 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
     ),
     concentration = paste0(
       "SD/SD (standardized mean difference in peripheral BDNF, exercise minus ",
-      "control, in units of the pooled within-study SD; smd_bdnf is NOT a ",
+      "control, in units of the pooled within-study SD; bdnf_smd is NOT a ",
       "concentration - the slash only satisfies checkModelConventions unit ",
       "parsing)"
     )
@@ -61,7 +67,7 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
 
   covariateData <- list(
     DOSE_EXERCISE_METMINWK = list(
-      description = "Weekly exercise dose of the trial arm, in MET-min/week (assigned MET value x minutes per session x sessions per week); 0 for the control arm.",
+      description = "Weekly exercise dose of the trial arm, in MET-min/week (assigned MET value x minutes per session x sessions per week); 0 for the control arm. The DOSE_ covariate family is extended on purpose to a non-substance agent: exercise is the intervention and MET-min/week its dose.",
       units = "MET-min/week",
       type = "continuous",
       reference_category = NULL,
@@ -127,7 +133,7 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
     # '0.374'). Posterior median. Variance 0.373603^2 = 0.139579.
     eta_study_reff ~ 0.139579
 
-    addSd_smd_bdnf <- fixed(0.001)
+    addSd_bdnf_smd <- fixed(0.001)
     label("Placeholder additive residual SD on the arm-level BDNF SMD; the source likelihood uses each arm's own standard error, so there is no source residual (unitless)")
     # NOT FROM SOURCE. The likelihood is y[i,k] ~ dnorm(psi[i,k], se[i,k]^-2)
     # with study-reported standard errors; simulate an observed trial contrast
@@ -142,9 +148,9 @@ Cheng_2026_exercise_bdnf_mbma <- function() {
       active <- 1
     }
 
-    smd_bdnf <- beta1_exercise * DOSE_EXERCISE_METMINWK +
+    bdnf_smd <- beta1_exercise * DOSE_EXERCISE_METMINWK +
       beta2_exercise * DOSE_EXERCISE_METMINWK^2 +
       eta_study_reff * active
-    smd_bdnf ~ add(addSd_smd_bdnf)
+    bdnf_smd ~ add(addSd_bdnf_smd)
   })
 }

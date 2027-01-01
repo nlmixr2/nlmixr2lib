@@ -38,6 +38,13 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
   # (Mawdsley_2016_triptans_mbma precedent).
   paper_specific_etas <- c("eta_study_reff")
 
+  # Output `depression_smd` (endpoint first, statistic as a suffix, as in the
+  # `<x>_cfb` shape): the standardized mean difference (Hedges' g) in depressive symptoms,
+  # exercise arm versus control arm, in pooled within-study SD units; oriented
+  # so that positive = FEWER depressive symptoms with exercise (the source's
+  # own orientation, S8 Table).
+  paper_specific_compartments <- c("depression_smd")
+
   # The JAGS coefficients beta.1[k] and beta.2[k] of the MBNMAdose
   # dpoly(degree = 2) dose-response, one pair per modality agent.
   paper_specific_parameters <- c(
@@ -67,7 +74,7 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
     concentration = paste0(
       "SD/SD (standardized mean difference in depressive symptoms, oriented ",
       "so that a positive value is an improvement with exercise, in units of ",
-      "the pooled within-study SD; smd_depression is NOT a concentration - ",
+      "the pooled within-study SD; depression_smd is NOT a concentration - ",
       "the slash only satisfies checkModelConventions unit parsing)"
     )
   )
@@ -82,7 +89,7 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
 
   covariateData <- list(
     DOSE_DANCING_METMINWK = list(
-      description = "Weekly dancing exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned dancing.",
+      description = "Weekly dancing exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned dancing. The DOSE_ covariate family is extended on purpose to a non-substance agent: exercise is the intervention and MET-min/week its dose.",
       units = "MET-min/week",
       type = "continuous",
       reference_category = NULL,
@@ -90,7 +97,7 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
       source_name = "dose with agent 'Dancing' (S2 File R code)"
     ),
     DOSE_MULTICOMPONENT_METMINWK = list(
-      description = "Weekly multicomponent exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned multicomponent exercise.",
+      description = "Weekly multicomponent exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned multicomponent exercise. The DOSE_ covariate family is extended on purpose to a non-substance agent: exercise is the intervention and MET-min/week its dose.",
       units = "MET-min/week",
       type = "continuous",
       reference_category = NULL,
@@ -98,7 +105,7 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
       source_name = "dose with agent 'Multicomponent exercise' (S2 File R code)"
     ),
     DOSE_TAICHI_METMINWK = list(
-      description = "Weekly Tai Chi exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned Tai Chi.",
+      description = "Weekly Tai Chi exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned Tai Chi. The DOSE_ covariate family is extended on purpose to a non-substance agent: exercise is the intervention and MET-min/week its dose.",
       units = "MET-min/week",
       type = "continuous",
       reference_category = NULL,
@@ -106,7 +113,7 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
       source_name = "dose with agent 'Tai Chi' (S2 File R code)"
     ),
     DOSE_WALKING_METMINWK = list(
-      description = "Weekly walking exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned walking.",
+      description = "Weekly walking exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned walking. The DOSE_ covariate family is extended on purpose to a non-substance agent: exercise is the intervention and MET-min/week its dose.",
       units = "MET-min/week",
       type = "continuous",
       reference_category = NULL,
@@ -114,7 +121,7 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
       source_name = "dose with agent 'Walking' (S2 File R code)"
     ),
     DOSE_YOGA_METMINWK = list(
-      description = "Weekly yoga exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned yoga.",
+      description = "Weekly yoga exercise dose of the trial arm, in MET-min/week; 0 for any arm not assigned yoga. The DOSE_ covariate family is extended on purpose to a non-substance agent: exercise is the intervention and MET-min/week its dose.",
       units = "MET-min/week",
       type = "continuous",
       reference_category = NULL,
@@ -186,7 +193,7 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
     # Results 3.5 '0.266'). Posterior median. Variance 0.266231^2 = 0.070879.
     eta_study_reff ~ 0.070879
 
-    addSd_smd_depression <- fixed(0.001)
+    addSd_depression_smd <- fixed(0.001)
     label("Placeholder additive residual SD on the arm-level depressive-symptom SMD; the source likelihood uses each arm's own standard error, so there is no source residual (unitless)")
     # NOT FROM SOURCE. The likelihood is y[i,k] ~ dnorm(psi[i,k], se[i,k]^-2)
     # with study-reported standard errors.
@@ -208,8 +215,8 @@ Cheng_2026_exercise_depression_modality_mbma <- function() {
       active <- 1
     }
 
-    smd_depression <- f_dancing + f_multicomponent + f_taichi + f_walking + f_yoga +
+    depression_smd <- f_dancing + f_multicomponent + f_taichi + f_walking + f_yoga +
       eta_study_reff * active
-    smd_depression ~ add(addSd_smd_depression)
+    depression_smd ~ add(addSd_depression_smd)
   })
 }

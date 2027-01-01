@@ -191,9 +191,9 @@ predDep <- rxode2::rxSolve(rxode2::zeroRe(modDep), overallEvents(s7), returnType
 predMod <- rxode2::rxSolve(rxode2::zeroRe(modMod), modalityEvents(s8), returnType = "data.frame")
 
 check <- rbind(
-  data.frame(network = "BDNF", s6, model = predBdnf$smd_bdnf),
-  data.frame(network = "Depression", s7, model = predDep$smd_depression),
-  data.frame(network = "Depression by modality", s8, model = predMod$smd_depression)
+  data.frame(network = "BDNF", s6, model = predBdnf$bdnf_smd),
+  data.frame(network = "Depression", s7, model = predDep$depression_smd),
+  data.frame(network = "Depression by modality", s8, model = predMod$depression_smd)
 ) |>
   dplyr::group_by(network, agent) |>
   dplyr::mutate(constant = mean[dose == 0], model_plus_constant = model + constant) |>
@@ -229,12 +229,12 @@ curves <- rbind(
   data.frame(
     outcome = "BDNF",
     grid,
-    smd = rxode2::rxSolve(rxode2::zeroRe(modBdnf), overallEvents(grid), returnType = "data.frame")$smd_bdnf
+    smd = rxode2::rxSolve(rxode2::zeroRe(modBdnf), overallEvents(grid), returnType = "data.frame")$bdnf_smd
   ),
   data.frame(
     outcome = "Depressive symptoms",
     grid,
-    smd = rxode2::rxSolve(rxode2::zeroRe(modDep), overallEvents(grid), returnType = "data.frame")$smd_depression
+    smd = rxode2::rxSolve(rxode2::zeroRe(modDep), overallEvents(grid), returnType = "data.frame")$depression_smd
   )
 )
 ggplot2::ggplot(curves, ggplot2::aes(dose, smd)) +
@@ -293,7 +293,7 @@ gridMod <- do.call(rbind, lapply(names(doseCols), function(a) {
 gridMod$smd <- rxode2::rxSolve(
   rxode2::zeroRe(modMod), modalityEvents(gridMod),
   returnType = "data.frame"
-)$smd_depression
+)$depression_smd
 ggplot2::ggplot(gridMod, ggplot2::aes(dose, smd)) +
   ggplot2::geom_line(colour = "steelblue", linewidth = 1) +
   ggplot2::geom_hline(yintercept = 0, colour = "grey60") +
@@ -330,13 +330,13 @@ simContrast <- function(mod, out) {
 bsv <- data.frame(
   network = c("BDNF", "Depression"),
   typical = c(
-    predBdnf$smd_bdnf[s6$dose == 440],
-    predDep$smd_depression[s7$dose == 440]
+    predBdnf$bdnf_smd[s6$dose == 440],
+    predDep$depression_smd[s7$dose == 440]
   ),
   tau = c(0.373603, 0.185300)
 )
-contrastBdnf <- simContrast(modBdnf, "smd_bdnf")
-contrastDep <- simContrast(modDep, "smd_depression")
+contrastBdnf <- simContrast(modBdnf, "bdnf_smd")
+contrastDep <- simContrast(modDep, "depression_smd")
 bsv$sim_median <- c(median(contrastBdnf), median(contrastDep))
 bsv$sim_sd <- c(sd(contrastBdnf), sd(contrastDep))
 
@@ -399,7 +399,7 @@ the exact reproduction of the S6-S8 posterior means above.
   is encoded as `eta_study_reff`, applied to exercise arms only, with the
   posterior median as its value.
 * **Residual error is a placeholder.** The source likelihood uses each arm's
-  reported standard error; `addSd_smd_*` is fixed at 0.001.
+  reported standard error; `addSd_*_smd` is fixed at 0.001.
 * **Scope of the doses.** Predictions are restricted in the source to the
   observed range, 0-1000 MET-min/week overall and up to 500 (Tai Chi, yoga),
   750 (dancing, walking) or 1000 (multicomponent) by modality. The quadratic
