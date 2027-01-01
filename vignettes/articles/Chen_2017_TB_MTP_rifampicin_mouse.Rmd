@@ -70,7 +70,7 @@ study.
 | MTP | `lrbase_fbugs` | log(331000) | CFU/lungs | Table 1 (treated mice), RSE 54.1% |
 | MTP | `lf0_untreated` | log(8340) | CFU/lungs | Table 1 (untreated mice), RSE 8.7% |
 | MTP | `lkgrow` | log(0.0333) | 1/h | Table 1, RSE 4.4% |
-| MTP | `lkfslin` | log(2.96e-5) | 1/h^2 | Table 1, RSE 29.8%; Eq. 1 |
+| MTP | `lk_fbugs_sbugs_time_slope` | log(2.96e-5) | 1/h^2 | Table 1, RSE 29.8%; Eq. 1 |
 | MTP | `lk_sbugs_fbugs` | log(6.042e-4) FIX | 1/h | Table 1 / S2 $THETA(12) (Clewe 2016, 0.0145/day /24) |
 | MTP | `lk_fbugs_nbugs` | log(3.7375e-8) FIX | 1/h | Table 1 / S2 $THETA(11) (Clewe 2016, 0.897e-6/day /24) |
 | MTP | `lk_sbugs_nbugs` | log(7.75e-3) FIX | 1/h | Table 1 / S2 $THETA(13) (Clewe 2016, 0.186/day /24) |

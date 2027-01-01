@@ -26,7 +26,7 @@ Park_2026b_tigecycline_qsp <- function() {
     "bfmat"
   )
   paper_specific_parameters <- c(
-    "ladjk0",
+    "lsf_kgrow_biofilm",
     "ladjnmax",
     "lkbfform",
     "lkbtoc",
@@ -147,7 +147,7 @@ Park_2026b_tigecycline_qsp <- function() {
     label("Log first-order migration rate constant, biofilm to cartridge media, kBtoC (1/h)") # Table 1: kBtoC = 0.00032 1/h (RSE 93.2%)
     ladjnmax <- log(4.13)
     label("Log adjustment factor for maximum density of biofilm-embedded M. abscessus, ADJNmax (unitless)") # Table 1: ADJNmax = 4.13 (RSE 37.9%)
-    ladjk0 <- log(0.96)
+    lsf_kgrow_biofilm <- log(0.96)
     label("Log adjustment factor for growth rate of biofilm-embedded M. abscessus, ADJk0 (unitless)") # Table 1: ADJk0 = 0.96 (RSE 4.11%)
 
     # ---- MIC ratio for the less-susceptible KC50 (Eq 20) ------------------
@@ -186,7 +186,7 @@ Park_2026b_tigecycline_qsp <- function() {
     kctob <- exp(lkctob)
     kbtoc <- exp(lkbtoc)
     adjnmax <- exp(ladjnmax)
-    adjk0 <- exp(ladjk0)
+    sf_kgrow_biofilm <- exp(lsf_kgrow_biofilm)
     kc50ls <- kc50s * micls / mic_susceptible # Eq 20
 
     # ---- Time-dependent biofilm absorption rate: Weibull density (Eq 4) ----
@@ -223,11 +223,11 @@ Park_2026b_tigecycline_qsp <- function() {
 
     # ---- Bacterial growth, killing, transition and relocation (Eq 12-19) ---
     nmaxbf <- popmax * adjnmax # Eq 14
-    k0bf <- kgrow * adjk0 # Eq 15
+    kgrow_biofilm <- kgrow * sf_kgrow_biofilm # Eq 15
     # Susceptible -> less-susceptible transition occurs only under local TGC
     # exposure (Eq 12, 13).
     ktr_cart <- kgrow * (Ncart / popmax) * (Ccart > 1e-8)
-    ktr_bf <- k0bf * (Nbf / nmaxbf) * (Cbf > 1e-8)
+    ktr_bf <- kgrow_biofilm * (Nbf / nmaxbf) * (Cbf > 1e-8)
     kill_s_cart <- kkill_max * Ccart / (kc50s + Ccart)
     kill_ls_cart <- kkill_max * Ccart / (kc50ls + Ccart)
     kill_s_bf <- kkill_max * Cbf / (kc50s + Cbf)
@@ -240,10 +240,10 @@ Park_2026b_tigecycline_qsp <- function() {
       Nls_cart * (kgrow * (1 - Ncart / popmax) - kill_ls_cart) -
       Nls_cart * kctob + Nls_bf * kbtoc * vbf / vcart
     d/dt(Ns_bf) <- Ns_bf *
-      (k0bf * (1 - Nbf / nmaxbf) - kill_s_bf - ktr_bf) -
+      (kgrow_biofilm * (1 - Nbf / nmaxbf) - kill_s_bf - ktr_bf) -
       Ns_bf * kbtoc + Ns_cart * kctob * vcart / vbfd
     d/dt(Nls_bf) <- Ns_bf * ktr_bf +
-      Nls_bf * (k0bf * (1 - Nbf / nmaxbf) - kill_ls_bf) -
+      Nls_bf * (kgrow_biofilm * (1 - Nbf / nmaxbf) - kill_ls_bf) -
       Nls_bf * kbtoc + Nls_cart * kctob * vcart / vbfd
 
     Ns_cart(0) <- n0

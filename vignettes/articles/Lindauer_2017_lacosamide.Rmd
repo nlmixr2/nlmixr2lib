@@ -63,9 +63,9 @@ place.
 | `dbp4_drop` (log delta BP4-BP3)       | `log(340)`            | Table 2 D(BP4-BP3) = 340 d       |
 | `lhaz_drop_interval1`                            | `log(0.00205)`        | Table 2 k1 = 0.00205 /day        |
 | `lhaz_drop_interval2`                            | `log(0.00358)`        | Table 2 k2 = 0.00358 /day        |
-| `lk3_drop`                            | `log(0.000946)`       | Table 2 k3 = 0.000946 /day       |
-| `lk4_drop`                            | `log(0.000613)`       | Table 2 k4 = 0.000613 /day       |
-| `lk5_drop`                            | `log(0.00221)`        | Table 2 k5 = 0.00221 /day        |
+| `lhaz_drop_interval3`                            | `log(0.000946)`       | Table 2 k3 = 0.000946 /day       |
+| `lhaz_drop_interval4`                            | `log(0.000613)`       | Table 2 k4 = 0.000613 /day       |
+| `lhaz_drop_interval5`                            | `log(0.00221)`        | Table 2 k5 = 0.00221 /day        |
 | `cov_sexf_drop`                         | `0.238`               | Table 2 Coeff_SEX (HR_SEX = 1.27) |
 | `cov_conmed_lcm_drop`                   | `-0.138`              | Table 2 Coeff_TYPE (HR_TYPE = 0.871) |
 | Smoothing steepness `gam`             | `50` (hardcoded)      | Section 2.4 narrative "a high value of 50 was chosen for the GAM variable" |
@@ -80,9 +80,9 @@ first-seizure and p2 for subsequent-seizure sub-models).
 
 | Parameter (canonical) | Value | Source location |
 |---|---|---|
-| `llam_1st` | `log(0.000733)` | Table 3 k1 = 0.000733 /day |
+| `llam_haz_1st` | `log(0.000733)` | Table 3 k1 = 0.000733 /day |
 | `lalfa_haz_1st`   | `log(0.493)`    | Table 3 p1 = 0.493 |
-| `llam_2nd` | `log(0.00889)`  | Table 3 k2 = 0.00889 /day |
+| `llam_haz_2nd` | `log(0.00889)`  | Table 3 k2 = 0.00889 /day |
 | `lalfa_haz_2nd`   | `log(0.713)`    | Table 3 p2 = 0.713 |
 | `cov_nsp3m_lt2_1st`  | `-1.12` | Table 3 NSP3M(<2)*k1 (HR = 0.58 per Table 4) |
 | `cov_nsp3m_7_50_1st` | `+1.94` | Table 3 NSP3M(7-50)*k1 (HR = 2.60 per Table 4) |
@@ -95,7 +95,7 @@ first-seizure and p2 for subsequent-seizure sub-models).
 | `cov_auc_lcm_2nd` | `-0.00751` | Table 3 AUC_LCM*k2 |
 | `cov_auc_cbz_2nd` | `-0.0153`  | Table 3 AUC_CBZ*k2 |
 | `cov_age_1st`     | `-0.0256`  | Table 3 AGE*k1 (LCM only; HR AGE 65 vs 41 = 0.74 per Table 4) |
-| `etallam_2nd` variance | `2.03^2 = 4.1209` | Table 3 IIV ln(k2) SD = 2.03 |
+| `etallam_haz_2nd` variance | `2.03^2 = 4.1209` | Table 3 IIV ln(k2) SD = 2.03 |
 | AUC reference LCM | `104 mg*h/L` | Table 3 note c ("AUC centered on typical value at the first dose level" = 200 mg/day LCM) |
 | AUC reference CBZ | `132 mg*h/L` | Section 3.4 first paragraph ("typical CBZ AUC of 132 mg*h/L ... 70-kg patient receiving CBZ-CR 400 mg/day") |
 | AGE reference     | `41 years`   | Table 3 note d ("AGE centered on 41 years") + Table 1 cohort median |

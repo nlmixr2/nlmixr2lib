@@ -21566,3 +21566,61 @@ not-absorption		GarciaPrats_2019_linezolid	parameter	lka	lka_minus_kel	the param
 not-absorption		Hussein_2005_levocetirizine	parameter	lka	lka_minus_kel	the parameter is the excess of ka over kel (ka = value + CL/V), not ka itself
 not-absorption		Liu_2024_cetirizine	parameter	lka	lka_minus_kel	the parameter is the excess of ka over kel (ka = value + CL/V), not ka itself
 not-absorption		Pitsiu_2004_cetirizine	parameter	lka	lka_minus_kel	the parameter is the excess of ka over kel (ka = value + CL/V), not ka itself
+partners		Clewe_2016_rifampicin	parameter	lkfslin	lk_fbugs_sbugs_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2016_rifampicin	model variable	kfs	k_fbugs_sbugs	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Chen_2017_TB_MTP_rifampicin_mouse	parameter	lkfslin	lk_fbugs_sbugs_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Chen_2017_TB_MTP_rifampicin_mouse	model variable	kfs	k_fbugs_sbugs	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2020_TB_MTP_invitro	parameter	lkfslin	lk_fbugs_sbugs_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2020_TB_MTP_invitro	model variable	kfs	k_fbugs_sbugs	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2020_TB_MTP_mouse	parameter	lkfslin	lk_fbugs_sbugs_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2020_TB_MTP_mouse	model variable	kfs	k_fbugs_sbugs	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2020_TB_MTP_rifampicin_invitro	parameter	lkfslin	lk_fbugs_sbugs_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2020_TB_MTP_rifampicin_invitro	model variable	kfs	k_fbugs_sbugs	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2018_rifampicin	parameter	kfslin	k_fbugs_sbugs_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Clewe_2018_rifampicin	model variable	kfs	k_fbugs_sbugs	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		AyounAlsoud_2023_rifampicin	parameter	lkfslin	lk_fast_slow_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		AyounAlsoud_2023_rifampicin	model variable	kfs	k_fast_slow	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Faraj_2020_clofazimine	parameter	lkfslin	lk_fast_slow_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Faraj_2020_clofazimine	model variable	kfs	k_fast_slow	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Faraj_2020_pyrazinamide	parameter	lkfslin	lk_fast_slow_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Faraj_2020_pyrazinamide	model variable	kfs	k_fast_slow	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Svensson_2016_rifampicin	parameter	lkfslin	lk_fast_slow_time_slope	slope in time of the fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		Svensson_2016_rifampicin	model variable	kfs	k_fast_slow	fast-to-slow transfer rate; its siblings are k_<from>_<to>
+partners		LHostis_2023_gefitinib_qsp	parameter	lk0e_h	lkel_tumor_human	elimination from tumour tissue, human reference
+partners		LHostis_2023_gefitinib_qsp	parameter	lk0e_x	lkel_tumor_mouse	elimination from tumour tissue, mouse xenograft reference
+partners		LHostis_2023_gefitinib_qsp	model variable	k0e	kel_tumor	elimination from tumour tissue
+partners		LHostis_2023_gefitinib_qsp	parameter	lkab_h	lka_human	absorption rate constant, human reference
+partners		LHostis_2023_gefitinib_qsp	parameter	lkab_x	lka_mouse	absorption rate constant, mouse xenograft reference
+partners		LHostis_2023_gefitinib_qsp	model variable	kab	ka	absorption rate constant
+partners		Lindauer_2017_lacosamide_dropout	parameter	lk3_drop	lhaz_drop_interval3	dropout hazard of interval 3, matching intervals 1 and 2
+partners		Lindauer_2017_lacosamide_dropout	model variable	k3	haz_drop_interval3	dropout hazard of interval 3
+partners		Lindauer_2017_lacosamide_dropout	parameter	lk4_drop	lhaz_drop_interval4	dropout hazard of interval 4, matching intervals 1 and 2
+partners		Lindauer_2017_lacosamide_dropout	model variable	k4	haz_drop_interval4	dropout hazard of interval 4
+partners		Lindauer_2017_lacosamide_dropout	parameter	lk5_drop	lhaz_drop_interval5	dropout hazard of interval 5, matching intervals 1 and 2
+partners		Lindauer_2017_lacosamide_dropout	model variable	k5	haz_drop_interval5	dropout hazard of interval 5
+partners		Lindauer_2017_lacosamide_seizure	parameter	llam_1st	llam_haz_1st	Weibull hazard scale, the partner of lalfa_haz_1st
+partners		Lindauer_2017_lacosamide_seizure	parameter	llam_2nd	llam_haz_2nd	Weibull hazard scale, the partner of lalfa_haz_2nd
+partners		Martini_2012_capsaicin	parameter	imax_mix1	imax_worsening	maximum effect of the worsening subgroup; the class has a name
+partners		Martini_2012_capsaicin	parameter	lkoffset_mix3	lkoffset_transient	offset rate of the transient-response subgroup; the class has a name
+partners		McNally_2021_dphp_pbpk	parameter	k1lymph	k_lymph_venous	first-order transfer from lymph to venous blood
+partners		McNally_2023_dehtp_pbpk	parameter	k1lymph	k_lymph_venous	first-order transfer from lymph to venous blood
+partners		Park_2026b_tigecycline_qsp	parameter	ladjk0	lsf_kgrow_biofilm	scaling factor of the growth rate in biofilm
+partners		Park_2026b_tigecycline_qsp	model variable	k0bf	kgrow_biofilm	growth rate in biofilm
+partners		Rognas_2025_bitopertin	parameter	mech_fb	mech_feedback	switch on the feedback mechanism; fb is an abbreviation
+partners		Shcherbatova_2020_hiv1_qsp	parameter	kDNAt	k_DNAcor_DNAnuc	transport of DNA from cytoplasm to nucleus; its siblings are k_<from>_<to>
+partners		VasquezBahena_2009_lumiracoxib_rat	parameter	la_cox2	lamplitude_ksyn_cox2	amplitude of the time course of COX-2 synthesis
+partners		VasquezBahena_2009_lumiracoxib_rat	parameter	lpow_time_ks_cox2	lpow_time_ksyn_cox2	time exponent of COX-2 synthesis; ks is ksyn
+partners		VasquezBahena_2009_lumiracoxib_rat	parameter	lkdecay_ks_cox2	lkdecay_ksyn_cox2	decay of COX-2 synthesis; ks is ksyn
+partners		VasquezBahena_2009_lumiracoxib_rat	model variable	ks_cox2_gamma	ksyn_cox2_carrageenan	COX-2 synthesis rate under carrageenan
+partners		VasquezBahena_2009_lumiracoxib_rat	model variable	ks_cox2	ksyn_cox2	COX-2 synthesis rate
+partners		Verscheijden_2021_morphine_pbpk	parameter	kmax_bde	pow_wt_cl_max	largest weight exponent on clearance, not a rate maximum
+partners		Verscheijden_2021_morphine_pbpk	parameter	hill_bde	hill_pow_wt_cl	Hill coefficient of the weight exponent on clearance
+partners		Verscheijden_2021_morphine_pbpk	model variable	e_cl	pow_wt_cl	weight exponent on clearance
+partners		Wang_2012_propofol	parameter	kmax_cl	pow_wt_cl_max_decrease	largest decrease of the weight exponent on clearance, not a rate maximum
+partners		Wang_2012_propofol	parameter	k50_cl	wt50_pow_wt_cl	body weight at half the decrease of the exponent, not a rate constant
+partners		Wang_2012_propofol	parameter	hill_cl	hill_pow_wt_cl	Hill coefficient of the weight exponent on clearance
+partners		Wang_2012_propofol	model variable	k_cl	pow_wt_cl	weight exponent on clearance
+partners		Wu_2012_sirolimus	parameter	lvmax	lvmax_absorption	maximum absorption rate, the partner of km_absorption
+partners		Zeigler_2021_cardiacFibroblast_postMI_qsp	parameter	kd2_mmp	k_rise_mmp_activity	rise rate of the MMP activity curve, not a dissociation constant
+partners		Zeigler_2021_cardiacFibroblast_postMI_qsp	parameter	kd3_mmp	k_fall_mmp_activity	fall rate of the MMP activity curve, not a dissociation constant
+partners		Zeigler_2021_cardiacFibroblast_postMI_qsp	model variable	kd1_mmp	scale_mmp_activity	scale of the MMP activity curve, not a dissociation constant

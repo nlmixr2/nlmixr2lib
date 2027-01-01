@@ -69,7 +69,7 @@ The same information is available programmatically via
 | `lk_slow_nonm` kSN | 0.186 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lk_slow_fast` kSF | 0.0145 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lk_nonm_slow` kNS | 0.00123 /day | Svensson 2016 Table 2; Clewe 2016 |
-| `lkfslin` kFSlin | 0.00166 /day^2 | Svensson 2016 Table 2; Clewe 2016 |
+| `lk_fast_slow_time_slope` kFSlin | 0.00166 /day^2 | Svensson 2016 Table 2; Clewe 2016 |
 | `lrbase_fast` F0 (initial fast) | 4.10 /mL | Svensson 2016 Table 2; Clewe 2016 |
 | `ls0` S0 (initial slow) | 9770 /mL | Svensson 2016 Table 2; Clewe 2016 |
 | `lbmax` Bmax (carrying capacity) | 2.61e9 /mL | Svensson 2016 Table 2 (estimated) |

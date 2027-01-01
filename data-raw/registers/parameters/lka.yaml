@@ -93,5 +93,13 @@ former_names:
   now: lka_minus_kel
   models: 4
   step: not-absorption
+- name: lkab_h
+  now: lka_human
+  models: 1
+  step: partners
+- name: lkab_x
+  now: lka_mouse
+  models: 1
+  step: partners
 gloss: canonical log-transformed absorption rate constant
 section: Log-transformed structural PK parameters

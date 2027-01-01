@@ -65,7 +65,7 @@ Wu_2012_sirolimus <- function() {
     # are amounts in mg per the same Table 1 caption and equation text).
     # Reading Vm as 4.56 mg/h gives sensible absorption kinetics across the
     # 1-60 mg dose range (saturation onset near Km = 13.8 mg).
-    lvmax <- log(4.56); label("Maximum oral absorption rate Vm (mg/h)")  # Table 1 NONMEM Vm = 4.56 (37.7% RSE); units inferred from equation mass balance (paper unit print is inconsistent)
+    lvmax_absorption <- log(4.56); label("Maximum oral absorption rate Vm (mg/h)")  # Table 1 NONMEM Vm = 4.56 (37.7% RSE); units inferred from equation mass balance (paper unit print is inconsistent)
     lkm_absorption   <- log(13.8); label("Amount in intestinal lumen at 50% of Vm (mg)")  # Table 1 NONMEM Km = 13.8 mg (50.3% RSE)
 
     # Covariate effect: CL1/F = th1 * (35.1 / HCT)^th2. Reference hematocrit is
@@ -99,7 +99,7 @@ Wu_2012_sirolimus <- function() {
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)
-    vmax <- exp(lvmax)
+    vmax_absorption <- exp(lvmax_absorption)
     km_absorption   <- exp(lkm_absorption)
 
     kel <- cl / vc
@@ -109,8 +109,8 @@ Wu_2012_sirolimus <- function() {
     # Wu 2012 ODE system (Results, page 2). depot = A1 (intestinal lumen,
     # amount in mg), central = A2 (apparent central, mg), peripheral1 = A3
     # (apparent peripheral, mg). Initial dose enters depot.
-    d/dt(depot)       <- -vmax * depot / (km_absorption + depot)
-    d/dt(central)     <-  vmax * depot / (km_absorption + depot) - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot)       <- -vmax_absorption * depot / (km_absorption + depot)
+    d/dt(central)     <-  vmax_absorption * depot / (km_absorption + depot) - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                                                k12 * central - k21 * peripheral1
 
     # Concentration: A2 (mg) / V1 (L) = mg/L; * 1000 -> ng/mL (paper unit

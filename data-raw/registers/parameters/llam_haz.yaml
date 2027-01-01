@@ -110,5 +110,13 @@ former_names:
   now: llam_haz
   models: 3
   step: short-names
+- name: llam_1st
+  now: llam_haz_1st
+  models: 1
+  step: partners
+- name: llam_2nd
+  now: llam_haz_2nd
+  models: 1
+  step: partners
 gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
 section: Paper-named mechanistic parameters

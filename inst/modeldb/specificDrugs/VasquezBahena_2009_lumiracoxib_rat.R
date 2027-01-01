@@ -47,7 +47,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     notes = "Methods, Animals + Study design. Experiment I: 60 female Wistar rats randomly allocated to six groups (I = saline; II = carrageenan only; III-VI = carrageenan + lumiracoxib 1/3/10/30 mg/kg co-administered with carrageenan). Experiment II: 20 female rats randomly allocated to three groups (VII = carrageenan + vehicle; VIII = carrageenan + 10 mg/kg lumiracoxib at 4 h post-carrageenan; IX = carrageenan + 30 mg/kg lumiracoxib at 4 h post-carrageenan). PK sampling was performed only in experiment I (13 nominal time points between 0.083 and 10 h after lumiracoxib). Latency-time PD measurements were collected in both experiments (9 time points in experiment I covering 1-10 h, 16 time points in experiment II covering 1-24 h after carrageenan)."
   )
 
-  paper_specific_parameters <- c("la_cox2", "lpow_time_ks_cox2")
+  paper_specific_parameters <- c("lamplitude_ksyn_cox2", "lpow_time_ksyn_cox2")
 
   ini({
     # ------------------------------------------------------------------
@@ -80,9 +80,9 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     lksyn_cox2_saline <- log(0.21) ; label("Constant COX-2 synthesis rate in saline-injected rats; COX-2/h (not stated)")  # Table 3 footnote a: ks_COX-2 (saline) = 0.21 (RSE 38%)
 
     # Gamma-function carrageenan-induced COX-2 synthesis: ks(t) = A * t^alpha * exp(-beta * t).
-    la_cox2     <- log(1.42) ; label("Gamma-function amplitude A for carrageenan-induced COX-2 synthesis; COX-2/h^(1+alpha) (not stated)") # Table 3: A = 1.42 (RSE 15%)
-    lpow_time_ks_cox2 <- log(1.3)  ; label("Gamma-function shape exponent alpha (unitless)")                                    # Table 3: alpha = 1.3 (RSE 21%)
-    lkdecay_ks_cox2  <- log(0.33) ; label("Gamma-function decay-rate constant beta (1/h)")                                          # Table 3: beta = 0.33 (RSE 17%)
+    lamplitude_ksyn_cox2     <- log(1.42) ; label("Gamma-function amplitude A for carrageenan-induced COX-2 synthesis; COX-2/h^(1+alpha) (not stated)") # Table 3: A = 1.42 (RSE 15%)
+    lpow_time_ksyn_cox2 <- log(1.3)  ; label("Gamma-function shape exponent alpha (unitless)")                                    # Table 3: alpha = 1.3 (RSE 21%)
+    lkdecay_ksyn_cox2  <- log(0.33) ; label("Gamma-function decay-rate constant beta (1/h)")                                          # Table 3: beta = 0.33 (RSE 17%)
 
     lkd_cox2 <- log(0.89) ; label("COX-2 degradation rate constant kD_COX-2 (1/h)")                                            # Table 3: kD_COX-2 = 0.89 (RSE 39%)
 
@@ -134,9 +134,9 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # Individual PD parameters
     # ------------------------------------------------------------------
     ksyn_cox2_saline <- exp(lksyn_cox2_saline)
-    a_cox2         <- exp(la_cox2)
-    pow_time_ks_cox2     <- exp(lpow_time_ks_cox2)
-    kdecay_ks_cox2      <- exp(lkdecay_ks_cox2)
+    amplitude_ksyn_cox2         <- exp(lamplitude_ksyn_cox2)
+    pow_time_ksyn_cox2     <- exp(lpow_time_ksyn_cox2)
+    kdecay_ksyn_cox2      <- exp(lkdecay_ksyn_cox2)
     kd_cox2        <- exp(lkd_cox2)
     kd_drug        <- exp(lkd_drug + etalkd_drug)
     rbase_paw_latency            <- exp(lrbase_paw_latency + etalrbase_paw_latency)
@@ -146,8 +146,8 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # term evaluates to 0 at t = 0 (since alpha_cox2 > 0), matching the
     # paper's assumption that COX-2 expression is below detection prior
     # to the inflammatory stimulus (Methods, COX-2 model, paragraph 2).
-    ks_cox2_gamma <- a_cox2 * t^pow_time_ks_cox2 * exp(-kdecay_ks_cox2 * t)
-    ks_cox2       <- (1 - CARRAGEENAN) * ksyn_cox2_saline + CARRAGEENAN * ks_cox2_gamma
+    ksyn_cox2_carrageenan <- amplitude_ksyn_cox2 * t^pow_time_ksyn_cox2 * exp(-kdecay_ksyn_cox2 * t)
+    ksyn_cox2       <- (1 - CARRAGEENAN) * ksyn_cox2_saline + CARRAGEENAN * ksyn_cox2_carrageenan
 
     # ------------------------------------------------------------------
     # ODE system
@@ -162,7 +162,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
 
     # COX-2 turnover (Eq. 2). Initial condition COX-2(0) = 0 (Methods,
     # COX-2 model, paragraph 2).
-    d/dt(cox2) <- ks_cox2 - kd_cox2 * cox2
+    d/dt(cox2) <- ksyn_cox2 - kd_cox2 * cox2
 
     f(depot)    <- frel
     alag(depot) <- tlag

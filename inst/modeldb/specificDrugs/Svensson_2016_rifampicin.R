@@ -69,7 +69,14 @@ Svensson_2016_rifampicin <- function() {
     notes = "Baseline demographics from Svensson 2016 Methods 'Patients and study design'. Sputum CFU sampled every 2 days during the 12-hour overnight window 8 PM-8 AM, including two baseline measurements before the first rifampicin dose. The original trial pre-dated formal IRB review; data reuse was approved by the UK National Research Ethics Service via the PreDiCT-TB consortium. The PD model also performs external validation against three retrospective rifampicin-monotherapy trials (Sirgel 2005 n=14-16 per arm at 300 / 600 mg / 20 mg/kg in South Africa; Diacon 2007 n=13 at 20 mg/kg in South Africa; Rustomjee 2008 n=15 at 600 mg in South Africa; Svensson 2016 Table 1)."
   )
 
-  paper_specific_parameters <- c("fg_on_off", "lk_fast_nonm", "lk_slow_nonm", "lk_slow_fast", "lk_nonm_slow")
+  paper_specific_parameters <- c(
+    "fg_on_off",
+    "lk_fast_nonm",
+    "lk_slow_nonm",
+    "lk_slow_fast",
+    "lk_nonm_slow",
+    "lk_fast_slow_time_slope"
+  )
 
   ini({
     # =========================================================================
@@ -112,7 +119,7 @@ Svensson_2016_rifampicin <- function() {
     lk_slow_nonm    <- fixed(log(0.186))        ; label("Transfer rate from slow- to nonmultiplying state kSN (1/day)")                          # Svensson 2016 Table 2 kSN = 0.186/day FIX
     lk_slow_fast    <- fixed(log(0.0145))       ; label("Transfer rate from slow- to fast-multiplying state kSF (1/day)")                        # Svensson 2016 Table 2 kSF = 0.0145/day FIX
     lk_nonm_slow    <- fixed(log(0.00123))      ; label("Transfer rate from non- to slow-multiplying state kNS (1/day)")                         # Svensson 2016 Table 2 kNS = 0.00123/day FIX
-    lkfslin <- fixed(log(0.00166))      ; label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)")               # Svensson 2016 Table 2 kFSlin = 0.00166/day^2 FIX
+    lk_fast_slow_time_slope <- fixed(log(0.00166))      ; label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)")               # Svensson 2016 Table 2 kFSlin = 0.00166/day^2 FIX
     lrbase_fast     <- fixed(log(4.10))         ; label("Initial bacterial number of fast-multiplying state at infection F0 (1/mL)")             # Svensson 2016 Table 2 F0 = 4.10/mL FIX
     lrbase     <- fixed(log(9770))         ; label("Initial bacterial number of slow-multiplying state at infection S0 (1/mL)")             # Svensson 2016 Table 2 S0 = 9770/mL FIX
     lbmax   <- log(2.61e9)              ; label("System carrying capacity Bmax; estimated typical value (1/mL)")                         # Svensson 2016 Table 2 Bmax = 2.61e9/mL (RSE 30.5%, 95% CI 1.51e9-4.52e9); only MTP parameter re-estimated in the clinical fit
@@ -175,7 +182,7 @@ Svensson_2016_rifampicin <- function() {
     k_slow_nonm    <- exp(lk_slow_nonm)
     k_slow_fast    <- exp(lk_slow_fast)
     k_nonm_slow    <- exp(lk_nonm_slow)
-    kfslin <- exp(lkfslin)
+    k_fast_slow_time_slope <- exp(lk_fast_slow_time_slope)
     bmax   <- exp(lbmax + etalbmax)
     kkill_slow_multiplying    <- exp(lkkill_slow_multiplying)
     kkill_nonmultiplying    <- exp(lkkill_nonmultiplying)
@@ -186,7 +193,7 @@ Svensson_2016_rifampicin <- function() {
     #        t = 0 is infection and treatment begins at t = 150 days, the
     #        time point at which the in vitro MTP model predicts stationary
     #        phase (Svensson 2016 Results paragraph 2).
-    kfs <- kfslin * t
+    k_fast_slow <- k_fast_slow_time_slope * t
 
     # --- 5. Rifampicin plasma concentration (mg/L) and the on/off drug
     #        indicator. Once dosing has begun, Cc stays above zero
@@ -218,8 +225,8 @@ Svensson_2016_rifampicin <- function() {
 
     # --- 8. MTP disease ODE system.
     d/dt(fast) <- kgrow * fast * log(bmax / bact_total) * fg_inhib -
-                  kfs * fast - k_fast_nonm * fast + k_slow_fast * slow
-    d/dt(slow) <- kfs * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm -
+                  k_fast_slow * fast - k_fast_nonm * fast + k_slow_fast * slow
+    d/dt(slow) <- k_fast_slow * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm -
                   kkill_slow_multiplying * Cc * slow
     d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - k_nonm_slow * nonm -
                   kkill_nonmultiplying * Cc * nonm

@@ -106,7 +106,8 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     "lk_sbugs_fbugs",
     "lk_fbugs_nbugs",
     "lk_sbugs_nbugs",
-    "lk_nbugs_sbugs"
+    "lk_nbugs_sbugs",
+    "lk_fbugs_sbugs_time_slope"
   )
 
   ini({
@@ -155,7 +156,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     label("Exponential growth rate of fast-multiplying bacteria kG (1/h)")
     # Table 1: kG = 0.0333 1/h, RSE 4.4%.
 
-    lkfslin <- log(2.96e-5)
+    lk_fbugs_sbugs_time_slope <- log(2.96e-5)
     label("Slope of the time-dependent F->S transfer rate, kFS = kFSlin * t (1/h^2)")
     # Table 1: kFSlin = 2.96e-5 1/h^2, RSE 29.8%; Eq. 1.
 
@@ -242,12 +243,12 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
 
     # ---- MTP rate constants ----
     kgrow <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
+    k_fbugs_sbugs_time_slope <- exp(lk_fbugs_sbugs_time_slope)
     k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
     k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
     k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
     k_nbugs_sbugs <- exp(lk_nbugs_sbugs)
-    kfs <- kfslin * t # time-dependent F->S transfer (Eq. 1)
+    k_fbugs_sbugs <- k_fbugs_sbugs_time_slope * t # time-dependent F->S transfer (Eq. 1)
 
     # ---- Rifampicin exposure-response (Eqs. 3-5) ----
     fgimax <- exp(lemax_fg_rif)
@@ -271,8 +272,8 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     nbugs(0) <- 0
 
     d/dt(fbugs) <- kgrow * (1 - ifg) * fbugs - efd * fbugs -
-      kfs * fbugs + k_sbugs_fbugs * sbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + k_nbugs_sbugs * nbugs -
+      k_fbugs_sbugs * fbugs + k_sbugs_fbugs * sbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- k_fbugs_sbugs * fbugs - k_sbugs_fbugs * sbugs + k_nbugs_sbugs * nbugs -
       k_sbugs_nbugs * sbugs - esd * sbugs
     d/dt(nbugs) <- k_fbugs_nbugs * fbugs + k_sbugs_nbugs * sbugs - k_nbugs_sbugs * nbugs
 

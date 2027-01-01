@@ -90,7 +90,7 @@ volunteers <- tibble::tribble(
   ~volunteer, ~WT, ~dose_mgkg,
   ~frac_metab_moh, ~frac_metab_2cx, ~frac_metab_5cx,
   ~kbile_dehtp, ~frac_dose_hep, ~bellyperm, ~giperm1, ~giperm2,
-  ~gutlag, ~frac_dose_lymph, ~lymphlag, ~k1lymph,
+  ~gutlag, ~frac_dose_lymph, ~lymphlag, ~k_lymph_venous,
   ~mppgl, ~mpygu, ~fvol_blood, ~fvol_liver, ~fvol_gut, ~fvol_kidney, ~fq_gut,
   "A (V1)", 94, 0.555,
   0.052, 0.009, 0.437,

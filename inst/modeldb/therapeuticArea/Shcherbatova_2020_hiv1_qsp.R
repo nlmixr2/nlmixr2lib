@@ -202,7 +202,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     "k_RNAcor_DNAcor",
     "dRNAcor",
     "dDNAcor",
-    "kDNAt",
+    "k_DNAcor_DNAnuc",
     "dDNAnuc",
     "dDNAint",
     "TRcell",
@@ -261,7 +261,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     dDNAcor <- fixed(0.03); label("Degradation rate of proviral DNA in cytoplasm (1/h)") # Table 1 (range 0.016-0.2)
 
     # Integration (Eqs 5-6)
-    kDNAt <- fixed(0.12); label("Transport rate of DNA from cytoplasm to nucleus (1/h)") # Table 1
+    k_DNAcor_DNAnuc <- fixed(0.12); label("Transport rate of DNA from cytoplasm to nucleus (1/h)") # Table 1
     dDNAnuc <- fixed(0.001); label("Degradation rate of DNA in nucleus (1/h)") # Table 1
     k_DNAnuc_DNAint <- fixed(0.14); label("Integration rate of proviral DNA into chromosome (1/h)") # Table 1 (range 0.07-10)
     dDNAint <- fixed(0.00002); label("Degradation rate of integrated DNA (1/h)") # Table 1
@@ -331,10 +331,10 @@ Shcherbatova_2020_hiv1_qsp <- function() {
 
     # --- Reverse transcription (Eqs 3-4) ---
     d/dt(RNAcor) <- kfuse * V_bound - (k_RNAcor_DNAcor + dRNAcor) * RNAcor
-    d/dt(DNAcor) <- k_RNAcor_DNAcor * RNAcor - (kDNAt + dDNAcor) * DNAcor
+    d/dt(DNAcor) <- k_RNAcor_DNAcor * RNAcor - (k_DNAcor_DNAnuc + dDNAcor) * DNAcor
 
     # --- Integration (Eqs 5-6) ---
-    d/dt(DNAnuc) <- kDNAt * DNAcor - (k_DNAnuc_DNAint + dDNAnuc) * DNAnuc
+    d/dt(DNAnuc) <- k_DNAcor_DNAnuc * DNAcor - (k_DNAnuc_DNAint + dDNAnuc) * DNAnuc
     d/dt(DNAint) <- k_DNAnuc_DNAint * DNAnuc - dDNAint * DNAint
 
     # --- Transcription, splicing, export (Eqs 7-12) ---

@@ -64,9 +64,9 @@ Lindauer_2017_lacosamide_dropout <- function() {
     "dbp2_drop",
     "dbp3_drop",
     "dbp4_drop",
-    "lk3_drop",
-    "lk4_drop",
-    "lk5_drop",
+    "lhaz_drop_interval3",
+    "lhaz_drop_interval4",
+    "lhaz_drop_interval5",
     "lhaz_drop_interval1",
     "lhaz_drop_interval2"
   )
@@ -90,9 +90,9 @@ Lindauer_2017_lacosamide_dropout <- function() {
 
     lhaz_drop_interval1 <- log(0.00205);  label("Log dropout hazard from t=0 to BP1 (1/day)")         # Lindauer 2017 Table 2 k1 = 0.00205 (90% CI 0.0014-0.00267)
     lhaz_drop_interval2 <- log(0.00358);  label("Log dropout hazard from BP1 to BP2 (1/day)")         # Lindauer 2017 Table 2 k2 = 0.00358 (90% CI 0.00254-0.00601)
-    lk3_drop <- log(0.000946); label("Log dropout hazard from BP2 to BP3 (1/day)")         # Lindauer 2017 Table 2 k3 = 0.000946 (90% CI 0.000759-0.00123)
-    lk4_drop <- log(0.000613); label("Log dropout hazard from BP3 to BP4 (1/day)")         # Lindauer 2017 Table 2 k4 = 0.000613 (90% CI 0.000456-0.00074)
-    lk5_drop <- log(0.00221);  label("Log dropout hazard from BP4 to end of trial (1/day)") # Lindauer 2017 Table 2 k5 = 0.00221 (90% CI 0.00134-0.00358)
+    lhaz_drop_interval3 <- log(0.000946); label("Log dropout hazard from BP2 to BP3 (1/day)")         # Lindauer 2017 Table 2 k3 = 0.000946 (90% CI 0.000759-0.00123)
+    lhaz_drop_interval4 <- log(0.000613); label("Log dropout hazard from BP3 to BP4 (1/day)")         # Lindauer 2017 Table 2 k4 = 0.000613 (90% CI 0.000456-0.00074)
+    lhaz_drop_interval5 <- log(0.00221);  label("Log dropout hazard from BP4 to end of trial (1/day)") # Lindauer 2017 Table 2 k5 = 0.00221 (90% CI 0.00134-0.00358)
 
     cov_sexf_drop       <- 0.238;  label("Log-hazard coefficient for female sex (SEXF vs male); HR_SEX = exp(0.238) = 1.27 (unitless)")     # Lindauer 2017 Table 2 Coeff_SEX = 0.238 (90% CI 0.0346-0.437)
     cov_conmed_lcm_drop <- -0.138; label("Log-hazard coefficient for lacosamide arm (CONMED_LCM vs CBZ-CR); HR_TYPE = exp(-0.138) = 0.871 (unitless)") # Lindauer 2017 Table 2 Coeff_TYPE = -0.138 (90% CI -0.333-0.0399)
@@ -122,9 +122,9 @@ Lindauer_2017_lacosamide_dropout <- function() {
     # Back-transform hazard levels.
     k1 <- exp(lhaz_drop_interval1)
     k2 <- exp(lhaz_drop_interval2)
-    k3 <- exp(lk3_drop)
-    k4 <- exp(lk4_drop)
-    k5 <- exp(lk5_drop)
+    haz_drop_interval3 <- exp(lhaz_drop_interval3)
+    haz_drop_interval4 <- exp(lhaz_drop_interval4)
+    haz_drop_interval5 <- exp(lhaz_drop_interval5)
 
     # Frobel-style smoothed step: logistic sigmoids S_i at each breakpoint
     # with steepness gam. Paper Section 2.4 states 'a high value of 50 was
@@ -139,7 +139,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
     s2 <- expit(gam * (t - bp2))
     s3 <- expit(gam * (t - bp3))
     s4 <- expit(gam * (t - bp4))
-    h0_drop <- k1 + (k2 - k1) * s1 + (k3 - k2) * s2 + (k4 - k3) * s3 + (k5 - k4) * s4
+    h0_drop <- k1 + (k2 - k1) * s1 + (haz_drop_interval3 - k2) * s2 + (haz_drop_interval4 - haz_drop_interval3) * s3 + (haz_drop_interval5 - haz_drop_interval4) * s4
 
     # Multiplicative covariate effects (log-linear on hazard).
     hazard_drop <- h0_drop * exp(cov_sexf_drop * SEXF + cov_conmed_lcm_drop * CONMED_LCM)

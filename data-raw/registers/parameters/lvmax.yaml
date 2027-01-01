@@ -64,5 +64,9 @@ former_names:
   now: lvmax_secretion
   models: 1
   step: short-names
+- name: lvmax
+  now: lvmax_absorption
+  models: 1
+  step: partners
 gloss: canonical log-transformed Michaelis-Menten Vmax
 section: Log-transformed structural PK parameters

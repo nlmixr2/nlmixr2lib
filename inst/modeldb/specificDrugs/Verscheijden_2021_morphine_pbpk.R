@@ -190,7 +190,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kmax_bde",
+    "pow_wt_cl_max",
     "wt50_pow_wt_cl",
     "fmneo_m6g",
     "logpvo_m6g",
@@ -215,10 +215,10 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # for a 70 kg individual, times 60 min/h.
     lcl_adult <- fixed(log(1.962)); label("Morphine blood clearance per kg body weight, adults (L/h/kg)") # Table 1, CLiv (adult) morphine = 1.962*BW
     lcl_child <- fixed(log(1.62)); label("Morphine clearance of a 70 kg individual, children and neonates (L/min)") # Table 1, CLiv (2-18y) and (neonates) = 60*1.62*(weight/70)^(...); S1 File line 706
-    kmax_bde <- fixed(1.47); label("Baseline allometric exponent of the bodyweight-dependent-exponent clearance model (unitless)") # Table 1, CLiv (2-18y): exponent 1.47 - ...
+    pow_wt_cl_max <- fixed(1.47); label("Baseline allometric exponent of the bodyweight-dependent-exponent clearance model (unitless)") # Table 1, CLiv (2-18y): exponent 1.47 - ...
     pow_wt_cl_max_decrease <- fixed(0.59); label("Maximum decrease of the allometric exponent (unitless)") # Table 1, CLiv (2-18y): 0.59*weight^4.62/(...)
     wt50_pow_wt_cl <- fixed(4.01); label("Body weight at half-maximal exponent decrease (kg)") # Table 1, CLiv (2-18y): 4.01^4.62
-    hill_bde <- fixed(4.62); label("Hill coefficient of the exponent decrease (unitless)") # Table 1, CLiv (2-18y): exponent 4.62
+    hill_pow_wt_cl <- fixed(4.62); label("Hill coefficient of the exponent decrease (unitless)") # Table 1, CLiv (2-18y): exponent 4.62
 
     # ---- M6G clearance and formation (Table 1).
     lcl_m6g_adult <- fixed(log(0.131)); label("M6G clearance per kg body weight, adults (L/h/kg)") # Table 1, CLiv (adult) M6G = 0.131*BW
@@ -610,8 +610,8 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # =====================================================================
     # Clearance, metabolite formation, brain transfer.
     # =====================================================================
-    e_cl <- kmax_bde - pow_wt_cl_max_decrease * WT^hill_bde / (wt50_pow_wt_cl^hill_bde + WT^hill_bde)
-    cl_p <- 60 * exp(lcl_child) * (WT / 70)^e_cl
+    pow_wt_cl <- pow_wt_cl_max - pow_wt_cl_max_decrease * WT^hill_pow_wt_cl / (wt50_pow_wt_cl^hill_pow_wt_cl + WT^hill_pow_wt_cl)
+    cl_p <- 60 * exp(lcl_child) * (WT / 70)^pow_wt_cl
     cl_a <- exp(lcl_adult) * WT
     cl <- (cl_p * (1 - adult) + cl_a * adult) * exp(etalcl)
 

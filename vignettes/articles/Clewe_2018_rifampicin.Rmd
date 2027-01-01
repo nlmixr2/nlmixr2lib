@@ -32,7 +32,7 @@ of rifampicin (RIF), isoniazid (INH), and ethambutol (EMB) against an in vitro
 *Mycobacterium tuberculosis* B1585 culture. The MTP block carries three
 bacterial subpopulations -- fast-multiplying (`Fbugs`), slow-multiplying
 (`Sbugs`), and non-replicating persisters (`Nbugs`) -- that exchange via
-first-order rates and a time-dependent F-to-S transfer (`KFS = kfslin * t`).
+first-order rates and a time-dependent F-to-S transfer (`k_fbugs_sbugs = k_fbugs_sbugs_time_slope * t`).
 INH adaptive resistance is captured by a two-state ARON / AROFF system whose
 dynamic ARON value linearly inflates the INH EC50 on Fbugs and Sbugs. Each of
 the three drugs acts on each subpopulation through a Hill-type or hyperbolic
@@ -71,7 +71,7 @@ $THETA initial values are the operating final estimates for this scenario.
 | nlmixr2 parameter | NONMEM THETA | Final value (.mod $THETA, scaled) | Notes |
 |-------------------|--------------|-----------------------------------|-------|
 | `kgrow`              | THETA(1) FIX | 0.796 1/day                       | Fast-subpopulation exponential growth-rate |
-| `kfslin`          | THETA(2)/100 FIX | 0.00166 1/day^2               | Time-dependent F-to-S transfer slope (KFS = kfslin * t) |
+| `k_fbugs_sbugs_time_slope`          | THETA(2)/100 FIX | 0.00166 1/day^2               | Time-dependent F-to-S transfer slope (paper KFS = kFSLIN * t) |
 | `k_fbugs_nbugs`             | THETA(3)/1e6 FIX | 8.97e-7 1/day                 | F-to-N transfer rate |
 | `k_sbugs_fbugs`             | THETA(4)/10 FIX  | 0.0145 1/day                  | S-to-F transfer rate |
 | `k_sbugs_nbugs`             | THETA(5) FIX     | 0.186 1/day                   | S-to-N transfer rate |

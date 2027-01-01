@@ -56,7 +56,13 @@ Clewe_2016_rifampicin <- function() {
     notes = "In vitro time-kill experiments on Mycobacterium tuberculosis H37Rv (St George's University strain). The bundled DDMODEL00000240 .mod fits 12 replicate cultures (per the Output_real_MTP.lst ETABAR N = 12) followed for ~200 days under untreated growth conditions. Initial F (fast-multiplying), S (slow-multiplying) and N (non-multiplying) bacterial counts and the inter-state transfer rate constants are estimated from the CFU/mL trajectory; only IIV on initial F is identifiable. The Clewe 2016 publication then uses this scaffold + a separate rifampicin exposure-response layer (scenario 4 in Model_Accomodations.txt), but the rifampicin layer is NOT shipped in the DDMORE bundle; the model file therefore contains only the natural-growth scaffold."
   )
 
-  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs", "lk_nbugs_sbugs")
+  paper_specific_parameters <- c(
+    "lk_fbugs_nbugs",
+    "lk_sbugs_fbugs",
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs",
+    "lk_fbugs_sbugs_time_slope"
+  )
 
   ini({
     # All values are FINAL PARAMETER ESTIMATES from
@@ -70,7 +76,7 @@ Clewe_2016_rifampicin <- function() {
     label("Growth rate of fast-multiplying bacteria (1/day)")
     # Output_real_MTP.lst TH 1 = 2.06E-01; .mod $THETA(1) = 0.206361 (kG).
 
-    lkfslin <- log(0.166 / 100)
+    lk_fbugs_sbugs_time_slope <- log(0.166 / 100)
     label("Slope of time-varying F->S transfer; kFSLIN, scaled /100 in .mod (1/day^2)")
     # Output_real_MTP.lst TH 2 = 1.66E-01; .mod $THETA(2) = 0.1657 with KFSLIN = THETA(2)/100.
 
@@ -121,7 +127,7 @@ Clewe_2016_rifampicin <- function() {
     # Derived rate constants in absolute units (back out the .mod's
     # /100, /10, /1e6, *1e6 NONMEM-bookkeeping scalings).
     kgrow     <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
+    k_fbugs_sbugs_time_slope <- exp(lk_fbugs_sbugs_time_slope)
     k_fbugs_nbugs    <- exp(lk_fbugs_nbugs)
     k_sbugs_fbugs    <- exp(lk_sbugs_fbugs)
     k_sbugs_nbugs    <- exp(lk_sbugs_nbugs)
@@ -143,11 +149,11 @@ Clewe_2016_rifampicin <- function() {
     growthfunc <- max(growthfunc, 0)
 
     # Time-varying F->S transfer rate (kFS = kFSLIN * t).
-    kfs <- kfslin * t
+    k_fbugs_sbugs <- k_fbugs_sbugs_time_slope * t
 
     # Three-state ODE system from .mod $DES.
-    d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - k_fbugs_sbugs * fbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- k_fbugs_sbugs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
     d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     # Observation: culturable CFU = F + S (matches IPRED = LOG(A(1)+A(2))

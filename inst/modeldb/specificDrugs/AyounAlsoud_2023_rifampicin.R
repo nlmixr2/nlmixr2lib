@@ -34,7 +34,8 @@ AyounAlsoud_2023_rifampicin <- function() {
     "lk_fast_nonm",
     "lk_slow_fast",
     "lk_slow_nonm",
-    "lk_nonm_slow"
+    "lk_nonm_slow",
+    "lk_fast_slow_time_slope"
   )
 
   compartmentData <- list(
@@ -150,7 +151,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     # Time unit DAYS.
     # =========================================================================
     lkgrow <- fixed(log(0.206)); label("Fast-multiplying bacterial growth rate kG (1/day)") # Table 1 kG = 0.206 FIX
-    lkfslin <- fixed(log(0.00166)); label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)") # Table 1 kFSLin = 0.00166 FIX
+    lk_fast_slow_time_slope <- fixed(log(0.00166)); label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)") # Table 1 kFSLin = 0.00166 FIX
     lk_fast_nonm <- fixed(log(8.97e-7)); label("Transfer rate from fast- to non-multiplying state kFN (1/day)") # Table 1 kFN = 8.97e-7 FIX
     lk_slow_fast <- fixed(log(0.0145)); label("Transfer rate from slow- to fast-multiplying state kSF (1/day)") # Table 1 kSF = 0.0145 FIX
     lk_slow_nonm <- fixed(log(0.186)); label("Transfer rate from slow- to non-multiplying state kSN (1/day)") # Table 1 kSN = 0.186 FIX
@@ -231,7 +232,7 @@ AyounAlsoud_2023_rifampicin <- function() {
 
     # --- 5. MTP individual parameters.
     kgrow <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
+    k_fast_slow_time_slope <- exp(lk_fast_slow_time_slope)
     k_fast_nonm <- exp(lk_fast_nonm)
     k_slow_fast <- exp(lk_slow_fast)
     k_slow_nonm <- exp(lk_slow_nonm)
@@ -248,7 +249,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     #        Alsoud 2023 assumes infection at t = 0 and treatment start at
     #        t = 150 days, so user event tables should set the first dose at
     #        t = 150 day.
-    kfs <- kfslin * t
+    k_fast_slow <- k_fast_slow_time_slope * t
 
     # --- 7. Rifampicin drug effects (Ayoun Alsoud 2023 Table 1). Linear
     #        (second-order) death on fast; Emax death on slow and
@@ -262,8 +263,8 @@ AyounAlsoud_2023_rifampicin <- function() {
     #        total population at bmax. The 1e-6 floor avoids log(0).
     bact_total <- fast + slow + nonm + 1e-6
     d/dt(fast) <- kgrow * fast * log(bmax / bact_total) -
-      kfs * fast - k_fast_nonm * fast + k_slow_fast * slow - fd_drug * fast
-    d/dt(slow) <- kfs * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm - sd_drug * slow
+      k_fast_slow * fast - k_fast_nonm * fast + k_slow_fast * slow - fd_drug * fast
+    d/dt(slow) <- k_fast_slow * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm - sd_drug * slow
     d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - k_nonm_slow * nonm - nd_drug * nonm
     fast(0) <- exp(lrbase_fast)
     slow(0) <- exp(lrbase)

@@ -26,10 +26,6 @@ LHostis_2023_gefitinib_qsp <- function() {
     "legfr_total",
     "lerk_total",
     "lconc_hgf",
-    "lk0e_h",
-    "lk0e_x",
-    "lkab_h",
-    "lkab_x",
     "lkdakt",
     "lkderk",
     "lkdmek",
@@ -290,28 +286,28 @@ LHostis_2023_gefitinib_qsp <- function() {
   ini({
     # ---- Gefitinib PK, human (SI A.6; Gefitinib.ant). F folds into the apparent
     #      CL/F and V/F below; values are the cited oral-gefitinib popPK model. ----
-    lkab_h <- fixed(log(0.773)); label("Human absorption rate constant kab reference (1/h)") # Gefitinib.ant kabGefitinibHumanRef = 0.773 1/h
+    lka_human <- fixed(log(0.773)); label("Human absorption rate constant kab reference (1/h)") # Gefitinib.ant kabGefitinibHumanRef = 0.773 1/h
     lcl_human <- fixed(log(32.119)); label("Human CL/F reference at 70 kg (L/h)") # Gefitinib.ant clGefitinibHumanBWRef = 32.119 L/h
     lvc_human <- fixed(log(1845.3)); label("Human V/F reference at 70 kg (L)") # Gefitinib.ant appVGefitinibHumanBWRef = 1845.3 L
     lkin_effect_human <- fixed(log(2.4e-5)); label("Human plasma->tumour transfer k1e reference (1/h)") # Gefitinib.ant k1eGefitinibHumanRef = 2.4e-5 1/h
-    lk0e_h <- fixed(log(0.049)); label("Human tumour-tissue elimination k0e reference (1/h)") # Gefitinib.ant k0eGefitinibHumanRef = 0.049 1/h
+    lkel_tumor_human <- fixed(log(0.049)); label("Human tumour-tissue elimination k0e reference (1/h)") # Gefitinib.ant k0eGefitinibHumanRef = 0.049 1/h
     cov_old_cl <- fixed(0.759); label("CL/F multiplier for age >= 65 years (unitless)") # Gefitinib.ant 0.759^isOld
     cov_cypind_cl <- fixed(1.82); label("CL/F multiplier for concomitant CYP3A4 inducer (unitless)") # Gefitinib.ant 1.82^isCYPInducer
     cov_agp_cl <- fixed(-0.502); label("AAG power exponent on CL/F (unitless)") # Gefitinib.ant (agp/121)^-0.502
     cov_agp_vc <- fixed(-0.447); label("AAG power exponent on V/F (unitless)") # Gefitinib.ant (agp/121)^-0.447
     cov_bw_cl <- fixed(0.5); label("Body-weight power exponent on human CL/F (unitless)") # Gefitinib.ant (bw/70)^0.5
     cov_bw_vc <- fixed(0.75); label("Body-weight power exponent on human V/F (unitless)") # Gefitinib.ant (bw/70)^0.75
-    cov_bw_kab <- fixed(-0.25); label("Body-weight power exponent on kab, k1e, k0e (unitless)") # Gefitinib.ant (bw/70)^-0.25
+    cov_bw_ka <- fixed(-0.25); label("Body-weight power exponent on kab, k1e, k0e (unitless)") # Gefitinib.ant (bw/70)^-0.25
     lfu_tumor_tissue_h <- fixed(log(0.0379840883798)); label("Human unbound fraction in tumour tissue fu,tt (fraction)") # Gefitinib.ant funboundHuman 0.05 x scalingUnboundTumorHuman 0.75968176759654
     lmw <- fixed(log(446.9)); label("Gefitinib molar mass (g/mol)") # Gefitinib.ant mmGefitinib = 446.9 g/mol
     lv_tumor_tissue <- fixed(log(0.0251)); label("Tumour-tissue distribution volume (L)") # Gefitinib.ant TumorTissue = 0.0251 L
 
     # ---- Gefitinib PK, mouse xenograft (Gefitinib.ant) ----
-    lkab_x <- fixed(log(5.2)); label("Mouse kab reference at 23 g (1/h)") # Gefitinib.ant kabGefitinibXenograftRef = 5.2 1/h
+    lka_mouse <- fixed(log(5.2)); label("Mouse kab reference at 23 g (1/h)") # Gefitinib.ant kabGefitinibXenograftRef = 5.2 1/h
     lcl_mouse <- fixed(log(0.029)); label("Mouse CL/F reference at 23 g (L/h)") # Gefitinib.ant clGefitinibXenograftRef = 0.029 L/h
     lvc_mouse <- fixed(log(0.24)); label("Mouse V/F reference at 23 g (L)") # Gefitinib.ant appVGefitinibXenograftRef = 0.24 L
     lkin_effect_mouse <- fixed(log(0.12)); label("Mouse plasma->tumour transfer k1e reference (1/h)") # Gefitinib.ant k1eGefitinibXenograftRef = 0.12 1/h
-    lk0e_x <- fixed(log(0.109)); label("Mouse tumour-tissue elimination k0e reference (1/h)") # Gefitinib.ant k0eGefitinibXenograftRef = 0.109 1/h
+    lkel_tumor_mouse <- fixed(log(0.109)); label("Mouse tumour-tissue elimination k0e reference (1/h)") # Gefitinib.ant k0eGefitinibXenograftRef = 0.109 1/h
     lfu_tumor_tissue_x <- fixed(log(0.02406)); label("Mouse unbound fraction in tumour tissue fu,tt (fraction)") # Gefitinib.ant funboundXenograft 0.06 x scalingUnboundTumorXenograft 0.401
 
     # ---- EGFR/MET signalling equilibrium (EgfrPathway.ant). The allometric
@@ -422,38 +418,38 @@ LHostis_2023_gefitinib_qsp <- function() {
     # ================= Gefitinib PK (per day) =================
     refbw <- exp(lrefbw_pk)
     # human branch
-    kab_h <- exp(lkab_h) * (bw_kg / refbw)^cov_bw_kab
+    ka_human <- exp(lka_human) * (bw_kg / refbw)^cov_bw_ka
     isOld <- (AGE >= 65)
     cl_human <- exp(lcl_human) * (bw_kg / refbw)^cov_bw_cl * cov_old_cl^isOld *
       cov_cypind_cl^CONMED_CYP3A4_IND * (agp_mgdl / exp(lagpref))^cov_agp_cl
     vc_human <- exp(lvc_human) * (bw_kg / refbw)^cov_bw_vc * (agp_mgdl / exp(lagpref))^cov_agp_vc
-    kin_effect_human <- exp(lkin_effect_human) * (bw_kg / refbw)^cov_bw_kab
-    k0e_h <- exp(lk0e_h) * (bw_kg / refbw)^cov_bw_kab
+    kin_effect_human <- exp(lkin_effect_human) * (bw_kg / refbw)^cov_bw_ka
+    kel_tumor_human <- exp(lkel_tumor_human) * (bw_kg / refbw)^cov_bw_ka
     # mouse branch
     refbwm <- exp(lrefbw_mouse)
-    kab_x <- exp(lkab_x) * (bw_kg / refbwm)^cov_bw_kab
+    ka_mouse <- exp(lka_mouse) * (bw_kg / refbwm)^cov_bw_ka
     cl_mouse <- exp(lcl_mouse) * (bw_kg / refbwm)^cov_bw_vc
     vc_mouse <- exp(lvc_mouse) * (bw_kg / refbwm)
-    kin_effect_mouse <- exp(lkin_effect_mouse) * (bw_kg / refbwm)^cov_bw_kab
-    k0e_x <- exp(lk0e_x) * (bw_kg / refbwm)^cov_bw_kab
+    kin_effect_mouse <- exp(lkin_effect_mouse) * (bw_kg / refbwm)^cov_bw_ka
+    kel_tumor_mouse <- exp(lkel_tumor_mouse) * (bw_kg / refbwm)^cov_bw_ka
     # pick scale (mouse xenograft vs human; in vitro uses human-type refs but
     # has no systemic PK and is dosed as a tissue concentration directly)
-    kab <- (SPECIES_MOUSE * kab_x + (1 - SPECIES_MOUSE) * kab_h) * 24
+    ka <- (SPECIES_MOUSE * ka_mouse + (1 - SPECIES_MOUSE) * ka_human) * 24
     clg <- (SPECIES_MOUSE * cl_mouse + (1 - SPECIES_MOUSE) * cl_human) * 24
     vg <- SPECIES_MOUSE * vc_mouse + (1 - SPECIES_MOUSE) * vc_human
     k1e <- (SPECIES_MOUSE * kin_effect_mouse + (1 - SPECIES_MOUSE) * kin_effect_human) * 24
-    k0e <- (SPECIES_MOUSE * k0e_x + (1 - SPECIES_MOUSE) * k0e_h) * 24
+    kel_tumor <- (SPECIES_MOUSE * kel_tumor_mouse + (1 - SPECIES_MOUSE) * kel_tumor_human) * 24
     keg <- clg / vg
     fu_tumor_tissue <- SPECIES_MOUSE * exp(lfu_tumor_tissue_x) + (1 - SPECIES_MOUSE) * exp(lfu_tumor_tissue_h)
     mw <- exp(lmw)
     v_tumor_tissue <- exp(lv_tumor_tissue)
 
-    d/dt(depot) <- -kab * depot
-    d/dt(central) <- kab * depot - keg * central
+    d/dt(depot) <- -ka * depot
+    d/dt(central) <- ka * depot - keg * central
     Cp <- central / vg # plasma gefitinib (ug/mL)
 
     # tumour-tissue total gefitinib concentration (ug/mL), driven by plasma
-    d/dt(cetis) <- k1e * Cp * vg / v_tumor_tissue - k0e * cetis
+    d/dt(cetis) <- k1e * Cp * vg / v_tumor_tissue - kel_tumor * cetis
     Ce_unbound <- cetis * fu_tumor_tissue / mw # unbound tumour-tissue gefitinib (micromole/mL)
 
     # ================= EGFR isoform Ki / Km selection =================
@@ -582,8 +578,8 @@ LHostis_2023_gefitinib_qsp <- function() {
     maxLiving <- isAngio * extraAngio + (1 - isAngio) * maxLivingDiff
     maxProlif <- isAngio * (extraAngio / prolivfrac) + (1 - isAngio) * (maxLivingDiff / prolivfrac)
 
-    kgrow <- exp(lkgrow) * (bw_kg / refbw)^cov_bw_kab
-    kdnecr <- exp(lkdnecr) * (bw_kg / refbw)^cov_bw_kab
+    kgrow <- exp(lkgrow) * (bw_kg / refbw)^cov_bw_ka
+    kdnecr <- exp(lkdnecr) * (bw_kg / refbw)^cov_bw_ka
     kdis <- (SPECIES_MOUSE * (10^logkdis_x) + (1 - SPECIES_MOUSE) * (10^logkdis_h)) * (bw_kg / refbwis)^0.75
     kmis <- (SPECIES_MOUSE * exp(lkmis_x) + (1 - SPECIES_MOUSE) * exp(lkmis_h)) * (bw_kg / refbwis)
     kibar <- (SPECIES_MOUSE * (10^logkibar_x) + (1 - SPECIES_MOUSE) * (10^logkibar_h)) * (bw_kg / refbwis)

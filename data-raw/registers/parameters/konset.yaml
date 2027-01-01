@@ -74,5 +74,9 @@ former_names:
   now: lkonset_lsi
   models: 1
   step: short-stems
+- name: lkoffset_mix3
+  now: lkoffset_transient
+  models: 1
+  step: partners
 gloss: canonical log-transformed first-order pharmacodynamic effect onset rate constant
 section: Paper-named mechanistic parameters

@@ -76,7 +76,7 @@ Rognas_2025_bitopertin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("mech_mch", "mech_kinpre", "mech_ktrpre", "mech_fb")
+  paper_specific_parameters <- c("mech_mch", "mech_kinpre", "mech_ktrpre", "mech_feedback")
 
   compartmentData <- list(
     precursor1 = list(
@@ -238,7 +238,7 @@ Rognas_2025_bitopertin <- function() {
     mech_mch    <- fixed(1)       ; label("Switch: place the inhibition on the hemoglobin input rate Rin,MCH; Mechanism A / D2; 1 = on (unitless)")   # Methods 'Simulations' Mechanism A, 'resembling the effect observed for bitopertin'; $DES applies INH_BTP to DADT(10) only
     mech_kinpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor recruitment rate Rin,PRE; Mechanism B; 1 = on (unitless)")   # Methods 'Simulations' Mechanism B
     mech_ktrpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor differentiation rate kPRE; Mechanism C; 1 = on (unitless)")  # Methods 'Simulations' Mechanism C
-    mech_fb     <- fixed(0)       ; label("Switch: fully inhibit the hemoglobin-driven feedback while on treatment; Mechanism D1; 1 = on (unitless)") # Methods 'Simulations' Mechanism D, 'full inhibition of Hbtot-driven feedback'
+    mech_feedback     <- fixed(0)       ; label("Switch: fully inhibit the hemoglobin-driven feedback while on treatment; Mechanism D1; 1 = on (unitless)") # Methods 'Simulations' Mechanism D, 'full inhibition of Hbtot-driven feedback'
 
     # ---- Between-subject variability ---------------------------------------
     # Table 2 reports IIV as %CV; converted to log-normal variance as
@@ -333,7 +333,7 @@ Rognas_2025_bitopertin <- function() {
     # Mechanism D1 fully switches the feedback off while on treatment; the
     # default mech_fb = 0 leaves it intact for bitopertin.
     trt <- (AUC_BTP > 0)
-    stim <- exp((thb0 - thbNow) / thb0 * gain_feedback_hemoglobin * (1 - mech_fb * trt))
+    stim <- exp((thb0 - thbNow) / thb0 * gain_feedback_hemoglobin * (1 - mech_feedback * trt))
 
     # Bitopertin inhibition of the hemoglobin production rate ($DES INH_BTP,
     # with GAM_BTP fixed to 1). AUC_BTP already carries the treatment-window

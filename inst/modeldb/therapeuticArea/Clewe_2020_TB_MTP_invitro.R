@@ -75,7 +75,13 @@ Clewe_2020_TB_MTP_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs", "lk_nbugs_sbugs")
+  paper_specific_parameters <- c(
+    "lk_fbugs_nbugs",
+    "lk_sbugs_fbugs",
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs",
+    "lk_fbugs_sbugs_time_slope"
+  )
 
   ini({
     # All structural values are carried from Clewe 2016 and held constant in
@@ -84,7 +90,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
     lkgrow <- fixed(log(0.206361))
     label("Growth rate of the fast-multiplying state kG (1/day)") # S1 NMcode THETA(1) = 0.206361; Table 1 kG = 0.206
 
-    lkfslin <- fixed(log(0.1657 / 100))
+    lk_fbugs_sbugs_time_slope <- fixed(log(0.1657 / 100))
     label("Slope of the time-dependent F->S transfer rate kFSlin (1/day^2)") # S1 NMcode THETA(2) = 0.1657, KFSLIN = THETA(2)/100; Table 1 kFSLin = 0.166 x 10^-2
 
     lk_fbugs_nbugs <- fixed(log(0.9 / 1e6))
@@ -122,7 +128,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
 
   model({
     kgrow <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
+    k_fbugs_sbugs_time_slope <- exp(lk_fbugs_sbugs_time_slope)
     k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
     k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
     k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
@@ -141,10 +147,10 @@ Clewe_2020_TB_MTP_invitro <- function() {
     growthfunc <- max(kgrow * log(bmax / total), 0)
 
     # Linearly time-dependent F->S transfer (Eq. 1, kFS = kFSLin * t).
-    kfs <- kfslin * t
+    k_fbugs_sbugs <- k_fbugs_sbugs_time_slope * t
 
-    d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - k_fbugs_sbugs * fbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- k_fbugs_sbugs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
     d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     # Eq. 5: CFU counts see the culturable F + S states; Eq. 4: MPN counts

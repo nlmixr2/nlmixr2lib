@@ -532,5 +532,13 @@ former_names:
   now: hill_downregulation
   models: 1
   step: short-stems
+- name: hill_bde
+  now: hill_pow_wt_cl
+  models: 1
+  step: partners
+- name: hill_cl
+  now: hill_pow_wt_cl
+  models: 1
+  step: partners
 gloss: canonical Hill / sigmoid-shape coefficient
 section: Paper-named mechanistic parameters

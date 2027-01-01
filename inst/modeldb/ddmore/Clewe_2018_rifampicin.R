@@ -52,7 +52,8 @@ Clewe_2018_rifampicin <- function() {
     "sdier",
     "sdire",
     "sdierh",
-    "k_nbugs_sbugs"
+    "k_nbugs_sbugs",
+    "k_fbugs_sbugs_time_slope"
   )
 
   compartmentData <- list(
@@ -145,7 +146,7 @@ Clewe_2018_rifampicin <- function() {
     # estimated upstream on the single-drug data and held fixed when the
     # GPDI interaction parameters were fit on the combination data.
     kgrow      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
-    kfslin  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN; KFS = kfslin * t (1/day^2)")                   # .mod $THETA(2)/100 FIX
+    k_fbugs_sbugs_time_slope  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN; KFS = kfslin * t (1/day^2)")                   # .mod $THETA(2)/100 FIX
     k_fbugs_nbugs     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
     k_sbugs_fbugs     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
     k_sbugs_nbugs     <- fixed(0.186)        ; label("First-order S-to-N transfer rate kSN (1/day)")                                                    # .mod $THETA(5) FIX
@@ -215,7 +216,7 @@ Clewe_2018_rifampicin <- function() {
     # 1. Time-dependent F-to-S transfer rate (.mod $DES `KFS = KFSLIN*T`).
     # `t` is the simulation time in rxode2.
     # ====================================================================
-    kfs <- kfslin * t
+    k_fbugs_sbugs <- k_fbugs_sbugs_time_slope * t
 
     # ====================================================================
     # 2. CONMED_INH_CC adaptive-resistance modulation of the CONMED_INH_CC EC50s.
@@ -336,8 +337,8 @@ Clewe_2018_rifampicin <- function() {
     aron(0)  <- 0            # .mod $PK A_0(5) = 0
     aroff(0) <- 1            # .mod $PK A_0(6) = 1
 
-    d/dt(Fbugs) <- Fbugs * fg * growthfunc + k_sbugs_fbugs * Sbugs - kfs * Fbugs - k_fbugs_nbugs * Fbugs - fd * Fbugs
-    d/dt(Sbugs) <- kfs * Fbugs + k_nbugs_sbugs * Nbugs - k_sbugs_nbugs * Sbugs - k_sbugs_fbugs * Sbugs - sd * Sbugs
+    d/dt(Fbugs) <- Fbugs * fg * growthfunc + k_sbugs_fbugs * Sbugs - k_fbugs_sbugs * Fbugs - k_fbugs_nbugs * Fbugs - fd * Fbugs
+    d/dt(Sbugs) <- k_fbugs_sbugs * Fbugs + k_nbugs_sbugs * Nbugs - k_sbugs_nbugs * Sbugs - k_sbugs_fbugs * Sbugs - sd * Sbugs
     d/dt(Nbugs) <- k_sbugs_nbugs * Sbugs + k_fbugs_nbugs * Fbugs - k_nbugs_sbugs * Nbugs - nd * Nbugs
     d/dt(aron)  <- k_resistance_on * aroff * CONMED_INH_CC - k_resistance_off * aron
     d/dt(aroff) <- k_resistance_off * aron - k_resistance_on * aroff * CONMED_INH_CC

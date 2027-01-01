@@ -77,9 +77,9 @@ collects them in one place.
 | `lq2`  = log(1.65)   | Q3_p = 1.65 L/min at 70 kg | Wang 2012 Table IV Final model |
 | `lvp2` = log(221)    | V3_p = 221 L at 70 kg      | Wang 2012 Table IV Final model |
 | `pow_wt_cl_max` = 1.34 FIX   | BDE exponent at WT = 0 kg | Wang 2012 Table IV Final model |
-| `kmax_cl` = 0.79     | BDE max decrement         | Wang 2012 Table IV Final model |
-| `k50_cl` = 3.78 kg   | BDE half-decrement weight | Wang 2012 Table IV Final model |
-| `hill_cl` = 5.24 FIX | BDE Hill coefficient      | Wang 2012 Table IV Final model |
+| `pow_wt_cl_max_decrease` = 0.79     | BDE max decrement         | Wang 2012 Table IV Final model |
+| `wt50_pow_wt_cl` = 3.78 kg   | BDE half-decrement weight | Wang 2012 Table IV Final model |
+| `hill_pow_wt_cl` = 5.24 FIX | BDE Hill coefficient      | Wang 2012 Table IV Final model |
 | `cov_wt_vp` = 0.55     | Power exponent of WT/70 on V2 | Wang 2012 Table IV Final model |
 | `etalcl`  = 0.09     | omega^2 CL                | Wang 2012 Table IV Final model |
 | `etalvc`  = 1.19     | omega^2 V1                | Wang 2012 Table IV Final model |

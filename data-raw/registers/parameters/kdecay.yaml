@@ -275,5 +275,9 @@ former_names:
   now: lkdecay_drug_effect
   models: 1
   step: short-stems
+- name: lkdecay_ks_cox2
+  now: lkdecay_ksyn_cox2
+  models: 1
+  step: partners
 gloss: canonical decay rate
 section: Paper-named mechanistic parameters

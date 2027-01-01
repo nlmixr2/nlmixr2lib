@@ -140,7 +140,13 @@ Faraj_2020_pyrazinamide <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_fast_nonm", "lk_slow_nonm", "lk_slow_fast", "lk_nonm_slow")
+  paper_specific_parameters <- c(
+    "lk_fast_nonm",
+    "lk_slow_nonm",
+    "lk_slow_fast",
+    "lk_nonm_slow",
+    "lk_fast_slow_time_slope"
+  )
 
   ini({
     # =========================================================================
@@ -190,7 +196,7 @@ Faraj_2020_pyrazinamide <- function() {
     lk_nonm_slow <- fixed(log(0.00123))
     label("Transfer rate from non- to slow-multiplying state kNS, from Clewe 2016 (1/day)") # Table 1: kNS = 0.00123 day^-1 (FIX); Eq. 2-3 and Text 3 confirm N->S
 
-    lkfslin <- fixed(log(0.00166))
+    lk_fast_slow_time_slope <- fixed(log(0.00166))
     label("Time-dependent slope of fast-to-slow transfer kFSlin, from Clewe 2016 (1/day^2)") # Table 1: kFSlin = 0.00166 day^-2 (FIX)
 
     lrbase_fast <- fixed(log(4.11))
@@ -277,7 +283,7 @@ Faraj_2020_pyrazinamide <- function() {
     k_slow_nonm <- exp(lk_slow_nonm)
     k_slow_fast <- exp(lk_slow_fast)
     k_nonm_slow <- exp(lk_nonm_slow)
-    kfslin <- exp(lkfslin)
+    k_fast_slow_time_slope <- exp(lk_fast_slow_time_slope)
     rbase_fast <- exp(lrbase_fast)
     rbase <- exp(lrbase)
     bmax <- exp(lbmax + etalbmax)
@@ -290,7 +296,7 @@ Faraj_2020_pyrazinamide <- function() {
     bact_total <- fast + slow + nonm + 1e-6
     growth <- kgrow * log(bmax / bact_total)
     if (growth < 0) growth <- 0
-    kfs <- kfslin * t / 24
+    k_fast_slow <- k_fast_slow_time_slope * t / 24
     sd_eff <- kkill_slow_multiplying * Cc
     if (sd_eff < 0) sd_eff <- 0
 
@@ -300,8 +306,8 @@ Faraj_2020_pyrazinamide <- function() {
 
     # 7. MTP PD ODE system (Eqs. 1-3, 5; Supplementary Text 3 divides day^-1
     #    rates by 24 to integrate on the hour time grid).
-    d/dt(fast) <- (fast * growth + k_slow_fast * slow - kfs * fast - k_fast_nonm * fast) / 24
-    d/dt(slow) <- (kfs * fast + k_nonm_slow * nonm - k_slow_nonm * slow - k_slow_fast * slow - sd_eff * slow) / 24
+    d/dt(fast) <- (fast * growth + k_slow_fast * slow - k_fast_slow * fast - k_fast_nonm * fast) / 24
+    d/dt(slow) <- (k_fast_slow * fast + k_nonm_slow * nonm - k_slow_nonm * slow - k_slow_fast * slow - sd_eff * slow) / 24
     d/dt(nonm) <- (k_slow_nonm * slow + k_fast_nonm * fast - k_nonm_slow * nonm) / 24
 
     # 8. Initial conditions and zero-order depot input duration.

@@ -60,9 +60,9 @@ table below collects them in one place for review.
 | `fdepot_dose50`                     | 4.3 mg/kg              | Table 1                      |
 | `lfrel` IIV anchor             | fixed at log(1)        | Table 1 IIV row              |
 | `ksyn_cox2_saline` (saline-only) | 0.21 COX-2/h           | Table 3 footnote a (p. 183)  |
-| `a_cox2` (gamma amplitude)     | 1.42                   | Table 3 'Experiment I and II' |
-| `pow_time_ks_cox2` (gamma shape)     | 1.3                    | Table 3                      |
-| `kdecay_ks_cox2` (gamma decay)      | 0.33 1/h               | Table 3                      |
+| `amplitude_ksyn_cox2` (gamma amplitude)     | 1.42                   | Table 3 'Experiment I and II' |
+| `pow_time_ksyn_cox2` (gamma shape)     | 1.3                    | Table 3                      |
+| `kdecay_ksyn_cox2` (gamma decay)      | 0.33 1/h               | Table 3                      |
 | `kd_cox2` (COX-2 degradation)  | 0.89 1/h               | Table 3                      |
 | `kd_drug` (KD)                 | 0.24 ug/mL             | Table 3                      |
 | `rbase_paw_latency` (baseline latency)       | 14.3 s                 | Table 3                      |
@@ -390,7 +390,7 @@ knitr::kable(
 - **CARRAGEENAN covariate.** Added as a new canonical entry in
   `data-raw/registers/covariates/` alongside this extraction. CARRAGEENAN
   = 1 selects the gamma-function synthesis rate
-  `ks_cox2(t) = A * t^alpha * exp(-beta * t)` (Eq. 3); CARRAGEENAN = 0 selects
+  `ksyn_cox2(t) = A * t^alpha * exp(-beta * t)` (Eq. 3); CARRAGEENAN = 0 selects
   the constant saline rate `ksyn_cox2_saline` (Table 3 footnote a). Both
   scenarios start at `cox2(0) = 0` per the explicit assumption in Methods,
   COX-2 model, paragraph 2.

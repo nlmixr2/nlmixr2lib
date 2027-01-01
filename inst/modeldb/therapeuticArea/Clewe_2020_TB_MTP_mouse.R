@@ -73,13 +73,19 @@ Clewe_2020_TB_MTP_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs", "lk_nbugs_sbugs")
+  paper_specific_parameters <- c(
+    "lk_fbugs_nbugs",
+    "lk_sbugs_fbugs",
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs",
+    "lk_fbugs_sbugs_time_slope"
+  )
 
   ini({
     lkgrow <- log(2.61529)
     label("Exponential growth rate of the fast-multiplying state kG (1/day)") # S3 NMcode THETA(1) = 2.61529; Table 2 kG (CFU + MPN) = 2.62, RSE 8
 
-    lkfslin <- log(0.316054)
+    lk_fbugs_sbugs_time_slope <- log(0.316054)
     label("Slope of the time-dependent F->S transfer rate kFSlin (1/day^2)") # S3 NMcode THETA(2) = 0.316054; Table 2 kFSLin (CFU + MPN) = 0.316, RSE 22
 
     lk_fbugs_nbugs <- log(1.74671)
@@ -113,7 +119,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
 
   model({
     kgrow <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
+    k_fbugs_sbugs_time_slope <- exp(lk_fbugs_sbugs_time_slope)
     k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
     k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
     k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
@@ -126,12 +132,12 @@ Clewe_2020_TB_MTP_mouse <- function() {
     nbugs(0) <- 0.00001
 
     # Linearly time-dependent F->S transfer, time in days since infection.
-    kfs <- kfslin * t
+    k_fbugs_sbugs <- k_fbugs_sbugs_time_slope * t
 
     # Eqs. 9-11 as coded in S3 NMcode: exponential growth of F
     # (GROWTHFUNC = KG); no N->F transfer.
-    d/dt(fbugs) <- fbugs * kgrow + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(fbugs) <- fbugs * kgrow + k_sbugs_fbugs * sbugs - k_fbugs_sbugs * fbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- k_fbugs_sbugs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
     d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     log_cfu <- log(fbugs + sbugs)

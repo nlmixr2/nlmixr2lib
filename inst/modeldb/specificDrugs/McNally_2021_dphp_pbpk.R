@@ -178,7 +178,7 @@ McNally_2021_dphp_pbpk <- function() {
     "gipermlymph",
     "gutswitch",
     "incub_vol",
-    "k1lymph",
+    "k_lymph_venous",
     "kemax",
     "kemin",
     "lymphswitch",
@@ -354,7 +354,7 @@ McNally_2021_dphp_pbpk <- function() {
     label("DPHP absorption rate from stomach, lymphatic route (1/h)") # Table 3 / MCSim BELLYPERMlymph
     gipermlymph <- fixed(5.1)
     label("DPHP absorption rate from GI tract, lymphatic route (1/h)") # Table 3 / MCSim GIPERMlymph
-    k1lymph <- fixed(0.2)
+    k_lymph_venous <- fixed(0.2)
     label("DPHP transfer rate from lymph into venous blood (1/h)") # Table 3 / MCSim K1Lymph
     kemax <- fixed(10.2)
     label("Maximum gastric emptying rate (1/h)") # Table 3 / MCSim KEMAX
@@ -541,11 +541,11 @@ McNally_2021_dphp_pbpk <- function() {
     d/dt(Aspd) <- Qspd * (CA_DPHP - CVspd)
     d/dt(ARBC_DPHP) <- rRBC_DPHP
     d/dt(Aplasm_DPHP) <- QCMC * (CV - CA_DPHP) - rRBC_DPHP +
-      lymphswitch * Alymph * k1lymph
+      lymphswitch * Alymph * k_lymph_venous
     d/dt(ABellylymph) <- -(GPER * ABellylymph) - (bellypermlymph * ABellylymph)
     d/dt(AGiTractlymph) <- (GPER * ABellylymph) - (gipermlymph * AGiTractlymph)
     d/dt(Alymph) <- (bellypermlymph * ABellylymph) + (gipermlymph * AGiTractlymph) -
-      lymphswitch * Alymph * k1lymph
+      lymphswitch * Alymph * k_lymph_venous
     d/dt(ABowel) <- lymphswitch * k_gut_bowel_dphp * Agu2
 
     # =====================================================================

@@ -125,7 +125,7 @@ consolidate the provenance of all equations and parameters.
 | `lk_slow_nonm` (`kSN`) | `fixed(log(0.186))` 1/day | Table 1; Supp. Text 3 & 4 |
 | `lk_slow_fast` (`kSF`) | `fixed(log(0.0145))` 1/day | Table 1; Supp. Text 3 & 4 |
 | `lk_nonm_slow` (`kNS`) | `fixed(log(0.00123))` 1/day | Table 1; Supp. Text 3 & 4 (`N -> S`) |
-| `lkfslin` (`kFSlin`) | `fixed(log(0.00166))` 1/day^2 | Table 1; Supp. Text 3 & 4 |
+| `lk_fast_slow_time_slope` (`kFSlin`) | `fixed(log(0.00166))` 1/day^2 | Table 1; Supp. Text 3 & 4 |
 | `lrbase_fast` (`F0`) | `fixed(log(4.11))` CFU/mL | Table 1 (Supp. Text 3 & 4 use `4.1`) |
 | `lrbase` (`S0`) | `fixed(log(9770))` CFU/mL | Table 1; Supp. Text 3 & 4 |
 

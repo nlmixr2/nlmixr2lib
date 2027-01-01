@@ -266,5 +266,13 @@ former_names:
   now: lkel_ntp
   models: 1
   step: not-absorption
+- name: lk0e_h
+  now: lkel_tumor_human
+  models: 1
+  step: partners
+- name: lk0e_x
+  now: lkel_tumor_mouse
+  models: 1
+  step: partners
 gloss: canonical log-transformed elimination rate constant (K-PD)
 section: Log-transformed structural PK parameters

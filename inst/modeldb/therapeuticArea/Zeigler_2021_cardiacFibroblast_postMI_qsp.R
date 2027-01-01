@@ -351,8 +351,8 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     "fibro_base",
     "fibro_start",
     "fibro_end",
-    "kd2_mmp",
-    "kd3_mmp",
+    "k_rise_mmp_activity",
+    "k_fall_mmp_activity",
     "kdt_start",
     "kdt_flat",
     "col_af0",
@@ -1314,8 +1314,8 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     fibro_start <- fixed(0.581757508342603) ; label("Day post-MI at which fibroblast density starts rising (day)") # MISimODE.m: days(72) of linspace(-7,89,900) = -7 + 71*96/899
     fibro_end <- fixed(7.94994438264739) ; label("Day post-MI at which fibroblast density reaches 1 (day)") # MISimODE.m: days(141) of linspace(-7,89,900) = -7 + 140*96/899
     rbase_mmp_activity <- fixed(0.2) ; label("Baseline (minimum) relative MMP activity (unitless)") # MISimODE.m kd0 = 0.2
-    kd2_mmp <- fixed(0.5592) ; label("Rise rate constant of the idealized MMP activity curve (1/day)") # MISimODE.m kd2 = 0.0466*24/2
-    kd3_mmp <- fixed(0.10368) ; label("Fall rate constant of the idealized MMP activity curve (1/day)") # MISimODE.m kd3 = 0.00432*24
+    k_rise_mmp_activity <- fixed(0.5592) ; label("Rise rate constant of the idealized MMP activity curve (1/day)") # MISimODE.m kd2 = 0.0466*24/2
+    k_fall_mmp_activity <- fixed(0.10368) ; label("Fall rate constant of the idealized MMP activity curve (1/day)") # MISimODE.m kd3 = 0.00432*24
     kdt_start <- fixed(0.474972191323693) ; label("Day post-MI from which the MMP activity curve applies (day)") # MISimODE.m: kdt uses days(71:end); days(71) = -7 + 70*96/899
     kdt_flat <- fixed(0.368186874304783) ; label("Last day post-MI at the baseline MMP activity kd0 (day)") # MISimODE.m: kdt(1:70) = kd0; days(70) = -7 + 69*96/899
     col_af0 <- fixed(3) ; label("Collagen area fraction at the start of the simulation, day -7 (%)") # MISimODE.m ode45(..., 3.0, ...)
@@ -2194,12 +2194,12 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     fibro <- fibro_base
     if (tday > fibro_start) fibro <- fibro_base + (1 - fibro_base) * (tday - fibro_start) / (fibro_end - fibro_start)
     if (tday >= fibro_end) fibro <- 1
-    tpd <- log(kd2_mmp / kd3_mmp) / (kd2_mmp - kd3_mmp)
-    kd1_mmp <- (1 - rbase_mmp_activity) / (exp(-kd3_mmp * tpd) - exp(-kd2_mmp * tpd))
-    kdtStart <- rbase_mmp_activity + kd1_mmp * (exp(-kd3_mmp * kdt_start) - exp(-kd2_mmp * kdt_start))
+    tpd <- log(k_rise_mmp_activity / k_fall_mmp_activity) / (k_rise_mmp_activity - k_fall_mmp_activity)
+    scale_mmp_activity <- (1 - rbase_mmp_activity) / (exp(-k_fall_mmp_activity * tpd) - exp(-k_rise_mmp_activity * tpd))
+    kdtStart <- rbase_mmp_activity + scale_mmp_activity * (exp(-k_fall_mmp_activity * kdt_start) - exp(-k_rise_mmp_activity * kdt_start))
     kdt <- rbase_mmp_activity
     if (tday > kdt_flat) kdt <- rbase_mmp_activity + (tday - kdt_flat) * (kdtStart - rbase_mmp_activity) / (kdt_start - kdt_flat)
-    if (tday >= kdt_start) kdt <- rbase_mmp_activity + kd1_mmp * (exp(-kd3_mmp * tday) - exp(-kd2_mmp * tday))
+    if (tday >= kdt_start) kdt <- rbase_mmp_activity + scale_mmp_activity * (exp(-k_fall_mmp_activity * tday) - exp(-k_rise_mmp_activity * tday))
     d/dt(collagenAF) <- (kgen_col * kgt * fibro - kdeg_col * kdt * collagenAF) / 24
     collagenAF(0) <- col_af0
     collagenAreaFraction <- min(collagenAF, col_af_cap)
