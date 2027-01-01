@@ -691,7 +691,26 @@ good short name is used only for the quantity it is registered as:
 | `kdar`, `kpin`, `kbm` | `kdecay_dar`, `kprod_precursor`, `k_central_gallbladder` |
 | `clgi`, `velf`, `dge` | `cl_glucose_insulin_dependent`, `v_elf`, `dur_gallbladder_emptying` |
 | `haz0` | `haz_base`, `haz_base_<event>` |
+| `lam_haz`; `alfa_haz`, `gam_haz`, `shape_haz`; `time_haz`; `gomp_haz` | `haz_rate`; `haz_shape` (Weibull or log-logistic, the label says which); `haz_time`; `haz_gompertz` |
+| `psimin`, `psimax` | `kgrow_net_min`, `kgrow_net_max` (Regoes net growth rates) |
 | `ka` that is not absorption, `kel` that is an onset rate, `kin` / `kout` that are not turnover production and loss | the process name (`kdec`, `konset`, `kint_<x>`), except that a model solved with `linCmt()` keeps the names it reads |
+
+**`ka` is absorption and nothing else.** `lka` is the first-order rate constant
+from the dosing site into the central (sampled) compartment. Use it when the
+dose is extravascular, including two cases that look like something else: a
+metabolite-only model whose input lumps absorption of the parent with formation
+of the metabolite, and first-order release from a long-acting depot or implant
+straight into the central compartment. Otherwise name the process:
+
+| The rate constant is | Name |
+|---|---|
+| conversion of an intravenous prodrug or parent to the modelled drug | `lkmet_<from>_<to>` (`lkmet_fosphenytoin_phenytoin`) |
+| payload deconjugation from an antibody-drug conjugate | `lkdec` |
+| release that lands somewhere other than the central compartment (tear film, tumour, a cumulative-release state), or release of an endogenous substance | `lkrel`, `lkrel_<x>` |
+| gastric or crop emptying, dissolution | `lk_gastric_emptying`, `kdissolution_<drug>` |
+| transfer from a dosing depot into a site that is not central | `lk_depot_<site>` (`lk_depot_csf`) |
+| the additive term of `ka = value + CL/V` | `lka_minus_kel`; the model's `ka` stays the absorption rate |
+| an activation or association constant in a QSP model | `kact_<x>` (a rate), `ec50_<x>` or `kactivation_<x>` (a concentration), `kon_<x>` |
 
 The `lnn` / `nn_fix` form is reserved for Wang & co-authors'
 sigmoidicity exponent in specific BDE / morphine-like models and is a
