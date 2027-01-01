@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bauer 2018 [11C]erlotinib hepatic PET (`Bauer_2018_erlotinib`) and in vitro A431-OATP2B1 uptake (`Bauer_2018_erlotinib_oatp2b1_invitro`) models ([doi:10.1002/cpt.888](https://doi.org/10.1002/cpt.888)) -- healthy adult volunteers and A431-OATP2B1 cells.
+- Add van den Brink 2018 quinpirole ([doi:10.1111/bph.14452](https://doi.org/10.1111/bph.14452)) — neuroendocrine (ACTH, GH, prolactin, TSH) multi-biomarker PK/PD in male Wistar rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

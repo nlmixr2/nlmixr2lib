@@ -12834,6 +12834,8 @@ navbar:
         href: articles/Michels_2019_quinine.html
       - text: "Quinine rat (Sheng 2016)"
         href: articles/Sheng_2016_quinine_rat.html
+      - text: "Quinpirole rat (vandenBrink 2018)"
+        href: articles/vandenBrink_2018_quinpirole_neuroendocrine.html
       - text: "Quinpirole rat brain (vandenBrink 2019)"
         href: articles/vandenBrink_2019_quinpirole_rat.html
       - text: "Quinpirole rat plasma (vandenBrink 2019)"
@@ -23328,6 +23330,7 @@ articles:
   - articles/vandenBerg_2025_genericMab
   - articles/vandenBerg_2025_natalizumab
   - articles/vandenBerg_2026_polymyxinB
+  - articles/vandenBrink_2018_quinpirole_neuroendocrine
   - articles/vandenBrink_2019_quinpirole_rat
   - articles/vandenHaak_2023_nivolumab
   - articles/vandenHeuvel_2026_oxaliplatin

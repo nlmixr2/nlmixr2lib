@@ -1,0 +1,21 @@
+names:
+- tsh
+role: Plasma / serum thyroid-stimulating hormone (thyrotropin, TSH) concentration,
+  the PD output of an anterior-pituitary release model (endocrinology). A turnover
+  (indirect-response) state whose release rate is modulated by a drug effect, carried
+  as a directly observed concentration biomarker.
+source_aliases:
+- alias: TSH
+  note: '`TSH` -- van den Brink 2018 Table 2, Table 3 and Table S1 (plasma, turnover
+    model with inhibition of kREL by brain ECF quinpirole).'
+  from: bullet
+example_models:
+- vandenBrink_2018_quinpirole_rat.R
+notes: The directly observed TSH concentration biomarker anticipated by the `tsh_serum`
+  entry ('Distinct from `tsh` should a future model carry TSH as a directly observed
+  concentration biomarker rather than an amount state'). Distinct from `tsh_serum`,
+  which is the HPT-axis amount state (zero-order production and first-order turnover
+  modulated by serum T4). Sibling of `adrenocorticotropic_hormone`, `growth_hormone`
+  and `prolactin`, the other anterior-pituitary hormone concentration outputs.
+gloss: canonical plasma thyrotropin concentration output
+section: Paper-specific PD-endpoint output states
