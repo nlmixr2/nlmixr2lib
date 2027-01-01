@@ -26,6 +26,7 @@ example_models:
 - Toshimoto_2017_irinotecan_pbpk.R
 - Zhang_2026_imatinib.R
 - Vora_2021_oxypurinol.R
+- Yamamoto_2018_axitinib.R
 notes: 'Distinct from `SNP_ABCG2_RS4148157` in two ways: (a) a different SNP (rs2231142
   is the well-characterised coding Q141K variant in exon 5, whereas rs4148157 is an
   intronic variant in intron 11 that is in strong linkage disequilibrium with rs2231142

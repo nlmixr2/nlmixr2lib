@@ -33,7 +33,8 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add White 2018 P. vivax and P. falciparum single-genotype infection dynamics (no drug; `White_2018_vivax_png`, `White_2018_vivax_thailand`, `White_2018_falciparum_png`, `White_2018_falciparum_thailand`; [doi:10.1186/s12936-018-2318-1](https://doi.org/10.1186/s12936-018-2318-1)) -- children in Papua New Guinea and residents of western Thailand followed in longitudinal genotyping cohorts.
+- Add Yamamoto 2018 axitinib ([doi:10.18632/oncotarget.24715](https://doi.org/10.18632/oncotarget.24715)) -- Japanese adults with advanced renal cell carcinoma; a pharmacogenetics-based log-linear regression predicting steady-state AUC from six germline genotypes and daily dose.
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - Add Jeon 2016 rocuronium + cisatracurium neuromuscular-block interaction surfaces ([doi:10.4097/kjae.2016.69.4.341](https://doi.org/10.4097/kjae.2016.69.4.341)) -- Greco and Minto response-surface models for the T1% and TOF-ratio endpoints (four model files) in adult surgical patients.

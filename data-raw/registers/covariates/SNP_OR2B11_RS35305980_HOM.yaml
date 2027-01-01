@@ -1,0 +1,23 @@
+names:
+- SNP_OR2B11_RS35305980_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the homozygous-deletion stratum of the *OR2B11*
+  23delT single-nucleotide deletion polymorphism (rs35305980; a single-base deletion
+  in *OR2B11*, Olfactory Receptor Family 2 Subfamily B Member 11). 1 = subject carries
+  two deletion alleles (the G/G stratum in Yamamoto 2018 Figure 2A); 0 = otherwise
+  (the union of the GA/GA non-deletion homozygotes and the GA/G heterozygotes, the
+  latter flagged by the paired `SNP_OR2B11_RS35305980_HET`). Time-fixed per subject
+  (germline genotype).
+reference_category: 0 (GA/GA non-deletion homozygote, when paired with `SNP_OR2B11_RS35305980_HET`
+  = 0).
+example_models:
+- Yamamoto_2018_axitinib.R
+notes: 'Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, paired with `SNP_OR2B11_RS35305980_HET`;
+  see that entry''s Notes for the Figure 2A GA/GA, GA/G, G/G genotype-label convention
+  and the gene background. The two indicators encode the three-level germline genotype
+  with the GA/GA non-deletion homozygote as the implicit reference (both indicators
+  = 0).'
+gloss: canonical for OR2B11 23delT (rs35305980) homozygous-deletion indicator
+section: Pharmacogenomic SNPs

@@ -1394,6 +1394,8 @@ navbar:
         href: articles/Garrett_2014_axitinib.html
       - text: "Axitinib (Rini 2013)"
         href: articles/Rini_2013_axitinib.html
+      - text: "Axitinib (Yamamoto 2018)"
+        href: articles/Yamamoto_2018_axitinib.html
       - text: "Axitinib biomarkers sld (Schindler 2017)"
         href: articles/Schindler_2017_axitinib.html
       - text: "Axitinib dbp (Schindler 2017)"
@@ -22805,6 +22807,7 @@ articles:
   - articles/Yamaguchi_2026_s531011
   - articles/Yamamoto_2017_cns_pbpk_rat
   - articles/Yamamoto_2017b_cns_distribution
+  - articles/Yamamoto_2018_axitinib
   - articles/Yamamoto_2023_tominersen
   - articles/Yamashita_2013_rifampicin_cyp3a4_ddi
   - articles/Yamazaki_2008_crizotinib_mouse
