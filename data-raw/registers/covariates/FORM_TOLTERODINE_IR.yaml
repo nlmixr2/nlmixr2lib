@@ -1,0 +1,23 @@
+names:
+- FORM_TOLTERODINE_IR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject dosed with the immediate-release (IR) tolterodine tartrate
+  tablet (Detrol), taken twice daily; 0 = subject dosed with the once-daily prolonged-release
+  (MR / PR) capsule (Detrol LA). Time-fixed per subject.
+reference_category: 0 (prolonged-release capsule).
+source_aliases:
+- alias: IR
+  note: '`IR` (with its complement `PR` = 1 - IR, which switches the absorption lag
+    time on) -- covariate equations of the pooled pediatric model in the FDA clinical
+    pharmacology review of NDA 21-228 / 20-771 (review p. 60).'
+  from: bullet
+example_models:
+- FDA_2004_tolterodine_pooled.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. In the founding
+  analysis formulation was confounded with age (IR in 5-10-year-olds, Study 044; MR in
+  11-15-year-olds, Study 018), so the IR effects also carry the age difference; the
+  model centres the indicator on the pooled IR fraction 0.52.
+gloss: canonical for immediate-release vs prolonged-release tolterodine indicator
+section: Formulation / assay / study
