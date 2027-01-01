@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lundgren 2022 AAV-FVIII gene therapy ([doi:10.1182/bloodadvances.2021006359](https://doi.org/10.1182/bloodadvances.2021006359)) — four logistic exposure-response models for anti-FVIII inhibitor incidence in FVIII-naive hemophilia A mice.
+- Add Muliaditan 2022 rifampicin and bedaquiline ([doi:10.1111/bph.15688](https://doi.org/10.1111/bph.15688)) -- BALB/c mice infected with M. tuberculosis H37Rv.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

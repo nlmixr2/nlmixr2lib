@@ -1628,6 +1628,8 @@ navbar:
         href: articles/Svensson_2014_bedaquiline_arv.html
       - text: "Bedaquiline mouse (Ernest 2023)"
         href: articles/Ernest_2023_tuberculosis_eba.html
+      - text: "Bedaquiline mouse (Muliaditan 2022)"
+        href: articles/Muliaditan_2022_rifampicin_bedaquiline_mouse.html
       - text: "Bedaquiline mouse (Ngara 2025)"
         href: articles/Ngara_2025_btz043_bpal_mouse.html
       - text: "Bedaquiline mouse pbpk (Karakitsios 2025)"
@@ -13390,6 +13392,8 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Rifampicin mouse (Ernest 2023)"
         href: articles/Ernest_2023_tuberculosis_eba.html
+      - text: "Rifampicin mouse (Muliaditan 2022)"
+        href: articles/Muliaditan_2022_rifampicin_bedaquiline_mouse.html
       - text: "Rifampicin mouse (VanDenBerg 2025)"
         href: articles/VanDenBerg_2025_rifampicin.html
       - text: "Rifampicin mouse pbpk (Karakitsios 2024)"
@@ -21009,7 +21013,7 @@ articles:
   - articles/Mulder_2025_ribavirin
   - articles/Mulders_2026_infliximab
   - articles/Mulford_2026_vonoprazan
-  - articles/Muliaditan_2022_mab_target_engagement
+  - articles/Muliaditan_2022_rifampicin_bedaquiline_mouse
   - articles/Muliaditan_2025_mab_mpbpk
   - articles/Mulla_2005_vancomycin
   - articles/Mullauer_2012_verapamil
