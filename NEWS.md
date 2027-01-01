@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 1996 (NDA 020471 ORIG-1) zileuton population PK and ex vivo LTB4-inhibition models (`FDA_1996_zileuton_hv`, `FDA_1996_zileuton_m90460`, `FDA_1996_zileuton_ltb4_hv`, `FDA_1996_zileuton_ltb4_m90460`, `FDA_1996_zileuton_ltb4_m91685`; [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/97/020471Orig1s000rev.pdf)) -- healthy adult men and adults with moderate asthma.
+- Add FDA 2010 (sNDA 21-286 S-018) olmesartan sponsor population PK (`FDA_2010_olmesartan`) and linear SBP exposure-response (`FDA_2010_olmesartan_sbp`) models ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021286_Olmesartan_Clinpharm_BPCA.pdf)) -- hypertensive children aged 1 to < 17 years.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
