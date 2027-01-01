@@ -12578,6 +12578,8 @@ navbar:
         href: articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk.html
       - text: "Pyronaridine human (Kang 2024)"
         href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
+      - text: "Pyronaridine piperaquine QTcF (Felices 2025)"
+        href: articles/Felices_2025_pyronaridine_piperaquine.html
       - text: "Pyronaridine rat (Kang 2024)"
         href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
       - text: "Pyrotinib (Zhu 2024)"
@@ -18611,7 +18613,7 @@ articles:
   - articles/Feillet_2008_sapropterin
   - articles/Feldmuller_2025_zabedosertib
   - articles/FeleParanj_2024_lu177psma_pbpk
-  - articles/FelixGarza_2017_psoriasis_bluelight_qsp
+  - articles/Felices_2025_pyronaridine_piperaquine
   - articles/Felix_2025_enrofloxacin_chicken
   - articles/Felmlee_2010_ghb_rat
   - articles/Felton_2014_piperacillin
