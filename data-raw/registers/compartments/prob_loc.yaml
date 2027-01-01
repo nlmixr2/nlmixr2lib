@@ -1,0 +1,20 @@
+names:
+- prob_loc
+role: 'Probability (0..1) of loss of consciousness (LOC) in a sigmoid-Emax (logistic)
+  pharmacodynamic model driven by an anesthetic/sedative effect-site concentration,
+  evaluated once per record. P(LOC) INCREASES with effect-site concentration (P = Ce^gamma
+  / (Ce50^gamma + Ce^gamma), P = 0.5 at Ce = Ce50), so it is the complement of the recovery-of-consciousness
+  endpoint `prob_roc`: the same algebraic family with the opposite monotonicity, naming
+  loss rather than recovery of consciousness.'
+example_models: Jun_2021_propofol.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Well-formed,
+  shape-validated member of the `prob_<endpoint>` output family founded by `prob_roc`
+  (`conv$probOutputRegex`). Static (no time dimension): a landmark probability evaluated
+  per record from the effect-site concentration and arm-specific parameters, not a state
+  evolving under an ODE. Distinct from `prob_roc`, which rises as the drug WASHES OUT
+  (recovery of consciousness); `prob_loc` rises as the drug accumulates (induction of
+  anesthesia). The founding model exposes it with a small placeholder residual so the
+  nlmixr2 observation machinery accepts the model; the source analysis uses an exact
+  Bernoulli likelihood and estimates no residual error.'
+gloss: canonical loss-of-consciousness logistic PD probability output
+section: Paper-specific PD-endpoint output states

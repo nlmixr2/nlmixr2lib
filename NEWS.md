@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Correia 2021 gemcitabine + itraconazole and 5-fluorouracil + itraconazole cell-growth-inhibition PK/PD models ([doi:10.3390/molecules26144257](https://doi.org/10.3390/molecules26144257)) -- human plasma PK coupled to an in-vitro A549 lung-carcinoma PD readout.
+- Add Jun 2021 propofol probability-of-loss-of-consciousness model ([doi:10.1371/journal.pone.0254520](https://doi.org/10.1371/journal.pone.0254520)) -- three arms of surgical patients (normal kidney function, end-stage kidney disease, and ESKD with a cervical epidural block), each with its own effect-site Ce50 and a shared Hill exponent (founds the `STUDYARM_` within-trial arm-indicator covariate family and the `prob_loc` output).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

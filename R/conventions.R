@@ -755,13 +755,15 @@
   # `stratum-level` entries of that register, a level is the lower-cased
   # remainder of a registered indicator covariate in one of these families
   # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`,
-  # CONMED_AZITHROMYCIN -> `azithromycin`), so a ratified tumour type, route,
-  # study or comedication is a level without a second entry.
+  # CONMED_AZITHROMYCIN -> `azithromycin`, STUDYARM_ESKD -> `eskd`), so a
+  # ratified tumour type, route, study, comedication or trial arm is a level
+  # without a second entry.
   stratumCovariateFamilies = c(
     route = "ROUTE_",
     tumour = "TUMTP_",
     study = "STUDY_",
-    comedication = "CONMED_"
+    comedication = "CONMED_",
+    studyarm = "STUDYARM_"
   ),
   # Levels that are indices rather than names: paper-local studies `study1`,
   # `study34`, `study2b`, pooled phases `phase1`, `phase12`, the latent
