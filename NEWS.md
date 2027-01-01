@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vaddady 2024 quizartinib concentration-QTcF ([doi:10.1111/cts.70065](https://doi.org/10.1111/cts.70065)) -- adults with newly diagnosed FLT3-ITD-positive acute myeloid leukemia.
+- Add Kuznetsov 2024 225Ac-DOTA-daratumumab ([doi:10.1158/2767-9764.CRC-24-0306](https://doi.org/10.1158/2767-9764.CRC-24-0306)) -- NSG mice with disseminated human MM.1S multiple myeloma xenografts.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

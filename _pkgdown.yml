@@ -190,6 +190,10 @@ navbar:
         href: articles/Wang_2022_abrocitinib_QTc.html
       - text: "Abrocitinib platelets (Wojciechowski 2022)"
         href: articles/Wojciechowski_2022_abrocitinib_platelets.html
+      - text: "Ac225dotadaratumumab hetero mouse qsp (Kuznetsov 2024)"
+        href: articles/Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp.html
+      - text: "Ac225dotadaratumumab mouse qsp (Kuznetsov 2024)"
+        href: articles/Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp.html
       - text: "Acalabrutinib (Edlund 2022)"
         href: articles/Edlund_2022_acalabrutinib.html
       - text: "Acalabrutinib (Yao 2025)"
@@ -19787,7 +19791,7 @@ articles:
   - articles/Kushwah_2021_rivaroxaban
   - articles/Kuti_2019_tigecycline
   - articles/Kutumova_2024_albuminNanoparticles
-  - articles/Kvitne_2022_midazolam
+  - articles/Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp
   - articles/Kvitne_2023_midazolam
   - articles/Kwak_2024_adamts13_mdtcs
   - articles/Kwak_2025_mg1113
