@@ -1,0 +1,318 @@
+---
+title: "Meropenem continuous infusion (Liu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem continuous infusion (Liu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Liu_2022_meropenem"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Liu_2022_meropenem"))$description`
+* Source: PAGE 30 (2022) abstract 10210
+  (<https://www.page-meeting.org/?abstract=10210>). The conference abstract
+  is the only source; no journal article reports this fit.
+
+The abstract compares two estimation tools, nlmixr and Monolix 2021R1, on the
+same data: a one-compartment model with linear elimination and a proportional
+residual error, fitted to steady-state concentrations of meropenem given as a
+24 h continuous infusion. The packaged model uses the nlmixr estimates, which
+the authors judged closer to the literature; the Monolix estimates are shown
+alongside below.
+
+The same group later published a larger analysis of continuous-infusion
+meropenem in onco-haematological patients, packaged as
+`modellib("Liu_2026_meropenem")`. That model differs from this one in two
+ways: its clearance rises exponentially with CKD-EPI eGFR (4.99 L/h at
+eGFR = 0) where this abstract retained no covariate (12.30 L/h for everyone),
+and it adds an indirect-response model for C-reactive protein that the
+abstract does not have.
+
+# Population
+
+76 adult onco-haematological patients with febrile neutropenia, treated with
+24 h continuous-infusion meropenem at the Division of Hematology of IRCCS
+Azienda Ospedaliero Universitaria di Bologna between January 2021 and
+February 2022 (retrospective). Because of the drug's limited stability in
+solution, each aqueous solution was reconstituted every 6 h and infused over
+6 h. Meropenem steady-state concentrations (Css) were measured for
+therapeutic drug monitoring; 111 Css values entered the model.
+
+Per the abstract Results: 52 males (68.4%); median (range) age 62 (17-83)
+years, height 1.70 (1.48-1.95) m, weight 71 (45-107) kg, and CKD-EPI
+creatinine clearance 103 (16-211.9) mL/min/1.73 m^2. Daily doses are not
+reported. The same information is in
+`readModelDb("Liu_2022_meropenem")$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, linear elimination, IV infusion | n/a | Abstract Methods ("a 1-compartmental model with linear elimination was chosen") |
+| `lcl` (CL) | 12.30 L/h (nlmixr); Monolix 12.45 L/h | Abstract Results, paragraph 2 |
+| `lvc` (V) | 28.5 L (nlmixr); Monolix 13.82 L | Abstract Results, paragraph 2 |
+| `etalcl` | omega^2 = log(1 + 0.907^2) = 0.6003 (nlmixr CV 90.7%); Monolix CV 72.5% | Abstract Results, paragraph 2 |
+| `etalvc` | omega^2 = log(1 + 0.471^2) = 0.2004 (nlmixr CV 47.1%); Monolix CV 940% | Abstract Results, paragraph 2 |
+| `propSd` | fixed to 0 (magnitude not reported) | Abstract Methods ("A proportional error model was used") |
+| Covariates | none retained | Abstract Results, paragraph 3 |
+
+# Typical-value simulation
+
+The dose is not reported, so the simulations use 1 g every 6 h, each infused
+over 6 h (4 g/day as an uninterrupted infusion), for 72 h. This dose is an
+illustration only.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Liu_2022_meropenem"))
+# The Monolix parameter set from the same abstract, for comparison only.
+mod_mlx <- rxode2::ini(mod, lcl = log(12.45), lvc = log(13.82))
+
+dose_mg <- 1000
+tau <- 6
+n_dose <- 12
+obs_times <- seq(0, n_dose * tau, by = 0.25)
+
+make_events <- function(ids) {
+  dose_rows <- data.frame(
+    id = rep(ids, each = 1),
+    time = 0,
+    amt = dose_mg,
+    rate = dose_mg / tau,
+    ii = tau,
+    addl = n_dose - 1,
+    evid = 1,
+    cmt = "central"
+  )
+  obs_rows <- expand.grid(id = ids, time = obs_times)
+  obs_rows$amt <- 0
+  obs_rows$rate <- 0
+  obs_rows$ii <- 0
+  obs_rows$addl <- 0
+  obs_rows$evid <- 0
+  obs_rows$cmt <- "central"
+  out <- rbind(dose_rows, obs_rows[, names(dose_rows)])
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+ev_typ <- make_events(1L)
+sim_typ <- rbind(
+  data.frame(
+    as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ)),
+    estimates = "nlmixr (packaged)"
+  ),
+  data.frame(
+    as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_mlx), events = ev_typ)),
+    estimates = "Monolix"
+  )
+)
+stopifnot(!anyNA(sim_typ$Cc))
+```
+
+During an uninterrupted zero-order infusion at rate R0, a one-compartment
+model has the closed form C(t) = R0 / CL x (1 - exp(-CL / V x t)). The solve
+uses the same parameters as the closed form, so the two may differ only by
+numerical error, and a tight bound is the right check.
+
+```{r closed-form}
+closed_form <- function(time, cl, v) {
+  (dose_mg / tau) / cl * (1 - exp(-cl / v * time))
+}
+chk <- sim_typ |>
+  mutate(
+    cl = ifelse(estimates == "Monolix", 12.45, 12.30),
+    v = ifelse(estimates == "Monolix", 13.82, 28.5),
+    Cc_closed = closed_form(time, cl, v)
+  )
+stopifnot(max(abs(chk$Cc - chk$Cc_closed)) < 1e-3)
+
+css_tab <- chk |>
+  group_by(estimates) |>
+  summarise(
+    cl = first(cl),
+    v = first(v),
+    css = (dose_mg / tau) / first(cl),
+    sim_css_72h = Cc[time == max(time)],
+    t_half = log(2) * first(v) / first(cl),
+    t90 = log(10) * first(v) / first(cl),
+    .groups = "drop"
+  )
+stopifnot(all(abs(css_tab$sim_css_72h / css_tab$css - 1) < 1e-4))
+
+css_tab |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  rename(
+    "Estimates" = estimates,
+    "CL (L/h)" = cl,
+    "V (L)" = v,
+    "Css closed form (mg/L)" = css,
+    "Simulated C at 72 h (mg/L)" = sim_css_72h,
+    "t1/2 (h)" = t_half,
+    "Time to 90% Css (h)" = t90
+  ) |>
+  knitr::kable()
+```
+
+The two parameter sets predict almost the same steady-state concentration,
+since Css depends only on CL, and differ in how fast it is reached, since the
+approach depends on V. With Css-only data V is barely identifiable, which is
+the limitation the authors point out.
+
+```{r typical-plot}
+ggplot(sim_typ |> filter(time <= 24), aes(time, Cc, colour = estimates)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time since start of infusion (h)",
+    y = "Meropenem concentration (mg/L)",
+    colour = "Parameter set",
+    title = "Typical approach to steady state, 4 g/day continuous infusion"
+  ) +
+  theme_bw()
+```
+
+# Stochastic simulation
+
+200 virtual patients receive the same regimen, with the packaged IIV. No
+covariates enter the model, so the cohort needs no demographic columns. The
+residual error is fixed to zero (see Errata), so the simulated concentrations
+are individual predictions.
+
+```{r vpc}
+rxode2::rxSetSeed(10210)
+n_sub <- 200
+ev_vpc <- make_events(seq_len(n_sub))
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, events = ev_vpc))
+stopifnot(!anyNA(sim_vpc$Cc))
+stopifnot(all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc)))
+
+vpc_sum <- sim_vpc |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = quantile(Cc, 0.50),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  labs(
+    x = "Time since start of infusion (h)",
+    y = "Meropenem concentration (mg/L)",
+    title = "Simulated median and 90% interval, 4 g/day continuous infusion"
+  ) +
+  theme_bw()
+```
+
+At steady state each subject's concentration is R0 / CL_i, and the median of
+a log-normal CL is its typical value, so the cohort median of Css sits near
+(1000 / 6) / 12.30 = 13.55 mg/L. The check is on the centre of the
+distribution, which a mis-transcribed clearance would move by far more than
+sampling noise does (the standard error of the median of log Css here is
+about 7%).
+
+```{r css-check}
+css_ind <- sim_vpc |> filter(time == max(time))
+css_typ <- (dose_mg / tau) / 12.30
+stopifnot(abs(median(css_ind$Cc) / css_typ - 1) < 0.25)
+quantile(css_ind$Cc, c(0.05, 0.25, 0.5, 0.75, 0.95))
+```
+
+# PKNCA validation
+
+NCA over the last 24 h (48-72 h, steady state) of the typical-value solves,
+grouped by parameter set. At steady state the 24 h AUC equals the daily dose
+divided by CL, and Cav equals Css. The linear trapezoidal rule is used because
+the profile is a flat plateau.
+
+```{r pknca}
+nca_conc <- sim_typ |>
+  filter(time >= 48) |>
+  mutate(id = 1L) |>
+  select(id, time, Cc, estimates)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | estimates + id)
+intervals <- data.frame(
+  start = 48,
+  end = 72,
+  auclast = TRUE,
+  cav = TRUE,
+  cmax = TRUE,
+  cmin = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+)
+nca_res <- as.data.frame(PKNCA::pk.nca(nca_data))
+
+nca_wide <- nca_res |>
+  select(estimates, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(css_tab |> select(estimates, cl, css), by = "estimates") |>
+  mutate(auc_expected = 4 * dose_mg / cl)
+
+stopifnot(
+  all(abs(nca_wide$auclast / nca_wide$auc_expected - 1) < 1e-3),
+  all(abs(nca_wide$cav / nca_wide$css - 1) < 1e-3)
+)
+
+nca_wide |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  select(estimates, auclast, auc_expected, cav, css, cmax, cmin) |>
+  rename(
+    "Estimates" = estimates,
+    "AUC48-72 PKNCA (mg*h/L)" = auclast,
+    "Daily dose / CL (mg*h/L)" = auc_expected,
+    "Cav PKNCA (mg/L)" = cav,
+    "Css closed form (mg/L)" = css,
+    "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin
+  ) |>
+  knitr::kable()
+```
+
+The abstract reports no NCA results, so there is no published table to
+compare against; the comparison is with the closed-form steady state.
+
+# Assumptions and deviations
+
+* **Residual error not reported.** The abstract states that a proportional
+  error model was used but does not give its magnitude, so `propSd` is
+  `fixed(0)`. Simulations from the packaged model are therefore free of
+  residual error.
+* **Two parameter sets.** The abstract reports estimates from nlmixr and from
+  Monolix 2021R1 on the same data. The packaged model uses the nlmixr values,
+  which the authors considered closer to the literature (V 21.88 L, CL 13.04
+  L/h in Cojutti 2020); the Monolix values are given in the model metadata and
+  in the comparison above.
+* **Monolix V variability of 940% is implausible.** A CV of 940% corresponds
+  to a log-normal omega of about 2.1. It is reported as estimated, but it
+  reflects that V is poorly identified from steady-state data alone, as the
+  authors note; it is not used in the packaged model.
+* **CV% to variance.** nlmixr reports the between-subject CV% of a log-normal
+  parameter as sqrt(exp(omega^2) - 1), so the variances are
+  omega^2 = log(1 + CV^2). No correlation between the CL and V random effects
+  is reported, so the matrix is diagonal.
+* **Volume identifiability.** With continuous-infusion Css data only, CL is
+  well determined but V governs only the approach to steady state, which
+  steady-state samples do not inform. Predictions in the first hours of an infusion, or
+  after it stops, rest on a weakly supported V.
+* **No covariates.** Creatinine clearance (CKD-EPI) was collected and
+  covariate analysis was run in Monolix, but no covariate met the retention
+  criterion; it is listed in `covariatesDataExcluded`.
+* **Dose.** Daily doses are not reported; the simulations use an
+  illustrative 4 g/day given as consecutive 6 h infusions of 1 g, matching
+  the administration scheme described in the Methods.

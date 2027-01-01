@@ -9686,6 +9686,8 @@ navbar:
         href: articles/Li_2026_meropenem_vaborbactam.html
       - text: "Meropenem (Liebchen 2021)"
         href: articles/Liebchen_2021_meropenem.html
+      - text: "Meropenem (Liu 2022)"
+        href: articles/Liu_2022_meropenem.html
       - text: "Meropenem (Liu 2025)"
         href: articles/Liu_2025_meropenem.html
       - text: "Meropenem (Liu 2026)"
@@ -20696,6 +20698,7 @@ articles:
   - articles/Liu_2022_dabigatran
   - articles/Liu_2022_dioxin_mixture_pbpk
   - articles/Liu_2022_escitalopram
+  - articles/Liu_2022_meropenem
   - articles/Liu_2022_nifedipine
   - articles/Liu_2022_rituximab
   - articles/Liu_2022_tacrolimus
