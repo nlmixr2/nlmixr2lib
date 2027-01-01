@@ -97,6 +97,7 @@ test_that("a name renamed again by a later step is listed under the spelling in 
 test_that("the ledger is well formed", {
   tool <- .historyTool()
   root <- .sourceTreeRoot()
+  .skipIfNoSourceTree(file.path(root, "data-raw/name-history"), "data-raw/name-history/")
   steps <- tool$readTsv(file.path(root, "data-raw/name-history/steps.tsv"))
   ledger <- tool$readTsv(file.path(root, "data-raw/name-history/renames.tsv"))
   expect_identical(names(steps), c("step", "date", "title", "rule"))
@@ -115,6 +116,8 @@ test_that("the ledger is well formed", {
 
 test_that("every register entry carries the former names the ledger gives it", {
   tool <- .historyTool()
-  outOfDate <- suppressMessages(tool$formerNames(write = FALSE, root = .sourceTreeRoot()))
+  root <- .sourceTreeRoot()
+  .skipIfNoSourceTree(file.path(root, "data-raw/registers"), "data-raw/registers/")
+  outOfDate <- suppressMessages(tool$formerNames(write = FALSE, root = root))
   expect_identical(basename(outOfDate), character())
 })
