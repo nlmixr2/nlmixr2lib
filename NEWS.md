@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bugallo-Blanco 2026 technetium-99m pertechnetate ([doi:10.1186/s13550-026-01492-y](https://doi.org/10.1186/s13550-026-01492-y)) -- reversible two-compartment dynamic-SPECT tracer-kinetic model of CAR T cell infiltration in a mouse prostate xenograft.
+- Add Zhu 2026 thrombopoiesis QSP model ([doi:10.1016/j.isci.2026.118191](https://doi.org/10.1016/j.isci.2026.118191)) -- adult patients undergoing autologous hematopoietic stem cell transplantation (ASCT).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
