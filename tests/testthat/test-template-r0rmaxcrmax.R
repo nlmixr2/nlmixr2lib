@@ -64,7 +64,7 @@ test_that("at concentration CRmax each R0/Rmax/CRmax template settles at Rmax", 
   skip_on_cran()
   for (nm in names(.r0Templates)) {
     theta <- .r0Theta(nm)
-    rmax <- exp(theta[["lrmax"]])
+    rmax <- exp(theta[["leffect_crmax"]])
     sol <- .r0SolveAt(nm, exp(theta[["lcrmax"]]), c(0, 60))
     expect_lt(abs(sol$effect[sol$time == 60] - rmax) / rmax, 1e-6, label = paste(nm, "relative distance from Rmax"))
   }
@@ -76,7 +76,7 @@ test_that("at a high concentration each R0/Rmax/CRmax template moves past Rmax t
     type <- .r0Templates[[nm]]
     theta <- .r0Theta(nm)
     r0 <- exp(theta[["lrbase"]])
-    rmax <- exp(theta[["lrmax"]])
+    rmax <- exp(theta[["leffect_crmax"]])
     maxEffect <- exp(theta[[if (startsWith(type, "inhi")) "limax" else "lemax"]])
     asymptote <- .r0Asymptote(type, r0, maxEffect)
     # Rmax lies between R0 and the asymptote, in the direction the name says.
@@ -98,7 +98,7 @@ test_that("at a high concentration each R0/Rmax/CRmax template starts moving at 
     theta <- .r0Theta(nm)
     sol <- .r0SolveAt(nm, 1e6 * exp(theta[["lcrmax"]]), c(0, 1e-5))
     slope <- diff(sol$effect) / 1e-5
-    expected <- .r0Direction[[type]] * exp(theta[["ls1"]])
+    expected <- .r0Direction[[type]] * exp(theta[["lslope_effect_initial"]])
     expect_lt(abs(slope - expected) / abs(expected), 1e-3, label = paste(nm, "relative error of the initial slope"))
   }
 })

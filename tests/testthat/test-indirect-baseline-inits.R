@@ -29,8 +29,8 @@ test_that("every indirect_* template starts at its drug-free baseline", {
     expect_gt(r0, 0, label = paste(nm, "response at t = 0"))
     if (startsWith(nm, "indirect_circ_")) {
       theta <- ui$theta
-      rm <- exp(theta[["lrm"]])
-      baseline <- rm + exp(theta[["lra"]]) * cos(0.2616 * (sol$time - exp(theta[["ltacro"]])))
+      rm <- exp(theta[["lrbase_mesor"]])
+      baseline <- rm + exp(theta[["lamp"]]) * cos(0.2616 * (sol$time - exp(theta[["ltacro"]])))
       drift <- max(abs(sol$effect - baseline)) / rm
     } else {
       drift <- max(abs(sol$effect - r0)) / r0

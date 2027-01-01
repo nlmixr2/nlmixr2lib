@@ -234,8 +234,8 @@ test_that("double absorption solves like the simultaneous first-order seed", {
     rxode2::et(time = 0, amt = 100, cmt = "depot2") |>
     rxode2::et(seq(0, 48, by = 0.5))
   pRef <- c(
-    lka1 = log(1.2),
-    lka2 = log(1.2),
+    lka = log(1.2),
+    lka_depot2 = log(1.2),
     lcl = log(0.1),
     lvc = log(10),
     lgfdepot1 = logit(0.7),
