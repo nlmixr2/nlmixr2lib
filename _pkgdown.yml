@@ -15220,6 +15220,8 @@ navbar:
         href: articles/PerezRuixo_2006_tipifarnib.html
       - text: "Tipranavir (FDA 2008)"
         href: articles/FDA_2008_tipranavir.html
+      - text: "Tiragolumab (Kareva 2025)"
+        href: articles/Kareva_2025_tiragolumab.html
       - text: "Tiropramide (Jeong 2020)"
         href: articles/Jeong_2020_tiropramide.html
       - text: "Tirzepatide (Chigutsa 2025)"
@@ -19542,7 +19544,7 @@ articles:
   - articles/Karakitsios_2024_gevokizumab
   - articles/Karakitsios_2025_bedaquiline_lung_pbpk
   - articles/Karanam_2025_lamotrigine
-  - articles/Kareva_2024_checkpointInhibitor
+  - articles/Kareva_2025_tiragolumab
   - articles/Karlsson_2009_voriconazole
   - articles/Karlsson_2010_acute_stroke
   - articles/Karlsson_2023_gadoxetate
