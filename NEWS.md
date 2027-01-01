@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Medina-Aymerich 2026 rocuronium ([doi:10.1002/jcph.70348](https://doi.org/10.1002/jcph.70348)) -- infants, children and adolescents (3 days to 17.6 years) receiving IV rocuronium.
+- Add Dai 2026 zidovudine-probenecid ([doi:10.1002/cpt.70592](https://doi.org/10.1002/cpt.70592)) — PBPK DDI model of the ER-localized OAT2-mediated interaction in adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

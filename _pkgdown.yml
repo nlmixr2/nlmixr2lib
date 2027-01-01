@@ -17072,6 +17072,8 @@ navbar:
         href: articles/Fauchet_2013_zidovudine.html
       - text: "Zidovudine (Tang 2026)"
         href: articles/Tang_2026_zidovudine.html
+      - text: "Zidovudine probenecid pbpk (Dai 2026)"
+        href: articles/Dai_2026_zidovudine_probenecid.html
       - text: "Zidovudine reviewer (FDA 2009)"
         href: articles/FDA_2009_zidovudine.html
       - text: "Zidovudine sponsor (FDA 2009)"
@@ -18312,6 +18314,7 @@ articles:
   - articles/Dahan_2026_naloxone
   - articles/Dahmane_2013_tamoxifen
   - articles/Dai_2021_covid19_qsp
+  - articles/Dai_2026_zidovudine_probenecid
   - articles/Dam_2024_pegasparaginase
   - articles/Dam_2025_pegasparaginase
   - articles/Damle_2021_dalteparin

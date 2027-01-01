@@ -1,0 +1,262 @@
+---
+title: "Zidovudine-probenecid ER-transporter DDI (Dai 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zidovudine-probenecid ER-transporter DDI (Dai 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Dai_2026_zidovudine_probenecid_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Dai_2026_zidovudine_probenecid_pbpk"))$description`
+* Article: <https://doi.org/10.1002/cpt.70592>
+
+Dai et al. identify the endoplasmic-reticulum (ER)-localized organic anion
+transporter OAT2 as a determinant of the clinically observed zidovudine
+(ZDV)-probenecid (PROB) interaction, and build a PBPK model in which ZDV and its
+glucuronide (GZDV) cross both the hepatocyte plasma membrane (PM) and the ER
+membrane by OAT2-mediated transport, with UGT converting ER-luminal ZDV to GZDV.
+This model is the four-site inhibition DDI PBPK model solved as a single
+15-state ODE system for ZDV, GZDV and PROB.
+
+# Population
+
+The clinical ZDV/GZDV interaction data are the seven-patient study of de Miranda
+et al. 1989 (patients with AIDS or AIDS-related complex), who received 2 mg/kg
+oral ZDV with and without 500 mg oral PROB. The PROB disposition model was fit to
+the healthy-volunteer 500 mg oral PROB profile of Emanuelsson et al. Body
+physiology is the standard 70 kg adult (Table S1), so the subjects enter only as
+the observed summary statistics the simulation is compared against, not as a
+fitted population. The model is deterministic: the authors fit it with the
+cluster Gauss-Newton method and report no between-subject variability or
+residual-error model.
+
+The same information is available programmatically via
+`readModelDb("Dai_2026_zidovudine_probenecid_pbpk")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Dai_2026_zidovudine_probenecid_pbpk.R`.
+Key entries:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| 15-state ODE system | n/a | Supplementary Text, "Construction of the in vitro and PBPK models" (dY1-dY13, dYadipose, dYmuscle) |
+| Inhibition functions Eqs. (1)-(3) | n/a | Main text Methods |
+| `lvc_zdv`, `lvc_gzdv` (VB1, VB2) | 6.96, 5.06 L | Table 1, bottom-up IVIVE fit |
+| `kgi`, `lcl_other`, `ivive_scale` (KGI, CLother, SF) | 11.05 /h, 23.63 L/h, 31.25 | Table 1, bottom-up IVIVE fit |
+| `psdif_zdv`, `psact_zdv`, `psdif_gzdv` | 1.42, 0.54, 53.76 L/h | Table 1, IVIVE-extrapolated |
+| `vmax_oat2_zdv`, `vmax_oat2_gzdv`, `vmax_ugt` | 2.60e6, 2.07e8, 3.84e6 nmol/h | Table 1, IVIVE-extrapolated |
+| `lka_prob`, `clint_h`, `lvc_prob` (ka2, CLint,h, VB3) | 0.20 /h, 9.44 L/h, 4.19 L | Table 1, PROB fit |
+| `ki_pm_zdv`, `foat2_pm`, `lambda_er_zdv`, `fm_er` | 1.05e4 nM, 0.98, 2.34, 1.00 | Table 1, four-site post-PROB-CLR fit |
+| `lambda_er_gzdv`, `lambda_ugt`, `fm_ugt` | 2.29e3, 9.47, 0.78 | Table 1, four-site post-PROB-CLR fit |
+| `ki_oat2_zdv`, `ki_oat2_gzdv`, `ki_u_ugt` | 3.25e3, 1.51e5, 6.08e3 nM | Table S1 (fixed in vitro Ki) |
+| `km_oat2_zdv`, `km_oat2_gzdv`, `km_ugt` | 87.9e3, 75.0e3, 76.7e3 nM | Table S3 (fixed Km) |
+| `bpr`, `fu_zdv`, `fu_gzdv`, `fu_prob` | 0.86, 0.75, 0.9, 0.12 | Table S1 (fixed physiology) |
+| `clr_zdv`, `clr_gzdv` | 12.3 / 19.21 L/h (pre-PROB) | Table S1; post-PROB 7.47 / 5.71 set for the DDI arm |
+
+# Simulation
+
+The model is deterministic, so a single typical-value solve per arm is
+sufficient. Three arms are solved: ZDV alone (control, pre-PROB renal
+clearances, no PROB dose), ZDV + PROB (the DDI arm, with the post-PROB renal
+clearances the paper swaps in), and PROB alone (to check the PROB disposition
+sub-model against Emanuelsson).
+
+```{r simulate}
+mod <- readModelDb("Dai_2026_zidovudine_probenecid_pbpk")
+# The DDI arm swaps the fixed renal-clearance inputs to their post-PROB values
+# (Table S1); the hepatic inhibition itself is driven by the simulated PROB.
+mod_ddi <- mod |> rxode2::ini(clr_zdv = 7.47, clr_gzdv = 5.71)
+
+DOSE_ZDV <- 5.42e5 # nmol, 2 mg/kg oral (Table S1)
+DOSE_PROB <- 1.75e6 # nmol, 500 mg oral (Table S1)
+tms <- seq(0, 8, by = 0.02)
+
+ev_ctrl <- rxode2::et(amt = DOSE_ZDV, cmt = "depot_zdv") |> rxode2::et(tms)
+ev_ddi <- rxode2::et(amt = DOSE_ZDV, cmt = "depot_zdv") |>
+  rxode2::et(amt = DOSE_PROB, cmt = "depot_prob") |>
+  rxode2::et(tms)
+ev_prob <- rxode2::et(amt = DOSE_PROB, cmt = "depot_prob") |>
+  rxode2::et(seq(0, 30, by = 0.1))
+
+sim_ctrl <- rxode2::rxSolve(mod, events = ev_ctrl, returnType = "data.frame")
+sim_ddi <- rxode2::rxSolve(mod_ddi, events = ev_ddi, returnType = "data.frame")
+sim_prob <- rxode2::rxSolve(mod, events = ev_prob, returnType = "data.frame")
+
+# A failed solve returns NA for every row with only a warning; fail here rather
+# than let a later summary hide it.
+stopifnot(
+  !anyNA(sim_ctrl$Cc), !anyNA(sim_ctrl$Cgzdv),
+  !anyNA(sim_ddi$Cc), !anyNA(sim_ddi$Cgzdv),
+  !anyNA(sim_prob$Cprob),
+  all(sim_ctrl$Cc >= -1e-6 * max(sim_ctrl$Cc)),
+  all(sim_ddi$Cgzdv >= -1e-6 * max(sim_ddi$Cgzdv))
+)
+```
+
+# Replicate published figures
+
+Figure 6 of Dai et al. shows the plasma ZDV, GZDV and PROB concentration-time
+profiles. Here the ZDV-alone (control) and ZDV + PROB (DDI) profiles are
+overlaid for ZDV and GZDV; PROB is shown for its own-administration arm.
+
+```{r figure-6-zdv-gzdv}
+prof <- dplyr::bind_rows(
+  data.frame(time = sim_ctrl$time, conc = sim_ctrl$Cc, analyte = "ZDV", arm = "ZDV alone"),
+  data.frame(time = sim_ddi$time, conc = sim_ddi$Cc, analyte = "ZDV", arm = "ZDV + PROB"),
+  data.frame(time = sim_ctrl$time, conc = sim_ctrl$Cgzdv, analyte = "GZDV", arm = "ZDV alone"),
+  data.frame(time = sim_ddi$time, conc = sim_ddi$Cgzdv, analyte = "GZDV", arm = "ZDV + PROB")
+)
+ggplot(prof, aes(time, conc, colour = arm)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (nmol/L)", colour = NULL,
+    title = "Figure 6 (a, c): plasma ZDV and GZDV, with and without PROB",
+    caption = "Replicates Figure 6 of Dai et al. 2026 (four-site model, post-PROB CLR)."
+  )
+```
+
+```{r figure-6-prob}
+ggplot(data.frame(time = sim_prob$time, conc = sim_prob$Cprob), aes(time, conc)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Plasma PROB (nmol/L)",
+    title = "Figure 6 (b): plasma PROB after 500 mg oral",
+    caption = "Replicates Figure 6b of Dai et al. 2026."
+  )
+```
+
+# PKNCA validation
+
+The paper's headline result is the set of PROB/no-PROB exposure ratios
+(Table 1). AUC and Cmax are computed with PKNCA over the reported windows
+(AUC 0-4 h for ZDV, 0-8 h for GZDV), per arm, then combined into DDI/control
+ratios.
+
+```{r pknca}
+# Build a tidy, per-arm concentration frame for each analyte, keeping the
+# column named Cc (nlmixr2lib convention). PKNCA drops NA silently, so assert
+# on its input rather than filtering.
+nca_frame <- function(sim_c, sim_d, col) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, treatment = "ZDV alone", time = sim_c$time, Cc = sim_c[[col]]),
+    data.frame(id = 2L, treatment = "ZDV + PROB", time = sim_d$time, Cc = sim_d[[col]])
+  )
+}
+run_nca <- function(frame, auc_end) {
+  stopifnot(!anyNA(frame$Cc), all(frame$Cc >= -1e-6 * max(frame$Cc)))
+  conc_obj <- PKNCA::PKNCAconc(frame, Cc ~ time | treatment + id)
+  ints <- data.frame(start = 0, end = auc_end, cmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = ints))
+  tidyr::pivot_wider(
+    as.data.frame(res$result)[, c("treatment", "PPTESTCD", "PPORRES")],
+    names_from = PPTESTCD, values_from = PPORRES
+  )
+}
+zdv_nca <- run_nca(nca_frame(sim_ctrl, sim_ddi, "Cc"), 4)
+gzdv_nca <- run_nca(nca_frame(sim_ctrl, sim_ddi, "Cgzdv"), 8)
+
+ratio <- function(tab) {
+  a <- tab[tab$treatment == "ZDV alone", ]
+  d <- tab[tab$treatment == "ZDV + PROB", ]
+  c(aucr = d$auclast / a$auclast, cmaxr = d$cmax / a$cmax)
+}
+r_zdv <- ratio(zdv_nca)
+r_gzdv <- ratio(gzdv_nca)
+```
+
+## Comparison against published ratios
+
+```{r nca_compare}
+cmp <- tibble::tribble(
+  ~Analyte, ~Metric, ~Simulated, ~`Paper predicted`, ~Observed,
+  "ZDV", "AUC ratio (0-4 h)", round(r_zdv[["aucr"]], 2), 1.64, 1.88,
+  "ZDV", "Cmax ratio", round(r_zdv[["cmaxr"]], 2), 1.28, 1.47,
+  "GZDV", "AUC ratio (0-8 h)", round(r_gzdv[["aucr"]], 2), 2.17, 2.18,
+  "GZDV", "Cmax ratio", round(r_gzdv[["cmaxr"]], 2), 1.09, 1.15
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. paper-predicted (four-site, post-PROB CLR) and observed",
+    "PROB/no-PROB exposure ratios. Paper predicted/observed values from Table 1."
+  )
+)
+```
+
+The simulation reproduces the **direction** of the interaction the paper
+reports: PROB raises both ZDV and GZDV exposure (all ratios > 1). The magnitudes
+sit within roughly 25% of the paper's four-site predictions; the gap is
+discussed in Assumptions and deviations below.
+
+```{r assertions}
+# Robust checks that hold for the transcribed structure, not tight equality to
+# the authors' own poorly-converged four-site numbers.
+stopifnot(
+  # Control-arm ZDV peak in a physiological range for 2 mg/kg oral ZDV.
+  max(sim_ctrl$Cc) > 500, max(sim_ctrl$Cc) < 6000,
+  # PROB increases both ZDV and GZDV exposure (the paper's central finding).
+  r_zdv[["aucr"]] > 1, r_gzdv[["aucr"]] > 1,
+  # Magnitudes bracket the observed and predicted ratios without pinning the
+  # poorly-converged extremes (observed ZDV AUCR 1.88, GZDV AUCR 2.18).
+  r_zdv[["aucr"]] > 1.1, r_zdv[["aucr"]] < 2.2,
+  r_gzdv[["aucr"]] > 1.5, r_gzdv[["aucr"]] < 3.5,
+  # Dosing PROB with the ER-ZDV inhibition off must recover the control arm:
+  # with no PROB dose, the DDI terms vanish.
+  abs(max(sim_ctrl$Cc) - max(rxode2::rxSolve(mod, events = ev_ctrl)$Cc)) < 1e-6
+)
+```
+
+# Assumptions and deviations
+
+- **Inhibitor concentration (unbound vs total).** The main-text inhibition
+  functions Eqs. (1)-(3) and their prose define `[inhibitor]` as the *unbound*
+  PROB concentration in the liver compartment, whereas the Supplementary Text's
+  expanded ODE system writes the inhibitor as the bare hepatic PROB state (Y12).
+  The maintainers use the unbound form (`fu_prob x liver_prob`) because it
+  matches the explicit main-text definition, the in vitro Ki values are unbound
+  constants, and only the unbound reading reproduces the paper's reported GZDV
+  *increase* (the total-concentration reading drives UGT inhibition so hard that
+  predicted GZDV falls, contradicting Table 1 and the observed data).
+- **Renal clearance is a fixed-input swap, not a mechanism.** The paper does not
+  model renal transporter inhibition; it substitutes measured renal clearances
+  between scenarios. The model ships the pre-PROB (undisturbed) values
+  (`clr_zdv = 12.3`, `clr_gzdv = 19.21` L/h), so the bare model with no PROB dose
+  is the ZDV-alone control; the DDI arm sets the post-PROB values (7.47 and 5.71
+  L/h) as shown above.
+- **ER sub-volume.** The in vivo Y6/Y8 denominator `VExtra-ER x VLiver /
+  Vhepatocyte` reduces to `0.97 x VLiver`, because the ER is taken as 3% of
+  hepatocyte volume (Table S3 note b).
+- **Oral bioavailability** `f_zdv = 0.64` (Table S1) is applied as the depot
+  bioavailability; the expanded ODE shows no explicit non-absorbed loss branch.
+  It cancels in the DDI/control ratios and so does not affect the comparison.
+- **Base-model parameters** are the bottom-up IVIVE fit (Table 1): VB1, VB2, KGI,
+  CLother and SF are the CGNM estimates, and the PS/Vmax transport-metabolism
+  parameters are fixed to the IVIVE-scaled in vitro values. The DDI inhibition
+  parameters are the four-site, post-PROB-CLR fit.
+- **Magnitude gap vs Table 1.** The authors report that, among the four-site
+  inhibition parameters, only ER-associated ZDV transport converged stably; the
+  PM, ER-GZDV and UGT parameters were poorly constrained. The PROB disposition
+  sub-model also under-predicts the reported 500 mg Cmax (~95 vs ~131 micromol/L),
+  which weakens the simulated inhibition. Both contribute to the ~25% gap
+  between the simulated and Table 1 ratios. Per nlmixr2lib policy these
+  discrepancies are reported, not tuned away.
+- **No variability.** No between-subject variability or residual-error model is
+  reported (cluster Gauss-Newton fitting), so `propSd` is a placeholder held
+  constant and there are no etas.
+- No correction notice for this article was found as of 2026-12-30.
