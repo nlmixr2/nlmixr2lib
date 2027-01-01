@@ -6378,6 +6378,8 @@ navbar:
         href: articles/Arshad_2020_fluorouracil.html
       - text: "Fluorouracil (Booka 2016)"
         href: articles/Booka_2016_S1_renal_function.html
+      - text: "Fluorouracil (Briki 2026)"
+        href: articles/Briki_2026_fluorouracil.html
       - text: "Fluorouracil (Daryani 2016)"
         href: articles/Daryani_2016_fluorouracil.html
       - text: "Fluorouracil (Seymour 1994)"
@@ -6396,6 +6398,8 @@ navbar:
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluorouracil human (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
+      - text: "Fluorouracil lbm (Briki 2026)"
+        href: articles/Briki_2026_fluorouracil.html
       - text: "Fluorouracil ls174t resistant mouse qsp (Ma 2022)"
         href: articles/Ma_2022_fluorouracil_qsp.html
       - text: "Fluorouracil ls174t sensitive mouse qsp (Ma 2022)"
@@ -17745,6 +17749,7 @@ articles:
   - articles/Brenner_2017_glucose_insulin
   - articles/Briggs_2021_ozanimod
   - articles/Briggs_2023_dupilumab
+  - articles/Briki_2026_fluorouracil
   - articles/Brill_2014_midazolam
   - articles/Brill_2015_midazolam
   - articles/Brill_2016_midazolam

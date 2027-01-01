@@ -1,0 +1,23 @@
+names:
+- STUDY_DIJON
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject belongs to the retrospective routine-care therapeutic-drug-monitoring
+  dataset of the Dijon Clinical Cancer Center (Centre Georges-Francois Leclerc; SID3
+  of the Briki 2026 5-fluorouracil individual-patient-data meta-analysis, 675 patients,
+  1850 concentrations, LC-UV assay, LLOQ 0.03 mg/L); 0 = subject from one of the two
+  pooled research studies (SID1 Terret et al., HPLC-UV; SID2 Mueller et al. 2013,
+  LC-MS/MS).
+reference_category: 0 (SID1 or SID2).
+example_models:
+- Briki_2026_fluorouracil.R
+- Briki_2026_fluorouracil_lbm.R
+notes: 'Follows the auto-approved `STUDY_<id>` canonical family. Subject-level (time-fixed).
+  Selects the residual-error model only -- SID1 and SID2 share one proportional error
+  (`propSd_Cc_study12`), SID3 has its own combined proportional + additive error (`propSd_Cc_study3`,
+  `addSd_Cc_study3`) -- and leaves every typical PK value unchanged. Derived from the
+  source three-level `SID` column as `STUDY_DIJON = (SID == 3)`. Distinct from `STUDY_TOULOUSE`
+  and other per-centre indicators, which belong to unrelated analyses.'
+gloss: canonical for Briki 2026 Dijon routine-care 5-FU dataset indicator
+section: Formulation / assay / study
