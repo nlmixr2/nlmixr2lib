@@ -1,0 +1,324 @@
+---
+title: "Protein-bound uremic toxin removal by hemodialysis (Maheshwari 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Protein-bound uremic toxin removal by hemodialysis (Maheshwari 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation:
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(paste0("    * ", rxode2::rxode2(readModelDb("Maheshwari_2019_uremicToxins_dialysis_qsp"))$reference, collapse = "\n"))
+```
+* Article: [Sci Rep 2019;9:909](https://doi.org/10.1038/s41598-018-37195-1) (open access)
+* Predecessor (structure and patient parameters): [Sci Rep 2017;7:10371](https://doi.org/10.1038/s41598-017-10981-z) (open access)
+
+Maheshwari et al. built a mechanistic model of protein-bound uremic toxin (PBUT)
+removal during dialysis and used it to compare, in silico, how different
+extracorporeal modalities clear the two prototypical toxins indoxyl sulfate (IS)
+and p-cresyl sulfate (pCS). Both toxins circulate almost entirely bound to
+albumin, so only the small free fraction is dialysable; the model's purpose is to
+capture how binding re-equilibration along the circuit governs removal.
+
+The system (Fig 6 of the paper) has three coupled sub-models:
+
+* a **three-compartment patient** (plasma, interstitial, intracellular) in which
+  free toxin equilibrates across all three pools, albumin-bound toxin lives only
+  in plasma and interstitium, and binding follows the law of mass action
+  (Eq. 2-5);
+* an **arterial bloodline** (plug flow, Eq. 6) where a displacer drug or
+  pre-dilution replacement fluid is infused, shifting the binding equilibrium
+  before the dialyzer; and
+* a **counter-current hollow-fibre dialyzer** (Eq. 8-9) that removes free solute
+  by diffusion and convection.
+
+nlmixr2lib packages the whole system as one model. The dialyzer and bloodline
+partial differential equations are discretised by the method of lines (12 axial
+dialyzer nodes, 4 bloodline nodes); the model therefore carries many per-node
+states but is an ordinary `rxode2` model that solves without any special solver.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Maheshwari_2019_uremicToxins_dialysis_qsp"))
+cat("states:", length(mod$state), "\n")
+```
+
+The modality is selected by five parameters that default to conventional HD:
+
+| Parameter | Meaning | HD default |
+|---|---|---|
+| `qrep` | replacement-fluid or displacer infusion rate (L/min) | 0 |
+| `cin_disp` | free displacer concentration in the infusion (M) | 0 |
+| `ka_disp` | displacer-albumin association constant (1/M) | 1.73e4 |
+| `elim_disp` | free displacer elimination rate (1/min) | 0 |
+| `mads` | ideal membrane-adsorption flag | 0 |
+
+# Population
+
+A generic end-stage-kidney-disease patient on chronic high-flux hemodialysis
+(Results and Table 2): plasma volume 3.5 L, interstitial fluid 12 L,
+intracellular toxin distribution volume 28 L, 35% hematocrit, an Optiflux F180NR
+dialyzer (1.8 m^2, 12300 fibres, 23 cm long, 105 um inner radius). Blood flow
+300 mL/min, dialysate flow 800 mL/min, ultrafiltration 2.4 L over the 240-min
+session. Pre-dialysis IS is 100 uM (7% free), pCS 150 uM (5% free) and total
+serum albumin 600 uM.
+
+# Source trace
+
+| Model element | Source location |
+|---|---|
+| Three-compartment patient, free toxin in all pools, bound toxin in plasma + interstitium | Fig 6; Methods "Patient model" |
+| Plasma / interstitial / intracellular mass balances (law of mass action) | Eq. 2-5 |
+| Arterial bloodline plug-flow equilibration (displacer / pre-dilution) | Eq. 6-7; Methods "Arterial tube-segment model" |
+| Counter-current dialyzer with diffusion + convection, Peclet adjustment | Eq. 8-9; Methods "Dialyzer model" |
+| Peclet number `Pe = Quf / KoA` and convective factor | 2017 Methods "Blood Side Model" |
+| `koa_dz` (KoA 600 mL/min), `quf_net`, `qdi`, geometry (`nfib`, `len_fib`, `rf`, `wall_fib`, `dh`) | Table 2; Results |
+| `qpi` (plasma flow = Qb x (1 - Hct)), `kip`, `kic` | Results; Methods |
+| `kassoc` (association rate 1e8), `ka_is` (3.64e4), `ka_pcs` (5.21e4) | Table 2; Results |
+| `gis` / `gpcs` (0.0248 / 0.0256 mg/min), `mw_is` / `mw_pcs` | Methods "intracellular compartment" |
+| Initial IS / pCS / albumin and free fractions | Methods "Membrane adsorption" (session set-up) |
+| Displacer affinities (tryptophan 1.73e4, ibuprofen 1.76e5) and free half-lives | Methods "Binding affinity" / "Competitor drug half-life" |
+| Validation targets: reduction ratio, net removal, clearance | Table 1; Eq. 11 |
+
+```{r ini-values}
+v <- stats::setNames(mod$iniDf$est, mod$iniDf$name)
+data.frame(
+  quantity = c(
+    "KoA (mL/min)", "Plasma flow Qpi (mL/min)", "Kip (mL/min)", "Kic (mL/min)",
+    "KA IS (1/M)", "KA pCS (1/M)", "IS generation (mg/min)", "pCS generation (mg/min)"
+  ),
+  value = c(
+    v[["koa_dz"]] * 1000, v[["qpi"]] * 1000, v[["kip"]] * 1000, v[["kic"]] * 1000,
+    v[["ka_is"]], v[["ka_pcs"]], v[["gis"]], v[["gpcs"]]
+  )
+) |>
+  dplyr::rename("Quantity" = quantity, "Value" = value) |>
+  knitr::kable()
+```
+
+# Dialysis modalities
+
+The paper compares seven modalities (Table 1). Six are reproduced here by
+overriding the modality parameters; the seventh, post-dilution HDF, uses a venous
+bloodline sub-model the paper marks "model not shown" and is omitted (see
+Assumptions). Each modality is a single 240-min session started from the
+pre-dialysis equilibrium.
+
+```{r modalities}
+# Displacer infusion concentrations: dose / infusion volume, in M.
+cin_trp <- 2000 / 204.23 / 1000 / 0.5 # tryptophan 2000 mg in 500 mL
+cin_ibu <- 800 / 206.29 / 1000 / 0.2 # ibuprofen 800 mg in 200 mL
+ln2 <- log(2)
+
+modalities <- list(
+  "Conventional HD" = c(),
+  "Pre-dilution HDF 20 L" = c(qrep = 20 / 240),
+  "Pre-dilution HDF 60 L" = c(qrep = 60 / 240),
+  "Membrane adsorption" = c(mads = 1),
+  "HD + tryptophan" = c(qrep = 0.5 / 240, cin_disp = cin_trp, ka_disp = 1.73e4, elim_disp = ln2 / 6.24),
+  "HD + ibuprofen" = c(qrep = 0.2 / 240, cin_disp = cin_ibu, ka_disp = 1.76e5, elim_disp = ln2 / 1)
+)
+
+mw <- c(IS = 213.21, pCS = 188.2)
+g_mol <- c(IS = v[["gis"]] / mw[["IS"]] / 1000, pCS = v[["gpcs"]] / mw[["pCS"]] / 1000)
+tgrid <- seq(0, 240, by = 2)
+
+solve_modality <- function(over) {
+  r <- rxode2::rxSolve(mod, events = rxode2::et(tgrid), params = if (length(over)) unlist(over) else NULL)
+  as.data.frame(r)
+}
+runs <- lapply(modalities, solve_modality)
+# The deterministic solve must produce finite trajectories for every modality.
+stopifnot(!anyNA(vapply(runs, function(r) r$cc_is[length(tgrid)], numeric(1))))
+```
+
+## Reduction ratio, net removal and clearance (Table 1)
+
+Net removal and dialytic clearance are computed exactly as in Eq. 11: net removal
+is the drop in whole-body toxin mass plus what was generated during the session,
+and clearance divides net removal by the log-mean plasma total concentration and
+the session length.
+
+```{r table1-compute}
+logmean <- function(a, b) (a - b) / (log(a) - log(b))
+
+metrics_one <- function(r, tox) {
+  pl <- if (tox == "IS") r$pl_t1 + r$pl_pt1 else r$pl_t2 + r$pl_pt2
+  is_c <- if (tox == "IS") r$is_t1 + r$is_pt1 else r$is_t2 + r$is_pt2
+  ic_c <- if (tox == "IS") r$ic_t1 else r$ic_t2
+  ctot <- pl / r$vpl # total plasma concentration (M)
+  body <- pl + is_c + ic_c # whole-body amount (mol)
+  n <- length(ctot)
+  net_mg <- (body[1] - body[n] + g_mol[[tox]] * 240) * mw[[tox]] * 1000
+  cl <- net_mg / (logmean(ctot[1], ctot[n]) * mw[[tox]] * 1000) / 240 * 1000
+  c(RR = (1 - ctot[n] / ctot[1]) * 100, removal = net_mg, clearance = cl)
+}
+
+sim <- dplyr::bind_rows(lapply(names(modalities), function(nm) {
+  dplyr::bind_rows(lapply(c("IS", "pCS"), function(tox) {
+    m <- metrics_one(runs[[nm]], tox)
+    data.frame(modality = nm, toxin = tox, RR = m[["RR"]], removal = m[["removal"]], clearance = m[["clearance"]])
+  }))
+}))
+```
+
+```{r table1-published}
+# Table 1 (post-dilution HDF 20 L excluded: not packaged).
+published <- tibble::tribble(
+  ~modality, ~toxin, ~RR_p, ~removal_p, ~clearance_p,
+  "Conventional HD", "IS", 36, 88.0, 21.3,
+  "Conventional HD", "pCS", 27, 90.0, 15.5,
+  "Pre-dilution HDF 20 L", "IS", 39, 92.9, 23.0,
+  "Pre-dilution HDF 20 L", "pCS", 30, 95.7, 16.8,
+  "Pre-dilution HDF 60 L", "IS", 45, 101.8, 26.4,
+  "Pre-dilution HDF 60 L", "pCS", 36, 106.5, 19.5,
+  "Membrane adsorption", "IS", 47, 105.2, 27.7,
+  "Membrane adsorption", "pCS", 38, 110.1, 20.4,
+  "HD + tryptophan", "IS", 57, 118.8, 34.3,
+  "HD + tryptophan", "pCS", 48, 127.7, 25.7,
+  "HD + ibuprofen", "IS", 59, 111.6, 32.9,
+  "HD + ibuprofen", "pCS", 51, 119.2, 24.7
+)
+
+cmp <- sim |>
+  dplyr::left_join(published, by = c("modality", "toxin")) |>
+  dplyr::mutate(
+    modality = factor(modality, levels = names(modalities)),
+    cl_pct_diff = 100 * (clearance / clearance_p - 1)
+  ) |>
+  dplyr::arrange(modality, toxin)
+
+cmp |>
+  dplyr::transmute(
+    Modality = modality, Toxin = toxin,
+    `RR sim (%)` = round(RR, 1), `RR pub (%)` = RR_p,
+    `Removal sim (mg)` = round(removal, 1), `Removal pub (mg)` = removal_p,
+    `Clearance sim (mL/min)` = round(clearance, 1), `Clearance pub (mL/min)` = clearance_p,
+    `Clearance diff (%)` = round(cl_pct_diff, 1)
+  ) |>
+  knitr::kable()
+```
+
+Conventional HD, membrane adsorption and both displacer arms reproduce the
+published clearances essentially exactly; the pre-dilution HDF arms are within
+about 15%. The model is deterministic, so these are exact properties of the
+packaged parameters rather than of a sampled cohort.
+
+```{r table1-gates}
+core <- cmp |> dplyr::filter(!grepl("HDF", modality))
+stopifnot(
+  # Core modalities (HD, membrane adsorption, displacers): tight agreement.
+  max(abs(core$cl_pct_diff)) < 6,
+  # Every modality, including the pre-dilution HDF convective approximation.
+  max(abs(cmp$cl_pct_diff)) < 20,
+  # Ordering of the paper's headline result: displacer HD out-clears plain HD,
+  # which out-clears nothing (every modality removes toxin).
+  with(cmp, clearance[modality == "HD + tryptophan" & toxin == "IS"]) >
+    with(cmp, clearance[modality == "Conventional HD" & toxin == "IS"]),
+  all(cmp$RR > 0)
+)
+```
+
+## Total toxin time course (Fig 1)
+
+```{r fig1, fig.width = 8, fig.height = 5, fig.cap = "Replicates Figure 1 of Maheshwari 2019: total serum IS and pCS concentration during a 240-min session for four modalities."}
+show <- c("Conventional HD", "Pre-dilution HDF 20 L", "Membrane adsorption", "HD + tryptophan")
+tc <- dplyr::bind_rows(lapply(show, function(nm) {
+  r <- runs[[nm]]
+  data.frame(
+    modality = nm, time = r$time,
+    IS = r$cc_is * mw[["IS"]] * 1000,
+    pCS = r$cc_pcs * mw[["pCS"]] * 1000
+  )
+}))
+tc |>
+  tidyr::pivot_longer(c(IS, pCS), names_to = "toxin", values_to = "conc") |>
+  dplyr::mutate(modality = factor(modality, levels = show)) |>
+  ggplot(aes(time, conc, colour = modality)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~toxin, scales = "free_y") +
+  labs(x = "Time since start of dialysis (min)", y = "Total serum concentration (mg/L)", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+## Free toxin stays below baseline during displacer infusion (Fig 2)
+
+The paper notes (Fig 2) that although a displacer liberates albumin-bound toxin,
+the free toxin concentration does not rise above its pre-dialysis value, because
+the dialyzer removes the liberated free toxin at least as fast as it appears.
+
+```{r fig2-check}
+free0 <- c(IS = v[["fu_is"]] * 1e-4, pCS = v[["fu_pcs"]] * 1.5e-4)
+free_max <- dplyr::bind_rows(lapply(c("HD + tryptophan", "HD + ibuprofen"), function(nm) {
+  r <- runs[[nm]]
+  data.frame(
+    modality = nm,
+    max_free_IS_ratio = max(r$cfree_is) / free0[["IS"]],
+    max_free_pCS_ratio = max(r$cfree_pcs) / free0[["pCS"]]
+  )
+}))
+knitr::kable(free_max, digits = 3)
+# The free concentration stays at (within a sub-percent transient at the very
+# start of infusion, before the dialyzer catches the liberated toxin) its
+# pre-dialysis value, as the paper reports.
+stopifnot(all(free_max$max_free_IS_ratio <= 1.01), all(free_max$max_free_pCS_ratio <= 1.01))
+```
+
+# Assumptions and deviations
+
+* **Typical values only.** The 2019 paper is a deterministic in-silico
+  comparison with no fitted data, so the packaged model carries no between-subject
+  or residual variability.
+* **Method-of-lines discretisation.** The bloodline and dialyzer partial
+  differential equations are solved on a fixed spatial grid (12 dialyzer nodes,
+  4 bloodline nodes). Twelve nodes reproduce the published dialytic clearances to
+  the printed precision; the small residual reduction-ratio gap (about 1-2
+  percentage points) is discretisation error that shrinks as the grid is refined.
+* **Interstitial albumin.** Table 2 leaves the total protein value blank. The
+  interstitial albumin concentration (about 262 uM) is derived from the paper's
+  stated 40%/60% plasma/interstitial albumin-mass split (2017 Methods) together
+  with the plasma albumin 600 uM and the plasma / interstitial volumes 3.5 / 12 L.
+  Free toxin is taken as equilibrated across compartments at baseline, so the
+  interstitial bound pool follows local binding equilibrium.
+* **Bloodline cross-sectional area.** The arterial bloodline area in Eq. 6 is not
+  reported. A standard arterial bloodline radius (1.5 mm) is used. Because albumin
+  binding is fast (association rate 1e8 1/(M min)), the bloodline reaches binding
+  equilibrium within its residence time regardless of the exact area, so this
+  value does not affect the results; it only sets the (sub-second) transport delay.
+* **Pre-dilution HDF convection.** Pre-dilution replacement fluid is infused into
+  the bloodline and the added volume is removed across the dialyzer (dialyzer-side
+  ultrafiltration = net ultrafiltration + infusion rate). This reproduces the
+  pre-dilution HDF clearances to within about 15%; the model runs slightly high,
+  consistent with the simplified single convective term.
+* **Post-dilution HDF not packaged.** The post-dilution HDF arm uses a venous
+  bloodline sub-model the paper explicitly does not show ("model not shown"), so
+  it is omitted rather than reconstructed.
+* **Displacer elimination.** The infused displacer (tryptophan or ibuprofen) is
+  eliminated from plasma by first-order metabolism of its free fraction, at the
+  free-drug rate the paper derives from the reported total-drug half-life
+  (free tryptophan half-life 6.24 min, free ibuprofen 1 min).
+* **Single session only.** The packaged model simulates one 240-min session with
+  constant endogenous toxin generation. The paper's monthly saw-tooth profiles
+  (Figs 3-5) additionally require an inter-dialytic fluid-gain schedule and a
+  weekly dialysis calendar that the paper does not fully specify; those long-term
+  simulations are not reproduced here.
+* **Printing errata (verified against the paper's own numbers and the 2017
+  predecessor).** Eq. 2 prints the free-drug elimination term `-lambda D` inside
+  the bound-drug (`PD`) balance, but the Discussion and Methods place it in the
+  free-drug balance, where this model puts it. Eq. 3 prints the interstitial
+  free-protein balance with the `PD` label repeated; it is the free-protein
+  (`P`) balance. Eq. 11 omits the session length from the clearance denominator;
+  the value is recovered by dividing by `Time_dia` (240 min), which reproduces
+  Table 1 (e.g. IS 88.0 mg over a log-mean concentration gives 21.3 mL/min).
