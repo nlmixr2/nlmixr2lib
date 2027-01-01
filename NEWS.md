@@ -33,7 +33,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Johnston 2014 lumefantrine ([doi:10.1371/journal.pcbi.1003434](https://doi.org/10.1371/journal.pcbi.1003434)) -- adults with uncomplicated falciparum malaria (PK/PD layer of a within-host transmission model).
+- Add Kempsford 2014 vilanterol maximal QTcF and maximal heart rate exposure-response models ([doi:10.1111/bcp.12243](https://doi.org/10.1111/bcp.12243)) -- healthy adults in a thorough QT study of inhaled fluticasone furoate/vilanterol.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 

@@ -16794,6 +16794,10 @@ navbar:
         href: articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol.html
       - text: "Vilanterol (Siederer 2016)"
         href: articles/Siederer_2016_fluticasoneFuroate_vilanterol.html
+      - text: "Vilanterol peak hr (Kempsford 2014)"
+        href: articles/Kempsford_2014_vilanterol.html
+      - text: "Vilanterol peak qtcf (Kempsford 2014)"
+        href: articles/Kempsford_2014_vilanterol.html
       - text: "Vildagliptin (Landersdorfer 2012)"
         href: articles/Landersdorfer_2012_vildagliptin.html
       - text: "Vildagliptin human (Dias 2026)"
@@ -19801,7 +19805,7 @@ articles:
   - articles/Keller_2024_BI836880
   - articles/Kelman_1984_gentamicin
   - articles/Kemal_2026_nemtabrutinib
-  - articles/Kengo_2024_atazanavir_ritonavir_rifampicin
+  - articles/Kempsford_2014_vilanterol
   - articles/Kengo_2024_clofazimine_ddi
   - articles/Kengo_2025_atazanavir_ritonavir_rifampicin
   - articles/Kenmotsu_2017_docetaxel

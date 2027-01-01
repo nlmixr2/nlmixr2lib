@@ -37,8 +37,10 @@ example_models:
 - Masters_2021_glasdegib_QTcF.R
 - Krishnatry_2022_molibresib_QTcF.R
 - Taylor_2021_navtemadlin_QTcF.R
+- Kempsford_2014_vilanterol_peak_qtcf.R
 notes: 'Reference: enters as a centered linear deviation `cov_qtc_bl_e0 * (QTC_BL -
-  QTC_BL_ref)`. Reference values observed: 390 ms (Darpo 2014; rounded standard reflecting
+  QTC_BL_ref)`, or, in a model of the absolute maximal QTcF (Kempsford 2014), as a
+  ratio to a reference baseline, `e0 * (1 + cov_qtc_bl_e0 * QTC_BL / 400)`. Reference values observed: 390 ms (Darpo 2014; rounded standard reflecting
   the male-dominated 28 men / 11 women cohort with day-0 QTcI ranges 384-394 ms (men)
   / 398-412 ms (women) and similar QTcF ranges; the specific cohort median was not
   quoted in the paper). Future popPK-DeltaQTc models centering on a different reference

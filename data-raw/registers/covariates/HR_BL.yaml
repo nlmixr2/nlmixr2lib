@@ -12,6 +12,7 @@ source_aliases:
 example_models:
 - Dings_2026_cafedrine_theodrenaline_ephedrine.R
 - Sang_2021_doxorubicin_human_qsp.R
+- Kempsford_2014_vilanterol_peak_hr.R
 notes: 'Reference: additive Emax baseline anchor. Reference values observed: 84 beats/min
   (Dings 2026 population median; cohort means 85.4 and 87.5 beats/min). General scope.
   Completes the `_BL` anchor set with `MEAN_ARTERIAL_PRESSURE_BL`, `SBP_BL` and `DBP_BL`.
