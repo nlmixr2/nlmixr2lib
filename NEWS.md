@@ -2,14 +2,7 @@
 
 # development version
 
-- Add Schuh 2024 within-host SARS-CoV-2 acute infection, post-acute recovery,
-  immune waning and variant reinfection QSP model
-  (`Schuh_2024_covid19_reinfection_qsp`,
-  [Math Biosci 2024;371:109178](https://doi.org/10.1016/j.mbs.2024.109178)) --
-  four-state human viral-dynamics ODE model fitted to 56 nasal-swab RT-qPCR
-  cycle-number profiles from Ke et al. (2022) with the 42-individual
-  correlated log-normal population distribution for viral production and
-  immune activation/waning.
+- Add Hodgson 2025 COVID-19 vaccine humoral-immunity models, ancestral spike and RBD fits ([doi:10.3389/fimmu.2025.1487066](https://doi.org/10.3389/fimmu.2025.1487066)) -- infection-naive adult health care workers given BNT162b2 or ChAdOx1.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -3700,10 +3700,14 @@ navbar:
         href: articles/Kandala_2022_covid19Vaccine.html
       - text: "Covid19Vaccine joint mbma (Kandala 2022)"
         href: articles/Kandala_2022_covid19Vaccine.html
+      - text: "Covid19Vaccine rbd (Hodgson 2025)"
+        href: articles/Hodgson_2025_covid19Vaccine.html
       - text: "Covid19Vaccine rm mbma (Kandala 2022)"
         href: articles/Kandala_2022_covid19Vaccine.html
       - text: "Covid19Vaccine singlecell qsp (Stocks 2025)"
         href: articles/Stocks_2025_covid19Vaccine.html
+      - text: "Covid19Vaccine spike (Hodgson 2025)"
+        href: articles/Hodgson_2025_covid19Vaccine.html
       - text: "Cr51edta (Cole 2004)"
         href: articles/Cole_2004_cr51edta.html
       - text: "Cr51edta tc99mdtpa (Gracia 2025)"
@@ -19126,6 +19130,7 @@ articles:
   - articles/Hoa_2024_rifampicin
   - articles/Hoch_2014_etirinotecanPegol
   - articles/Hodges_2023_green_tea_catechins
+  - articles/Hodgson_2025_covid19Vaccine
   - articles/Hodiamont_2017_gentamicin
   - articles/Hodiamont_2021_vancomycin
   - articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse
