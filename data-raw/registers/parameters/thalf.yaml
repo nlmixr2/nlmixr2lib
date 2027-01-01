@@ -8,6 +8,10 @@ example_models:
 - Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R
 notes: See `lthalf`.
 former_names:
+- name: t12_klag
+  now: thalf_grow_lag
+  models: 3
+  step: one-meaning
 - name: t50_cl
   now: thalf_maturation_cl
   models: 2

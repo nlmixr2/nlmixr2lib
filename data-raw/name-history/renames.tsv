@@ -2133,6 +2133,24 @@ one-meaning	8acb4981c0	Zitzmann_2026_bemnifosbuvir_ruzasvir	parameter	ltau	ltlag
 one-meaning	8acb4981c0	Zwart_2021_everolimus_model1	parameter	kd	kd_rbc	Crb = bmax*Cc/(kd+Cc): erythrocyte binding Kd
 one-meaning	8acb4981c0	Zwart_2021_everolimus_model2	parameter	kd	kd_rbc	Crb = bmax*Cc/(kd+Cc): erythrocyte binding Kd
 one-meaning	8acb4981c0	Zwart_2021_everolimus_model3	parameter	kd	kd_rbc	Crb = bmax*Cc/(kd+Cc): erythrocyte binding Kd
+one-meaning	af497630dd	Bulitta_2010_colistin_PAO1	parameter	t12_klag	thalf_grow_lag	half-life of the onset of bacterial growth after the lag phase
+one-meaning	af497630dd	Bulitta_2010_colistin_URMC1	parameter	t12_klag	thalf_grow_lag	half-life of the onset of bacterial growth after the lag phase
+one-meaning	af497630dd	Bulitta_2010_colistin_URMC2	parameter	t12_klag	thalf_grow_lag	half-life of the onset of bacterial growth after the lag phase
+one-meaning	af497630dd	Thorsted_2023_neutrophil_invitro	parameter	lklag	lkgrow_lag	onset rate of bacterial or fungal growth after a lag phase
+one-meaning	af497630dd	Wicha_2017_linezolid_meropenem_vancomycin	parameter	lklag	lkgrow_lag	onset rate of bacterial or fungal growth after a lag phase
+one-meaning	af497630dd	Caballero_2023_isavuconazole_anidulafungin	parameter	lklag	lkgrow_lag	onset rate of bacterial or fungal growth after a lag phase
+one-meaning	af497630dd	Caballero_2023_isavuconazole_caspofungin	parameter	lklag	lkgrow_lag	onset rate of bacterial or fungal growth after a lag phase
+one-meaning	af497630dd	Caballero_2023_isavuconazole_micafungin	parameter	lklag	lkgrow_lag	onset rate of bacterial or fungal growth after a lag phase
+one-meaning	af497630dd	Franck_2021_amoxicillin_mpla_mouse	parameter	lklag	lkgrow_lag	onset rate of bacterial or fungal growth after a lag phase
+one-meaning	af497630dd	CruzLoya_2022_levothyroxine_liothyronine_qsp	parameter	k_lag	km_lag_brain_t3	Michaelis constant of the lagged brain T3 signal
+one-meaning	af497630dd	Kim_2019_sildenafil_dog_ivivc	parameter	lklag	lk_gut_lumen_gut	first-order transfer from the gut lumen to the gut wall
+one-meaning	af497630dd	Kim_2019_sildenafil_dog	parameter	lklag	lk_gut_lumen_gut	first-order transfer from the gut lumen to the gut wall
+one-meaning	af497630dd	Kleideiter_2017_cebranopadol	parameter	lklag	lk_transit2_central	first-order transfer from the second transit compartment to central
+one-meaning	af497630dd	Kleideiter_2018_cebranopadol	parameter	lklag	lk_transit2_central	first-order transfer from the second transit compartment to central
+one-meaning	af497630dd	McCarthy_2016_mefloquine_mouse	parameter	lklag	lkkill_lag	onset rate of parasite killing after a lag
+one-meaning	af497630dd	Suri_2018_brentuximab	parameter	lklag_mmae	lk_lag_central_mmae	first-order transfer of MMAE from the lag compartment to central
+one-meaning	af497630dd	Suri_2019_brentuximab	parameter	lklag_mmae	lk_lag_central_mmae	first-order transfer of MMAE from the lag compartment to central
+one-meaning	af497630dd	Zhou_2025_brentuximab	parameter	lklag_mmae	lk_lag_central_mmae	first-order transfer of MMAE from the lag compartment to central
 binding-state	72dc03ca75	Abdelgawad_2024_linezolid	parameter	csf_total_protein_breakpoint	csf_protein_total_breakpoint	CSF total protein (analyte, not bound+unbound): total moved after protein; CSF_TPRO breakpoint
 binding-state	72dc03ca75	Abdelgawad_2025_rifampicin	parameter	fub	fu_blood	label: fraction of rifampicin unbound in blood; used in eh <- clint*fub/(...)
 binding-state	72dc03ca75	AbdullahKoolmees_2024_voriconazole_pbpk	model variable	cu_liver	c_liver_unbound	cu_liver <- c_liver * FU: unbound liver concentration; c_liver is the total
@@ -9241,6 +9259,17 @@ binding-state	0d5b4f1756	Yadav_2017_imipenem_tobramycin	covariate	CU_IMIPENEM_MG
 binding-state	0d5b4f1756	Yadav_2017_imipenem_tobramycin	covariate	CU_TOBRAMYCIN_MGL	CONC_TOBRAMYCIN_UNBOUND_MGL	
 binding-state	0d5b4f1756	Zeng_2018_tildipirosin_mouse	covariate	AUCU_TILDIPIROSIN	AUC_TILDIPIROSIN_UNBOUND	
 binding-state	0d5b4f1756	Zhu_2023_omalizumab_pediatric	covariate	IGE_FREE	IGE_UNBOUND	
+binding-state	72dc03ca75	Levitt_2023_bilirubin	parameter	lkm_cb	lkm_conjugated	Michaelis constant for conjugated bilirubin
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	dfree_abl	d_ablated_unbound	diffusivity of free doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	dbound_abl	d_ablated_bound	diffusivity of albumin-bound doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	dfree_tum	d_tumor_unbound	diffusivity of free doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	dbound_tum	d_tumor_bound	diffusivity of albumin-bound doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	dfree_nor	d_normal_unbound	diffusivity of free doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	dbound_nor	d_normal_bound	diffusivity of albumin-bound doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	pfree_tum	p_tumor_unbound	microvascular permeability to free doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	pbound_tum	p_tumor_bound	microvascular permeability to bound doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	pfree_nor	p_normal_unbound	microvascular permeability to free doxorubicin, binding state last
+binding-state	72dc03ca75	AlZubi_2020_doxorubicin_implant_qsp	parameter	pbound_nor	p_normal_bound	microvascular permeability to bound doxorubicin, binding state last
 numbered-series	22f6a1dd71	Albrecht_2022_dabrafenib_qsp	parameter	k2r	koff_cyp3a4_hydroxydabrafenib	
 numbered-series	22f6a1dd71	Albrecht_2022_dabrafenib_qsp	parameter	k3km	km_carboxydabrafenib_desmethyldabrafenib	
 numbered-series	22f6a1dd71	Albrecht_2022_dabrafenib_qsp	parameter	k3v	vmax_carboxydabrafenib_desmethyldabrafenib	

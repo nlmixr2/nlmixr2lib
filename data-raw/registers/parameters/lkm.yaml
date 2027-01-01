@@ -43,6 +43,10 @@ former_names:
   now: lkm_secretion
   models: 1
   step: one-meaning
+- name: lkm_cb
+  now: lkm_conjugated
+  models: 1
+  step: binding-state
 - name: lkm_ub
   now: lkm_unconjugated
   models: 1

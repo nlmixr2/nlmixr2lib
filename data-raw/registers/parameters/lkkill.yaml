@@ -136,6 +136,10 @@ former_names:
   now: lkkill
   models: 1
   step: one-meaning
+- name: lklag
+  now: lkkill_lag
+  models: 1
+  step: one-meaning
 - name: llam
   now: lkkill
   models: 1
