@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Schneider 2023 deutetrabenazine ([doi:10.1002/cpdd.1161](https://doi.org/10.1002/cpdd.1161)) -- healthy CYP2D6 extensive/intermediate and poor metabolizers (concentration-QTc of the deuterated alpha- and beta-HTBZ metabolites).
+- Add Ye 2022 CC-90001 (BMS-986360) skin phosphorylated c-Jun exposure-response and concentration-QTcF models ([doi:10.1002/cpdd.1178](https://doi.org/10.1002/cpdd.1178)) -- healthy adults in phase 1 studies.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 

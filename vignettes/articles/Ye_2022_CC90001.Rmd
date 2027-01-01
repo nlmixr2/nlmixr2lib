@@ -1,0 +1,318 @@
+---
+title: "CC-90001 target engagement and concentration-QTc (Ye 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CC-90001 target engagement and concentration-QTc (Ye 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Ye Y, Gaudy A, Thomas M, et al. Safety, Pharmacokinetics, and
+Pharmacodynamics of CC-90001 (BMS-986360), a c-Jun N-terminal Kinase
+Inhibitor, in Phase 1 Studies in Healthy Participants. *Clin Pharmacol Drug
+Dev.* 2022;11(12):1394-1404.
+[doi:10.1002/cpdd.1178](https://doi.org/10.1002/cpdd.1178)
+
+CC-90001 is an oral, JNK1-biased c-Jun N-terminal kinase (JNK) inhibitor
+developed for fibrotic diseases. The paper reports three phase 1 trials in
+healthy adults. Its pharmacokinetics are summarised by noncompartmental
+analysis only, so there is no population PK model to package. It does fit
+two pharmacodynamic models, and both are packaged here:
+
+| Model | Endpoint | Driver |
+|---|---|---|
+| `Ye_2022_CC90001_pcjun` | optical density of phosphorylated c-Jun in UV-irradiated skin biopsies (`pcjun`) | day-6 CC-90001 AUC0-t (`AUC_CC90001_LAST`, ng*h/mL) and the on-treatment flag (`ON_TREATMENT`) |
+| `Ye_2022_CC90001_QTcF` | change from baseline in QTcF (`QTcF`, ms) | time-matched plasma CC-90001 concentration (`CP_CC90001_NGML`, ng/mL) and study part (`STUDY_CC90001_MAD`) |
+
+The target-engagement model is Equation 1 of the paper:
+
+$$
+OD_{ij} = (BASE + \eta_i)\left(1 + POST \cdot FLAG -
+\frac{E_{max} \cdot AUC_{0-t}}{EC_{50} + AUC_{0-t}}\right)
+$$
+
+so both `POST` and `Emax` are fractions of the participant's baseline. The
+concentration-QTcF model is a Garnett-type linear mixed-effects model with
+concentration, a nonparametric placebo effect for time and study part as
+terms; only its concentration slope is printed.
+
+# Population
+
+**Target engagement** (part of NCT02321644; Ye 2022 Methods and Table S3):
+16 healthy men (100% White, mean age 43.6 years, mean BMI 27.4 kg/m^2,
+Fitzpatrick skin type I or II) received CC-90001 60 mg once daily for 6 days,
+then 160 mg for 6 days, then 400 mg for 6 days, fasted, with no washout. Skin
+was irradiated at twice the individual minimum erythema dose at baseline and
+2 h after the day-6, day-12 and day-18 doses, and biopsied 8 h later. The PD
+population was 15 participants at baseline and 60 mg, and 14 at 160 and
+400 mg (Figure 4 legend).
+
+**Concentration-QTc** (NCT02110420; Results and Table S3): 96 healthy adults
+in the single-ascending-dose (SAD, 10-720 mg, n = 56) and
+multiple-ascending-dose (MAD, 30-480 mg once daily for 14 days, n = 40)
+parts, 6 active and 2 placebo per cohort; 94.8% male; 64.6% White, 34.4%
+Black.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Equation 1 (target engagement) | `(BASE + eta) * (1 + POST*FLAG - Emax*AUC/(EC50 + AUC))` | Methods, Statistical Analyses, Equation 1 |
+| `lemax` | log(0.736) | Results, Pharmacodynamics: Emax 73.6% (SEM 23.7%) |
+| `lec50` | log(23,642.5 ng*h/mL) | Results, Pharmacodynamics: EC50 23,642.5 (SEM 22,473.1) |
+| `etae0` | 7.4^2 = 54.76 | Results, Pharmacodynamics: between-participant variability in baseline 7.4 |
+| `addSd` (pcjun) | 6.7 | Results, Pharmacodynamics: residual error 6.7 |
+| `e0` (pcjun) | 48.8 | digitised, Figure 4B: lower end of the model-mean step at AUC = 0 |
+| `e_on_treatment_e0` | 0.105 | digitised, Figure 4B: model-mean intercept 53.9 at AUC -> 0+ over BASE, minus 1 |
+| `slope` (QTcF) | -0.49 ms/(ug/mL) | Results, Safety: slope -0.49/ug/mL (95% CI -0.913 to -0.0643) |
+| `e0` (QTcF) | -2.1 ms | digitised, Figure 5: SAD regression line at 0 ng/mL |
+| `e_study_cc90001_mad_e0` | -3.4 ms | digitised, Figure 5: MAD line at 0 ng/mL (-5.5) minus SAD line |
+| `addSd` (QTcF) | fixed(0) | not reported |
+
+# Evaluating the models
+
+Both models are algebraic, so each data row is evaluated independently.
+
+```{r helpers}
+mod_tE <- rxode2::rxode2(readModelDb("Ye_2022_CC90001_pcjun"))
+mod_qt <- rxode2::rxode2(readModelDb("Ye_2022_CC90001_QTcF"))
+
+# Typical-value evaluation: one row per exposure value. zeroRe() removes the
+# random effects; rxSolve() warns that the multi-row solve has no omega, which
+# is intended because each row is an exposure value, not a subject.
+evalTe <- function(auc, on_treatment) {
+  d <- data.frame(
+    id = seq_along(auc), time = 0, evid = 0, amt = 0,
+    AUC_CC90001_LAST = auc, ON_TREATMENT = on_treatment
+  )
+  out <- suppressMessages(suppressWarnings(
+    rxode2::rxSolve(rxode2::zeroRe(mod_tE), d, returnType = "data.frame")
+  ))
+  stopifnot(!anyNA(out$pcjun))
+  out$pcjun
+}
+evalQt <- function(conc, mad) {
+  d <- data.frame(
+    id = seq_along(conc), time = 0, evid = 0, amt = 0,
+    CP_CC90001_NGML = conc, STUDY_CC90001_MAD = mad
+  )
+  out <- suppressWarnings(rxode2::rxSolve(mod_qt, d, returnType = "data.frame"))
+  stopifnot(!anyNA(out$QTcF))
+  out$QTcF
+}
+```
+
+## Closed-form gates
+
+Both sides use the same parameters, so the tolerance is numerical.
+
+```{r closed-form}
+th <- mod_tE$theta
+base <- th[["e0"]]
+post <- th[["e_on_treatment_e0"]]
+emax <- exp(th[["lemax"]])
+ec50 <- exp(th[["lec50"]])
+got <- evalTe(c(0, 0, ec50, 1e15), c(0, 1, 1, 1))
+want <- c(base, base * (1 + post), base * (1 + post - emax / 2), base * (1 + post - emax))
+knitr::kable(
+  data.frame(
+    case = c("baseline biopsy", "on treatment, AUC 0", "on treatment, AUC = EC50", "on treatment, saturating AUC"),
+    model = got, closed_form = want
+  ),
+  digits = 3, caption = "Closed-form checks of the target-engagement model."
+)
+stopifnot(all(abs(got - want) < 1e-8 * abs(want)))
+
+qt <- mod_qt$theta
+gotq <- evalQt(c(0, 8000, 0, 8000), c(0, 0, 1, 1))
+wantq <- qt[["e0"]] + qt[["e_study_cc90001_mad_e0"]] * c(0, 0, 1, 1) +
+  qt[["slope"]] * c(0, 8, 0, 8)
+stopifnot(all(abs(gotq - wantq) < 1e-8))
+```
+
+# Replicating the published curves
+
+## Figure 4B: phosphorylated c-Jun against AUC
+
+The reference points below were digitised from the model-estimated mean curve
+of Figure 4B. The same figure supplied `BASE` and `POST`, so this check
+confirms the transcription of Emax and EC50 and the reading of Equation 1
+(Emax and POST as fractions of the baseline). It is not an independent
+validation of `BASE` and `POST`.
+
+```{r fig4b}
+fig4b <- data.frame(
+  auc = c(1000, 5000, 10000, 20000, 30000, 40000, 50000),
+  digitised = c(52.46, 47.59, 43.21, 37.43, 33.84, 31.25, 29.46)
+)
+fig4b$model <- evalTe(fig4b$auc, 1)
+fig4b$diff <- fig4b$model - fig4b$digitised
+knitr::kable(fig4b, digits = 2, caption = "Model against the digitised Figure 4B mean curve (optical density).")
+# Digitisation resolution is about 0.2 OD units per pixel.
+stopifnot(max(abs(fig4b$diff)) < 0.5)
+
+curve <- data.frame(auc = seq(0, 52000, by = 250))
+curve$pcjun <- evalTe(curve$auc, 1)
+ggplot(curve, aes(auc, pcjun)) +
+  geom_line() +
+  geom_point(aes(y = base), data = data.frame(auc = 0), colour = "grey40", size = 3, shape = 18) +
+  geom_point(aes(auc, digitised), data = fig4b, colour = "steelblue", shape = 1, size = 2.5) +
+  coord_cartesian(ylim = c(20, 70)) +
+  labs(
+    x = "CC-90001 AUC0-t, ng*h/mL", y = "Optical density",
+    caption = "Replicates the model-estimated mean of Figure 4B of Ye 2022 (line); circles: digitised points; diamond: baseline."
+  )
+```
+
+## Dose-level reductions (Figure 4A and Results text)
+
+The Results report that, against baseline, phosphorylated c-Jun was similar at
+60 mg and reduced by 7.5% at 160 mg and 29.5% at 400 mg. The individual AUCs
+of the target-engagement study are only plotted, not tabulated, so the
+mean AUC0-t per dose period below is the mean of the x-positions of
+the points digitised from Figure 4B (60 mg points overlap, so that mean is
+approximate). The model ratio is the typical on-treatment value
+over the typical baseline.
+
+```{r doselevels}
+dl <- data.frame(
+  dose_mg = c(60, 160, 400),
+  mean_auc_fig4b = c(2560, 9300, 33400),
+  reported_change_pct = c(NA, -7.5, -29.5)
+)
+dl$model_change_pct <- 100 * (evalTe(dl$mean_auc_fig4b, 1) / base - 1)
+knitr::kable(dl, digits = 1, caption = "Percent change from baseline in phosphorylated c-Jun by dose period.")
+# The exposures are read from a figure and the reported changes are ratios of
+# observed means, so the bound allows several percentage points.
+stopifnot(
+  abs(dl$model_change_pct[1]) < 10,
+  all(abs(dl$model_change_pct[2:3] - dl$reported_change_pct[2:3]) < 5)
+)
+```
+
+## Virtual cohort: variability of the biopsy read-out
+
+A cohort of 200 virtual participants, each with a baseline biopsy and one
+biopsy per dose period at the Figure 4B mean AUCs, shows the spread that the
+between-participant SD (7.4) and the residual SD (6.7) imply. At baseline the
+total SD should be close to sqrt(7.4^2 + 6.7^2) = 10.0, which matches the
+25-65 spread of the baseline points in Figure 4B.
+
+```{r vpc}
+rxode2::rxSetSeed(20221178)
+n_sub <- 200
+cohort <- expand.grid(id = seq_len(n_sub), period = 0:3) |>
+  arrange(id, period) |>
+  mutate(
+    time = period,
+    evid = 0,
+    amt = 0,
+    ON_TREATMENT = as.integer(period > 0),
+    AUC_CC90001_LAST = c(0, dl$mean_auc_fig4b)[period + 1],
+    dose = factor(c("Baseline", "60 mg", "160 mg", "400 mg")[period + 1],
+      levels = c("Baseline", "60 mg", "160 mg", "400 mg")
+    )
+  )
+sim <- rxode2::rxSolve(mod_tE, cohort, keep = "dose", returnType = "data.frame")
+stopifnot(!anyNA(sim$sim))
+bl <- sim$sim[sim$dose == "Baseline"]
+# Robust centre and spread; the exact SD of 200 draws varies across rxode2 builds.
+stopifnot(
+  abs(median(bl) - base) < 3,
+  abs(sd(bl) - sqrt(7.4^2 + 6.7^2)) < 2.5
+)
+ggplot(sim, aes(dose, sim)) +
+  geom_boxplot(outlier.size = 0.6) +
+  labs(
+    x = NULL, y = "Simulated optical density",
+    caption = "200 virtual participants; compare with the observed points of Figure 4B of Ye 2022."
+  )
+```
+
+## Figure 5: concentration-QTcF lines
+
+The SAD and MAD intercepts were digitised from Figure 5; the slope is the
+printed value. The digitised lines at 8000 ng/mL check the printed slope
+against the figure.
+
+```{r fig5}
+fig5 <- data.frame(
+  part = c("SAD", "SAD", "MAD", "MAD"),
+  conc = c(0, 8000, 0, 8000),
+  mad = c(0, 0, 1, 1),
+  digitised = c(-2.08, -6.16, -5.51, -9.53)
+)
+fig5$model <- evalQt(fig5$conc, fig5$mad)
+knitr::kable(fig5[, c("part", "conc", "digitised", "model")], digits = 2,
+  caption = "Model against the digitised Figure 5 regression lines (DeltaQTcF, ms).")
+stopifnot(max(abs(fig5$model - fig5$digitised)) < 0.3)
+
+grid <- expand.grid(conc = seq(0, 8000, by = 100), mad = 0:1)
+grid$QTcF <- evalQt(grid$conc, grid$mad)
+grid$part <- ifelse(grid$mad == 1, "MAD", "SAD")
+ggplot(grid, aes(conc, QTcF, colour = part)) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = 2) +
+  labs(
+    x = "CC-90001 concentration, ng/mL", y = "Change from baseline in QTcF, ms",
+    colour = NULL,
+    caption = "Replicates the regression lines of Figure 5 of Ye 2022."
+  )
+```
+
+At the highest single-dose mean Cmax (6005 ng/mL at 720 mg, Table 1), the
+printed slope gives a drug effect of `r round(-0.49 * 6.005, 1)` ms, and even
+the upper 95% confidence bound of the slope (-0.0643 ms per ug/mL) gives a
+negative effect, in line with the paper's conclusion of no QTcF prolongation
+liability.
+
+# Pharmacokinetics
+
+Ye 2022 summarises CC-90001 PK by noncompartmental analysis only (Tables 1-3)
+and fits no PK model, and no population PK model of CC-90001 is in the
+library. Neither packaged model has a PK layer: the exposure enters as data
+(`AUC_CC90001_LAST`, `CP_CC90001_NGML`). There is therefore no simulated
+concentration profile to analyse with PKNCA. To drive the models from doses,
+supply observed or separately modelled exposures; for orientation, the mean
+steady-state AUCtau in the MAD study was 3742 ng*h/mL at 60 mg and
+50,331 ng*h/mL at 480 mg once daily (Table 1).
+
+# Assumptions and deviations
+
+- **Typical baseline and post-dose effect read from Figure 4B.** `BASE` and
+  `POST` of Equation 1 are not printed. The model-estimated mean curve of
+  Figure 4B starts with a vertical step at AUC = 0, from 48.8 (the baseline
+  biopsy, FLAG = 0) to 53.9 (on treatment with no drug effect, FLAG = 1). The
+  maintainers took `BASE` = 48.8 and `POST` = 53.9 / 48.8 - 1 = 0.105 from
+  that step. A three-parameter fit to the digitised curve with EC50 free
+  returned EC50 = 23,708 ng*h/mL against the printed 23,642.5, and a
+  curve depth of 35.9 = 0.736 x 48.8, which confirms that Emax multiplies the
+  baseline as Equation 1's parentheses state.
+- **Variability reported as SDs.** The between-participant variability of the
+  baseline (7.4) and the residual error (6.7) are taken as SDs in
+  optical-density units, additive (the eta on `BASE` per Equation 1). As
+  variances they would imply a total baseline SD near 3.7, far below the
+  25-65 spread of the baseline points in Figure 4B.
+- **Optical-density units.** The paper plots optical density on an arbitrary
+  scale near 20-70; the labels state "unitless".
+- **Exposure metric.** `AUC_CC90001_LAST` is the AUC0-t on the last (6th) day
+  of the dose period that precedes each biopsy, as Figure 4B plots it.
+- **QTcF intercepts read from Figure 5; variability not reported.** The
+  model's nonparametric time effects, its participant random effect and its
+  residual SD are not printed. The SAD intercept (-2.1 ms) and the MAD shift
+  (-3.4 ms) are the zero-concentration values of the Figure 5 regression
+  lines, which average over the time effects. The residual SD is fixed at 0
+  and no random effect is carried, so the model returns the typical line.
+- **Pharmacokinetics not packaged.** The paper reports NCA only (see above).
+- No erratum was found for this paper (Europe PMC, checked 2026-12-30).

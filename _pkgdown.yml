@@ -2334,6 +2334,10 @@ navbar:
         href: articles/Mahomed_2025_CAP256V2LS.html
       - text: "CC292 (Li 2017)"
         href: articles/Li_2017_CC292.html
+      - text: "CC90001 QTcF (Ye 2022)"
+        href: articles/Ye_2022_CC90001.html
+      - text: "CC90001 pcjun (Ye 2022)"
+        href: articles/Ye_2022_CC90001.html
       - text: "CKD 519 (Kim 2020)"
         href: articles/Kim_2020_CKD_519.html
       - text: "CKD519 hamster (Choi 2019)"
@@ -22412,7 +22416,7 @@ articles:
   - articles/Yau_2023_diazepam_pbpk
   - articles/Yau_2023_middle_out_pbpk_translation
   - articles/Ye_2017_ethaselen
-  - articles/Ye_2021_koumine
+  - articles/Ye_2022_CC90001
   - articles/Ye_2025_mycophenolic_acid
   - articles/Ye_2026_rosuvastatin
   - articles/Yellepeddi_2025_sotalol
