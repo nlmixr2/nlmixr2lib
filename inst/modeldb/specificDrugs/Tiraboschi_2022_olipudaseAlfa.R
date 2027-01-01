@@ -5,44 +5,44 @@ Tiraboschi_2022_olipudaseAlfa <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   compartmentData <- list(
-    central     = list(analyte = "olipudase alfa", units = "mg", specimen = "plasma", verified = TRUE),
+    central = list(analyte = "olipudase alfa", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "olipudase alfa", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral2 = list(analyte = "olipudase alfa", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   covariateData <- list(
     WT = list(
-      description        = "Time-varying body weight",
-      units              = "kg",
-      type               = "continuous",
+      description = "Time-varying body weight",
+      units = "kg",
+      type = "continuous",
       reference_category = NULL,
-      notes              = "Time-varying body weight applied as power (allometric) scaling normalized to 63.9 kg on CL, V1 (= Vc), V2 (= Vp), and V3 (= Vp2): (WT / 63.9)^theta (Tiraboschi 2022 PAGE 30 poster PK table footnotes). Q2 and Q3 carry no body-weight effect.",
-      source_name        = "WT"
+      notes = "Time-varying body weight applied as power (allometric) scaling normalized to 63.9 kg on CL, V1 (= Vc), V2 (= Vp), and V3 (= Vp2): (WT / 63.9)^theta (Tiraboschi 2022 PAGE 30 poster PK table footnotes). Q2 and Q3 carry no body-weight effect.",
+      source_name = "WT"
     ),
     FORM_OLIPUDASE_PROCESS1 = list(
-      description        = "Olipudase alfa manufacturing process indicator (0 = reference manufacturing process, 1 = alternate manufacturing process)",
-      units              = "(binary)",
-      type               = "binary",
+      description = "Olipudase alfa manufacturing process indicator (0 = reference manufacturing process, 1 = alternate manufacturing process)",
+      units = "(binary)",
+      type = "binary",
       reference_category = "0 (reference manufacturing process; multipliers on CL, V1, and V2 evaluate to 1)",
-      notes              = "Multiplicative factor theta^PROD applied to CL (1.33), V1 (1.22), and V2 (1.26) per Tiraboschi 2022 PAGE 30 poster PK table footnotes ('PROD is the manufacturing process (0 or 1)'). The poster does not name the two processes beyond 0 and 1; setting FORM_OLIPUDASE_PROCESS1 = 0 reproduces the poster's typical adult and pediatric PK simulation curves. Member of the canonical FORM_<formulation> family.",
-      source_name        = "PROD"
+      notes = "Multiplicative factor theta^PROD applied to CL (1.33), V1 (1.22), and V2 (1.26) per Tiraboschi 2022 PAGE 30 poster PK table footnotes ('PROD is the manufacturing process (0 or 1)'). The poster does not name the two processes beyond 0 and 1; setting FORM_OLIPUDASE_PROCESS1 = 0 reproduces the poster's typical adult and pediatric PK simulation curves. Member of the canonical FORM_<formulation> family.",
+      source_name = "PROD"
     )
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 69L,
+    species = "human",
+    n_subjects = 69L,
     n_observations = 3079L,
-    n_studies      = 5L,
-    age_range      = "not reported in abstract or poster (adult and pediatric patients pooled)",
-    weight_range   = "not reported in abstract or poster",
-    weight_median  = "63.9 kg (PK model reference weight; lyso-SM dataset reference weight 60.5 kg and reference age 25.83 years)",
+    n_studies = 5L,
+    age_range = "not reported in abstract or poster (adult and pediatric patients pooled)",
+    weight_range = "not reported in abstract or poster",
+    weight_median = "63.9 kg (PK model reference weight; lyso-SM dataset reference weight 60.5 kg and reference age 25.83 years)",
     sex_female_pct = NA_real_,
     race_ethnicity = "not reported in abstract or poster",
-    disease_state  = "Acid sphingomyelinase deficiency (ASMD; historically Niemann-Pick disease types A and B), non-central nervous system manifestations, in adult and pediatric patients.",
-    dose_range     = "Single IV infusions of 0.03, 0.1, 0.3, 0.6, or 1.0 mg/kg (NCT00410566), or every-2-week (Q2W) IV infusions with intra-patient dose escalation from 0.1 mg/kg (adults) or 0.03 mg/kg (pediatrics) up to a 3.0 mg/kg maintenance dose (NCT01722526, NCT02292654, NCT02004704, NCT02004691).",
-    regions        = "not reported in abstract or poster",
-    notes          = paste(
+    disease_state = "Acid sphingomyelinase deficiency (ASMD; historically Niemann-Pick disease types A and B), non-central nervous system manifestations, in adult and pediatric patients.",
+    dose_range = "Single IV infusions of 0.03, 0.1, 0.3, 0.6, or 1.0 mg/kg (NCT00410566), or every-2-week (Q2W) IV infusions with intra-patient dose escalation from 0.1 mg/kg (adults) or 0.03 mg/kg (pediatrics) up to a 3.0 mg/kg maintenance dose (NCT01722526, NCT02292654, NCT02004704, NCT02004691).",
+    regions = "not reported in abstract or poster",
+    notes = paste(
       "Pooled from five clinical studies listed in the Tiraboschi 2022 PAGE 30 poster Clinical Studies table:",
       "NCT00410566 (Phase 1a, adult, n = 11, single dose 0.03-1.0 mg/kg),",
       "NCT01722526 (Phase 1b, adult, n = 5; 4 patients also in NCT00410566 treated as distinct individuals in popPK, Q2W up to 26 weeks, 0.1 to 3.0 mg/kg),",

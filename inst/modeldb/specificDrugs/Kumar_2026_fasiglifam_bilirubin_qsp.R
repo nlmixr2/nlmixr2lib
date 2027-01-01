@@ -75,9 +75,19 @@ Kumar_2026_fasiglifam_bilirubin_qsp <- function() {
     central = list(analyte = "fasiglifam", units = "umol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "fasiglifam", units = "umol", specimen = "plasma", verified = TRUE),
     ucb_plasma = list(analyte = "free unconjugated bilirubin", units = "uM", specimen = "plasma", verified = TRUE),
-    albumin_ucb_plasma = list(analyte = "albumin-bound unconjugated bilirubin", units = "uM", specimen = "plasma", verified = TRUE),
+    albumin_ucb_plasma = list(
+      analyte = "albumin-bound unconjugated bilirubin",
+      units = "uM",
+      specimen = "plasma",
+      verified = TRUE
+    ),
     ucb_liver = list(analyte = "free unconjugated bilirubin", units = "uM", specimen = "tissue", verified = TRUE),
-    ligandin_ucb_liver = list(analyte = "ligandin-bound unconjugated bilirubin", units = "uM", specimen = "tissue", verified = TRUE),
+    ligandin_ucb_liver = list(
+      analyte = "ligandin-bound unconjugated bilirubin",
+      units = "uM",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     ucb_bile = list(analyte = "unconjugated bilirubin", units = "uM", specimen = "bile", verified = TRUE),
     ucb_intestine = list(analyte = "unconjugated bilirubin", units = "uM", specimen = "faeces", verified = TRUE),
     bmg_plasma = list(analyte = "bilirubin monoglucuronide", units = "uM", specimen = "plasma", verified = TRUE),
@@ -89,7 +99,12 @@ Kumar_2026_fasiglifam_bilirubin_qsp <- function() {
     bdg_bile = list(analyte = "bilirubin diglucuronide", units = "uM", specimen = "bile", verified = TRUE),
     bdg_intestine = list(analyte = "bilirubin diglucuronide", units = "uM", specimen = "faeces", verified = TRUE),
     urobilinogen_intestine = list(analyte = "urobilinogen", units = "uM", specimen = "faeces", verified = TRUE),
-    cfs_liver = list(analyte = "canalicular function surrogate", units = "unitless", specimen = "not applicable", verified = TRUE)
+    cfs_liver = list(
+      analyte = "canalicular function surrogate",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(

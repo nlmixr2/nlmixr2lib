@@ -180,33 +180,33 @@ FDA_2018_sarecycline <- function() {
   )
 
   compartmentData <- list(
-    depot       = list(analyte = "sarecycline", units = "mg", specimen = "administration site", verified = TRUE),
-    central     = list(analyte = "sarecycline", units = "mg", specimen = "plasma",              verified = TRUE),
-    peripheral1 = list(analyte = "sarecycline", units = "mg", specimen = "plasma",              verified = TRUE)
+    depot = list(analyte = "sarecycline", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "sarecycline", units = "mg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "sarecycline", units = "mg", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
-    species        = "human",
-    n_subjects     = 562L,
-    n_studies      = 12L,
-    age_range      = "9-45 years (Phase 3 SC1401/SC1402); adult volunteers in Phase 1",
-    age_median     = "17-18 years (Phase 3 SC1401/SC1402, Table 23)",
-    weight_range   = "36.5-135.6 kg (Phase 3 SC1401/SC1402, Table 23); 53.5-98.3 kg 10th-90th percentile in Phase 3",
-    weight_median  = "78.7 kg (PopPK reference weight, pp. 150, 155); 68.7-68.8 kg in Phase 3 (Table 23)",
+    species = "human",
+    n_subjects = 562L,
+    n_studies = 12L,
+    age_range = "9-45 years (Phase 3 SC1401/SC1402); adult volunteers in Phase 1",
+    age_median = "17-18 years (Phase 3 SC1401/SC1402, Table 23)",
+    weight_range = "36.5-135.6 kg (Phase 3 SC1401/SC1402, Table 23); 53.5-98.3 kg 10th-90th percentile in Phase 3",
+    weight_median = "78.7 kg (PopPK reference weight, pp. 150, 155); 68.7-68.8 kg in Phase 3 (Table 23)",
     sex_female_pct = 58.2,
     race_ethnicity = c(White = 78.2, Black = 14.6, Asian = 3.4, Other = 3.8),
-    disease_state  = paste(
+    disease_state = paste(
       "Healthy subjects (Phase 1, n = 255), patients with hepatic impairment",
       "(SRC-PK-03, n = 16) or renal impairment (SRC-PK-04, n = 24), and",
       "patients with moderate-to-severe facial acne vulgaris (Phase 3",
       "SC1401/SC1402 PK subset, n = 267)"
     ),
-    dose_range     = paste(
+    dose_range = paste(
       "20-500 mg oral single and multiple doses (capsules, tablets, and oral",
       "solution) across Phase 1; 60 mg (33-54 kg), 100 mg (55-84 kg), and",
       "150 mg (85-136 kg) oral tablets QD for 12 weeks in Phase 3"
     ),
-    notes          = paste(
+    notes = paste(
       "Allergan sponsor PopPK model (run 23; NONMEM v7.3, FOCE-I; PsN v4.2.0",
       "SCM) fitted to 8,400 plasma sarecycline concentrations from 562",
       "subjects across 10 Phase 1 studies (PR-10711, PR-01010, PR-05011,",

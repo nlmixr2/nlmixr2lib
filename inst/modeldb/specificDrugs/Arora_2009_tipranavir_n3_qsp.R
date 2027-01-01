@@ -25,177 +25,1032 @@ Arora_2009_tipranavir_n3_qsp <- function() {
     concentration = "cells for target/ti_*/tij_* states; virions for v_* states; dimensionless for rw_*/iw_* waiting-time integrals"
   )
   compartmentData <- list(
-    target = list(analyte = "uninfected CD4+ target cells", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_0 = list(analyte = "cells singly infected by provirus genome 000", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_1 = list(analyte = "cells singly infected by provirus genome 001", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_2 = list(analyte = "cells singly infected by provirus genome 010", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_3 = list(analyte = "cells singly infected by provirus genome 011", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_4 = list(analyte = "cells singly infected by provirus genome 100", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_5 = list(analyte = "cells singly infected by provirus genome 101", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_6 = list(analyte = "cells singly infected by provirus genome 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    ti_7 = list(analyte = "cells singly infected by provirus genome 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_0 = list(analyte = "cells doubly infected by proviruses 000 and 000", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_1 = list(analyte = "cells doubly infected by proviruses 000 and 001", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_2 = list(analyte = "cells doubly infected by proviruses 000 and 010", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_3 = list(analyte = "cells doubly infected by proviruses 000 and 011", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_4 = list(analyte = "cells doubly infected by proviruses 000 and 100", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_5 = list(analyte = "cells doubly infected by proviruses 000 and 101", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_6 = list(analyte = "cells doubly infected by proviruses 000 and 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_0_7 = list(analyte = "cells doubly infected by proviruses 000 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_1_1 = list(analyte = "cells doubly infected by proviruses 001 and 001", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_1_2 = list(analyte = "cells doubly infected by proviruses 001 and 010", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_1_3 = list(analyte = "cells doubly infected by proviruses 001 and 011", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_1_4 = list(analyte = "cells doubly infected by proviruses 001 and 100", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_1_5 = list(analyte = "cells doubly infected by proviruses 001 and 101", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_1_6 = list(analyte = "cells doubly infected by proviruses 001 and 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_1_7 = list(analyte = "cells doubly infected by proviruses 001 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_2_2 = list(analyte = "cells doubly infected by proviruses 010 and 010", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_2_3 = list(analyte = "cells doubly infected by proviruses 010 and 011", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_2_4 = list(analyte = "cells doubly infected by proviruses 010 and 100", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_2_5 = list(analyte = "cells doubly infected by proviruses 010 and 101", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_2_6 = list(analyte = "cells doubly infected by proviruses 010 and 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_2_7 = list(analyte = "cells doubly infected by proviruses 010 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_3_3 = list(analyte = "cells doubly infected by proviruses 011 and 011", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_3_4 = list(analyte = "cells doubly infected by proviruses 011 and 100", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_3_5 = list(analyte = "cells doubly infected by proviruses 011 and 101", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_3_6 = list(analyte = "cells doubly infected by proviruses 011 and 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_3_7 = list(analyte = "cells doubly infected by proviruses 011 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_4_4 = list(analyte = "cells doubly infected by proviruses 100 and 100", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_4_5 = list(analyte = "cells doubly infected by proviruses 100 and 101", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_4_6 = list(analyte = "cells doubly infected by proviruses 100 and 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_4_7 = list(analyte = "cells doubly infected by proviruses 100 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_5_5 = list(analyte = "cells doubly infected by proviruses 101 and 101", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_5_6 = list(analyte = "cells doubly infected by proviruses 101 and 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_5_7 = list(analyte = "cells doubly infected by proviruses 101 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_6_6 = list(analyte = "cells doubly infected by proviruses 110 and 110", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_6_7 = list(analyte = "cells doubly infected by proviruses 110 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    tij_7_7 = list(analyte = "cells doubly infected by proviruses 111 and 111", units = "cells", specimen = "not applicable", verified = TRUE),
-    v_0_0 = list(analyte = "infectious homozygous virions, genome 000", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_0_1 = list(analyte = "infectious heterozygous virions carrying genomes 000 and 001", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_0_2 = list(analyte = "infectious heterozygous virions carrying genomes 000 and 010", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_0_3 = list(analyte = "infectious heterozygous virions carrying genomes 000 and 011", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_0_4 = list(analyte = "infectious heterozygous virions carrying genomes 000 and 100", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_0_5 = list(analyte = "infectious heterozygous virions carrying genomes 000 and 101", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_0_6 = list(analyte = "infectious heterozygous virions carrying genomes 000 and 110", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_0_7 = list(analyte = "infectious heterozygous virions carrying genomes 000 and 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_1_1 = list(analyte = "infectious homozygous virions, genome 001", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_1_2 = list(analyte = "infectious heterozygous virions carrying genomes 001 and 010", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_1_3 = list(analyte = "infectious heterozygous virions carrying genomes 001 and 011", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_1_4 = list(analyte = "infectious heterozygous virions carrying genomes 001 and 100", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_1_5 = list(analyte = "infectious heterozygous virions carrying genomes 001 and 101", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_1_6 = list(analyte = "infectious heterozygous virions carrying genomes 001 and 110", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_1_7 = list(analyte = "infectious heterozygous virions carrying genomes 001 and 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_2_2 = list(analyte = "infectious homozygous virions, genome 010", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_2_3 = list(analyte = "infectious heterozygous virions carrying genomes 010 and 011", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_2_4 = list(analyte = "infectious heterozygous virions carrying genomes 010 and 100", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_2_5 = list(analyte = "infectious heterozygous virions carrying genomes 010 and 101", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_2_6 = list(analyte = "infectious heterozygous virions carrying genomes 010 and 110", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_2_7 = list(analyte = "infectious heterozygous virions carrying genomes 010 and 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_3_3 = list(analyte = "infectious homozygous virions, genome 011", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_3_4 = list(analyte = "infectious heterozygous virions carrying genomes 011 and 100", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_3_5 = list(analyte = "infectious heterozygous virions carrying genomes 011 and 101", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_3_6 = list(analyte = "infectious heterozygous virions carrying genomes 011 and 110", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_3_7 = list(analyte = "infectious heterozygous virions carrying genomes 011 and 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_4_4 = list(analyte = "infectious homozygous virions, genome 100", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_4_5 = list(analyte = "infectious heterozygous virions carrying genomes 100 and 101", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_4_6 = list(analyte = "infectious heterozygous virions carrying genomes 100 and 110", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_4_7 = list(analyte = "infectious heterozygous virions carrying genomes 100 and 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_5_5 = list(analyte = "infectious homozygous virions, genome 101", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_5_6 = list(analyte = "infectious heterozygous virions carrying genomes 101 and 110", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_5_7 = list(analyte = "infectious heterozygous virions carrying genomes 101 and 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_6_6 = list(analyte = "infectious homozygous virions, genome 110", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_6_7 = list(analyte = "infectious heterozygous virions carrying genomes 110 and 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_7_7 = list(analyte = "infectious homozygous virions, genome 111", units = "virions", specimen = "not applicable", verified = TRUE),
-    v_noninf = list(analyte = "non-infectious virions (all genotypes, lumped)", units = "virions", specimen = "not applicable", verified = TRUE),
-    rw_0 = list(analyte = "cumulative formation-rate integral R for genome 000 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0 = list(analyte = "survival-weighted integral I for genome 000 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1 = list(analyte = "cumulative formation-rate integral R for genome 001 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1 = list(analyte = "survival-weighted integral I for genome 001 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_2 = list(analyte = "cumulative formation-rate integral R for genome 010 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_2 = list(analyte = "survival-weighted integral I for genome 010 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_3 = list(analyte = "cumulative formation-rate integral R for genome 011 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_3 = list(analyte = "survival-weighted integral I for genome 011 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_4 = list(analyte = "cumulative formation-rate integral R for genome 100 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_4 = list(analyte = "survival-weighted integral I for genome 100 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_5 = list(analyte = "cumulative formation-rate integral R for genome 101 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_5 = list(analyte = "survival-weighted integral I for genome 101 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_6 = list(analyte = "cumulative formation-rate integral R for genome 110 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_6 = list(analyte = "survival-weighted integral I for genome 110 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_7 = list(analyte = "cumulative formation-rate integral R for genome 111 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_7 = list(analyte = "survival-weighted integral I for genome 111 (waiting time)", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_0 = list(analyte = "waiting-time integral R for the 000/000 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_0 = list(analyte = "waiting-time integral I for the 000/000 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_1 = list(analyte = "waiting-time integral R for the 000/001 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_1 = list(analyte = "waiting-time integral I for the 000/001 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_2 = list(analyte = "waiting-time integral R for the 000/010 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_2 = list(analyte = "waiting-time integral I for the 000/010 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_3 = list(analyte = "waiting-time integral R for the 000/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_3 = list(analyte = "waiting-time integral I for the 000/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_4 = list(analyte = "waiting-time integral R for the 000/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_4 = list(analyte = "waiting-time integral I for the 000/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_5 = list(analyte = "waiting-time integral R for the 000/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_5 = list(analyte = "waiting-time integral I for the 000/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_6 = list(analyte = "waiting-time integral R for the 000/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_6 = list(analyte = "waiting-time integral I for the 000/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_0_7 = list(analyte = "waiting-time integral R for the 000/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_0_7 = list(analyte = "waiting-time integral I for the 000/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1_1 = list(analyte = "waiting-time integral R for the 001/001 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1_1 = list(analyte = "waiting-time integral I for the 001/001 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1_2 = list(analyte = "waiting-time integral R for the 001/010 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1_2 = list(analyte = "waiting-time integral I for the 001/010 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1_3 = list(analyte = "waiting-time integral R for the 001/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1_3 = list(analyte = "waiting-time integral I for the 001/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1_4 = list(analyte = "waiting-time integral R for the 001/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1_4 = list(analyte = "waiting-time integral I for the 001/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1_5 = list(analyte = "waiting-time integral R for the 001/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1_5 = list(analyte = "waiting-time integral I for the 001/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1_6 = list(analyte = "waiting-time integral R for the 001/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1_6 = list(analyte = "waiting-time integral I for the 001/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_1_7 = list(analyte = "waiting-time integral R for the 001/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_1_7 = list(analyte = "waiting-time integral I for the 001/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_2_2 = list(analyte = "waiting-time integral R for the 010/010 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_2_2 = list(analyte = "waiting-time integral I for the 010/010 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_2_3 = list(analyte = "waiting-time integral R for the 010/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_2_3 = list(analyte = "waiting-time integral I for the 010/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_2_4 = list(analyte = "waiting-time integral R for the 010/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_2_4 = list(analyte = "waiting-time integral I for the 010/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_2_5 = list(analyte = "waiting-time integral R for the 010/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_2_5 = list(analyte = "waiting-time integral I for the 010/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_2_6 = list(analyte = "waiting-time integral R for the 010/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_2_6 = list(analyte = "waiting-time integral I for the 010/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_2_7 = list(analyte = "waiting-time integral R for the 010/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_2_7 = list(analyte = "waiting-time integral I for the 010/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_3_3 = list(analyte = "waiting-time integral R for the 011/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_3_3 = list(analyte = "waiting-time integral I for the 011/011 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_3_4 = list(analyte = "waiting-time integral R for the 011/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_3_4 = list(analyte = "waiting-time integral I for the 011/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_3_5 = list(analyte = "waiting-time integral R for the 011/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_3_5 = list(analyte = "waiting-time integral I for the 011/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_3_6 = list(analyte = "waiting-time integral R for the 011/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_3_6 = list(analyte = "waiting-time integral I for the 011/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_3_7 = list(analyte = "waiting-time integral R for the 011/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_3_7 = list(analyte = "waiting-time integral I for the 011/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_4_4 = list(analyte = "waiting-time integral R for the 100/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_4_4 = list(analyte = "waiting-time integral I for the 100/100 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_4_5 = list(analyte = "waiting-time integral R for the 100/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_4_5 = list(analyte = "waiting-time integral I for the 100/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_4_6 = list(analyte = "waiting-time integral R for the 100/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_4_6 = list(analyte = "waiting-time integral I for the 100/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_4_7 = list(analyte = "waiting-time integral R for the 100/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_4_7 = list(analyte = "waiting-time integral I for the 100/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_5_5 = list(analyte = "waiting-time integral R for the 101/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_5_5 = list(analyte = "waiting-time integral I for the 101/101 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_5_6 = list(analyte = "waiting-time integral R for the 101/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_5_6 = list(analyte = "waiting-time integral I for the 101/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_5_7 = list(analyte = "waiting-time integral R for the 101/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_5_7 = list(analyte = "waiting-time integral I for the 101/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_6_6 = list(analyte = "waiting-time integral R for the 110/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_6_6 = list(analyte = "waiting-time integral I for the 110/110 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_6_7 = list(analyte = "waiting-time integral R for the 110/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_6_7 = list(analyte = "waiting-time integral I for the 110/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    rw_7_7 = list(analyte = "waiting-time integral R for the 111/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    iw_7_7 = list(analyte = "waiting-time integral I for the 111/111 doubly infected cell", units = "unitless", specimen = "not applicable", verified = TRUE),
-    kpass = list(analyte = "serial-passage counter (moved only by replace())", units = "unitless", specimen = "not applicable", verified = TRUE)
+    target = list(
+      analyte = "uninfected CD4+ target cells",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_0 = list(
+      analyte = "cells singly infected by provirus genome 000",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_1 = list(
+      analyte = "cells singly infected by provirus genome 001",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_2 = list(
+      analyte = "cells singly infected by provirus genome 010",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_3 = list(
+      analyte = "cells singly infected by provirus genome 011",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_4 = list(
+      analyte = "cells singly infected by provirus genome 100",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_5 = list(
+      analyte = "cells singly infected by provirus genome 101",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_6 = list(
+      analyte = "cells singly infected by provirus genome 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    ti_7 = list(
+      analyte = "cells singly infected by provirus genome 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_0 = list(
+      analyte = "cells doubly infected by proviruses 000 and 000",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_1 = list(
+      analyte = "cells doubly infected by proviruses 000 and 001",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_2 = list(
+      analyte = "cells doubly infected by proviruses 000 and 010",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_3 = list(
+      analyte = "cells doubly infected by proviruses 000 and 011",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_4 = list(
+      analyte = "cells doubly infected by proviruses 000 and 100",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_5 = list(
+      analyte = "cells doubly infected by proviruses 000 and 101",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_6 = list(
+      analyte = "cells doubly infected by proviruses 000 and 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_0_7 = list(
+      analyte = "cells doubly infected by proviruses 000 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_1_1 = list(
+      analyte = "cells doubly infected by proviruses 001 and 001",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_1_2 = list(
+      analyte = "cells doubly infected by proviruses 001 and 010",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_1_3 = list(
+      analyte = "cells doubly infected by proviruses 001 and 011",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_1_4 = list(
+      analyte = "cells doubly infected by proviruses 001 and 100",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_1_5 = list(
+      analyte = "cells doubly infected by proviruses 001 and 101",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_1_6 = list(
+      analyte = "cells doubly infected by proviruses 001 and 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_1_7 = list(
+      analyte = "cells doubly infected by proviruses 001 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_2_2 = list(
+      analyte = "cells doubly infected by proviruses 010 and 010",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_2_3 = list(
+      analyte = "cells doubly infected by proviruses 010 and 011",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_2_4 = list(
+      analyte = "cells doubly infected by proviruses 010 and 100",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_2_5 = list(
+      analyte = "cells doubly infected by proviruses 010 and 101",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_2_6 = list(
+      analyte = "cells doubly infected by proviruses 010 and 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_2_7 = list(
+      analyte = "cells doubly infected by proviruses 010 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_3_3 = list(
+      analyte = "cells doubly infected by proviruses 011 and 011",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_3_4 = list(
+      analyte = "cells doubly infected by proviruses 011 and 100",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_3_5 = list(
+      analyte = "cells doubly infected by proviruses 011 and 101",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_3_6 = list(
+      analyte = "cells doubly infected by proviruses 011 and 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_3_7 = list(
+      analyte = "cells doubly infected by proviruses 011 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_4_4 = list(
+      analyte = "cells doubly infected by proviruses 100 and 100",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_4_5 = list(
+      analyte = "cells doubly infected by proviruses 100 and 101",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_4_6 = list(
+      analyte = "cells doubly infected by proviruses 100 and 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_4_7 = list(
+      analyte = "cells doubly infected by proviruses 100 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_5_5 = list(
+      analyte = "cells doubly infected by proviruses 101 and 101",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_5_6 = list(
+      analyte = "cells doubly infected by proviruses 101 and 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_5_7 = list(
+      analyte = "cells doubly infected by proviruses 101 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_6_6 = list(
+      analyte = "cells doubly infected by proviruses 110 and 110",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_6_7 = list(
+      analyte = "cells doubly infected by proviruses 110 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tij_7_7 = list(
+      analyte = "cells doubly infected by proviruses 111 and 111",
+      units = "cells",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_0 = list(
+      analyte = "infectious homozygous virions, genome 000",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_1 = list(
+      analyte = "infectious heterozygous virions carrying genomes 000 and 001",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_2 = list(
+      analyte = "infectious heterozygous virions carrying genomes 000 and 010",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_3 = list(
+      analyte = "infectious heterozygous virions carrying genomes 000 and 011",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_4 = list(
+      analyte = "infectious heterozygous virions carrying genomes 000 and 100",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_5 = list(
+      analyte = "infectious heterozygous virions carrying genomes 000 and 101",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_6 = list(
+      analyte = "infectious heterozygous virions carrying genomes 000 and 110",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_0_7 = list(
+      analyte = "infectious heterozygous virions carrying genomes 000 and 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_1_1 = list(
+      analyte = "infectious homozygous virions, genome 001",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_1_2 = list(
+      analyte = "infectious heterozygous virions carrying genomes 001 and 010",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_1_3 = list(
+      analyte = "infectious heterozygous virions carrying genomes 001 and 011",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_1_4 = list(
+      analyte = "infectious heterozygous virions carrying genomes 001 and 100",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_1_5 = list(
+      analyte = "infectious heterozygous virions carrying genomes 001 and 101",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_1_6 = list(
+      analyte = "infectious heterozygous virions carrying genomes 001 and 110",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_1_7 = list(
+      analyte = "infectious heterozygous virions carrying genomes 001 and 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_2_2 = list(
+      analyte = "infectious homozygous virions, genome 010",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_2_3 = list(
+      analyte = "infectious heterozygous virions carrying genomes 010 and 011",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_2_4 = list(
+      analyte = "infectious heterozygous virions carrying genomes 010 and 100",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_2_5 = list(
+      analyte = "infectious heterozygous virions carrying genomes 010 and 101",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_2_6 = list(
+      analyte = "infectious heterozygous virions carrying genomes 010 and 110",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_2_7 = list(
+      analyte = "infectious heterozygous virions carrying genomes 010 and 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_3_3 = list(
+      analyte = "infectious homozygous virions, genome 011",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_3_4 = list(
+      analyte = "infectious heterozygous virions carrying genomes 011 and 100",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_3_5 = list(
+      analyte = "infectious heterozygous virions carrying genomes 011 and 101",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_3_6 = list(
+      analyte = "infectious heterozygous virions carrying genomes 011 and 110",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_3_7 = list(
+      analyte = "infectious heterozygous virions carrying genomes 011 and 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_4_4 = list(
+      analyte = "infectious homozygous virions, genome 100",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_4_5 = list(
+      analyte = "infectious heterozygous virions carrying genomes 100 and 101",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_4_6 = list(
+      analyte = "infectious heterozygous virions carrying genomes 100 and 110",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_4_7 = list(
+      analyte = "infectious heterozygous virions carrying genomes 100 and 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_5_5 = list(
+      analyte = "infectious homozygous virions, genome 101",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_5_6 = list(
+      analyte = "infectious heterozygous virions carrying genomes 101 and 110",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_5_7 = list(
+      analyte = "infectious heterozygous virions carrying genomes 101 and 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_6_6 = list(
+      analyte = "infectious homozygous virions, genome 110",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_6_7 = list(
+      analyte = "infectious heterozygous virions carrying genomes 110 and 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_7_7 = list(
+      analyte = "infectious homozygous virions, genome 111",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    v_noninf = list(
+      analyte = "non-infectious virions (all genotypes, lumped)",
+      units = "virions",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0 = list(
+      analyte = "cumulative formation-rate integral R for genome 000 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0 = list(
+      analyte = "survival-weighted integral I for genome 000 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1 = list(
+      analyte = "cumulative formation-rate integral R for genome 001 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1 = list(
+      analyte = "survival-weighted integral I for genome 001 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_2 = list(
+      analyte = "cumulative formation-rate integral R for genome 010 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_2 = list(
+      analyte = "survival-weighted integral I for genome 010 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_3 = list(
+      analyte = "cumulative formation-rate integral R for genome 011 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_3 = list(
+      analyte = "survival-weighted integral I for genome 011 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_4 = list(
+      analyte = "cumulative formation-rate integral R for genome 100 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_4 = list(
+      analyte = "survival-weighted integral I for genome 100 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_5 = list(
+      analyte = "cumulative formation-rate integral R for genome 101 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_5 = list(
+      analyte = "survival-weighted integral I for genome 101 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_6 = list(
+      analyte = "cumulative formation-rate integral R for genome 110 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_6 = list(
+      analyte = "survival-weighted integral I for genome 110 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_7 = list(
+      analyte = "cumulative formation-rate integral R for genome 111 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_7 = list(
+      analyte = "survival-weighted integral I for genome 111 (waiting time)",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_0 = list(
+      analyte = "waiting-time integral R for the 000/000 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_0 = list(
+      analyte = "waiting-time integral I for the 000/000 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_1 = list(
+      analyte = "waiting-time integral R for the 000/001 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_1 = list(
+      analyte = "waiting-time integral I for the 000/001 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_2 = list(
+      analyte = "waiting-time integral R for the 000/010 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_2 = list(
+      analyte = "waiting-time integral I for the 000/010 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_3 = list(
+      analyte = "waiting-time integral R for the 000/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_3 = list(
+      analyte = "waiting-time integral I for the 000/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_4 = list(
+      analyte = "waiting-time integral R for the 000/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_4 = list(
+      analyte = "waiting-time integral I for the 000/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_5 = list(
+      analyte = "waiting-time integral R for the 000/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_5 = list(
+      analyte = "waiting-time integral I for the 000/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_6 = list(
+      analyte = "waiting-time integral R for the 000/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_6 = list(
+      analyte = "waiting-time integral I for the 000/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_0_7 = list(
+      analyte = "waiting-time integral R for the 000/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_0_7 = list(
+      analyte = "waiting-time integral I for the 000/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1_1 = list(
+      analyte = "waiting-time integral R for the 001/001 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1_1 = list(
+      analyte = "waiting-time integral I for the 001/001 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1_2 = list(
+      analyte = "waiting-time integral R for the 001/010 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1_2 = list(
+      analyte = "waiting-time integral I for the 001/010 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1_3 = list(
+      analyte = "waiting-time integral R for the 001/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1_3 = list(
+      analyte = "waiting-time integral I for the 001/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1_4 = list(
+      analyte = "waiting-time integral R for the 001/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1_4 = list(
+      analyte = "waiting-time integral I for the 001/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1_5 = list(
+      analyte = "waiting-time integral R for the 001/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1_5 = list(
+      analyte = "waiting-time integral I for the 001/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1_6 = list(
+      analyte = "waiting-time integral R for the 001/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1_6 = list(
+      analyte = "waiting-time integral I for the 001/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_1_7 = list(
+      analyte = "waiting-time integral R for the 001/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_1_7 = list(
+      analyte = "waiting-time integral I for the 001/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_2_2 = list(
+      analyte = "waiting-time integral R for the 010/010 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_2_2 = list(
+      analyte = "waiting-time integral I for the 010/010 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_2_3 = list(
+      analyte = "waiting-time integral R for the 010/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_2_3 = list(
+      analyte = "waiting-time integral I for the 010/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_2_4 = list(
+      analyte = "waiting-time integral R for the 010/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_2_4 = list(
+      analyte = "waiting-time integral I for the 010/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_2_5 = list(
+      analyte = "waiting-time integral R for the 010/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_2_5 = list(
+      analyte = "waiting-time integral I for the 010/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_2_6 = list(
+      analyte = "waiting-time integral R for the 010/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_2_6 = list(
+      analyte = "waiting-time integral I for the 010/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_2_7 = list(
+      analyte = "waiting-time integral R for the 010/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_2_7 = list(
+      analyte = "waiting-time integral I for the 010/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_3_3 = list(
+      analyte = "waiting-time integral R for the 011/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_3_3 = list(
+      analyte = "waiting-time integral I for the 011/011 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_3_4 = list(
+      analyte = "waiting-time integral R for the 011/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_3_4 = list(
+      analyte = "waiting-time integral I for the 011/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_3_5 = list(
+      analyte = "waiting-time integral R for the 011/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_3_5 = list(
+      analyte = "waiting-time integral I for the 011/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_3_6 = list(
+      analyte = "waiting-time integral R for the 011/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_3_6 = list(
+      analyte = "waiting-time integral I for the 011/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_3_7 = list(
+      analyte = "waiting-time integral R for the 011/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_3_7 = list(
+      analyte = "waiting-time integral I for the 011/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_4_4 = list(
+      analyte = "waiting-time integral R for the 100/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_4_4 = list(
+      analyte = "waiting-time integral I for the 100/100 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_4_5 = list(
+      analyte = "waiting-time integral R for the 100/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_4_5 = list(
+      analyte = "waiting-time integral I for the 100/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_4_6 = list(
+      analyte = "waiting-time integral R for the 100/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_4_6 = list(
+      analyte = "waiting-time integral I for the 100/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_4_7 = list(
+      analyte = "waiting-time integral R for the 100/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_4_7 = list(
+      analyte = "waiting-time integral I for the 100/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_5_5 = list(
+      analyte = "waiting-time integral R for the 101/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_5_5 = list(
+      analyte = "waiting-time integral I for the 101/101 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_5_6 = list(
+      analyte = "waiting-time integral R for the 101/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_5_6 = list(
+      analyte = "waiting-time integral I for the 101/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_5_7 = list(
+      analyte = "waiting-time integral R for the 101/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_5_7 = list(
+      analyte = "waiting-time integral I for the 101/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_6_6 = list(
+      analyte = "waiting-time integral R for the 110/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_6_6 = list(
+      analyte = "waiting-time integral I for the 110/110 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_6_7 = list(
+      analyte = "waiting-time integral R for the 110/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_6_7 = list(
+      analyte = "waiting-time integral I for the 110/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    rw_7_7 = list(
+      analyte = "waiting-time integral R for the 111/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    iw_7_7 = list(
+      analyte = "waiting-time integral I for the 111/111 doubly infected cell",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    kpass = list(
+      analyte = "serial-passage counter (moved only by replace())",
+      units = "unitless",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
   population <- list(
     species = "in vitro (HIV-1 serial passage)",
