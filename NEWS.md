@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Heida 2026 tacrolimus ([doi:10.1007/s40262-026-01708-3](https://doi.org/10.1007/s40262-026-01708-3)) -- paediatric kidney transplant recipients.
+- Add Ezzafzafi 2026 ceftriaxone ([doi:10.1002/cpt.70607](https://doi.org/10.1002/cpt.70607)) -- unbound ceftriaxone in hospitalised adults with decompensated cirrhosis (TACTILE study).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 

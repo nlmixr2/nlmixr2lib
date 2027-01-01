@@ -3158,6 +3158,8 @@ navbar:
         href: articles/Deroche_2023_ceftolozane_imipenem_resistance.html
       - text: "Ceftriaxone (Deshpande 2024)"
         href: articles/Deshpande_2024_ceftriaxone.html
+      - text: "Ceftriaxone (Ezzafzafi 2026)"
+        href: articles/Ezzafzafi_2026_ceftriaxone.html
       - text: "Ceftriaxone (FernandezRubio 2025)"
         href: articles/FernandezRubio_2025_ceftriaxone.html
       - text: "Ceftriaxone (Garot 2011)"
@@ -18586,6 +18588,7 @@ articles:
   - articles/Eydelman_2026_cannabidiol
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
+  - articles/Ezzafzafi_2026_ceftriaxone
   - articles/Ezzati_2014_dexmedetomidine_piglet
   - articles/FDA_1985_mexiletine
   - articles/FDA_1991_benazepril
