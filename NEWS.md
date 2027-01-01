@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shetty 2026 SARS-CoV-2 favipiravir macaque viral dynamics model ([doi:10.3390/pathogens15101007](https://doi.org/10.3390/pathogens15101007)) -- target-cell-limited-with-eclipse model in favipiravir-treated cynomolgus macaques.
+- Add Perko 2026 *Plasmodium falciparum* hemoglobin consumption ([doi:10.1128/msystems.00554-26](https://doi.org/10.1128/msystems.00554-26)) — in vitro predator-prey (QSP) model of host-cell hemoglobin depletion.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
