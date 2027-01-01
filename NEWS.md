@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2024 vaccine adaptive-immune-response immunodynamics QSP model (`Xu_2024_vaccineImmunodynamics`, [doi:10.1038/s41598-024-74221-x](https://doi.org/10.1038/s41598-024-74221-x)) -- nine-state IgM/IgG antibody-response model spanning inactivated, mRNA and attenuated vaccines, with the printed Table 2 rate constants. The paper's simulation figures were generated with different values (IgM-to-IgG switching rate 0.001/day instead of the printed 0.005); the vignette reproduces Figures 2, 4, 5 and 10 with those values and documents that the clinical fit of Figure 3 cannot be reproduced from the printed estimates.
+- Add Vaddady 2024 quizartinib concentration-QTcF ([doi:10.1111/cts.70065](https://doi.org/10.1111/cts.70065)) -- adults with newly diagnosed FLT3-ITD-positive acute myeloid leukemia.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

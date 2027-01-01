@@ -1,0 +1,595 @@
+---
+title: "Quizartinib concentration-QTcF (Vaddady 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quizartinib concentration-QTcF (Vaddady 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vaddady_2024_quizartinib_QTcF"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Vaddady_2024_quizartinib_QTcF"))$description`
+* Article: [Clin Transl Sci. 2024;17(11):e70065](https://doi.org/10.1111/cts.70065)
+* Open-access PMC record: [PMC11557512](https://pmc.ncbi.nlm.nih.gov/articles/PMC11557512/)
+* Companion population PK model: `Vaddady_2024_quizartinib` ([Clin Transl Sci. 2024;17:e70074](https://doi.org/10.1111/cts.70074))
+
+The model is PD-only (`$PRED` in NONMEM, no ODE states). Quizartinib plasma
+concentration enters as the time-varying covariate `CP_QUIZARTINIB_NGML`
+(ng/mL), wall-clock time of day as `TCLOCK` (decimal hours, 0-24), baseline
+age as `AGE` (years), and time-varying hypokalaemia status (serum potassium
+< 3.5 mmol/L) as `DIS_HYPOKALEMIA` (0/1).
+
+# Population
+
+The concentration-QTcF (C-QTcF) analysis used data from the Phase 3
+QuANTUM-First trial (NCT02668653) in newly diagnosed
+FLT3-internal-tandem-duplication-positive acute myeloid leukemia (AML)
+patients. Of 539 randomized patients, 531 received at least one dose of
+quizartinib or placebo and contributed at least one triplicate ECG QTcF
+measurement time-matched to a plasma pharmacokinetic sample (within <=30 min
+post-dose or <=90 min pre-dose), yielding 22,764 individual triplicate QTcF
+observations (15,477 from 268 patients in the placebo arm; 7,287 from 263
+patients in the quizartinib arm).
+
+Baseline demographics (Vaddady 2024 Table 1): median age 56.0 years (range
+20.0-75.0), median body weight 70.3 kg (range 36.8-152), 54.2% female
+(288/531), race 59.5% White, 29.4% Asian, 9.6% Other, 1.3% Black, and 0.2%
+American Indian. At baseline, 57/531 patients (10.7%) had hypokalaemia (serum
+potassium < 3.5 mmol/L), median serum calcium was 2.22 mM (range 1.00-2.71),
+median serum magnesium was 0.860 mM (range 0.410-2.08), 62.7% received
+concomitant QT-prolonging drugs, 6.0% received weak beta-blockers, and
+induction anthracycline was idarubicin (57.1%), daunorubicin (39.5%), none
+(3.2%), or missing (0.2%). Patients received oral quizartinib (or placebo)
+40 mg once daily (QD) during induction and consolidation chemotherapy, then
+continuation monotherapy starting at 30 mg QD and escalating to 60 mg QD on
+Day 15 if QTcF <= 450 ms, with dose reductions to 30 mg for adverse events
+and 20 mg for concomitant strong CYP3A inhibitors.
+
+The same information is available programmatically via
+`readModelDb("Vaddady_2024_quizartinib_QTcF")()$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Vaddady_2024_quizartinib_QTcF.R`
+carries an inline provenance comment. The table below collects the source
+location for all parameters and equations.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lrbase` (baseline QTcF) | `log(409)` (409 ms; RSE 0.192%) | Table 2 ('Baseline'), Eq. 11 |
+| `e_tclock_decile3_rbase` | `-1.68` ms (RSE 33.9%) | Table 2 ('Fixed time effect for 3rd decile of clock time'), Eq. 11, Supplement 2 `$PRED` (`10.3 < CTIME <= 10.9`) |
+| `e_tclock_decile10_rbase` | `-1.18` ms (RSE 54.7%) | Table 2 ('Fixed time effect for 10th decile of clock time'), Eq. 11, Supplement 2 `$PRED` (`CTIME > 15.6`) |
+| `emax` | `35.2` ms (RSE 8.56%) | Table 2 ('Emax'), Eq. 10 |
+| `lec50` | `log(260)` (260 ng/mL; RSE 14.2%) | Table 2 ('EC50'), Eq. 10 |
+| `hill` | `fixed(1)` | Supplement 2 `$THETA` (`1 FIX ; 14_GAMMA_P`), Eq. 10 |
+| `e_age_rbase` | `0.000800` 1/year (RSE 17.7%) | Table 2 ('Age effect on Baseline'), Eq. 11 (centred at 56 years) |
+| `e_dis_hypokalemia_rbase` | `0.00997` (RSE 21.2%) | Table 2 ('Hypokalaemia effect on Baseline'), Eq. 11 |
+| `etalrbase` | `0.0410^2 = 0.001681` (RSE 3.34%, SHR 1.22%) | Table 2 ('IIV Baseline (CV)' = 0.0410, approximate SD scale), Supplement 2 `$OMEGA` (`0.00168233`) |
+| `etaemax` | `30.7^2 = 942.49` ms^2 (RSE 9.77%, SHR 15.9%) | Table 2 ('IIV Emax (ms)' = 30.7, additive SD), Supplement 2 `$OMEGA` (`943.562`) |
+| `etalec50` | `0.741^2 = 0.549081` (RSE 17.6%, SHR 46.2%) | Table 2 ('IIV EC50 (CV)' = 0.741, approximate SD scale), Supplement 2 `$OMEGA` (`0.549983`) |
+| `eta_re_add` | `0.312^2 = 0.097344` (RSE 4.23%, SHR 4.49%) | Table 2 ('IIV RUV (CV)' = 0.312, approximate SD scale), Supplement 2 `$OMEGA` (`0.0975042`) |
+| `addSd` | `13.2` ms (RSE 1.53%, SHR 0.307%) | Table 2 ('Additive RUV' = 13.2 ms), Supplement 2 `$SIGMA` (`173.276`) |
+| `QTcF = rbase + eff_drug` | structural prediction | Equations 9-11, Supplement 2 `$PRED` |
+| `Y = QTcF + eps_add * exp(eta_re_add)` | residual error | Equation 4, Supplement 2 `$PRED` |
+
+# Deterministic checks and Table 2 replication
+
+First, verify the packaged model deterministically (`zeroRe()`) against
+Equations 9-11 across reference and covariate-shifted conditions, and compare
+typical model-predicted change from baseline in QTcF (`DeltaQTcF`) at
+steady-state `Cmax,ss` for 30 mg (`293 ng/mL`) and 60 mg (`586 ng/mL`)
+maintenance doses against Vaddady 2024 Table 2.
+
+```{r deterministic-check}
+mod <- readModelDb("Vaddady_2024_quizartinib_QTcF")
+ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(ui)
+
+check_ev <- data.frame(
+  id = 1L,
+  time = seq_len(7),
+  evid = 0L,
+  amt = 0,
+  scenario = c(
+    "Reference baseline (56 y, no hypokalaemia, 09:00)",
+    "3rd clock-time decile (10:30)",
+    "10th clock-time decile (16:00)",
+    "Hypokalaemia (56 y, 09:00)",
+    "Age 75 y (no hypokalaemia, 09:00)",
+    "30 mg Cmax,ss (293 ng/mL)",
+    "60 mg Cmax,ss (586 ng/mL)"
+  ),
+  CP_QUIZARTINIB_NGML = c(0, 0, 0, 0, 0, 293, 586),
+  TCLOCK = c(9.0, 10.5, 16.0, 9.0, 9.0, 9.0, 9.0),
+  AGE = c(56, 56, 56, 56, 75, 56, 56),
+  DIS_HYPOKALEMIA = c(0, 0, 0, 1, 0, 0, 0)
+)
+
+det_sim <- rxode2::rxSolve(
+  mod_typ,
+  events = check_ev,
+  keep = c("scenario", "CP_QUIZARTINIB_NGML"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(det_sim$QTcF), nrow(det_sim) == nrow(check_ev))
+
+# Closed-form verification against Equations 9-11
+expected_rbase <- c(
+  409,
+  409 - 1.68,
+  409 - 1.18,
+  409 * (1 + 0.00997),
+  409 * exp(0.000800 * (75 - 56)),
+  409,
+  409
+)
+expected_eff <- c(
+  0, 0, 0, 0, 0,
+  35.2 * 293 / (293 + 260),
+  35.2 * 586 / (586 + 260)
+)
+stopifnot(
+  max(abs(det_sim$rbase - expected_rbase)) < 1e-10,
+  max(abs(det_sim$eff_drug - expected_eff)) < 1e-10,
+  max(abs(det_sim$QTcF - (expected_rbase + expected_eff))) < 1e-10
+)
+
+det_sim |>
+  dplyr::select(scenario, CP_QUIZARTINIB_NGML, rbase, eff_drug, QTcF) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Quizartinib (ng/mL)" = CP_QUIZARTINIB_NGML,
+    "Baseline QTcF (ms)" = rbase,
+    "DeltaQTcF (ms)" = eff_drug,
+    "Total QTcF (ms)" = QTcF
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Deterministic verification of baseline shifts, covariates, and drug effect (Equations 9-11)."
+  )
+```
+
+In Table 2 and Figure 4, Vaddady 2024 obtained the median and 90% confidence
+interval (CI) of `DeltaQTcF` from 250 draws of the asymptotic
+variance-covariance matrix of the final C-QTcF parameter estimates. Because
+the off-diagonal covariance between `Emax` and `EC50` is not published, the
+comparison below illustrates independent normal draws using the Table 2 point
+estimates and RSEs (`Emax` = 35.2 ms, RSE 8.56%; `EC50` = 260 ng/mL, RSE
+14.2%) alongside the deterministic point prediction.
+
+```{r table2-comparison}
+set.seed(20241112)
+n_unc <- 250L
+emax_draws <- rnorm(n_unc, mean = 35.2, sd = 35.2 * 0.0856)
+ec50_draws <- pmax(rnorm(n_unc, mean = 260, sd = 260 * 0.142), 1)
+
+calc_unc <- function(conc) {
+  d <- emax_draws * conc / (conc + ec50_draws)
+  c(
+    typ = 35.2 * conc / (conc + 260),
+    med = median(d),
+    lo = unname(quantile(d, 0.05)),
+    hi = unname(quantile(d, 0.95))
+  )
+}
+
+u30 <- calc_unc(293)
+u60 <- calc_unc(586)
+
+tab2_cmp <- tibble::tibble(
+  dose = c("30 mg QD (Cmax,ss = 293 ng/mL)", "60 mg QD (Cmax,ss = 586 ng/mL)"),
+  published = c("18.4 (16.3-20.5)", "24.1 (21.4-26.6)"),
+  typical_ms = c(u30[["typ"]], u60[["typ"]]),
+  unc_sim = c(
+    sprintf("%.1f (%.1f-%.1f)", u30[["med"]], u30[["lo"]], u30[["hi"]]),
+    sprintf("%.1f (%.1f-%.1f)", u60[["med"]], u60[["lo"]], u60[["hi"]])
+  )
+)
+
+# Typical-value point predictions sit within 0.3 ms (1.4%) of the published
+# 250-draw uncertainty medians and squarely inside the published 90% CIs.
+stopifnot(
+  abs(u30[["typ"]] - 18.4) < 0.5,
+  abs(u60[["typ"]] - 24.1) < 0.5,
+  u30[["typ"]] > 16.3 && u30[["typ"]] < 20.5,
+  u60[["typ"]] > 21.4 && u60[["typ"]] < 26.6
+)
+
+tab2_cmp |>
+  dplyr::rename(
+    "Maintenance regimen" = dose,
+    "Published median (90% CI), ms" = published,
+    "Typical model DeltaQTcF (ms)" = typical_ms,
+    "Simulated uncertainty median (90% CI), ms" = unc_sim
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Model-predicted DeltaQTcF at continuation-phase Cmax,ss vs. Vaddady 2024 Table 2."
+  )
+```
+
+# Virtual cohort and simulation
+
+Original patient-level ECG and PK records are not publicly available. Below we
+construct a virtual QuANTUM-First cohort (150 patients in the placebo arm and
+150 patients in the quizartinib arm, disjoint IDs) whose age distribution and
+hypokalaemia prevalence match Table 1 (median age 56.0 years, range 20-75;
+hypokalaemia 10.7%).
+
+```{r virtual-cohort}
+set.seed(20241113)
+n_per_arm <- 150L
+
+make_subjects <- function(n, arm, id_offset = 0L) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    arm = arm,
+    AGE = pmin(pmax(rnorm(n, mean = 56, sd = 12), 20), 75),
+    DIS_HYPOKALEMIA = as.integer(runif(n) < 0.107)
+  )
+}
+
+# Placebo arm sampled across clock times 07:00 to 20:00 (matching Figure 3a right panel)
+clock_grid <- seq(7.0, 20.0, by = 0.5)
+placebo_ev <- make_subjects(n_per_arm, "Placebo", id_offset = 0L) |>
+  tidyr::crossing(TCLOCK = clock_grid) |>
+  dplyr::mutate(
+    time = TCLOCK,
+    evid = 0L,
+    amt = 0,
+    CP_QUIZARTINIB_NGML = 0
+  )
+
+# Quizartinib arm evaluated across concentrations 0-1200 ng/mL (matching Figures 3b & 4)
+conc_grid <- c(0, 25, 50, 100, 150, 200, 293, 400, 586, 800, 1000, 1200)
+active_ev <- make_subjects(n_per_arm, "Quizartinib", id_offset = n_per_arm) |>
+  tidyr::crossing(CP_QUIZARTINIB_NGML = conc_grid) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(
+    time = seq_along(CP_QUIZARTINIB_NGML),
+    evid = 0L,
+    amt = 0,
+    TCLOCK = 10.0
+  ) |>
+  dplyr::ungroup()
+
+events_pd <- dplyr::bind_rows(placebo_ev, active_ev) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(unique(events_pd[, c("id", "time", "evid")])))
+
+sim_pd <- rxode2::rxSolve(
+  mod,
+  events = events_pd,
+  keep = c("arm", "TCLOCK", "CP_QUIZARTINIB_NGML"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_pd$QTcF),
+  !anyNA(sim_pd$sim),
+  nrow(sim_pd) == nrow(events_pd)
+)
+```
+
+# Replicate published figures
+
+## Figure 4: Model-predicted DeltaQTcF vs. quizartinib concentration
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Vaddady 2024: model-predicted median change from baseline in QTcF (DeltaQTcF) vs. quizartinib plasma concentration with 90% CI from parameter uncertainty (n = 250 draws). Vertical dashed lines and open points mark the Table 2 predictions at continuation-phase Cmax,ss for 30 mg (293 ng/mL) and 60 mg (586 ng/mL)."}
+c_curve <- seq(0, 1200, by = 10)
+fig4_df <- do.call(rbind, lapply(c_curve, function(cc) {
+  d <- emax_draws * cc / (cc + ec50_draws)
+  data.frame(
+    conc = cc,
+    typ = 35.2 * cc / (cc + 260),
+    med = median(d),
+    lo = unname(quantile(d, 0.05)),
+    hi = unname(quantile(d, 0.95))
+  )
+}))
+
+pub_pts <- data.frame(
+  conc = c(293, 586),
+  med = c(18.4, 24.1),
+  lo = c(16.3, 21.4),
+  hi = c(20.5, 26.6),
+  label = c("30 mg Cmax,ss", "60 mg Cmax,ss")
+)
+
+ggplot(fig4_df, aes(conc, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70", alpha = 0.45) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(293, 586), linetype = "dashed", colour = "steelblue") +
+  geom_pointrange(
+    data = pub_pts,
+    aes(x = conc, y = med, ymin = lo, ymax = hi),
+    colour = "firebrick",
+    size = 0.45
+  ) +
+  labs(
+    x = "Quizartinib concentration (ng/mL)",
+    y = "DeltaQTcF (ms)",
+    title = "Figure 4 -- Model-predicted DeltaQTcF vs. quizartinib concentration",
+    caption = "Replicates Figure 4 of Vaddady 2024; red error bars show Table 2 published median and 90% CI."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: Simulated VPC vs. clock time and quizartinib concentration
+
+```{r figure-3a, fig.cap = "Replicates Figure 3a (right panel) of Vaddady 2024: simulated median and 5th-95th prediction interval of absolute QTcF vs. clock time in the placebo arm (n = 150 virtual patients), showing the empirical 3rd-decile (10:18-10:54) and 10th-decile (>15:36) baseline shifts."}
+vpc_clock <- sim_pd |>
+  dplyr::filter(arm == "Placebo") |>
+  dplyr::group_by(TCLOCK) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_clock, aes(TCLOCK, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_hline(yintercept = 409, linetype = "dotted") +
+  labs(
+    x = "Clock time (h)",
+    y = "QTcF (ms)",
+    title = "Figure 3a (right) -- Placebo QTcF vs. clock time",
+    caption = "Replicates Figure 3a (right panel) of Vaddady 2024 (median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3b, fig.cap = "Replicates Figure 3b of Vaddady 2024: simulated median and 5th-95th prediction interval of observed QTcF (including IIV on baseline, Emax, EC50, and RUV) vs. quizartinib plasma concentration in 150 virtual patients."}
+vpc_conc <- sim_pd |>
+  dplyr::filter(arm == "Quizartinib") |>
+  dplyr::group_by(CP_QUIZARTINIB_NGML) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = quantile(sim, 0.50),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+# Structural trend check across any stochastic draw (thread-count safe):
+# median QTcF at 1200 ng/mL exceeds median baseline (0 ng/mL) by >15 ms,
+# and baseline median sits near 409 ms (+/- 12 ms).
+q50_0 <- vpc_conc$Q50[vpc_conc$CP_QUIZARTINIB_NGML == 0]
+q50_1200 <- vpc_conc$Q50[vpc_conc$CP_QUIZARTINIB_NGML == 1200]
+stopifnot(
+  length(q50_0) == 1L,
+  length(q50_1200) == 1L,
+  abs(q50_0 - 409) < 12,
+  (q50_1200 - q50_0) > 15
+)
+
+ggplot(vpc_conc, aes(CP_QUIZARTINIB_NGML, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "darkorange", alpha = 0.25) +
+  geom_line(colour = "darkorange4", linewidth = 0.9) +
+  geom_hline(yintercept = 409, linetype = "dotted") +
+  labs(
+    x = "Quizartinib concentration (ng/mL)",
+    y = "QTcF (ms)",
+    title = "Figure 3b -- Simulated QTcF VPC vs. quizartinib concentration",
+    caption = "Replicates Figure 3b of Vaddady 2024 (median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+# Coupling with the companion popPK model and PKNCA validation
+
+Because `Vaddady_2024_quizartinib_QTcF` is a PD-only model, we illustrate
+end-to-end simulation from oral quizartinib dosing by driving it with the
+companion population PK model `Vaddady_2024_quizartinib` (Vaddady 2024,
+doi:10.1111/cts.70074). In QuANTUM-First, the labelled 30 mg and 60 mg
+continuation doses are quizartinib dihydrochloride salt (corresponding to
+26.5 mg and 53.0 mg quizartinib free base, MW ratio 560.68 / 633.60). Below
+we simulate the typical continuation-phase QuANTUM-First patient (male,
+70.3 kg, 56 years, AML continuation phase, no CYP3A inhibitor) and a 60-patient
+per-arm virtual continuation cohort for 42 days of QD dosing, verify `Cmax,ss`
+with PKNCA against the Table 2 reference values (`293` and `586 ng/mL`), and
+pass the steady-state concentrations into `Vaddady_2024_quizartinib_QTcF`.
+
+```{r pk-driver-pknca, message = FALSE}
+pk_mod <- readModelDb("Vaddady_2024_quizartinib")
+n_days <- 42L
+last_dose_time <- (n_days - 1L) * 24
+obs_grid <- seq(0, 24, by = 0.5)
+
+# 1. Typical QuANTUM-First continuation patient (male, 70.3 kg, 56 y)
+typ_covs <- tibble::tibble(
+  id = c(1L, 2L),
+  treatment = c("30 mg QD (26.5 mg base)", "60 mg QD (53.0 mg base)"),
+  dose_fb = c(26.5, 53.0),
+  WT = 70.3,
+  AGE = 56,
+  SEXF = 0,
+  RACE_BLACK = 0,
+  DIS_AML = 1,
+  CONMED_CYP3A4_INH_STRONG = 0,
+  CONMED_CYP3A4_INH_MOD = 0,
+  TRTPH_INDUCTION = 0,
+  TRTPH_CONSOLIDATION = 0,
+  TRTPH_CONTINUATION = 1
+)
+
+build_pk_events <- function(cov_df) {
+  doses <- cov_df |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_fb,
+      evid = 1L,
+      rate = -2,
+      ii = 24,
+      addl = n_days - 1L,
+      cmt = "depot",
+      dvid = NA_integer_
+    )
+  obs <- cov_df |>
+    tidyr::crossing(time = last_dose_time + obs_grid) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      rate = NA_real_,
+      ii = 0,
+      addl = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_pk_typ <- build_pk_events(typ_covs)
+stopifnot(!anyDuplicated(unique(ev_pk_typ[, c("id", "time", "evid")])))
+
+sim_pk_typ <- rxode2::rxSolve(
+  pk_mod,
+  events = ev_pk_typ,
+  omega = NA,
+  useLinCmt = FALSE,
+  keep = c("treatment", "AGE"),
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_pk_typ$Cc),
+  all(sim_pk_typ$Cc >= -1e-6 * max(sim_pk_typ$Cc))
+)
+
+# PKNCA over the Day 42 steady-state dosing interval [last_dose_time, last_dose_time + 24]
+sim_pk_nca <- sim_pk_typ |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+conc_obj <- PKNCA::PKNCAconc(sim_pk_nca, Cc ~ time | treatment + id)
+dose_df <- typ_covs |>
+  dplyr::transmute(id, treatment, time = last_dose_time, amt = dose_fb)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = last_dose_time,
+  end = last_dose_time + 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Compare simulated steady-state Cmax against Vaddady 2024 Table 2 (293 and 586 ng/mL)
+published_pk <- tibble::tibble(
+  treatment = c("30 mg QD (26.5 mg base)", "60 mg QD (53.0 mg base)"),
+  cmax = c(293, 586)
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Typical steady-state Cmax from companion model Vaddady_2024_quizartinib vs. Vaddady 2024 Table 2."
+)
+
+# Deterministic verification: typical Cmax,ss matches Table 2 within 1%
+res_df <- as.data.frame(nca_res$result)
+cmax_30 <- res_df$PPORRES[res_df$treatment == "30 mg QD (26.5 mg base)" & res_df$PPTESTCD == "cmax"]
+cmax_60 <- res_df$PPORRES[res_df$treatment == "60 mg QD (53.0 mg base)" & res_df$PPTESTCD == "cmax"]
+stopifnot(
+  length(cmax_30) == 1L,
+  length(cmax_60) == 1L,
+  abs(cmax_30 / 293 - 1) < 0.01,
+  abs(cmax_60 / 586 - 1) < 0.01
+)
+```
+
+```{r coupled-qtcf, fig.cap = "Typical steady-state 24-hour DeltaQTcF profile (assuming dosing at 08:00 clock time, age 56 years, no hypokalaemia) obtained by coupling Vaddady_2024_quizartinib to Vaddady_2024_quizartinib_QTcF."}
+coupled_ev <- sim_pk_typ |>
+  dplyr::mutate(
+    tad = time - last_dose_time,
+    TCLOCK = (8.0 + tad) %% 24,
+    CP_QUIZARTINIB_NGML = Cc,
+    DIS_HYPOKALEMIA = 0L,
+    evid = 0L,
+    amt = 0
+  ) |>
+  dplyr::select(id, time = tad, evid, amt, treatment, AGE, DIS_HYPOKALEMIA, TCLOCK, CP_QUIZARTINIB_NGML)
+
+sim_coupled <- rxode2::rxSolve(
+  mod_typ,
+  events = coupled_ev,
+  keep = c("treatment", "CP_QUIZARTINIB_NGML", "TCLOCK"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_coupled$QTcF), nrow(sim_coupled) == nrow(coupled_ev))
+
+ggplot(sim_coupled, aes(time, eff_drug, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = c(18.4, 24.1), linetype = "dotted", colour = "grey40") +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Typical DeltaQTcF (ms)",
+    colour = "Regimen",
+    title = "Steady-state 24-hour DeltaQTcF profile (coupled popPK + C-QTcF)",
+    caption = "Dotted lines show Table 2 published median DeltaQTcF at Cmax,ss (18.4 and 24.1 ms)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Final estimates vs. Supplement 2 initial estimates.** Vaddady 2024 Table 2
+  reports the final parameter estimates of the final model, whereas Supplement
+  2 (`$THETA`, `$OMEGA`, `$SIGMA`) prints the NONMEM control stream with
+  initial estimates carried forward from the preceding run (`;; 1. Based on: 38`,
+  e.g. `THETA(4) = -1.74151` vs. final `-1.68` ms; `THETA(11) = -1.24742` vs.
+  final `-1.18` ms; `THETA(12) = 35.1501` vs. final `35.2` ms). The packaged
+  model uses the Table 2 final estimates throughout, with the Supplement 2
+  `$PRED` structure.
+* **Variance parameterization of Table 2 IIV entries.** Table 2 reports
+  exponential IIV parameters in a column headed `(CV)` on the approximate SD
+  scale `omega` rather than exact `sqrt(exp(omega^2) - 1)`, confirmed by
+  comparing Table 2 against Supplement 2 `$OMEGA` (`0.0410^2 = 0.001681` vs.
+  `0.00168233`; `0.741^2 = 0.549081` vs. `0.549983`; `0.312^2 = 0.097344` vs.
+  `0.0975042`). Each exponential IIV variance in `ini()` is therefore encoded
+  as `omega^2`.
+* **Hill exponent and AC886 terms.** Supplement 2 includes a fixed Hill
+  exponent (`1 FIX ; 14_GAMMA_P`), which is retained explicitly as
+  `hill <- fixed(1)` and reproduces Equation 10 identically. Supplement 2 also
+  includes zeroed-out AC886 placeholders (`EMAX_M = 0 FIX`, `EC50_M = 0 FIX`);
+  because AC886 did not improve the fit, no AC886 drug-effect term is included
+  in `model()`.
+* **Parameter-uncertainty intervals in Figure 4.** The asymptotic
+  variance-covariance matrix of the final NONMEM fit is not published, so the
+  Figure 4 uncertainty ribbon here uses independent normal draws from the
+  Table 2 point estimates and RSEs rather than the full correlated covariance
+  matrix; the typical-value curve is exact.
+* **Sensitivity analysis excluded.** Table 2 also reports a sensitivity
+  analysis refit excluding observations affected by QTcF-based dose reductions
+  (20,455 observations); per library policy, only the authors' final model is
+  packaged.
+* **Salt vs. free-base dosing in the PK driver.** Quizartinib 30 mg and 60 mg
+  clinical tablet doses refer to quizartinib dihydrochloride salt (26.5 mg and
+  53.0 mg free base); passing the free-base amounts into
+  `Vaddady_2024_quizartinib` reproduces the Table 2 typical continuation-phase
+  `Cmax,ss` values (292.4 vs. 293 ng/mL and 584.8 vs. 586 ng/mL, within 0.2%).
+* **Errata check.** No erratum or corrigendum notice was found in the
+  published *Clinical and Translational Science* PMC record (checked
+  2026-12-30).
