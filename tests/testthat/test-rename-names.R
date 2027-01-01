@@ -605,3 +605,66 @@ test_that("an analysis column in a model's test file is not taken for the parame
   )
   expect_identical(res$held, test)
 })
+
+test_that("a factor a model computes from an effect does not claim the effect", {
+  tool <- .renameTool()
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  covariateData <- list(WT = list(description = \"Body weight\", units = \"kg\"))",
+    "  ini({",
+    "    lcl <- 1",
+    "    lv_central <- 2",
+    "    cov_wt_cl <- 0.75",
+    "    cov_wt_v_central <- 1",
+    "  })",
+    "  model({",
+    "    wt_cl <- (WT / 70)^cov_wt_cl",
+    "    cl <- exp(lcl) * wt_cl",
+    "    v_central <- exp(lv_central) * (WT / 70)^cov_wt_v_central",
+    "    d/dt(central) <- -cl / v_central * central",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  # `wt_cl` is only computed, so `cov_wt_cl` is the effect on `cl` and follows.
+  plan <- tool$planModel(file, data.frame(from = "lcl", to = "lcl_total", stringsAsFactors = FALSE))
+  expect_identical(plan$problems, character(0))
+  expect_identical(sort(plan$pairs$old), c("cl", "cov_wt_cl", "lcl"))
+  expect_identical(plan$pairs$new[plan$pairs$old == "cov_wt_cl"], "cov_wt_cl_total")
+  # `v_central` is a parameter (`lv_central`), so its effect does not follow
+  # a rename of the state `central`.
+  state <- tool$planModel(file, data.frame(from = "central", to = "plasma", stringsAsFactors = FALSE))
+  expect_identical(state$problems, character(0))
+  expect_identical(state$pairs$old, "central")
+  expect_identical(state$related, c("lv_central", "cov_wt_v_central", "v_central"))
+  text <- paste(model, collapse = "\n")
+  expect_identical(
+    vapply(c("lcl", "wt_cl", "v_central", "central", "WT", "absent"), tool$isOwnName, NA, text = text),
+    c(lcl = TRUE, wt_cl = FALSE, v_central = FALSE, central = TRUE, WT = FALSE, absent = FALSE)
+  )
+})
+
+test_that("a companion file is rewritten, left alone or refused, and analysis names are set aside", {
+  tool <- .renameTool()
+  pairs <- data.frame(old = c("lka", "tmax"), new = c("lktr", "time_peak"), stringsAsFactors = FALSE)
+  safe <- tool$analysisSafePairs(pairs, c("tmax", "cmax"), "x <- tmax + lka")
+  expect_identical(safe$pairs$old, "lka")
+  expect_true(safe$held)
+  none <- tool$analysisSafePairs(pairs, c("tmax", "cmax"), "x <- lka")
+  expect_false(none$held)
+  expect_identical(tool$analysisSafePairs(pairs[0L, ], "tmax", "tmax"), list(pairs = pairs[0L, ], held = FALSE))
+
+  dir <- withr::local_tempdir()
+  test <- file.path(dir, "test-x.R")
+  writeLines("ini(mod, lka = 1)", test)
+  expect_identical(tool$rewriteCompanion(test, safe$pairs, write = FALSE), "changed")
+  expect_identical(readLines(test), "ini(mod, lka = 1)")
+  expect_identical(tool$rewriteCompanion(test, safe$pairs, write = TRUE), "changed")
+  expect_identical(readLines(test), "ini(mod, lktr = 1)")
+  expect_identical(tool$rewriteCompanion(test, safe$pairs, write = TRUE), "same")
+  article <- file.path(dir, "x.Rmd")
+  writeLines(c("```{r}", "lka <- (", "```"), article)
+  expect_identical(tool$rewriteCompanion(article, safe$pairs, write = TRUE), "unparsed")
+  expect_identical(readLines(article), c("```{r}", "lka <- (", "```"))
+})

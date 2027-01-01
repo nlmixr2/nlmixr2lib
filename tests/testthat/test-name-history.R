@@ -176,6 +176,10 @@ test_that("a former name that YAML would read as a logical or a number is quoted
   expect_identical(tool$formerNameLines(rows[0L, ]), "former_names:")
 })
 
+.historyGit <- function(root, ...) {
+  system2("git", c("-C", shQuote(root), ...), stdout = FALSE, stderr = FALSE)
+}
+
 # A package root under git with one committed model, for what the ledger reads
 # from HEAD.
 .historyRepo <- function(env = parent.frame()) {
@@ -189,10 +193,19 @@ test_that("a former name that YAML would read as a logical or a number is quoted
     file.path(root, "data-raw", "name-history", "steps.tsv")
   )
   writeLines("step\tcommit\tmodel\tkind\tfrom\tto\treason", file.path(root, "data-raw", "name-history", "renames.tsv"))
-  git <- function(...) system2("git", c("-C", shQuote(root), ...), stdout = FALSE, stderr = FALSE)
-  git("init", "-q")
-  git("add", "-A")
-  status <- git("-c", "user.name=fixture", "-c", "user.email=fixture@example.org", "commit", "-q", "-m", "fixture")
+  .historyGit(root, "init", "-q")
+  .historyGit(root, "add", "-A")
+  status <- .historyGit(
+    root,
+    "-c",
+    "user.name=fixture",
+    "-c",
+    "user.email=fixture@example.org",
+    "commit",
+    "-q",
+    "-m",
+    "fixture"
+  )
   skip_if(status != 0L, "git could not commit the fixture")
   root
 }
@@ -249,4 +262,37 @@ test_that("a `*` row reaches every changed model that has no row of its own", {
     c("A_2020_x lbeta lkgrow", "A_2020_x lgamma lhill", "B_2021_y lbeta lkinfect", "B_2021_y lgamma lhill")
   )
   expect_identical(nrow(tool$expandEveryModel(map, character())), 1L)
+})
+
+test_that("changed models and HEAD text are read from a clean, a relative and an edited root", {
+  tool <- .historyTool()
+  root <- .historyRepo()
+  expect_identical(tool$changedModels(root), character())
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  relative <- withr::with_dir(dirname(root), {
+    rel <- basename(root)
+    tool$headText(file.path(rel, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R"), rel)
+  })
+  expect_identical(relative, paste(.historyModel, collapse = "\n"))
+  # A model deleted since HEAD is not a changed model.
+  unlink(file)
+  expect_identical(tool$changedModels(root), character())
+  notARepo <- withr::local_tempdir()
+  expect_error(
+    tool$gitLines(notARepo, c("diff", "--name-only", "HEAD")),
+    "git diff --name-only HEAD failed",
+    fixed = TRUE
+  )
+})
+
+test_that("the entry files of a register are its yaml files without the underscore ones, in one order", {
+  tool <- .historyTool()
+  root <- withr::local_tempdir()
+  dir <- file.path(root, "data-raw", "registers", "parameters")
+  dir.create(dir, recursive = TRUE)
+  for (f in c("b.yaml", "_schema.yaml", "a.yaml", "B.yaml", "notes.md")) {
+    writeLines("names:\n- x", file.path(dir, f))
+  }
+  expect_identical(basename(tool$entryFiles("parameters", root)), c("B.yaml", "a.yaml", "b.yaml"))
+  expect_identical(tool$entryFiles("compartments", root), character())
 })

@@ -24,6 +24,30 @@ tokenRegex <- function(name) {
   )
 }
 
+# What `name` is in a model file: the block that binds it decides.
+kindOf <- function(text, name) {
+  quoted <- gsub(".", "[.]", name, fixed = TRUE)
+  if (grepl(paste0("d/dt\\(\\s*", quoted, "\\s*\\)"), text, perl = TRUE)) {
+    return("state")
+  }
+  if (grepl(paste0("(?m)^\\s*", quoted, "\\s*~"), text, perl = TRUE)) {
+    if (grepl("^(eta|iov|kappa|bsv|bov)", name)) {
+      return("random effect")
+    }
+    return("output")
+  }
+  modelStart <- regexpr("\\bmodel\\(\\{", text, perl = TRUE)
+  head <- if (modelStart > 0L) substring(text, 1L, modelStart - 1L) else text
+  iniStart <- regexpr("\\bini\\(\\{", head, perl = TRUE)
+  if (iniStart > 0L && grepl(paste0("(?m)^\\s*", quoted, "\\s*(<-|=)"), substring(head, iniStart), perl = TRUE)) {
+    return("parameter")
+  }
+  if (grepl(paste0("(?m)^\\s*", quoted, "\\s*=\\s*list\\("), head, perl = TRUE)) {
+    return("covariate")
+  }
+  "model variable"
+}
+
 # The model files under `dir`, at any depth, named by model. Two files for one
 # model name would make every lookup by name a guess.
 modelFiles <- function(dir = "inst/modeldb") {

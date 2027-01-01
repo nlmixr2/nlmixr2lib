@@ -143,6 +143,33 @@ test_that("a name YAML reads as a logical or a number is reported", {
   )
 })
 
+.entryHead <- function(name) {
+  c("names:", paste("-", name), "type: binary", paste("example_models:", "[", .real, "]"))
+}
+
+test_that("a `former_names` that is not a list of name and now items is reported, not a crash", {
+  tmp <- .registerFixture(
+    list(covariates = list("CLEAN.yaml" = list(names = "CLEAN", type = "binary", example_models = .real))),
+    model = "x <- CLEAN + SCALARF + ITEMF + NONOW"
+  )
+  covariates <- file.path(tmp, "data-raw", "registers", "covariates")
+  writeLines(c(.entryHead("SCALARF"), "former_names: OLDNAME"), file.path(covariates, "SCALARF.yaml"))
+  writeLines(c(.entryHead("ITEMF"), "former_names:", "- OLDNAME"), file.path(covariates, "ITEMF.yaml"))
+  writeLines(
+    c(.entryHead("NONOW"), "former_names:", "- name: OLDNAME", "  models: 1"),
+    file.path(covariates, "NONOW.yaml")
+  )
+  issues <- checkNamingRegisters(tmp)
+  expect_identical(
+    paste(issues$check, issues$file),
+    c(
+      "former-names-malformed ITEMF.yaml",
+      "former-names-malformed NONOW.yaml",
+      "former-names-malformed SCALARF.yaml"
+    )
+  )
+})
+
 test_that("a register with no `type` field is not asked for one", {
   # The qualifier schema gives choices for `type_qualifier` and has no `type`.
   # `$type` would partial-match `type_qualifier`; the check reads `[["type"]]`.

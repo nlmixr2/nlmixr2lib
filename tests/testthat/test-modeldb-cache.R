@@ -134,22 +134,21 @@ test_that("the row-code hash follows calls and constants, and stops at the check
   ns$verdict <- function(x) 0
   ns$unused <- function(x) x
   ns$memo <- new.env()
-  hash <- function() nlmixr2lib:::.modeldbRowCodeHash("root", "check", ns)
   expect_identical(nlmixr2lib:::.modeldbCodeClosure("root", "check", ns), c("helper", "root", "step"))
-  before <- hash()
+  before <- nlmixr2lib:::.modeldbRowCodeHash("root", "check", ns)
   ns$unused <- function(x) x + 1
   ns$verdict <- function(x) 1
   ns$check <- function(x) verdict(x) + 1
-  expect_identical(hash(), before)
+  expect_identical(nlmixr2lib:::.modeldbRowCodeHash("root", "check", ns), before)
   ns$step <- 3
-  afterConstant <- hash()
+  afterConstant <- nlmixr2lib:::.modeldbRowCodeHash("root", "check", ns)
   expect_false(identical(afterConstant, before))
   ns$helper <- function(x, by = step) x / by
-  expect_false(identical(hash(), afterConstant))
+  expect_false(identical(nlmixr2lib:::.modeldbRowCodeHash("root", "check", ns), afterConstant))
   # An object nothing calls has no code to hash, and a name that is not an
   # object of the package is a mistake in the roots.
   expect_identical(nlmixr2lib:::.modeldbCodeClosure("memo", "check", ns), "memo")
-  expect_equal(nchar(nlmixr2lib:::.modeldbRowCodeHash("memo", "check", ns)), 32L)
+  expect_match(nlmixr2lib:::.modeldbRowCodeHash("memo", "check", ns), "^[0-9a-f]{32}$")
   expect_error(
     nlmixr2lib:::.modeldbCodeClosure("absent", "check", ns),
     "not an object of the package: absent",
@@ -443,6 +442,28 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
   )
   expect_equal(.cacheSpy$count, 3L)
   expect_identical(kept$entries[["PK_1cmt.R"]]$conventionSig, sigA)
+})
+
+test_that("a names-only re-check moves an entry's signature only under its own checker", {
+  stamp <- nlmixr2lib:::.modeldbStampNamesChecked
+  action <- nlmixr2lib:::.modeldbCachedAction
+  facts <- list(version = nlmixr2lib:::.namingFactsVersion)
+  checkerA1 <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "1"))
+  checkerA2 <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "2"))
+  checkerB2 <- list(checkerHash = c(checker = "b"), registerHash = c(reg = "2"))
+  entry <- list(conventionSig = checkerA1, facts = facts)
+  # The same checker: every check has now run against the new registers.
+  expect_identical(stamp(entry, checkerA2), list(conventionSig = checkerA2, facts = facts, namesSig = checkerA2))
+  # Another checker: only the names have, so the entry keeps what all of its
+  # checks ran against. Back under its own checker, with the registers the
+  # other checker saw, it is re-checked, not used.
+  other <- stamp(entry, checkerB2)
+  expect_identical(other, list(conventionSig = checkerA1, facts = facts, namesSig = checkerB2))
+  expect_identical(action(other, checkerA2, recheckAll = TRUE, recheckNames = FALSE), "names")
+  expect_identical(action(other, checkerB2, recheckAll = TRUE, recheckNames = FALSE), "build")
+  expect_identical(action(other, checkerB2, recheckAll = FALSE, recheckNames = TRUE), "use")
+  # An entry written before signatures were recorded has none to compare.
+  expect_identical(stamp(list(facts = facts), checkerA2)$conventionSig, NULL)
 })
 
 test_that("what a cached model needs depends on what changed and what was asked for", {

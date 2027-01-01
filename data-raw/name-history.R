@@ -52,30 +52,6 @@ tokenCount <- function(text, name) {
   sum(gregexpr(tokenRegex(name), text, perl = TRUE)[[1]] > 0L)
 }
 
-# What `name` is in a model file: the block that binds it decides.
-kindOf <- function(text, name) {
-  quoted <- gsub(".", "[.]", name, fixed = TRUE)
-  if (grepl(paste0("d/dt\\(\\s*", quoted, "\\s*\\)"), text, perl = TRUE)) {
-    return("state")
-  }
-  if (grepl(paste0("(?m)^\\s*", quoted, "\\s*~"), text, perl = TRUE)) {
-    if (grepl("^(eta|iov|kappa|bsv|bov)", name)) {
-      return("random effect")
-    }
-    return("output")
-  }
-  modelStart <- regexpr("\\bmodel\\(\\{", text, perl = TRUE)
-  head <- if (modelStart > 0L) substring(text, 1L, modelStart - 1L) else text
-  iniStart <- regexpr("\\bini\\(\\{", head, perl = TRUE)
-  if (iniStart > 0L && grepl(paste0("(?m)^\\s*", quoted, "\\s*(<-|=)"), substring(head, iniStart), perl = TRUE)) {
-    return("parameter")
-  }
-  if (grepl(paste0("(?m)^\\s*", quoted, "\\s*=\\s*list\\("), head, perl = TRUE)) {
-    return("covariate")
-  }
-  "model variable"
-}
-
 # The text of a model file at HEAD, or NA when HEAD has no such file. `path`
 # is the file as modelFiles() names it under `root`.
 headText <- function(path, root = ".") {
@@ -108,7 +84,7 @@ expandEveryModel <- function(map, models) {
 }
 
 recordRenames <- function(step, mapPath, root = ".") {
-  root <- sub("/+$", "", root)
+  root <- path.expand(sub("/+$", "", root))
   steps <- readTsv(file.path(root, historyDir, "steps.tsv"))
   if (!step %in% steps$step) {
     stop("`", step, "` is not a step of ", historyDir, "/steps.tsv; add its row first.", call. = FALSE)
@@ -222,8 +198,8 @@ ownerOf <- function(name, entries) {
   NA_character_
 }
 
-# A name as a YAML scalar that reads back as that string: `n`, `yes` and `1e3`
-# are a logical and a number unless quoted.
+# A name as a YAML scalar that reads back as that string: `n` and `yes` are
+# logicals unless quoted.
 yamlName <- function(name) {
   if (identical(yaml::yaml.load(name), name)) name else paste0("\"", name, "\"")
 }
