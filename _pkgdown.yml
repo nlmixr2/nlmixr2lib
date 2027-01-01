@@ -4480,6 +4480,12 @@ navbar:
         href: articles/Yang_2016_dilmapimod.html
       - text: "Dimethyltryptamine (Eckernas 2022)"
         href: articles/Eckernas_2022_dimethyltryptamine.html
+      - text: "Dimethyltryptamine 14mg (Good 2023)"
+        href: articles/Good_2023_dimethyltryptamine.html
+      - text: "Dimethyltryptamine 20mg (Good 2023)"
+        href: articles/Good_2023_dimethyltryptamine.html
+      - text: "Dimethyltryptamine 7mg (Good 2023)"
+        href: articles/Good_2023_dimethyltryptamine.html
       - text: "Dimethyltryptamine LZc (Eckernas 2023)"
         href: articles/Eckernas_2023_dimethyltryptamine_EEG.html
       - text: "Dimethyltryptamine alphaPower (Eckernas 2023)"
@@ -18727,6 +18733,7 @@ articles:
   - articles/GonzalezAlvarez_2024_valsartan
   - articles/GonzalezSales_2015_testosterone
   - articles/GonzalezSales_2024_imetelstat
+  - articles/Good_2023_dimethyltryptamine
   - articles/Gordon_1998_chloroform
   - articles/Gordon_2021_zunsemetinib
   - articles/Goryanin_2026_semaglutide_aging_qsp

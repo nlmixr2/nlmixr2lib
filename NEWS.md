@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Katona 2023 ibuprofen ([doi:10.3390/pharmaceutics15030753](https://doi.org/10.3390/pharmaceutics15030753)) -- fasted healthy adults.
+- Add Good 2023 dimethyltryptamine ([doi:10.1007/s13318-023-00822-y](https://doi.org/10.1007/s13318-023-00822-y)) -- healthy adults, one model per intravenous dose level.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
