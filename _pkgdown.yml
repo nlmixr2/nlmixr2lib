@@ -330,6 +330,8 @@ navbar:
         href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Adalimumab (Pan 2026)"
         href: articles/Pan_2026_adalimumab.html
+      - text: "Adalimumab (RodriguezFernandez 2022)"
+        href: articles/RodriguezFernandez_2022_adalimumab.html
       - text: "Adalimumab (Ternant 2015)"
         href: articles/Ternant_2015_adalimumab.html
       - text: "Adalimumab minipig (Zheng 2012)"
@@ -21689,6 +21691,7 @@ articles:
   - articles/Rodier_2022_egfr_tki_exposure_response
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine
+  - articles/RodriguezFernandez_2022_adalimumab
   - articles/RodriguezFernandez_2024_secukinumab
   - articles/RodriguezFernandez_2024_warfarin
   - articles/RodriguezGonzalez_2020_ciprofloxacin_phage_qsp

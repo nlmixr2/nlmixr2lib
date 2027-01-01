@@ -1,0 +1,516 @@
+---
+title: "Adalimumab in hidradenitis suppurativa (Rodriguez-Fernandez 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab in hidradenitis suppurativa (Rodriguez-Fernandez 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  error = FALSE
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+- Citation: Rodriguez-Fernandez K, Gras-Colomer E, Climente-Marti M,
+  Mangas-Sanjuan V, Merino-Sanjuan M. External validation of a population
+  pharmacokinetic model of adalimumab in patients with hidradenitis
+  suppurativa. PAGE 30 (2022) Abstr 10068
+  [www.page-meeting.org/?abstract=10068].
+- Source: the PAGE abstract and its poster. The poster carries the final
+  parameter table (Table 3) and the covariate equations (Table 3 footnotes);
+  the abstract carries the residual-error model. No full paper has been
+  published from this work.
+- Description: one-compartment model with first-order subcutaneous
+  absorption and first-order elimination for adalimumab in adults with
+  hidradenitis suppurativa (HS) treated in routine practice. The authors
+  started from the Nader et al. (2017) HS model, held its apparent clearance
+  (CL/F = 0.667 L/day) fixed, and re-estimated the remaining parameters and
+  covariate effects on their own data. The final model has power effects of
+  body weight, baseline C-reactive protein (CRP) and baseline serum albumin
+  on CL/F and of body weight on V/F.
+
+```{r load-model}
+mod <- readModelDb("RodriguezFernandez_2022_adalimumab")
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+Thirty-nine adults with HS from two hospitals in Valencia, Spain
+(Dr. Peset University Hospital and Manises Hospital), followed between
+November 2017 and April 2021 while on subcutaneous adalimumab at steady
+state. The 65 plasma concentrations (1 to 4 per patient) were collected
+during therapeutic drug monitoring (poster Table 1). From poster Table 2:
+age 28-66 years (median 46.65), body weight 41-140 kg (median 75.5),
+height 154-185 cm, serum albumin 1.2-5 g/dL (median 4.3), CRP
+0.16-47 mg/L (median 4.82); 22 women (56.5%) and 17 men.
+
+Dosing schedules (poster Table 1):
+
+| Schedule | 40 mg q7d | 40 mg q10d | 40 mg q14d | 80 mg q10d | 80 mg q12d | 80 mg q14d | 80 mg q21d | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Patients | 17 | 2 | 1 | 2 | 1 | 23 | 1 | 39 |
+| Observations | 25 | 2 | 2 | 2 | 2 | 30 | 2 | 65 |
+
+(The per-schedule patient counts in poster Table 1 add up to 47, not 39;
+some patients presumably changed schedule during follow-up.)
+
+# Source trace
+
+| Element | Source location | Value / form |
+| --- | --- | --- |
+| Structure | Abstract Results; poster Results | One compartment, first-order absorption, first-order elimination |
+| `lka` | Poster Table 3, ka, final model | 0.01 1/day |
+| `lcl` | Poster Table 3, CL/F, final model | 0.667 L/day, FIX (reference-model value) |
+| `lvc` | Poster Table 3, V/F, final model | 1.75 L |
+| `e_wt_cl` | Poster Table 3, WGT on CL/F | 1.74 |
+| `e_crp_cl` | Poster Table 3, CRP on CL/F | 0.146 |
+| `e_alb_cl` | Poster Table 3, ALB on CL/F | -1.58 |
+| `e_wt_vc` | Poster Table 3, WGT on V/F | 0.476 |
+| CL/F equation | Poster Table 3 footnote `*` | thetaCL x (WGT/75.5)^thetaWGT x (CRP/4.82)^thetaCRP x (ALB/4.3)^thetaALB x exp(eta1) |
+| V/F equation | Poster Table 3 footnote `**` | thetaV x (WGT/75.5)^thetaWGT x exp(eta2) |
+| Reference covariate values | Poster Table 2 medians | WT 75.5 kg, CRP 4.82 mg/L, ALB 4.3 g/dL |
+| `etalcl` | Poster Table 3, IIV CL/F | 12.9 %CV -> omega^2 = log(1 + 0.129^2) = 0.016504 |
+| `etalvc` | Poster Table 3, IIV V/F | 12.2 %CV -> omega^2 = log(1 + 0.122^2) = 0.014774 |
+| `expSd` | Poster Table 3, RUV additive log scale; abstract Methods | 0.619 log(mg/L), additive on log-transformed data |
+
+# Steady-state profiles for each dosing schedule (typical patient)
+
+A reference patient (75.5 kg, CRP 4.82 mg/L, albumin 4.3 g/dL = 43 g/L)
+is simulated without random effects on each of the seven schedules in
+poster Table 1. With ka = 0.01 1/day the absorption half-life is about
+69 days, so the model is strongly flip-flop and needs roughly a year of
+dosing to reach steady state; 1500 days of dosing (about 15 absorption
+half-lives) are simulated and the last dosing interval is kept.
+
+```{r schedules}
+schedules <- tibble::tribble(
+  ~schedule,    ~dose, ~tau,
+  "40 mg q7d",     40,    7,
+  "40 mg q10d",    40,   10,
+  "40 mg q14d",    40,   14,
+  "80 mg q10d",    80,   10,
+  "80 mg q12d",    80,   12,
+  "80 mg q14d",    80,   14,
+  "80 mg q21d",    80,   21
+)
+
+ref_cov <- data.frame(WT = 75.5, CRP = 4.82, ALB = 43)
+
+make_ss_events <- function(id, dose, tau, cov, t_end = 1500, dt = 0.05) {
+  n_dose <- ceiling(t_end / tau) + 1
+  dose_times <- (seq_len(n_dose) - 1) * tau
+  t_last <- dose_times[n_dose]
+  doses <- data.frame(
+    id = id, time = dose_times, amt = dose, evid = 1L, cmt = "depot"
+  )
+  obs <- data.frame(
+    id = id, time = seq(t_last, t_last + tau, by = dt), amt = 0,
+    evid = 0L, cmt = "central"
+  )
+  ev <- dplyr::bind_rows(doses, obs)
+  ev$WT <- cov$WT
+  ev$CRP <- cov$CRP
+  ev$ALB <- cov$ALB
+  ev$t_last <- t_last
+  ev
+}
+
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(schedules)), function(i) {
+  e <- make_ss_events(i, schedules$dose[i], schedules$tau[i], ref_cov)
+  e$schedule <- schedules$schedule[i]
+  e
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("schedule", "t_last"),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+sim_typ$tad <- sim_typ$time - sim_typ$t_last
+sim_typ$schedule <- factor(sim_typ$schedule, levels = schedules$schedule)
+```
+
+```{r ss-plot, fig.width = 7, fig.height = 4.5}
+ggplot(sim_typ, aes(tad, Cc, colour = schedule)) +
+  annotate("rect",
+    xmin = -Inf, xmax = Inf, ymin = 8.42, ymax = 12.6,
+    alpha = 0.12, fill = "firebrick"
+  ) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time after the last dose (day)",
+    y = "Adalimumab concentration (mg/L)",
+    colour = "Schedule",
+    title = "Typical-patient steady-state profiles",
+    caption = paste(
+      "Shaded band: therapeutic range 8.42-12.6 mg/L used on the poster",
+      "(Figure 8)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Closed-form check
+
+The packaged model is a linear one-compartment model with first-order
+absorption, so the solved profile must equal the superposition of the
+closed-form single-dose curves
+`C(t) = D ka / (V (ka - k)) (exp(-k t) - exp(-ka t))` over all doses given.
+
+```{r closed-form}
+cl_typ <- 0.667
+v_typ <- 1.75
+ka_typ <- 0.01
+k_typ <- cl_typ / v_typ
+
+closed_form <- function(time, dose, tau, t_last) {
+  dose_times <- seq(0, t_last, by = tau)
+  vapply(time, function(t) {
+    dt <- t - dose_times
+    dt <- dt[dt >= 0]
+    sum(dose * ka_typ / (v_typ * (ka_typ - k_typ)) *
+      (exp(-k_typ * dt) - exp(-ka_typ * dt)))
+  }, numeric(1))
+}
+
+cf_check <- sim_typ |>
+  dplyr::left_join(schedules, by = "schedule") |>
+  dplyr::group_by(schedule) |>
+  dplyr::mutate(Cc_cf = closed_form(time, dose[1], tau[1], t_last[1])) |>
+  dplyr::ungroup()
+
+max_rel_err <- max(abs(cf_check$Cc / cf_check$Cc_cf - 1))
+max_rel_err
+# Deterministic solve against its own closed form with rtol = 1e-10; the
+# residual is integrator error only.
+stopifnot(max_rel_err < 1e-6)
+```
+
+## PKNCA over the steady-state interval
+
+At steady state the AUC over one dosing interval equals Dose / (CL/F),
+so the average concentration is `Cavg = Dose / (tau x CL/F)`.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+nca_conc <- sim_typ |>
+  dplyr::transmute(id, schedule = as.character(schedule), time = tad, Cc)
+nca_dose <- sim_typ |>
+  dplyr::distinct(id, schedule) |>
+  dplyr::mutate(schedule = as.character(schedule), time = 0) |>
+  dplyr::left_join(schedules, by = "schedule") |>
+  dplyr::select(id, schedule, time, amt = dose)
+
+nca_intervals <- schedules |>
+  dplyr::transmute(
+    schedule,
+    start = 0, end = tau,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+  ) |>
+  as.data.frame()
+
+nca_data <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | schedule + id),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | schedule + id),
+  intervals = nca_intervals,
+  options = list(auc.method = "linear")
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(schedule, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(schedules, by = "schedule") |>
+  dplyr::mutate(
+    cav_expected = dose / (tau * cl_typ),
+    pct_diff = 100 * (cav / cav_expected - 1),
+    in_range = cmin >= 8.42 & cmin <= 12.6
+  ) |>
+  dplyr::mutate(schedule = factor(schedule, levels = schedules$schedule)) |>
+  dplyr::arrange(schedule)
+
+nca_wide |>
+  dplyr::select(schedule, cmax, cmin, cav, cav_expected, pct_diff, in_range) |>
+  dplyr::rename(
+    "Schedule" = schedule,
+    "Cmax,ss (mg/L)" = cmax,
+    "Ctrough,ss (mg/L)" = cmin,
+    "Cavg,ss PKNCA (mg/L)" = cav,
+    "Dose/(tau CL/F) (mg/L)" = cav_expected,
+    "Difference (%)" = pct_diff,
+    "Trough in 8.42-12.6 mg/L" = in_range
+  ) |>
+  knitr::kable(digits = 3)
+
+# Linear trapezoid on a 0.05-day grid over an almost flat profile, after
+# 15 absorption half-lives: the difference is far below 0.5%.
+stopifnot(all(abs(nca_wide$pct_diff) < 0.5))
+```
+
+For the typical patient the fluctuation within a dosing interval is small
+(the absorption half-life is far longer than any dosing interval), so the
+trough is close to `Cavg`. The schedules that place the typical patient's
+trough inside the 8.42-12.6 mg/L range are:
+`r paste(as.character(nca_wide$schedule[nca_wide$in_range]), collapse = ", ")`.
+
+# Covariate effects on the steady-state trough
+
+Typical-patient steady-state trough on 40 mg every 7 days, varying one
+covariate at a time across the range in poster Table 2 while the others
+stay at their medians.
+
+```{r covariates}
+cov_grid <- dplyr::bind_rows(
+  data.frame(covariate = "Reference", WT = 75.5, CRP = 4.82, ALB = 43),
+  data.frame(covariate = "WT 41 kg", WT = 41, CRP = 4.82, ALB = 43),
+  data.frame(covariate = "WT 140 kg", WT = 140, CRP = 4.82, ALB = 43),
+  data.frame(covariate = "CRP 0.16 mg/L", WT = 75.5, CRP = 0.16, ALB = 43),
+  data.frame(covariate = "CRP 47 mg/L", WT = 75.5, CRP = 47, ALB = 43),
+  data.frame(covariate = "ALB 3.0 g/dL", WT = 75.5, CRP = 4.82, ALB = 30),
+  data.frame(covariate = "ALB 5.0 g/dL", WT = 75.5, CRP = 4.82, ALB = 50)
+)
+
+ev_cov <- dplyr::bind_rows(lapply(seq_len(nrow(cov_grid)), function(i) {
+  e <- make_ss_events(i, 40, 7, cov_grid[i, ], dt = 7)
+  e$covariate <- cov_grid$covariate[i]
+  e
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cov <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_cov,
+  keep = c("covariate", "t_last"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_cov$Cc))
+
+cov_tab <- sim_cov |>
+  dplyr::filter(time == t_last + 7) |>
+  dplyr::select(-dplyr::any_of(c("WT", "CRP", "ALB"))) |>
+  dplyr::left_join(cov_grid, by = "covariate") |>
+  dplyr::mutate(
+    cl_expected = 0.667 * (WT / 75.5)^1.74 * (CRP / 4.82)^0.146 *
+      (ALB / 43)^-1.58
+  ) |>
+  dplyr::select(covariate, cl, cl_expected, vc, Cc)
+
+cov_tab |>
+  dplyr::rename(
+    "Covariate setting" = covariate,
+    "CL/F (L/day)" = cl,
+    "CL/F from poster formula (L/day)" = cl_expected,
+    "V/F (L)" = vc,
+    "Ctrough,ss (mg/L)" = Cc
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(max(abs(cov_tab$cl / cov_tab$cl_expected - 1)) < 1e-8)
+```
+
+Body weight dominates: with an exponent of 1.74, a 140 kg patient clears
+adalimumab about three times faster than the 75.5 kg reference patient.
+Low albumin raises clearance (exponent -1.58) and high CRP raises it
+modestly (exponent 0.146).
+
+# Virtual cohort and trough distribution
+
+Poster Figure 8 shows simulated steady-state troughs for each study patient
+on 40 mg every 7, 10, 12 and 14 days. Individual estimates are not
+published, so a virtual cohort with covariates drawn to match poster
+Table 2 is simulated here instead (150 patients per schedule).
+
+```{r cohort}
+set.seed(10068)
+rxode2::rxSetSeed(10068)
+n_per_arm <- 150
+
+draw_bounded <- function(n, draw, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- draw(n)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- data.frame(
+  WT = draw_bounded(n_per_arm, function(n) rlnorm(n, log(75.5), 0.25), 41, 140),
+  CRP = draw_bounded(n_per_arm, function(n) rlnorm(n, log(4.82), 0.956), 0.16, 47),
+  ALB = 10 * draw_bounded(n_per_arm, function(n) rnorm(n, 4.21, 0.5), 1.2, 5)
+)
+
+arms <- data.frame(schedule = paste0("40 mg q", c(7, 10, 12, 14), "d"), tau = c(7, 10, 12, 14))
+
+ev_coh <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(a) {
+  dplyr::bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    e <- make_ss_events((a - 1) * n_per_arm + i, 40, arms$tau[a], cohort[i, ],
+      dt = arms$tau[a]
+    )
+    e$schedule <- arms$schedule[a]
+    e
+  }))
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(ev_coh[, c("id", "time", "evid")]))
+
+sim_coh <- rxode2::rxSolve(
+  mod,
+  events = ev_coh,
+  keep = c("schedule", "t_last"),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_coh$Cc))
+
+trough <- sim_coh |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(schedule = factor(schedule, levels = arms$schedule))
+```
+
+```{r cohort-plot, fig.width = 7, fig.height = 4.5}
+ggplot(trough, aes(schedule, Cc)) +
+  geom_boxplot(fill = "steelblue", alpha = 0.4, outlier.size = 0.8) +
+  geom_hline(yintercept = c(8.42, 12.6), colour = "firebrick", linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Schedule",
+    y = "Steady-state trough (mg/L)",
+    title = "Simulated steady-state troughs, virtual HS cohort",
+    caption = "Compare with poster Figure 8 (per-patient boxplots); dashed lines: 8.42-12.6 mg/L."
+  ) +
+  theme_bw()
+```
+
+```{r cohort-table}
+trough_summary <- trough |>
+  dplyr::group_by(schedule) |>
+  dplyr::summarise(
+    median = median(Cc),
+    p05 = quantile(Cc, 0.05),
+    p95 = quantile(Cc, 0.95),
+    pct_in_range = 100 * mean(Cc >= 8.42 & Cc <= 12.6),
+    .groups = "drop"
+  )
+trough_summary |>
+  dplyr::rename(
+    "Schedule" = schedule,
+    "Median trough (mg/L)" = median,
+    "5th percentile (mg/L)" = p05,
+    "95th percentile (mg/L)" = p95,
+    "In 8.42-12.6 mg/L (%)" = pct_in_range
+  ) |>
+  knitr::kable(digits = 2)
+
+# Centre of the cohort against the deterministic typical value: covariate
+# medians equal the references, so the cohort median trough on 40 mg q7d
+# sits near the typical-patient trough computed above.
+typ_trough_q7 <- nca_wide$cmin[nca_wide$schedule == "40 mg q7d"]
+stopifnot(
+  abs(trough_summary$median[trough_summary$schedule == "40 mg q7d"] /
+    typ_trough_q7 - 1) < 0.25
+)
+```
+
+# Comparison with the poster
+
+- **Figure 8.** On 40 mg every 7 days most of the poster's per-patient
+  median troughs lie between about 10 and 30 mg/L, and the poster states that
+  40 mg every 10 days was the schedule that most often reached the
+  therapeutic range. With the printed typical values, the reference
+  patient's steady-state trough is
+  `r signif(nca_wide$cmin[nca_wide$schedule == "40 mg q7d"], 3)` mg/L on
+  40 mg weekly and
+  `r signif(nca_wide$cmin[nca_wide$schedule == "40 mg q10d"], 3)` mg/L
+  every 10 days, so the typical-value model predicts lower
+  troughs than most of the per-patient boxes in Figure 8. With 12.9% CV
+  between-patient variability on CL/F, random effects alone cannot account
+  for this. The Figure 8 boxes come from the individual (Bayesian)
+  estimates of each patient, which the poster does not list, so the
+  difference cannot be traced further. No parameter was adjusted.
+- **Figures 2 and 5** (prediction-corrected VPCs of log concentrations) show
+  most observed log concentrations between about 2 and 3 log(mg/L)
+  (about 7-20 mg/L), with a few lower values, which overlaps the range of
+  the virtual cohort above.
+
+# Assumptions and deviations
+
+- **Source.** Only the PAGE abstract and its poster are available. Every value
+  comes from poster Table 3, its footnote equations, and the abstract's
+  description of the residual-error model.
+- **ka and V/F.** The final ka (0.01 1/day) and V/F (1.75 L) differ by
+  factors of 19.5 and 7.7 from the reference model (0.195 1/day, 13.5 L;
+  the ratios are printed in poster Table 3). An absorption half-life of
+  about 69 days and a V/F of 1.75 L are implausible for a subcutaneous IgG1
+  and were most likely poorly identified from trough-only data at steady
+  state, where only CL/F (fixed here) is well determined. The abstract
+  nevertheless describes them as "similar to those reported in HS
+  patients". The printed values are encoded as published; steady-state
+  average concentrations depend only on CL/F and are unaffected, but the
+  approach to steady state and the within-interval fluctuation follow from
+  the flip-flop ka.
+- **CRP on V/F.** The abstract states that CRP was a covariate on V/F in
+  both the reference model and the re-estimated model. Poster Table 3 has
+  no CRP-on-V/F row and the footnote equation for V has no CRP term. The
+  poster table and equation are followed: there is no CRP effect on V/F.
+- **Body-weight exponents.** The poster footnote equations write the same
+  symbol, thetaWGT, for the body-weight exponent on CL and on V, while
+  Table 3 lists separate estimates (1.74 on CL/F, 0.476 on V/F). The table
+  values are used, each on its own parameter (`e_wt_cl`, `e_wt_vc`).
+- **Anti-adalimumab antibodies.** The reference model's antibody effect on
+  CL/F (6.76) appears only in the reference-model column of Table 3; the
+  final-model cell is empty and the final CL equation has no antibody term,
+  so the model has no antibody effect. Antibody status is documented in
+  `covariatesDataExcluded` (`ADA_POS`).
+- **Albumin units.** The source fitted albumin in g/dL (reference 4.3 g/dL).
+  The model takes the package's canonical `ALB` column in g/L and converts
+  it to g/dL inside `model()`, so supply albumin in g/L (43 g/L reference).
+- **IIV.** Poster Table 3 reports IIV as %CV. It is converted to log-scale
+  variances with omega^2 = log(CV^2 + 1). The poster does not say whether
+  the %CV was computed this way or as sqrt(omega^2); at 12-13% CV the two
+  differ by less than 1% in the variance.
+- **Residual error.** The abstract states that residual variability was
+  additive on log-transformed data, and Table 3 gives 0.619 log(mg/L) for
+  the final model. The table's units (log(mg/L), not squared) are read as a
+  standard deviation, encoded as `Cc ~ lnorm(expSd)`. The additive 2.06 mg/L
+  and proportional 0.052 values in Table 3 belong to the reference model
+  column only and are not used.
+- **Study design wording.** The abstract describes a retrospective study;
+  the poster describes a prospective observational follow-up study. This
+  does not affect the model.
+- **Figure 8 counts.** The poster text reports, of the 25 patients with a
+  better than 50% probability of a therapeutic trough, "3 (12%), 26 (64%),
+  11 (44%) and 8 (32%)" on 40 mg every 7, 10, 12 and 14 days. 26 of 25
+  is impossible and 64% of 25 is 16, so "26" is probably a misprint for 16.
+  The counts are not used by the model.
+- **Virtual cohort.** Body weight and CRP are drawn log-normally around the
+  Table 2 medians (CRP log-SD 0.956 from the Table 2 mean/median ratio),
+  albumin normally around the Table 2 mean (SD 0.5 g/dL, chosen by the
+  maintainers), each redrawn when outside the Table 2 range. No correlation
+  between covariates is imposed.

@@ -31,6 +31,8 @@
 
 - Add Snoussi 2018 LL37 ([doi:10.7554/eLife.38174](https://doi.org/10.7554/eLife.38174)) -- in vitro *Escherichia coli* inoculum-effect model in which killed cells sequester the antimicrobial peptide (registers `n_sequestered`).
 
+- Add Rodriguez-Fernandez 2022 adalimumab ([www.page-meeting.org/?abstract=10068](https://www.page-meeting.org/?abstract=10068)) -- adults with hidradenitis suppurativa.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
