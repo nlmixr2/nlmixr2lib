@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Thrasher 2026 oral fentanyl (`Thrasher_2026_fentanyl_oral`) and 8 mg intranasal naloxone (`Thrasher_2026_naloxone_in8mg`) population PK models ([doi:10.1002/cpt.70186](https://doi.org/10.1002/cpt.70186)) -- the oral-fentanyl and high-dose-antagonist input layers of the FDA mechanistic opioid-overdose rescue model, in healthy adults.
+- Add Kahiya 2026 25-desacetyl rifampicin ([doi:10.1007/s11538-026-01619-1](https://doi.org/10.1007/s11538-026-01619-1)) — QSP PXR-mediated CYP3A4/CYP2C9/CYP2B6 mRNA induction in 3D primary human hepatocyte spheroids.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

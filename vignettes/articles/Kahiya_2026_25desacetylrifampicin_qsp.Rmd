@@ -1,0 +1,252 @@
+---
+title: "25-desacetyl rifampicin PXR-CYP induction (Kahiya 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{25-desacetyl rifampicin PXR-CYP induction (Kahiya 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kahiya_2026_25desacetylrifampicin_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kahiya_2026_25desacetylrifampicin_qsp"))$description`
+* Article: <https://doi.org/10.1007/s11538-026-01619-1>
+
+Kahiya et al. (2026) quantify how 25-desacetyl rifampicin (25-DRIF, the primary
+metabolite of rifampicin) activates the pregnane X receptor (PXR) and induces
+the transcription of three PXR-regulated cytochrome P450 enzymes (CYP3A4,
+CYP2C9, CYP2B6) in 3D primary human hepatocyte (3D PHH) spheroids. The model is
+the one introduced for rifampicin in Lochman et al. (2025): a single activated
+PXR state is driven by a constant 25-DRIF medium concentration at a
+time-decaying activation rate, and activated PXR then drives first-order
+fold-change transcription of each CYP mRNA toward a vehicle-control baseline of
+1.
+
+This is a deterministic mechanistic (QSP) model: there is no PK (the medium
+concentration is held constant), no between-subject variability and no residual
+error. PKNCA is therefore not an appropriate validation; instead this article
+exercises the model with a vehicle-control steady-state check, a known-answer
+concentration-response check reproducing the paper's "20 uM activates PXR by
+78%" statement, and replication of the CYP mRNA fold-change time courses.
+
+# Population / biological context
+
+```{r population}
+pop <- readModelDb("Kahiya_2026_25desacetylrifampicin_qsp")()$population
+str(pop, max.level = 1)
+```
+
+Cryopreserved primary human hepatocytes from three donors (all female: a 27-year
+African American, a 30-year Hispanic, and a 39-year Caucasian donor) were
+self-aggregated into 3D spheroids and, on day 8 of culture, exposed to 25-DRIF
+at 10 uM. CYP3A4, CYP2C9 and CYP2B6 mRNA were measured by qPCR (normalized to
+the TBP reference gene) at 12, 24, 48, 72 and 120 h, expressed as fold change
+relative to the DMSO vehicle control at the same time point. Model parameters
+were fitted collectively across the three donors by MCMC (Materials and Methods;
+the mRNA data were originally reported in Smutny et al. 2024).
+
+# Model equations
+
+The model (Kahiya 2026 Equations (5)-(8)) is
+
+$$\frac{d[\mathrm{pxr}]}{dt} = k_\mathrm{pxr,max}\,e^{-k_\mathrm{r} t}\,(1-[\mathrm{pxr}])\,C_\mathrm{25drif} - k_\mathrm{pxr,deg}\,[\mathrm{pxr}]$$
+
+$$\frac{d[\mathrm{cyp}]}{dt} = k_\mathrm{cyp}\,[\mathrm{pxr}] + k_\mathrm{cyp,deg}\,(1 - [\mathrm{cyp}])$$
+
+for each of CYP3A4, CYP2C9 and CYP2B6, with initial conditions
+$[\mathrm{pxr}](0)=0$ and $[\mathrm{cyp}](0)=1$. Here `pxr` is the fraction of
+total PXR activated and each `cyp` state is the mRNA fold change relative to the
+vehicle control. The activation rate $k_\mathrm{pxr}(t)=k_\mathrm{pxr,max}\,
+e^{-k_\mathrm{r} t}$ decays over time, a feature carried over from the
+rifampicin model of Lochman et al. (2025).
+
+# Source trace
+
+Every parameter is held as an in-file comment next to its `ini()` entry in
+`inst/modeldb/endogenous/Kahiya_2026_25desacetylrifampicin_qsp.R`. The values are
+the maximum-likelihood best fit of configuration MC2 in Kahiya 2026 Table 1, the
+configuration selected by the Bayesian Information Criterion.
+
+| Parameter | Value | Units | Status | Source |
+|-----------|-------|-------|--------|--------|
+| `kpxrmax` | 7.35e-3 | uM^-1 h^-1 | estimated (25-DRIF) | Table 1, MC2 (95% CI [5.80, 9.05]e-3) |
+| `kcyp3a4` | 0.101 | h^-1 | estimated (25-DRIF) | Table 1, MC2 (95% CI [0.085, 0.121]) |
+| `kcyp2b6` | 0.062 | h^-1 | estimated (25-DRIF) | Table 1, MC2 (95% CI [0.041, 0.086]) |
+| `kcyp2c9` | 0.040 | h^-1 | fixed (from Lochman 2025, RIF) | Table 1 |
+| `kpxrdecay` (k_r) | 0.049 | h^-1 | fixed (from Lochman 2025) | Table 1 |
+| `kpxrdeg` | 0.011 | h^-1 | fixed (from Lochman 2025) | Table 1 |
+| `kdegcyp3a4` | 0.044 | h^-1 | fixed (from Lochman 2025) | Table 1 |
+| `kdegcyp2c9` | 0.036 | h^-1 | fixed (from Lochman 2025) | Table 1 |
+| `kdegcyp2b6` | 0.034 | h^-1 | fixed (from Lochman 2025) | Table 1 |
+| `conc_25drif` | 10 | uM | experimental condition | Methods (fitted at 10 uM) |
+| Equations (5)-(8) | n/a | | | Mathematical Model section |
+
+## Dimensional analysis
+
+Each ODE term resolves to [state] / h:
+
+| Term | Units | Resolves to |
+|------|-------|-------------|
+| `kpxrmax * exp(-kpxrdecay*t) * (1-pxr) * conc_25drif` | (uM^-1 h^-1)(1)(fraction)(uM) | fraction / h |
+| `kpxrdeg * pxr` | (h^-1)(fraction) | fraction / h |
+| `kcyp * pxr` | (h^-1)(fraction) | fold-change / h (pxr fraction read as a dimensionless driver) |
+| `kcyp,deg * (1 - cyp)` | (h^-1)(fold-change) | fold-change / h |
+
+The `exp(-kpxrdecay*t)` argument is dimensionless (h^-1 times h). The PXR
+activation term is the only one that carries the uM^-1 and uM factors, which
+cancel to give fraction / h; this is why `kpxrmax` alone has concentration
+units.
+
+# Build the model
+
+```{r build}
+mod <- rxode2::rxode(readModelDb("Kahiya_2026_25desacetylrifampicin_qsp"))
+```
+
+# Vehicle-control steady-state check
+
+With no 25-DRIF in the medium (`conc_25drif = 0`), PXR is never activated and
+every CYP mRNA must remain at its vehicle-control baseline of 1 for all time.
+
+```{r steady-state}
+ev <- rxode2::et(seq(0, 240, by = 1))
+ss <- rxode2::rxSolve(mod, ev, params = c(conc_25drif = 0), returnType = "data.frame")
+stopifnot(!anyNA(ss$cyp3a4))
+ss_drift <- c(
+  pxr    = max(abs(ss$pxr)),
+  cyp3a4 = max(abs(ss$cyp3a4 - 1)),
+  cyp2c9 = max(abs(ss$cyp2c9 - 1)),
+  cyp2b6 = max(abs(ss$cyp2b6 - 1))
+)
+print(ss_drift)
+# No stimulus means no activation and no departure from baseline, to solver
+# tolerance.
+stopifnot(all(ss_drift < 1e-6))
+```
+
+# Concentration-response: known-answer check
+
+Kahiya 2026 report (MC2 predictions, Figure S5) that "20 uM of 25-DRIF was
+required to activate PXR by 78%". The peak activated-PXR fraction over the
+120-h window is a reproducible known answer with no random component.
+
+```{r conc-response}
+conc_grid <- c(1, 10, 20, 30)
+ev_cr <- rxode2::et(seq(0, 120, by = 0.5))
+peak_pxr <- vapply(conc_grid, function(cc) {
+  s <- rxode2::rxSolve(mod, ev_cr, params = c(conc_25drif = cc), returnType = "data.frame")
+  stopifnot(!anyNA(s$pxr))
+  max(s$pxr)
+}, numeric(1))
+cr <- data.frame(conc_uM = conc_grid, peak_pxr_fraction = round(peak_pxr, 3))
+knitr::kable(cr, caption = "Peak activated-PXR fraction by 25-DRIF concentration.")
+
+# Paper: 20 uM activates PXR by 78%. The model reproduces this to <1 percentage
+# point. This is a deterministic solve, so the bound is tight.
+pxr_at_20 <- peak_pxr[conc_grid == 20]
+stopifnot(abs(pxr_at_20 - 0.78) < 0.01)
+# Activation is monotone increasing in concentration.
+stopifnot(all(diff(peak_pxr) > 0))
+```
+
+# Replicate the CYP mRNA fold-change time courses (Figures 1 and 3)
+
+The 25-DRIF treatment (10 uM) induces all three CYP mRNAs above baseline, with
+CYP3A4 induced most strongly, CYP2B6 next, and CYP2C9 least - the ligand- and
+CYP-specific ordering highlighted in the abstract. Induction peaks around
+48-72 h and remains elevated at 120 h.
+
+```{r time-course}
+ev_tc <- rxode2::et(seq(0, 120, by = 1))
+tc <- rxode2::rxSolve(mod, ev_tc, returnType = "data.frame")
+stopifnot(!anyNA(tc$cyp3a4))
+
+tc_long <- tc |>
+  dplyr::select(time, CYP3A4 = cyp3a4, CYP2C9 = cyp2c9, CYP2B6 = cyp2b6) |>
+  tidyr::pivot_longer(-time, names_to = "enzyme", values_to = "fold_change")
+
+ggplot(tc_long, aes(time, fold_change, colour = enzyme)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time (h)", y = "CYP mRNA (fold change vs vehicle control)",
+    colour = "Enzyme",
+    title = "25-DRIF (10 uM) induction of CYP mRNA (MC2)",
+    caption = "Reproduces the fitted curves of Kahiya 2026 Figures 1 and 3 (panels B)."
+  )
+```
+
+```{r time-course-checks}
+peak <- tc_long |>
+  dplyr::group_by(enzyme) |>
+  dplyr::summarise(
+    peak_fold = max(fold_change),
+    peak_time = time[which.max(fold_change)],
+    fold_120 = fold_change[time == 120],
+    .groups = "drop"
+  )
+knitr::kable(
+  peak |> dplyr::mutate(dplyr::across(c(peak_fold, fold_120), ~ round(.x, 3))),
+  caption = "Peak fold change, time of peak, and fold change at 120 h."
+)
+
+p3a4 <- peak$peak_fold[peak$enzyme == "CYP3A4"]
+p2b6 <- peak$peak_fold[peak$enzyme == "CYP2B6"]
+p2c9 <- peak$peak_fold[peak$enzyme == "CYP2C9"]
+
+# All three CYP mRNAs are induced above baseline.
+stopifnot(all(peak$peak_fold > 1))
+# Ligand- and CYP-specific ordering (abstract): CYP3A4 > CYP2B6 > CYP2C9.
+stopifnot(p3a4 > p2b6, p2b6 > p2c9)
+# Induction peaks within the sampled window and is sustained at 120 h.
+stopifnot(all(peak$peak_time >= 24 & peak$peak_time <= 96))
+stopifnot(all(peak$fold_120 > 1.3))
+```
+
+# Assumptions and deviations
+
+- The packaged model is configuration **MC2** of Kahiya 2026 (Table 1), the
+  configuration selected by the Bayesian Information Criterion. In MC2 the
+  maximum PXR activation rate (`kpxrmax`) and the CYP3A4 and CYP2B6
+  transcription rate constants are 25-DRIF-specific estimates, while the CYP2C9
+  transcription constant and all four PXR / mRNA degradation constants (and the
+  activation-decay constant `k_r`, here `kpxrdecay`) are fixed to the
+  rifampicin values of Lochman et al. (2025). MC1 (all three transcription
+  constants fixed to the rifampicin values) and MC3 (all three estimated, with
+  non-converging MCMC chains) are not packaged; a user can reproduce MC1 by
+  setting `kcyp3a4 = 0.083` and `kcyp2b6 = 0.139`.
+- The maximum PXR activation rate for 25-DRIF (`kpxrmax = 7.35e-3`) is reported
+  by the authors as roughly 20 times lower than the corresponding rifampicin
+  estimate of Lochman et al. (2025), consistent with 25-DRIF being a weaker PXR
+  ligand.
+- `conc_25drif` is the constant medium concentration of 25-DRIF; the authors
+  changed the drug-enriched medium every two to three days and therefore treat
+  the concentration as constant. It defaults to the fitted value of 10 uM and
+  can be overridden (as in the concentration-response check above) to any value
+  in the paper's 0.001-100 uM range.
+- The states are expressed relative to the vehicle control: PXR is normalized by
+  the (fixed) total PXR concentration and each CYP mRNA by its basal steady
+  state, so the model carries no absolute `PXRtot` or basal-transcription value -
+  these cancel out of Equations (5)-(8), as derived in the paper.
+- Parameters were fitted collectively across the three donors (uniform priors,
+  Matlab `slicesample` MCMC); the model is deterministic and carries no
+  between-donor variability. The peak fold changes predicted by the fitted MC2
+  model (CYP3A4 ~2.1, CYP2B6 ~1.9, CYP2C9 ~1.5) are the smooth-curve values and
+  are somewhat below the noisier per-time-point data means reported in the text
+  (2.6, 2.0, 1.6 at 48 h).
+- The supplementary material (Online Resource 1: Figures S1-S5 and the MCMC
+  convergence diagnostics) and the Excel supplement were consulted for the model
+  configuration selection and the concentration-response predictions; no model
+  parameter is sourced from the supplement. No correction notice was found for
+  this article as of 2026-12-30.
+```
