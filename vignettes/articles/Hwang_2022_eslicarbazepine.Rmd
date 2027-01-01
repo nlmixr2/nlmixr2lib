@@ -1,0 +1,365 @@
+---
+title: "Eslicarbazepine (Hwang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eslicarbazepine (Hwang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hwang_2022_eslicarbazepine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hwang_2022_eslicarbazepine"))$description`
+* Abstract and poster: <https://www.page-meeting.org/?abstract=10090>
+
+The source is a PAGE 2022 conference abstract and its poster. No journal
+article exists. The poster's Table 1 gives every structural, IIV and
+residual-error estimate of the final model. The abstract, submitted before the
+meeting, prints an earlier set of estimates (see Assumptions and deviations).
+
+# Population
+
+The model was fitted to 1331 plasma eslicarbazepine concentrations from 39
+healthy adult volunteers in a phase I, randomised, double-blind,
+placebo-controlled, single and multiple dose-escalation study at Seoul National
+University Hospital. Korean subjects received eslicarbazepine acetate 400, 800
+or 1600 mg once daily and Caucasian subjects 400 or 1600 mg once daily: a
+single dose, then once-daily doses for 7 days. The abstract and poster do not
+report the number of subjects per ethnic group or the age, weight, height and
+sex distributions.
+
+Eslicarbazepine acetate is a prodrug that is extensively (>90%) hydrolysed to
+eslicarbazepine, its major active metabolite. Only eslicarbazepine was modelled.
+The bioavailability and metabolite fraction (F) are absorbed into the apparent
+parameters (poster Figure 1).
+
+The same information is available programmatically via
+`readModelDb("Hwang_2022_eslicarbazepine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hwang_2022_eslicarbazepine.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two compartments, first-order absorption and elimination | n/a | Abstract Results; poster Results and Figure 1 |
+| `lka` (KA) | log(0.96) 1/h | Poster Table 1 (RSE 16.0%) |
+| `lcl` (CL/F) | log(2.61) L/h | Poster Table 1 (RSE 2.3%) |
+| `lvc` (Vc/F) | log(50.6) L | Poster Table 1 (RSE 8.5%) |
+| `lvp` (Vp/F) | log(9.45) L | Poster Table 1 (RSE 45.8%) |
+| `lq` (Q/F) | log(4.93) L/h | Poster Table 1 (RSE 51.5%) |
+| `etalka` | 0.5814 (88.8% CV) | Poster Table 1; omega^2 = log(1 + CV^2) |
+| `etalcl` | 0.01337 (11.6% CV) | Poster Table 1; omega^2 = log(1 + CV^2) |
+| `etalvc` | 0.01600 (12.7% CV) | Poster Table 1; omega^2 = log(1 + CV^2) |
+| `propSd` | 0.196 | Poster Table 1, proportional error 19.6% |
+| `addSd` | 0.27 mg/L | Poster Table 1, 'Additional error (%)' 27.0; see Assumptions and deviations |
+| Covariates | none retained | Abstract Results; poster Results |
+| Concentration unit mg/L | n/a | Poster Figure 3 y-axis |
+
+# Virtual cohort
+
+Original observed data are not available. The cohort below has 100 subjects in
+each of the three dose groups the Korean arm received. No covariates enter the
+model, so none are simulated.
+
+```{r cohort}
+n_per_arm <- 100L
+doses <- c(400, 800, 1600)
+n_doses <- 7L
+obs_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(24, 144, by = 4),
+                           144 + seq(0, 96, by = 0.5))))
+
+make_cohort <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_per_arm)
+  dosing <- tidyr::expand_grid(id = ids, time = 24 * (seq_len(n_doses) - 1L)) |>
+    dplyr::mutate(evid = 1L, amt = dose, cmt = "depot")
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::mutate(treatment = paste0(dose, " mg QD")) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+  make_cohort(doses[i], id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Hwang_2022_eslicarbazepine")
+rxode2::rxSetSeed(10090)
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment") |>
+  as.data.frame() |>
+  dplyr::mutate(id = as.integer(as.character(id)))
+stopifnot(!anyNA(sim$Cc))
+
+# Typical-value (no IIV, no residual error) profiles.
+sim_typ <- rxode2::rxSolve(
+  mod,
+  events = events |> dplyr::filter(id %in% (c(0L, 1L, 2L) * n_per_arm + 1L)),
+  keep = "treatment", omega = NA, sigma = NA
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_typ$Cc))
+```
+
+# Replicate published figures
+
+## Figure 3a: steady-state profile in Korean subjects
+
+Poster Figure 3a is a prediction-corrected VPC of the Korean subjects, plotted
+against time after dose. The trough at time zero (5-10 mg/L) and the 96-hour
+follow-up show that the profile is the one after the last (seventh) dose.
+Prediction correction scales each observation to the median population
+prediction of its time bin, which for the 400/800/1600 mg Korean groups is
+close to the 800 mg prediction, so the 800 mg arm is the right comparator. The
+maintainers digitised the median line of Figure 3a at its plotted bins.
+
+```{r figure-3a}
+fig3a_median <- tibble::tribble(
+  ~tad, ~Cc_pub,
+  0,    7.1,
+  2,    16.2,
+  4,    15.6,
+  6,    14.0,
+  8,    12.9,
+  12,   10.8,
+  16,   9.1,
+  24,   7.7,
+  48,   2.1,
+  72,   0.6,
+  96,   0.3
+)
+
+ss <- sim |>
+  dplyr::filter(time >= 144) |>
+  dplyr::mutate(tad = time - 144)
+
+ss_summary <- ss |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(ss_summary |> dplyr::filter(treatment == "800 mg QD"), aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  geom_point(data = fig3a_median, aes(tad, Cc_pub), colour = "firebrick",
+             shape = 17, size = 2) +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  labs(x = "Time after last dose (h)", y = "Eslicarbazepine Cc (mg/L)",
+       title = "Day 7, 800 mg QD: simulated median and 90% interval",
+       caption = paste("Triangles: median line digitised from Figure 3a of",
+                       "the Hwang 2022 poster (prediction-corrected)."))
+```
+
+```{r figure-3a-check}
+cmp_fig3 <- ss_summary |>
+  dplyr::filter(treatment == "800 mg QD") |>
+  dplyr::inner_join(fig3a_median, by = "tad") |>
+  dplyr::mutate(pct_diff = 100 * (Q50 - Cc_pub) / Cc_pub)
+stopifnot(nrow(cmp_fig3) == nrow(fig3a_median))
+
+cmp_fig3 |>
+  dplyr::select(tad, Cc_pub, Q50, pct_diff) |>
+  dplyr::rename(
+    "Time after dose (h)" = tad,
+    "Figure 3a median (mg/L)" = Cc_pub,
+    "Simulated median (mg/L)" = Q50,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 1, 2, 0),
+               caption = "Simulated 800 mg median vs. digitised Figure 3a median.")
+
+# Within the dosing interval (0-24 h) the simulated median tracks the
+# published median. The washout tail (48-96 h) is excluded from the gate:
+# below 3 mg/L, digitising error on the plotted line is a large fraction of
+# the value.
+within_tau <- cmp_fig3 |> dplyr::filter(tad <= 24)
+stopifnot(
+  abs(median(within_tau$pct_diff)) < 15,
+  quantile(abs(within_tau$pct_diff), 0.9) < 30
+)
+```
+
+The simulated steady-state median follows the published median through the
+dosing interval. The simulated washout tail (48-96 h) lies somewhat above the
+digitised line, where concentrations are below 3 mg/L and both the digitising
+and the prediction-correction scaling are least precise.
+
+## Dose groups
+
+```{r dose-groups}
+sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 240, by = 48)) +
+  labs(x = "Time after first dose (h)", y = "Eslicarbazepine Cc (mg/L)",
+       title = "Seven once-daily doses: median and 90% interval by dose group")
+```
+
+# PKNCA validation
+
+The abstract and poster report no NCA values, so the NCA below characterises
+the simulated profiles and checks them against the model's own parameters.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = c(0, 144, 144),
+  end = c(24, 168, Inf),
+  cmax = c(TRUE, TRUE, FALSE),
+  tmax = c(TRUE, TRUE, FALSE),
+  auclast = c(TRUE, TRUE, FALSE),
+  cmin = c(FALSE, TRUE, FALSE),
+  half.life = c(FALSE, FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cmin", "half.life")) |>
+  dplyr::mutate(interval = dplyr::case_when(
+    start == 0 ~ "Day 1 (0-24 h)",
+    end == 168 ~ "Day 7 (144-168 h)",
+    TRUE ~ "After last dose"
+  )) |>
+  dplyr::group_by(treatment, interval, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::arrange(treatment, interval)
+
+nca_tbl |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Interval" = interval,
+    "AUC (mg*h/L)" = auclast,
+    "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin,
+    "Tmax (h)" = tmax,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Median simulated NCA parameters by dose group.")
+```
+
+At steady state the AUC over one dosing interval equals dose / (CL/F) for each
+subject. Both sides use the same drawn clearance, so the only difference is
+trapezoidal error on the 0.5-hour grid and a tight bound applies.
+
+```{r pknca-check}
+cl_by_id <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop")
+auc_ss <- as.data.frame(nca_res$result) |>
+  dplyr::filter(start == 144, end == 168, PPTESTCD == "auclast") |>
+  dplyr::left_join(cl_by_id, by = "id") |>
+  dplyr::left_join(dose_df |> dplyr::distinct(id, amt), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - amt / cl) / (amt / cl))
+stopifnot(
+  nrow(auc_ss) == 3L * n_per_arm,
+  abs(median(auc_ss$pct_diff)) < 2,
+  quantile(abs(auc_ss$pct_diff), 0.9) < 5
+)
+
+# The model is linear, so dose-normalised steady-state AUC is the same in
+# every dose group.
+auc_norm <- auc_ss |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = median(PPORRES / amt), .groups = "drop")
+stopifnot(diff(range(auc_norm$med)) / mean(auc_norm$med) < 0.1)
+
+# Typical-value check: the steady-state AUC over one interval for the typical
+# subject is dose / 2.61 L/h.
+typ_auc <- sim_typ |>
+  dplyr::filter(time >= 144, time <= 168) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dose = as.numeric(sub(" mg QD", "", treatment)),
+                expected = dose / 2.61,
+                pct_diff = 100 * (auc - expected) / expected)
+stopifnot(all(abs(typ_auc$pct_diff) < 2))
+```
+
+# Assumptions and deviations
+
+- **Abstract and poster report different estimates.** The poster (Table 1,
+  dated June 2022) gives the final model, with bootstrap results. The abstract,
+  submitted before the meeting, prints an earlier model: KA 0.65 1/h, CL/F
+  2.78 L/h, Vc/F 45.5 L, Vp/F 11 L, Q/F 4.74 L/h, IIV on KA (76% CV) and CL/F
+  (12% CV) only, and a proportional residual error with no magnitude. The
+  poster adds IIV on Vc/F and uses a combined proportional and additive error.
+  This model uses the poster's final estimates throughout.
+- **Additive residual error unit.** Poster Table 1 lists the additive error as
+  'Additional error (%)' 27.0 under the heading 'Residual error (CV%)'. An
+  additive error has no percentage form, and 27 mg/L would exceed the observed
+  steady-state peak (about 16-20 mg/L, Figure 3). The value is read as the
+  standard deviation reported with the same x100 scaling as the proportional
+  row, i.e. 0.270 mg/L.
+- **IIV variance.** Table 1 reports IIV as CV% under an exponential model; the
+  variance is taken as omega^2 = log(1 + CV^2). For KA (88.8% CV) this gives
+  0.581; reading 88.8% as sqrt(omega^2) would give 0.789 instead.
+- **Bootstrap CL/F interval.** Table 1 prints the bootstrap median of CL/F as
+  2.78 L/h with 95% CI 2.50-2.73, which excludes its own median; 2.78 is also
+  the abstract's CL/F. The final estimate 2.61 L/h is used; the bootstrap row
+  plays no part in the model.
+- **Dosing schedule.** The study gave a single dose and then once-daily doses
+  for 7 days; whether a washout separated them is not stated. The vignette
+  simulates seven consecutive once-daily doses, which reaches steady state
+  (simulated terminal half-life about 16 h).
+- **No lag time** is reported, and none is included.
+- **Population demographics** (age, weight, sex, numbers of Korean and
+  Caucasian subjects) are not reported. No covariate is in the model, so the
+  cohort needs none.
+- **Figure 3a comparison.** The median line was digitised by the maintainers
+  from the poster PDF; the 800 mg arm stands in for the prediction-corrected
+  reference. No erratum for the abstract or poster was found as of 2026-12-29.

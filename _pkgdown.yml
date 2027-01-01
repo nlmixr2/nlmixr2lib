@@ -5840,6 +5840,8 @@ navbar:
         href: articles/PerezRuixo_2020_esketamine.html
       - text: "Eslicarbazepine (Gidal 2018)"
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
+      - text: "Eslicarbazepine (Hwang 2022)"
+        href: articles/Hwang_2022_eslicarbazepine.html
       - text: "Eslicarbazepine (Sunkaraneni 2018)"
         href: articles/Sunkaraneni_2018_eslicarbazepine.html
       - text: "Eslicarbazepine dizziness (Gidal 2018)"
@@ -19752,6 +19754,7 @@ articles:
   - articles/HuynhDelerme_2012_ethanol
   - articles/Huynh_2026_VRC07523LS
   - articles/Hwang_2017_GSK3532795
+  - articles/Hwang_2022_eslicarbazepine
   - articles/Hwang_2022_tremelimumab
   - articles/Hwang_2023_carvedilol
   - articles/Hwang_2023_monalizumab
