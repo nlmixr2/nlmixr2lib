@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Clapham 2014 within-host DENV-1 viral dynamics ([doi:10.1098/rsif.2014.0094](https://doi.org/10.1098/rsif.2014.0094)) -- hospitalised adult dengue patients (primary DF, secondary DF, secondary DHF groups).
+- Add Godfrey 2014 HDL ([doi:10.1038/nutd.2014.31](https://doi.org/10.1038/nutd.2014.31)) -- healthy adults and patients with type 2 diabetes mellitus.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
