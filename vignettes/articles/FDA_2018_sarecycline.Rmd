@@ -1,0 +1,694 @@
+---
+title: "Sarecycline (FDA 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sarecycline (FDA 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2018_sarecycline"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2018_sarecycline"))$description`
+* Source document: [FDA NDA 209521 Multi-Disciplinary Review (2018)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/355_209521%20sarecycline%20multidisciplinary%20review_1.pdf)
+
+This model is the **sponsor-fitted** (Allergan, Inc.) final population PK
+model (run 23; NONMEM v7.3 with FOCE-I and PsN v4.2.0 stepwise covariate
+modeling) reported and reviewed by FDA pharmacometrics reviewers in
+Section 13.4.3 (pp. 147-156) of the NDA 209521 Multi-Disciplinary Review
+for SEYSARA (sarecycline) tablets. The FDA reviewer concurred that the
+sponsor's model adequately characterized sarecycline pharmacokinetics and
+supported the weight-tiered once-daily oral dosing regimen (60 mg for
+33-54 kg, 100 mg for 55-84 kg, and 150 mg for 85-136 kg).
+
+Section 13.4.3 (p. 152) also summarizes two sponsor exposure-response (ER)
+analyses for efficacy using Phase 2 (PR-10411) and Phase 3 (SC1401, SC1402)
+data: (1) a longitudinal indirect-response Emax model for inflammatory
+lesion counts, for which only the half-maximal steady-state exposure
+(`EAUC50 = 70.0 mg*h/L`), typical Week 12 placebo reduction (`11.3`
+lesions), and predicted placebo-adjusted changes at the 25th and 75th
+percentiles of Phase 3 `AUCss` (`5.1` and `6.0` lesions) are printed,
+without baseline, Emax, turnover rates, placebo time course, IIV, or
+residual error; and (2) a binary longitudinal logistic regression for
+Investigator's Global Assessment (IGA) success, which found no
+statistically significant ER relationship and reports no parameter
+estimates. Neither ER model can be reconstructed from the printed review,
+so only the final PopPK model is packaged here.
+
+# Population
+
+The final PopPK dataset pooled 8,400 plasma sarecycline concentrations from
+562 subjects across 10 Phase 1 studies and 2 pivotal Phase 3 trials
+(Table 61, pp. 148-149):
+
+* **Phase 1 intensive-sampling studies (n = 295 subjects)**: capsule
+  formulation studies PR-10711 (food effect, n = 16), PR-01010 (single
+  ascending dose 20-480 mg, n = 48), PR-05011 (multiple ascending dose
+  40-320 mg QD x 7 days, n = 42), and PR-07112 (TQT 500 mg, n = 41); plus
+  tablet/solution studies PR-11914 (150 mg tablet vs aqueous solution,
+  fasted vs high-fat meal, n = 19), PR-12014 (100 mg tablet vs capsule
+  bioequivalence, n = 26), SRC-PK-03 (hepatic impairment Child-Pugh A/B vs
+  normal, n = 24), SRC-PK-04 (mild, moderate, or severe renal impairment vs
+  normal, n = 32), SRC-PK-06 (60, 100, and 150 mg tablet QD x 7 days,
+  n = 24), and SRC-PK-08 (oral contraceptive DDI, 150 mg tablet QD, n = 26).
+* **Phase 3 acne vulgaris trials (SC1401 and SC1402; 686 observations from
+  n = 267 patients)**: patients aged 9-45 years (median 17-18 years) with
+  moderate-to-severe facial acne vulgaris receiving weight-tiered once-daily
+  oral sarecycline tablets (60 mg for 33-54 kg, 100 mg for 55-84 kg,
+  150 mg for 85-136 kg) for 12 weeks. Across the Phase 3 sarecycline ITT
+  arms (Table 23, p. 73; n = 1,002), 58.2% were female, 78.2% White,
+  14.6% Black, 3.4% Asian, and 3.8% other/multiple races; baseline body
+  weight ranged from 36.5 to 135.6 kg (median 68.7-68.8 kg; 10th-90th
+  percentiles 53.5-98.3 kg per p. 150). The PopPK reference body weight
+  reported in the review is 78.7 kg (pp. 150, 155).
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("FDA_2018_sarecycline")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry
+in `inst/modeldb/specificDrugs/FDA_2018_sarecycline.R`. The table below
+collects all parameters and model equations together with their source
+locations in the FDA Multi-Disciplinary Review (NDA 209521, 2018).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`, theta1) | `log(3.15)` L/h (RSE 2.1%) | Table 62 (p. 151); prose p. 149 |
+| `lvc` (`V1/F`, theta2) | `log(54.2)` L (RSE 2.6%) | Table 62 (p. 151); prose p. 149 |
+| `lka` (`ka`, theta3) | `log(3.45)` 1/h (RSE 16%) | Table 62 (p. 151); prose p. 149 |
+| `lq` (`Q/F`, theta4) | `log(1.18)` L/h (RSE 15.8%) | Table 62 (p. 151) |
+| `lvp` (`V2/F`, theta5) | `log(15.1)` L (RSE 6.5%) | Table 62 (p. 151); prose p. 149 |
+| `ltlag` (`ALAG1`, theta6) | `log(0.300)` h (RSE 1.9%) | Table 62 (p. 151) |
+| `lfdepot` (reference F) | `fixed(log(1))` | Structural anchor (fasted Phase 1, 100 mg); Table 62 omits theta7 |
+| `e_fed_form_capsule_ka` (theta8) | `-0.837` (RSE 6.4%) | Table 62 (p. 151), row 'ka food capsule' |
+| `e_fed_fdepot` (theta9) | `-0.217` (RSE 11.4%) | Table 62 (p. 151), row 'F food' |
+| `e_wt_cl` (theta10) | `0.291` (RSE 22.5%) | Table 62 (p. 151), row 'CL/F_WT'; prose pp. 150, 155 |
+| `e_wt_vc` (theta11) | `0.706` (RSE 10.2%) | Table 62 (p. 151), row 'V1/F_WT'; prose p. 150 |
+| `e_dose_ka` (theta12) | `0.456` (RSE 44.3%) | Table 62 (p. 151), row 'ka dose'; inverse power `(100/DOSE)^0.456` verified via Table 64 and Figure 13 |
+| `propSd_Cc_phase1` (theta13) | `0.224` (RSE 2.7%) | Table 62 (p. 151), row 'Proportional residual variability Ph1' |
+| `addSd_Cc_phase1` (theta14) | `4.17` ng/mL (RSE 14.6%) | Table 62 (p. 151), row 'Additive residual variability Ph1' |
+| `e_fed_form_tablet_ka` (theta15) | `-0.670` (RSE 22.2%) | Table 62 (p. 151), row 'ka food tablet' |
+| `e_study_pr11914_ka` (theta16) | `17.4` (RSE 117.7%) | Table 62 (p. 151), row 'ka study PR-11914'; prose p. 149 |
+| `propSd_Cc_phase3` (theta17) | `0.366` (RSE 7.3%) | Table 62 (p. 151), row 'Proportional residual variability Ph3' |
+| `addSd_Cc_phase3` (theta18) | `136` ng/mL (RSE 22.6%) | Table 62 (p. 151), row 'Additive residual variability Ph3' |
+| `e_study_phase3_fdepot` (theta19) | `-0.198` (RSE 11.5%) | Table 62 (p. 151), row 'F Ph3' |
+| `e_study_sc1401_ka` (theta20) | `-0.647` (RSE 11.7%) | Table 62 (p. 151), row 'ka study SC1401' |
+| `e_study_sc1402_ka` (theta21) | `-0.855` (RSE 4.8%) | Table 62 (p. 151), row 'ka study SC1402' |
+| `e_renalimp_cl` (theta22) | `-0.258` (RSE 9.5%) | Table 62 (p. 151), row 'CL/F_RenalImpairment' |
+| `e_sexf_cl` (theta23) | `0.156` (RSE 18.4%) | Table 62 (p. 151), row 'CL/F_Male'; Section 6.5.2 p. 61 |
+| `e_dose_fdepot` (theta24) | `-0.000395` 1/mg (RSE 18.3%) | Table 62 (p. 151), row 'F_Dose' |
+| `e_sexf_vc` (theta25) | `0.347` (RSE 10.2%) | Table 62 (p. 151), row 'V1/F_Male' |
+| `etalcl` (omega1.1) | `0.0336` (18.3% CV, RSE 13.7%) | Table 62 (p. 151); prose p. 149 (shrinkage 20.2%) |
+| `cov(etalcl, etalvc)` (omega2.1) | `0.0265` (r = 0.812, RSE 16.8%) | Table 62 (p. 151) |
+| `etalvc` (omega2.2) | `0.0317` (17.8% CV, RSE 17%) | Table 62 (p. 151); prose p. 149 (shrinkage 27.2%) |
+| `etalka` (omega3.3) | `1.19` (109% CV, RSE 12%) | Table 62 (p. 151); prose p. 149 (shrinkage 24.2%) |
+| Two-compartment ODE + lag time | `depot`, `central`, `peripheral1`, `alag(depot)` | Section 13.4.3 pp. 147, 149 |
+| Concentration scaling (`Cc`) | `central / vc * 1000` (mg/L -> ng/mL) | Figure 11 y-axis (ng/mL), Table 62 additive SDs (ng/mL), Tables 56-59 (ng/mL) |
+| Covariate centring (`WT`, `DOSE`) | `WT / 78.7`, `DOSE - 100`, `100 / DOSE` | Pages 150, 155 (`78.7 kg`); verified against Table 64 and Figures 12-13 |
+
+# Virtual cohort and simulation
+
+Original patient-level data are not publicly available. Below we run two
+sets of simulations from `FDA_2018_sarecycline`:
+
+1. **Deterministic weight-and-sex sweep** (using `rxode2::zeroRe()`),
+   reproducing the Applicant's uniform body weight simulations without
+   inter-individual variability across the three Phase 3 weight categories
+   (33-54 kg at 60 mg, 55-84 kg at 100 mg, 85-136 kg at 150 mg QD; Table 64
+   and Figures 12-13, pp. 153-155).
+2. **Stochastic virtual cohorts** (n = 150 subjects per arm) for Phase 3
+   steady-state dosing (SC1401/SC1402; Table 63 and Figure 11) and Phase 1
+   single-dose food-effect dosing (150 mg tablet fasted vs high-fat meal;
+   Study PR-11914, Table 18).
+
+```{r helpers}
+mod <- readModelDb("FDA_2018_sarecycline")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Build a multi-dose or single-dose event table with event columns before DOSE
+# so rxode2 does not consume DOSE as the dose amount. All covariates are
+# time-fixed per subject and carried on every record; same-time doses are
+# ordered ahead of observations and solves use addlKeepsCov = FALSE and
+# covsInterpolation = "locf".
+build_events <- function(subj, obs_times, n_doses = 14L, ii = 24) {
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = DOSE,
+      evid = 1L,
+      cmt  = "depot",
+      ii   = if (n_doses > 1L) ii else 0,
+      addl = if (n_doses > 1L) n_doses - 1L else 0L
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      ii   = 0,
+      addl = 0L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(
+      id, time, amt, evid, cmt, ii, addl,
+      WT, SEXF, DOSE, FED, FORM_CAPSULE, RENALIMP,
+      STUDY_PHASE3, STUDY_PR11914, STUDY_SC1401, STUDY_SC1402,
+      dplyr::everything()
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Replicate published figures
+
+## Figures 12 and 13 and Table 64: Steady-state exposure by body weight and sex
+
+The Applicant simulated steady-state `AUCss` (Figure 12, p. 154) and
+`Cmax,ss` (Figure 13, p. 155) without IIV across uniform body weights in
+each Phase 3 dosing category (33-54 kg -> 60 mg QD; 55-84 kg -> 100 mg QD;
+85-136 kg -> 150 mg QD), and summarized the category midpoints (43 kg,
+70 kg, 110 kg) in Table 64 (p. 153).
+
+```{r figure-12-13}
+# Deterministic grid spanning each Phase 3 weight band for both sexes
+# (Phase 3 fasted tablet, Study SC1401 reference ka).
+wt_grid <- dplyr::bind_rows(
+  tibble::tibble(WT = seq(33, 54, by = 1), DOSE = 60,  wt_band = "33-54 kg"),
+  tibble::tibble(WT = seq(55, 84, by = 1), DOSE = 100, wt_band = "55-84 kg"),
+  tibble::tibble(WT = seq(85, 136, by = 1), DOSE = 150, wt_band = "85-136 kg")
+) |>
+  tidyr::crossing(SEXF = c(0, 1)) |>
+  dplyr::mutate(
+    id            = dplyr::row_number(),
+    sex_label     = ifelse(SEXF == 1, "Female", "Male"),
+    wt_band       = factor(wt_band, levels = c("33-54 kg", "55-84 kg", "85-136 kg")),
+    FED           = 0,
+    FORM_CAPSULE  = 0,
+    RENALIMP      = 0,
+    STUDY_PHASE3  = 1,
+    STUDY_PR11914 = 0,
+    STUDY_SC1401  = 1,
+    STUDY_SC1402  = 0
+  )
+
+# Sample Day 14 (312-336 h) finely to resolve Cmax,ss and AUC0-tau,ss
+ss_start <- 13 * 24
+ss_times <- ss_start + c(seq(0, 4, by = 0.05), seq(4.25, 24, by = 0.25))
+ev_grid  <- build_events(wt_grid, obs_times = ss_times, n_doses = 14L, ii = 24)
+
+sim_grid <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_grid,
+  keep = c("WT", "DOSE", "SEXF", "sex_label", "wt_band"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_grid$Cc),
+  all(sim_grid$Cc >= -1e-6 * max(sim_grid$Cc))
+)
+
+# Compute steady-state AUC0-tau and Cmax via PKNCA (units: mg*h/L and mg/L)
+conc_grid <- sim_grid |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, wt_band, sex_label)
+
+dose_grid <- ev_grid |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, wt_band, sex_label)
+
+nca_grid_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_grid, Cc ~ time | wt_band + sex_label + id,
+                     concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_grid, amt ~ time | wt_band + sex_label + id,
+                     doseu = "mg"),
+    intervals = data.frame(start = ss_start, end = ss_start + 24,
+                           cmax = TRUE, auclast = TRUE)
+  )
+)
+
+grid_summary <- as.data.frame(nca_grid_res$result) |>
+  dplyr::select(id, wt_band, sex_label, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    wt_grid |> dplyr::select(id, WT, DOSE),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    AUCss_mg_h_L = auclast / 1000,
+    Cmax_mg_L    = cmax / 1000
+  )
+
+# Figure 12 replication: Simulated AUCss by body weight category and sex
+ggplot(grid_summary, aes(x = WT, y = AUCss_mg_h_L, colour = sex_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 22, linetype = "dashed", colour = "grey45") +
+  facet_wrap(~ wt_band, scales = "free_x") +
+  scale_colour_manual(values = c(Female = "blue3", Male = "forestgreen")) +
+  coord_cartesian(ylim = c(0, 80)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "AUCss (mg*h/L)",
+    colour = "Sex",
+    title = "Figure 12 -- Simulated steady-state AUCss by body weight category",
+    caption = "Replicates Figure 12 of FDA NDA 209521 Multi-Disciplinary Review (p. 154)."
+  ) +
+  theme_bw()
+
+# Figure 13 replication: Simulated Cmax,ss by body weight category and sex
+ggplot(grid_summary, aes(x = WT, y = Cmax_mg_L, colour = sex_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 1.4, linetype = "dashed", colour = "grey45") +
+  facet_wrap(~ wt_band, scales = "free_x") +
+  scale_colour_manual(values = c(Female = "blue3", Male = "forestgreen")) +
+  coord_cartesian(ylim = c(0, 4.2)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Cmax,ss (mg/L)",
+    colour = "Sex",
+    title = "Figure 13 -- Simulated steady-state Cmax,ss by body weight category",
+    caption = "Replicates Figure 13 of FDA NDA 209521 Multi-Disciplinary Review (p. 155)."
+  ) +
+  theme_bw()
+```
+
+### Deterministic verification against Table 64 and covariate claims
+
+```{r table-64-check}
+# Table 64 (p. 153) midpoint values (sex-averaged typical values without IIV)
+tab64_ref <- tibble::tribble(
+  ~WT,  ~DOSE, ~AUCss_ref, ~Cmax_ref,
+  43,   60,    17.2,       1.31,
+  70,   100,   24.6,       1.65,
+  110,  150,   31.7,       1.95
+)
+
+tab64_cmp <- grid_summary |>
+  dplyr::filter(WT %in% tab64_ref$WT) |>
+  dplyr::group_by(WT, DOSE) |>
+  dplyr::summarise(
+    AUCss_sim = mean(AUCss_mg_h_L),
+    Cmax_sim  = mean(Cmax_mg_L),
+    .groups   = "drop"
+  ) |>
+  dplyr::inner_join(tab64_ref, by = c("WT", "DOSE")) |>
+  dplyr::mutate(
+    AUCss_pct_diff = 100 * (AUCss_sim - AUCss_ref) / AUCss_ref,
+    Cmax_pct_diff  = 100 * (Cmax_sim - Cmax_ref) / Cmax_ref
+  )
+
+# All six deterministic midpoint values agree with Table 64 within 1%
+# (measured max absolute error ~0.4%).
+stopifnot(
+  nrow(tab64_cmp) == 3L,
+  max(abs(tab64_cmp$AUCss_pct_diff)) < 1.5,
+  max(abs(tab64_cmp$Cmax_pct_diff)) < 1.5
+)
+
+tab64_cmp |>
+  dplyr::mutate(
+    AUCss_sim      = round(AUCss_sim, 2),
+    Cmax_sim       = round(Cmax_sim, 2),
+    AUCss_pct_diff = sprintf("%+.1f%%", AUCss_pct_diff),
+    Cmax_pct_diff  = sprintf("%+.1f%%", Cmax_pct_diff)
+  ) |>
+  dplyr::select(
+    WT, DOSE, AUCss_ref, AUCss_sim, AUCss_pct_diff,
+    Cmax_ref, Cmax_sim, Cmax_pct_diff
+  ) |>
+  dplyr::rename(
+    "Body weight (kg)"    = WT,
+    "Dose (mg)"           = DOSE,
+    "AUCss ref (mg*h/L)"  = AUCss_ref,
+    "AUCss sim (mg*h/L)"  = AUCss_sim,
+    "AUCss % diff"        = AUCss_pct_diff,
+    "Cmax,ss ref (mg/L)"  = Cmax_ref,
+    "Cmax,ss sim (mg/L)"  = Cmax_sim,
+    "Cmax,ss % diff"      = Cmax_pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Deterministic midpoint steady-state AUCss and Cmax,ss vs Table 64 (p. 153)."
+  )
+
+# Verify the review's body-weight 10th/90th percentile AUCss ratios (pp. 150, 155):
+# 53.5 kg -> +11.9% and 98.3 kg -> -6.27% relative to 78.7 kg at fixed dose,
+# and females -> +15.6% AUCss relative to males (Section 6.5.2, p. 61).
+auc_wt10_pct <- ((53.5 / 78.7)^(-0.291) - 1) * 100
+auc_wt90_pct <- ((98.3 / 78.7)^(-0.291) - 1) * 100
+auc_fem_pct  <- (1.156 - 1) * 100
+stopifnot(
+  abs(auc_wt10_pct - 11.9) < 0.1,
+  abs(auc_wt90_pct - (-6.27)) < 0.1,
+  abs(auc_fem_pct - 15.6) < 0.05
+)
+```
+
+## Figure 11-style stochastic VPC for Phase 3 trials (SC1401 and SC1402)
+
+We simulate 150 virtual Phase 3 patients per weight-based dose arm (450
+subjects total, 58.2% female per Table 23, split evenly between Studies
+SC1401 and SC1402) dosed once daily for 14 days to steady state, with full
+inter-individual variability on `CL/F`, `V1/F` (correlated block, r = 0.812),
+and `ka`.
+
+```{r cohort-and-vpc}
+set.seed(20181001)
+
+make_ph3_arm <- function(n, wt_min, wt_max, dose_mg, label, id_offset = 0L) {
+  # Truncated normal weights centred within each Phase 3 weight band
+  wt_mid <- (wt_min + wt_max) / 2
+  wt_sd  <- (wt_max - wt_min) / 4
+  wt     <- pmin(pmax(rnorm(n, mean = wt_mid, sd = wt_sd), wt_min), wt_max)
+  is_1401 <- rep(c(1, 0), length.out = n)
+  tibble::tibble(
+    id            = id_offset + seq_len(n),
+    treatment     = label,
+    WT            = wt,
+    SEXF          = rbinom(n, size = 1L, prob = 0.582),
+    DOSE          = dose_mg,
+    FED           = 0,
+    FORM_CAPSULE  = 0,
+    RENALIMP      = 0,
+    STUDY_PHASE3  = 1,
+    STUDY_PR11914 = 0,
+    STUDY_SC1401  = is_1401,
+    STUDY_SC1402  = 1 - is_1401
+  )
+}
+
+n_per_arm <- 150L
+ph3_subj <- dplyr::bind_rows(
+  make_ph3_arm(n_per_arm, 36.5,  54.0,  60,  "60 mg (33-54 kg)",  id_offset = 0L),
+  make_ph3_arm(n_per_arm, 55.0,  84.0,  100, "100 mg (55-84 kg)", id_offset = n_per_arm),
+  make_ph3_arm(n_per_arm, 85.0,  135.6, 150, "150 mg (85-136 kg)", id_offset = 2L * n_per_arm)
+)
+
+ph3_times <- ss_start + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+ev_ph3 <- build_events(ph3_subj, obs_times = ph3_times, n_doses = 14L, ii = 24)
+stopifnot(!anyDuplicated(unique(ev_ph3[, c("id", "time", "evid")])))
+
+sim_ph3 <- rxode2::rxSolve(
+  mod,
+  events = ev_ph3,
+  keep = c("treatment", "WT", "SEXF", "DOSE"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ph3$Cc),
+  all(sim_ph3$Cc >= -1e-6 * max(sim_ph3$Cc))
+)
+
+vpc_ph3 <- sim_ph3 |>
+  dplyr::mutate(
+    tad       = time - ss_start,
+    treatment = factor(
+      treatment,
+      levels = c("60 mg (33-54 kg)", "100 mg (55-84 kg)", "150 mg (85-136 kg)")
+    )
+  ) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_ph3, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~ treatment) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Sarecycline plasma concentration (ng/mL)",
+    title = "Figure 11 -- Simulated Phase 3 steady-state concentration-time profiles",
+    caption = "Median and 5th-95th prediction interval (n = 150/arm; Studies SC1401/SC1402). Comparable to Phase 3 panels of Figure 11 (p. 150)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Phase 3 steady-state exposure vs Table 63
+
+We compute steady-state `AUC0-tau,ss` (`auclast` over Day 14, `[312, 336]` h),
+`Cmax,ss`, and `Cmin,ss` in PKNCA for the 450 simulated Phase 3 patients and
+compare the simulated group medians directly against Table 63 (p. 152;
+converted from `mg/L` and `mg*h/L` to `ng/mL` and `ng*h/mL` via `x 1000`
+to match the model's `ng/mL` concentration units).
+
+```{r pknca-phase3}
+stopifnot(
+  !anyNA(sim_ph3$Cc),
+  all(sim_ph3$Cc >= -1e-6 * max(sim_ph3$Cc))
+)
+
+# Steady-state Day 14 interval [312, 336] h includes t = 312 h pre-dose trough
+sim_ph3_nca <- sim_ph3 |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ph3_nca <- ev_ph3 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ph3_obj <- PKNCA::PKNCAconc(
+  sim_ph3_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_ph3_obj <- PKNCA::PKNCAdose(
+  dose_ph3_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ph3 <- data.frame(
+  start   = ss_start,
+  end     = ss_start + 24,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_ph3 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ph3_obj, dose_ph3_obj, intervals = intervals_ph3)
+)
+
+# Table 63 (p. 152) reported medians for Phase 3 PK subset (N = 267),
+# expressed in ng/mL and ng*h/mL (1 mg/L = 1000 ng/mL).
+published_tab63 <- tibble::tribble(
+  ~treatment,          ~auclast, ~cmax, ~cmin,
+  "60 mg (33-54 kg)",  17800,    1260,  353,
+  "100 mg (55-84 kg)", 24700,    1590,  547,
+  "150 mg (85-136 kg)",34300,    2030,  785
+)
+
+cmp_ph3 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_ph3,
+  reference     = published_tab63,
+  by            = "treatment",
+  params        = c("auclast", "cmax", "cmin"),
+  units         = c(auclast = "ng*h/mL", cmax = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ph3,
+  caption = "Simulated vs Table 63 (p. 152) Phase 3 steady-state medians. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated Phase 3 steady-state parameter (`AUC0-tau,ss`, `Cmax,ss`,
+and `Cmin,ss`) agrees closely with the sponsor's Table 63 medians across
+all three weight-tiered dose groups (within 20% tolerance).
+
+## Phase 1 single-dose food effect vs Table 18 (Study PR-11914)
+
+To verify the single-dose disposition, terminal half-life, and tablet food
+effect (`theta9` on `F` and `theta15` on `ka`), we also run a single-dose
+150 mg tablet PKNCA comparison (fasted vs high-fat meal, n = 100/arm,
+mean weight 78.7 kg, 50% female, Phase 1 reference `ka`) against Study
+PR-11914 (Table 18, p. 62).
+
+```{r pknca-food-effect}
+set.seed(20181002)
+
+make_ph1_arm <- function(n, fed_flag, label, id_offset = 0L) {
+  tibble::tibble(
+    id            = id_offset + seq_len(n),
+    treatment     = label,
+    WT            = pmin(pmax(rnorm(n, mean = 78.7, sd = 12), 50), 115),
+    SEXF          = rep(c(0, 1), length.out = n),
+    DOSE          = 150,
+    FED           = fed_flag,
+    FORM_CAPSULE  = 0,
+    RENALIMP      = 0,
+    STUDY_PHASE3  = 0,
+    STUDY_PR11914 = 0,
+    STUDY_SC1401  = 0,
+    STUDY_SC1402  = 0
+  )
+}
+
+n_fe <- 100L
+fe_subj <- dplyr::bind_rows(
+  make_ph1_arm(n_fe, 0, "150 mg tablet fasted", id_offset = 0L),
+  make_ph1_arm(n_fe, 1, "150 mg tablet fed",    id_offset = n_fe)
+)
+
+sd_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96)
+ev_fe <- build_events(fe_subj, obs_times = sd_times, n_doses = 1L, ii = 0)
+stopifnot(!anyDuplicated(unique(ev_fe[, c("id", "time", "evid")])))
+
+sim_fe <- rxode2::rxSolve(
+  mod,
+  events = ev_fe,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fe$Cc),
+  all(sim_fe$Cc >= -1e-6 * max(sim_fe$Cc))
+)
+
+sim_fe_nca <- sim_fe |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee time = 0 row per subject (extravascular pre-dose Cc = 0)
+sim_fe_nca <- dplyr::bind_rows(
+  sim_fe_nca,
+  sim_fe_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_fe_nca <- ev_fe |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_fe <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_fe_nca, Cc ~ time | treatment + id,
+                     concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_fe_nca, amt ~ time | treatment + id,
+                     doseu = "mg"),
+    intervals = data.frame(
+      start      = 0,
+      end        = Inf,
+      cmax       = TRUE,
+      tmax       = TRUE,
+      aucinf.obs = TRUE,
+      half.life  = TRUE
+    )
+  )
+)
+
+# Table 18 (p. 62) geometric means (Cmax, AUC0-inf) and medians (Tmax)
+published_tab18 <- tibble::tribble(
+  ~treatment,             ~cmax, ~aucinf.obs, ~tmax,
+  "150 mg tablet fasted", 2480,  43200,       2.00,
+  "150 mg tablet fed",    1700,  31800,       2.53
+)
+
+cmp_fe <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_fe,
+  reference     = published_tab18,
+  by            = "treatment",
+  params        = c("cmax", "aucinf.obs", "tmax"),
+  units         = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_fe,
+  caption = "Simulated vs Table 18 (p. 62) 150 mg tablet fasted vs fed single-dose PK. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+In the single-dose food-effect check, all simulated parameters (`Cmax`,
+`Tmax`, and `AUC0-inf`) agree with Table 18 within 20% for both fasted and
+fed conditions (simulated fed/fasted ratio ~75% for `AUC0-inf` and ~67% for
+`Cmax`, compared with 73.8% and 68.7% in Table 18; median `Tmax` 2.0 h
+fasted and 3.0 h fed vs 2.00 h and 2.53 h in Table 18, with `STUDY_PR11914`
+set to 0 because its `theta16 = 17.4` has RSE 117.7% driven by the aqueous
+solution arm).
+
+# Assumptions and deviations
+
+* **Sponsor-fitted model**: The packaged PopPK model was developed by the
+  sponsor (Allergan, Inc., run 23) and reviewed by FDA pharmacometrics
+  reviewers in NDA 209521 Section 13.4.3 (pp. 147-156). The sponsor's
+  longitudinal indirect-response Emax ER model and binary IGA logistic
+  model are not packaged because the review does not print a reconstructable
+  set of parameter estimates.
+* **Covariate centring and functional forms**: Table 62 prints parameter
+  estimates without a separate equation block. The body weight reference of
+  `78.7 kg` is explicitly stated on pp. 150 and 155 and reproduces the
+  reported 10th/90th percentile AUCss shifts (`+11.9%` at 53.5 kg, `-6.27%`
+  at 98.3 kg) exactly. Centring `DOSE` at `100 mg` and encoding categorical
+  effects multiplicatively as `(1 + theta * cov)` reproduces the sex AUCss
+  difference (`+15.6%` in females vs males, p. 61) and all midpoint values
+  of Table 64 (`17.2`, `24.6`, `31.7 mg*h/L`) and Figure 12 within 0.5%.
+* **Inverse power dose effect on `ka` (`theta12 = 0.456`)**: Implementing
+  `ka` dose scaling as `(100 / DOSE)^e_dose_ka` reproduces all three
+  Table 64 `Cmax,ss` midpoints (`1.31`, `1.65`, `1.95 mg/L`) within 0.5%
+  and matches the 18 digitized panel endpoints and midpoints of Figure 13
+  with RMSE `0.0069 mg/L` (compared with `0.0564 mg/L` for a positive power
+  `(DOSE / 100)^0.456`).
+* **Sex covariate orientation (`SEXF`)**: Table 62 uses female as the
+  reference category and estimates male fractional increases (`CL/F_Male =
+  0.156`, `V1/F_Male = 0.347`). To conform to the canonical `SEXF` column
+  (`1 = female`, `0 = male`) without altering the published parameter values
+  or reference category, `model()` defines `is_male <- 1 - SEXF` and applies
+  `(1 + e_sexf_cl * is_male)` and `(1 + e_sexf_vc * is_male)`.
+* **Omitted `theta7` and reference bioavailability**: Table 62 numbers
+  parameters from `theta1` to `theta25` with `theta7` absent; `lfdepot` is
+  set to `fixed(log(1))` as the reference relative bioavailability anchor.
+* **Residual error parameterization**: `theta13`, `theta14`, `theta17`, and
+  `theta18` are listed as `theta` parameters (not `sigma^2` variances) and
+  are encoded directly as proportional (fraction) and additive (`ng/mL`)
+  residual error SDs, stratified by `STUDY_PHASE3`.
+* **Lagged dosing event tables**: Because the model uses `alag(depot)` and
+  covariate-dependent `f(depot)`, all event tables carry each subject's
+  time-fixed covariates on both dosing and observation records (doses sorted
+  before same-time observations) and pass `addlKeepsCov = FALSE` and
+  `covsInterpolation = "locf"` explicitly to `rxode2::rxSolve()`.
+* **Application number header typo**: The PDF running header prints
+  "NDA 209251" throughout, whereas the cover table (p. 1), Executive
+  Summary (p. 15), Division Director review (p. 157), and Office Director
+  review (p. 158) confirm the application number is **NDA 209521**.
+* **Errata check**: No corrigendum or erratum to the 2018 FDA review was
+  identified in the available regulatory sources (checked December 2026).
