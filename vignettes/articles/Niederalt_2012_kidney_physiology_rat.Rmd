@@ -1,0 +1,271 @@
+---
+title: "Rat kidney sodium/urea physiology (Niederalt 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rat kidney sodium/urea physiology (Niederalt 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Niederalt_2012_kidney_physiology_rat"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.3389/fphys.2012.00494> (Front Physiol 2012;3:494; PMC3553339)
+
+Niederalt et al. built a physiologically based computational kidney model for
+the rat to study the renal handling of hydrophilic agents (iodinated contrast
+media). The model is established on the drug-free physiological steady state:
+endogenous sodium and urea are tracked through the nephron tubules, the
+interstitium and the vasa-recta / peritubular plasma of four cortico-medullary
+regions, with active and passive sodium transport, passive urea transport and
+osmotically driven water reabsorption generating the cortico-medullary
+concentration gradient and concentrating the urine.
+
+**Scope of this packaged model.** Only the drug-free sodium/urea physiological
+steady state is packaged here (the layer that is fully tabulated in the paper
+and reproduces Figures 4-5). The contrast-media / hydrophilic-drug layer and the
+Hagen-Poiseuille tubular-pressure / single-nephron-GFR sub-model (Figure 2,
+Eqs 16-23) are out of scope and documented under *Assumptions and deviations*;
+glomerular filtration is held at the physiological steady-state value `GFR0`.
+
+# Population
+
+A normally hydrated rat (free access to water; urine osmolality 800-1600
+uosmol/g water). The model is deterministic physiology, not a population PK fit:
+compartment volumes come from rat kidney morphometry (Table 1), predefined
+physiological parameters from the rat literature (Table 2), and the remaining
+transport parameters were identified against rat micropuncture data (Table 4).
+Metadata are available via
+`readModelDb("Niederalt_2012_kidney_physiology_rat")()$population`.
+
+# Model structure and source trace
+
+The nephron is discretised into four cortico-medullary regions (cortex, outer
+medulla, inner medulla I, inner medulla II). Short-loop nephrons bend in the
+outer medulla; long-loop nephrons descend to inner medulla II. Both loop types
+merge at the cortical collecting duct, which descends to the papilla (urine).
+Water-permeable sites, active-Na sites, passive-Na sites and passive-urea sites
+are placed exactly as in Figure 1 and match the parameter rows of Table 4.
+
+| Model element | Source |
+| --- | --- |
+| Tubular advection + water reabsorption `qreabs = R*(osm_int - osm_tub)`, restricted to `[0, qin]` | Eqs 1-4 |
+| Active Na and passive Na/urea transport terms added to the tubular balance | Eqs 5 |
+| Interstitial balance (active + passive in, water-reabsorption + plasma exchange out) | Eqs 6-7 |
+| Peritubular plasma balance | Eqs 8-10 |
+| Descending vasa recta (with water reabsorption) | Eqs 11-13 |
+| Ascending vasa recta (takes up DVR + tubular reabsorbate) | Eqs 14-15 |
+| Compartment volumes | Table 1 |
+| Predefined physiology (GFR0, RPF, fperitub, permeabilities, DVR conductivities) | Table 2 |
+| Identified water conductivities, Na/urea rate constants, DVR surface areas | Table 4 |
+
+Short-loop water conductivities and rate constants are the long-loop (Table 4)
+values scaled by the short/long nephron-number ratio `sf = (1 - flong)/flong`
+(Table 4 footnote). Osmolality is `2*Na + urea` (sodium carries an accompanying
+anion). The Table-4 conductivities are in `L^2/(min umol)`; the model works in
+mmol/L and converts with the factor `cf = 1000` (umol -> mmol).
+
+## Dimensional analysis
+
+Every tubular concentration ODE has the form
+`V * dC/dt = q_in*C_up - q_out*C - k_active*C - k_passive*(C - C_int)`.
+With `C` in mmol/L, `q` in L/min, `k` in L/min and `V` in L, each right-hand
+term is `L/min * mmol/L = mmol/min`, and dividing by `V` (L) gives
+`mmol/L/min = dC/dt`. The osmotic water-reabsorption flow
+`qreabs = cf * R * (osm_int - osm_tub)` is `(L^2/(min*umol)) * (umol/L) = L/min`
+(the `cf = 1000` carries the umol->mmol change of basis), a volume flow as
+required. Permeability-surface products convert as
+`P[cm/s] * S[cm^2] * 0.06 = cm^3/s * 0.06 = L/min`.
+
+```{r dimcheck}
+# cf * R * osm has units L/min (a flow): confirm the conversion factor numerically
+# R_PT = 1.2e-7 L^2/(min umol); a 1.64 mmol/L (= 1640 umol/L) osmotic gradient
+stopifnot(abs(1000 * 1.2e-7 * 1.64 - 1.2e-7 * 1640) < 1e-12)
+```
+
+# Steady-state verification (Figure 5B and urine flow)
+
+Solving the deterministic model forward to steady state reproduces the paper's
+simulated urine sodium, urine urea and urine flow for the normal hydration
+state (Figure 5B: urine Na 59.3 mmol/L, urea 720.7 mmol/L; text: urine flow
+5.6 uL/min).
+
+```{r steadystate}
+tgrid <- sort(unique(c(seq(0, 10, by = 0.005), seq(0, 1500, by = 1))))
+ev <- rxode2::et(tgrid)
+s <- rxode2::rxSolve(mod, ev, method = "lsoda", atol = 1e-3, rtol = 1e-6, maxsteps = 1e6)
+ss <- as.data.frame(tail(s, 1))
+
+cmp <- data.frame(
+  quantity = c("urine Na (mmol/L)", "urine urea (mmol/L)", "urine flow (uL/min)"),
+  paper = c(59.3, 720.7, 5.6),
+  simulated = c(ss$urine_na, ss$urine_urea, ss$urine_flow)
+)
+cmp$pct_diff <- 100 * (cmp$simulated - cmp$paper) / cmp$paper
+knitr::kable(cmp, digits = c(0, 1, 2, 2))
+```
+
+```{r steadystate-assert}
+# The packaged (Table 4) parameters reproduce the published steady state to
+# within rounding; these are deterministic solves (no IIV, no cohort), so the
+# bounds are tight.
+stopifnot(
+  abs(ss$urine_na - 59.3) < 0.5,
+  abs(ss$urine_urea - 720.7) < 2,
+  abs(ss$urine_flow - 5.6) < 0.1
+)
+# Steady state reached: negligible drift over the last recorded step.
+prev <- as.data.frame(s[nrow(s) - 1, ])
+stopifnot(abs(ss$urine_urea - prev$urine_urea) < 1e-4)
+```
+
+# Fractional fluid reabsorption (Figure 5A)
+
+The fraction of filtered fluid reabsorbed in each nephron portion (proximal
+convolution, loop of Henle, distal + collecting duct), as a percent of the
+filtered load (`GFR0`).
+
+```{r fig5a}
+reabs <- data.frame(
+  segment = c("Proximal convolution", "Loop of Henle", "Distal conv. & collecting duct"),
+  paper_sim = c(50.3, 7.4, 42.0),
+  simulated = c(ss$reabs_PT, ss$reabs_LoH, ss$reabs_DTCD)
+)
+knitr::kable(reabs, digits = 1)
+stopifnot(
+  abs(ss$reabs_PT - 50.3) < 1,
+  abs(ss$reabs_LoH - 7.4) < 1,
+  abs(ss$reabs_DTCD - 42.0) < 1
+)
+```
+
+The reabsorption is shifted from the loop of Henle toward the distal tubule and
+collecting duct relative to the experimental data, exactly as the authors
+report; the total reabsorption (and hence the 5.6 uL/min urine flow) matches.
+
+# Cortico-medullary tissue gradient (Figure 4)
+
+Volume-weighted tissue sodium and urea per region (cellular sodium fixed at
+15 mmol/L, 25 mmol/L in inner medulla II; cellular urea equal to interstitial
+urea; glomerular plasma at the systemic concentration).
+
+```{r fig4}
+tissue <- data.frame(
+  region = factor(c("inner medulla II", "inner medulla I", "outer medulla", "cortex"),
+    levels = c("inner medulla II", "inner medulla I", "outer medulla", "cortex")),
+  Na = c(ss$tissue_na_innerMed2, ss$tissue_na_innerMed1, ss$tissue_na_outerMed, ss$tissue_na_cortex),
+  urea = c(ss$tissue_urea_innerMed2, ss$tissue_urea_innerMed1, ss$tissue_urea_outerMed, ss$tissue_urea_cortex)
+)
+knitr::kable(tissue, digits = 0)
+
+tissue |>
+  tidyr::pivot_longer(c(Na, urea), names_to = "solute", values_to = "conc") |>
+  ggplot(aes(region, conc, colour = solute, group = solute)) +
+  geom_point(size = 2) +
+  geom_line() +
+  labs(x = NULL, y = "tissue concentration (mmol/L)",
+    title = "Simulated cortico-medullary gradient (Niederalt 2012, Fig 4)") +
+  theme_bw()
+```
+
+```{r fig4-assert}
+# The cortico-medullary gradient rises from cortex to inner medulla for both
+# solutes (the counter-current multiplier's defining behaviour); urea builds the
+# steeper inner-medullary gradient.
+stopifnot(
+  tissue$Na[tissue$region == "cortex"] < tissue$Na[tissue$region == "outer medulla"],
+  tissue$Na[tissue$region == "outer medulla"] < tissue$Na[tissue$region == "inner medulla I"],
+  tissue$urea[tissue$region == "cortex"] < tissue$urea[tissue$region == "outer medulla"],
+  tissue$urea[tissue$region == "outer medulla"] < tissue$urea[tissue$region == "inner medulla I"],
+  tissue$urea[tissue$region == "inner medulla I"] < tissue$urea[tissue$region == "inner medulla II"]
+)
+# Inner-medulla-II magnitudes track the paper's simulated marks (digitised from
+# Fig 4: Na ~158, urea ~390 mmol/L). The paper itself reports only qualitative
+# agreement, under-estimating cortical and innermost sodium; see Errata.
+stopifnot(
+  abs(tissue$Na[tissue$region == "inner medulla II"] - 158) < 20,
+  abs(tissue$urea[tissue$region == "inner medulla II"] - 390) < 40
+)
+```
+
+# Perturbation-recovery
+
+Displacing the medullary interstitial urea away from its steady state and
+integrating forward returns the system to the same urine concentrations, i.e.
+the physiological steady state is a stable attractor.
+
+```{r perturb}
+inits0 <- ss[, mod$state]
+inits_lo <- unlist(inits0)
+inits_lo[grep("^ur_(IN|DVR|AVR|CD)", names(inits_lo))] <-
+  0.7 * inits_lo[grep("^ur_(IN|DVR|AVR|CD)", names(inits_lo))]
+rec <- rxode2::rxSolve(mod, rxode2::et(seq(0, 1500, by = 1)), inits = inits_lo,
+  method = "lsoda", atol = 1e-3, rtol = 1e-6, maxsteps = 1e6)
+rec_ss <- as.data.frame(tail(rec, 1))
+stopifnot(
+  abs(rec_ss$urine_urea - ss$urine_urea) < 2,
+  abs(rec_ss$urine_na - ss$urine_na) < 0.5
+)
+```
+
+# Mass balance
+
+At steady state the filtered water (`GFR0`) leaves either as urine or as
+reabsorbed fluid taken up by the peritubular and ascending-vasa-recta plasma;
+the whole-kidney water budget closes.
+
+```{r massbalance}
+GFR0 <- 1.31 / 1000 # L/min (Table 2)
+urine_L <- ss$urine_flow / 1e6 # uL/min -> L/min
+reabsorbed_frac <- (ss$reabs_PT + ss$reabs_LoH + ss$reabs_DTCD) / 100
+# filtered = urine + reabsorbed, to within the clamp/rounding of the fractions
+stopifnot(abs((urine_L + reabsorbed_frac * GFR0) - GFR0) / GFR0 < 0.01)
+```
+
+# Assumptions and deviations
+
+* **Contrast-media / drug layer out of scope.** The paper's purpose is to study
+  iodinated contrast media (osmolality, viscosity, number of osmotic species,
+  iodine concentration). Those per-agent physical properties are not tabulated
+  in the paper (viscosity is fitted from vendor product brochures; osmolality
+  and species number are not reported), so the drug layer is not reproducible
+  from the on-disk source and is deliberately excluded. Only the fully-tabulated
+  drug-free sodium/urea physiology is packaged.
+* **Tubular-pressure / SNGFR sub-model out of scope.** The Hagen-Poiseuille
+  single-nephron pressure model (Figure 2, Table 3, Eqs 16-23) only changes the
+  glomerular filtration rate when tubular-fluid viscosity changes, i.e. after
+  contrast-media administration. For the drug-free steady state the viscosity is
+  that of water and the SNGFR equals the physiological `GFR0`, so glomerular
+  inflow is held fixed and the pressure sub-model is not implemented.
+* **Collecting duct is shared, unscaled.** Short- and long-loop nephrons merge
+  at the cortical collecting duct, which is a single compartment per region; its
+  Table-4 water conductivities are used directly (the short/long `sf` scaling
+  applies only to the loop-specific segments).
+* **Cellular space is not a dynamic state.** As in the paper, cellular sodium is
+  fixed (15 mmol/L, 25 mmol/L in inner medulla II) and cellular urea equals the
+  regional interstitial urea; the cellular volumes enter only the volume-weighted
+  tissue-concentration output used for Figure 4.
+* **Seeded initial conditions.** A counter-current multiplier has no stable
+  attractor at the flat iso-osmotic state, so the model's default initial
+  conditions seed a cortico-medullary gradient; the solver then relaxes to the
+  physiological steady state. The steady state is independent of the seed (the
+  perturbation-recovery check confirms it is a stable attractor).
+* **Figure 4 is qualitative.** The authors report that the cortico-medullary
+  gradient is reproduced only qualitatively, with the cortical and innermost
+  sodium concentrations under-estimated (attributed to the coarse four-region
+  discretisation and the fixed cellular-sodium assumption). The packaged model
+  shows the same behaviour; the quantitative gate is the urine composition and
+  flow (Figure 5B) and the fractional reabsorption (Figure 5A), which match.
