@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kheifetz 2019 thrombopoiesis QSP ([doi:10.1371/journal.pcbi.1006775](https://doi.org/10.1371/journal.pcbi.1006775)) -- mechanistic bone-marrow thrombopoiesis and platelet dynamics during multi-cyclic CHOP-like chemotherapy in non-Hodgkin lymphoma patients.
+- Add Haghnegahdar 2019 xenon inhalation PBPK with TRANSIT absorption delay ([doi:10.1016/j.heliyon.2019.e01461](https://doi.org/10.1016/j.heliyon.2019.e01461)) -- 70 kg adult reference (standalone PBPK layer of a hybrid CFD-PBPK model).
 
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
