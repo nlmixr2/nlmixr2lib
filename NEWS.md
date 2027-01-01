@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mashal 2025 ibuprofen ([doi:10.1002/dta.3781](https://doi.org/10.1002/dta.3781)) - mountain ultra-trail runners (exercise-reduced clearance; structural PK from Morse 2022).
+- Add Deichmann 2025 BNT162b2 (tozinameran) anti-SARS-CoV-2 IgG kinetics ([doi:10.1371/journal.pcbi.1013192](https://doi.org/10.1371/journal.pcbi.1013192)) — SARS-CoV-2-naive adult healthcare workers after the two-dose primary series.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

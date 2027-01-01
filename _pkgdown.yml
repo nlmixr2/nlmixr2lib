@@ -15510,6 +15510,8 @@ navbar:
         href: articles/Jeong_2022_torsemide_pbpk.html
       - text: "Tovecimig (Na 2024)"
         href: articles/Na_2024_tovecimig.html
+      - text: "Tozinameran (Deichmann 2025)"
+        href: articles/Deichmann_2025_tozinameran.html
       - text: "Tozinameran ifng (Liao 2026)"
         href: articles/Liao_2026_tozinameran.html
       - text: "Tozinameran igg (Liao 2026)"
@@ -18228,6 +18230,7 @@ articles:
   - articles/Decrane_2023_oxyfluorfen
   - articles/Deferm_2021_mannitol
   - articles/Deferm_2025_lactation_physiology
+  - articles/Deichmann_2025_tozinameran
   - articles/DelFrari_2018_propranolol
   - articles/Delage_2021_1C1mFc
   - articles/Delattre_2010_amikacin
