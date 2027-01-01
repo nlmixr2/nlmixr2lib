@@ -1,0 +1,259 @@
+---
+title: "Naturally acquired measles antibody waning (Zhao 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Naturally acquired measles antibody waning (Zhao 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhao et al. (2025) compared long-term measles IgG antibody dynamics after
+routine vaccination and after natural infection in Anhua County, Hunan
+Province, China. The vaccine-induced dynamics were described with a
+generalized additive mixed model (a penalized spline), which has no
+parametric structure to transcribe. The **naturally acquired** antibodies
+were described with a mechanistic catalytic model, and that model is what is
+packaged here.
+
+An individual who is still uninfected (`s_uninfected`, starting at 1 at
+birth) becomes infected at the constant force of infection `foi` under a
+catalytic structure, so the probability of infection at age `t` is
+`foi * exp(-foi * t)`. Each infection deposits a peak antibody level `peak`,
+which then decays first-order at rate `kdec`. Integrating over the age of
+infection (Zhao 2025 Equations 3-4) gives the population-mean antibody level
+at age `a`,
+
+$$
+A(a) = \int_0^a \mathrm{foi}\, e^{-\mathrm{foi}\, t}\; \mathrm{peak}\;
+       e^{-\mathrm{kdec}\,(a - t)}\, dt
+     = \mathrm{peak}\,\frac{\mathrm{foi}}{\mathrm{foi} - \mathrm{kdec}}
+       \left(e^{-\mathrm{kdec}\, a} - e^{-\mathrm{foi}\, a}\right),
+$$
+
+which is carried by the `antibody` state of the two-state ODE. The near-zero
+decay rate reproduces the paper's finding that infection-induced antibodies
+persist lifelong.
+
+* Citation: `r rxode2::rxode2(readModelDb("Zhao_2025_measles_naturalAntibody"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Zhao_2025_measles_naturalAntibody"))$description`
+* Article: <https://doi.org/10.3390/vaccines13060555> (open access)
+* Supplement (Table S4, model parameters and priors): published with the article.
+
+There is no dosing: time is age in years and immunity is acquired through the
+force of infection.
+
+# Population
+
+The naturally acquired model was fit to 222 unvaccinated adults aged 54-84
+years (median 66.8, IQR 59.6-71.5; 56.3% female), born between 1934 and 1967
+and selected from 1015 cross-sectional participants in Anhua County. These
+adults are assumed to have acquired measles immunity through a single
+lifetime natural infection before measles vaccine was introduced in China.
+Anti-measles IgG was measured by SERION ELISA classic measles virus IgG and
+expressed in mIU/mL. The model was fit in a Bayesian framework (CmdStanR,
+four chains, 1000 warmup + 3000 post-warmup draws) over ten 3-year birth
+cohorts (Zhao 2025 Section 3.3, Figure 4 and Table S4).
+
+```{r population}
+str(readModelDb("Zhao_2025_measles_naturalAntibody")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. They are
+collected here.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Catalytic ODEs `dS/dt = -foi S`, `dA/dt = peak foi S - kdec A` | -- | Methods, Equations 3-4 |
+| Closed form `A(a)` | -- | Methods, Equation 4 (checked below) |
+| `lfoi` (force of infection) | `log(0.30)` /year | Table S4 lambda, posterior median 0.30 (95% CrI 0.21-0.39) |
+| `lkdec` (antibody decay rate) | `log(2.30e-05)` /year | Table S4 gamma, posterior median 2.30e-05 (95% CrI 1.33e-05-3.29e-05); main text Section 3.3 |
+| `lpeak` (peak antibody, log scale) | `6.82` (915.99 mIU/mL) | Table S4 A0,t modal cohort posterior median; full set below |
+| `expSd` (log-scale residual SD) | `0.79` | Table S4 sigma_obs, posterior median 0.79 (95% CrI 0.72-0.87) |
+
+The peak antibody level was estimated per birth cohort. The ten posterior
+medians (Table S4), on the model's log scale and back-transformed, are:
+
+```{r cohort-table}
+cohorts <- tibble::tribble(
+  ~cohort, ~infection_age, ~lpeak, ~peak_mIUmL,
+  1L,  "0-3 years",   6.90,  992.27,
+  2L,  "4-6 years",   6.82,  915.99,
+  3L,  "7-9 years",   7.05, 1152.86,
+  4L,  "10-12 years", 6.82,  915.99,
+  5L,  "13-15 years", 6.98, 1074.92,
+  6L,  "16-18 years", 6.81,  906.87,
+  7L,  "19-21 years", 7.03, 1130.03,
+  8L,  "22-24 years", 6.64,  765.09,
+  9L,  "25-27 years", 6.75,  854.06,
+  10L, "28-30 years", 6.82,  915.99
+)
+knitr::kable(cohorts, digits = 2)
+```
+
+Units of every ODE term:
+
+| Term | Units |
+|---|---|
+| `s_uninfected` (S) | fraction (unitless) |
+| `antibody` (A) | mIU/mL |
+| `foi * s_uninfected` | fraction per year |
+| `peak * foi * s_uninfected` | mIU/mL per year |
+| `kdec * antibody` | mIU/mL per year |
+
+# Load the model
+
+```{r load}
+mod <- rxode2::rxode2(readModelDb("Zhao_2025_measles_naturalAntibody"))
+```
+
+The model carries no between-subject random effects (it is a population-mean
+Bayesian model), so the solves below are typical-value solves.
+
+# Typical-value solve and the published closed form
+
+The model is solved on an age grid from birth to 84 years. The `antibody`
+state is checked against the paper's closed-form solution for the
+population-mean antibody level; the ODE solve and the closed form use the
+same parameters, so they must agree to solver tolerance.
+
+```{r solve-closedform}
+ages <- seq(0, 84, by = 0.25)
+ev <- data.frame(time = ages, evid = 0, cmt = "antibody")
+
+sim <- as.data.frame(rxode2::rxSolve(mod, ev))
+
+foi <- 0.30
+kdec <- 2.30e-05
+peak <- exp(6.82)
+
+sim <- sim |>
+  mutate(
+    closed_form = peak * foi / (foi - kdec) *
+      (exp(-kdec * time) - exp(-foi * time)),
+    rel_diff = ifelse(closed_form > 0,
+      abs(antibody - closed_form) / closed_form, abs(antibody - closed_form))
+  )
+
+stopifnot(!anyNA(sim$antibody))
+stopifnot(all(sim$antibody >= -1e-6 * max(sim$antibody)))
+stopifnot(max(sim$rel_diff[sim$time > 1]) < 1e-4)
+max(sim$rel_diff[sim$time > 1])
+```
+
+# Antibody trajectory: rise to plateau and lifelong persistence
+
+With the force of infection at 0.30/year, essentially the whole cohort is
+infected by about age 15 (time constant `1 / foi` ~ 3.3 years), so the
+population-mean antibody rises to a plateau at the peak level and then barely
+declines over the rest of life, because the decay rate is near zero.
+
+```{r trajectory, fig.width = 7, fig.height = 4.5}
+ggplot(sim, aes(time, antibody)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = peak, linetype = "dashed", colour = "grey50") +
+  annotate("rect", xmin = 54, xmax = 84, ymin = -Inf, ymax = Inf,
+    alpha = 0.08, fill = "steelblue") +
+  labs(
+    x = "Age (years)", y = "Naturally acquired measles IgG (mIU/mL)",
+    caption = "Dashed line: peak antibody level. Shaded band: the 54-84 year sampled age range (Figure 4A)."
+  ) +
+  theme_bw()
+```
+
+Structural checks on the trajectory:
+
+```{r trajectory-checks}
+# The cohort is essentially fully infected by age 15 (>= 95% of plateau).
+a15 <- approx(sim$time, sim$antibody, xout = 15)$y
+stopifnot(a15 / peak > 0.95)
+
+# Lifelong persistence: the mean antibody declines by less than 1% across the
+# sampled adult age range (54 to 84 years).
+a54 <- approx(sim$time, sim$antibody, xout = 54)$y
+a84 <- approx(sim$time, sim$antibody, xout = 84)$y
+stopifnot(abs(a84 - a54) / a54 < 0.01)
+c(frac_of_peak_at_15 = a15 / peak, rel_decline_54_to_84 = (a54 - a84) / a54)
+```
+
+# Reproducing the per-cohort peak antibody levels (Figure 4A / Table S4)
+
+The fitted antibody levels in the naturally infected population ranged from
+910.4 to 1128.4 mIU/mL across age groups (Zhao 2025 Section 3.3, Figure 4A).
+Because the decay is negligible and the cohort is fully infected by adult
+ages, the model plateau at an adult age equals the cohort's peak. Solving the
+model with each cohort's peak and reading the antibody level at age 70
+recovers the Table S4 back-transformed peaks.
+
+```{r cohort-plateau}
+plateau_at_70 <- function(lpeak_value) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mod,
+    data.frame(time = c(0, 70), evid = 0, cmt = "antibody"),
+    params = c(lpeak = lpeak_value)
+  ))
+  s$antibody[s$time == 70]
+}
+
+cohort_check <- cohorts |>
+  mutate(
+    model_at_70 = vapply(lpeak, plateau_at_70, numeric(1)),
+    rel_diff = abs(model_at_70 - peak_mIUmL) / peak_mIUmL
+  )
+
+knitr::kable(
+  cohort_check |>
+    dplyr::rename(
+      "Cohort" = cohort, "Infection age" = infection_age,
+      "log peak" = lpeak, "Table S4 peak (mIU/mL)" = peak_mIUmL,
+      "Model at age 70 (mIU/mL)" = model_at_70, "Rel. diff" = rel_diff
+    ),
+  digits = c(0, 0, 2, 1, 1, 5)
+)
+
+# The model plateau reproduces each cohort's peak (decay over 70 years is
+# < 0.2%), and the set spans the paper's fitted 910-1128 mIU/mL range.
+stopifnot(max(cohort_check$rel_diff) < 0.01)
+stopifnot(median(cohort_check$model_at_70) > 850,
+  median(cohort_check$model_at_70) < 1160)
+```
+
+# Assumptions and deviations
+
+* **Only the naturally acquired model is packaged.** The paper's
+  vaccine-induced antibody dynamics were described with a generalized
+  additive mixed model and quantile mixed models (penalized splines and
+  regression), which have no parametric structure that can be transcribed and
+  simulated from printed parameters. The single exponential decay rate quoted
+  for vaccine-induced antibodies (3.0e-03) is a descriptive slope, not a full
+  trajectory model. These layers are therefore not packaged.
+* **Decay-rate reporting unit.** Table S4 and the main text report the decay
+  rate `gamma` as "log-log mIU/mL per year", the same descriptor used for the
+  vaccine-induced exponential-decay slope. Equation 3, however, applies it as
+  a plain exponential, `exp(-gamma (a - t))`, so the implementation rate is in
+  1/year. The equation governs the implementation here; the "log-log" label is
+  the authors' reporting convention. The behaviour (near-zero decay, lifelong
+  persistence) is the same under either reading.
+* **Typical peak antibody.** The peak antibody level was estimated for ten
+  3-year birth cohorts (Table S4). The packaged typical value `lpeak = 6.82`
+  (915.99 mIU/mL) is the modal cohort estimate; all ten cohort values are
+  reproduced above and used in the Figure 4A check.
+* **No between-subject variability.** The mechanistic model is a
+  population-mean Bayesian fit with a single log-scale measurement-error SD
+  (`sigma_obs = 0.79`); it carries no subject-level random effects, so none
+  are encoded.
+* **Age trajectory below the sampled range is an extrapolation.** The
+  cross-sectional data constrain the plateau (peak) and the near-zero decay at
+  adult ages (54-84); the rise from birth to the plateau follows from the
+  catalytic force of infection and is not directly observed.

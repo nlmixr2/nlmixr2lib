@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Deichmann 2025 BNT162b2 (tozinameran) anti-SARS-CoV-2 IgG kinetics ([doi:10.1371/journal.pcbi.1013192](https://doi.org/10.1371/journal.pcbi.1013192)) — SARS-CoV-2-naive adult healthcare workers after the two-dose primary series.
+- Add Zhao 2025 naturally acquired measles antibody waning model ([doi:10.3390/vaccines13060555](https://doi.org/10.3390/vaccines13060555)) -- unvaccinated Chinese adults aged 54-84 years.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
