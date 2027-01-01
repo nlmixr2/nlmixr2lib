@@ -94,11 +94,67 @@ test_that(".modeldbGlobalSig covers the row-extraction code and nothing else of 
   }
 
   # A change to a function that decides what an entry holds does change it.
-  expect_true(all(
-    c(".modeldbFileRow", ".modelNamingFacts", ".parseModelLabel") %in% nlmixr2lib:::.modeldbRowFunctions
-  ))
   testthat::local_mocked_bindings(.parseModelLabel = function(filename) "changed", .package = "nlmixr2lib")
   expect_false(identical(nlmixr2lib:::.modeldbGlobalSig(pkgDir)$rowCodeHash, sig$rowCodeHash))
+})
+
+test_that("the row-code hash follows calls and constants, and stops at the checker", {
+  closure <- nlmixr2lib:::.modeldbCodeClosure()
+  # Helpers two and three calls below the row function, and constants they read.
+  reached <- c(
+    ".modeldbFileRow",
+    ".modelNamingFacts",
+    ".namingFactsVersion",
+    ".namingMetaFields",
+    ".modelDosingCmts",
+    ".depotFeedsCentral",
+    ".compiledOdeDefinitions",
+    ".odeDefinitions",
+    ".signedAdditiveTerms",
+    ".centralIsDosed",
+    ".doseTimingCalls",
+    ".doseProperties",
+    ".doseTimingFunctions",
+    ".packageDirOfModelFile"
+  )
+  expect_identical(setdiff(reached, closure), character())
+  # The checker decides the verdict, not the row: it is named as the boundary
+  # and nothing is reached through it.
+  expect_identical(
+    intersect(c("checkModelConventions", ".checkOneModel", ".checkParameterNames"), closure),
+    character()
+  )
+  expect_identical(closure, nlmixr2lib:::.collateSort(closure))
+
+  ns <- new.env()
+  ns$root <- function(x) helper(x) + check(x)
+  ns$helper <- function(x, by = step) x * by
+  ns$step <- 2
+  ns$check <- function(x) verdict(x)
+  ns$verdict <- function(x) 0
+  ns$unused <- function(x) x
+  ns$memo <- new.env()
+  hash <- function() nlmixr2lib:::.modeldbRowCodeHash("root", "check", ns)
+  expect_identical(nlmixr2lib:::.modeldbCodeClosure("root", "check", ns), c("helper", "root", "step"))
+  before <- hash()
+  ns$unused <- function(x) x + 1
+  ns$verdict <- function(x) 1
+  ns$check <- function(x) verdict(x) + 1
+  expect_identical(hash(), before)
+  ns$step <- 3
+  afterConstant <- hash()
+  expect_false(identical(afterConstant, before))
+  ns$helper <- function(x, by = step) x / by
+  expect_false(identical(hash(), afterConstant))
+  # An object nothing calls has no code to hash, and a name that is not an
+  # object of the package is a mistake in the roots.
+  expect_identical(nlmixr2lib:::.modeldbCodeClosure("memo", "check", ns), "memo")
+  expect_equal(nchar(nlmixr2lib:::.modeldbRowCodeHash("memo", "check", ns)), 32L)
+  expect_error(
+    nlmixr2lib:::.modeldbCodeClosure("absent", "check", ns),
+    "not an object of the package: absent",
+    fixed = TRUE
+  )
 })
 
 test_that("each global signature has its own cache file, and retired ones are pruned", {
@@ -349,9 +405,45 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
   # Asked only for the names, a checker change re-runs the naming checks from
   # the facts and builds nothing.
   withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA, NLMIXR2LIB_MODELDB_RECHECK_NAMES = "1")
-  namesOnly <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = cold$entries, conventionSig = sigC)
+  expect_message(
+    namesOnly <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = cold$entries, conventionSig = sigC),
+    "re-checked the names of 1 cached model(s)",
+    fixed = TRUE
+  )
   expect_equal(.cacheSpy$count, 2L)
-  expect_identical(namesOnly$entries[["PK_1cmt.R"]]$conventionSig, sigC)
+  # Only the names were checked against the new checker, and the entry says so:
+  # its own signature keeps the checker its other checks ran under.
+  expect_identical(namesOnly$entries[["PK_1cmt.R"]]$conventionSig, sigA)
+  expect_identical(namesOnly$entries[["PK_1cmt.R"]]$namesSig, sigC)
+
+  # The names are not checked a second time against the same checker and
+  # registers.
+  expect_no_message(
+    again <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = namesOnly$entries, conventionSig = sigC),
+    message = "re-checked the names"
+  )
+  expect_equal(.cacheSpy$count, 2L)
+  expect_identical(again$entries[["PK_1cmt.R"]]$namesSig, sigC)
+
+  # A full re-check afterwards still builds the model, whose other checks have
+  # not run under the new checker.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1", NLMIXR2LIB_MODELDB_RECHECK_NAMES = NA)
+  full <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = namesOnly$entries, conventionSig = sigC)
+  expect_equal(.cacheSpy$count, 3L)
+  expect_identical(full$entries[["PK_1cmt.R"]]$conventionSig, sigC)
+
+  # An entry without facts cannot have its names re-checked; the build says so
+  # instead of passing it as checked.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA, NLMIXR2LIB_MODELDB_RECHECK_NAMES = "1")
+  noFacts <- cold$entries
+  noFacts[["PK_1cmt.R"]]$facts <- NULL
+  expect_warning(
+    kept <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = noFacts, conventionSig = sigB),
+    "1 cached model(s) have no naming facts, so their names were not re-checked: PK_1cmt.R",
+    fixed = TRUE
+  )
+  expect_equal(.cacheSpy$count, 3L)
+  expect_identical(kept$entries[["PK_1cmt.R"]]$conventionSig, sigA)
 })
 
 test_that("what a cached model needs depends on what changed and what was asked for", {
@@ -376,9 +468,17 @@ test_that("what a cached model needs depends on what changed and what was asked 
   # without the model.
   old <- list(conventionSig = sigA)
   expect_identical(action(old, register, recheckAll = TRUE, recheckNames = FALSE), "build")
-  expect_identical(action(old, register, recheckAll = FALSE, recheckNames = TRUE), "use")
+  expect_identical(action(old, register, recheckAll = FALSE, recheckNames = TRUE), "unchecked")
   stale <- list(conventionSig = sigA, facts = list(version = -1L))
   expect_identical(action(stale, register, recheckAll = TRUE, recheckNames = FALSE), "build")
+  # Names already checked against this checker and these registers are not
+  # checked again, and the entry is still built by a full re-check.
+  namesDone <- list(conventionSig = sigA, namesSig = checker, facts = facts)
+  expect_identical(action(namesDone, checker, recheckAll = FALSE, recheckNames = TRUE), "use")
+  expect_identical(action(namesDone, checker, recheckAll = TRUE, recheckNames = FALSE), "build")
+  expect_identical(action(namesDone, checker, recheckAll = TRUE, recheckNames = TRUE), "build")
+  bothEdited <- list(checkerHash = c(checker = "b"), registerHash = c(reg = "2"))
+  expect_identical(action(namesDone, bothEdited, recheckAll = FALSE, recheckNames = TRUE), "names")
 })
 
 test_that("a naming error found from cached facts stops the build and drops the entry", {

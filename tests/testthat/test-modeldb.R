@@ -161,6 +161,9 @@ test_that("editing a register re-checks every model only when a recheck is asked
   # extraction checks what it added, and the consolidation merge sets
   # NLMIXR2LIB_MODELDB_RECHECK_ALL to re-check the rest.
   skip_on_cran()
+  # The session may have been started with a re-check asked for, as the
+  # consolidation merge's is.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA, NLMIXR2LIB_MODELDB_RECHECK_NAMES = NA)
   pkg <- withr::local_tempdir("modeldb-pkg")
   .fixturePackage(pkg, files = .buildFixtureFiles()[c("PK_1cmt.R", "PK_2cmt.R")])
   # Only the file's hash is read, so its content need not be a register.
@@ -473,10 +476,9 @@ test_that("a worker that is killed fails every file of its chunk, by name", {
     nlmixr2lib:::.modeldbWorkerMain,
     list(
       loader = nlmixr2lib:::.modeldbWorkerLoader(),
-      dir = dir,
-      files = files,
-      hashes = c("h1", "h2"),
-      registers = nlmixr2lib:::.modeldbRegisterSnapshot()
+      registers = nlmixr2lib:::.modeldbRegisterSnapshot(),
+      task = ".modeldbProcessFiles",
+      args = list(dir = dir, files = files, hashes = c("h1", "h2"))
     ),
     files = files,
     hashes = c("h1", "h2")
@@ -497,10 +499,9 @@ test_that("a worker that cannot load the package fails every file of its chunk, 
     nlmixr2lib:::.modeldbWorkerMain,
     list(
       loader = list(type = "installed", path = file.path(tempdir(), "no-such-lib", "nlmixr2lib")),
-      dir = tempdir(),
-      files = c("a/One_2026_x.R", "Two_2026_y.R"),
-      hashes = c("h1", "h2"),
-      registers = list()
+      registers = list(),
+      task = ".modeldbProcessFiles",
+      args = list(dir = tempdir(), files = c("a/One_2026_x.R", "Two_2026_y.R"), hashes = c("h1", "h2"))
     ),
     files = c("a/One_2026_x.R", "Two_2026_y.R"),
     hashes = c("h1", "h2")
