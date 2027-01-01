@@ -318,6 +318,8 @@ navbar:
         href: articles/Kang_2020_adalimumab.html
       - text: "Adalimumab qsp (Sottile 2026)"
         href: articles/Sottile_2026_adalimumab_qsp.html
+      - text: "Adavosertib QTcF (Nagard 2023)"
+        href: articles/Nagard_2023_adavosertib.html
       - text: "Adebrelimab (Chen 2024)"
         href: articles/Chen_2024_adebrelimab.html
       - text: "Adecatumumab (Cao 2013)"
@@ -20496,6 +20498,7 @@ articles:
   - articles/Na_2024_tovecimig
   - articles/Na_2025_hosu53
   - articles/Nader_2017_adalimumab
+  - articles/Nagard_2023_adavosertib
   - articles/Nagase_2020_gefitinib_nsclc_tgi
   - articles/Nagy_2017_obiltoxaximab
   - articles/Naidoo_2025_dolutegravir
