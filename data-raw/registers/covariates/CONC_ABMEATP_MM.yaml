@@ -1,0 +1,24 @@
+names:
+- CONC_ABMEATP_MM
+type: continuous
+scope: specific
+units: mM
+description: Time-varying extracellular concentration (mM) of the selective P2X3 agonist
+  alpha,beta-methylene ATP (alpha,beta-meATP) bath-applied to cultured neurons by a
+  rapid solution changer, supplied as an exogenous per-record covariate that drives
+  the agonist-binding steps of a receptor-gating kinetic model. A square-wave input
+  (the applied concentration while the agonist flows, 0 during washout); distinct
+  from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver
+  family.
+example_models: Gnanasekaran_2011_p2x3_mouse_qsp.R
+notes: 'Reference: multiplies the six second-order binding rate constants (k1-k3 on
+  the resting branch, m1-m3 on the desensitized branch, all in mM^-1 s^-1) of the
+  10-state cyclic P2X3 receptor model, so the unit is mM to use the published constants
+  without conversion. Reference values observed: Gnanasekaran 2011 applied 10 uM =
+  0.01 mM for 2 s, twice, separated by 30 s of washout (Figure 5B-C). Specific scope
+  because the value is bound to alpha,beta-meATP and the in-vitro perfusion design.
+  Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family;
+  the `<units>` suffix is load-bearing because siblings use uM, nM and mg/L.'
+gloss: canonical for bath-applied alpha,beta-methylene ATP concentration driving a
+  P2X3 receptor-gating model
+section: Drug exposure metrics
