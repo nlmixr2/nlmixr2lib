@@ -35,7 +35,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Solli 2023 oral amoxicillin and clindamycin (`Solli_2023_amoxicillin`, `Solli_2023_clindamycin`; [doi:10.1093/jac/dkad002](https://doi.org/10.1093/jac/dkad002)) -- adults on chronic haemodialysis.
+- Add Rodier 2021 osimertinib ([PAGE 29 (2021) Abstr 9784](https://www.page-meeting.org/?abstract=9784)) -- unselected real-world adults with EGFR-mutant non-small cell lung cancer.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
