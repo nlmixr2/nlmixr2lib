@@ -26,8 +26,6 @@ Cody_2021_n803_nhp_qsp <- function() {
     "lf_esc",
     "lsf_kill_escape",
     "lgk_ratio",
-    "lgam_e",
-    "lgam_k",
     "lmaxexp_e",
     "lmaxexp_k",
     "ltol_eff",
@@ -185,8 +183,8 @@ Cody_2021_n803_nhp_qsp <- function() {
     lkdeath_cd8 <- log(0.13567242); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 8 row 1708: log10(dE) = -0.86750841 -> 0.13567242 /day; Table 3 bounds (0.01, 1)
     lkdeath_nk <- log(0.57884832); label("NK-cell death rate constant dK (1/day)") # S1 Data FigS1 col 9 row 1708: log10(dK) = -0.23743522 -> 0.57884832 /day; Table 3 bounds (0.01, 1)
     lh_prol <- log(835.70158); label("Density-dependent proliferation half-saturation h (cells/uL)") # S1 Data FigS1 col 10 row 1708: log10(h_per_nL) = -0.07794878 -> 0.83570158 /nL = 835.70158 cells/uL; Table 3 bounds (20, 2000)
-    lgam_e <- log(16.625456); label("CD8+ T-cell killing stimulation factor gammaE (unitless)") # S1 Data FigS1 col 11 row 1708: log10(gamE) = 1.22077356 -> 16.625456; Table 3 bounds (0.01, 100)
-    lgam_k <- log(0.026312967); label("NK-cell killing stimulation factor gammaK (unitless)") # S1 Data FigS1 col 12 row 1708: log10(gamK) = -1.57983018 -> 0.026312967; Table 3 bounds (0.01, 100)
+    lemax_kill_cd8 <- log(16.625456); label("CD8+ T-cell killing stimulation factor gammaE (unitless)") # S1 Data FigS1 col 11 row 1708: log10(gamE) = 1.22077356 -> 16.625456; Table 3 bounds (0.01, 100)
+    lemax_kill_nk <- log(0.026312967); label("NK-cell killing stimulation factor gammaK (unitless)") # S1 Data FigS1 col 12 row 1708: log10(gamK) = -1.57983018 -> 0.026312967; Table 3 bounds (0.01, 100)
     lmaxexp_e <- log(0.76566534); label("CD8+ T-cell maximum expansion rate rhoE*dE (1/day)") # S1 Data FigS1 col 13 row 1708: log10(rhoE*dE) = -0.11596101 -> 0.76566534 /day; Table 3 bounds (0.02, 2)
     lmaxexp_k <- log(1.8633743); label("NK-cell maximum expansion rate rhoK*dK (1/day)") # S1 Data FigS1 col 14 row 1708: log10(rhoK*dK) = 0.27030011 -> 1.8633743 /day; Table 3 bounds (0.02, 2)
     ltol_eff <- log(12.751977); label("Drug tolerance effect factor eta (unitless)") # S1 Data FigS1 col 15 row 1708: log10(eta) = 1.10557752 -> 12.751977; Table 3 bounds (0.01, 100)
@@ -214,8 +212,8 @@ Cody_2021_n803_nhp_qsp <- function() {
     kdeath_cd8 <- exp(lkdeath_cd8)
     dk <- exp(lkdeath_nk)
     h_prol <- exp(lh_prol)
-    gam_e <- exp(lgam_e)
-    gam_k <- exp(lgam_k)
+    emax_kill_cd8 <- exp(lemax_kill_cd8)
+    emax_kill_nk <- exp(lemax_kill_nk)
     rho_e <- exp(lmaxexp_e) / kdeath_cd8
     rho_k <- exp(lmaxexp_k) / dk
     tol_eff <- exp(ltol_eff)
@@ -258,8 +256,8 @@ Cody_2021_n803_nhp_qsp <- function() {
     d/dt(reg1) <- ktr_reg * (theta_drug - reg1)
     d/dt(reg2) <- ktr_reg * (reg1 - reg2)
 
-    ge_eff <- kkill_cd8 * (1 + gam_e * theta_drug * omega_tol) * reg_kill
-    gk_eff <- gk * (1 + gam_k * theta_drug * omega_tol) * reg_kill
+    ge_eff <- kkill_cd8 * (1 + emax_kill_cd8 * theta_drug * omega_tol) * reg_kill
+    gk_eff <- gk * (1 + emax_kill_nk * theta_drug * omega_tol) * reg_kill
     r_e_eff <- r_e * (1 + rho_e * theta_drug * omega_tol) * reg_prol
     r_k_eff <- r_k * (1 + rho_k * theta_drug * omega_tol) * reg_prol
 
@@ -285,8 +283,8 @@ Cody_2021_n803_nhp_qsp <- function() {
     pck0 <- ((1 - f_esc + sf_kill_escape * f_esc) * kkill_cd8 * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)
     pck_fold <- pck / pck0
     pck_reg_fold <- reg_kill
-    pck_notol <- ((v_freq + sf_kill_escape * w_freq) * kkill_cd8 * (1 + gam_e * theta_drug) * e_freq +
-      gk * (1 + gam_k * theta_drug) * k_freq) * reg_kill
+    pck_notol <- ((v_freq + sf_kill_escape * w_freq) * kkill_cd8 * (1 + emax_kill_cd8 * theta_drug) * e_freq +
+      gk * (1 + emax_kill_nk * theta_drug) * k_freq) * reg_kill
     pck_tol_fold <- pck / pck_notol
     pck_noesc <- (ge_eff * e_freq + gk_eff * k_freq)
     pck_esc_fold <- pck / pck_noesc

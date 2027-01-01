@@ -56,19 +56,19 @@ collects the structural and estimated parameters of M26.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `d/dt(central)` AZD PK, `d/dt(latent)`..`d/dt(virus)` | n/a | Methods "Mathematical models" Eq 2 and Eq 8; deposited `Best Model.txt` |
-| `pprod10` (log10 p) | 4.22663 | Table E `log10 p`; `populationParameters.txt` `p_power_pop` |
-| `l0init` (L0(0)) | 9.9639 | Table E `L0(0)`; `L0_pop` (rode the upper bound, S3 Text) |
-| `alphapop` (alpha) | 4.5561 | Table E `alpha`; `alpha_pop` |
-| `gammapop` (gamma) | 2.2534 | Table E `gamma`; `gamma_pop` |
-| `omegarpop` (omega) | 0.040016 | Table E `omega`; `omega_pop` |
+| `log10_prod_virus` (log10 p) | 4.22663 | Table E `log10 p`; `populationParameters.txt` `p_power_pop` |
+| `latent0` (L0(0)) | 9.9639 | Table E `L0(0)`; `L0_pop` (rode the upper bound, S3 Text) |
+| `emax_reactivation_pop` (alpha) | 4.5561 | Table E `alpha`; `alpha_pop` |
+| `ktr_activation_pop` (gamma) | 2.2534 | Table E `gamma`; `gamma_pop` |
+| `ktr_refractory_pop` (omega) | 0.040016 | Table E `omega`; `omega_pop` |
 | `ratio_reactivated_infected_pop` (epsilon_A) | 0.158653 | Table E `epsA`; `eps_A_pop` |
-| `zeta10pop` (log10 zeta, ref) | 1.28224 | Table E `log10 zeta1`; `L_scale_exp_pop` |
-| `bzetarhmab` | 1.08398 | `beta_L_scale_exp_Group_RhmAb_AZD5582` |
-| `bzetan803` | -0.506349 | `beta_RhmAb_N803` (0.5776) minus `beta_RhmAb` (1.084) |
-| `a_react` (a) | 0.001 | Table B (fixed) |
-| `dlatent` (dL) | 0.004 | Table B (fixed, = 4a) |
+| `log10_scale_cadna_pop` (log10 zeta, ref) | 1.28224 | Table E `log10 zeta1`; `L_scale_exp_pop` |
+| `cov_conmed_rhmab_scale_cadna` | 1.08398 | `beta_L_scale_exp_Group_RhmAb_AZD5582` |
+| `cov_conmed_n803_scale_cadna` | -0.506349 | `beta_RhmAb_N803` (0.5776) minus `beta_RhmAb` (1.084) |
+| `k_latent_infected` (a) | 0.001 | Table B (fixed) |
+| `kdeath_latent` (dL) | 0.004 | Table B (fixed, = 4a) |
 | `kel_virus` (c) | 23 | Table B (fixed) |
-| `deltai` (delta_I) | 1 | Table B (fixed) |
+| `kdeath_infected` (delta_I) | 1 | Table B (fixed) |
 | `ec50` (EC50) | 7.5 nM | Table B (fixed; Sampey et al.) |
 | `kel` (k) | 90 /day | Table A/B (fixed; Nixon data) |
 | `addSd_vl` (aVL), `addSd_cadna` (aLR) | 0.516, 0.293 | Table E residual error |
@@ -239,10 +239,10 @@ c(ten_dose = decline10, five_dose = decline5)
 
 ```{r closed-form}
 p <- readModelDb("Phan_2026_azd5582_qsp")()
-est <- vapply(c("ratio_reactivated_infected_pop", "omegarpop", "gammapop", "deltai"),
+est <- vapply(c("ratio_reactivated_infected_pop", "ktr_refractory_pop", "ktr_activation_pop", "kdeath_infected"),
               function(nm) p$theta[[nm]], numeric(1))
-epsA <- est[["ratio_reactivated_infected_pop"]]; omega <- est[["omegarpop"]]
-gamma <- est[["gammapop"]]; deltaI <- est[["deltai"]]
+epsA <- est[["ratio_reactivated_infected_pop"]]; omega <- est[["ktr_refractory_pop"]]
+gamma <- est[["ktr_activation_pop"]]; deltaI <- est[["kdeath_infected"]]
 N <- 10; M <- 10
 
 # Half-life of AZD-reactivated cells = log(2) / (epsA * deltaI). Paper: 4.5 days.

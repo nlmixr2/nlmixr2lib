@@ -105,7 +105,7 @@ whose sourcing needed a judgement call.
 | `hill_vegf`, `hill_fgf23` `fixed(1)` | 1 | Results ("Hill coefficient was fixed to 1 for VEGF and FGF-23"); Text S2 `$THETA` 10 and 13 flagged `1 FIX` |
 | Tumor ODE `dy/dt = KG*y - (DRV + KTie2*relTie2 + KAng2*relAng2)*y` | n/a | Equation 4; Text S3 `$DES` |
 | `DRV = Emax*AUC/(AUC + EC50*exp(lambda*t))` | n/a | Equation 4; Text S3 `$DES` |
-| `kgrow_pop`, `emax_pop`, `lec50`, `lam_pop`, `ktie2_pop`, `kang2_pop` | 0.00252, 0.0755, 1420, 0.259, -0.0112, -0.0144 | Table 3 |
+| `kgrow_pop`, `emax_pop`, `lec50`, `k_resistance_on_pop`, `ktie2_pop`, `kang2_pop` | 0.00252, 0.0755, 1420, 0.259, -0.0112, -0.0144 | Table 3 |
 | Tumor IIV: additive on KG / Emax / lambda, exponential on EC50 / KAng-2 | Table 3 "(SD)" vs "CV%" rows | Table 3; Text S3 `$PK` |
 | KTie-2 IIV not estimated | 0 | Results; Text S3 `$OMEGA` slot 7 `0 FIX` |
 | Tumor initial condition `IBASE = BAS + ETA5*prop*BAS + ETA6*add` | n/a | Text S3 `$PK`; `$OMEGA` slots 5 and 6 both `1 FIX` |

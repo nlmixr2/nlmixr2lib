@@ -83,7 +83,7 @@ work in hours with the same values, and one "month" in this article is 720 h.
 | `lr_lumped2` | 0.00337 /h | Table 1, after estimation (9.1% RSE) |
 | `lkss_rankl` | 63.4 ng/mL | Table 1, after estimation (63.7% RSE) |
 | `lkout` (QSP) | 0.000533 /h | Results text (24.6% RSE) |
-| `gam_ob_bmd`, `gam_oc_bmd` | 0.0739, 0.0779 | Stream `$THETA` 19-20 (FIX); not printed in the paper |
+| `pow_ob_bmd`, `pow_oc_bmd` | 0.0739, 0.0779 | Stream `$THETA` 19-20 (FIX); not printed in the paper |
 | Hill constants (rho, a, delta, gamma) | see derivation check below | Stream `$PK` derivations; Table 1 |
 | Denosumab CL, V1, Q, V2, ka, F | 3.06 mL/h, 2.49 L, 37.9 mL/h, 1.36 L, 0.212 /day x (66/71.5)^-0.577, 0.638 | Stream `$THETA` 22-27 |
 | `lkint` | 0.00795 /h | Table 1; stream `$DES` |
@@ -112,7 +112,7 @@ rho1 <- ini_val(q, "frho_tgf_oc") * tgf0
 emax1 <- ini_val(q, "emax_tgf_oc")
 a2 <- ini_val(q, "a_cmx_oc")
 rho2 <- ini_val(q, "emin_cmx_oc")
-g2 <- ini_val(q, "gam_cmx_oc")
+g2 <- ini_val(q, "hill_cmx_oc")
 derived <- data.frame(
   quantity = c("rho3", "a3", "delta3", "rho1", "a1", "delta1", "delta2", "k_OC->TGF"),
   table1 = c(0.202, 4.18, 34.0, 0.200, 2.18, 16.2, 0.000013, 5.66),

@@ -99,7 +99,7 @@ Majid_2024_lenvatinib_tumor <- function() {
     kgrow_pop <- 0.00252;   label("Tumor growth rate KG (1/week)")                                             # Majid 2024 Table 3: KG = 0.00252 /week (%RSE 12.5; bootstrap 0.00248 [0.00167-0.00340])
     emax_pop  <- 0.0755;    label("Maximum lenvatinib effect on the tumor shrinkage rate Emax (1/week)")       # Majid 2024 Table 3: E max = 0.0755 /week (%RSE 3.80)
     lec50     <- log(1420); label("Lenvatinib average daily AUC giving half of Emax, EC50 (ng*h/mL)")          # Majid 2024 Table 3: EC50 = 1420 ng*h/mL (%RSE 8.31); Text S3 carries it as THETA(3) = 1.42 on the ug*h/mL scale
-    lam_pop   <- 0.259;     label("Resistance appearance rate constant lambda (1/week)")                       # Majid 2024 Table 3: lambda = 0.259 /week (%RSE 1.79)
+    k_resistance_on_pop   <- 0.259;     label("Resistance appearance rate constant lambda (1/week)")                       # Majid 2024 Table 3: lambda = 0.259 /week (%RSE 1.79)
     ktie2_pop <- -0.0112;   label("Tumor size reduction rate constant for relative Tie-2 change (1/week)")     # Majid 2024 Table 3: KTie-2 = -0.0112 /week (bootstrap -0.0109 [-0.0208, -0.0005])
     kang2_pop <- -0.0144;   label("Tumor size reduction rate constant for relative Ang-2 change (1/week)")     # Majid 2024 Table 3: KAng-2 = -0.0144 /week (%RSE 3.68)
 
@@ -132,7 +132,7 @@ Majid_2024_lenvatinib_tumor <- function() {
     etakgrow ~ 5.06944e-05; label("IIV variance on KG (additive eta)")                # Majid 2024 Table 3: KG (SD) = 0.00712 -> (0.00712)^2; Text S3 $OMEGA init .000055 [A]
     etaemax  ~ 0.00211600;  label("IIV variance on Emax (additive eta)")              # Majid 2024 Table 3: E max (SD) = 0.0460 -> (0.0460)^2; Text S3 $OMEGA init .003 [A]
     etalec50 ~ 0.72250000;  label("IIV variance on log EC50")                         # Majid 2024 Table 3: EC50 85.0 CV% -> (0.850)^2; Text S3 $OMEGA init .55 [P]
-    etalam   ~ 0.01060900;  label("IIV variance on lambda (additive eta)")            # Majid 2024 Table 3: lambda (SD) = 0.103 -> (0.103)^2; Text S3 $OMEGA init .0125 [A]
+    etak_resistance_on   ~ 0.01060900;  label("IIV variance on lambda (additive eta)")            # Majid 2024 Table 3: lambda (SD) = 0.103 -> (0.103)^2; Text S3 $OMEGA init .0125 [A]
     etakang2 ~ 0.55353600;  label("IIV variance on log KAng-2")                       # Majid 2024 Table 3: KAng-2 74.4 CV% -> (0.744)^2; Text S3 $OMEGA init 0.75 [P]
 
     # KTie-2 carries no IIV: Text S3 $OMEGA slot 7 is '0 FIX', and the paper
@@ -162,7 +162,7 @@ Majid_2024_lenvatinib_tumor <- function() {
     kgrow <- kgrow_pop + etakgrow
     emax  <- emax_pop  + etaemax
     ec50  <- exp(lec50 + etalec50)
-    lam   <- lam_pop   + etalam
+    k_resistance_on   <- k_resistance_on_pop   + etak_resistance_on
     ktie2 <- ktie2_pop
     kang2 <- kang2_pop * exp(etakang2)
 
@@ -204,7 +204,7 @@ Majid_2024_lenvatinib_tumor <- function() {
 
     # ---- Drug-driven tumor shrinkage with exponentially decaying potency
     # (Majid 2024 Equation 4: DRV = Emax * AUC / (AUC + EC50 * e^(lambda*T))).
-    drv <- emax * AUC_LEN / (AUC_LEN + ec50 * exp(lam * t))
+    drv <- emax * AUC_LEN / (AUC_LEN + ec50 * exp(k_resistance_on * t))
 
     # ---- Biomarker-driven shrinkage terms. Text S3 forms each as the
     # relative change from baseline of the treated biomarker pool times its

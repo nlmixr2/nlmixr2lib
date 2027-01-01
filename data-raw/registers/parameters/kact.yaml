@@ -97,5 +97,45 @@ former_names:
   now: kact_t2
   models: 1
   step: not-absorption
+- name: lam_d_c
+  now: kact_dendritic_cancer
+  models: 3
+  step: greek-abbreviations
+- name: lam_d_h
+  now: kact_dendritic_hmgb1
+  models: 3
+  step: greek-abbreviations
+- name: lam_m_ig
+  now: kact_macrophage_ifng
+  models: 3
+  step: greek-abbreviations
+- name: lam_m_mu1
+  now: kact_macrophage_cytokine_suppressive
+  models: 3
+  step: greek-abbreviations
+- name: lam_tc_d
+  now: kact_tcell_cytotoxic_dendritic
+  models: 3
+  step: greek-abbreviations
+- name: lam_tc_m
+  now: kact_tcell_cytotoxic_macrophage
+  models: 3
+  step: greek-abbreviations
+- name: lam_tc_th
+  now: kact_tcell_cytotoxic_tcell_helper
+  models: 3
+  step: greek-abbreviations
+- name: lam_th_d
+  now: kact_tcell_helper_dendritic
+  models: 3
+  step: greek-abbreviations
+- name: lam_th_m
+  now: kact_tcell_helper_macrophage
+  models: 3
+  step: greek-abbreviations
+- name: lam_tr_mu1
+  now: kact_treg_cytokine_suppressive
+  models: 3
+  step: greek-abbreviations
 gloss: canonical activation-rate parameter
 section: Paper-named mechanistic parameters

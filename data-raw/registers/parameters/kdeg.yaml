@@ -805,5 +805,25 @@ former_names:
   now: lkdeg_DNA
   models: 2
   step: short-stems
+- name: del_h
+  now: kdeg_hmgb1
+  models: 3
+  step: greek-abbreviations
+- name: del_ig
+  now: kdeg_ifng
+  models: 3
+  step: greek-abbreviations
+- name: del_mu1
+  now: kdeg_cytokine_suppressive
+  models: 3
+  step: greek-abbreviations
+- name: del_mu2
+  now: kdeg_cytokine_il6_il17
+  models: 3
+  step: greek-abbreviations
+- name: del_n
+  now: kdeg_necrotic
+  models: 3
+  step: greek-abbreviations
 gloss: canonical degradation rate
 section: Paper-named mechanistic parameters

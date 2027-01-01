@@ -59,17 +59,17 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
   paper_specific_parameters <- c(
     "fccr7",
     "fccr7_ex",
-    "lkdel3",
-    "lkdel4",
+    "lk_lymphoid_delay_exogenous",
+    "lk_liver_delay_exogenous",
     "lk_blood_lung",
-    "lmu12ex",
+    "lk_blood_lung_exogenous",
     "lk_blood_spleen",
-    "lmu13ex",
+    "lk_blood_spleen_exogenous",
     "lk_blood_liver",
     "lk_blood_ln",
-    "lmu15ex",
+    "lk_blood_ln_exogenous",
     "lk_blood_regln",
-    "lmu16ex",
+    "lk_blood_regln_exogenous",
     "lk_lung_blood",
     "lk_lung_ln",
     "lk_spleen_blood",
@@ -181,17 +181,17 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     label("Fraction of CCR7+ cells among endogenous T cells; fccr7 (fraction)") # Table 1 fccr7 = 0.75, fixed (ref 44)
 
     # ---- Exogenous T cell migration (Table 1; fitted, stage 2) ----
-    lmu12ex <- log(3.99)
+    lk_blood_lung_exogenous <- log(3.99)
     label("Rate constant of exogenous T cell migration from blood to lungs; mu12ex (1/h)") # Table 1 mu12ex = 3.99 1/h (RSE 2.19)
-    lmu13ex <- log(0.064)
+    lk_blood_spleen_exogenous <- log(0.064)
     label("Rate constant of exogenous T cell migration from blood to spleen; mu13ex (1/h)") # Table 1 mu13ex = 0.064 1/h (RSE 10.7)
-    lmu16ex <- log(0.000086)
+    lk_blood_regln_exogenous <- log(0.000086)
     label("Rate constant of exogenous T cell migration from blood to regional LNs; mu16ex (1/h)") # Table 1 mu16ex = 0.000086 1/h (RSE 13.7)
-    lkdel3 <- log(3.55)
+    lk_lymphoid_delay_exogenous <- log(3.55)
     label("Rate constant of exogenous T cell entry into the splenic delay compartment; kdel3 (1/h)") # Table 1 kdel3 = 3.55 1/h (RSE 24.8); shared with kdel5 and kdel6
-    lkdel4 <- log(72.06)
+    lk_liver_delay_exogenous <- log(72.06)
     label("Rate constant of exogenous T cell entry into the hepatic delay compartment; kdel4 (1/h)") # Table 1 kdel4 = 72.06 1/h (RSE 22.2)
-    lmu15ex <- fixed(log(0.065))
+    lk_blood_ln_exogenous <- fixed(log(0.065))
     label("Rate constant of exogenous T cell migration from blood to generalized LNs; mu15ex (1/h)") # estimated in the source (Results, stage 2) but not printed; back-solved by the maintainers from Table 2 spleen, liver, generalized- and regional-LN AUCs (see vignette)
     lkdeg <- fixed(log(0.84))
     label("Rate constant of exogenous T cell degradation in lungs; kdeg (1/h)") # Table 1 kdeg = 0.84 1/h, fixed from Khot et al. Table 2
@@ -230,13 +230,13 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     vinf_thymus <- exp(lvinf_thymus)
     vmax_pro <- exp(lvmax_pro)
     ec50_pro <- exp(lec50_pro)
-    mu12ex <- exp(lmu12ex)
-    mu13ex <- exp(lmu13ex)
-    mu15ex <- exp(lmu15ex)
-    mu16ex <- exp(lmu16ex)
+    k_blood_lung_exogenous <- exp(lk_blood_lung_exogenous)
+    k_blood_spleen_exogenous <- exp(lk_blood_spleen_exogenous)
+    k_blood_ln_exogenous <- exp(lk_blood_ln_exogenous)
+    k_blood_regln_exogenous <- exp(lk_blood_regln_exogenous)
     kdeg <- exp(lkdeg)
-    kdel3 <- exp(lkdel3)
-    kdel4 <- exp(lkdel4)
+    k_lymphoid_delay_exogenous <- exp(lk_lymphoid_delay_exogenous)
+    k_liver_delay_exogenous <- exp(lk_liver_delay_exogenous)
     v_blood <- exp(lv_blood)
     v_lung <- exp(lv_lung)
     v_spleen <- exp(lv_spleen)
@@ -250,8 +250,8 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     # of its organ (koff3 = mu31, koff4 = mu41, koff5 = mu51, koff6 = mu65;
     # Table 1 prints koff6 as "the same as mu61", the regional-LN outflow
     # that Eqs. 12-14 write as mu65, and both are 0.077 1/h).
-    kdel5 <- kdel3
-    kdel6 <- kdel3
+    kdel5 <- k_lymphoid_delay_exogenous
+    kdel6 <- k_lymphoid_delay_exogenous
     koff3 <- k_spleen_blood
     koff4 <- k_liver_blood
     koff5 <- k_ln_blood
@@ -263,22 +263,22 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
       k_lung_blood * t_lung + k_liver_blood * t_liver + k_ln_blood * t_ln + k_spleen_blood * t_spleen - kdeath_tcell_blood * t_blood
     # Exogenous T cells in blood, Eq. 2
     d/dt(tex_blood) <- -tex_blood *
-      ((1 - fccr7_ex) * mu12ex + (1 - fccr7_ex) * k_blood_liver + mu13ex + fccr7_ex * mu15ex + fccr7_ex * mu16ex) +
+      ((1 - fccr7_ex) * k_blood_lung_exogenous + (1 - fccr7_ex) * k_blood_liver + k_blood_spleen_exogenous + fccr7_ex * k_blood_ln_exogenous + fccr7_ex * k_blood_regln_exogenous) +
       k_lung_blood * tex_lung + k_liver_blood * tex_liver + k_ln_blood * tex_ln + k_spleen_blood * tex_spleen - kdeath_tcell_blood * tex_blood
     d/dt(t_lung) <- (1 - fccr7) * k_blood_lung * t_blood - k_lung_blood * t_lung - k_lung_ln * t_lung # Eq. 3
-    d/dt(tex_lung) <- (1 - fccr7_ex) * mu12ex * tex_blood - k_lung_blood * tex_lung - k_lung_ln * tex_lung - kdeg * tex_lung # Eq. 4
+    d/dt(tex_lung) <- (1 - fccr7_ex) * k_blood_lung_exogenous * tex_blood - k_lung_blood * tex_lung - k_lung_ln * tex_lung - kdeg * tex_lung # Eq. 4
     d/dt(t_liver) <- (1 - fccr7) * k_blood_liver * t_blood - k_liver_blood * t_liver - k_liver_ln * t_liver # Eq. 5
     d/dt(tex_liver) <- (1 - fccr7_ex) * k_blood_liver * tex_blood - k_liver_blood * tex_liver - k_liver_ln * tex_liver +
-      koff4 * tex_del_liver - kdel4 * tex_liver # Eq. 6
-    d/dt(tex_del_liver) <- kdel4 * tex_liver - koff4 * tex_del_liver # Eq. 7
+      koff4 * tex_del_liver - k_liver_delay_exogenous * tex_liver # Eq. 6
+    d/dt(tex_del_liver) <- k_liver_delay_exogenous * tex_liver - koff4 * tex_del_liver # Eq. 7
     d/dt(t_spleen) <- k_blood_spleen * t_blood - k_spleen_blood * t_spleen + vmax_pro * t_spleen / (ec50_pro + t_spleen) # Eq. 8
-    d/dt(tex_spleen) <- mu13ex * tex_blood - k_spleen_blood * tex_spleen - kdel3 * tex_spleen + koff3 * tex_del_spleen # Eq. 9
-    d/dt(tex_del_spleen) <- kdel3 * tex_spleen - koff3 * tex_del_spleen # Eq. 10
-    d/dt(tex_ln) <- fccr7_ex * mu15ex * tex_blood + k_liver_ln * tex_liver + k_lung_ln * tex_lung - k_ln_blood * tex_ln -
+    d/dt(tex_spleen) <- k_blood_spleen_exogenous * tex_blood - k_spleen_blood * tex_spleen - k_lymphoid_delay_exogenous * tex_spleen + koff3 * tex_del_spleen # Eq. 9
+    d/dt(tex_del_spleen) <- k_lymphoid_delay_exogenous * tex_spleen - koff3 * tex_del_spleen # Eq. 10
+    d/dt(tex_ln) <- fccr7_ex * k_blood_ln_exogenous * tex_blood + k_liver_ln * tex_liver + k_lung_ln * tex_lung - k_ln_blood * tex_ln -
       kdel5 * tex_ln + koff5 * tex_del_ln + k_regln_ln * tex_regln # Eq. 11
     d/dt(t_ln) <- fccr7 * k_blood_ln * t_blood + k_liver_ln * t_liver + k_lung_ln * t_lung - k_ln_blood * t_ln + k_regln_ln * t_regln # Eq. 12
     d/dt(t_regln) <- fccr7 * k_blood_regln * t_blood - k_regln_ln * t_regln # Eq. 13
-    d/dt(tex_regln) <- fccr7_ex * mu16ex * tex_blood - k_regln_ln * tex_regln - kdel6 * tex_regln +
+    d/dt(tex_regln) <- fccr7_ex * k_blood_regln_exogenous * tex_blood - k_regln_ln * tex_regln - kdel6 * tex_regln +
       koff6 * tex_del_regln # Eq. 14
     d/dt(tex_del_ln) <- kdel5 * tex_ln - koff5 * tex_del_ln # Eq. 15
     d/dt(tex_del_regln) <- kdel6 * tex_regln - koff6 * tex_del_regln # Eq. 16

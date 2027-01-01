@@ -44,9 +44,7 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     "lcarrycap",
     "lsat_cpm",
     "lsat_vcr",
-    "ltaumax",
-    "phi1max",
-    "phi2max",
+    "ldur_adapt_max",
     "satexp_vcr"
   )
 
@@ -175,9 +173,9 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     lsat_cpm <- fixed(log(0.007458099157534)); label("CPM kill saturation coefficient alpha2 (L/umol)") # code alpha_2 = 0.007458099157534; Table 1 alpha2 = 2.9507e-5
 
     # ---- Phenotypic adaptation (Supplementary S1 and S3.4).
-    phi1max <- fixed(1); label("Maximum adaptation effect on growth Phi1max (unitless)") # Table 1: Phi1max = 1; code 'R_max*(tau/gg_pr)/R_max' fixes it at 1
-    phi2max <- fixed(2); label("Maximum adaptation effect on drug kill Phi2max (unitless)") # Table 1: Phi2max = 2; code phi2_max = 2
-    ltaumax <- fixed(log(10)); label("Maximum adaptation memory period Tmax (day)") # Table 1: Tmax = 10 days; code tau_max = 10
+    emax_adapt_growth <- fixed(1); label("Maximum adaptation effect on growth Phi1max (unitless)") # Table 1: Phi1max = 1; code 'R_max*(tau/gg_pr)/R_max' fixes it at 1
+    emax_adapt_kill <- fixed(2); label("Maximum adaptation effect on drug kill Phi2max (unitless)") # Table 1: Phi2max = 2; code phi2_max = 2
+    ldur_adapt_max <- fixed(log(10)); label("Maximum adaptation memory period Tmax (day)") # Table 1: Tmax = 10 days; code tau_max = 10
     cthres <- fixed(0.01); label("Adaptation trigger on the numeric sum of VCR in ng/mL and CPM in umol/L (unitless)") # code drug_c_th = 0.01; Supplementary S3.4 'c1 + c2 > 0.01'
 
     # ---- Pharmacokinetics (Supplementary S3): clearance per m^2 times
@@ -196,7 +194,7 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
 
     kgrow_sensitive <- exp(lkgrow_sensitive)
     carrycap <- exp(lcarrycap)
-    taumax <- exp(ltaumax)
+    dur_adapt_max <- exp(ldur_adapt_max)
 
     # Growth rate of clone (i, j) = r0,0 * g_i * g_j, where g_0 = 1,
     # g_1 = fgrow_mild, g_2 = fgrow_mild * fgrow_strong; i indexes VCR
@@ -237,8 +235,8 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     # Phenotypic adaptation: phi1 divides growth and mutation, phi2 the
     # drug kill (paper Eq. 1).
     tau <- max(tau_adapt, 0)
-    phi1 <- phi1max * tau / taumax
-    phi2 <- phi2max * tau / taumax
+    phi1 <- emax_adapt_growth * tau / dur_adapt_max
+    phi2 <- emax_adapt_kill * tau / dur_adapt_max
     rp <- 1 + phi1
     rd <- 1 + phi2
 
@@ -292,7 +290,7 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     dstress <- cvcr + ccpm
     stress <- dstress > cthres
     d/dt(tau_adapt) <- (1 / 24) *
-      (stress * min(1, (taumax - tau_adapt) / 1e-4) - (1 - stress) * min(1, tau_adapt / 1e-4))
+      (stress * min(1, (dur_adapt_max - tau_adapt) / 1e-4) - (1 - stress) * min(1, tau_adapt / 1e-4))
 
     frac_sens <- cells_v0_c0 / tumor_cells
   })

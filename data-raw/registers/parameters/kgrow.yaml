@@ -337,5 +337,17 @@ former_names:
   now: probitkgrow
   models: 9
   step: short-stems
+- name: lam_c_half
+  now: kgrow_cancer_half
+  models: 3
+  step: greek-abbreviations
+- name: lam_c_mu1
+  now: kgrow_cancer_cytokine_suppressive
+  models: 3
+  step: greek-abbreviations
+- name: lam_c_mu2
+  now: kgrow_cancer_cytokine_il6_il17
+  models: 3
+  step: greek-abbreviations
 gloss: canonical growth-rate parameter
 section: Paper-named mechanistic parameters

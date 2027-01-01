@@ -183,5 +183,9 @@ former_names:
   now: vmax_nabpaclitaxel
   models: 2
   step: short-names
+- name: phimax
+  now: vmax_lnaa
+  models: 1
+  step: greek-abbreviations
 gloss: canonical bare Michaelis-Menten Vmax
 section: Bare structural PK parameters

@@ -95,8 +95,8 @@ same convention used by `Hansson_2013a` / `Hansson_2013b`).
 | `lhaz_shape = log(1.23)` | 0.207 | `haz_shape = exp(lhaz_shape)` | Paper Table 3 Survival "alpha" = 1.23 (RSE 6.9%) |
 | `cov_svegfr3_haz = 3.77` | 3.77 | `exp(cov_svegfr3_haz * bm_svegfr3)` | Paper Table 3 Survival "beta1 sVEGFR-3" = 3.77 (RSE 16%) |
 | `cov_tumbase_haz = 0.00237` | 0.00237 | `exp(cov_tumbase_haz * TUMSZ)` | Paper Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237 (RSE 28%) |
-| `llam_cens = log(0.0017 / 24 / 7)` | -11.51 | `lam_cens = exp(llam_cens)` | Paper Table 3 Survival "lambda_cens (per week)" = 0.0017 (RSE 46%); Figure 4 caption |
-| `lalfa_cens = log(1.27)` | 0.239 | `alfa_cens = exp(lalfa_cens)` | Paper Table 3 Survival "alpha_cens" = 1.27 (RSE 6.6%); Figure 4 caption rounded to 1.3 |
+| `lhaz_rate_cens = log(0.0017 / 24 / 7)` | -11.51 | `haz_rate_cens = exp(lhaz_rate_cens)` | Paper Table 3 Survival "lambda_cens (per week)" = 0.0017 (RSE 46%); Figure 4 caption |
+| `lhaz_shape_cens = log(1.27)` | 0.239 | `haz_shape_cens = exp(lhaz_shape_cens)` | Paper Table 3 Survival "alpha_cens" = 1.27 (RSE 6.6%); Figure 4 caption rounded to 1.3 |
 | No IIV reported in source | n/a | n/a | Paper Table 3 Survival column has no IIV cV(%) entries |
 | No observation-error model attached | n/a | n/a | Following `Zecchin_2016_survival` precedent; the model exposes `hazard_os` and `sur_os` as forward-simulation outputs (see Discussion) |
 

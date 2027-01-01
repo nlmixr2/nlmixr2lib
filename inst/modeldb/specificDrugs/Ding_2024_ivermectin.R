@@ -56,7 +56,7 @@ Ding_2024_ivermectin <- function() {
     "ns1_transit9",
     "ns1"
   )
-  paper_specific_parameters <- c("lkneutralization_virus", "lgam_ns1", "lkbase_ns1")
+  paper_specific_parameters <- c("lkneutralization_virus", "lkbase_ns1")
 
   covariateData <- list(
     WT = list(
@@ -275,7 +275,7 @@ Ding_2024_ivermectin <- function() {
     lktr_ns1 <- log(6.76); label("Transit rate constant of NS1 secretion KTR (1/day)") # Table 2 'KTR (1/day)' = 6.76
     lemax_ns1 <- log(1.04); label("Maximum NS1 secretion rate constant Emax,NS1 (1/day)") # Table 2 'E max,NS1' = 1.04
     let50_ns1 <- log(8.3); label("Time to half-maximal NS1 secretion ET50,NS1 (day)") # Table 2 'ET50,NS1 (days)' = 8.3
-    lgam_ns1 <- log(18.0); label("Shape factor of the NS1 secretion time course (unitless)") # Table 2 'gamma NS1' = 18.0
+    lhill_ns1 <- log(18.0); label("Shape factor of the NS1 secretion time course (unitless)") # Table 2 'gamma NS1' = 18.0
     lkbase_ns1 <- log(0.479); label("Baseline NS1 elimination rate constant kbase (1/day)") # Table 2 'k base' = 0.479
     cov_ns1igg_kb <- 0.112; label("Slope of NS1 elimination on time x (ln NS1-specific IgG - 4) (1/day^2)") # Table 2 'NS1-specific IgG on kB' = 0.112
     cov_primary_et50 <- 0.231; label("Primary-infection effect on ET50,NS1 (fraction)") # Table 2 'Primary infection on ET50,NS1 (%)' = 23.1
@@ -350,8 +350,8 @@ Ding_2024_ivermectin <- function() {
     ktr_ns1 <- exp(lktr_ns1 + etalktr_ns1)
     emax_ns1 <- exp(lemax_ns1)
     et50_ns1 <- exp(let50_ns1 + etalet50_ns1) * (1 + cov_primary_et50 * DENV_PRIMARY)
-    gam_ns1 <- exp(lgam_ns1)
-    kp_ns1 <- emax_ns1 * t^gam_ns1 / (t^gam_ns1 + et50_ns1^gam_ns1)
+    hill_ns1 <- exp(lhill_ns1)
+    kp_ns1 <- emax_ns1 * t^hill_ns1 / (t^hill_ns1 + et50_ns1^hill_ns1)
     # Elimination rises linearly with time once ln(NS1-specific IgG) exceeds 4
     kb_ns1 <- (exp(lkbase_ns1) * (1 + cov_age_kbase * (min(AGE, 20) - 20)) +
       cov_ns1igg_kb * t * max(log(ABNS1_IGG) - 4, 0)) * exp(etalkbase_ns1)

@@ -103,8 +103,6 @@ Nakada_2026_rituximab_qsp <- function() {
     "bs_tczss_s",
     "c50_il6_app",
     "c50_il6_df",
-    "gam_b",
-    "gam_pc",
     "lc50_afnb",
     "lkap_b",
     "lkap_bm",
@@ -423,9 +421,9 @@ Nakada_2026_rituximab_qsp <- function() {
     label("Transduction rate constant from naive B cells to plasmablasts (1/h)") # Table S2 (0.0278, Cyster & Allen 2019); Data S2 ktrans_AFNB = 0.027778
     ktr_gcb <- fixed(0.002)
     label("Transduction rate constant from naive B cells to germinal center B cells (1/h)") # Table S2 (0.00200, Lee 2022); Data S2 ktrans_GCB = 0.002
-    gam_b <- fixed(0.2)
+    pow_feedback_b_cell <- fixed(0.2)
     label("Feedback exponent for CD20+ B cell homeostasis (unitless)") # Table S2 (0.2, manually calibrated); Data S2 gam_B = gam_MB = 0.2
-    gam_pc <- fixed(1.0)
+    pow_feedback_plasma_cell <- fixed(1.0)
     label("Feedback exponent for plasma cell homeostasis (unitless)") # Table S2 (1, assumed); Data S2 gam_PC = 1.0
     lc50_afnb <- log(1.5314)
     label("Half-maximal log-fold change in naive B cell feedback on plasmablasts (unitless)") # Table S3 Step 5b (1.53, CV 1.0%); Data S2 C50_AFNB = 1.5314
@@ -677,7 +675,7 @@ Nakada_2026_rituximab_qsp <- function() {
     # 8. B cell differentiation & CD20-RTX complex ODEs (Supp S2 Eqs. 18-65; Data S2)
     # ---------------------------------------------------------------------
     # Bone marrow early B cell lineage (ProB -> PreB -> IB -> TB1 -> TB2 -> NB)
-    d/dt(b_prob_bm) <- kin_b * (1.0 / af_b)^gam_b -
+    d/dt(b_prob_bm) <- kin_b * (1.0 / af_b)^pow_feedback_b_cell -
       (ckdf * (1.0 + eff_gc_bm_df) + kap_b * e_gc_bm) * b_prob_bm / kp_bone_marrow_b_cell
 
     d/dt(b_preb_bm) <- beta1 * ckdf * (1.0 + eff_gc_bm_df) * b_prob_bm / kp_bone_marrow_b_cell -
@@ -727,7 +725,7 @@ Nakada_2026_rituximab_qsp <- function() {
       (koff_rtx + kelm_rtx) * rc_nb_s
 
     # Germinal center (GCB) and naive B cell transduction compartments
-    d/dt(af_gcb1) <- ktr_gcb * ((b_nb_s / bs_nb_s) * (1.0 + eff_gc_pe_gcb) * (1.0 / af_pc)^gam_pc - af_gcb1)
+    d/dt(af_gcb1) <- ktr_gcb * ((b_nb_s / bs_nb_s) * (1.0 + eff_gc_pe_gcb) * (1.0 / af_pc)^pow_feedback_plasma_cell - af_gcb1)
     d/dt(af_gcb2) <- ktr_gcb * (af_gcb1 - af_gcb2)
     d/dt(af_nb) <- ktr_afnb * (b_nb_s / bs_nb_s - af_nb)
 
@@ -736,7 +734,7 @@ Nakada_2026_rituximab_qsp <- function() {
     # instead of MB_slo in the kon binding term, so SLO MB complex formation is
     # identically zero in the authors' fitted SimBiology model (reproducing Fig. 3D);
     # the dead rc_mb_slo state is therefore omitted here (see vignette Errata).
-    d/dt(b_mb_slo) <- kin_mb * af_gcb2^gam_b * eff_il6_df * (1.0 / af_mb)^gam_b +
+    d/dt(b_mb_slo) <- kin_mb * af_gcb2^pow_feedback_b_cell * eff_il6_df * (1.0 / af_mb)^pow_feedback_b_cell +
       k_migration_b_cell * (b_mb_s * vsys / vslo - b_mb_slo / kp_secondary_lymphoid_organ_b_cell) -
       kap_slo * e_rtx_slo * e_gc_slo * b_mb_slo / kp_secondary_lymphoid_organ_b_cell
 

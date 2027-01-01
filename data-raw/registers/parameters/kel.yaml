@@ -243,5 +243,17 @@ former_names:
   now: kel_fecal_lipid
   models: 1
   step: not-absorption
+- name: del_cddp
+  now: kel_cddp
+  models: 3
+  step: greek-abbreviations
+- name: del_dox
+  now: kel_dox
+  models: 3
+  step: greek-abbreviations
+- name: del_mtx
+  now: kel_mtx
+  models: 3
+  step: greek-abbreviations
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

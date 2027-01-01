@@ -53,51 +53,17 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     "cddp"
   )
   paper_specific_parameters <- c(
-    "lam_m_ig",
-    "lam_m_mu1",
-    "lam_th_m",
-    "lam_th_d",
-    "lam_tr_mu1",
-    "lam_tc_th",
-    "lam_tc_m",
-    "lam_tc_d",
-    "lam_d_c",
-    "lam_d_h",
-    "lam_c_half",
-    "lam_c_mu1",
-    "lam_c_mu2",
-    "lam_ig_th",
-    "lam_ig_tc",
-    "lam_mu1_th",
-    "lam_mu1_m",
-    "lam_mu1_c",
-    "lam_mu2_th",
-    "lam_mu2_m",
-    "lam_mu2_c",
-    "lam_h_m",
-    "lam_h_d",
-    "lam_h_n",
-    "del_mn",
-    "del_m",
-    "del_tn",
-    "del_th_tr",
-    "del_th_mu1",
-    "del_th",
-    "del_tr",
-    "del_tc_tr",
-    "del_tc_mu1",
-    "del_tc",
-    "del_dn",
-    "del_d_c",
-    "del_d",
-    "del_c_tc",
-    "del_c_ig",
-    "del_c",
-    "del_n",
-    "del_ig",
-    "del_mu1",
-    "del_mu2",
-    "del_h",
+    "ksec_ifng_tcell_helper",
+    "ksec_ifng_tcell_cytotoxic",
+    "ksec_cytokine_suppressive_tcell_helper",
+    "ksec_cytokine_suppressive_macrophage",
+    "ksec_cytokine_suppressive_cancer",
+    "ksec_cytokine_il6_il17_tcell_helper",
+    "ksec_cytokine_il6_il17_macrophage",
+    "ksec_cytokine_il6_il17_cancer",
+    "ksec_hmgb1_macrophage",
+    "ksec_hmgb1_dendritic",
+    "ksec_hmgb1_necrotic",
     "ratio_m_mn",
     "ratio_th_tn",
     "ratio_tr_tn",
@@ -108,11 +74,7 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     "cell_cycle_h",
     "k_cancer",
     "k_immune",
-    "del_c_tc_cddp",
     "f_necrotic_chemo",
-    "del_mtx",
-    "del_dox",
-    "del_cddp",
     "mn_ss",
     "ss_macrophage_mature",
     "tn_ss",
@@ -246,53 +208,53 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     # Derived from steady-state system in qspmodel.py::OS_QSP_Functions.SS_system
     # using input/TARGET_steady_states.csv and input/TARGET_avg_by_cluster.csv.
     # ==========================================================================
-    lam_m_ig <- fixed(0.0008423365626); label("Non-dimensional macrophage activation rate by IFN-gamma, lam_bar_MIg (1/day)") # qspmodel.py par[0], Cluster 2
-    lam_m_mu1 <- fixed(0.01415766344); label("Non-dimensional macrophage activation rate by mu1, lam_bar_Mmu1 (1/day)") # qspmodel.py par[1], Cluster 2
-    lam_th_m <- fixed(0.01926978325); label("Non-dimensional Th activation rate by macrophages, lam_bar_ThM (1/day)") # qspmodel.py par[2], Cluster 2
-    lam_th_d <- fixed(7.377818189); label("Non-dimensional Th activation rate by dendritic cells, lam_bar_ThD (1/day)") # qspmodel.py par[3], Cluster 2
-    lam_tr_mu1 <- fixed(      0.063); label("Non-dimensional Treg activation rate by mu1, lam_bar_Trmu1 (1/day)") # qspmodel.py par[4], Cluster 2
-    lam_tc_th <- fixed(2.384643267); label("Non-dimensional Tc activation rate by Th, lam_bar_TcTh (1/day)") # qspmodel.py par[5], Cluster 2
-    lam_tc_m <- fixed(1.226269315); label("Non-dimensional Tc activation rate by macrophages, lam_bar_TcM (1/day)") # qspmodel.py par[6], Cluster 2
-    lam_tc_d <- fixed(9.390029916); label("Non-dimensional Tc activation rate by dendritic cells, lam_bar_TcD (1/day)") # qspmodel.py par[7], Cluster 2
-    lam_d_c <- fixed(0.4894207671); label("Non-dimensional dendritic cell activation rate by cancer cells, lam_bar_DC (1/day)") # qspmodel.py par[8], Cluster 2
-    lam_d_h <- fixed(0.4262143511); label("Non-dimensional dendritic cell activation rate by HMGB1, lam_bar_DH (1/day)") # qspmodel.py par[9], Cluster 2
-    lam_c_half <- fixed(    0.01662); label("Half of intrinsic cancer cell proliferation rate, par[10] (1/day)") # qspmodel.py par[10] = 0.01662 (multiplied by 2 in ODE)
-    lam_c_mu1 <- fixed(0.0003591034582); label("Non-dimensional cancer proliferation promotion by mu1, lam_bar_Cmu1 (1/day)") # qspmodel.py par[11], Cluster 2
-    lam_c_mu2 <- fixed(0.0006320730262); label("Non-dimensional cancer proliferation promotion by mu2, lam_bar_Cmu2 (1/day)") # qspmodel.py par[12], Cluster 2
-    lam_ig_th <- fixed(11.94556662); label("Non-dimensional IFN-gamma secretion rate by Th, lam_bar_IgTh (1/day)") # qspmodel.py par[13], Cluster 2
-    lam_ig_tc <- fixed(21.32443338); label("Non-dimensional IFN-gamma secretion rate by Tc, lam_bar_IgTc (1/day)") # qspmodel.py par[14], Cluster 2
-    lam_mu1_th <- fixed(114.9058301); label("Non-dimensional mu1 secretion rate by Th, lam_bar_mu1Th (1/day)") # qspmodel.py par[15], Cluster 2
-    lam_mu1_m <- fixed(118.1774193); label("Non-dimensional mu1 secretion rate by macrophages, lam_bar_mu1M (1/day)") # qspmodel.py par[16], Cluster 2
-    lam_mu1_c <- fixed(254.3967505); label("Non-dimensional mu1 secretion rate by cancer cells, lam_bar_mu1C (1/day)") # qspmodel.py par[17], Cluster 2
-    lam_mu2_th <- fixed(0.6880555272); label("Non-dimensional mu2 secretion rate by Th, lam_bar_mu2Th (1/day)") # qspmodel.py par[18], Cluster 2
-    lam_mu2_m <- fixed(1.415291573); label("Non-dimensional mu2 secretion rate by macrophages, lam_bar_mu2M (1/day)") # qspmodel.py par[19], Cluster 2
-    lam_mu2_c <- fixed(  3.0466529); label("Non-dimensional mu2 secretion rate by cancer cells, lam_bar_mu2C (1/day)") # qspmodel.py par[20], Cluster 2
-    lam_h_m <- fixed(5.835506477); label("Non-dimensional HMGB1 secretion rate by macrophages, lam_bar_HM (1/day)") # qspmodel.py par[21], Cluster 2
-    lam_h_d <- fixed(5.585598094); label("Non-dimensional HMGB1 secretion rate by dendritic cells, lam_bar_HD (1/day)") # qspmodel.py par[22], Cluster 2
-    lam_h_n <- fixed(47.27889543); label("Non-dimensional HMGB1 release rate by necrotic cells, lam_bar_HN (1/day)") # qspmodel.py par[23], Cluster 2
+    kact_macrophage_ifng <- fixed(0.0008423365626); label("Non-dimensional macrophage activation rate by IFN-gamma, lam_bar_MIg (1/day)") # qspmodel.py par[0], Cluster 2
+    kact_macrophage_cytokine_suppressive <- fixed(0.01415766344); label("Non-dimensional macrophage activation rate by mu1, lam_bar_Mmu1 (1/day)") # qspmodel.py par[1], Cluster 2
+    kact_tcell_helper_macrophage <- fixed(0.01926978325); label("Non-dimensional Th activation rate by macrophages, lam_bar_ThM (1/day)") # qspmodel.py par[2], Cluster 2
+    kact_tcell_helper_dendritic <- fixed(7.377818189); label("Non-dimensional Th activation rate by dendritic cells, lam_bar_ThD (1/day)") # qspmodel.py par[3], Cluster 2
+    kact_treg_cytokine_suppressive <- fixed(      0.063); label("Non-dimensional Treg activation rate by mu1, lam_bar_Trmu1 (1/day)") # qspmodel.py par[4], Cluster 2
+    kact_tcell_cytotoxic_tcell_helper <- fixed(2.384643267); label("Non-dimensional Tc activation rate by Th, lam_bar_TcTh (1/day)") # qspmodel.py par[5], Cluster 2
+    kact_tcell_cytotoxic_macrophage <- fixed(1.226269315); label("Non-dimensional Tc activation rate by macrophages, lam_bar_TcM (1/day)") # qspmodel.py par[6], Cluster 2
+    kact_tcell_cytotoxic_dendritic <- fixed(9.390029916); label("Non-dimensional Tc activation rate by dendritic cells, lam_bar_TcD (1/day)") # qspmodel.py par[7], Cluster 2
+    kact_dendritic_cancer <- fixed(0.4894207671); label("Non-dimensional dendritic cell activation rate by cancer cells, lam_bar_DC (1/day)") # qspmodel.py par[8], Cluster 2
+    kact_dendritic_hmgb1 <- fixed(0.4262143511); label("Non-dimensional dendritic cell activation rate by HMGB1, lam_bar_DH (1/day)") # qspmodel.py par[9], Cluster 2
+    kgrow_cancer_half <- fixed(    0.01662); label("Half of intrinsic cancer cell proliferation rate, par[10] (1/day)") # qspmodel.py par[10] = 0.01662 (multiplied by 2 in ODE)
+    kgrow_cancer_cytokine_suppressive <- fixed(0.0003591034582); label("Non-dimensional cancer proliferation promotion by mu1, lam_bar_Cmu1 (1/day)") # qspmodel.py par[11], Cluster 2
+    kgrow_cancer_cytokine_il6_il17 <- fixed(0.0006320730262); label("Non-dimensional cancer proliferation promotion by mu2, lam_bar_Cmu2 (1/day)") # qspmodel.py par[12], Cluster 2
+    ksec_ifng_tcell_helper <- fixed(11.94556662); label("Non-dimensional IFN-gamma secretion rate by Th, lam_bar_IgTh (1/day)") # qspmodel.py par[13], Cluster 2
+    ksec_ifng_tcell_cytotoxic <- fixed(21.32443338); label("Non-dimensional IFN-gamma secretion rate by Tc, lam_bar_IgTc (1/day)") # qspmodel.py par[14], Cluster 2
+    ksec_cytokine_suppressive_tcell_helper <- fixed(114.9058301); label("Non-dimensional mu1 secretion rate by Th, lam_bar_mu1Th (1/day)") # qspmodel.py par[15], Cluster 2
+    ksec_cytokine_suppressive_macrophage <- fixed(118.1774193); label("Non-dimensional mu1 secretion rate by macrophages, lam_bar_mu1M (1/day)") # qspmodel.py par[16], Cluster 2
+    ksec_cytokine_suppressive_cancer <- fixed(254.3967505); label("Non-dimensional mu1 secretion rate by cancer cells, lam_bar_mu1C (1/day)") # qspmodel.py par[17], Cluster 2
+    ksec_cytokine_il6_il17_tcell_helper <- fixed(0.6880555272); label("Non-dimensional mu2 secretion rate by Th, lam_bar_mu2Th (1/day)") # qspmodel.py par[18], Cluster 2
+    ksec_cytokine_il6_il17_macrophage <- fixed(1.415291573); label("Non-dimensional mu2 secretion rate by macrophages, lam_bar_mu2M (1/day)") # qspmodel.py par[19], Cluster 2
+    ksec_cytokine_il6_il17_cancer <- fixed(  3.0466529); label("Non-dimensional mu2 secretion rate by cancer cells, lam_bar_mu2C (1/day)") # qspmodel.py par[20], Cluster 2
+    ksec_hmgb1_macrophage <- fixed(5.835506477); label("Non-dimensional HMGB1 secretion rate by macrophages, lam_bar_HM (1/day)") # qspmodel.py par[21], Cluster 2
+    ksec_hmgb1_dendritic <- fixed(5.585598094); label("Non-dimensional HMGB1 secretion rate by dendritic cells, lam_bar_HD (1/day)") # qspmodel.py par[22], Cluster 2
+    ksec_hmgb1_necrotic <- fixed(47.27889543); label("Non-dimensional HMGB1 release rate by necrotic cells, lam_bar_HN (1/day)") # qspmodel.py par[23], Cluster 2
 
     # Literature death/decay rates and non-dimensional inhibition rates
-    del_mn <- fixed(      0.693); label("Natural death rate of naive macrophages, delta_MN (1/day)") # qspmodel.py globvals[0] = 0.693
-    del_m <- fixed(      0.015); label("Natural death rate of mature macrophages, delta_M (1/day)") # qspmodel.py globvals[1] = 0.015
-    del_tn <- fixed(    0.00042); label("Natural death rate of naive T cells, delta_TN (1/day)") # qspmodel.py globvals[2] = 0.00042
-    del_th_tr <- fixed(3.173168654); label("Non-dimensional Th inhibition rate by Treg, delta_bar_ThTr (1/day)") # qspmodel.py par[27], Cluster 2
-    del_th_mu1 <- fixed(3.992919318); label("Non-dimensional Th inhibition rate by mu1, delta_bar_Thmu1 (1/day)") # qspmodel.py par[28], Cluster 2
-    del_th <- fixed(      0.231); label("Natural death rate of helper T cells, delta_Th (1/day)") # qspmodel.py globvals[3] = 0.231
-    del_tr <- fixed(      0.063); label("Natural death rate of regulatory T cells, delta_Tr (1/day)") # qspmodel.py globvals[4] = 0.063
-    del_tc_tr <- fixed(5.577084302); label("Non-dimensional Tc inhibition rate by Treg, delta_bar_TcTr (1/day)") # qspmodel.py par[31], Cluster 2
-    del_tc_mu1 <- fixed(7.017858196); label("Non-dimensional Tc inhibition rate by mu1, delta_bar_Tcmu1 (1/day)") # qspmodel.py par[32], Cluster 2
-    del_tc <- fixed(      0.406); label("Natural death rate of cytotoxic cells, delta_Tc (1/day)") # qspmodel.py globvals[5] = 0.406
-    del_dn <- fixed(      1.664); label("Natural death rate of naive dendritic cells, delta_DN (1/day)") # qspmodel.py globvals[6] = 1.664
-    del_d_c <- fixed(0.6386351182); label("Non-dimensional dendritic cell death rate induced by cancer cells, delta_bar_DC (1/day)") # qspmodel.py par[35], Cluster 2
-    del_d <- fixed(      0.277); label("Natural death rate of activated dendritic cells, delta_D (1/day)") # qspmodel.py globvals[7] = 0.277
-    del_c_tc <- fixed(0.009657389749); label("Non-dimensional cancer killing rate by cytotoxic cells, delta_bar_CTc (1/day)") # qspmodel.py par[37], Cluster 2
-    del_c_ig <- fixed(0.006419198663); label("Non-dimensional cancer killing rate by IFN-gamma, delta_bar_CIg (1/day)") # qspmodel.py par[38], Cluster 2
-    del_c <- fixed(0.00103899983); label("Natural death rate of cancer cells, delta_C (1/day)") # qspmodel.py par[39], Cluster 2
-    del_n <- fixed(0.4835960906); label("Clearance rate of necrotic cells, delta_N (1/day)") # qspmodel.py par[40], Cluster 2
-    del_ig <- fixed(      33.27); label("Decay rate of IFN-gamma, delta_Ig (1/day)") # qspmodel.py globvals[8] = 33.27
-    del_mu1 <- fixed(     487.48); label("Decay rate of cytokine group mu1, delta_mu1 (1/day)") # qspmodel.py globvals[9] = 487.48
-    del_mu2 <- fixed(       5.15); label("Decay rate of cytokine group mu2, delta_mu2 (1/day)") # qspmodel.py globvals[10] = 5.15
-    del_h <- fixed(       58.7); label("Decay rate of HMGB1, delta_H (1/day)") # qspmodel.py globvals[11] = 58.7
+    kdeath_macrophage_naive <- fixed(      0.693); label("Natural death rate of naive macrophages, delta_MN (1/day)") # qspmodel.py globvals[0] = 0.693
+    kdeath_macrophage <- fixed(      0.015); label("Natural death rate of mature macrophages, delta_M (1/day)") # qspmodel.py globvals[1] = 0.015
+    kdeath_tcell_naive <- fixed(    0.00042); label("Natural death rate of naive T cells, delta_TN (1/day)") # qspmodel.py globvals[2] = 0.00042
+    kdeath_tcell_helper_treg <- fixed(3.173168654); label("Non-dimensional Th inhibition rate by Treg, delta_bar_ThTr (1/day)") # qspmodel.py par[27], Cluster 2
+    kdeath_tcell_helper_cytokine_suppressive <- fixed(3.992919318); label("Non-dimensional Th inhibition rate by mu1, delta_bar_Thmu1 (1/day)") # qspmodel.py par[28], Cluster 2
+    kdeath_tcell_helper <- fixed(      0.231); label("Natural death rate of helper T cells, delta_Th (1/day)") # qspmodel.py globvals[3] = 0.231
+    kdeath_treg <- fixed(      0.063); label("Natural death rate of regulatory T cells, delta_Tr (1/day)") # qspmodel.py globvals[4] = 0.063
+    kdeath_tcell_cytotoxic_treg <- fixed(5.577084302); label("Non-dimensional Tc inhibition rate by Treg, delta_bar_TcTr (1/day)") # qspmodel.py par[31], Cluster 2
+    kdeath_tcell_cytotoxic_cytokine_suppressive <- fixed(7.017858196); label("Non-dimensional Tc inhibition rate by mu1, delta_bar_Tcmu1 (1/day)") # qspmodel.py par[32], Cluster 2
+    kdeath_tcell_cytotoxic <- fixed(      0.406); label("Natural death rate of cytotoxic cells, delta_Tc (1/day)") # qspmodel.py globvals[5] = 0.406
+    kdeath_dendritic_naive <- fixed(      1.664); label("Natural death rate of naive dendritic cells, delta_DN (1/day)") # qspmodel.py globvals[6] = 1.664
+    kdeath_dendritic_cancer <- fixed(0.6386351182); label("Non-dimensional dendritic cell death rate induced by cancer cells, delta_bar_DC (1/day)") # qspmodel.py par[35], Cluster 2
+    kdeath_dendritic <- fixed(      0.277); label("Natural death rate of activated dendritic cells, delta_D (1/day)") # qspmodel.py globvals[7] = 0.277
+    kkill_cancer_tcell_cytotoxic <- fixed(0.009657389749); label("Non-dimensional cancer killing rate by cytotoxic cells, delta_bar_CTc (1/day)") # qspmodel.py par[37], Cluster 2
+    kkill_cancer_ifng <- fixed(0.006419198663); label("Non-dimensional cancer killing rate by IFN-gamma, delta_bar_CIg (1/day)") # qspmodel.py par[38], Cluster 2
+    kdeath_cancer <- fixed(0.00103899983); label("Natural death rate of cancer cells, delta_C (1/day)") # qspmodel.py par[39], Cluster 2
+    kdeg_necrotic <- fixed(0.4835960906); label("Clearance rate of necrotic cells, delta_N (1/day)") # qspmodel.py par[40], Cluster 2
+    kdeg_ifng <- fixed(      33.27); label("Decay rate of IFN-gamma, delta_Ig (1/day)") # qspmodel.py globvals[8] = 33.27
+    kdeg_cytokine_suppressive <- fixed(     487.48); label("Decay rate of cytokine group mu1, delta_mu1 (1/day)") # qspmodel.py globvals[9] = 487.48
+    kdeg_cytokine_il6_il17 <- fixed(       5.15); label("Decay rate of cytokine group mu2, delta_mu2 (1/day)") # qspmodel.py globvals[10] = 5.15
+    kdeg_hmgb1 <- fixed(       58.7); label("Decay rate of HMGB1, delta_H (1/day)") # qspmodel.py globvals[11] = 58.7
 
     # Naive-cell influx, carrying capacity, and steady-state stoichiometric ratios
     kprod_macrophage_naive <- fixed(0.7015081747); label("Non-dimensional influx rate of naive macrophages, A_bar_MN (1/day)") # qspmodel.py par[45], Cluster 2
@@ -320,11 +282,11 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     slope_effect_cddp_cancer <- fixed(0.1467); label("Cisplatin efficacy coefficient on cancer cells, beta_3C; 0.0133 if CDDP-resistant (L/mg)") # Table 2 (sensitive 0.1467); chemo_resistant_dynamics.ipynb (CDDP-R 0.0133)
     k_cancer <- fixed(0.9); label("Chemotherapy-induced cancer cell death rate, K_C (1/day)") # Table 2: K_C = 0.9 /day
     k_immune <- fixed(0.6); label("Chemotherapy-induced immune cell death rate, K_MN..K_D (1/day)") # Table 2: K_MN..K_D = 0.6 /day
-    del_c_tc_cddp <- fixed(1); label("Cisplatin enhancement factor for cytotoxic cancer killing, delta_CTcA3; assumed (unitless)") # Table 2 & Section 2.3: delta_CTcA3 = 1 (assumed)
+    emax_cddp_kkill_cancer <- fixed(1); label("Cisplatin enhancement factor for cytotoxic cancer killing, delta_CTcA3; assumed (unitless)") # Table 2 & Section 2.3: delta_CTcA3 = 1 (assumed)
     f_necrotic_chemo <- fixed(0.8); label("Fraction of chemo-killed cancer cells becoming necrotic, alpha_NCA; assumed (fraction)") # Table 2 & Section 2.3: alpha_NCA = 0.8 (assumed)
-    del_mtx <- fixed(1.4466); label("Methotrexate elimination rate constant, delta_A1 (1/day)") # Table 2 & Eq. (34): half-life 11.5 h -> 1.4466 /day
-    del_dox <- fixed(8.3178); label("Doxorubicin elimination rate constant, delta_A2 (1/day)") # Table 2 & Eq. (34): half-life 2 h -> 8.3178 /day
-    del_cddp <- fixed(39.9253); label("Cisplatin elimination rate constant, delta_A3 (1/day)") # Table 2 & Eq. (34): half-life 25 min -> 39.9253 /day
+    kel_mtx <- fixed(1.4466); label("Methotrexate elimination rate constant, delta_A1 (1/day)") # Table 2 & Eq. (34): half-life 11.5 h -> 1.4466 /day
+    kel_dox <- fixed(8.3178); label("Doxorubicin elimination rate constant, delta_A2 (1/day)") # Table 2 & Eq. (34): half-life 2 h -> 8.3178 /day
+    kel_cddp <- fixed(39.9253); label("Cisplatin elimination rate constant, delta_A3 (1/day)") # Table 2 & Eq. (34): half-life 25 min -> 39.9253 /day
 
     # ==========================================================================
     # Dimensional steady-state scaling constants X_inf (Cluster 2)
@@ -371,50 +333,50 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     kill_cancer <- k_cancer * (eff_mtx_c + eff_dox_c + eff_cddp_c)
 
     # Drug-free plus cisplatin-enhanced cytotoxic cancer-cell killing (Eqs. A26-A27)
-    nat_cancer_kill <- del_c + del_c_tc * (1 + del_c_tc_cddp * eff_cddp_c) * tc_bar + del_c_ig * ifng_bar
+    nat_cancer_kill <- kdeath_cancer + kkill_cancer_tcell_cytotoxic * (1 + emax_cddp_kkill_cancer * eff_cddp_c) * tc_bar + kkill_cancer_ifng * ifng_bar
 
     # Non-dimensional ODEs for immune cells, cancer cells, necrotic cells, cytokines
     # (Appendix A Eqs. A18-A27 and chemo_qspmodel.py)
-    d/dt(mn_bar) <- kprod_macrophage_naive - del_mn * mn_bar -
-      ratio_m_mn * mn_bar * (lam_m_ig * ifng_bar + lam_m_mu1 * mu1_bar) -
+    d/dt(mn_bar) <- kprod_macrophage_naive - kdeath_macrophage_naive * mn_bar -
+      ratio_m_mn * mn_bar * (kact_macrophage_ifng * ifng_bar + kact_macrophage_cytokine_suppressive * mu1_bar) -
       kill_immune * mn_bar
-    d/dt(m_bar) <- mn_bar * (lam_m_ig * ifng_bar + lam_m_mu1 * mu1_bar) -
-      del_m * m_bar - kill_immune * m_bar
-    d/dt(tn_bar) <- kprod_tcell_naive - del_tn * tn_bar -
-      ratio_th_tn * tn_bar * (lam_th_m * m_bar + lam_th_d * d_bar) -
-      ratio_tc_tn * tn_bar * (lam_tc_m * m_bar + lam_tc_th * th_bar + lam_tc_d * d_bar) -
-      ratio_tr_tn * lam_tr_mu1 * tn_bar * mu1_bar -
+    d/dt(m_bar) <- mn_bar * (kact_macrophage_ifng * ifng_bar + kact_macrophage_cytokine_suppressive * mu1_bar) -
+      kdeath_macrophage * m_bar - kill_immune * m_bar
+    d/dt(tn_bar) <- kprod_tcell_naive - kdeath_tcell_naive * tn_bar -
+      ratio_th_tn * tn_bar * (kact_tcell_helper_macrophage * m_bar + kact_tcell_helper_dendritic * d_bar) -
+      ratio_tc_tn * tn_bar * (kact_tcell_cytotoxic_macrophage * m_bar + kact_tcell_cytotoxic_tcell_helper * th_bar + kact_tcell_cytotoxic_dendritic * d_bar) -
+      ratio_tr_tn * kact_treg_cytokine_suppressive * tn_bar * mu1_bar -
       kill_immune * tn_bar
-    d/dt(th_bar) <- tn_bar * (lam_th_m * m_bar + lam_th_d * d_bar) -
-      th_bar * (del_th + del_th_tr * tr_bar + del_th_mu1 * mu1_bar) -
+    d/dt(th_bar) <- tn_bar * (kact_tcell_helper_macrophage * m_bar + kact_tcell_helper_dendritic * d_bar) -
+      th_bar * (kdeath_tcell_helper + kdeath_tcell_helper_treg * tr_bar + kdeath_tcell_helper_cytokine_suppressive * mu1_bar) -
       kill_immune * th_bar
-    d/dt(tr_bar) <- lam_tr_mu1 * tn_bar * mu1_bar - del_tr * tr_bar -
+    d/dt(tr_bar) <- kact_treg_cytokine_suppressive * tn_bar * mu1_bar - kdeath_treg * tr_bar -
       kill_immune * tr_bar
-    d/dt(tc_bar) <- tn_bar * (lam_tc_m * m_bar + lam_tc_th * th_bar + lam_tc_d * d_bar) -
-      tc_bar * (del_tc + del_tc_tr * tr_bar + del_tc_mu1 * mu1_bar) -
+    d/dt(tc_bar) <- tn_bar * (kact_tcell_cytotoxic_macrophage * m_bar + kact_tcell_cytotoxic_tcell_helper * th_bar + kact_tcell_cytotoxic_dendritic * d_bar) -
+      tc_bar * (kdeath_tcell_cytotoxic + kdeath_tcell_cytotoxic_treg * tr_bar + kdeath_tcell_cytotoxic_cytokine_suppressive * mu1_bar) -
       kill_immune * tc_bar
-    d/dt(dn_bar) <- kprod_dendritic_naive - del_dn * dn_bar -
-      ratio_d_dn * dn_bar * (lam_d_c * cancer_bar + lam_d_h * hmgb1_bar) -
+    d/dt(dn_bar) <- kprod_dendritic_naive - kdeath_dendritic_naive * dn_bar -
+      ratio_d_dn * dn_bar * (kact_dendritic_cancer * cancer_bar + kact_dendritic_hmgb1 * hmgb1_bar) -
       kill_immune * dn_bar
-    d/dt(d_bar) <- dn_bar * (lam_d_c * cancer_bar + lam_d_h * hmgb1_bar) -
-      d_bar * (del_d + del_d_c * cancer_bar) - kill_immune * d_bar
+    d/dt(d_bar) <- dn_bar * (kact_dendritic_cancer * cancer_bar + kact_dendritic_hmgb1 * hmgb1_bar) -
+      d_bar * (kdeath_dendritic + kdeath_dendritic_cancer * cancer_bar) - kill_immune * d_bar
     d/dt(cancer_bar) <- cancer_bar * (1 - cancer_bar / c0_bar) *
-      (2 * lam_c_half + lam_c_mu1 * mu1_bar + lam_c_mu2 * mu2_bar) -
+      (2 * kgrow_cancer_half + kgrow_cancer_cytokine_suppressive * mu1_bar + kgrow_cancer_cytokine_il6_il17 * mu2_bar) -
       nat_cancer_kill * cancer_bar - kill_cancer * cancer_bar
     d/dt(necrotic_bar) <- sf_necrotic_natural_bar * nat_cancer_kill * cancer_bar +
-      alpha_nca_bar * kill_cancer * cancer_bar - del_n * necrotic_bar
-    d/dt(ifng_bar) <- lam_ig_th * th_bar + lam_ig_tc * tc_bar - del_ig * ifng_bar
-    d/dt(mu1_bar) <- lam_mu1_th * th_bar + lam_mu1_m * m_bar +
-      lam_mu1_c * cancer_bar - del_mu1 * mu1_bar
-    d/dt(mu2_bar) <- lam_mu2_th * th_bar + lam_mu2_m * m_bar +
-      lam_mu2_c * cancer_bar - del_mu2 * mu2_bar
-    d/dt(hmgb1_bar) <- lam_h_m * m_bar + lam_h_d * d_bar +
-      lam_h_n * necrotic_bar - del_h * hmgb1_bar
+      alpha_nca_bar * kill_cancer * cancer_bar - kdeg_necrotic * necrotic_bar
+    d/dt(ifng_bar) <- ksec_ifng_tcell_helper * th_bar + ksec_ifng_tcell_cytotoxic * tc_bar - kdeg_ifng * ifng_bar
+    d/dt(mu1_bar) <- ksec_cytokine_suppressive_tcell_helper * th_bar + ksec_cytokine_suppressive_macrophage * m_bar +
+      ksec_cytokine_suppressive_cancer * cancer_bar - kdeg_cytokine_suppressive * mu1_bar
+    d/dt(mu2_bar) <- ksec_cytokine_il6_il17_tcell_helper * th_bar + ksec_cytokine_il6_il17_macrophage * m_bar +
+      ksec_cytokine_il6_il17_cancer * cancer_bar - kdeg_cytokine_il6_il17 * mu2_bar
+    d/dt(hmgb1_bar) <- ksec_hmgb1_macrophage * m_bar + ksec_hmgb1_dendritic * d_bar +
+      ksec_hmgb1_necrotic * necrotic_bar - kdeg_hmgb1 * hmgb1_bar
 
     # One-compartment IV drug disposition (Eqs. 25-27; IV infusions entered via events)
-    d/dt(mtx) <- -del_mtx * mtx
-    d/dt(dox) <- -del_dox * dox
-    d/dt(cddp) <- -del_cddp * cddp
+    d/dt(mtx) <- -kel_mtx * mtx
+    d/dt(dox) <- -kel_dox * dox
+    d/dt(cddp) <- -kel_cddp * cddp
 
     # Default initial conditions: untreated large-tumor steady state (X_bar = 1)
     mn_bar(0) <- 1

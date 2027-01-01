@@ -161,5 +161,13 @@ former_names:
   now: limax_supplement
   models: 1
   step: short-names
+- name: lgam_e
+  now: lemax_kill_cd8
+  models: 3
+  step: greek-abbreviations
+- name: lgam_k
+  now: lemax_kill_nk
+  models: 3
+  step: greek-abbreviations
 gloss: canonical log-transformed maximal drug-effect increment
 section: Paper-named mechanistic parameters

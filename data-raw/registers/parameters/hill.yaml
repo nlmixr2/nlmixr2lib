@@ -540,5 +540,41 @@ former_names:
   now: hill_pow_wt_cl
   models: 1
   step: partners
+- name: gam_cmx_oc
+  now: hill_cmx_oc
+  models: 1
+  step: greek-abbreviations
+- name: gam_exp
+  now: hill_expansion
+  models: 1
+  step: greek-abbreviations
+- name: gam_kill
+  now: hill_kill
+  models: 1
+  step: greek-abbreviations
+- name: gam_tgf_oc
+  now: hill_tgf_oc
+  models: 1
+  step: greek-abbreviations
+- name: gam_tgf_rob
+  now: hill_tgf_rob
+  models: 1
+  step: greek-abbreviations
+- name: lgam_insulin
+  now: lhill_loss_insulin
+  models: 1
+  step: greek-abbreviations
+- name: lgam_nefa
+  now: lhill_loss_nefa
+  models: 2
+  step: greek-abbreviations
+- name: lgam_ns1
+  now: lhill_ns1
+  models: 1
+  step: greek-abbreviations
+- name: lgam_obese
+  now: lhill_obese
+  models: 1
+  step: greek-abbreviations
 gloss: canonical Hill / sigmoid-shape coefficient
 section: Paper-named mechanistic parameters

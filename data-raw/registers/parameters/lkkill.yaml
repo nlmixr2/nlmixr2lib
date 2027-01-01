@@ -428,6 +428,14 @@ former_names:
   now: lkkill_psa
   models: 1
   step: short-stems
+- name: del_c_ig
+  now: kkill_cancer_ifng
+  models: 3
+  step: greek-abbreviations
+- name: del_c_tc
+  now: kkill_cancer_tcell_cytotoxic
+  models: 3
+  step: greek-abbreviations
 gloss: canonical log-transformed maximal drug-induced kill rate of a tumour or cell
   state
 section: Paper-named mechanistic parameters

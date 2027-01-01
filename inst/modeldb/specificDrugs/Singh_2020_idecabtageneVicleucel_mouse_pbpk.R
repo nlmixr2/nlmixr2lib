@@ -41,15 +41,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
   # model lumps); its extravascular space uses the registered is_gut form.
   # Same choice as Tsai_2022_cart_liver_tumor_mouse.R.
   paper_specific_compartments <- c("vp_gut")
-  paper_specific_parameters <- c(
-    "l_lymph",
-    "vi_gi",
-    "vi_other",
-    "tumor_cell_density",
-    "gam_kill",
-    "gam_exp",
-    "k_transmigration_gut"
-  )
+  paper_specific_parameters <- c("l_lymph", "vi_gi", "vi_other", "tumor_cell_density", "k_transmigration_gut")
 
   units <- list(
     time = "h",
@@ -240,7 +232,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Maximum first-order tumour-cell killing rate; Kkillmax (1/h)") # Table 2 KkillmaxCAR-T BCMA = 0.0486 (5.63%); code Kkill_max_pop = 0.0486
     lkc50_kill <- log(9.94)
     label("CAR-target complexes per tumour cell giving half-maximal killing; KC50 (complexes/cell)") # Table 2 KC50CAR-T BCMA = 9.94 (5.93%); code IC50_pop = 9.94
-    gam_kill <- fixed(1)
+    hill_kill <- fixed(1)
     label("Hill coefficient of the killing function (unitless)") # Table 2 gamma TGI CAR-T BCMA = 1 (fixed); code gamma_kill_pop = 1
     lmtt_kill_compartment <- log(21.6)
     label("Transit time of each killing-signal transit compartment; tau (h)") # Table 2 tau BCMA = 21.6 (5.24%); code tau_kill_pop = 21.6
@@ -248,7 +240,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Maximum first-order in vivo CAR T-cell expansion rate; TMaxAct (1/h)") # Table 2 TMaxAct BCMA = 0.0906 (2.98%); code Kexp_CART_max_pop = 0.0906
     lec50_exp <- log(5.18)
     label("CAR-target complexes per tumour cell giving half-maximal expansion; EC50Act (complexes/cell)") # Table 2 EC50Act BCMA = 5.18 (6.01%); code EC50_pop = 5.18
-    gam_exp <- fixed(1)
+    hill_expansion <- fixed(1)
     label("Hill coefficient of the expansion function (unitless)") # code gamma_act_pop = 1 (omega 0); Eq. 26 prints the hyperbolic form
   })
 
@@ -269,8 +261,8 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     # Complexes per tumour cell: complex is per mL of tumour extravascular
     # space, which holds tumor_cell_density tumour cells per mL.
     cplx_per_tumor <- complex / tumor_cell_density
-    kexp <- kexp_max * cplx_per_tumor^gam_exp / (cplx_per_tumor^gam_exp + ec50_exp^gam_exp)
-    kkill <- kkill_max * cplx_per_tumor^gam_kill / (cplx_per_tumor^gam_kill + kc50_kill^gam_kill)
+    kexp <- kexp_max * cplx_per_tumor^hill_expansion / (cplx_per_tumor^hill_expansion + ec50_exp^hill_expansion)
+    kkill <- kkill_max * cplx_per_tumor^hill_kill / (cplx_per_tumor^hill_kill + kc50_kill^hill_kill)
 
     # Unbound CAR T-cell concentration in the tumour extravascular space; only
     # unbound cells leave the tumour by lymph.

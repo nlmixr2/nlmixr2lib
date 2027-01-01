@@ -39,5 +39,13 @@ former_names:
   now: ktr_small_intestine
   models: 2
   step: short-stems
+- name: gammapop
+  now: ktr_activation_pop
+  models: 1
+  step: greek-abbreviations
+- name: omegarpop
+  now: ktr_refractory_pop
+  models: 1
+  step: greek-abbreviations
 gloss: canonical transit-chain rate constant
 section: Paper-named mechanistic parameters

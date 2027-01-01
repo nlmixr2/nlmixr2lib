@@ -39,7 +39,7 @@ state 3. Between two assessments the chain moves 1 -> 2 with probability
 days at the reference covariates, longer with higher BMI and shorter with
 higher exposure), and 2 -> 1 with the time-constant probability `prob_adapos_adaneg`,
 which falls with BMI and with the subject's own titer rate. The observed
-log2 ADA titer is Poisson with rate 0.001 in states 1 and 3 and `lam_adapos`
+log2 ADA titer is Poisson with rate 0.001 in states 1 and 3 and `mean_ada_titer_adapos`
 (2.97, with between-subject variability and an exposure effect) in state 2,
 right-censored at 10.
 
@@ -91,9 +91,9 @@ re-estimated population PK model that also used 72 healthy volunteers
 
 | Model element | Value | Source |
 |---|---|---|
-| `llam_adaneg` | log(0.001), fixed | Table 2 'ADA titers in transient ADA-negative and non-ADA developer'; File S1 THETA(1) FIX |
-| `llam_adapos` | log(2.97) | Table 2 'ADA titers in transient ADA-positive state' |
-| `etallam_adapos` | 0.81 | Table 2 between-subject variability of the same row; File S1 ETA(2) on LAM2 |
+| `lmean_ada_titer_adaneg` | log(0.001), fixed | Table 2 'ADA titers in transient ADA-negative and non-ADA developer'; File S1 THETA(1) FIX |
+| `lmean_ada_titer_adapos` | log(2.97) | Table 2 'ADA titers in transient ADA-positive state' |
+| `etalmean_ada_titer_adapos` | 0.81 | Table 2 between-subject variability of the same row; File S1 ETA(2) on LAM2 |
 | `lthalf_autocorr` | log(10.2 day) | Table 2 auto-correlation half-life |
 | `logitprob_init_adaneg` | logit(0.652) | Table 2 'Probability of starting in transient ADA negative' |
 | `cov_bmi_logitprob_init_adaneg` | 0.119 | Table 2; linear on the logit per File S1 DELTA1BMI |
@@ -102,9 +102,9 @@ re-estimated population PK model that also used 72 healthy volunteers
 | `cov_bmi_thalf_neg_pos` | 0.127 | Table 2 'Power coefficient of BMI effect ...'; exponential per File S1 G12HLBMI |
 | `cov_cav_thalf_neg_pos` | -1.08 | Table 2 'Power coefficient of satralizumab exposure effect ...'; exponential per File S1 G12HLEXPO |
 | `logitprob_adapos_adaneg` | logit(0.155) | Table 2 'Probability of switching from transient ADA positive to transient ADA negative' |
-| `cov_lam_adapos_logitprob_adapos_adaneg` | -0.466 | Table 2 'Linear effect of ADA titer ...'; File S1 G21 = TVG21 + THETA(8) * (LAM2 - THETA(2)) |
+| `cov_mean_ada_titer_adapos_logitprob_adapos_adaneg` | -0.466 | Table 2 'Linear effect of ADA titer ...'; File S1 G21 = TVG21 + THETA(8) * (LAM2 - THETA(2)) |
 | `cov_bmi_logitprob_adapos_adaneg` | -0.0457 | Table 2; linear on the logit per File S1 G21BMI |
-| `cov_cav_lam_adapos` | 0.42, fixed | Not in Table 2; File S1 LAM2EXPO = exp(THETA(12) * (EXPO - 1.42)); value back-solved from Figure 2 (see Assumptions) |
+| `cov_cav_mean_ada_titer_adapos` | 0.42, fixed | Not in Table 2; File S1 LAM2EXPO = exp(THETA(12) * (EXPO - 1.42)); value back-solved from Figure 2 (see Assumptions) |
 | BMI centre 24.22 kg/m^2 | -- | File S1 `(BMI - 24.22)` |
 | Exposure `expo = CAV * 28 / 1000`, centre 1.42 | -- | File S1 `(EXPO - 1.42)`; scale established from Figure 2 (see Assumptions) |
 | `prob_adaneg_adapos` logit decline `- log(2) / thalf_neg_pos * time` | -- | File S1 G12 = TVG12 - LOG(2)/G12HL*TIME |
@@ -185,7 +185,7 @@ ggplot(init_sim, aes(BMI, 100 * prob_init_adaneg)) +
 Replicates the top panel of Figure 2 of Leisegang 2024.
 
 The values below were read from Figure 2. The bottom-right panel (`CAV`) is
-not an independent check, because `cov_cav_lam_adapos` was back-solved from it;
+not an independent check, because `cov_cav_mean_ada_titer_adapos` was back-solved from it;
 the bottom-left (BMI) and middle panels are.
 
 ```{r fig2-check}
@@ -542,7 +542,7 @@ of the same model.
   nlmixr2. Every record must be one ADA assessment: the chain advances on
   every record, so an event table must not contain dose rows or extra
   output-only rows.
-* **Exposure effect on the titer rate (`cov_cav_lam_adapos`).** Table 2 omits
+* **Exposure effect on the titer rate (`cov_cav_mean_ada_titer_adapos`).** Table 2 omits
   the exponential exposure effect on the ADA-positive titer rate that Figure
   1, Figure 2 and the File S1 code (`LAM2EXPO = EXP(THETA(12)*(EXPO-1.42))`)
   all contain. The `$THETA` block of File S1 prints 0.453 for it, but that

@@ -103,7 +103,9 @@ Stodtmann_2021_elagolix <- function() {
     "k_IntraPO_ECCPhos",
     "conc_threshold_phosphate_reabsorption",
     "k_turnover_pt_pool",
-    "kdiff_osteoclast"
+    "kdiff_osteoclast",
+    "pow_osteoblast_bmd_formation",
+    "pow_osteoclast_bmd_elimination"
   )
 
   # There is no drug compartment: the dose-E2 model is a steady-state
@@ -474,8 +476,8 @@ Stodtmann_2021_elagolix <- function() {
 
     # ---- Lumbar spine BMD, Riggs 2012 equation 7 ---------------------------
     kout_bmdls <- fixed(0.000397) ; label("First-order lumbar spine BMD elimination rate constant (1/h)")  # obm:170; Riggs 2012 p 4 (0.00953 1/day, labels swapped)
-    gam_ob     <- fixed(0.0739)   ; label("Exponent of relative osteoblasts (BSAP) on BMD formation (unitless)")  # Riggs 2012 p 4 = 0.0739 (obm:173 = 0.0793)
-    gam_ocls   <- fixed(0.14)     ; label("Exponent of relative osteoclasts (CTX) on BMD elimination (unitless)")  # obm:174; Riggs 2012 p 4 (0.140, labels swapped)
+    pow_osteoblast_bmd_formation     <- fixed(0.0739)   ; label("Exponent of relative osteoblasts (BSAP) on BMD formation (unitless)")  # Riggs 2012 p 4 = 0.0739 (obm:173 = 0.0793)
+    pow_osteoclast_bmd_elimination   <- fixed(0.14)     ; label("Exponent of relative osteoclasts (CTX) on BMD elimination (unitless)")  # obm:174; Riggs 2012 p 4 (0.140, labels swapped)
   })
 
   model({
@@ -723,7 +725,7 @@ Stodtmann_2021_elagolix <- function() {
     d/dt(ROB) <- ROBin * (1 / EST)^rob_gam - KPT * ROB                          # Riggs 2012 eq (4); obm:656
     d/dt(TGFB) <- kinTGF * (Osteoblast / OB0)^obtgf_gam * (1 / EST)^tgfb_gam - koutTGFeqn * EST^tgfbact_gam  # Riggs 2012 eq (2); obm:659
     d/dt(TGFBact) <- koutTGFeqn * EST^tgfbact_gam - koutTGFact * TGFBact        # Riggs 2012 eq (3); obm:664
-    d/dt(BMDls) <- kinBMDls * (Osteoblast / OB0)^gam_ob - kout_bmdls * (OC / ocinit)^gam_ocls * BMDls  # Riggs 2012 eq (7); obm:679
+    d/dt(BMDls) <- kinBMDls * (Osteoblast / OB0)^pow_osteoblast_bmd_formation - kout_bmdls * (OC / ocinit)^pow_osteoclast_bmd_elimination * BMDls  # Riggs 2012 eq (7); obm:679
     d/dt(RANKL) <- kinL - koutl * RANKL - kon_opg_rankl * OPG * RANKL + koff_opg_rankl * OPG_RANKL - kon_rank_rankl * RANK * RANKL + koff_rank_rankl * RANK_RANKL  # obm:694
     d/dt(RANK) <- kinRNK * TGFBact^kin_rnkgam - kout_rnk * RANK - kon_rank_rankl * RANK * RANKL + koff_rank_rankl * RANK_RANKL  # obm:697
     d/dt(RANK_RANKL) <- kon_rank_rankl * RANK * RANKL - koff_rank_rankl * RANK_RANKL                    # obm:700

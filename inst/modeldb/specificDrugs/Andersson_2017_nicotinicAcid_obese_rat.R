@@ -51,12 +51,10 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     "lkoutr_insulin",
     "lkn_insulin",
     "ln50_insulin",
-    "lgam_insulin",
     "sloss_insulin",
     "lkoutr_nefa",
     "lkn_nefa",
     "ln50_nefa",
-    "lgam_nefa",
     "sloss_nefa",
     "lcoef_diffusion_pump"
   )
@@ -188,7 +186,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     lkoutr_insulin <- log(0.0612); label("Integral gain of the insulin regulator koutRI (L/nmol/h)") # Table 2: koutRI = 0.0612 (RSE 27%)
     lkn_insulin <- log(0.0242); label("Turnover rate of the NiAc action compartment for insulin kNI (1/h)") # Table 2: kNI = 0.0242 (RSE 35%)
     ln50_insulin <- log(0.897); label("Potency of the NiAc action compartment for insulin N50I (umol/L)") # Table 2: N50I = 0.897 (RSE 4.9%)
-    lgam_insulin <- log(18.9); label("Hill coefficient of the insulin efficacy loss gamma (unitless)") # Table 2: gamma = 18.9 (RSE 44%)
+    lhill_loss_insulin <- log(18.9); label("Hill coefficient of the insulin efficacy loss gamma (unitless)") # Table 2: gamma = 18.9 (RSE 44%)
     sloss_insulin <- fixed(1); label("Long-term NiAc efficacy loss on insulin SNI (fraction)") # Table 2: SNI = 1 (fixed)
 
     # FFA model (Table 2, obese)
@@ -201,7 +199,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     lkoutr_nefa <- log(0.0165); label("Integral gain of the insulin-driven FFA regulator koutRF (L/nmol/h)") # Table 2: koutRF = 0.0165 (RSE 38%)
     lkn_nefa <- log(0.0377); label("Turnover rate of the NiAc action compartment for FFA kNF (1/h)") # Table 2: kNF = 0.0377 (RSE 14%)
     ln50_nefa <- log(0.854); label("Potency of the NiAc action compartment for FFA N50F (umol/L)") # Table 2: N50F = 0.854 (RSE 4.5%)
-    lgam_nefa <- log(8.83); label("Hill coefficient of the FFA efficacy loss phi (unitless)") # Table 2: phi = 8.83 (RSE 33%)
+    lhill_loss_nefa <- log(8.83); label("Hill coefficient of the FFA efficacy loss phi (unitless)") # Table 2: phi = 8.83 (RSE 33%)
     sloss_nefa <- fixed(1); label("Long-term NiAc efficacy loss on FFA SNF (fraction)") # Table 2: SNF = 1 (fixed)
 
     # Between-subject variability: Table 2 footnote a gives CV% = 100*sqrt(omega^2),
@@ -239,7 +237,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     koutr_insulin <- exp(lkoutr_insulin)
     kn_insulin <- exp(lkn_insulin)
     n50_insulin <- exp(ln50_insulin)
-    gam_insulin <- exp(lgam_insulin)
+    hill_loss_insulin <- exp(lhill_loss_insulin)
 
     rbase_nefa <- exp(lrbase_nefa + etalrbase_nefa)
     kout_nefa <- exp(lkout_nefa)
@@ -249,7 +247,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     koutr_nefa <- exp(lkoutr_nefa)
     kn_nefa <- exp(lkn_nefa)
     n50_nefa <- exp(ln50_nefa)
-    gam_nefa <- exp(lgam_nefa)
+    hill_loss_nefa <- exp(lhill_loss_nefa)
 
     # Steady-state relations (Appendix 2, Eqs. 39 and 41; regulator set
     # points from Eqs. 13 and 24)
@@ -280,8 +278,8 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
 
     # Insulin (Eqs. 7-17; obese rats have the dynamic efficacy of Eq. 16)
     eff_insulin <- imax_insulin * (1 - sloss_insulin *
-      niac_action_insulin^gam_insulin /
-      (n50_insulin^gam_insulin + niac_action_insulin^gam_insulin))
+      niac_action_insulin^hill_loss_insulin /
+      (n50_insulin^hill_loss_insulin + niac_action_insulin^hill_loss_insulin))
     inh_insulin <- 1 - eff_insulin * Cc^hill_insulin /
       (ic50_insulin^hill_insulin + Cc^hill_insulin)
     d/dt(insulin) <- kin_insulin * regulator_insulin * inh_insulin *
@@ -298,8 +296,8 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     niac_action_insulin(0) <- cp0
 
     # FFA (Eqs. 20-27) with dynamic NiAc efficacy
-    eff_nefa <- imax_nefa * (1 - sloss_nefa * niac_action_nefa^gam_nefa /
-      (n50_nefa^gam_nefa + niac_action_nefa^gam_nefa))
+    eff_nefa <- imax_nefa * (1 - sloss_nefa * niac_action_nefa^hill_loss_nefa /
+      (n50_nefa^hill_loss_nefa + niac_action_nefa^hill_loss_nefa))
     inh_nefa <- 1 - eff_nefa * Cc^hill_nefa /
       (ic50_nefa^hill_nefa + Cc^hill_nefa)
     d/dt(nefa) <- kin_nefa * regulator_nefa * inh_nefa *
